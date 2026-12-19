@@ -94,6 +94,7 @@ object Routes {
         "Lib:qisas_list" to "قصص الأنبياء",
         "Lib:qisas_sec" to "فصل قصص",
         "Lib:ruqya" to "الرقية",
+        "AyahTopic:28" to "آيات العذاب",
         "Lib:routine" to "روتين ثابت",
         "Lib:taj_legend" to "مفتاح التجويد",
         "Lib:user_entry" to "إدخالاتي",
@@ -532,6 +533,10 @@ object Routes {
 
     fun open(id: String): Fragment? = try {
         if (id.startsWith("Lib:")) com.daftari.app.library.LibScreenFragment.make(id.removePrefix("Lib:"))
+        // ١٩ ديسمبر ٢٠٢٦ — قسم آيات موضوعية بالرقم: `AyahTopic:28` (آيات العذاب، أكبر قسم).
+        // موجود عشان أداة الفحص تقيس زمن الرسم على أسوأ حالة، وعشان الشاشة تتفحص آليًا.
+        else if (id.startsWith("AyahTopic:")) com.daftari.app.tools.AyahTopicScreen(
+            id.removePrefix("AyahTopic:").toIntOrNull() ?: 0)
         else when (id) {
             "PrayerFragment" -> com.daftari.app.prayer.PrayerFragment()
             "PrayerPlusFragment" -> com.daftari.app.prayer.PrayerPlusFragment()
