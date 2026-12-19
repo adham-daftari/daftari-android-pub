@@ -4,6 +4,11 @@ name: Adhan screen recording
 # يدوي: مش على كل push. بيعيد استخدام نفس خطوات البناء بتاعة build-debug-apk.yml.
 on:
   workflow_dispatch:
+    inputs:
+      api_level:
+        description: "Android API level"
+        required: false
+        default: "30"
 
 jobs:
   build:
@@ -102,12 +107,14 @@ jobs:
       - name: Record adhan screen
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 30
+          api-level: ${{ github.event.inputs.api_level || 30 }}
           target: default
           arch: x86_64
           profile: pixel_6
           disable-animations: false
-          script: bash .github/scripts/adhan_screen.sh
+          script: |
+            bash .github/scripts/adhan_screen.sh
+            bash .github/scripts/adhan_audio_check.sh
 
       - name: Upload recording
         if: always()
@@ -125,5 +132,6 @@ jobs:
             adhan-shot/*.xml
             prayer-shots/*.png
             prayer-shots/*.xml
+            audio-check/*
           if-no-files-found: warn
           retention-days: 7
