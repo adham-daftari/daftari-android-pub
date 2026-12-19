@@ -75,8 +75,15 @@ grep -o 'text="[^"]*"' "$OUT/selector-base.xml" | sed 's/text="//;s/"$//' | grep
 # مش صف ظاهر على الشاشة. بنفتح القايمة الأول وبعدين بندوّر على البند.
 # الزرار في شريط المصحف نفسه: نصّه «المزيد» ووصفه «إعدادات المصحف» (MushafFragment:169).
 # البحث بـ«المزيد» وقع على تاب البار السفلي وطلع شاشة «المحتوى» — الوصف هو اللي بيفرّق.
+# شريط المصحف مش ظاهر في الشجرة وهو مخفي (قراءة ملء الشاشة). ضغطة على وسط الصفحة
+# بتظهره، وبعدها بنعيد الـdump قبل ما ندور على الزرار.
 OVF=$(tap_node "$OUT/selector-base.xml" "إعدادات المصحف" desc)
-[ -z "$OVF" ] && OVF=$(tap_node "$OUT/selector-base.xml" "More options" desc)
+if [ -z "$OVF" ]; then
+  adb shell input tap 360 800 >/dev/null 2>&1; sleep 2
+  dump selector-bar
+  OVF=$(tap_node "$OUT/selector-bar.xml" "إعدادات المصحف" desc)
+  [ -z "$OVF" ] && OVF=$(tap_node "$OUT/selector-bar.xml" "المزيد" text)
+fi
 if [ -n "$OVF" ]; then adb shell input tap $OVF >/dev/null 2>&1; sleep 2; dump selector-menu; else echo "selector: NO-OVERFLOW-BUTTON" >> "$OUT/VERDICT.txt"; fi
 ROW=$(tap_node "$OUT/selector-base.xml" "الرواية" text)
 [ -z "$ROW" ] && ROW=$(tap_node "$OUT/selector-menu.xml" "الرواية" text)
