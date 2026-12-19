@@ -306,6 +306,9 @@ class B4LocationLive : Fragment() {
             val prefs = Prefs(c)
             prefs.lat = loc.latitude
             prefs.lon = loc.longitude
+            // ١٩ ديسمبر ٢٠٢٦ — الاسم القديم مع إحداثيات جديدة بيوهم المستخدم إنه عارف مكانه.
+            // أي مسار بيغيّر الإحداثيات من غير اسم بيمسح الاسم ويقول «موقع مخصص».
+            prefs.cityName = "موقع مخصص"
             // ١٥ ديسمبر ٢٠٢٦: المنطقة الزمنية تتحرك مع الإحداثيات، وإلا مواقيت مكان تتعرض بساعة مكان تاني.
             prefs.cityTz = ""
             prefs.locationSet = true

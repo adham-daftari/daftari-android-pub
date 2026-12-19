@@ -17,7 +17,7 @@ adb shell settings put system screen_off_timeout 600000 >/dev/null 2>&1 || true
 adb shell "date 062112002026.00" >/dev/null 2>&1 || true
 adb shell "settings put global auto_time 0" >/dev/null 2>&1 || true
 
-shoot() { # $1 name · $2 lat-bits · $3 lon-bits
+shoot() { # $1 name · $2 lat-bits · $3 lon-bits · $4 city
   cat > /tmp/daftari.xml <<EOF
 <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
 <map>
@@ -25,6 +25,7 @@ shoot() { # $1 name · $2 lat-bits · $3 lon-bits
     <long name="lon" value="$3" />
     <int name="themeMode" value="1" />
     <boolean name="batteryDialogShown" value="true" />
+    <string name="cityName">$4</string>
 </map>
 EOF
   adb push /tmp/daftari.xml /data/local/tmp/daftari.xml >/dev/null 2>&1
@@ -40,8 +41,8 @@ EOF
   grep -o 'text="[^"]*"' "$OUT/$1.xml" 2>/dev/null | grep -E 'مقدّرة|مقدرة|فجر|أوسلو|القاهرة' | head -5
 }
 
-shoot oslo-hilat 4633628949113071678 4622242568543935031
-shoot cairo-normal 4629149964472414529 4629485285612169934
+shoot oslo-hilat 4633628949113071678 4622242568543935031 أوسلو
+shoot cairo-normal 4629149964472414529 4629485285612169934 القاهرة
 
 adb shell "date 062119302026.00" >/dev/null 2>&1 || true
 echo "=== الناتج ==="
