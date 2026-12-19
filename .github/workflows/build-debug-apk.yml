@@ -90,8 +90,32 @@ jobs:
           LC_ALL: C.UTF-8
         # خطوتين: المصفوفة لوحدها الأول عشان نتيجتها تبقى منسوبة ليها بالاسم،
         # وبعدها المجموعة كلها. الاتنين بلا || true.
-        # نداء gradle واحد: كل نداء --no-daemon بيكلّف دقايق هنا، ونداءين ضاعفوا الوقت.
-        run: gradle --no-daemon --stacktrace :app:testDebugUnitTest
+        # نداء gradle واحد: كل نداء --no-daemon بيكلّف دقايق هنا.
+        #
+        # ١٩ ديسمبر ٢٠٢٦ — تعفّن شبكة: Robolectric بينزّل جرة android-all من Maven وقت
+        # التشغيل. رن `734d6b0` عدّى، ورن `683219d` (نفس الكود) طلع «664 tests, 362 failed»
+        # كلهم `MavenArtifactFetcher … IOException` — يعني الشبكة مش الكود.
+        # إعادة واحدة **بس** لو السبب في التقرير فشل تنزيل، ومكتوبة في اللوج.
+        run: |
+          set +e
+          gradle --no-daemon --stacktrace :app:testDebugUnitTest
+          rc=$?
+          if [ $rc -ne 0 ]; then
+            if grep -rl "MavenArtifactFetcher" app/build/test-results/testDebugUnitTest/ >/dev/null 2>&1; then
+              echo "retry_reason=robolectric-maven-fetch (الشبكة مش الكود)"
+              gradle --no-daemon --stacktrace :app:testDebugUnitTest
+              rc=$?
+            fi
+          fi
+          exit $rc
+
+      # جرّة android-all تتحفظ بين الرنات عشان التنزيل ما يتكررش كل بناء.
+      - name: Cache Robolectric jars
+        if: always()
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('app/build.gradle') }}
 
       # ١٩ ديسمبر ٢٠٢٦: إثبات إن اختبار المصفوفة نفّذ فعلًا — من تقرير JUnit نفسه،
       # مش من غياب اسمه في اللوج. لو الصنف مش موجود أو فيه فشل، الخطوة بتفشل.
