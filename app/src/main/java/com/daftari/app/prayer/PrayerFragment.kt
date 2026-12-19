@@ -86,6 +86,11 @@ class PrayerFragment : Fragment() {
         // كل تاريخ في سطر واحد مستقل: لا يُقطع يوم الشهر عن شهره، ولا شرطة بينهما.
         b.tvDateHijri.text = U.hijri(LocalDate.now(), ar)
         b.tvDateGreg.text = U.gregorian(LocalDate.now(), ar)
+        // سطر «مواقيت مقدّرة» — بيظهر بس لما قاعدة العرض العالي شغالة (فوق ٤٨° وشمس
+        // اليوم ما بتوصلش زاوية الفجر). النص نفسه جاي من PrayerEngine.ruleLine.
+        val ruleText = PrayerEngine.ruleLine(prefs, LocalDate.now())
+        b.tvHighLatNote.text = ruleText
+        b.tvHighLatNote.visibility = if (ruleText.isBlank()) View.GONE else View.VISIBLE
         b.rvTimes.adapter = TimesAdapter()
         updateCountdown()
         if (!prefs.batteryDialogShown) { prefs.batteryDialogShown = true; batteryHelp() }
@@ -172,9 +177,10 @@ class PrayerFragment : Fragment() {
         val cur = PrayerEngine.ruleOf(prefs)
         val idx = keys.indexOf(cur).coerceAtLeast(0)
         val msg = "فوق خط عرض ٤٨° في الصيف (وأحيانًا الشتاء) الشمس ما بتوصلش زاوية الفجر ولا العشاء، " +
-            "فالفجر والعشاء مش بيتحسبوا بالزاوية. القاعدة الافتراضية «أقرب بلد»: بتتاخد مواقيت أقرب مدينة " +
-            "شمسها النهارده بتوصل الزاوية، واسم المدينة بيتكتب تحت المواقيت. «سُبع الليل» قاعدة معتبرة عند " +
-            "بعض العلماء وبتفضل متاحة. الهيئات بتختلف في القاعدة دي، والقول بالاحتياط فيها معروف."
+            "فمفيش فجر حقيقي يتحسب، والمواقيت كلها مقدّرة. الطرق دي كلها طرق تقدير، واللي بيتغير هو طريقة " +
+            "التقدير: «أقرب بلد» بتاخد مواقيت أقرب مدينة عندها ليل حقيقي (واسمها بيتكتب تحت المواقيت)، " +
+            "و«سُبع الليل» و«نصف الليل» و«أقرب الأيام» طرق تقدير معتبرة عند غيرهم. الهيئات بتختلف في " +
+            "التقدير، والقول بالاحتياط فيه معروف."
         AlertDialog.Builder(requireContext()).setTitle("خطوط العرض العالية")
             .setSingleChoiceItems(names, idx) { d, w ->
                 PrayerEngine.setRule(prefs, keys[w]); AdhanScheduler.reschedule(requireContext()); refresh(); d.dismiss()
