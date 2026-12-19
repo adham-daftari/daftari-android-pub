@@ -92,7 +92,22 @@ while IFS= read -r gname <&3; do
   if [ -z "$P" ]; then echo "group$i: NOT-FOUND-AFTER-SCROLL ($gname) swipes=$try" >> "$OUT/VERDICT.txt"; continue; fi
   adb shell input tap $P >/dev/null 2>&1; sleep 6
   dump "bab$i"
-  adb logcat -d -t 400 2>/dev/null | grep "DAFTARI_ADHKAR" | tail -60 > "$OUT/bab$i-cards.txt"
+  # ١٩ ديسمبر ٢٠٢٦: uiautomator بيسجّل **الظاهر على الشاشة بس**. سطر المصدر تحت الكارت
+  # الطويل (أو في كارت تحت الشاشة) مش في الـdump، فكان بيتحسب «مش ظاهر» وهو موجود.
+  cp "$OUT/bab$i.xml" "$OUT/bab$i-all.xml"
+  for _k in 1 2 3 4 5 6; do
+    adb shell input swipe 360 1200 360 400 250 >/dev/null 2>&1
+    sleep 1
+    dump "bab$i-scroll$_k"
+    python3 - "$OUT/bab$i-all.xml" "$OUT/bab$i-scroll$_k.xml" <<'MERGE'
+import re, sys
+a=open(sys.argv[1],encoding='utf-8',errors='replace').read()
+b=open(sys.argv[2],encoding='utf-8',errors='replace').read()
+extra=''.join(re.findall(r'<node[^>]*/?>', b))
+open(sys.argv[1],'w',encoding='utf-8').write(a.replace('</hierarchy>', extra+'</hierarchy>') if '</hierarchy>' in a else a+extra)
+MERGE
+  done
+  adb logcat -d -t 600 2>/dev/null | grep "DAFTARI_ADHKAR" | tail -120 > "$OUT/bab$i-cards.txt"
   # لقطة لكل باب غالية؛ بنصوّر أول باب بس وبنعدّ الشجرة في الكل
   [ "$i" = "1" ] && adb exec-out screencap -p > "$OUT/bab1.png"
   # عدّ السطور المتوقعة لهذا الباب مقابل اللي ظهر في الشجرة
@@ -104,7 +119,7 @@ src=json.load(open('/tmp/adhkar_sources.json',encoding='utf-8'))['items']
 grp=None
 for g in d['groups']:
     if g['name'].replace('\n',' ') == gname: grp=g; break
-xml=open('adhkar-sources/bab%s.xml'%idx,encoding='utf-8',errors='replace').read()
+xml=open('adhkar-sources/bab%s-all.xml'%idx,encoding='utf-8',errors='replace').read()
 texts=re.findall(r'text="([^"]*)"', xml)
 joined=' | '.join(texts)
 if grp is None:
