@@ -65,11 +65,22 @@ adb exec-out screencap -p > "$OUT/topic-28-first.png"
 # زرار «المزيد» تحت الشاشة، وشريط التابات تحت فيه تاب اسمه «المزيد» برضه.
 # المرة اللي فاتت الضغط راح على التاب (نفس الاسم) فالصفحة ماتقلّبتش والقياس ضاع.
 # الحل: نسحب لتحت الأول، وبندوّر على «آية متبقية» — نص مش موجود غير في زرار التقسيم.
-for i in 1 2 3; do adb shell input swipe 540 1900 540 700 220 >/dev/null 2>&1; sleep 1; done
-adb shell uiautomator dump /sdcard/topic.xml >/dev/null 2>&1
-adb pull /sdcard/topic.xml "$OUT/topic-28-first.xml" >/dev/null 2>&1
-
-XY=$(python3 .github/scripts/topic_tap.py "$OUT/topic-28-first.xml" "آية متبقية")
+# الزرار في آخر قايمة طويلة (٤٠ آية × سطرين-تلاتة)، فـ٣ سحبات مش كفاية — المرة
+# اللي فاتت الـdump طلع ٤٥ عقدة بس ومفيش «متبقي» فيه. بنسحب لحد ما يظهر، وبنسجّل
+# عدد السحبات اللي احتاجها (رقم، مش إحساس).
+XY=""; SWIPES=0
+for i in $(seq 1 18); do
+  adb shell input swipe 540 1900 540 500 120 >/dev/null 2>&1
+  SWIPES=$i
+  sleep 1
+  if [ $((i % 3)) -eq 0 ]; then
+    adb shell uiautomator dump /sdcard/topic.xml >/dev/null 2>&1
+    adb pull /sdcard/topic.xml "$OUT/topic-28-first.xml" >/dev/null 2>&1
+    XY=$(python3 .github/scripts/topic_tap.py "$OUT/topic-28-first.xml" "آية متبقية")
+    [ -n "$XY" ] && break
+  fi
+done
+echo "MORE_SWIPES=$SWIPES
 if [ -n "${XY:-}" ]; then
   echo "MORE_TAP=$XY"
   adb shell input tap $XY
