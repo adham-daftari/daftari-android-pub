@@ -56,6 +56,11 @@ for g in d['groups']:
     print(g['name'].replace('\n',' '))
     n+=1
 PY
+# تشخيص: عدد الأبواب اللي اتقرت من الحزمة، والحزمة نفسها موجودة ولا لأ
+ls -l app/src/main/assets/library2/adhkar.json app/src/main/assets/library2/adhkar_sources.json > "$OUT/assets-check.txt" 2>&1
+wc -l < /tmp/groups.txt > "$OUT/groups-count.txt" 2>&1
+cp /tmp/groups.txt "$OUT/groups.txt" 2>/dev/null
+head -3 /tmp/groups.txt
 cat /tmp/groups.txt
 
 adb shell am start -n com.daftari.app/.MainActivity --es route AdhkarFragment >/dev/null 2>&1
