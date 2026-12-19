@@ -183,7 +183,10 @@ class Riwayah(
                 out.add(listOf(AyahMarkers.HEAD + surahNameAr(sn)))
                 // البسملة من **نفس الملف**: `words[0..3]` هي بسملة الفاتحة (آية ١)، وهي
                 // نفس السلسلة بالحرف اللي المطبوع بيحطها أول ١١٣ سورة. مفيش حرف جديد.
-                if (surahHasBasmalah.getOrNull(sn - 1) == true) {
+                // ١٩ ديسمبر ٢٠٢٦ — في الفاتحة البسملة **هي الآية الأولى**، فسطر البسملة
+                // الزيادة بيكرّرها. الشرط مش «has_basmalah» لوحدها: لازم نتأكد إن أول آية
+                // في السورة **مش** هي البسملة نفسها. مقيس من البيانات مش من قايمة أسماء.
+                if (surahHasBasmalah.getOrNull(sn - 1) == true && !firstAyahIsBasmalah(sn)) {
                     val b = basmalahWords()
                     if (b.isNotEmpty()) out.add(listOf(AyahMarkers.BASMALAH + b.joinToString(" ")))
                 }
@@ -191,6 +194,21 @@ class Riwayah(
             out.add(lineWordsMarked(r))
         }
         return out
+    }
+
+    /**
+     * هل أول آية في السورة هي البسملة نفسها؟ (الفاتحة: آية ١ = البسملة).
+     * بيتقاس بمقارنة كلمات أول آية بكلمات البسملة في نفس الملف — مفيش اسم سورة مكتوب هنا.
+     */
+    fun firstAyahIsBasmalah(sn: Int): Boolean {
+        val ai = surahFirstAyah.getOrNull(sn - 1) ?: return false
+        val w = surahFirstWord(sn)
+        if (w < 0) return false
+        val end = if (ai + 1 < ayahStarts.size) ayahStarts[ai + 1] else words.size
+        val b = basmalahWords()
+        if (b.isEmpty() || end - w != b.size) return false
+        for (k in b.indices) if (w + k >= words.size || words[w + k] != b[k]) return false
+        return true
     }
 
     /** كلمات البسملة من الملف (بسملة الفاتحة). فاضية لو الملف ناقص. */
