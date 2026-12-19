@@ -4,6 +4,8 @@
     <color name="navy">#0A1224</color>
     <color name="navy_dark">#0B2A1F</color>
     <color name="gold">#C9A227</color>
+    <!-- ١٩ ديسمبر ٢٠٢٦ — نص تحذيري على خلفية كريمي. الذهبي الفاتح كان بيتقرا بالعافية. -->
+    <color name="warn_text">#12402F</color>
     <!-- ذهبي للنص: #F0A500 تباينه 1.9:1 (تحت AA) — للحدود والزينة بس، والنص يستخدم gold_text -->
     <color name="gold_text">#0F3D2E</color>
     <color name="cream">#F8F1E0</color>

@@ -32,7 +32,7 @@
     <!-- ١٩ ديسمبر ٢٠٢٦: سطر «مواقيت مقدّرة» لقواعد خطوط العرض العالية. مخفي افتراضيًا،
          وبيظهر بس لما القاعدة شغالة — عشان مستخدم القاهرة ما يشوفش حاجة ملهاش معنى عنده. -->
     <TextView
-        android:id="@+id/tvHighLatNote" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" android:gravity="center" android:textColor="@color/on_navy_soft" android:textSize="@dimen/text_11" android:fontFamily="@font/cairo" android:layout_marginTop="@dimen/space_xs" android:lineSpacingExtra="@dimen/space_2" />
+        android:id="@+id/tvHighLatNote" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" android:gravity="start" android:textColor="@color/warn_text" android:textStyle="bold" android:textSize="@dimen/text_12" android:paddingStart="@dimen/space_s" android:paddingEnd="@dimen/space_s" android:fontFamily="@font/cairo" android:layout_marginTop="@dimen/space_xs" android:lineSpacingExtra="@dimen/space_2" />
 
     <!-- الموقع -->
     <com.google.android.material.card.MaterialCardView

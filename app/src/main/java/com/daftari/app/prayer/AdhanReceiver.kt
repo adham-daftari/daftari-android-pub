@@ -32,6 +32,15 @@ class AdhanReceiver : BroadcastReceiver() {
         // ليه: `am broadcast` من الشل مابيديش استثناء بدء خدمة أمامية، فالفحص كان
         // بيقول «الصوت ممنوع» بسبب الهارنس مش بسبب التطبيق. المنبّه بيدي الاستثناء.
         if (kind == "schedtest") {
+            // ١٩ ديسمبر ٢٠٢٦: `cmd audio set-ringer-mode silent` من الشل مش بيتطبّق
+            // على الإيموليتور (الرنّر فضل NORMAL)، فالحالة المسماة «صامت» كانت بتتقاس
+            // وهي مش مكتومة. بنضبط الرنّر من التطبيق نفسه عشان القياس يبقى حقيقي.
+            try {
+                when (intent.getStringExtra("ringer")) {
+                    "silent" -> (ctx.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager).ringerMode = android.media.AudioManager.RINGER_MODE_SILENT
+                    "normal" -> (ctx.getSystemService(Context.AUDIO_SERVICE) as android.media.AudioManager).ringerMode = android.media.AudioManager.RINGER_MODE_NORMAL
+                }
+            } catch (e: Throwable) { android.util.Log.i("DAFTARI_ADHAN", "ringer set failed=" + e) }
             try {
                 val secs = intent.getIntExtra("secs", 8).coerceIn(3, 60)
                 val pi = PendingIntent.getBroadcast(ctx, 9001,
