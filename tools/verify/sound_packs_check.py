@@ -31,6 +31,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--root', default='.')
     ap.add_argument('--json', action='store_true')
+    ap.add_argument('--assets', default='', help='مسار assets بعد جلب المحتوى (للتحقق من الأصوات المضمّنة)')
     a = ap.parse_args()
     root = a.root
     fails = []
@@ -95,6 +96,36 @@ def main():
                 fails.append(tag + ': حجم الملف المحلي مش مطابق للمذكور')
         packs.append({'id': pid, 'category': cat, 'ok': True})
 
+    # ٣ب) الأصوات المضمّنة: بيان مصدر إجباري، والترخيص مش شرط (قرار صاحبه ١٩ ديسمبر ٢٠٢٦).
+    # الفحص ده بيشتغل بس لما الـassets تكون موجودة (بعد جلب المحتوى في البناء)، لأن
+    # الملفات نفسها في ريبو البيانات مش في الريبو العام.
+    bundled = []
+    if a.assets:
+        sj = os.path.join(a.assets, 'sounds', 'sounds.json')
+        if not os.path.isfile(sj):
+            print('ملاحظة: مفيش %s — فحص الأصوات المضمّنة اتخطّى' % sj)
+        else:
+            try:
+                sd = json.load(open(sj, encoding='utf-8'))
+                for i, e in enumerate(sd.get('sounds') or []):
+                    sid = str(e.get('id') or '').strip() or ('#%d' % (i + 1))
+                    tag = 'صوت مضمّن %s' % sid
+                    if not str(e.get('source') or '').strip():
+                        fails.append(tag + ': بلا بيان مصدر')
+                    if not str(e.get('author') or '').strip():
+                        fails.append(tag + ': بلا اسم مؤدّي/رافع')
+                    if not str(e.get('license') or '').strip() and not str(e.get('licence_note') or '').strip():
+                        fails.append(tag + ': بلا ترخيص وبلا تعليل — لازم واحد منهم')
+                    f = str(e.get('file') or '').strip()
+                    fp = os.path.join(a.assets, f) if f else ''
+                    if not f or not os.path.isfile(fp):
+                        fails.append(tag + ': الملف مش موجود في assets (%s)' % (f or '—'))
+                    elif e.get('bytes') and os.path.getsize(fp) != int(e['bytes']):
+                        fails.append(tag + ': الحجم مش مطابق للمذكور')
+                    bundled.append(sid)
+            except Exception as ex:
+                fails.append('sounds/sounds.json مش سليم: %s' % ex)
+
     # ٤) الفهرس اللي التطبيق بيقراه = الفهرس اللي بنفحصه
     kt = os.path.join(root, KT)
     if not os.path.isfile(kt):
@@ -109,11 +140,13 @@ def main():
             if not url.endswith('/main/sound-packs/index.json'):
                 fails.append('INDEX_URL مش بيشاور على sound-packs/index.json: %s' % url)
 
-    out = {'packs': len(raw), 'fails': fails}
+    out = {'packs': len(raw), 'bundled': len(bundled), 'fails': fails}
     if a.json:
         print(json.dumps(out, ensure_ascii=False, indent=1))
     else:
         print('حزم في الفهرس: %d' % len(raw))
+        if a.assets:
+            print('أصوات مضمّنة مفحوصة: %d' % len(bundled))
         if fails:
             print('فشل: %d' % len(fails))
             for f in fails:

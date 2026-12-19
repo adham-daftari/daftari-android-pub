@@ -182,7 +182,7 @@ jobs:
       # ١٩ ديسمبر ٢٠٢٦ — فهرس حزم الأصوات: ترخيص مكتوب وصفحة مصدر وبصمة مطابقة،
       # وإلا مفيش نشر. صوت مجهول الترخيص مايعدّيش من هنا.
       - name: Sound packs manifest
-        run: python3 tools/verify/sound_packs_check.py --root .
+        run: python3 tools/verify/sound_packs_check.py --root . --assets app/src/main/assets
 
       - name: Guards (digits · sync-classification · routes-placement · accent-text)
         run: |
