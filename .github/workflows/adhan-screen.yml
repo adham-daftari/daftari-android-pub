@@ -116,6 +116,7 @@ jobs:
             bash .github/scripts/adhan_screen.sh
             bash .github/scripts/adhan_audio_check.sh
             bash .github/scripts/mushaf_selector_shots.sh
+            bash .github/scripts/adhkar_source_shots.sh
 
       - name: Upload recording
         if: always()
@@ -135,5 +136,6 @@ jobs:
             prayer-shots/*.xml
             audio-check/*
             mushaf-selector/*
+            adhkar-sources/*
           if-no-files-found: warn
           retention-days: 7

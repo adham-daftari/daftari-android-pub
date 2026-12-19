@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+# ١٩ ديسمبر ٢٠٢٦ — سطر المصدر في شاشة الأذكار: قياس من الشاشة مش من الملف.
+# لكل باب: بنفتحه، بنعدّ سطور `source_line` المتوقعة اللي ظهرت فعلًا في شجرة uiautomator،
+# وبنصوّر الباب. الحكم من الشجرة — صورة لوحدها مش دليل على نص.
+set +e
+W="${GITHUB_WORKSPACE:-$PWD}"
+OUT="$W/adhkar-sources"; mkdir -p "$OUT"; : > "$OUT/VERDICT.txt"
+
+adb wait-for-device
+adb install -r apk/*.apk 2>&1 | tail -2
+adb root >/dev/null 2>&1 || true
+sleep 2; adb wait-for-device || true
+adb shell settings put system screen_off_timeout 600000 >/dev/null 2>&1 || true
+SDK=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
+if [ "$SDK" -ge 33 ] 2>/dev/null; then adb shell pm grant com.daftari.app android.permission.POST_NOTIFICATIONS 2>&1 | tail -1; fi
+adb shell am force-stop com.android.permissioncontroller >/dev/null 2>&1
+
+cat > /tmp/daftari.xml <<'EOF'
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <boolean name="batteryDialogShown" value="true" />
+    <int name="themeMode" value="1" />
+</map>
+EOF
+adb push /tmp/daftari.xml /data/local/tmp/daftari.xml >/dev/null 2>&1
+adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
+adb shell "run-as com.daftari.app sh -c 'cat /data/local/tmp/daftari.xml > shared_prefs/daftari.xml'" >/dev/null 2>&1
+
+dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/$1.xml" >/dev/null 2>&1; }
+
+tap_text() { # $1 xml · $2 نص
+  python3 - "$1" "$2" <<'PY'
+import sys, re
+xml=open(sys.argv[1],encoding='utf-8',errors='replace').read(); needle=sys.argv[2]
+for m in re.finditer(r'<node[^>]*>', xml):
+    n=m.group(0)
+    t=re.search(r'text="([^"]*)"', n)
+    if t and needle in t.group(1):
+        b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n)
+        if b:
+            x1,y1,x2,y2=map(int,b.groups()); print((x1+x2)//2,(y1+y2)//2); sys.exit(0)
+sys.exit(1)
+PY
+}
+
+# أسماء الأبواب من الحزمة نفسها، وأول ٣ أبواب فيها سطور مصدر متوقعة
+python3 - > /tmp/groups.txt <<'PY'
+import json, os
+base='app/src/main/assets/library2'
+d=json.load(open(os.path.join(base,'adhkar.json'),encoding='utf-8'))
+src=json.load(open(os.path.join(base,'adhkar_sources.json'),encoding='utf-8'))['items']
+n=0
+for g in d['groups']:
+    ents=[e for e in g.get('entries',[]) if e.get('id') in src]
+    if not ents: continue
+    print(g['name'].replace('\n',' '))
+    n+=1
+    if n>=3: break
+PY
+cat /tmp/groups.txt
+
+adb shell am start -n com.daftari.app/.MainActivity --es route AdhkarFragment >/dev/null 2>&1
+sleep 10
+dump adhkar-index
+
+i=0
+while IFS= read -r gname; do
+  i=$((i+1))
+  [ -z "$gname" ] && continue
+  P=$(tap_text "$OUT/adhkar-index.xml" "$gname")
+  if [ -z "$P" ]; then echo "group$i: NOT-FOUND-IN-INDEX ($gname)" >> "$OUT/VERDICT.txt"; continue; fi
+  adb shell input tap $P >/dev/null 2>&1; sleep 8
+  dump "bab$i"
+  adb exec-out screencap -p > "$OUT/bab$i.png"
+  # عدّ السطور المتوقعة لهذا الباب مقابل اللي ظهر في الشجرة
+  python3 - "$i" "$gname" <<'PY' >> "$OUT/VERDICT.txt"
+import json, os, re, sys
+idx, gname = sys.argv[1], sys.argv[2]
+base='app/src/main/assets/library2'
+d=json.load(open(os.path.join(base,'adhkar.json'),encoding='utf-8'))
+src=json.load(open(os.path.join(base,'adhkar_sources.json'),encoding='utf-8'))['items']
+grp=None
+for g in d['groups']:
+    if g['name'].replace('\n',' ') == gname: grp=g; break
+xml=open('adhkar-sources/bab%s.xml'%idx,encoding='utf-8',errors='replace').read()
+texts=re.findall(r'text="([^"]*)"', xml)
+joined=' | '.join(texts)
+if grp is None:
+    print('bab%s: GROUP-NOT-FOUND'%idx); raise SystemExit
+ents=[e for e in grp.get('entries',[]) if e.get('id') in src]
+shown=0; missing=[]
+for e in ents:
+    line=src[e['id']]['source_line']
+    # الأرقام اتحوّلت لاتيني وقت العرض
+    tr=''.join(chr(ord('0')+ord(c)-ord('٠')) if '٠'<=c<='٩' else c for c in line)
+    if tr in joined: shown+=1
+    else: missing.append(e['id'])
+print('bab%s (%s): source_lines_shown=%d of %d%s' % (idx, gname, shown, len(ents),
+      ('  missing=' + ','.join(missing[:6])) if missing else ''))
+PY
+  adb shell input keyevent 4 >/dev/null 2>&1; sleep 2
+done < /tmp/groups.txt
+
+cat "$OUT/VERDICT.txt"
+echo "=== الناتج ==="; ls -l "$OUT"
