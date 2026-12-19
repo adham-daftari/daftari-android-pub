@@ -159,22 +159,17 @@ open class HomeFragment : Fragment() {
                     alpha = 0.45f
                 }
                 headerBlock.addView(pat, android.widget.FrameLayout.LayoutParams(-1, -1))
-                val mosqueRes = when (np?.first) {
-                    "الفجر" -> R.drawable.hdr_mosque_fajr
-                    "الشروق" -> R.drawable.hdr_mosque_shrouk
-                    "الظهر" -> R.drawable.hdr_mosque_zohr
-                    "العصر" -> R.drawable.hdr_mosque_asr
-                    "المغرب" -> R.drawable.hdr_mosque_maghreb
-                    "العشاء" -> R.drawable.hdr_mosque_esha
-                    else -> R.drawable.hdr_mosque_zohr
-                }
-                val mosque = android.widget.ImageView(ctx).apply {
-                    setImageResource(mosqueRes)
+                // ١٩ ديسمبر ٢٠٢٦ — قرار نطاق الصور (docs/decisions.md): الصور الطبيعية في
+                // **مكانين بس** — شاشة الأذان الكاملة، والرئيسية. والرئيسية **ساكنة**: صورة
+                // واحدة، بلا تبديل ولا تلاشي ولا كين برنز. أي شاشة تانية ما لهاش خلفية صورة.
+                // اللي بيقرا السطر ده بعدين: متزوّدش صورة في مكان تالت.
+                val photo = android.widget.ImageView(ctx).apply {
+                    setImageResource(R.drawable.adhan_bg_dunes_utah)
                     contentDescription = null
-                    scaleType = android.widget.ImageView.ScaleType.FIT_END
+                    scaleType = android.widget.ImageView.ScaleType.CENTER_CROP
                 }
                 val h = (ctx.resources.displayMetrics.widthPixels * 0.44f).toInt()
-                headerBlock.addView(mosque, android.widget.FrameLayout.LayoutParams(-1, h, Gravity.BOTTOM))
+                headerBlock.addView(photo, android.widget.FrameLayout.LayoutParams(-1, h, Gravity.BOTTOM))
             } catch (e: Throwable) { CrashGuard.log(e) }
             val headerInner = LinearLayout(ctx).apply {
                 orientation = LinearLayout.VERTICAL

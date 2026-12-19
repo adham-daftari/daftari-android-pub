@@ -150,14 +150,10 @@ object MoslayUi {
             setBackgroundResource(R.drawable.bg_home_sky)
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 150))
         }
-        // نفس مشهد الرئيسية: مسجد المصلي في آخر السما، والعنوان فوقه
-        header.addView(ImageView(ctx).apply {
-            setImageResource(R.drawable.hdr_mosque_zohr)
-            contentDescription = null
-            scaleType = ImageView.ScaleType.CENTER_CROP
-            alpha = 0.95f
-            layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 96), Gravity.BOTTOM)
-        })
+        // ١٩ ديسمبر ٢٠٢٦ — قرار نطاق الصور (docs/decisions.md): الصور الطبيعية في مكانين بس،
+        // شاشة الأذان والرئيسية. القالب المشترك ده بيبني شاشات كتير، فمكانش ينفع يحمل صورة:
+        // كل شاشة بتستخدمه كانت بتاخد مشهد مسجد من غير ما حد يطلب. الصورة اتشالت من هنا،
+        // والهيدر رجع تدرّج لوني بس. اللي بيقرا السطر ده: متضيفش صورة خلفية لقالب مشترك.
         header.addView(View(ctx).apply {
             background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0x4D0B2E3A, 0x1A0B2E3A, 0x000B2E3A))
             layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 80), Gravity.TOP)
