@@ -51,6 +51,9 @@ object AdhanStore {
             com.daftari.app.CrashGuard.log(IllegalStateException("adhan choice missing: " + c + " for " + prayer))
         }
         // ١٩ ديسمبر ٢٠٢٦: حزمة «أذان» المختارة للنوع، لو منزّلة. اختيار الصلاة بيغلبها.
+        // ١٩ ديسمبر ٢٠٢٦: من غير حزمة مختارة كان الأذان بيسكت خالص على جهاز جديد —
+        // الرجوع لأول صوت متاح (مضمّن أو ملف المستخدم) بدل السكوت.
         return SoundPacks.fileFor(ctx, "adhan")?.absolutePath
+            ?: sheikhs(ctx).firstOrNull()?.path?.takeIf { File(it).exists() }
     }
 }

@@ -196,8 +196,14 @@ class AdhanReceiver : BroadcastReceiver() {
         // الشاشة والإشعار بيفضلوا زي ما هما — الصوت بس هو اللي بيتكتم.
         // السبب: واحد في اجتماع أو جنبه حد نايم؛ الأذان اللي بيرنّ عليه مش رحمة.
         if (kind == "adhan" && prefs.adhanChoice(prayer) != "silent") {
-            if (AdhanRing.mayRingNow(ctx)) {
-                try { AdhanStore.fileFor(ctx, prayer)?.let { AdhanPlayService.play(ctx, it, "صلاة " + prayer) } } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+            // ١٩ ديسمبر ٢٠٢٦: سطر قرار واحد يتقرا من اللوج في كل حالة (رفض/قبول/صامت/DND/override).
+            val ring = AdhanRing.mayRingNow(ctx)
+            android.util.Log.i("DAFTARI_ADHAN", "decide prayer=" + prayer + " mayRing=" + ring +
+                " reason=[" + AdhanRing.reason(ctx) + "] choice=" + prefs.adhanChoice(prayer))
+            if (ring) {
+                val f = try { AdhanStore.fileFor(ctx, prayer) } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); null }
+                android.util.Log.i("DAFTARI_ADHAN", "file=" + (f ?: "none"))
+                try { f?.let { AdhanPlayService.play(ctx, it, "صلاة " + prayer) } } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
             } else {
                 // مش صمت أعمى: بيتسجل في اللوج بسبب واضح، عشان يبان في التشخيص ليه ما رِنّش.
                 com.daftari.app.tools.T.logEvent(ctx, "adhan_muted", prayer + " — " + AdhanRing.reason(ctx))
