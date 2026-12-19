@@ -33,8 +33,7 @@ class PrayerPlusFragment : Fragment() {
     /** صف صوت لتنبيه: اسم الملف الحالي أو الافتراضي، واختيار وتجربة وإزالة */
     private fun soundRow(ctx: android.content.Context, box: android.widget.LinearLayout, kind: String, extra: String? = null) {
         val name = ReminderSound.userName(ctx, kind)
-        box.addView(Ui.muted(ctx, "الصوت: " + (name ?: extra ?: (if (kind in ReminderSound.OPENDUA) "تسجيل OpenDua (محمد جمعة)" else if (ReminderSound.hasBundled(kind)) "صوتك المضمّن (الافتراضي)" else "بلا صوت مسجَّل (الإشعار فقط)"))))
-        if (name == null && kind in ReminderSound.OPENDUA) box.addView(Ui.muted(ctx, ReminderSound.CREDIT_LINE))
+        box.addView(Ui.muted(ctx, "الصوت: " + (name ?: extra ?: (if (ReminderSound.hasBundled(kind)) "الصوت المضمّن (الافتراضي)" else "بلا صوت مسجَّل (الإشعار فقط)"))))
         val bn = ReminderSound.chosenBundledName(ctx, kind)
         if (bn != null) box.addView(Ui.muted(ctx, "المختار من الأصوات المضمّنة: " + bn))
         // 2026-12-13: مكتبة الأصوات المضمّنة خرجت من الحزمة (قرار تراخيص)، فالاختيار منها مش معروض خالص.
@@ -165,7 +164,7 @@ class PrayerPlusFragment : Fragment() {
     private fun phrasesCard(ctx: android.content.Context, p: Prefs): android.view.View {
         val c = Ui.card(ctx); c.addView(Ui.heading(ctx, "الأذكار القصيرة (كل ذكر بتذكير مستقل)"))
         c.addView(Ui.body(ctx, "فعّل ما تريد، ولكل ذكر فاصله وصوته الخاص. كل عبارة وردت بنصها في الحديث المذكور تحتها من بيانات البخاري ومسلم المضمّنة، ولا نكتب نصًا من عندنا. التذكير يصلك كإشعار، ولا يصل في ساعات الهدوء.", 13f))
-        c.addView(Ui.muted(ctx, "الأذكار التي لها مقطع صوتي: سبحان الله، الحمد لله، الله أكبر، سبحان الله وبحمده، لا حول ولا قوة إلا بالله، أستغفر الله وأتوب إليه، وسبحان الله والحمد لله ولا إله إلا الله والله أكبر. تسجيلها: " + ReminderSound.CREDIT_LINE + " كل مقطع مأخوذ بنصه مطابقًا للعبارة، دون تعديل. الأذكار التي ليس لها مقطع مطابق (لا إله إلا الله، أستغفر الله، سبحان الله العظيم، حسبنا الله ونعم الوكيل، لا إله إلا الله وحده لا شريك له، والصلاة على النبي ﷺ) تصلك بإشعار بلا صوت مسجَّل إلا لو اخترت أنت ملفًا."))
+                c.addView(Ui.muted(ctx, "مفيش مقاطع أذكار مضمّنة. الإشعار بيوصل بصوت الهاتف، ولو حابب تسمع ذكرًا بصوت تختار ملفًا من جهازك لكل نوع من شاشة أصوات التنبيه — ويفضل إنه ملف ليه إسناد معروف."))
         for (ph in ReminderSound.phrases(ctx)) {
             c.addView(Ui.divider(ctx))
             val title = if (ph.q != null) "الصلاة على النبي ﷺ" else ph.text

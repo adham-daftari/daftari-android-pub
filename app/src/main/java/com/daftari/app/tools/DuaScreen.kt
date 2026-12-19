@@ -144,8 +144,13 @@ class DuaScreen : ToolScreen() {
                 if (label.isNotBlank()) row.addView(body(label, 14f))
                 au.addView(row)
             }
-            au.addView(source(o.optString("credit")))
-            au.addView(source("OpenDua audio — رخصة " + o.optString("licence") + " — الملفات كما نُشرت"))
+            // ١٩ ديسمبر ٢٠٢٦: المقاطع اتشالت من الحزمة بقرار صاحبه — مش بنعرض إسناد
+            // لصوت مش موجود، ومش بنسيب زرار بيشغّل ملف اتشال.
+            if (clips.length() == 0) au.addView(note("مفيش مقاطع مسجّلة مضمّنة — المقاطع القديمة اتشالت. الدعاء بيتقرأ على الشاشة."))
+            else {
+                au.addView(source(o.optString("credit")))
+                au.addView(source("OpenDua audio — رخصة " + o.optString("licence") + " — الملفات كما نُشرت"))
+            }
         } catch (e: Throwable) { CrashGuard.log(e); au.addView(note("لم يُضف بعد — يحتاج مراجع")) }
         col.addView(au)
     }

@@ -78,13 +78,10 @@ object ReminderSound {
         return bundled(ctx, kind)
     }
     /** الصوت الافتراضي المضمّن (صوت صاحب التطبيق نفسه): لقبل الأذان وللإقامة فقط */
-    fun hasBundled(kind: String) = kind == "pre" || kind == "iqama" || kind in OPENDUA
-    /** عبارات لها مقطع مطابق بنصها تمامًا في تسجيلات OpenDua (محمد جمعة، CC BY 4.0). غيرها: بلا صوت مسجَّل. */
-    val OPENDUA = setOf("p1", "p3", "p4", "p6", "p7", "p8", "p10")
-    const val CREDIT = "Recitation by Muhammad Jumah for OpenDua."
-    const val LICENCE = "CC BY 4.0"
-    const val LICENCE_URL = "https://opendua.org/licence/audio"
-    val CREDIT_LINE get() = CREDIT + " " + LICENCE + " (" + LICENCE_URL + ")"
+    fun hasBundled(kind: String) = kind == "pre" || kind == "iqama"
+    // ١٩ ديسمبر ٢٠٢٦ — مقاطع أذكار OpenDua (صوت محمد جمعة) اتشالت من الحزمة بقرار صاحبه:
+    // «مش عاوز الشيخ ده خالص». الملفات والترخيص والإسناد خرجوا مع بعض — ملف مش موجود
+    // مايحتاجش إسناد. اللي بيفضل: الإشعار بصوت الهاتف، أو ملف يختاره المستخدم بنفسه.
     /**
      * صوت كل نوع إشعار من مكتبة الأصوات المضمّنة.
      * 2026-12-13: القائمة بقت فاضية بقرار التراخيص — مكتبة `assets/sounds` كانت مسحوبة من تطبيق تجاري
@@ -168,8 +165,8 @@ object ReminderSound {
     fun bundled(ctx: Context, kind: String): File? {
         if (!hasBundled(kind)) return null
         return try {
-            val out = File(File(ctx.filesDir, "rsound"), (if (kind in OPENDUA) "od_" else "default_") + kind + ".mp3")
-            val asset = if (kind in OPENDUA) "opendua/$kind.mp3" else "voice/${kind}_default.mp3"
+            val out = File(File(ctx.filesDir, "rsound"), "default_" + kind + ".mp3")
+            val asset = "voice/${kind}_default.mp3"
             if (!out.exists() || out.length() < 1000) { out.parentFile?.mkdirs(); ctx.assets.open(asset).use { i -> out.outputStream().use { o -> i.copyTo(o) } } }
             out.takeIf { it.length() > 1000 }
         } catch (e: Throwable) { null }

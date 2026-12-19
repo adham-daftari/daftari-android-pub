@@ -399,7 +399,6 @@ class LicencesScreen : ToolScreen() {
             col.addView(c)
         } catch (e: Throwable) { CrashGuard.log(e) }
         dump("أذان (ويكيميديا كومنز)", "adhan/sources.json")
-        dump("أذكار OpenDua", "opendua/sources.json")
         mosqueCredits(ctx, col)
         val r = Ui.card(ctx); r.addView(Ui.heading(ctx, "التلاوات"))
         r.addView(Ui.body(ctx, "تُبثّ من روابط mp3quran.net الرسمية مع اسم القارئ، ولا نحمّلها ولا نعيد توزيعها. ختمة الآية (الأحزاب 56) بصوت العفاسي اختيارية ومطفأة افتراضيًا ومن mp3quran.net بالبث فقط.", 13f))
