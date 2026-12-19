@@ -22,7 +22,10 @@ echo "SDK=$SDK" | tee "$OUT/sdk.txt"
 if [ "$SDK" -ge 33 ] 2>/dev/null; then adb shell pm grant com.daftari.app android.permission.POST_NOTIFICATIONS 2>&1 | tail -1; fi
 adb shell am force-stop com.android.permissioncontroller >/dev/null 2>&1
 adb shell input keyevent 4 >/dev/null 2>&1; sleep 1
-adb shell settings put secure enabled_notification_policy_access_packages com.daftari.app >/dev/null 2>&1
+for u in 0 current; do
+  adb shell settings put --user "$u" secure enabled_notification_policy_access_packages com.daftari.app >/dev/null 2>&1
+done
+adb shell dumpsys notification --noredact 2>/dev/null | grep -i "policy access" | head -3 > "$OUT/policy-access.txt"
 
 APP_DIR=$(adb shell run-as com.daftari.app pwd 2>/dev/null | tr -d '\r')
 echo "APP_DIR=$APP_DIR" > "$OUT/seed-audio.txt"
@@ -60,6 +63,7 @@ snap() { # $1 = tag
   adb shell dumpsys activity activities 2>/dev/null | grep -E 'mResumedActivity|topResumedActivity' | head -2 > "$OUT/$1-activity.txt"
   adb shell dumpsys notification --noredact 2>/dev/null > "$OUT/$1-notif-full.txt"
   grep -E "NotificationRecord.*daftari|AppSettings: com.daftari.app|mBypassDnd=true" "$OUT/$1-notif-full.txt" | head -6 > "$OUT/$1-notif.txt"
+  grep -oE "mId='adhan[^']*'[^}]*mImportance=[0-9]+[^}]*mSound=[^,]*" "$OUT/$1-notif-full.txt" | head -4 > "$OUT/$1-channels.txt"
   adb shell dumpsys audio 2>/dev/null | grep -E 'STREAM_ALARM|AudioFocus|Audio Focus|usage=USAGE_|streamVolume|zen mode|Ringer mode' | head -30 > "$OUT/$1-audio.txt"
   adb shell dumpsys media.audio_flinger 2>/dev/null | grep -E 'Tracks of which|active' | head -6 > "$OUT/$1-flinger.txt"
   adb logcat -d -t 600 2>/dev/null | grep -E 'DAFTARI_ADHAN' | tail -6 > "$OUT/$1-log.txt"
@@ -68,7 +72,9 @@ snap() { # $1 = tag
   echo "--- $1 ---"; cat "$OUT/$1-activity.txt" "$OUT/$1-log.txt" "$OUT/$1-crash.txt"
 }
 
-fire() { adb shell am broadcast -n com.daftari.app/.prayer.AdhanReceiver --es prayer المغرب --es kind adhan >/dev/null 2>&1; sleep 2; }
+# الرن من منبّه حقيقي جوه التطبيق، مش am broadcast: البرودكاست من الشل مابيديش
+# استثناء بدء خدمة أمامية (uidState: TRNB) فكان بيقول «الصوت ممنوع» بسبب الهارنس.
+fire() { adb shell am broadcast -n com.daftari.app/.prayer.AdhanReceiver --es prayer المغرب --es kind schedtest --ei secs 6 >/dev/null 2>&1; sleep 9; }
 
 lock()   { adb shell input keyevent 26 >/dev/null 2>&1; sleep 1; }
 unlock() { adb shell input keyevent 224 >/dev/null 2>&1; adb shell wm dismiss-keyguard >/dev/null 2>&1; sleep 1; }
@@ -113,6 +119,8 @@ for t in deny-fsi allow-fsi silent dnd dnd-override; do
     if grep -q "mayRing=" "$OUT/$t-log.txt" 2>/dev/null; then echo "$t: $(grep 'decide' "$OUT/$t-log.txt" | tail -1 | sed 's/.*DAFTARI_ADHAN: //')"; else echo "$t: NO-DECISION-LOG"; fi
     if grep -q "file=" "$OUT/$t-log.txt" 2>/dev/null; then echo "$t: $(grep 'file=' "$OUT/$t-log.txt" | tail -1 | sed 's/.*DAFTARI_ADHAN: //')"; else echo "$t: NO-FILE-LOG"; fi
     if [ -s "$OUT/$t-crash.txt" ]; then echo "$t: CRASH $(head -2 "$OUT/$t-crash.txt" | tr -s ' ')"; else echo "$t: no-crash"; fi
+    echo "$t: $(grep -c 'schedtest at=' "$OUT/$t-log.txt") alarm-lines"
+    cat "$OUT/$t-channels.txt" 2>/dev/null | sed "s/^/$t: chan /"
     echo "$t: flinger=$(head -1 "$OUT/$t-flinger.txt" | tr -s ' ')"
     echo "$t: $(grep -o 'channel=[a-z_]*' "$OUT/$t-notif.txt" | head -1) $(grep -o 'importance=[0-9]*' "$OUT/$t-notif.txt" | head -1)"
   } >> "$OUT/VERDICT.txt"

@@ -28,6 +28,25 @@ class AdhanReceiver : BroadcastReceiver() {
         val prayer = intent.getStringExtra(AdhanScheduler.EXTRA_PRAYER) ?: return
         val kind = intent.getStringExtra(AdhanScheduler.EXTRA_KIND) ?: "adhan"
         val prefs = Prefs(ctx)
+        // ١٩ ديسمبر ٢٠٢٦ — مسار فحص: بنجدول منبّه حقيقي بعد ثواني ونرجّع.
+        // ليه: `am broadcast` من الشل مابيديش استثناء بدء خدمة أمامية، فالفحص كان
+        // بيقول «الصوت ممنوع» بسبب الهارنس مش بسبب التطبيق. المنبّه بيدي الاستثناء.
+        if (kind == "schedtest") {
+            try {
+                val secs = intent.getIntExtra("secs", 8).coerceIn(3, 60)
+                val pi = PendingIntent.getBroadcast(ctx, 9001,
+                    Intent(ctx, AdhanReceiver::class.java)
+                        .putExtra(AdhanScheduler.EXTRA_PRAYER, prayer)
+                        .putExtra(AdhanScheduler.EXTRA_KIND, "adhan"),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                val am = ctx.getSystemService(android.app.AlarmManager::class.java)
+                val at = System.currentTimeMillis() + secs * 1000L
+                try { am.setExactAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, at, pi) }
+                catch (e: Throwable) { am.set(android.app.AlarmManager.RTC_WAKEUP, at, pi) }
+                android.util.Log.i("DAFTARI_ADHAN", "schedtest at=+" + secs + "s")
+            } catch (e: Throwable) { android.util.Log.i("DAFTARI_ADHAN", "schedtest failed=" + e) }
+            return
+        }
         if (kind in listOf(PrayerPlus.K_IQAMA, PrayerPlus.K_RESTORE, PrayerPlus.K_DHIKR, PrayerPlus.K_PHRASE, PrayerPlus.K_JUMUAH, PrayerPlus.K_FAST, PrayerPlus.K_BAR)) {
             try { PrayerPlus.handle(ctx, kind, prayer, prefs) } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
             return
