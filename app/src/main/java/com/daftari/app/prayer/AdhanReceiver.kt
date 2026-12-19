@@ -93,6 +93,13 @@ class AdhanReceiver : BroadcastReceiver() {
             try { nm.notify(910000 + prayer.hashCode(), nb.build()) } catch (e: SecurityException) {}
             return
         }
+        // ١٩ ديسمبر ٢٠٢٦ — التصريحات مرفوعة فوق سلسلة الإشعارات عشان قسم الصوت
+        // تحت يقرا نتيجة محاولة التشغيل والقناة اللي اتنشرت بيها.
+        var custom: String? = null
+        var playOk = false
+        var playErr: String? = null
+        var ch: String = DaftariApp.CH_FULL
+
         if (kind == "reminder") {
             // وقت الأذان الفعلي للصلاة دي + اسم المدينة، عشان {الوقت} و{المدينة} يتملوا بقيم حقيقية.
             val adhanTime = try {
@@ -159,14 +166,14 @@ class AdhanReceiver : BroadcastReceiver() {
                 .setSmallIcon(R.drawable.ic_adhkar)
                 .setContentIntent(openPi).setAutoCancel(true)
         } else {
-            val custom = try { AdhanStore.fileFor(ctx, prayer) } catch (e: Throwable) { null }
+            custom = try { AdhanStore.fileFor(ctx, prayer) } catch (e: Throwable) { null }
             val choice = prefs.adhanChoice(prayer)
             // ١٩ ديسمبر ٢٠٢٦ (قرار صاحبه): الصوت بيتجرب **قبل** اختيار القناة. لو الخدمة
             // ما قدرتش تبدأ (ForegroundServiceStartNotAllowed على أندرويد ١٤) الإشعار
             // ما ينفعش يطلع ساكت — ينشر على قناة بصوت ويتكتب `fallback_channel`.
             val ringNow = if (kind == "adhan" && choice != "silent") AdhanRing.mayRingNow(ctx) else false
-            var playOk = false
-            var playErr: String? = null
+            playOk = false
+            playErr = null
             if (kind == "adhan" && ringNow && custom != null) {
                 try {
                     AdhanPlayService.play(ctx, custom, "صلاة " + prayer)
@@ -184,7 +191,7 @@ class AdhanReceiver : BroadcastReceiver() {
             // من مكان تاني غير التصفير. فالفرع ده كان مستحيل يتحقق. الاهتزاز الحقيقي في `adhanMode`.
             // القناة الساكتة مسموحة بس لما الصوت اشتغل فعلًا من الخدمة — مفيش صوت مزدوج،
             // ومفيش إشعار ساكت لما الصوت فشل.
-            val ch = if (choice == "silent") DaftariApp.CH_SILENT else if (custom != null && playOk) DaftariApp.CH_VIBRATE else if (custom != null) (if (prefs.adhanMode(prayer) == "vibrate") DaftariApp.CH_VIBRATE_PATTERN else DaftariApp.CH_FULL) else if (custom == null && prefs.adhanMode(prayer) == "vibrate") DaftariApp.CH_VIBRATE_PATTERN else when (prefs.adhanMode(prayer)) {
+            ch = if (choice == "silent") DaftariApp.CH_SILENT else if (custom != null && playOk) DaftariApp.CH_VIBRATE else if (custom != null) (if (prefs.adhanMode(prayer) == "vibrate") DaftariApp.CH_VIBRATE_PATTERN else DaftariApp.CH_FULL) else if (custom == null && prefs.adhanMode(prayer) == "vibrate") DaftariApp.CH_VIBRATE_PATTERN else when (prefs.adhanMode(prayer)) {
                 "short" -> DaftariApp.CH_SHORT
                 "silent" -> DaftariApp.CH_SILENT
                 else -> DaftariApp.CH_FULL
