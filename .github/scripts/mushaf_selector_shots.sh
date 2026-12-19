@@ -52,7 +52,23 @@ sys.exit(1)
 PY
 }
 
-# ١) المُنتقي: بند «الرواية» مفتوح والقايمة ظاهرة
+# ١) الدايرة ⓘ — الأول، قبل أي تفاعل بيفتح قايمة
+dump info-base
+INFO=$(tap_node "$OUT/info-base.xml" "معلومات الطبعة" desc)
+if [ -n "$INFO" ]; then
+  adb shell input tap $INFO >/dev/null 2>&1; sleep 3
+  dump info-open
+  adb exec-out screencap -p > "$OUT/info.png"
+  grep -o 'text="[^"]*"' "$OUT/info-open.xml" | sed 's/text="//;s/"$//' | grep -v '^$' > "$OUT/info-open-texts.txt"
+  echo "info: opened tap=$INFO" >> "$OUT/VERDICT.txt"
+  grep -E "الأسطر|طبعة|ترخيص|رواية|مصدر" "$OUT/info-open-texts.txt" | head -8 | sed 's/^/info: /' >> "$OUT/VERDICT.txt"
+else
+  echo "info: NOT-FOUND (مفيش عنصر content-desc فيه «معلومات الطبعة»)" >> "$OUT/VERDICT.txt"
+  grep -o 'content-desc="[^"]*"' "$OUT/info-base.xml" | sort -u | head -20 > "$OUT/info-descs.txt"
+fi
+
+# ٢) المُنتقي — بعد ما نقفل الحوار بـBack: بند «الرواية» مفتوح والقايمة ظاهرة
+adb shell input keyevent 4 >/dev/null 2>&1; sleep 1
 dump selector-base
 grep -o 'text="[^"]*"' "$OUT/selector-base.xml" | sed 's/text="//;s/"$//' | grep -v '^$' > "$OUT/selector-base-texts.txt"
 # المُنتقي في PopupMenu على زرار الـoverflow (MushafFragment سطر ١٧٨: «الرواية: …» id=7)،
@@ -74,21 +90,6 @@ if [ -n "$ROW" ]; then
   adb shell input keyevent 4 >/dev/null 2>&1; sleep 2
 else
   echo "selector: NOT-FOUND (مفيش بند فيه «الرواية»)" >> "$OUT/VERDICT.txt"
-fi
-
-# ٢) الدايرة ⓘ
-dump info-base
-INFO=$(tap_node "$OUT/info-base.xml" "معلومات الطبعة" desc)
-if [ -n "$INFO" ]; then
-  adb shell input tap $INFO >/dev/null 2>&1; sleep 3
-  dump info-open
-  adb exec-out screencap -p > "$OUT/info.png"
-  grep -o 'text="[^"]*"' "$OUT/info-open.xml" | sed 's/text="//;s/"$//' | grep -v '^$' > "$OUT/info-open-texts.txt"
-  echo "info: opened tap=$INFO" >> "$OUT/VERDICT.txt"
-  grep -E "الأسطر|طبعة|ترخيص|رواية|مصدر" "$OUT/info-open-texts.txt" | head -8 | sed 's/^/info: /' >> "$OUT/VERDICT.txt"
-else
-  echo "info: NOT-FOUND (مفيش عنصر content-desc فيه «معلومات الطبعة»)" >> "$OUT/VERDICT.txt"
-  grep -o 'content-desc="[^"]*"' "$OUT/info-base.xml" | sort -u | head -20 > "$OUT/info-descs.txt"
 fi
 
 cat "$OUT/VERDICT.txt"
