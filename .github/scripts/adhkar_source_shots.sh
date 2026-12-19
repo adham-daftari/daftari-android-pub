@@ -77,8 +77,19 @@ exec 3< /tmp/groups.txt
 while IFS= read -r gname <&3; do
   i=$((i+1))
   [ -z "$gname" ] && continue
-  P=$(tap_text "$OUT/adhkar-index.xml" "$gname")
-  if [ -z "$P" ]; then echo "group$i: NOT-FOUND-IN-INDEX ($gname)" >> "$OUT/VERDICT.txt"; continue; fi
+  # الفهرس قايمة بتتسكرول: ١٥ باب بس ظاهرين في الشجرة، والباقي كان بيرجع
+  # NOT-FOUND لأنهم تحت الشاشة. بنسكرول لحد ما الاسم يظهر.
+  P=""
+  try=0
+  while [ "$try" -lt 30 ]; do
+    P=$(tap_text "$OUT/adhkar-index.xml" "$gname")
+    [ -n "$P" ] && break
+    adb shell input swipe 360 1300 360 520 220 >/dev/null 2>&1
+    sleep 1
+    dump adhkar-index
+    try=$((try+1))
+  done
+  if [ -z "$P" ]; then echo "group$i: NOT-FOUND-AFTER-SCROLL ($gname) swipes=$try" >> "$OUT/VERDICT.txt"; continue; fi
   adb shell input tap $P >/dev/null 2>&1; sleep 6
   dump "bab$i"
   adb logcat -d -t 400 2>/dev/null | grep "DAFTARI_ADHKAR" | tail -60 > "$OUT/bab$i-cards.txt"
@@ -109,7 +120,10 @@ for e in ents:
 print('bab%s (%s): source_lines_shown=%d of %d%s' % (idx, gname, shown, len(ents),
       ('  missing=' + ','.join(missing[:6])) if missing else ''))
 PY
-  adb shell input keyevent 4 >/dev/null 2>&1; sleep 2
+  # نرجع للفهرس من الأول (من غير سكرول متراكم) للباب اللي بعده
+  adb shell am start -n com.daftari.app/.MainActivity --es route AdhkarFragment >/dev/null 2>&1
+  sleep 4
+  dump adhkar-index
 done
 exec 3<&-
 
