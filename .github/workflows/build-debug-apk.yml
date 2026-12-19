@@ -173,6 +173,12 @@ jobs:
       # متسجّلين على `check` مش على `assembleDebug` (قرار 18 ديسمبر) عشان ما يوقفوش
       # بناء الـAPK — بس لازم يتشغّلوا فعلًا، وإلا يبقوا نائبين بلبس تاني.
       # الترتيب مقصود: بعد رفع الـAPK، فأي فشل هنا مش بيضيّع الـAPK.
+      # ١٩ ديسمبر ٢٠٢٦ — بوابة: أي «TODO(» جوه نص ظاهر للمستخدم = فشل البناء.
+      # العلامة دي كلام مبرمج بيتعرض على الشاشة، ومش المفروض توصل لبناء بيفتحه صاحبه.
+      # التعليقات (// · /* */ · KDoc) مسموحة — مش بتوصل للمستخدم.
+      - name: TODO markers (user-visible text)
+        run: python3 tools/verify/todo-visible-check.py --root .
+
       - name: Guards (digits · sync-classification · routes-placement · accent-text)
         run: |
           set +e
