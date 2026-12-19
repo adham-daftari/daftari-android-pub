@@ -85,7 +85,7 @@ jobs:
         env:
           LANG: C.UTF-8
           LC_ALL: C.UTF-8
-        run: gradle --no-daemon --stacktrace :app:testDebugUnitTest --tests 'com.daftari.app.AdhanRingMatrixTest'
+        run: gradle --no-daemon --stacktrace :app:testDebugUnitTest
 
       # ١٩ ديسمبر ٢٠٢٦ — توزيع الدرجات من run_verify.sh على أثر حقيقي: الـAPK ونواتج
       # الترجمة اللي على الـrunner. ده القياس اللي بيتقرا، مش بوابة بوقف البناء
