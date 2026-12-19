@@ -12,6 +12,11 @@ adb root >/dev/null 2>&1 || true
 sleep 2
 adb wait-for-device || true
 adb shell settings put system screen_off_timeout 600000 >/dev/null 2>&1 || true
+# ١٩ ديسمبر ٢٠٢٦: لقطات ٥٠٥٣١٣٧٠٨٨٩ طلعت كلها لحوار إذن الإشعارات مش لشاشة المواقيت.
+# الإذن بيتمنح قبل التصوير، ولو الحوار ظهر تاني اللقطة بتتكتب BLOCKED بدل ما تعدّي.
+SDK=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
+if [ "$SDK" -ge 33 ] 2>/dev/null; then adb shell pm grant com.daftari.app android.permission.POST_NOTIFICATIONS 2>&1 | tail -1; fi
+adb shell am force-stop com.android.permissioncontroller >/dev/null 2>&1
 
 # ٢١ يونيو ٢٠٢٦ — الشمس في أوسلو ما بتنزلش تحت زاوية الفجر في اليوم ده.
 adb shell "date 062112002026.00" >/dev/null 2>&1 || true
@@ -38,7 +43,15 @@ EOF
   adb shell uiautomator dump /sdcard/p.xml >/dev/null 2>&1
   adb pull /sdcard/p.xml "$OUT/$1.xml" >/dev/null 2>&1
   echo "--- $1 ---"
-  grep -o 'text="[^"]*"' "$OUT/$1.xml" 2>/dev/null | grep -E 'مقدّرة|مقدرة|فجر|أوسلو|القاهرة' | head -5
+  if grep -q "send you notifications" "$OUT/$1.xml" 2>/dev/null; then
+    echo "$1: BLOCKED-BY-PERMISSION-DIALOG"
+    adb shell input tap 540 1200 >/dev/null 2>&1; sleep 3
+    adb exec-out screencap -p > "$OUT/$1.png"
+    adb shell uiautomator dump /sdcard/p.xml >/dev/null 2>&1
+    adb pull /sdcard/p.xml "$OUT/$1.xml" >/dev/null 2>&1
+    grep -q "send you notifications" "$OUT/$1.xml" 2>/dev/null && echo "$1: STILL-BLOCKED"
+  fi
+  grep -o 'text="[^"]*"' "$OUT/$1.xml" 2>/dev/null | grep -E 'مقدّرة|مقدرة|فجر|أوسلو|القاهرة|حقيقي|موقع مخصص' | head -8
 }
 
 shoot oslo-hilat 4633628949113071678 4622242568543935031 أوسلو
