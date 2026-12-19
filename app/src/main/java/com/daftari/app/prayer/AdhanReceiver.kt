@@ -167,7 +167,12 @@ class AdhanReceiver : BroadcastReceiver() {
             // السياسة الجديدة بتكتم **الصوت** بس، مش الشاشة. من أندرويد ١٤ لازم المستخدم
             // يمنح استخدام الشاشة الكاملة؛ لو ما منحهاش بنسيب الإشعار العالي بدل ما نفشل بصمت.
             try {
-                val canFsi = if (android.os.Build.VERSION.SDK_INT >= 34) nm.canUseFullScreenIntent() else true
+                // compileSdk عندنا ٣٣، فـ`canUseFullScreenIntent` (API 34) مش في الـSDK.
+                // بنسألها بالانعكاس؛ لو مش موجودة (نسخة أقدم) السلوك الافتراضي هو السماح.
+                val canFsi = if (android.os.Build.VERSION.SDK_INT >= 34) {
+                    try { nm.javaClass.getMethod("canUseFullScreenIntent").invoke(nm) as? Boolean ?: true }
+                    catch (x: Throwable) { true }
+                } else true
                 if (canFsi) {
                     val fsPi = PendingIntent.getActivity(ctx, 3, AdhanFullScreen.intent(ctx, prayer),
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
