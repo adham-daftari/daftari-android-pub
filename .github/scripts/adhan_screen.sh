@@ -30,12 +30,14 @@ adb logcat -c >/dev/null 2>&1 || true
 
 echo "=== فتح شاشة الأذان ==="
 adb shell am start -n com.daftari.app/.prayer.AdhanFullScreen \
-  --es prayer "$PRAYER" --el duration_ms 30000 2>&1 | tail -3
+  --es prayer "$PRAYER" --el duration_ms 60000 2>&1 | tail -3
 sleep 4
 
 adb exec-out screencap -p > "$OUT/adhan-01.png"
 
 echo "=== تسجيل ٢٢ ثانية ==="
+# 60s duration so the whole 22s recording stays on the adhan screen (last run the
+# screen closed at 30s and the last 2s of the video showed the launcher).
 adb shell screenrecord --time-limit 22 --bit-rate 6000000 /sdcard/adhan.mp4 &
 REC=$!
 sleep 9
