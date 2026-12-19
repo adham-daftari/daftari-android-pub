@@ -60,6 +60,7 @@ class PrayerFragment : Fragment() {
         }
         b.btnMethod.setOnClickListener { pickMethod() }
         b.btnMadhhab.setOnClickListener { pickMadhhab() }
+        b.btnHighLat.setOnClickListener { pickHighLat() }
         b.btnOffsets.setOnClickListener { pickOffsets() }
         b.btnPreReminder.setOnClickListener { pickPreReminder() }
         b.btnPlus.setOnClickListener { parentFragmentManager.beginTransaction().replace(com.daftari.app.R.id.container, PrayerPlusFragment()).addToBackStack(null).commit() }
@@ -72,6 +73,14 @@ class PrayerFragment : Fragment() {
         b.tvCity.text = prefs.cityName
         b.btnMethod.text = "طريقة الحساب: " + (PrayerEngine.METHODS[prefs.method] ?: prefs.method)
         b.btnMadhhab.text = "مذهب العصر: " + (if (prefs.madhhab == "HANAFI") "حنفي" else "شافعي/جمهور")
+        // ١٩ ديسمبر ٢٠٢٦: قاعدة خطوط العرض العالية بتظهر بس فوق ٤٨° — القاهرة وجدة ما يشوفوهاش.
+        val highLat = Math.abs(prefs.lat) > 48.0
+        b.btnHighLat.visibility = if (highLat) View.VISIBLE else View.GONE
+        if (highLat) {
+            val city = PrayerEngine.referenceCityName(prefs, LocalDate.now())
+            b.btnHighLat.text = "خطوط العرض العالية: " + PrayerEngine.highLatLabel(PrayerEngine.ruleOf(prefs)) +
+                (if (city.isNotEmpty()) " (" + city + ")" else "")
+        }
         b.btnPreReminder.text = if (prefs.preReminderMin == 0) "تذكير قبل الأذان: مغلق"
             else "تذكير قبل الأذان بـ " + U.digits("${prefs.preReminderMin}", ar) + " دقيقة"
         // كل تاريخ في سطر واحد مستقل: لا يُقطع يوم الشهر عن شهره، ولا شرطة بينهما.
@@ -153,6 +162,27 @@ class PrayerFragment : Fragment() {
         AlertDialog.Builder(requireContext()).setTitle("مذهب العصر")
             .setItems(arrayOf("شافعي/جمهور", "حنفي")) { _, w -> prefs.madhhab = if (w == 1) "HANAFI" else "SHAFI"; AdhanScheduler.reschedule(requireContext()); refresh() }.show()
     }
+    /**
+     * ١٩ ديسمبر ٢٠٢٦ — قاعدة خطوط العرض العالية. القاعدة دي **حكم شرعي مش تفضيل**،
+     * فأساسها مكتوب على الشاشة، والافتراضي «أقرب بلد» بقرار صاحبه.
+     */
+    private fun pickHighLat() {
+        val names = PrayerEngine.HIGH_LAT.values.toTypedArray()
+        val keys = PrayerEngine.HIGH_LAT.keys.toTypedArray()
+        val cur = PrayerEngine.ruleOf(prefs)
+        val idx = keys.indexOf(cur).coerceAtLeast(0)
+        val msg = "فوق خط عرض ٤٨° في الصيف (وأحيانًا الشتاء) الشمس ما بتوصلش زاوية الفجر ولا العشاء، " +
+            "فالفجر والعشاء مش بيتحسبوا بالزاوية. القاعدة الافتراضية «أقرب بلد»: بتتاخد مواقيت أقرب مدينة " +
+            "شمسها النهارده بتوصل الزاوية، واسم المدينة بيتكتب تحت المواقيت. «سُبع الليل» قاعدة معتبرة عند " +
+            "بعض العلماء وبتفضل متاحة. الهيئات بتختلف في القاعدة دي، والقول بالاحتياط فيها معروف."
+        AlertDialog.Builder(requireContext()).setTitle("خطوط العرض العالية")
+            .setSingleChoiceItems(names, idx) { d, w ->
+                PrayerEngine.setRule(prefs, keys[w]); AdhanScheduler.reschedule(requireContext()); refresh(); d.dismiss()
+            }
+            .setMessage(msg)
+            .setNegativeButton("إغلاق", null).show()
+    }
+
     private fun pickOffsets() {
         val col = LinearLayout(requireContext()); col.orientation = LinearLayout.VERTICAL
         val pad = (16 * resources.displayMetrics.density).toInt(); col.setPadding(pad, 0, pad, 0)

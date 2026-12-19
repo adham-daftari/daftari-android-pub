@@ -91,6 +91,11 @@
             <com.google.android.material.button.MaterialButton
     android:id="@+id/btnMadhhab" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="@dimen/space_48" android:layout_marginTop="@dimen/space_s" android:textColor="@color/heading" android:textSize="@dimen/text_13" android:textAllCaps="false" app:strokeColor="@color/line" app:cornerRadius="@dimen/space_22"
 />
+            <!-- ١٩ ديسمبر ٢٠٢٦: قاعدة خطوط العرض العالية. مخفي افتراضيًا وبيظهر بس لما
+                 المكان فعلاً محتاجها (فوق ٤٨°)، عشان مستخدم القاهرة ما يتلخبطش. -->
+            <com.google.android.material.button.MaterialButton
+    android:id="@+id/btnHighLat" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="@dimen/space_48" android:layout_marginTop="@dimen/space_s" android:visibility="gone" android:textColor="@color/heading" android:textSize="@dimen/text_13" android:textAllCaps="false" app:strokeColor="@color/line" app:cornerRadius="@dimen/space_22"
+/>
             <com.google.android.material.button.MaterialButton
     android:id="@+id/btnOffsets" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="@dimen/space_48" android:layout_marginTop="@dimen/space_s" android:text="تعديل الدقائق لكل صلاة" android:textColor="@color/heading" android:textSize="@dimen/text_13" android:textAllCaps="false" app:strokeColor="@color/line" app:cornerRadius="@dimen/space_22"
 />

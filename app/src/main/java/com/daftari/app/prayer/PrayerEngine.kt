@@ -63,16 +63,72 @@ object PrayerEngine {
     )
 
     /**
-     * قواعد العرض العالي. **الافتراضي بقى «سُبع الليل»** —
-     * قرار مؤقت قابل للرجوع (17 ديسمبر 2026): «أقرب الأيام» بتختار يوم مرجعي
-     * قريب من الحد فبتدي فجر قبل نص الليل وعشاء بعده، والهامش الصفري غير مستقر عدديًا.
-     * المالك هيقرر النهائي بعد ما يشوف الأرقام.
+     * قواعد العرض العالي.
+     *
+     * **الافتراضي (قرار صاحبه ١٩ ديسمبر ٢٠٢٦): «أقرب بلد»** — مواقيت أقرب مدينة ليها ليل
+     * حقيقي في اليوم ده، والمدينة بتتسمّى على الشاشة. و«سُبع الليل» بيفضل متاح لأن في
+     * علماء بيقولوا بيه، بس مش الافتراضي.
+     *
+     * «أقرب الأيام» (AQRAB) حاجة تانية: يوم مرجعي قريب من الحد، مش مدينة.
      */
     val HIGH_LAT = linkedMapOf(
+        "CITY" to "أقرب بلد",
         "SEVENTH" to "سُبع الليل",
         "AQRAB" to "أقرب الأيام",
         "MIDDLE" to "نصف الليل"
     )
+
+    /**
+     * مدن مرجعية لقاعدة «أقرب بلد»: (الاسم، خط العرض، خط الطول).
+     * التعريف: **أقرب مدينة بالمسافة على سطح الأرض، من المدن اللي شمسها النهارده
+     * بتوصل زاوية الفجر** (يعني عندها فجر وعشاء بالحساب، مش بالقاعدة).
+     */
+    private val REF_CITIES = listOf(
+        Triple("مكة المكرمة", 21.4225, 39.8262), Triple("المدينة المنورة", 24.4686, 39.6142),
+        Triple("الرياض", 24.7136, 46.6753), Triple("القاهرة", 30.0444, 31.2357),
+        Triple("الخرطوم", 15.5007, 32.5599), Triple("الدار البيضاء", 33.5731, -7.5898),
+        Triple("تونس", 36.8065, 10.1815), Triple("الجزائر", 36.7538, 3.0588),
+        Triple("بيروت", 33.8938, 35.5018), Triple("عمّان", 31.9539, 35.9106),
+        Triple("بغداد", 33.3152, 44.3661), Triple("دبي", 25.2048, 55.2708),
+        Triple("إستانبول", 41.0082, 28.9784), Triple("طهران", 35.6892, 51.3890),
+        Triple("كراتشي", 24.8607, 67.0011), Triple("دلهي", 28.6139, 77.2090),
+        Triple("كوالالمبور", 3.1390, 101.6869), Triple("جاكرتا", -6.2088, 106.8456),
+        Triple("مدريد", 40.4168, -3.7038), Triple("روما", 41.9028, 12.4964),
+        Triple("أثينا", 37.9838, 23.7275), Triple("لندن", 51.5074, -0.1278),
+        Triple("برلين", 52.5200, 13.4050), Triple("موسكو", 55.7558, 37.6173),
+        Triple("نيويورك", 40.7128, -74.0060), Triple("شيكاغو", 41.8781, -87.6298),
+        Triple("لوس أنجلوس", 34.0522, -118.2437), Triple("تورنتو", 43.6532, -79.3832),
+        Triple("مكسيكو سيتي", 19.4326, -99.1332), Triple("ساو باولو", -23.5505, -46.6333),
+        Triple("كيب تاون", -33.9249, 18.4241), Triple("نيروبي", -1.2921, 36.8219),
+        Triple("طوكيو", 35.6762, 139.6503), Triple("سيدني", -33.8688, 151.2093),
+        Triple("أوسلو", 59.9139, 10.7522), Triple("ستوكهولم", 59.3293, 18.0686),
+        Triple("هلسنكي", 60.1699, 24.9384), Triple("ريكيافيك", 64.1466, -21.9426),
+        Triple("أنكوريج", 61.2181, -149.9003), Triple("إيكالويت", 63.7467, -68.5170)
+    )
+
+    /** المسافة بالكيلومتر بين نقطتين على سطح الأرض (هافرساين). */
+    private fun km(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+        val r = 6371.0
+        val p1 = Math.toRadians(lat1); val p2 = Math.toRadians(lat2)
+        val dp = p2 - p1; val dl = Math.toRadians(lon2 - lon1)
+        val a = Math.sin(dp / 2) * Math.sin(dp / 2) +
+            Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) * Math.sin(dl / 2)
+        return 2 * r * Math.asin(Math.min(1.0, Math.sqrt(a)))
+    }
+
+    /** المدينة المرجعية لليوم ده، أو null لو مفيش مدينة عندها فجر محسوب. */
+    fun nearestCity(lat: Double, lon: Double, method: String, madhhab: String, date: LocalDate): Triple<String, Double, Double>? =
+        try {
+            REF_CITIES
+                .filter { angleReached(it.second, it.third, method, madhhab, date) }
+                .minByOrNull { km(lat, lon, it.second, it.third) }
+        } catch (e: Throwable) { null }
+
+    /** اسم المدينة المرجعية لليوم (للعرض) — فاضي لو القاعدة مش شغّالة أو مفيش مدينة. */
+    fun referenceCityName(prefs: Prefs, date: LocalDate): String =
+        if (angleReached(prefs.lat, prefs.lon, prefs.method, prefs.madhhab, date)) ""
+        else if (ruleOf(prefs) != "CITY") ""
+        else nearestCity(prefs.lat, prefs.lon, prefs.method, prefs.madhhab, date)?.first ?: ""
 
     fun highLatLabel(code: String): String = HIGH_LAT[code] ?: HIGH_LAT["SEVENTH"]!!
 
@@ -147,7 +203,7 @@ object PrayerEngine {
      * قاعدة العرض العالي: `SEVENTH` (افتراضي مؤقت) أو `AQRAB` أو `MIDDLE`.
      * حارس: الفجر والعشاء مايطلعوش نفس اللحطة — لو حصل، الاتنين مايرجعوش خالص.
      */
-    fun timesFor(lat: Double, lon: Double, method: String, madhhab: String, date: LocalDate, zone: ZoneId = ZoneId.systemDefault(), rule: String = "SEVENTH"): Map<String, Date> {
+    fun timesFor(lat: Double, lon: Double, method: String, madhhab: String, date: LocalDate, zone: ZoneId = ZoneId.systemDefault(), rule: String = "CITY"): Map<String, Date> {
         // الأساس دايمًا بقاعدة «نصف الليل»: لو الزاوية اتحققت، المكتبة بترجّع وقت الزاوية الصافي
         // (اتأكد بالتجربة: القاهرة 21 يونيو = 04:18 / 21:30). قاعدة العرض العالي بتتطبّق **بعد كده**
         // وبس لما الزاوية ماتكونش اتحققت — عشان القاهرة ماتتغيرش لما نغير القاعدة.
@@ -165,6 +221,22 @@ object PrayerEngine {
                 "MIDDLE" -> if (sunrise != null && maghrib != null && nightF > 0 && nightI > 0) {
                     fajr = Date(sunrise.time - nightF / 2)
                     isha = Date(maghrib.time + nightI / 2)
+                }
+                "CITY" -> {
+                    // أقرب بلد: مواقيت أقرب مدينة ليها فجر محسوب النهارده، باسمها على الشاشة.
+                    val c = nearestCity(lat, lon, method, madhhab, date)
+                    var applied = false
+                    if (c != null) {
+                        val r = rawTimes(c.second, c.third, method, madhhab, date, "MIDDLE")
+                        val rf = r.fajr; val ri = r.isha
+                        if (rf != null && ri != null) { fajr = rf; isha = ri; applied = true }
+                    }
+                    // مفيش مدينة مرجعية → **سُبع الليل** (والشاشة بتقول إن الوقت تقديري).
+                    // ما ينفعش نسيب قيم «نصف الليل» من الحساب الأول: دي قاعدة تالتة مش بديل.
+                    if (!applied && sunrise != null && maghrib != null && nightF > 0 && nightI > 0) {
+                        fajr = Date(sunrise.time - nightF / 7)
+                        isha = Date(maghrib.time + nightI / 7)
+                    }
                 }
                 "AQRAB" -> {
                     val ref = nearestReachedDay(lat, lon, method, madhhab, date)
@@ -224,7 +296,7 @@ object PrayerEngine {
     /** قاعدة العرض العالي المحفوظة — بتتقرا من التفضيلات العامة عشان ما نلمسش Prefs.kt. */
     fun ruleOf(prefs: Prefs): String {
         val v = try { prefs.getS("highLatRule") } catch (e: Throwable) { null }
-        return if (v.isNullOrBlank() || !HIGH_LAT.containsKey(v)) "SEVENTH" else v
+        return if (v.isNullOrBlank() || !HIGH_LAT.containsKey(v)) "CITY" else v
     }
 
     fun setRule(prefs: Prefs, code: String) {
@@ -238,7 +310,15 @@ object PrayerEngine {
      */
     fun ruleLine(prefs: Prefs, date: LocalDate): String {
         if (angleReached(prefs.lat, prefs.lon, prefs.method, prefs.madhhab, date)) return ""
-        return "الفجر والعشاء بقاعدة «" + highLatLabel(ruleOf(prefs)) + "» — الشمس النهارده مش بتوصل زاوية الفجر هنا. الهيئات بتختلف في القاعدة دي."
+        val r = ruleOf(prefs)
+        if (r == "CITY") {
+            val city = referenceCityName(prefs, date)
+            return if (city.isNotEmpty())
+                "الفجر والعشاء بمواقيت «" + city + "» — أقرب مدينة شمسها النهارده بتوصل زاوية الفجر. الشمس هنا مش بتوصلها. الهيئات بتختلف في القاعدة دي."
+            else
+                "الفجر والعشاء بقاعدة «سُبع الليل» — مفيش مدينة مرجعية مناسبة، فالوقتان تقديريان. الهيئات بتختلف في القاعدة دي."
+        }
+        return "الفجر والعشاء بقاعدة «" + highLatLabel(r) + "» — الشمس النهارده مش بتوصل زاوية الفجر هنا. الهيئات بتختلف في القاعدة دي."
     }
 
     /** تعذّر الحساب؟ الشاشة تعرض رسالة بدل أرقام. */
