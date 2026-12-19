@@ -239,6 +239,12 @@ class AdhkarBabScreen : Fragment() {
             // ١٩ ديسمبر ٢٠٢٦ (قرار صاحبه): لو فيه مصدر مراجَع للذكر، السطر بيبقى `source_line`
             // **حرفيًا** من `adhkar_sources.json` — ما يتجمّعش من حقول. والقديم يفضل رجوع.
             val mapped = com.daftari.app.library.AdhkarSources.of(ctx, e.id)
+            // ١٩ ديسمبر ٢٠٢٦ — تشخيص: أي مدخل بيرسم، وهل لقى مصدر. بيتقرا من logcat
+            // في الفحص عشان «السطر مش ظاهر» يبان سببه مش يتخمّن.
+            try {
+                android.util.Log.i("DAFTARI_ADHKAR", "card id=" + e.id + " mapped=" + (mapped != null) +
+                    " type=" + (mapped?.type ?: "-"))
+            } catch (x: Throwable) { }
             val srcLine = mapped?.sourceLine?.takeIf { it.isNotBlank() }
                 ?: listOf(e.source, e.bab, e.number?.let { U.digits(it.toString()) })
                     .filter { !it.isNullOrBlank() }.joinToString(" • ")

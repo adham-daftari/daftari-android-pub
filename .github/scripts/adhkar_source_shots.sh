@@ -81,6 +81,7 @@ while IFS= read -r gname <&3; do
   if [ -z "$P" ]; then echo "group$i: NOT-FOUND-IN-INDEX ($gname)" >> "$OUT/VERDICT.txt"; continue; fi
   adb shell input tap $P >/dev/null 2>&1; sleep 6
   dump "bab$i"
+  adb logcat -d -t 400 2>/dev/null | grep "DAFTARI_ADHKAR" | tail -60 > "$OUT/bab$i-cards.txt"
   # لقطة لكل باب غالية؛ بنصوّر أول باب بس وبنعدّ الشجرة في الكل
   [ "$i" = "1" ] && adb exec-out screencap -p > "$OUT/bab1.png"
   # عدّ السطور المتوقعة لهذا الباب مقابل اللي ظهر في الشجرة
@@ -112,5 +113,37 @@ PY
 done
 exec 3<&-
 
-cat "$OUT/VERDICT.txt"
+# مجموع نهائي — عشان رن ناقص ما يبانش نجاح
+cat > /tmp/adhkar_total.py <<'TOT'
+import re, os
+
+verdict = 'adhkar-sources/VERDICT.txt'
+lines = []
+if os.path.exists(verdict):
+    lines = [l for l in open(verdict, encoding='utf-8').read().split('\n') if l.strip()]
+
+shown = total = groups = 0
+missing = []
+for l in lines:
+    m = re.search(r'source_lines_shown=(\d+) of (\d+)', l)
+    if m:
+        groups += 1
+        shown += int(m.group(1))
+        total += int(m.group(2))
+        mm = re.search(r'missing=([^\s]+)', l)
+        if mm:
+            missing += [x for x in mm.group(1).split(',') if x]
+
+want = 0
+if os.path.exists('/tmp/groups.txt'):
+    want = sum(1 for _ in open('/tmp/groups.txt', encoding='utf-8'))
+
+print('groups_expected=%d groups_measured=%d' % (want, groups))
+print('source_lines_shown=%d of %d' % (shown, total))
+print('missing_count=%d' % len(missing))
+print('missing=' + ','.join(missing[:100]))
+
+TOT
+python3 /tmp/adhkar_total.py > "$OUT/TOTAL.txt" 2>&1
+cat "$OUT/TOTAL.txt"
 echo "=== الناتج ==="; ls -l "$OUT"
