@@ -42,10 +42,13 @@ sleep 9
 adb exec-out screencap -p > "$OUT/adhan-02.png"
 sleep 9
 adb exec-out screencap -p > "$OUT/adhan-03.png"
+# الذاكرة والرسم وقت الشاشة **شغالة** — بعد ما تقفل بيبقي رقم تاني خالص.
+adb shell dumpsys meminfo com.daftari.app > "$OUT/meminfo-live.txt" 2>/dev/null || true
+adb shell dumpsys gfxinfo com.daftari.app > "$OUT/gfxinfo-live.txt" 2>/dev/null || true
 wait $REC
 adb pull /sdcard/adhan.mp4 "$OUT/adhan.mp4" 2>&1 | tail -2
 
-adb shell dumpsys meminfo com.daftari.app > "$OUT/meminfo.txt" 2>/dev/null || true
+adb shell dumpsys meminfo com.daftari.app > "$OUT/meminfo-after.txt" 2>/dev/null || true
 
 # ---------- آيات موضوعية: أسوأ حالة (آيات العذاب = قسم ٢٨، ٦٣٩ آية) ----------
 echo "=== آيات موضوعية: أول عرض ==="
@@ -71,9 +74,15 @@ adb logcat -d > "$OUT/logcat-adhan.txt" 2>/dev/null || true
 echo "=== DAFTARI_TOPIC ==="
 grep -h DAFTARI_TOPIC "$OUT/logcat-adhan.txt" 2>/dev/null | tail -10 || true
 
+echo "=== DAFTARI_ADHAN ==="
+grep -h DAFTARI_ADHAN "$OUT/logcat-adhan.txt" 2>/dev/null | tail -20 || true
+
 echo "=== الناتج ==="
 ls -l "$OUT" || true
-grep -E 'TOTAL|Native Heap|Dalvik Heap' "$OUT/meminfo.txt" 2>/dev/null | head -5 || true
+echo "--- ذاكرة وقت العرض ---"
+grep -E 'TOTAL|Native Heap|Dalvik Heap' "$OUT/meminfo-live.txt" 2>/dev/null | head -5 || true
+echo "--- ذاكرة بعد ما قفلت ---"
+grep -E 'TOTAL PSS' "$OUT/meminfo-after.txt" 2>/dev/null | head -2 || true
 
 if [ ! -s "$OUT/adhan.mp4" ]; then
   echo "ADHAN_RECORD=FAILED — مفيش فيديو"

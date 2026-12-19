@@ -109,6 +109,9 @@ jobs:
             adhan-shot/*.mp4
             adhan-shot/*.png
             adhan-shot/logcat-adhan.txt
-            adhan-shot/meminfo.txt
+            adhan-shot/meminfo-live.txt
+            adhan-shot/meminfo-after.txt
+            adhan-shot/gfxinfo-live.txt
+            adhan-shot/*.xml
           if-no-files-found: warn
           retention-days: 7

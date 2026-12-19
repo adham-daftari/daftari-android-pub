@@ -5,7 +5,9 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.AttributeSet
+import android.util.Log
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
@@ -36,6 +38,9 @@ class AdhanBackdrop @JvmOverloads constructor(c: Context, a: AttributeSet? = nul
         const val SLOT_MS = 9000L
         const val FADE_MS = 1200L
         const val ZOOM = 0.09f
+
+        /** سطر القياس اللي الـCI بيقراه. رقم مش مقاس = مش موجود. */
+        const val TAG = "DAFTARI_ADHAN"
 
         /**
          * الصور المتاحة. مكانها `res/drawable-nodpi` مش `assets`: البناء بيمسح
@@ -75,6 +80,11 @@ class AdhanBackdrop @JvmOverloads constructor(c: Context, a: AttributeSet? = nul
     private var at = 0
     private var running = false
     private var tick: Runnable? = null
+    private var t0 = 0L
+    private var swaps = 0
+    private var firstLogged = false
+    private var liveBytes = 0L
+    private val bytesOf = HashMap<ImageView, Long>()
 
     init {
         addView(front, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
@@ -87,10 +97,22 @@ class AdhanBackdrop @JvmOverloads constructor(c: Context, a: AttributeSet? = nul
         stop()
         files = list
         at = 0
+        swaps = 0
+        firstLogged = false
+        liveBytes = 0L
+        t0 = SystemClock.elapsedRealtime()
         running = true
-        load(front, files[0])
+        val ms = load(front, files[0])
+        Log.i(TAG, "slot=0 decode_ms=$ms bytes=$liveBytes size=" + width + "x" + height)
         kenBurns(front, 0)
         schedule()
+    }
+
+    /** بينده من الشاشة أول ما أول إطار يتصوّر فعلًا. */
+    fun markFirstFrame() {
+        if (firstLogged) return
+        firstLogged = true
+        if (t0 > 0) Log.i(TAG, "first_frame_ms=" + (SystemClock.elapsedRealtime() - t0))
     }
 
     fun stop() {
@@ -101,6 +123,8 @@ class AdhanBackdrop @JvmOverloads constructor(c: Context, a: AttributeSet? = nul
         front.setImageDrawable(null)
         back.setImageDrawable(null)
         back.alpha = 0f
+        bytesOf.clear()
+        liveBytes = 0L
     }
 
     private fun schedule() {
@@ -112,7 +136,11 @@ class AdhanBackdrop @JvmOverloads constructor(c: Context, a: AttributeSet? = nul
     private fun step() {
         if (!running || files.isEmpty()) return
         val next = files[(at + 1) % files.size]
-        load(back, next)
+        val t = SystemClock.elapsedRealtime()
+        val ms = load(back, next)
+        swaps++
+        Log.i(TAG, "swap=" + swaps + " decode_ms=" + ms + " bytes=" + liveBytes +
+                " at_ms=" + (t - t0))
         back.alpha = 0f
         kenBurns(back, at + 1)
         back.animate().alpha(1f).setDuration(FADE_MS)
@@ -125,6 +153,8 @@ class AdhanBackdrop @JvmOverloads constructor(c: Context, a: AttributeSet? = nul
                 back = old
                 back.alpha = 0f
                 back.setImageDrawable(null)
+                liveBytes -= (bytesOf[old] ?: 0L)
+                bytesOf[old] = 0L
                 at = (at + 1) % files.size
             }
             .start()
@@ -133,6 +163,9 @@ class AdhanBackdrop @JvmOverloads constructor(c: Context, a: AttributeSet? = nul
 
     /** حركة بطيئة: تكبير لو الصورة الزوجية، تصغير لو الفردية — ومش بتتكرر. */
     private fun kenBurns(v: ImageView, idx: Int) {
+        // الصورة الأولى بتتحرك قبل ما الـlayout يخلص، فالعرض لسه صفر و pivot بيروح
+        // على الركن الشمال. بنستنى القياس الأول عشان الحركة تطلع من نص الصورة.
+        if (v.width == 0) { v.post { kenBurns(v, idx) }; return }
         try {
             v.animate().cancel()
             val zoomIn = idx % 2 == 0
@@ -149,7 +182,9 @@ class AdhanBackdrop @JvmOverloads constructor(c: Context, a: AttributeSet? = nul
         } catch (e: Throwable) { CrashGuard.log(e) }
     }
 
-    private fun load(v: ImageView, resId: Int) {
+    /** بيرجّع زمن فكّ الترميز بالمللي، وبيسجّل اللي بقي في الذاكرة. */
+    private fun load(v: ImageView, resId: Int): Long {
+        val t = SystemClock.elapsedRealtime()
         try {
             val w = if (width > 0) width else resources.displayMetrics.widthPixels
             var sample = 1
@@ -160,7 +195,12 @@ class AdhanBackdrop @JvmOverloads constructor(c: Context, a: AttributeSet? = nul
             }
             val bmp: Bitmap? = BitmapFactory.decodeResource(resources, resId, opts)
             v.setImageBitmap(bmp)
+            val b = (bmp?.allocationByteCount ?: 0).toLong()
+            liveBytes -= (bytesOf[v] ?: 0L)
+            bytesOf[v] = b
+            liveBytes += b
         } catch (e: Throwable) { CrashGuard.log(e) }
+        return SystemClock.elapsedRealtime() - t
     }
 
     override fun onDetachedFromWindow() {

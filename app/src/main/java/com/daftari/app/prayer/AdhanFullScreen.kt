@@ -114,6 +114,19 @@ class AdhanFullScreen : Activity() {
 
         setContentView(root)
 
+        // قياس أول إطار معروض فعلًا. «الـonCreate خلص» مش دليل إن حاجة اترسمت.
+        try {
+            root.viewTreeObserver.addOnDrawListener(
+                object : android.view.ViewTreeObserver.OnDrawListener {
+                    override fun onDraw() {
+                        bg.markFirstFrame()
+                        root.post {
+                            try { root.viewTreeObserver.removeOnDrawListener(this) } catch (e: Throwable) {}
+                        }
+                    }
+                })
+        } catch (e: Throwable) { CrashGuard.log(e) }
+
         val list = AdhanBackdrop.pickFor(prayer, today.dayOfYear, 4)
         bg.post { bg.start(list) }
 
