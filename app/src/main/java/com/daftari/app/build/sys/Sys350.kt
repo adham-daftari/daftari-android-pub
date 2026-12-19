@@ -119,6 +119,8 @@ class Sys350 : Fragment() {
             S.kv(c, mk, "حجم النسخة", S2.n(lastPayload.length) + " حرف", bold = true)
             if (lastPayload.length <= 1500) {
                 val img = ImageView(c)
+                // ١٩ ديسمبر ٢٠٢٦: وصف وصول — كان صورة بلا وصف.
+                img.contentDescription = "رمز QR لنسخة النقل"
                 try {
                     img.setImageBitmap(com.daftari.app.tools.Qr.make(lastQr, 720))
                 } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }

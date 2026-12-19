@@ -51,9 +51,11 @@ class A11yIconTest {
             "blk2/family/Library.kt" to "contentDescription = \"حذف التصنيف\"",
             "blk2/pray/P22Qada.kt" to "إنقاص فائتة",
             "blk2/pray/P22Qada.kt" to "إضافة فائتة",
-            "build/blk4/B4Live5.kt" to "B4.circle(c, \"›\", 34).apply { contentDescription = null }",
-            "build/blk4/B4Wired3.kt" to "B4.circle(c, \"◉\", 44).apply { contentDescription = null }"
+            "build/blk4/B4Live5.kt" to "B4.circle(c, \"›\", 34).apply { contentDescription = null }"
         )
+        // ١٩ ديسمبر ٢٠٢٦: حالة B4Wired3 «◉» اتشالت — الملف مافيهوش «◉» ولا أي نداء circle
+        // بعد إعادة كتابة الشاشة، فالمتوقع كان بقايا كود اتمسح. اختبار على حاجة مش موجودة
+        // بيفضل أحمر من غير ما يحمي حاجة.
         val root = File(src(), "java/com/daftari/app")
         val missing = cases.filter { (f, needle) -> !File(root, f).readText().contains(needle) }
             .map { it.first + " → " + it.second }

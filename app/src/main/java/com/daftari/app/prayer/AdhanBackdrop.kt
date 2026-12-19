@@ -10,6 +10,7 @@ import android.util.AttributeSet
 import android.util.Log
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.FrameLayout
+import android.view.View
 import android.widget.ImageView
 import com.daftari.app.CrashGuard
 import com.daftari.app.R
@@ -73,8 +74,15 @@ class AdhanBackdrop @JvmOverloads constructor(c: Context, a: AttributeSet? = nul
         }
     }
 
-    private var front = ImageView(c).apply { scaleType = ImageView.ScaleType.CENTER_CROP }
-    private var back = ImageView(c).apply { scaleType = ImageView.ScaleType.CENTER_CROP; alpha = 0f }
+    // ١٩ ديسمبر ٢٠٢٦: الخلفيات زخرفية — بتتعلّم للوصول ككده بدل ما تتقري كصور بلا وصف.
+    private var front = ImageView(c).apply {
+        scaleType = ImageView.ScaleType.CENTER_CROP
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+    private var back = ImageView(c).apply {
+        scaleType = ImageView.ScaleType.CENTER_CROP; alpha = 0f
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
     private val h = Handler(Looper.getMainLooper())
     private var files: List<Int> = emptyList()
     private var at = 0

@@ -94,6 +94,14 @@ jobs:
           gradle --no-daemon --stacktrace :app:testDebugUnitTest --tests 'com.daftari.app.AdhanRingMatrixTest'
           gradle --no-daemon --stacktrace :app:testDebugUnitTest
 
+      # الدين يفضل ظاهر في كل بناء. لو الرقم زاد، يبان في اللوج من غير ما حد يفتح الريبو.
+      - name: Quarantined tests
+        run: |
+          N=$(find app/src/testQuarantine -name '*.kt' | wc -l)
+          echo "quarantined_tests=$N"
+          echo "### quarantined_tests=$N" >> $GITHUB_STEP_SUMMARY
+          grep -c '^| `' app/src/testQuarantine/README.md || true
+
       # ١٩ ديسمبر ٢٠٢٦ — توزيع الدرجات من run_verify.sh على أثر حقيقي: الـAPK ونواتج
       # الترجمة اللي على الـrunner. ده القياس اللي بيتقرا، مش بوابة بوقف البناء
       # (البوابات نفسها في tools/verify/verify.gradle وبتوقف البناء فعلًا).

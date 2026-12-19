@@ -123,6 +123,9 @@ class TasksFragment : Fragment() {
                 else h.v.tvTodoTitle.paintFlags and android.graphics.Paint.STRIKE_THRU_TEXT_FLAG.inv()
             val readonly = t.id.startsWith("s48:")
             h.v.tvTodoCheck.text = if (readonly) "•" else if (t.done) "☑" else "☐"
+            // ١٩ ديسمبر ٢٠٢٦: وصف وصول للمربع وزر الحذف (كانوا رموز بلا وصف).
+            h.v.tvTodoCheck.contentDescription = if (t.done) "المهمة مكتملة، اضغط لإرجاعها" else "المهمة غير مكتملة، اضغط لتعليمها كمكتملة"
+            h.v.tvTodoDel.contentDescription = "حذف المهمة"
             val time = if (t.dueMin >= 0) com.daftari.app.U.digits(java.lang.String.format(java.util.Locale.ROOT, " • %02d:%02d", t.dueMin / 60, t.dueMin % 60)) else ""
             h.v.tvTodoMeta.text = (if (t.dueDate.isEmpty()) "بدون تاريخ" else t.dueDate) + time
             h.v.tvTodoPri.text = when (t.priority) { 3 -> "عاجلة"; 2 -> "مهمة"; else -> "" }
