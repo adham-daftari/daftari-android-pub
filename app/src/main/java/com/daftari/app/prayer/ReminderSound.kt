@@ -133,7 +133,9 @@ object ReminderSound {
     fun library(ctx: Context): List<Snd> = try {
         val raw = try { ctx.assets.open("sounds/sounds.json").bufferedReader(Charsets.UTF_8).use { it.readText() } }
                   catch (e: java.io.FileNotFoundException) { null }
-        if (raw == null) emptyList() else {
+        // ١٩ ديسمبر ٢٠٢٦: المكتبة بتترجع فاضية بهدوء لو الملف مش موجود، فكل تنبيهات
+        // الأذكار بتبقى بلا صوت ومحدش عارف ليه. سطر واحد في اللوج بدل الصمت التام.
+        if (raw == null) { android.util.Log.i("DAFTARI_SOUND", "reminder_sound_library=empty"); emptyList() } else {
             val a = JSONObject(raw).getJSONArray("sounds")
             (0 until a.length()).map { val o = a.getJSONObject(it); Snd(o.getString("id"), o.getString("name"), o.getString("file")) }
         }
