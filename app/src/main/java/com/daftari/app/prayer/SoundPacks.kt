@@ -144,10 +144,10 @@ object SoundPacks {
 
     /** بيرجّع "" لو نجح، أو سبب الفشل. بينادي من خيط خلفي (شبكة). */
     fun downloadAndInstall(ctx: Context, p: Pack): String {
-        var part: File? = null
+        val d = File(dir(ctx), p.id)
+        val part = File(d, p.audio + ".part")
         try {
-            val d = File(dir(ctx), p.id); d.mkdirs()
-            part = File(d, p.audio + ".part")
+            d.mkdirs()
             val c = URL(p.url).openConnection() as HttpURLConnection
             c.connectTimeout = 15000; c.readTimeout = 30000
             c.setRequestProperty("User-Agent", UA)
@@ -167,7 +167,7 @@ object SoundPacks {
             return ""
         } catch (e: Throwable) {
             CrashGuard.log(e)
-            try { part?.delete() } catch (x: Throwable) {}
+            try { part.delete() } catch (x: Throwable) {}
             return "التنزيل فشل: " + (e.message ?: e.javaClass.simpleName)
         }
     }
