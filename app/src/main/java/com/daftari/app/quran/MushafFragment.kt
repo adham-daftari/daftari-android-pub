@@ -700,8 +700,27 @@ class MushafFragment : Fragment() {
                 // طولية بحجم خط بيعدّي العرض، فالفراغ بيتقسم فوق وتحت بالتساوي —
                 // يبان هامش صفحة مش نص واقع فوق. (مش توزيع على مسافات السطور:
                 // ٦ سطور على ١٧٩١ بكسل تبقى المسافة ٤–٥× حجم النص، وده بيبان مكسور.)
-                val pad = if (drawn in 1 until colH) (colH - drawn) / 2 else 0
-                if (box.paddingTop != pad) box.setPadding(box.paddingLeft, pad, box.paddingRight, pad)
+                // ١٩ ديسمبر ٢٠٢٦ (قرار صاحبه): الصفحة تملأ الإطار من فوق لتحت — مفيش
+                // توسيط رأسي ولا فراغ كبير فوق. الفراغ الزايد بيتوزّع **بين السطور**
+                // بسقف ٠٫٦ من ارتفاع السطر؛ والباقي بعد السقف يفضل تحت فوق رقم الصفحة.
+                var spare = colH - drawn
+                val nLines = box.childCount
+                val cap = (px * 0.6f).toInt()
+                var per = 0
+                if (spare > 0 && nLines > 1) {
+                    per = Math.min(spare / (nLines - 1), cap)
+                    if (per > 0) {
+                        for (i in 0 until nLines - 1) {
+                            val ch = box.getChildAt(i)
+                            val lp = ch.layoutParams as LinearLayout.LayoutParams
+                            if (lp.bottomMargin != per) { lp.bottomMargin = per; ch.layoutParams = lp }
+                        }
+                        spare -= per * (nLines - 1)
+                    }
+                }
+                if (box.paddingTop != 0 || box.paddingBottom != 0) box.setPadding(box.paddingLeft, 0, box.paddingRight, 0)
+                android.util.Log.e("DAFTARI_VFILL", "spare_before=" + (colH - drawn) + " per_gap=" + per +
+                    " cap=" + cap + " lines=" + nLines + " spare_after=" + spare + " left_at_top=0")
                 // «فيت» = الشرطين مع بعض. قياس الارتفاع لوحده كان بيقول true على
                 // صفحة سطرها طالع بره الشاشة.
                 val fits = drawn <= colH && fitLineW <= w

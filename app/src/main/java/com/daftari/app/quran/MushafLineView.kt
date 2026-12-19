@@ -96,7 +96,7 @@ class MushafLineView(ctx: Context) : View(ctx) {
         // ١٩ ديسمبر ٢٠٢٦ — السقف ٢٫٢× كان بيخلّي السطر ما يوصلش العرض لما الكلمات قليلة
         // (شاشة ضيقة · ٣–٤ كلمات)، فيقف في النص ويسيب فراغ على الجنبين — عكس المطبوع.
         // الكشيدة بتشيل أكبر قدر، والباقي بيتوزّع على المسافات لحد ما السطر يمسك العرض.
-        val gapMax = spaceW * 6f
+        val gapMax = spaceW * 2.2f
         val gap = gapIdeal.coerceIn(spaceW * 0.6f, gapMax)
         val used = sumWords + gap * (n - 1)
         val start = if (used < avail) (avail + used) / 2f else avail
@@ -175,12 +175,15 @@ class MushafLineView(ctx: Context) : View(ctx) {
         val kWidth = paint.measureText("\u0640").coerceAtLeast(1f)
         var kTotal = (need / kWidth).toInt()
         if (kTotal <= 0) return ws
-        kTotal = minOf(kTotal, totalSlots * 8)
+        // ١٩ ديسمبر ٢٠٢٦ (قرار صاحبه): الشد المفرط عيب. السقف: ٢ كشيدة لكل موضع،
+        // و٦٠٪ من الحاجة على الأكثر للسطر كله. لو لسه فيه فراغ، السطر يبقى **أقصر
+        // شوية** ومتوسّط — أحسن من حروف مسحوبة ومتشكيل بيبان بعيد عن حروفه.
+        kTotal = minOf(kTotal, totalSlots * 2, (need * 0.6f / kWidth).toInt())
         val counts = IntArray(ws.size)
         var assigned = 0
         for (i in ws.indices) {
             val share = (kTotal.toFloat() * slotsPer[i].size / totalSlots).toInt()
-            counts[i] = minOf(share, slotsPer[i].size * 8)
+            counts[i] = minOf(share, slotsPer[i].size * 2)
             assigned += counts[i]
         }
         var left = kTotal - assigned
@@ -189,7 +192,7 @@ class MushafLineView(ctx: Context) : View(ctx) {
             var progressed = false
             for (i in ws.indices) {
                 if (left <= 0) break
-                if (counts[i] < slotsPer[i].size * 8) { counts[i]++; left--; progressed = true }
+                if (counts[i] < slotsPer[i].size * 2) { counts[i]++; left--; progressed = true }
             }
             if (!progressed) break
             guard++
