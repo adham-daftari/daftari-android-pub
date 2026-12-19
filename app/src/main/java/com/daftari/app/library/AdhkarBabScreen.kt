@@ -230,7 +230,8 @@ class AdhkarBabScreen : Fragment() {
                     layoutParams = LinearLayout.LayoutParams(-1, 1).apply { topMargin = dp(8); bottomMargin = dp(6) }
                 })
                 card.addView(TextView(ctx).apply {
-                    text = e.sanad; textSize = 10f; gravity = Gravity.RIGHT
+                    // سند المؤلف: أرقام لاتينية زي كل التطبيق (النص نفسه ما بيتغيّرش).
+                    text = com.daftari.app.library.AdhkarSources.latin(e.sanad); textSize = 10f; gravity = Gravity.RIGHT
                     setTextColor(ctx.resources.getColor(R.color.gold_text, null))
                 })
             }

@@ -31,7 +31,7 @@ object AdhkarSources {
         while (keys.hasNext()) {
             val id = keys.next()
             val o = items.optJSONObject(id) ?: continue
-            val line = o.optString("source_line").trim()
+            val line = latin(o.optString("source_line").trim())
             if (line.isEmpty()) continue
             val refs = ArrayList<String>()
             val arr = o.optJSONArray("refs")
@@ -55,7 +55,7 @@ object AdhkarSources {
                     }
                 }
                 val line2 = parts.filter { it.isNotBlank() && it != "0" }.joinToString(" — ")
-                if (line2.isNotBlank()) refs.add(line2)
+                if (line2.isNotBlank()) refs.add(latin(line2))
             }
             out[id] = Src(line, o.optString("type"), refs)
         }
@@ -70,4 +70,24 @@ object AdhkarSources {
     }
 
     fun of(ctx: Context, id: String): Src? = all(ctx)[id]
+
+    /**
+     * ١٩ ديسمبر ٢٠٢٦ (قرار صاحبه): الأرقام لاتينية في كل التطبيق، والملف يفضل حرفي.
+     * التحويل وقت العرض بس — للمتن اللي إحنا بنكتبه (تخريج/مراجع/أسانيد/أرقام الشاشة).
+     * **مش** لمتن الآيات ولا لأي نص قرآني: دول بيتعرضوا زي ما هم.
+     */
+    fun latin(s: String): String {
+        if (s.isEmpty()) return s
+        val sb = StringBuilder(s.length)
+        for (ch in s) {
+            sb.append(
+                when (ch) {
+                    in '٠'..'٩' -> ('0' + (ch - '٠'))
+                    in '۰'..'۹' -> ('0' + (ch - '۰'))
+                    else -> ch
+                }
+            )
+        }
+        return sb.toString()
+    }
 }
