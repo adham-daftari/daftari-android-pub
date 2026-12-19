@@ -126,6 +126,14 @@ shoot phone-fit-night       1.0 1 2 1
 shoot phone-fit-baqara      1.0 1 0 2
 shoot phone-zoom20-baqara   2.0 1 0 2
 shoot phone-fit-night-baqara 1.0 1 2 2
+# ١٩ ديسمبر ٢٠٢٦ — صفحات بتقيس الحاجات الجديدة تحديدًا:
+# ٥٠ = بداية آل عمران جوه الصفحة (شريط عنوان + بسملة + حزب + إطار)
+# ١٨٧ = التوبة (سورة بلا بسملة: شريط بلا سطر تحته)
+# ١٧٦ = فيها ۩ (موضع سجدة)
+shoot phone-fit-imran      1.0 1 0 50
+shoot phone-fit-tawbah     1.0 1 0 187
+shoot phone-fit-sajdah     1.0 1 0 176
+shoot phone-fit-night-imran 1.0 1 2 50
 
 # ---------- السبحة: آخر سطر كامل ولا مقصوص تحت شريط التابات ----------
 route_shot sabha-fit SabhaFragment
