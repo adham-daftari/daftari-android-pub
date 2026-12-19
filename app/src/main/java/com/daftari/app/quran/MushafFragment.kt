@@ -193,6 +193,15 @@ class MushafFragment : Fragment() {
             pm.show()
         }
         bar.addView(more)
+        // ١٩ ديسمبر ٢٠٢٦ — مسار فحص: `--es pick riwayah` بيفتح منتقي الرواية مباشرة.
+        // ليه: زرار «المزيد» في شريط المصحف مخفي في وضع قراءة ملء الشاشة ومش موجود في
+        // شجرة uiautomator، والهارنس كان بيدوس على تاب «المزيد» في البار السفلي ويرجع
+        // NOT-FOUND — «بدوّر في المكان الغلط» مش «مش موجود». الهوك بيشيل الالتباس ده.
+        try {
+            if (requireActivity().intent?.getStringExtra("pick") == "riwayah") {
+                more.post { try { pickRiwayah() } catch (e: Throwable) { CrashGuard.log(e) } }
+            }
+        } catch (e: Throwable) { CrashGuard.log(e) }
         val hs = HorizontalScrollView(ctx).apply {
             // مساحة سفلية: من غير clipToPadding=false الحشو بيتقص مع الـclip وآخر سطر بيغرق تحت شريط التابات.
             clipToPadding = false

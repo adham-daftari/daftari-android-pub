@@ -67,38 +67,19 @@ else
   grep -o 'content-desc="[^"]*"' "$OUT/info-base.xml" | sort -u | head -20 > "$OUT/info-descs.txt"
 fi
 
-# ٢) المُنتقي — بعد ما نقفل الحوار بـBack: بند «الرواية» مفتوح والقايمة ظاهرة
-adb shell input keyevent 4 >/dev/null 2>&1; sleep 1
-dump selector-base
-grep -o 'text="[^"]*"' "$OUT/selector-base.xml" | sed 's/text="//;s/"$//' | grep -v '^$' > "$OUT/selector-base-texts.txt"
-# المُنتقي في PopupMenu على زرار الـoverflow (MushafFragment سطر ١٧٨: «الرواية: …» id=7)،
-# مش صف ظاهر على الشاشة. بنفتح القايمة الأول وبعدين بندوّر على البند.
-# الزرار في شريط المصحف نفسه: نصّه «المزيد» ووصفه «إعدادات المصحف» (MushafFragment:169).
-# البحث بـ«المزيد» وقع على تاب البار السفلي وطلع شاشة «المحتوى» — الوصف هو اللي بيفرّق.
-# شريط المصحف مش ظاهر في الشجرة وهو مخفي (قراءة ملء الشاشة). ضغطة على وسط الصفحة
-# بتظهره، وبعدها بنعيد الـdump قبل ما ندور على الزرار.
-OVF=$(tap_node "$OUT/selector-base.xml" "إعدادات المصحف" desc)
-if [ -z "$OVF" ]; then
-  adb shell input tap 360 800 >/dev/null 2>&1; sleep 2
-  dump selector-bar
-  OVF=$(tap_node "$OUT/selector-bar.xml" "إعدادات المصحف" desc)
-  [ -z "$OVF" ] && OVF=$(tap_node "$OUT/selector-bar.xml" "المزيد" text)
-fi
-if [ -n "$OVF" ]; then adb shell input tap $OVF >/dev/null 2>&1; sleep 2; dump selector-menu; else echo "selector: NO-OVERFLOW-BUTTON" >> "$OUT/VERDICT.txt"; fi
-ROW=$(tap_node "$OUT/selector-base.xml" "الرواية" text)
-[ -z "$ROW" ] && ROW=$(tap_node "$OUT/selector-menu.xml" "الرواية" text)
-if [ -n "$ROW" ]; then
-  adb shell input tap $ROW >/dev/null 2>&1; sleep 3
-  dump selector-open
-  adb exec-out screencap -p > "$OUT/selector.png"
-  grep -o 'text="[^"]*"' "$OUT/selector-open.xml" | sed 's/text="//;s/"$//' | grep -v '^$' > "$OUT/selector-open-texts.txt"
-  N=$(grep -cE "حفص|ورش|قالون|الدوري|السوسي|البزي|قنبل" "$OUT/selector-open-texts.txt")
-  echo "selector: opened row=$ROW riwayah-lines=$N" >> "$OUT/VERDICT.txt"
-  if grep -q "قنبل" "$OUT/selector-open-texts.txt"; then echo "selector: FAIL قنبل معروض" >> "$OUT/VERDICT.txt"; fi
-  adb shell input keyevent 4 >/dev/null 2>&1; sleep 2
-else
-  echo "selector: NOT-FOUND (مفيش بند فيه «الرواية»)" >> "$OUT/VERDICT.txt"
-fi
+# ٢) المُنتقي — بمسار الفحص `--es pick riwayah` (زرار الشريط مخفي في ملء الشاشة
+#    ومش في شجرة uiautomator؛ الضغط على نص «المزيد» بيوقع على تاب البار السفلي).
+adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
+adb shell am start -n com.daftari.app/.MainActivity --es route MushafFragment --es pick riwayah >/dev/null 2>&1
+sleep 12
+dump selector-open
+adb exec-out screencap -p > "$OUT/selector.png"
+grep -o 'text="[^"]*"' "$OUT/selector-open.xml" | sed 's/text="//;s/"$//' | grep -v '^$' > "$OUT/selector-open-texts.txt"
+N=$(grep -cE "حفص|ورش|قالون|الدوسي|السوسي|البزي|قنبل|الدوري" "$OUT/selector-open-texts.txt")
+echo "selector: riwayah-lines=$N" >> "$OUT/VERDICT.txt"
+grep -E "حفص|ورش|قالون|الدوسي|السوسي|البزي|قنبل|الدوري" "$OUT/selector-open-texts.txt" | head -10 | sed 's/^/selector: /' >> "$OUT/VERDICT.txt"
+if grep -q "قنبل" "$OUT/selector-open-texts.txt"; then echo "selector: FAIL قنبل معروض" >> "$OUT/VERDICT.txt"; fi
+if [ "$N" = "0" ]; then echo "selector: DIALOG-NOT-OPEN" >> "$OUT/VERDICT.txt"; fi
 
 cat "$OUT/VERDICT.txt"
 echo "=== الناتج ==="; ls -l "$OUT"
