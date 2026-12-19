@@ -72,6 +72,35 @@ class DuaScreen : ToolScreen() {
         } catch (e: Throwable) { CrashGuard.log(e); rq.addView(note("لم يُضف بعد — يحتاج مراجع")) }
         col.addView(rq)
 
+        // ٢-ب) آيات موضوعية — مكتبة الآيات (٣٢ قسمًا، المراجع فقط والنص من quran.db).
+        //      أقسامنا الستة فوق زي ما هي؛ ده إضافة، مش بديل.
+        val tp = card()
+        tp.addView(title("آيات موضوعية"))
+        tp.addView(note("مكتبة آيات مرتّبة بالموضوع، والمراجع بس هي المخزّنة — النص بيتقرا من قاعدة القرآن. الاختيار والترتيب من مصدره."))
+        try {
+            val o = JSONObject(ctx.assets.open("ruqya.json").bufferedReader(Charsets.UTF_8).use { it.readText() })
+            val topics = o.optJSONArray("topics") ?: org.json.JSONArray()
+            for (i in 0 until topics.length()) {
+                val t = topics.getJSONObject(i)
+                val row = LinearLayout(ctx).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = android.view.Gravity.CENTER_VERTICAL
+                    setPadding(0, T.dp(ctx, 8), 0, T.dp(ctx, 8))
+                }
+                row.addView(body(t.optString("t"), 14f), LinearLayout.LayoutParams(0, -2, 1f))
+                row.addView(source(U.digits(t.optInt("n").toString(), prefs.arabicDigits) + " آية"))
+                val idx = i
+                row.isClickable = true
+                row.setOnClickListener {
+                    try { T.push(this@DuaScreen, AyahTopicScreen(idx)) } catch (e: Throwable) { CrashGuard.log(e) }
+                }
+                tp.addView(row)
+                tp.addView(Ui.divider(ctx))
+            }
+            tp.addView(source(topics.optJSONObject(0)?.optString("source") ?: ""))
+        } catch (e: Throwable) { CrashGuard.log(e); tp.addView(note("لم يُضف بعد — يحتاج مراجع")) }
+        col.addView(tp)
+
         // ٣) الرقية من السنة: النص برقمه من بيانات البخاري المضمّنة
         val sn = card()
         sn.addView(title("الرقية من السنة"))
