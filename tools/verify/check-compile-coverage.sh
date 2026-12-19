@@ -1,6 +1,8 @@
 #!/bin/bash
 # فحص دائم: كل ملف .kt في شجرة المصدر لازم يكون في واحدة من ثلاث حالات:
 #   اترجم (له .class في مجلد النواتج) · لسه في الطابور · في قايمة الفشل.
+# «اتترجم» = أي نوع معرَّف في الملف عنده .class — مش لازم الكلاس يكون باسم الملف:
+# `Util.kt` بيعرّف `object U` فالناتج `U.class`.
 # المجموع لازم يساوي عدد الملفات. أي فرق = ملف ضايع في صمت.
 #
 # مفيش مسار جهاز هنا: المسارات بتتاخد كوسائط (أو من البيئة).
@@ -38,7 +40,39 @@ def load(p):
     try: return set(l.strip() for l in open(p) if l.strip())
     except (FileNotFoundError, TypeError): return set()
 q=set(os.path.basename(x) for x in load(queue)); fa=set(os.path.basename(x) for x in load(fails))
-compiled=[f for f in files if os.path.basename(f)[:-3] in have or os.path.basename(f)[:-3]+'Kt' in have]
+import re
+# ١٩ ديسمبر ٢٠٢٦ — التصحيح: الملف مش لازم يطلّع كلاس بنفس اسمه.
+# `Util.kt` بيعرّف `object U` فالناتج `U.class`، والفحص القديم كان بيدوّر على
+# `Util.class` أو `UtilKt.class` فبيقول LOST وهو مترجم فعلًا (٧٢ ملف كده).
+# دلوقتي بنقرا أسماء الأنواع على المستوى الأعلى من الملف نفسه (بلا مسافة بادئة)،
+# وأي اسم منهم له `.class` يبقى الملف اترجم. ولو الملف فيه دالة على المستوى الأعلى
+# الناتج `<الاسم>Kt.class` زي ما هو.
+TYPE = re.compile(r'^(?:@\w+(?:\([^)]*\))?\s*)*'
+                  r'(?:(?:public|internal|private|abstract|open|final|sealed|data|enum|'
+                  r'annotation|inline|value|expect|actual|companion)\s+)*'
+                  r'(?:class|interface|object)\s+([A-Za-z_]\w*)')
+TOPFUN = re.compile(r'^(?:@\w+(?:\([^)]*\))?\s*)*'
+                    r'(?:(?:public|internal|private|inline|suspend|operator|infix|'
+                    r'tailrec|external|expect|actual|override)\s+)*fun\s')
+def candidates(path):
+    base = os.path.basename(path)[:-3]
+    out = {base, base + 'Kt'}
+    try:
+        text = open(path, encoding='utf-8', errors='replace').read()
+    except OSError:
+        return out
+    for line in text.splitlines():
+        if not line or line[0] in ' \t':      # جوه نوع/دالة: الناتج هيكون Outer$Inner واتغطّى بالـOuter
+            continue
+        if line[0] in '/}':                   # تعليق أو إغلاق
+            continue
+        m = TYPE.match(line)
+        if m:
+            out.add(m.group(1))
+        if TOPFUN.match(line):
+            out.add(base + 'Kt')
+    return out
+compiled = [f for f in files if candidates(f) & have]
 in_q=[f for f in files if os.path.basename(f) in q]
 in_f=[f for f in files if os.path.basename(f) in fa]
 lost=[f for f in files if f not in compiled and os.path.basename(f) not in q and os.path.basename(f) not in fa]
