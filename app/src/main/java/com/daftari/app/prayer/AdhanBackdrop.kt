@@ -85,6 +85,12 @@ class AdhanBackdrop @JvmOverloads constructor(c: Context, a: AttributeSet? = nul
     private var firstLogged = false
     private var liveBytes = 0L
     private val bytesOf = HashMap<ImageView, Long>()
+    /** فكّ الترميز بره الخيط الرئيسي. صف واحد: الترتيب مضمون ومفيش تنافس على الذاكرة. */
+    private val dec = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+        Thread(r, "adhan-decode").apply { isDaemon = true; priority = Thread.NORM_PRIORITY - 1 }
+    }
+    /** الصور الجاهزة قبل ميعادها: المفتاح رقم الشريحة. */
+    private val ready = HashMap<Int, Bitmap>()
 
     init {
         addView(front, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
@@ -102,10 +108,46 @@ class AdhanBackdrop @JvmOverloads constructor(c: Context, a: AttributeSet? = nul
         liveBytes = 0L
         t0 = SystemClock.elapsedRealtime()
         running = true
-        val ms = load(front, files[0])
-        Log.i(TAG, "slot=0 decode_ms=$ms bytes=$liveBytes size=" + width + "x" + height)
-        kenBurns(front, 0)
-        schedule()
+        // ١٩ ديسمبر ٢٠٢٦: الصورة الأولى كانت بتتفكّ على الخيط الرئيسي (٤٣ مللي) — بالظبط
+        // في اللحظة اللي الشاشة لازم تبان فيها سلسة. بقت تتفكّ بره، والحركة والتبديل
+        // بيبدأوا أول ما توصل، والـ٩ ثواني بعدها بتتفكّ فيها اللي بعدها قبل ميعادها.
+        decodeAsync(0) { bmp, ms ->
+            if (!running) return@decodeAsync
+            val t = SystemClock.elapsedRealtime()
+            show(front, bmp)
+            Log.i(TAG, "slot=0 decode_ms=$ms main_ms=" + (SystemClock.elapsedRealtime() - t) +
+                    " bytes=$liveBytes size=" + width + "x" + height)
+            kenBurns(front, 0)
+            prefetch(1)
+            schedule()
+        }
+    }
+
+    /** بتفكّ صورة الشريحة دي بره الخيط الرئيسي وبتنادي على الرئيسي لما تخلص. */
+    private fun decodeAsync(slot: Int, then: (Bitmap?, Long) -> Unit) {
+        if (files.isEmpty()) return
+        val i = ((slot % files.size) + files.size) % files.size
+        val resId = files[i]
+        try {
+            dec.execute {
+                val t = SystemClock.elapsedRealtime()
+                val bmp = decode(resId)
+                val ms = SystemClock.elapsedRealtime() - t
+                Log.i(TAG, "decode slot=" + slot + " ms=" + ms)
+                h.post { then(bmp, ms) }
+            }
+        } catch (e: Throwable) { CrashGuard.log(e) }
+    }
+
+    /** بتحضّر صورة الشريحة الجاية بدري — الشريحة ٩ ثواني، فالفكّ بيخلص قبل ميعادها بكتير. */
+    private fun prefetch(slot: Int) {
+        if (!running || files.isEmpty()) return
+        val i = ((slot % files.size) + files.size) % files.size
+        if (ready.containsKey(i)) return
+        decodeAsync(slot) { bmp, _ ->
+            if (!running || bmp == null) return@decodeAsync
+            ready[i] = bmp
+        }
     }
 
     /** بينده من الشاشة أول ما أول إطار يتصوّر فعلًا. */
@@ -123,6 +165,9 @@ class AdhanBackdrop @JvmOverloads constructor(c: Context, a: AttributeSet? = nul
         front.setImageDrawable(null)
         back.setImageDrawable(null)
         back.alpha = 0f
+        for (b in ready.values) try { b.recycle() } catch (e: Throwable) {}
+        ready.clear()
+        try { (dec as? java.util.concurrent.ThreadPoolExecutor)?.queue?.clear() } catch (e: Throwable) {}
         bytesOf.clear()
         liveBytes = 0L
     }
@@ -135,12 +180,21 @@ class AdhanBackdrop @JvmOverloads constructor(c: Context, a: AttributeSet? = nul
 
     private fun step() {
         if (!running || files.isEmpty()) return
-        val next = files[(at + 1) % files.size]
+        val idx = (at + 1) % files.size
+        val bmp = ready.remove(idx)
+        if (bmp == null) {
+            // مش جاهزة؟ بنستنى شوية **من غير** ما نفكّ على الرئيسي. الصورة الحالية
+            // فاضلة معروضة، فمفيش فراغ ولا تقطيع.
+            prefetch(at + 1)
+            tick?.let { h.removeCallbacks(it) }
+            val r = Runnable { if (running) step() }
+            tick = r
+            h.postDelayed(r, 150)
+            return
+        }
         val t = SystemClock.elapsedRealtime()
-        val ms = load(back, next)
+        show(back, bmp)
         swaps++
-        Log.i(TAG, "swap=" + swaps + " decode_ms=" + ms + " bytes=" + liveBytes +
-                " at_ms=" + (t - t0))
         back.alpha = 0f
         kenBurns(back, at + 1)
         back.animate().alpha(1f).setDuration(FADE_MS)
@@ -158,6 +212,10 @@ class AdhanBackdrop @JvmOverloads constructor(c: Context, a: AttributeSet? = nul
                 at = (at + 1) % files.size
             }
             .start()
+        Log.i(TAG, "swap=" + swaps + " main_ms=" + (SystemClock.elapsedRealtime() - t) +
+                " bytes=" + liveBytes + " ready_bytes=" + readyBytes() +
+                " at_ms=" + (t - t0) + " prefetched=true")
+        prefetch(at + 2)
         schedule()
     }
 
@@ -182,25 +240,32 @@ class AdhanBackdrop @JvmOverloads constructor(c: Context, a: AttributeSet? = nul
         } catch (e: Throwable) { CrashGuard.log(e) }
     }
 
-    /** بيرجّع زمن فكّ الترميز بالمللي، وبيسجّل اللي بقي في الذاكرة. */
-    private fun load(v: ImageView, resId: Int): Long {
-        val t = SystemClock.elapsedRealtime()
-        try {
-            val w = if (width > 0) width else resources.displayMetrics.widthPixels
-            var sample = 1
-            while (w > 0 && 1080 / (sample * 2) >= w) sample *= 2
-            val opts = BitmapFactory.Options().apply {
-                inSampleSize = sample
-                inPreferredConfig = Bitmap.Config.RGB_565   // صورة خلفية: نصف الذاكرة، ومفيش شفافية
-            }
-            val bmp: Bitmap? = BitmapFactory.decodeResource(resources, resId, opts)
-            v.setImageBitmap(bmp)
-            val b = (bmp?.allocationByteCount ?: 0).toLong()
-            liveBytes -= (bytesOf[v] ?: 0L)
-            bytesOf[v] = b
-            liveBytes += b
-        } catch (e: Throwable) { CrashGuard.log(e) }
-        return SystemClock.elapsedRealtime() - t
+    /** فكّ الترميز — بيتنادى من خيط الخلفية بس. */
+    private fun decode(resId: Int): Bitmap? = try {
+        val w = if (width > 0) width else resources.displayMetrics.widthPixels
+        var sample = 1
+        while (w > 0 && 1080 / (sample * 2) >= w) sample *= 2
+        val opts = BitmapFactory.Options().apply {
+            inSampleSize = sample
+            inPreferredConfig = Bitmap.Config.RGB_565   // صورة خلفية: نصف الذاكرة، ومفيش شفافية
+        }
+        BitmapFactory.decodeResource(resources, resId, opts)
+    } catch (e: Throwable) { CrashGuard.log(e); null }
+
+    /** بايتات الصور المحضّرة اللي لسه في الذاكرة (مش معروضة). */
+    private fun readyBytes(): Long {
+        var n = 0L
+        for (b in ready.values) n += b.allocationByteCount.toLong()
+        return n
+    }
+
+    /** تركيب صورة على View — الخيط الرئيسي بس. */
+    private fun show(v: ImageView, bmp: Bitmap?) {
+        v.setImageBitmap(bmp)
+        val b = (bmp?.allocationByteCount ?: 0).toLong()
+        liveBytes -= (bytesOf[v] ?: 0L)
+        bytesOf[v] = b
+        liveBytes += b
     }
 
     override fun onDetachedFromWindow() {
