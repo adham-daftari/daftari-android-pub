@@ -71,26 +71,14 @@ sleep 10
 dump adhkar-index
 
 i=0
-# ١٩ ديسمبر ٢٠٢٦: `adb` بياكل stdin، فالـloop كان بيقف بعد أول باب (طلع 1 من 2 وسكت).
-# الملف على واصف منفصل عشان ما يتاكلش.
+# ١٩ ديسمبر ٢٠٢٦: الباب بيتفتح بمساره (`AdhkarBab:<الاسم>`) بدل السكرول في الفهرس.
 exec 3< /tmp/groups.txt
 while IFS= read -r gname <&3; do
   i=$((i+1))
   [ -z "$gname" ] && continue
-  # الفهرس قايمة بتتسكرول: ١٥ باب بس ظاهرين في الشجرة، والباقي كان بيرجع
-  # NOT-FOUND لأنهم تحت الشاشة. بنسكرول لحد ما الاسم يظهر.
-  P=""
-  try=0
-  while [ "$try" -lt 30 ]; do
-    P=$(tap_text "$OUT/adhkar-index.xml" "$gname")
-    [ -n "$P" ] && break
-    adb shell input swipe 360 1300 360 520 220 >/dev/null 2>&1
-    sleep 1
-    dump adhkar-index
-    try=$((try+1))
-  done
-  if [ -z "$P" ]; then echo "group$i: NOT-FOUND-AFTER-SCROLL ($gname) swipes=$try" >> "$OUT/VERDICT.txt"; continue; fi
-  adb shell input tap $P >/dev/null 2>&1; sleep 6
+  adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
+  adb shell am start -n com.daftari.app/.MainActivity --es route "AdhkarBab:$gname" >/dev/null 2>&1
+  sleep 7
   dump "bab$i"
   # ١٩ ديسمبر ٢٠٢٦: uiautomator بيسجّل **الظاهر على الشاشة بس**. سطر المصدر تحت الكارت
   # الطويل (أو في كارت تحت الشاشة) مش في الـdump، فكان بيتحسب «مش ظاهر» وهو موجود.
@@ -149,10 +137,7 @@ PY
       echo "refs: NO-QUESTION-MARK-ON-SCREEN" >> "$OUT/VERDICT.txt"
     fi
   fi
-  # نرجع للفهرس من الأول (من غير سكرول متراكم) للباب اللي بعده
-  adb shell am start -n com.daftari.app/.MainActivity --es route AdhkarFragment >/dev/null 2>&1
-  sleep 4
-  dump adhkar-index
+  # مفيش رجوع للفهرس — الباب اللي بعده بيتفتح بمساره
 done
 exec 3<&-
 

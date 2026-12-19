@@ -533,6 +533,10 @@ object Routes {
 
     fun open(id: String): Fragment? = try {
         if (id.startsWith("Lib:")) com.daftari.app.library.LibScreenFragment.make(id.removePrefix("Lib:"))
+        // ١٩ ديسمبر ٢٠٢٦ — مسار فحص: `AdhkarBab:<اسم الباب>` يفتح الباب مباشرة.
+        // ليه: فهرس الأذكار قايمة بتتسكرول، والوصول لباب تحت الشجرة كان بيحتاج سكرول
+        // لكل باب (الرن قعد ٤٠ دقيقة على ١٥ باب واتلغى). المسار بيشيل السكرول من الحساب.
+        else if (id.startsWith("AdhkarBab:")) com.daftari.app.library.AdhkarBabScreen.make(id.removePrefix("AdhkarBab:"))
         // ١٩ ديسمبر ٢٠٢٦ — قسم آيات موضوعية بالرقم: `AyahTopic:28` (آيات العذاب، أكبر قسم).
         // موجود عشان أداة الفحص تقيس زمن الرسم على أسوأ حالة، وعشان الشاشة تتفحص آليًا.
         else if (id.startsWith("AyahTopic:")) com.daftari.app.tools.AyahTopicScreen(
