@@ -533,7 +533,8 @@ class MushafFragment : Fragment() {
      * لأن عدد الأسطر بيختلف (٩ · ١١ · ١٣ · ١٥) — وأي رقم ثابت بيبقى غلط في صفحة منهم.
      * والتكبير اليدوي (`mushafZoom`) بيتضرب في المقاس الناتج — فوقه مش بدله.
      */
-    private fun renderLines(inner: LinearLayout, sv: ScrollView, lines: List<List<String>>) {
+    private fun renderLines(inner: LinearLayout, sv: ScrollView, lines: List<List<String>>,
+                            shrink: Float = 1f, depth: Int = 0) {
         val box = inner.findViewWithTag<LinearLayout>("lines") ?: return
         val wFull = sv.width - sv.paddingLeft - sv.paddingRight
         val h = sv.height
@@ -617,7 +618,10 @@ class MushafFragment : Fragment() {
             if (lh * rows <= h && widestLine <= w) { base = size; display = cand; break }
             size -= 2f
         }
-        val eff = (base * prefs.mushafZoom).coerceIn(12f, 200f)
+        // ١٩ ديسمبر ٢٠٢٦ — معامل التصغير من لفة القياس الحقيقية (تحت): الموديل بيقرّب
+        // ارتفاع السطر وارتفاع شريط السورة، فبيفضل فرق صغير بيطلّع الصفحة مقطوعة.
+        // اللفة اللي بعدها بتقيس اللي اترسم فعلًا وتصغّر بنسبته.
+        val eff = (base * shrink * prefs.mushafZoom).coerceIn(12f, 200f)
         lastSize = eff
         paint.textSize = eff * dm.scaledDensity
         // مكبّر فوق المقاس؟ الأسطر المطبوعة مش هتدخل العرض، فبنعيد التقطيع على كلماتها
@@ -746,11 +750,43 @@ class MushafFragment : Fragment() {
                 // «فيت» = الشرطين مع بعض. قياس الارتفاع لوحده كان بيقول true على
                 // صفحة سطرها طالع بره الشاشة.
                 val fits = drawn <= colH && fitLineW <= w
+                try {
+                    val hs = StringBuilder()
+                    for (i in 0 until box.childCount) {
+                        hs.append(i).append(':').append(box.getChildAt(i).height).append(' ')
+                    }
+                    android.util.Log.e("DAFTARI_ROWS", "child_h=" + hs.toString().trim() +
+                        " box_h=" + box.height + " n=" + box.childCount + " shrink=" + shrink)
+                } catch (e: Throwable) { CrashGuard.log(e) }
                 android.util.Log.e("DAFTARI_FIT", "drawn_h=" + drawn + " avail_h=" + colH +
                     " max_line_w=" + Math.round(fitLineW) + " avail_w=" + w +
                     " colW=" + colW + " colH=" + colH + " wFull=" + wFull + " svH=" + h +
                     " fits=" + fits + " lines=" + display.size + " size=" + eff +
                     " base=" + base + " zoom=" + prefs.mushafZoom)
+                // ١٩ ديسمبر ٢٠٢٦ — الحكم النهائي على اللي اترسم فعلًا: لو لسه مقطوع،
+                // نعيد الرسم بمقاس أصغر بنسبة الفرق (٣ لفات كحد أقصى) بدل ما نسيب
+                // الصفحة تطلع بره الإطار. الموديل فوق بيقرّب؛ ده بيقيس.
+                var retried = false
+                if (!fits && depth < 3) {
+                    var r = 1f
+                    if (drawn > colH && drawn > 0) r = Math.min(r, colH.toFloat() / drawn.toFloat())
+                    if (fitLineW > w && fitLineW > 0f) r = Math.min(r, w / fitLineW)
+                    if (r < 0.995f) {
+                        retried = true
+                        val next = shrink * r * 0.985f
+                        android.util.Log.e("DAFTARI_REFIT", "pass=" + depth + " r=" + r +
+                            " shrink=" + next + " drawn_h=" + drawn + " avail_h=" + colH)
+                        box.post { try { renderLines(inner, sv, lines, next, depth + 1) } catch (e: Throwable) { CrashGuard.log(e) } }
+                    }
+                }
+                // الحكم النهائي — سطر واحد لكل ربط بعد آخر لفة. البوابة (FIT_CHECK) بتحكم
+                // على ده مش على لفات المحاولة: اللفة اللي قبل التصغير خطوة مش نتيجة.
+                if (!retried) {
+                    android.util.Log.e("DAFTARI_FITFINAL", "drawn_h=" + drawn + " avail_h=" + colH +
+                        " max_line_w=" + Math.round(fitLineW) + " avail_w=" + w + " colW=" + colW +
+                        " colH=" + colH + " fits=" + fits + " lines=" + display.size +
+                        " size=" + eff + " pass=" + depth + " zoom=" + prefs.mushafZoom)
+                }
             } catch (e: Throwable) { CrashGuard.log(e) }
         }
         android.util.Log.e("DAFTARI_LINES", "src=" + lines.size + " drawn=" + display.size + " size=" + eff +

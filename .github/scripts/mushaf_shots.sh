@@ -89,10 +89,14 @@ dump_logs() {
   echo "DAFTARI_LINES=$(grep -c DAFTARI_LINES "$OUT/logcat-mushaf.txt" 2>/dev/null)"
   echo "DAFTARI_FIT=$(grep -c DAFTARI_FIT "$OUT/logcat-mushaf.txt" 2>/dev/null)"
   echo "=== DAFTARI_LINES ==="; grep -h DAFTARI_LINES "$OUT/logcat-mushaf.txt" 2>/dev/null | head -30
-  echo "=== DAFTARI_FIT ==="; grep -h DAFTARI_FIT "$OUT/logcat-mushaf.txt" 2>/dev/null | head -30
+  echo "=== DAFTARI_FITFINAL ==="; grep -h DAFTARI_FITFINAL "$OUT/logcat-mushaf.txt" 2>/dev/null | head -30
+  echo "=== DAFTARI_ROWS ==="; grep -h DAFTARI_ROWS "$OUT/logcat-mushaf.txt" 2>/dev/null | head -30
+  echo "=== DAFTARI_HEAD ==="; grep -h DAFTARI_HEAD "$OUT/logcat-mushaf.txt" 2>/dev/null | head -20
   local fit_n bad_n
-  fit_n=$(grep -h DAFTARI_FIT "$OUT/logcat-mushaf.txt" 2>/dev/null | grep -c 'zoom=1.0')
-  bad_n=$(grep -h DAFTARI_FIT "$OUT/logcat-mushaf.txt" 2>/dev/null | grep 'zoom=1.0' | grep -c 'fits=false')
+  # ١٩ ديسمبر ٢٠٢٦ — الحكم على DAFTARI_FITFINAL (سطر واحد لكل ربط بعد آخر لفة)، مش على
+  # DAFTARI_FIT: ده بيسجّل كل محاولة، والمحاولة اللي قبل التصغير خطوة مش نتيجة.
+  fit_n=$(grep -h DAFTARI_FITFINAL "$OUT/logcat-mushaf.txt" 2>/dev/null | grep -c 'zoom=1.0')
+  bad_n=$(grep -h DAFTARI_FITFINAL "$OUT/logcat-mushaf.txt" 2>/dev/null | grep 'zoom=1.0' | grep -c 'fits=false')
   echo "FIT_CHECK zoom1=${fit_n:-0} bad=${bad_n:-0}"
   if [ "${fit_n:-0}" -lt 1 ]; then
     echo "FIT_CHECK=UNKNOWN — مفيش قياس DAFTARI_FIT خالص."
