@@ -71,7 +71,10 @@ sleep 10
 dump adhkar-index
 
 i=0
-while IFS= read -r gname; do
+# ١٩ ديسمبر ٢٠٢٦: `adb` بياكل stdin، فالـloop كان بيقف بعد أول باب (طلع 1 من 2 وسكت).
+# الملف على واصف منفصل عشان ما يتاكلش.
+exec 3< /tmp/groups.txt
+while IFS= read -r gname <&3; do
   i=$((i+1))
   [ -z "$gname" ] && continue
   P=$(tap_text "$OUT/adhkar-index.xml" "$gname")
@@ -106,7 +109,8 @@ print('bab%s (%s): source_lines_shown=%d of %d%s' % (idx, gname, shown, len(ents
       ('  missing=' + ','.join(missing[:6])) if missing else ''))
 PY
   adb shell input keyevent 4 >/dev/null 2>&1; sleep 2
-done < /tmp/groups.txt
+done
+exec 3<&-
 
 cat "$OUT/VERDICT.txt"
 echo "=== الناتج ==="; ls -l "$OUT"
