@@ -1,7 +1,8 @@
 #!/bin/bash
-# ١٩ ديسمبر ٢٠٢٦ — تسجيل شاشة الأذان وهي شغالة فعلًا (مش صورة ساكنة).
+# ١٩ ديسمبر ٢٠٢٦ — تسجيل شاشة الأذان وهي شغالة فعلًا (مش صورة ساكنة)، وقياس زمن «آيات موضوعية».
 #
-# الهدف: إثبات إن الخلفية بتتبدّل، الحركة بطيئة، والنص ثابت — والذاكرة معقولة.
+# الهدف الأول: إثبات إن الخلفية بتتبدّل، الحركة بطيئة، والنص ثابت — والذاكرة معقولة.
+# الهدف التاني: زمن أول عرض وزمن «المزيد» على أكبر قسم (آيات العذاب، ٦٣٩ آية).
 # بيفشل لو مفيش فيديو، أو لو الشاشة ما فتحتش.
 set -uo pipefail
 OUT=adhan-shot
@@ -15,7 +16,7 @@ adb shell wm density || true
 echo "=== التركيب ==="
 adb install -r apk/*.apk 2>&1 | tail -2
 
-# الشاشة مقفولة على التطبيق (exported=false)، فبنرفع صلاحية adb الأول.
+# الشاشات مقفولة على التطبيق (exported=false)، فبنرفع صلاحية adb الأول.
 adb root >/dev/null 2>&1 || true
 sleep 2
 adb wait-for-device || true
@@ -44,8 +45,31 @@ adb exec-out screencap -p > "$OUT/adhan-03.png"
 wait $REC
 adb pull /sdcard/adhan.mp4 "$OUT/adhan.mp4" 2>&1 | tail -2
 
-adb logcat -d > "$OUT/logcat-adhan.txt" 2>/dev/null || true
 adb shell dumpsys meminfo com.daftari.app > "$OUT/meminfo.txt" 2>/dev/null || true
+
+# ---------- آيات موضوعية: أسوأ حالة (آيات العذاب = قسم ٢٨، ٦٣٩ آية) ----------
+echo "=== آيات موضوعية: أول عرض ==="
+adb shell am force-stop com.daftari.app >/dev/null 2>&1
+adb logcat -c >/dev/null 2>&1 || true
+adb shell am start -n com.daftari.app/.MainActivity --es route "AyahTopic:28" >/dev/null 2>&1
+sleep 7
+adb exec-out screencap -p > "$OUT/topic-28-first.png"
+adb shell uiautomator dump /sdcard/topic.xml >/dev/null 2>&1
+adb pull /sdcard/topic.xml "$OUT/topic-28-first.xml" >/dev/null 2>&1
+
+XY=$(python3 .github/scripts/topic_tap.py "$OUT/topic-28-first.xml" "المزيد")
+if [ -n "${XY:-}" ]; then
+  echo "MORE_TAP=$XY"
+  adb shell input tap $XY
+  sleep 4
+  adb exec-out screencap -p > "$OUT/topic-28-more.png"
+else
+  echo "MORE_TAP=none — زر «المزيد» مش في الـdump"
+fi
+
+adb logcat -d > "$OUT/logcat-adhan.txt" 2>/dev/null || true
+echo "=== DAFTARI_TOPIC ==="
+grep -h DAFTARI_TOPIC "$OUT/logcat-adhan.txt" 2>/dev/null | tail -10 || true
 
 echo "=== الناتج ==="
 ls -l "$OUT" || true
