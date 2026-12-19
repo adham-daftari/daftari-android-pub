@@ -113,15 +113,23 @@ class AdhanSettingsFragment : Fragment() {
             orientation = LinearLayout.VERTICAL
             background = resources.getDrawable(R.drawable.bg_card, null); setPadding(24, 14, 24, 14)
         }
+        // ١٩ ديسمبر ٢٠٢٦ (قرار صاحبه): ممنوع مفتاح مفعّل يوهم إنه شغال والقنوات مش متزامنة.
+        // لحد ما صلاحية عدم الإزعاج تتاخد، المفتاح مكتوب عليه «محتاج إذن».
         val cb = android.widget.CheckBox(ctx).apply {
-            text = "الأذان يرن حتى لو الموبايل مكتوم"
             isChecked = AdhanRing.bypassOn(p)
             setTextColor(resources.getColor(R.color.scoped_ink_on_surface, null))
         }
+        fun refreshRingLabel() {
+            cb.text = "الأذان يرن حتى لو الموبايل مكتوم" +
+                if (cb.isChecked && !AdhanRing.hasPolicyAccess(ctx)) " — محتاج إذن" else ""
+        }
+        refreshRingLabel()
+        ringCb = cb
         ringCard.addView(cb)
         ringCard.addView(tv("مقفول افتراضيًا: لو الموبايل على الصامت أو عدم الإزعاج، شاشة الأذان والإشعار بيوصلوا بس الصوت مابيشتغلش. لو فتحت الإعداد ده، التطبيق بيطلب صلاحية عدم الإزعاج ويحاول يرنّ رغم الكتم.", 12f, R.color.scoped_secondary_on_surface))
         cb.setOnCheckedChangeListener { _, on ->
             AdhanRing.setBypass(ctx, on)
+            refreshRingLabel()
             if (on) {
                 val applied = AdhanRing.applyChannels(ctx, true)
                 if (!applied) {
@@ -244,11 +252,16 @@ class AdhanSettingsFragment : Fragment() {
         }.setNegativeButton("إلغاء", null).show()
     }
     /** الرجوع من شاشة صلاحية عدم الإزعاج: لو الإعداد مفتوح والصلاحية اتمنحت، نطبّقها على القنوات. */
+    private var ringCb: android.widget.CheckBox? = null
+
     override fun onResume() {
         super.onResume()
         try {
             val c = context ?: return
             if (AdhanRing.bypassOn(Prefs(c)) && AdhanRing.hasPolicyAccess(c)) AdhanRing.applyChannels(c, true)
+            // رجع من شاشة الصلاحية: لو اتمنحت، «محتاج إذن» لازم تختفي.
+            ringCb?.let { cb2 -> cb2.text = "الأذان يرن حتى لو الموبايل مكتوم" +
+                if (cb2.isChecked && !AdhanRing.hasPolicyAccess(c)) " — محتاج إذن" else "" }
         } catch (e: Throwable) { CrashGuard.log(e) }
     }
 

@@ -66,7 +66,7 @@ snap() { # $1 = tag
   grep -oE "mId='adhan[^']*'[^}]*mImportance=[0-9]+[^}]*mSound=[^,]*" "$OUT/$1-notif-full.txt" | head -4 > "$OUT/$1-channels.txt"
   adb shell dumpsys audio 2>/dev/null | grep -E 'STREAM_ALARM|AudioFocus|Audio Focus|usage=USAGE_|streamVolume|zen mode|Ringer mode' | head -30 > "$OUT/$1-audio.txt"
   adb shell dumpsys media.audio_flinger 2>/dev/null | grep -E 'Tracks of which|active' | head -6 > "$OUT/$1-flinger.txt"
-  adb logcat -d -t 600 2>/dev/null | grep -E 'DAFTARI_ADHAN' | tail -6 > "$OUT/$1-log.txt"
+  adb logcat -d -t 900 2>/dev/null | grep -E 'DAFTARI_ADHAN' | tail -14 > "$OUT/$1-log.txt"
   adb logcat -d -t 600 2>/dev/null | grep -E 'ForegroundServiceStartNotAllowed|ForegroundServiceDidNotStart|AndroidRuntime.*daftari|AdhanPlayService|SecurityException' | tail -6 > "$OUT/$1-crash.txt"
   adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null
   echo "--- $1 ---"; cat "$OUT/$1-activity.txt" "$OUT/$1-log.txt" "$OUT/$1-crash.txt"

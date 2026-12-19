@@ -14,6 +14,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.daftari.app.R
 import com.daftari.app.U
 import com.daftari.app.PdfExporter
 import com.daftari.app.data.*
@@ -411,10 +412,21 @@ class DayFragment : Fragment() {
             val t = U.toMinutes(prayers[p]?.timeText ?: "") ?: return@mapNotNull null
             p to t
         }.filter { it.second >= now }.minByOrNull { it.second }
-        b.tvNextPrayer.text = listOf(
+        val merged = listOf(
             if (next == null) "" else next.first + " بعد " + U.countdownAr(next.second, prefs.arabicDigits),
             rule
         ).filter { it.isNotEmpty() }.joinToString("\n")
+        // ١٩ ديسمبر ٢٠٢٦ (قرار صاحبه): سطر التقدير لازم يبان تحذير مش عنوان.
+        val sp = android.text.SpannableString(merged)
+        if (rule.isNotEmpty()) {
+            val start = merged.length - rule.length
+            val col = androidx.core.content.ContextCompat.getColor(requireContext(), R.color.warn_text)
+            sp.setSpan(android.text.style.ForegroundColorSpan(col), start, merged.length,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            sp.setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), start, merged.length,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        b.tvNextPrayer.text = sp
     }
 
     private fun pickDate() {

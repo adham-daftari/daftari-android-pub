@@ -54,11 +54,17 @@ object AdhanRing {
      * ١٩ ديسمبر ٢٠٢٦: بيجمع **كل** الأسباب مش أولها بس — الصامت وDND ممكن يكونوا
      * الاتنين قافلين، وسطر القرار في اللوج لازم يوريهم الاتنين.
      */
-    fun reason(ctx: Context): String {
-        if (bypassOn(Prefs(ctx))) return ""
+    fun reason(ctx: Context): String = reasonFor(ringerOf(ctx), filterOf(ctx), bypassOn(Prefs(ctx)))
+
+    /**
+     * نفس الحكم بس بقيم محقونة — ده اللي بيتختبر في اختبار الوحدة،
+     * لأن رنّر الإيموليتور مش بيتغيّر بأمر الشل فحالة «الصامت» مش قابلة للقياس عليه.
+     */
+    fun reasonFor(ringer: Int, filter: Int, bypass: Boolean): String {
+        if (bypass) return ""
         val parts = ArrayList<String>()
-        if (ringerOf(ctx) != AudioManager.RINGER_MODE_NORMAL) parts.add("الموبايل مكتوم أو على الاهتزاز")
-        if (filterOf(ctx) != NotificationManager.INTERRUPTION_FILTER_ALL) parts.add("وضع عدم الإزعاج مفعّل")
+        if (ringer != AudioManager.RINGER_MODE_NORMAL) parts.add("الموبايل مكتوم أو على الاهتزاز")
+        if (filter != NotificationManager.INTERRUPTION_FILTER_ALL) parts.add("وضع عدم الإزعاج مفعّل")
         return parts.joinToString(" + ")
     }
 
