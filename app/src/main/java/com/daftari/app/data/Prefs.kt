@@ -352,6 +352,11 @@ class Prefs(ctx: Context) {
         // المستخدم طلب خط يتكبّر — فالنص بيتكسر على عرض الشاشة بحجمه، و«١٥ سطرًا» بقى خيارًا.
         get() = sp.getBoolean("mushafFit", false)
         set(v) = sp.edit().putBoolean("mushafFit", v).apply()
+    /** الرواية المختارة للمصحف (١٩ ديسمبر ٢٠٢٦). الافتراضي حفص — الاختيار بيتحفظ ويُعاد تحميله. */
+    var mushafRiwayah: String
+        get() = sp.getString("mushafRiwayah", "hafs") ?: "hafs"
+        set(v) = sp.edit().putString("mushafRiwayah", v).apply()
+
     var mushafZoom: Float
         // ١٩ ديسمبر ٢٠٢٦: الحجم بقى **مضاعف** على مقاس الشاشة، مش رقم مطلق.
         // المصحف بيحسب مقاسه من المساحة المتاحة (١٥ سطرًا)، والمستخدم بيكبّر فوقه.

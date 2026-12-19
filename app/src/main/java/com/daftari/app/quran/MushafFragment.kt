@@ -27,6 +27,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -132,7 +133,24 @@ class MushafFragment : Fragment() {
         t.setTextColor(cream)
         t.textSize = 19f
         t.text = "المصحف"
-        col.addView(t)
+        // ١٩ ديسمبر ٢٠٢٦ — الدايرة الصغيرة: مصدر الطبعة اللي بتتقرأ. الرأس كان عنوان لوحده،
+        // فبقى صف: العنوان في النص والدايرة على الطرف.
+        val headRow = FrameLayout(ctx)
+        headRow.addView(t, FrameLayout.LayoutParams(-1, -2))
+        val infoBtn = TextView(ctx).apply {
+            text = "ⓘ"
+            textSize = 17f
+            gravity = Gravity.CENTER
+            setTextColor(com.daftari.app.ui.design.AstrolabePrayerPanel.GOLD)
+            isClickable = true
+            contentDescription = "معلومات الطبعة"
+            setOnClickListener { try { showEditionInfo() } catch (e: Throwable) { CrashGuard.log(e) } }
+        }
+        headRow.addView(infoBtn, FrameLayout.LayoutParams((34 * resources.displayMetrics.density).toInt(),
+            (34 * resources.displayMetrics.density).toInt(), Gravity.END or Gravity.CENTER_VERTICAL).apply {
+            marginEnd = (6 * resources.displayMetrics.density).toInt()
+        })
+        col.addView(headRow)
         val ornament = View(ctx).apply { setBackgroundColor(com.daftari.app.ui.design.AstrolabePrayerPanel.GOLD); layoutParams = LinearLayout.LayoutParams(-1,2) }
         col.addView(ornament)
         val bar = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(6, 4, 6, 4) }
@@ -157,6 +175,7 @@ class MushafFragment : Fragment() {
             pm.menu.add(0, 4, 4, if (prefs.focusWarmth) "دفء تلقائي: مفعّل" else "دفء تلقائي: مطفأ")
             pm.menu.add(0, 5, 5, "علاماتي")
             pm.menu.add(0, 6, 6, if (prefs.mushafImages) "العرض: صفحات مصوّرة" else "العرض: نص")
+            pm.menu.add(0, 7, 7, "الرواية: " + riwayahName(prefs.mushafRiwayah))
             pm.setOnMenuItemClickListener { item ->
                 try {
                     when (item.itemId) {
@@ -166,6 +185,7 @@ class MushafFragment : Fragment() {
                         4 -> { prefs.focusWarmth = !prefs.focusWarmth; startWarmth() }
                         5 -> showMarks()
                         6 -> { prefs.mushafImages = !prefs.mushafImages; rv?.adapter?.notifyDataSetChanged() }
+                        7 -> pickRiwayah()
                     }
                 } catch (e: Throwable) { CrashGuard.log(e) }
                 true
@@ -273,7 +293,8 @@ class MushafFragment : Fragment() {
                     starts = loadStarts(ctx)
                     TajweedStore.sura(ctx, 1)
                     // الرواية: قراءة واحدة لملف ٣ ميجا على IO، والخط من نفس الحزمة.
-                    riwayah = Riwayah.load(ctx, "hafs")
+                    // ١٩ ديسمبر ٢٠٢٦ — الرواية من الإعداد، مش مكتوبة في الكود.
+                    riwayah = Riwayah.load(ctx, prefs.mushafRiwayah)
                     riwayahFace = try {
                         Typeface.createFromAsset(ctx.assets, "riwayat/fonts/" + (riwayah?.fontFile ?: "UthmanicHafs-v-3.0.ttf"))
                     } catch (e: Throwable) { CrashGuard.log(e); null }
@@ -881,6 +902,96 @@ class MushafFragment : Fragment() {
             android.util.Log.e("DAFTARI_IMG", "page=" + page + " bmp=" + (if (bmp == null) "null" else "" + bmp.width + "x" + bmp.height) + " path=" + dbgPath)
             if (isAdded) onDone(bmp)
         }
+    }
+
+    // ---------- الروايات: الفهرس والاختيار ----------
+
+    /** فهرس الروايات من `assets/riwayat/catalog.json`. فاضي = مفيش فهرس، مش قايمة مخترعة. */
+    private fun catalog(): List<org.json.JSONObject> = try {
+        val js = org.json.JSONObject(requireContext().assets.open("riwayat/catalog.json")
+            .bufferedReader(Charsets.UTF_8).use { it.readText() })
+        val a = js.optJSONArray("riwayahs") ?: org.json.JSONArray()
+        (0 until a.length()).mapNotNull { a.optJSONObject(it) }
+    } catch (e: Throwable) { CrashGuard.log(e); emptyList() }
+
+    private fun entry(id: String): org.json.JSONObject? = catalog().firstOrNull { it.optString("key") == id }
+
+    private fun riwayahName(id: String): String = entry(id)?.optString("name_ar")?.ifBlank { null } ?: id
+
+    /**
+     * الاختيار. **بنسرد اللي أسطره مطبوعة بس**: رواية من غير `line_starts` بترسم بالـfit
+     * وبلا رؤوس سور، فتقديمها في القايمة أسوأ من عدم تقديمها لحد ما تتحوّل.
+     */
+    private fun pickRiwayah() {
+        val ctx = requireContext()
+        val list = catalog().filter { it.optBoolean("has_printed_lines", false) }
+        if (list.isEmpty()) { Toast.makeText(ctx, "مفيش روايات متاحة", Toast.LENGTH_SHORT).show(); return }
+        val names = list.map { o ->
+            val n = o.optString("name_ar")
+            val q = o.optString("qiraah_ar")
+            val c = o.optInt("ayah_count", 0)
+            n + (if (q.isNotBlank()) " — " + q else "") + " · " + com.daftari.app.U.digits(c.toString()) + " آية"
+        }.toTypedArray()
+        val keys = list.map { it.optString("key") }
+        val cur = keys.indexOf(prefs.mushafRiwayah)
+        AlertDialog.Builder(ctx).setTitle("الرواية").setSingleChoiceItems(names, cur) { d, w ->
+            try {
+                prefs.mushafRiwayah = keys[w]
+                d.dismiss()
+                reloadRiwayah()
+            } catch (e: Throwable) { CrashGuard.log(e) }
+        }.show()
+    }
+
+    /** بعد تغيير الرواية: النص والخط بيتغيّروا، فكل الكاش بيتصفّر والعرض يتعاد. */
+    private fun reloadRiwayah() {
+        val ctx = requireContext()
+        lifecycleScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                try {
+                    riwayah = Riwayah.load(ctx, prefs.mushafRiwayah)
+                    riwayahFace = try {
+                        Typeface.createFromAsset(ctx.assets, "riwayat/fonts/" + (riwayah?.fontFile ?: "UthmanicHafs-v-3.0.ttf"))
+                    } catch (e: Throwable) { CrashGuard.log(e); null }
+                    riwayah != null
+                } catch (e: Throwable) { CrashGuard.log(e); false }
+            }
+            if (!isAdded) return@launch
+            if (!ok) { Toast.makeText(ctx, "تعذّر تحميل الرواية", Toast.LENGTH_SHORT).show(); return@launch }
+            textCache.clear()
+            rv?.adapter?.notifyDataSetChanged()
+            Toast.makeText(ctx, "الرواية: " + riwayahName(prefs.mushafRiwayah), Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /**
+     * الدايرة: كل اللي المستخدم محتاج يعرفه عن الطبعة اللي في إيده — مين نشرها، عدّها،
+     * أسطرها مطبوعة ولا محسوبة، وفيه تعديل معلن ولا لأ. اللي مش في الفهرس مايتقالش.
+     */
+    private fun showEditionInfo() {
+        val ctx = requireContext()
+        val id = prefs.mushafRiwayah
+        val e = entry(id)
+        val sb = StringBuilder()
+        if (e == null) {
+            sb.append("مفيش سطر لهذه الرواية في فهرس الروايات.")
+        } else {
+            sb.append("الرواية: ").append(e.optString("name_ar"))
+            val q = e.optString("qiraah_ar"); if (q.isNotBlank()) sb.append("\nالقراءة: ").append(q)
+            val cs = e.optString("counting_system_ar").ifBlank { e.optString("counting_system") }
+            if (cs.isNotBlank()) sb.append("\nنظام العدّ: ").append(cs)
+            sb.append("\nعدد الآيات: ").append(com.daftari.app.U.digits(e.optInt("ayah_count", 0).toString()))
+            sb.append("\nعدد الصفحات: ").append(com.daftari.app.U.digits(e.optInt("page_count", 0).toString()))
+            val src = e.optString("edition_source"); if (src.isNotBlank()) sb.append("\nالطبعة: ").append(src)
+            val pub = e.optString("source"); if (pub.isNotBlank()) sb.append("\nالمصدر: ").append(pub)
+            if (e.optBoolean("has_printed_lines", false)) sb.append("\nالأسطر: مطبوعة (من الطبعة نفسها)")
+            else sb.append("\nالأسطر: محسوبة — مش أسطر طبعة مطبوعة")
+            if (e.optBoolean("boundary_adjusted", false)) sb.append("\nتعديل حدود معلن: ").append(e.optString("boundary_note"))
+            val en = e.optString("edition_note"); if (en.isNotBlank()) sb.append("\nملاحظة الناشر: ").append(en)
+            sb.append("\nالترخيص: في riwayat/LICENSE.txt داخل الحزمة")
+        }
+        AlertDialog.Builder(ctx).setTitle("عن الطبعة").setMessage(sb.toString())
+            .setPositiveButton("تمام", null).show()
     }
 
     private inner class PageAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
