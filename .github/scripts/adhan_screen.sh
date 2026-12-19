@@ -48,6 +48,9 @@ adb exec-out screencap -p > "$OUT/adhan-03.png"
 adb shell dumpsys meminfo com.daftari.app > "$OUT/meminfo-live.txt" 2>/dev/null || true
 adb shell dumpsys gfxinfo com.daftari.app > "$OUT/gfxinfo-live.txt" 2>/dev/null || true
 wait $REC
+# لوج مرحلة الأذان **قبل** أي logcat -c تاني. المرة اللي فاتت القسم اللي بعده نضّف
+# اللوج، فسطور DAFTARI_ADHAN اتمسحت والقياس ضاع — والنتيجة كانت ملف لوج سليم فاضي.
+adb logcat -d > "$OUT/logcat-adhan.txt" 2>/dev/null || true
 adb pull /sdcard/adhan.mp4 "$OUT/adhan.mp4" 2>&1 | tail -2
 
 adb shell dumpsys meminfo com.daftari.app > "$OUT/meminfo-after.txt" 2>/dev/null || true
@@ -72,9 +75,11 @@ else
   echo "MORE_TAP=none — زر «المزيد» مش في الـdump"
 fi
 
-adb logcat -d > "$OUT/logcat-adhan.txt" 2>/dev/null || true
+adb logcat -d > "$OUT/logcat-topic.txt" 2>/dev/null || true
 echo "=== DAFTARI_TOPIC ==="
-grep -h DAFTARI_TOPIC "$OUT/logcat-adhan.txt" 2>/dev/null | tail -10 || true
+grep -h DAFTARI_TOPIC "$OUT/logcat-topic.txt" 2>/dev/null | tail -10 || true
+echo "=== DAFTARI_ADHAN ==="
+grep -h DAFTARI_ADHAN "$OUT/logcat-adhan.txt" 2>/dev/null | tail -10 || true
 
 echo "=== DAFTARI_ADHAN ==="
 grep -h DAFTARI_ADHAN "$OUT/logcat-adhan.txt" 2>/dev/null | tail -20 || true
