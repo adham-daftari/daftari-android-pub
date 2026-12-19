@@ -1,0 +1,77 @@
+{
+ "note": "صور طبيعية برخص حرة لخلفية شاشة الأذان. الإسناد مطلوب لـCC BY وCC BY-SA: اسم الملف والمصدر والرخصة لازم يفضلوا مع الأصول.",
+ "items": [
+  {
+   "file": "adhan_bg/dunes-utah.jpg",
+   "scene": "صحراء وكثبان وجبال ثلجية",
+   "licence": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Utah_Dunes_Landscape_-_West_Desert_District.jpg",
+   "original": "4000x2628",
+   "delivered": "1080x1920",
+   "bytes": 423106
+  },
+  {
+   "file": "adhan_bg/dunes-sunset.jpg",
+   "scene": "كثبان رملية ذهبية",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Desert_Sand_Dunes_near_sunset.jpg",
+   "original": "4032x3024",
+   "delivered": "1080x1920",
+   "bytes": 246820
+  },
+  {
+   "file": "adhan_bg/dunes-morocco.jpg",
+   "scene": "كثبان المغرب وقت الغروب",
+   "licence": "CC BY 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Sunset_over_desert_dunes,_Morocco,_2017.jpg",
+   "original": "4188x3141",
+   "delivered": "1080x1920",
+   "bytes": 192003
+  },
+  {
+   "file": "adhan_bg/dunes-jaisalmer.jpg",
+   "scene": "سماء غروب برتقالية",
+   "licence": "CC BY-SA 2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Sunset_over_sand_dunes_of_Jaisalmer.jpg",
+   "original": "4928x3264",
+   "delivered": "1080x1920",
+   "bytes": 140234
+  },
+  {
+   "file": "adhan_bg/sea-llanddwyn.jpg",
+   "scene": "بحر هادئ وقت الغروب",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Sunset_over_the_Sea_from_Llanddwyn_Island,_Anglesey_–_July_2025.jpg",
+   "original": "6000x3376",
+   "delivered": "1080x1920",
+   "bytes": 259627
+  },
+  {
+   "file": "adhan_bg/sea-golden.jpg",
+   "scene": "شمس تغرب على البحر",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:DSCF1295_Golden_sun_melting_into_the_horizon_as_gentle_waves_shimmer_beneath_a_painted_sky.jpg",
+   "original": "6240x4160",
+   "delivered": "1080x1920",
+   "bytes": 334565
+  },
+  {
+   "file": "adhan_bg/sky-atacama.jpg",
+   "scene": "سماء نجوم على ساحل صحراء أتاكاما",
+   "licence": "CC BY 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Starry_night_at_the_Atacama_Desert_coast_(gerd_huedepohl_9).jpg",
+   "original": "4256x2832",
+   "delivered": "1080x1920",
+   "bytes": 594673
+  },
+  {
+   "file": "adhan_bg/cliffs-apostles.jpg",
+   "scene": "جروف بحرية نهارية",
+   "licence": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Princetown_(AU),_Port_Campbell_National_Park,_Twelve_Apostles_--_2019_--_0930.jpg",
+   "original": "6687x4458",
+   "delivered": "1080x1920",
+   "bytes": 538809
+  }
+ ]
+}

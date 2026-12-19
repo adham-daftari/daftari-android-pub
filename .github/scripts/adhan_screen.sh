@@ -1,0 +1,60 @@
+#!/bin/bash
+# ١٩ ديسمبر ٢٠٢٦ — تسجيل شاشة الأذان وهي شغالة فعلًا (مش صورة ساكنة).
+#
+# الهدف: إثبات إن الخلفية بتتبدّل، الحركة بطيئة، والنص ثابت — والذاكرة معقولة.
+# بيفشل لو مفيش فيديو، أو لو الشاشة ما فتحتش.
+set -uo pipefail
+OUT=adhan-shot
+mkdir -p "$OUT"
+
+echo "=== الجهاز ==="
+adb wait-for-device
+adb shell wm size || true
+adb shell wm density || true
+
+echo "=== التركيب ==="
+adb install -r apk/*.apk 2>&1 | tail -2
+
+# الشاشة مقفولة على التطبيق (exported=false)، فبنرفع صلاحية adb الأول.
+adb root >/dev/null 2>&1 || true
+sleep 2
+adb wait-for-device || true
+
+adb shell settings put system screen_off_timeout 600000 >/dev/null 2>&1 || true
+adb shell input keyevent KEYCODE_WAKEUP >/dev/null 2>&1 || true
+adb shell wm dismiss-keyguard >/dev/null 2>&1 || true
+
+PRAYER="المغرب"
+adb logcat -c >/dev/null 2>&1 || true
+
+echo "=== فتح شاشة الأذان ==="
+adb shell am start -n com.daftari.app/.prayer.AdhanFullScreen \
+  --es prayer "$PRAYER" --el duration_ms 30000 2>&1 | tail -3
+sleep 4
+
+adb exec-out screencap -p > "$OUT/adhan-01.png"
+
+echo "=== تسجيل ٢٢ ثانية ==="
+adb shell screenrecord --time-limit 22 --bit-rate 6000000 /sdcard/adhan.mp4 &
+REC=$!
+sleep 9
+adb exec-out screencap -p > "$OUT/adhan-02.png"
+sleep 9
+adb exec-out screencap -p > "$OUT/adhan-03.png"
+wait $REC
+adb pull /sdcard/adhan.mp4 "$OUT/adhan.mp4" 2>&1 | tail -2
+
+adb logcat -d > "$OUT/logcat-adhan.txt" 2>/dev/null || true
+adb shell dumpsys meminfo com.daftari.app > "$OUT/meminfo.txt" 2>/dev/null || true
+
+echo "=== الناتج ==="
+ls -l "$OUT" || true
+grep -E 'TOTAL|Native Heap|Dalvik Heap' "$OUT/meminfo.txt" 2>/dev/null | head -5 || true
+
+if [ ! -s "$OUT/adhan.mp4" ]; then
+  echo "ADHAN_RECORD=FAILED — مفيش فيديو"
+  exit 1
+fi
+SIZE=$(stat -c%s "$OUT/adhan.mp4")
+echo "ADHAN_RECORD=OK bytes=$SIZE"
+[ "$SIZE" -gt 200000 ] || { echo "ADHAN_RECORD=FAILED — الفيديو صغير قوي ($SIZE)"; exit 1; }

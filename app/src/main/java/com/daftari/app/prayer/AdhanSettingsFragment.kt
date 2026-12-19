@@ -3,6 +3,7 @@ package com.daftari.app.prayer
 import com.daftari.app.ui.design.ScopedPalette
 
 import android.app.AlertDialog
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -92,6 +93,35 @@ class AdhanSettingsFragment : Fragment() {
                 override fun onStopTrackingTouch(s: SeekBar?) {}
             }) })
         b.addView(tv("يسري مستوى الصوت على التشغيل القادم. لضمان سماع الأذان اسمح للتطبيق بالإشعارات واستثنه من توفير البطارية.", 12f, R.color.scoped_secondary_on_surface))
+
+        // ١٩ ديسمبر ٢٠٢٦ (قرار صاحبه): الأذان بيحترم الصامت وعدم الإزعاج افتراضيًا.
+        // الشاشة والإشعار بيوصلوا في كل الأحوال؛ الصوت بس هو اللي بيتكتم.
+        b.addView(tv("الصوت والصامت", 17f, R.color.scoped_ink_on_window, true).apply { setPadding(0, 18, 0, 6) })
+        val ringCard = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            background = resources.getDrawable(R.drawable.bg_card, null); setPadding(24, 14, 24, 14)
+        }
+        val cb = android.widget.CheckBox(ctx).apply {
+            text = "الأذان يرن حتى لو الموبايل مكتوم"
+            isChecked = AdhanRing.bypassOn(p)
+            setTextColor(resources.getColor(R.color.scoped_ink_on_surface, null))
+        }
+        ringCard.addView(cb)
+        ringCard.addView(tv("مقفول افتراضيًا: لو الموبايل على الصامت أو عدم الإزعاج، شاشة الأذان والإشعار بيوصلوا بس الصوت مابيشتغلش. لو فتحت الإعداد ده، التطبيق بيطلب صلاحية عدم الإزعاج ويحاول يرنّ رغم الكتم.", 12f, R.color.scoped_secondary_on_surface))
+        cb.setOnCheckedChangeListener { _, on ->
+            AdhanRing.setBypass(ctx, on)
+            if (on) {
+                val applied = AdhanRing.applyChannels(ctx, true)
+                if (!applied) {
+                    Toast.makeText(ctx, "لسه محتاج صلاحية عدم الإزعاج: الأذان مش هيرن في عدم الإزعاج لحد ما تمنحها", Toast.LENGTH_LONG).show()
+                    try { startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) }
+                    catch (e: Throwable) { CrashGuard.log(e) }
+                }
+            } else {
+                AdhanRing.applyChannels(ctx, false)
+            }
+        }
+        b.addView(ringCard)
     }
     private fun choose(pr: String, sh: List<Sheikh>) {
         val ctx = requireContext()
@@ -112,5 +142,14 @@ class AdhanSettingsFragment : Fragment() {
             } catch (e: Throwable) { CrashGuard.log(e); Toast.makeText(ctx, "تعذّر نسخ الملف", Toast.LENGTH_SHORT).show() }
         }.setNegativeButton("إلغاء", null).show()
     }
+    /** الرجوع من شاشة صلاحية عدم الإزعاج: لو الإعداد مفتوح والصلاحية اتمنحت، نطبّقها على القنوات. */
+    override fun onResume() {
+        super.onResume()
+        try {
+            val c = context ?: return
+            if (AdhanRing.bypassOn(Prefs(c)) && AdhanRing.hasPolicyAccess(c)) AdhanRing.applyChannels(c, true)
+        } catch (e: Throwable) { CrashGuard.log(e) }
+    }
+
     override fun onDestroyView() { box = null; super.onDestroyView() }
 }

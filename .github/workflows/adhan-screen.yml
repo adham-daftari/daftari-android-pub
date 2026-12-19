@@ -1,0 +1,114 @@
+name: Adhan screen recording
+
+# ١٩ ديسمبر ٢٠٢٦ — تسجيل حقيقي لشاشة الأذان: الخلفية بتتبدّل، الحركة بطيئة، النص ثابت.
+# يدوي: مش على كل push. بيعيد استخدام نفس خطوات البناء بتاعة build-debug-apk.yml.
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve content revision
+        id: content
+        env:
+          DATA_KEY: ${{ secrets.DATA_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          [ -n "${DATA_KEY:-}" ] || { echo "سر DATA_DEPLOY_KEY مش موجود"; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$DATA_KEY" > ~/.ssh/data_key && chmod 600 ~/.ssh/data_key
+          ssh-keyscan -H github.com >> ~/.ssh/known_hosts 2>/dev/null
+          SHA=$(GIT_SSH_COMMAND="ssh -i ~/.ssh/data_key" \
+                git ls-remote git@github.com:adham-daftari/daftari-data.git HEAD | cut -f1)
+          [ -n "$SHA" ] || { echo "تعذّر قراءة بصمة ريبو المحتوى"; exit 1; }
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Restore content cache
+        id: cc
+        uses: actions/cache/restore@v4
+        with:
+          path: app/src/main/assets
+          key: assets-${{ steps.content.outputs.sha }}
+
+      - name: Fetch content (private daftari-data)
+        if: steps.cc.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          GIT_SSH_COMMAND="ssh -i ~/.ssh/data_key" \
+            git clone --depth 1 --quiet git@github.com:adham-daftari/daftari-data.git /tmp/daftari-data
+          find app/src/main/assets -mindepth 1 ! -name .gitkeep -delete
+          cp -a /tmp/daftari-data/. app/src/main/assets/
+          rm -rf app/src/main/assets/.git
+          N=$(find app/src/main/assets -type f | wc -l)
+          echo "CONTENT_FILES=$N"
+          [ "$N" -ge 1300 ] || { echo "محتوى ناقص: $N ملف"; exit 1; }
+
+      - name: Save content cache
+        if: steps.cc.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: app/src/main/assets
+          key: assets-${{ steps.content.outputs.sha }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '7.6.4'
+
+      - name: Assemble debug
+        run: gradle --no-daemon --stacktrace :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: adhan-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  record:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: adhan-apk
+          path: apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Record adhan screen
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          script: bash .github/scripts/adhan_screen.sh
+
+      - name: Upload recording
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: adhan-screen
+          path: |
+            adhan-shot/*.mp4
+            adhan-shot/*.png
+            adhan-shot/logcat-adhan.txt
+            adhan-shot/meminfo.txt
+          if-no-files-found: warn
+          retention-days: 7

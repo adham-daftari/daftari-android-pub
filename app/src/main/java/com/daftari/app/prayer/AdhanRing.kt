@@ -1,0 +1,80 @@
+package com.daftari.app.prayer
+
+import android.app.NotificationManager
+import android.content.Context
+import android.media.AudioManager
+import com.daftari.app.CrashGuard
+import com.daftari.app.DaftariApp
+import com.daftari.app.data.Prefs
+
+/**
+ * ١٩ ديسمبر ٢٠٢٦ — سياسة صوت الأذان (قرار صاحبه، وعكس القرار اللي قبله).
+ *
+ * الأذان **بيحترم الصامت وعدم الإزعاج**: الشاشة الكاملة بتظهر والإشعار بيتسجّل،
+ * لكن **الصوت مابيشتغلش** لو الموبايل مكتوم/اهتزاز أو على DND.
+ * السبب: واحد في اجتماع أو جنبه حد نايم — الأذان اللي بيرنّ عليه مش رحمة، مشكلة.
+ *
+ * اللي عايز السلوك القديم بيفتح الإعداد «الأذان يرن حتى لو الموبايل مكتوم» بنفسه
+ * (افتراضي: مقفول). طلب صلاحية عدم الإزعاج بيتفتح **وقت ما يفتح الإعداد**، مش في الاستقبال.
+ *
+ * القرار في دالة نقية واحدة (`mayRing`) عشان يتختبر بلا جهاز ولا نظام.
+ */
+object AdhanRing {
+
+    /** مفتاح الإعداد. افتراضي false — يعني الأذان يحترم الصامت. */
+    const val KEY = "adhan_ring_silent"
+
+    fun bypassOn(p: Prefs): Boolean = try { p.getB(KEY, false) } catch (e: Throwable) { false }
+    fun setBypass(ctx: Context, on: Boolean) { try { Prefs(ctx).putB(KEY, on) } catch (e: Throwable) { CrashGuard.log(e) } }
+
+    /**
+     * هل يرنّ الأذان دلوقتي؟
+     * @param ringer AudioManager.RINGER_MODE_SILENT / VIBRATE / NORMAL
+     * @param filter NotificationManager.INTERRUPTION_FILTER_ALL / PRIORITY / ALARMS / NONE
+     * @param bypass إعداد المستخدم: يرن رغم الكتم
+     */
+    fun mayRing(ringer: Int, filter: Int, bypass: Boolean): Boolean {
+        if (bypass) return true
+        if (ringer != AudioManager.RINGER_MODE_NORMAL) return false
+        return filter == NotificationManager.INTERRUPTION_FILTER_ALL
+    }
+
+    fun ringerOf(ctx: Context): Int = try {
+        (ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager).ringerMode
+    } catch (e: Throwable) { CrashGuard.log(e); AudioManager.RINGER_MODE_NORMAL }
+
+    fun filterOf(ctx: Context): Int = try {
+        ctx.getSystemService(NotificationManager::class.java).currentInterruptionFilter
+    } catch (e: Throwable) { CrashGuard.log(e); NotificationManager.INTERRUPTION_FILTER_ALL }
+
+    fun mayRingNow(ctx: Context): Boolean = mayRing(ringerOf(ctx), filterOf(ctx), bypassOn(Prefs(ctx)))
+
+    /** سبب الصمت بكلام ينفع يتسجل أو يتعرض. سلسلة فاضية = مفيش مانع. */
+    fun reason(ctx: Context): String {
+        if (bypassOn(Prefs(ctx))) return ""
+        if (ringerOf(ctx) != AudioManager.RINGER_MODE_NORMAL) return "الموبايل مكتوم أو على الاهتزاز"
+        if (filterOf(ctx) != NotificationManager.INTERRUPTION_FILTER_ALL) return "وضع عدم الإزعاج مفعّل"
+        return ""
+    }
+
+    /** صلاحية عدم الإزعاج ممنوحة؟ (طلبها بيتفتح من الإعداد بس) */
+    fun hasPolicyAccess(ctx: Context): Boolean = try {
+        ctx.getSystemService(NotificationManager::class.java).isNotificationPolicyAccessGranted
+    } catch (e: Throwable) { false }
+
+    /**
+     * قنوات الأذان: تفعيل/إلغاء تجاوز عدم الإزعاج. بتتنادى وقت تغيير الإعداد فقط،
+     * وبتحتاج صلاحية عدم الإزعاج — من غيرها بترجع false بهدوء وما بتغيّرش حاجة.
+     */
+    fun applyChannels(ctx: Context, bypass: Boolean): Boolean = try {
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        if (bypass && !nm.isNotificationPolicyAccessGranted) false else {
+            for (id in listOf(DaftariApp.CH_FULL, DaftariApp.CH_SHORT, DaftariApp.CH_VIBRATE, DaftariApp.CH_VIBRATE_PATTERN)) {
+                val ch = nm.getNotificationChannel(id) ?: continue
+                ch.setBypassDnd(bypass)
+                nm.createNotificationChannel(ch)
+            }
+            true
+        }
+    } catch (e: Throwable) { CrashGuard.log(e); false }
+}

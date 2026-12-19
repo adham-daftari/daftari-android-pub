@@ -48,6 +48,13 @@
             </intent-filter>
         </activity>
         <receiver android:name=".prayer.AdhanReceiver" android:exported="false" />
+        <!-- ١٩ ديسمبر ٢٠٢٦: شاشة الأذان الكاملة. بتظهر فوق القفل وقت الأذان، وفي الصامت
+             وعدم الإزعاج برضه — اللي بيتكتم هو الصوت بس (AdhanRing). exported=false:
+             ما بتتفتحش من برّه التطبيق. -->
+        <activity android:name=".prayer.AdhanFullScreen" android:exported="false"
+            android:showWhenLocked="true" android:turnScreenOn="true"
+            android:launchMode="singleTop" android:excludeFromRecents="true"
+            android:theme="@style/Theme.Daftari" />
         <!-- ITM-0129: شاشة مهمة الفجر فوق القفل. مقفولة على حالة الفجر داخل الكود نفسه
              (FajrMissionActivity.inFajrWindow)، وما بتفتحش من بره التطبيق (exported=false). -->
         <activity android:name=".build.pray.FajrMissionActivity" android:exported="false"

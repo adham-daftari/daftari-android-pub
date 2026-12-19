@@ -163,6 +163,18 @@ class AdhanReceiver : BroadcastReceiver() {
                 .setSmallIcon(R.drawable.ic_prayer)
                 .setContentIntent(adhanPi).setAutoCancel(true)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
+            // ١٩ ديسمبر ٢٠٢٦ (قرار صاحبه): الشاشة الكاملة بتظهر في الصامت وعدم الإزعاج برضه —
+            // السياسة الجديدة بتكتم **الصوت** بس، مش الشاشة. من أندرويد ١٤ لازم المستخدم
+            // يمنح استخدام الشاشة الكاملة؛ لو ما منحهاش بنسيب الإشعار العالي بدل ما نفشل بصمت.
+            try {
+                val canFsi = if (android.os.Build.VERSION.SDK_INT >= 34) nm.canUseFullScreenIntent() else true
+                if (canFsi) {
+                    val fsPi = PendingIntent.getActivity(ctx, 3, AdhanFullScreen.intent(ctx, prayer),
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+                    builder.setFullScreenIntent(fsPi, true)
+                }
+                else com.daftari.app.tools.T.logEvent(ctx, "adhan_fsi_denied", "صلاحية الشاشة الكاملة مش ممنوحة")
+            } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
         }
         try { nm.notify(prayer.hashCode() + (if (kind == "reminder") 500000 else 0), builder.build()) } catch (e: SecurityException) {}
         // ITM-0202: نمط اهتزاز مختلف لكل صلاة. في وضع «اهتزاز» الإشعار بيروح على
@@ -175,8 +187,16 @@ class AdhanReceiver : BroadcastReceiver() {
         if (kind == "adhan" && prefs.adhanMode(prayer) == "vibrate") {
             try { com.daftari.app.build.pray.FlashSignal.flash(ctx, 3) } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
         }
+        // ١٩ ديسمبر ٢٠٢٦ (قرار صاحبه): الأذان بيحترم الصامت وعدم الإزعاج.
+        // الشاشة والإشعار بيفضلوا زي ما هما — الصوت بس هو اللي بيتكتم.
+        // السبب: واحد في اجتماع أو جنبه حد نايم؛ الأذان اللي بيرنّ عليه مش رحمة.
         if (kind == "adhan" && prefs.adhanChoice(prayer) != "silent") {
-            try { AdhanStore.fileFor(ctx, prayer)?.let { AdhanPlayService.play(ctx, it, "صلاة " + prayer) } } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+            if (AdhanRing.mayRingNow(ctx)) {
+                try { AdhanStore.fileFor(ctx, prayer)?.let { AdhanPlayService.play(ctx, it, "صلاة " + prayer) } } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+            } else {
+                // مش صمت أعمى: بيتسجل في اللوج بسبب واضح، عشان يبان في التشخيص ليه ما رِنّش.
+                com.daftari.app.tools.T.logEvent(ctx, "adhan_muted", prayer + " — " + AdhanRing.reason(ctx))
+            }
         }
         AdhanScheduler.reschedule(ctx)
     }
