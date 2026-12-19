@@ -10,7 +10,7 @@ object Routes {
         "ProfileScreen" to "الملف الشخصي",
         "PrayerFragment" to "المواقيت والأذان",
         "PrayerPlusFragment" to "تذكيرات الصلاة والإقامة",
-        "AdhanSettingsFragment" to "أصوات الأذان",
+        "AdhanSettingsFragment" to "أصوات التنبيه",
         "QiblaFragment" to "القبلة",
         "WhatNowScreen" to "ماذا أفعل الآن",
         "RakatScreen" to "عدّاد الركعات",

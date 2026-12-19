@@ -179,6 +179,11 @@ jobs:
       - name: TODO markers (user-visible text)
         run: python3 tools/verify/todo-visible-check.py --root .
 
+      # ١٩ ديسمبر ٢٠٢٦ — فهرس حزم الأصوات: ترخيص مكتوب وصفحة مصدر وبصمة مطابقة،
+      # وإلا مفيش نشر. صوت مجهول الترخيص مايعدّيش من هنا.
+      - name: Sound packs manifest
+        run: python3 tools/verify/sound_packs_check.py --root .
+
       - name: Guards (digits · sync-classification · routes-placement · accent-text)
         run: |
           set +e

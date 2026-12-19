@@ -27,8 +27,18 @@ import java.io.File
 /** اختيار صوت الأذان لكل صلاة من ملفات يضيفها المستخدم (عدة مشايخ، وأذان خاص للفجر). */
 class AdhanSettingsFragment : Fragment() {
     private var box: LinearLayout? = null
+    /** النوع اللي المستخدم بيدوّر له ملف لما يرجعلنا من منتقي الملفات (١٩ ديسمبر ٢٠٢٦). */
+    private var pendingKind: String? = null
     private val picker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri != null) askName(uri)
+    }
+    private val filePicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        val k = pendingKind; pendingKind = null
+        if (uri != null && k != null) {
+            val ok = try { ReminderSound.setFile(requireContext(), k, uri) } catch (e: Throwable) { CrashGuard.log(e); false }
+            Toast.makeText(requireContext(), if (ok) "اتحفظ الصوت للنوع ده" else "تعذّر نسخ الملف", Toast.LENGTH_SHORT).show()
+            render()
+        }
     }
     private fun tv(t: String, size: Float, color: Int, bold: Boolean = false) = TextView(requireContext()).apply {
         text = t; textSize = size; setTextColor(resources.getColor(color, null)); setLineSpacing(0f, 1.3f)
@@ -37,9 +47,9 @@ class AdhanSettingsFragment : Fragment() {
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
         val ctx = requireContext()
         val (sv, col) = com.daftari.app.ui.design.Ui.page(ctx)
-        col.addView(com.daftari.app.ui.design.Ui.title(ctx, "أصوات الأذان")); col.addView(OrnamentView(ctx))
+        col.addView(com.daftari.app.ui.design.Ui.title(ctx, "أصوات التنبيه")); col.addView(OrnamentView(ctx))
         val intro = com.daftari.app.ui.design.Ui.card(ctx)
-        intro.addView(com.daftari.app.ui.design.Ui.body(ctx, "أضف ملف أذان (mp3 أو m4a أو ogg) لكل شيخ تحبّ، ثم اختر لكل صلاة الصوت الذي تريده، ولصلاة الفجر اختيار مستقل. التطبيق يضمّن تسجيلين بترخيص مفتوح فقط (مفصّلان أدناه)؛ الملفات التي تضيفها تبقى على جهازك وأنت المسؤول عن حقوقها. عند اختيار «الأذان الافتراضي» يعمل الأذان المضمّن بحسب وضع الصلاة.", 13f))
+        intro.addView(com.daftari.app.ui.design.Ui.body(ctx, "لكل نوع تنبيه صوته: أذان · إقامة · أذكار · جمعة · صيام · صلاة على النبي. تختار لكل نوع صوتًا من الحزم المنزّلة أو من ملفاتك، ولكل صلاة اختيارها الخاص في الأذان (واختيار الصلاة يغلب اختيار النوع). التطبيق يضمّن تسجيلين بترخيص مفتوح فقط (مفصّلان أدناه)؛ الملفات التي تضيفها تبقى على جهازك وأنت المسؤول عن حقوقها.", 13f))
         col.addView(intro)
         val b = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }; box = b; col.addView(b)
         render(); return sv
@@ -75,6 +85,8 @@ class AdhanSettingsFragment : Fragment() {
             b.addView(row)
         }
         b.addView(ScopedPalette.uiButton(ctx, "إيقاف الصوت") { AdhanPlayService.stop(ctx) })
+        renderCategories(ctx, b)
+        renderPacks(ctx, b)
         b.addView(tv("الاختيار لكل صلاة", 17f, R.color.scoped_ink_on_window, true).apply { setPadding(0, 16, 0, 6) })
         val p = Prefs(ctx)
         for (pr in PrayerEngine.FIVE) {
@@ -123,6 +135,95 @@ class AdhanSettingsFragment : Fragment() {
         }
         b.addView(ringCard)
     }
+    /**
+     * صوت لكل نوع تنبيه (قرار صاحبه ١٩ ديسمبر ٢٠٢٦). الاختيار بيتخزن على مفاتيح
+     * `SoundPacks`، و`ReminderSound.fileFor` هو اللي بيقراه — مش الشاشة.
+     */
+    private fun renderCategories(ctx: android.content.Context, b: LinearLayout) {
+        b.addView(tv("أصوات التنبيه", 17f, R.color.scoped_ink_on_window, true).apply { setPadding(0, 18, 0, 6) })
+        b.addView(tv("صوت لكل نوع على حدة. اختيار النوع بيغطي كل تنبيهات النوع ده، واختيار الصلاة الواحدة في الأذان بيغلب اختيار النوع.", 12f, R.color.scoped_secondary_on_surface))
+        for (c in SoundPacks.CATEGORIES) {
+            val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = android.view.Gravity.CENTER_VERTICAL; setPadding(0, 6, 0, 6) }
+            row.addView(tv(c.label, 16f, R.color.scoped_ink_on_surface, true), LinearLayout.LayoutParams(0, -2, 1f))
+            row.addView(ScopedPalette.uiButton(ctx, SoundPacks.statusLabel(ctx, c.id)) { chooseCategory(c) })
+            b.addView(row)
+        }
+    }
+
+    private fun chooseCategory(c: SoundPacks.Category) {
+        val ctx = requireContext()
+        val packs = SoundPacks.cachedIndex(ctx).filter { it.category == c.id }
+        val names = mutableListOf("الافتراضي (المضمّن أو صوت الإشعار)")
+        val ids = mutableListOf<String?>(null)
+        packs.forEach {
+            names.add(it.name + (if (it.reciter.isNotBlank()) " — " + it.reciter else "") + (if (SoundPacks.installed(ctx, it)) "" else " (مش منزّلة)"))
+            ids.add(it.id)
+        }
+        // «بلا صوت» مش معروض هنا عن قصد: آخر خطوة في السلسلة صوت الإشعار، ومش بنبيع
+        // للمستخدم اختيارًا احنا مش منفّذينه.
+        if (c.id != "adhan") names.add("ملف من جهازك…")
+        AlertDialog.Builder(ctx).setTitle("صوت «" + c.label + "»").setItems(names.toTypedArray()) { _, w ->
+            try {
+                if (w < ids.size) { SoundPacks.setChosen(ctx, c.id, ids[w]); render() }
+                else { pendingKind = c.kinds.first(); filePicker.launch(arrayOf("audio/*")) }
+            } catch (e: Throwable) { CrashGuard.log(e) }
+        }.show()
+    }
+
+    /**
+     * حزم الأصوات: القايمة من فهرس منشور، والتنزيل بيتحقق من البصمة قبل ما الحزمة تتحسب
+     * موجودة. فهرس فاضي = «مفيش حزم منشورة» بصراحة، مش قايمة وهمية.
+     */
+    private fun renderPacks(ctx: android.content.Context, b: LinearLayout) {
+        b.addView(tv("حزم الأصوات", 17f, R.color.scoped_ink_on_window, true).apply { setPadding(0, 18, 0, 6) })
+        b.addView(tv("الحزم بتتنزّل مرة واحدة على جهازك، وما بتتنشرش غير بترخيص مفتوح وصفحة مصدر مكتوبة. التنزيل بيتم في ملف مؤقت، ويتحقق من البصمة، وبعدها بس بيتحسب إنه نزل.", 12f, R.color.scoped_secondary_on_surface))
+        val status = tv("", 12f, R.color.scoped_secondary_on_surface)
+        b.addView(status)
+        b.addView(ScopedPalette.uiButton(ctx, "تحديث قائمة الحزم") {
+            status.text = "بيجيب القايمة…"
+            Thread {
+                val r = SoundPacks.refresh(ctx)
+                activity?.runOnUiThread {
+                    if (!isAdded) return@runOnUiThread
+                    status.text = if (r.error.isNotEmpty()) r.error else "حزم منشورة: " + r.packs.size
+                    render()
+                }
+            }.start()
+        })
+        val packs = SoundPacks.cachedIndex(ctx)
+        if (packs.isEmpty()) {
+            b.addView(tv("مفيش حزم منشورة لحد دلوقتي. اللي شغّال: التسجيلات المضمّنة وملفاتك.", 13f, R.color.scoped_secondary_on_surface))
+            return
+        }
+        for (p in packs) {
+            val card = com.daftari.app.ui.design.Ui.card(ctx)
+            card.addView(tv(p.name, 16f, R.color.scoped_ink_on_surface, true))
+            card.addView(tv("النوع: " + SoundPacks.labelOf(p.category) + (if (p.reciter.isNotBlank()) " · " + p.reciter else ""), 12f, R.color.scoped_secondary_on_surface))
+            card.addView(tv("الحجم: " + p.sizeText + " · الترخيص: " + p.licence, 12f, R.color.scoped_secondary_on_surface))
+            card.addView(tv("المصدر: " + p.source, 11f, R.color.scoped_secondary_on_surface))
+            val inst = SoundPacks.installed(ctx, p)
+            card.addView(tv(if (inst) "منزّلة ومتحقَّقة" else "مش منزّلة", 12f, R.color.scoped_secondary_on_surface))
+            if (inst) {
+                card.addView(ScopedPalette.uiButton(ctx, "احذف") {
+                    SoundPacks.delete(ctx, p); render()
+                })
+            } else {
+                card.addView(ScopedPalette.uiButton(ctx, "نزّل (" + p.sizeText + ")") {
+                    Toast.makeText(ctx, "بيتنزّل…", Toast.LENGTH_SHORT).show()
+                    Thread {
+                        val err = SoundPacks.downloadAndInstall(ctx, p)
+                        activity?.runOnUiThread {
+                            if (!isAdded) return@runOnUiThread
+                            Toast.makeText(ctx, if (err.isEmpty()) "اتنزّلت وتحقّقت" else err, Toast.LENGTH_LONG).show()
+                            render()
+                        }
+                    }.start()
+                })
+            }
+            b.addView(card)
+        }
+    }
+
     private fun choose(pr: String, sh: List<Sheikh>) {
         val ctx = requireContext()
         val names = mutableListOf("الأذان الافتراضي", "بلا صوت"); val ids = mutableListOf("default", "silent")

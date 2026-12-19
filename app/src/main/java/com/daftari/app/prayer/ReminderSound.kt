@@ -70,6 +70,8 @@ object ReminderSound {
     /** الملف الذي سيُشغَّل لهذا النوع الآن (بغض النظر عن القواعد): ملف المستخدم أولًا، ثم العفاسي لآية الصلاة على النبي */
     fun fileFor(ctx: Context, kind: String): File? {
         userFile(ctx, kind)?.let { return it }
+        // ١٩ ديسمبر ٢٠٢٦: حزمة النوع المختارة — بعد ملف المستخدم وقبل المضمّن.
+        SoundPacks.fileFor(ctx, kind)?.let { return it }
         chosenBundled(ctx, kind)?.let { return it }
         autoBundled(ctx, kind)?.let { return it }
         if (kind == SALAWAT && alafasyOn(Prefs(ctx))) alafasyFile(ctx).takeIf { it.exists() && it.length() > 1000 }?.let { return it }
@@ -182,7 +184,10 @@ object ReminderSound {
         ctx.contentResolver.openInputStream(uri)?.use { i -> out.outputStream().use { o -> i.copyTo(o) } } ?: throw IllegalStateException("no stream")
         var name = "ملف صوتي"
         try { ctx.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) name = it.getString(0) ?: name } } catch (e: Throwable) {}
-        val p = Prefs(ctx); p.putS("rs_path_" + key(kind), out.absolutePath); p.putS("rs_name_" + key(kind), name); true
+        val p = Prefs(ctx); p.putS("rs_path_" + key(kind), out.absolutePath); p.putS("rs_name_" + key(kind), name)
+        // اختيار واحد لكل نوع: ملف شخصي بيصفّر حزمة النوع.
+        SoundPacks.categoryOf(kind)?.let { SoundPacks.setChosen(ctx, it, null) }
+        true
     } catch (e: Throwable) { CrashGuard.log(e); false }
     fun clear(ctx: Context, kind: String) {
         val p = Prefs(ctx); p.getS("rs_path_" + key(kind))?.let { try { File(it).delete() } catch (e: Throwable) {} }

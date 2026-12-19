@@ -42,8 +42,15 @@ object AdhanStore {
     /** ملف الأذان المخصص لهذه الصلاة، أو null لاستعمال أذان التطبيق/الإعداد القديم */
     fun fileFor(ctx: Context, prayer: String): String? {
         val c = Prefs(ctx).adhanChoice(prayer)
-        if (c == "default" || c == "silent") return null
-        val f = sheikhs(ctx).firstOrNull { it.id == c } ?: return null
-        return if (File(f.path).exists()) f.path else null
+        // «بلا صوت» قرار صريح للمستخدم — مفيش حزمة بتتجاوزه.
+        if (c == "silent") return null
+        if (c != "default") {
+            val f = sheikhs(ctx).firstOrNull { it.id == c }
+            if (f != null && File(f.path).exists()) return f.path
+            // اختيار لكل صلاة مش موجود على الجهاز: بنكمّل لسلسلة الرجوع بدل ما نسكت.
+            com.daftari.app.CrashGuard.log(IllegalStateException("adhan choice missing: " + c + " for " + prayer))
+        }
+        // ١٩ ديسمبر ٢٠٢٦: حزمة «أذان» المختارة للنوع، لو منزّلة. اختيار الصلاة بيغلبها.
+        return SoundPacks.fileFor(ctx, "adhan")?.absolutePath
     }
 }
