@@ -1,0 +1,400 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- الرئيسية — قرص السماء. المرجع: screens/home (hm.css + hm.js).
+     البنية: إطار ذهبي فوق كل حاجة · عنوان + سطر تاريخ بسهمَي يوم ·
+     قرص الأسطرلاب (SkyPlateView) · كارت الصلاة القادمة + شبكة مواقيت ٦ أعمدة ·
+     شريط (طول النهار · منتصف الليل · الثلث الأخير) · وبعدهم الأقسام اللي كانت موجودة
+     (شبكة الوحدات + الأقسام القديمة) في نفس التمرير عشان ما يتشالش حاجة. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/mh_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_astro_app">
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/mh_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/mh_body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="14dp">
+
+            <!-- شريط الأدوات العلوي: الترس و⋮ — ٤٨dp هدف لمس، محفورين بلون الكريم على السما -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp">
+
+                <ImageView
+                    android:id="@+id/mh_gear"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="@string/mh_gear_cd"
+                    android:padding="13dp"
+                    android:src="@drawable/mh_glyph_gear"
+                    android:tint="@color/home_a_efe3c4" />
+
+                <ImageView
+                    android:id="@+id/mh_more"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="2dp"
+                    android:contentDescription="@string/mh_more_cd"
+                    android:padding="13dp"
+                    android:src="@drawable/main_more"
+                    android:tint="@color/home_a_efe3c4" />
+            </LinearLayout>
+
+            <!-- ===================== الهيدر ===================== -->
+            <TextView
+                android:id="@+id/mh_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="0dp"
+                android:letterSpacing="0"
+                android:text="دفتري"
+                android:textColor="@color/home_a_f2ead6"
+                android:textSize="32sp"
+                android:textStyle="bold" />
+
+            <!-- سطر التاريخ + المدينة + سهمَي التنقل بين الأيام -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp">
+
+                <ImageView
+                    android:id="@+id/mh_next_day"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="اليوم التالي"
+                    android:padding="14dp"
+                    android:rotation="270"
+                    android:src="@drawable/bottom_arrow_date_correction"
+                    android:tint="@color/home_a_c9a227_tint" />
+
+                <TextView
+                    android:id="@+id/mh_sub"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:textColor="@color/home_a_9fb0a4"
+                    android:textSize="11sp" />
+
+                <ImageView
+                    android:id="@+id/mh_prev_day"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:contentDescription="اليوم السابق"
+                    android:padding="14dp"
+                    android:rotation="90"
+                    android:src="@drawable/bottom_arrow_date_correction"
+                    android:tint="@color/home_a_c9a227_tint" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/mh_date"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="1dp"
+                android:gravity="center"
+                android:textColor="@color/home_a_efe3c4"
+                android:textSize="12sp" />
+
+            <!-- شريط الأوفلاين الرفيع (حالة ٥): الرئيسية مش محتاجة إنترنت — المواقيت
+                 محسوبة على الجهاز، واللي بيقع بس آية/حديث اليوم لو المصحف مش محمّل. -->
+            <LinearLayout
+                android:id="@+id/mh_offline_bar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="22dp"
+                android:layout_marginTop="6dp"
+                android:layout_marginEnd="22dp"
+                android:background="@drawable/bg_astro_strip"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:paddingTop="7dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="7dp"
+                android:visibility="gone">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingEnd="8dp"
+                    android:text="●"
+                    android:textColor="@color/gold"
+                    android:textSize="10sp" />
+
+                <TextView
+                    android:id="@+id/mh_offline_text"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:text="@string/mh_offline_note"
+                    android:textColor="@color/home_a_efe3c4"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/mh_back_today"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_astro_strip"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:paddingTop="3dp"
+                android:paddingBottom="3dp"
+                android:text="@string/mh_back_today"
+                android:textColor="@color/home_a_efe3c4"
+                android:textSize="11sp"
+                android:visibility="gone" />
+
+            <!-- ===================== قرص السماء ===================== -->
+            <com.daftari.app.ui.home.SkyPlateView
+                android:id="@+id/mh_plate"
+                android:layout_width="match_parent"
+                android:layout_height="300dp"
+                android:layout_marginStart="10dp"
+                android:layout_marginTop="6dp"
+                android:layout_marginEnd="10dp" />
+
+            <!-- مستضيف حالات التحميل/الخطأ: StateView بيرسم جواه (مفيش حالة مكتوبة بإيد هنا) -->
+            <LinearLayout
+                android:id="@+id/mh_state_host"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone" />
+
+            <!-- ===================== كارت الصلاة القادمة ===================== -->
+            <LinearLayout
+                android:id="@+id/mh_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="22dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginEnd="22dp"
+                android:background="@drawable/bg_astro_card"
+                android:elevation="4dp"
+                android:orientation="vertical"
+                android:paddingStart="16dp"
+                android:paddingTop="13dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="12dp">
+
+                <TextView
+                    android:id="@+id/mh_next_cap"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:letterSpacing="0.03"
+                    android:text="@string/mh_next_cap"
+                    android:textColor="@color/home_a_5b6b63"
+                    android:textSize="10sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/mh_next_name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/home_a_0f3b3a"
+                        android:textSize="23sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/mh_next_in"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="9dp"
+                        android:textColor="@color/home_a_2a4a44"
+                        android:textSize="15sp" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="11dp"
+                    android:background="@color/scoped_gold" />
+
+                <!-- حالة ٧/٨: «الإقامة بعد …» والأزرار. النصوص والألوان من الكود. -->
+                <LinearLayout
+                    android:id="@+id/mh_adhan_host"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/mh_iqama"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="start"
+                        android:paddingTop="6dp"
+                        android:textColor="@color/home_a_6b5222"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:id="@+id/mh_adhan_actions"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/mh_times_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingTop="9dp" />
+
+                <!-- حالة ٦: شريط «قرب الأذان · [الصلاة] [الوقت]» -->
+                <TextView
+                    android:id="@+id/mh_before_strip"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:background="@drawable/bg_astro_strip"
+                    android:gravity="center"
+                    android:paddingTop="7dp"
+                    android:paddingBottom="7dp"
+                    android:textColor="@color/home_a_6b5222"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- ===================== شريط اليوم ===================== -->
+            <LinearLayout
+                android:id="@+id/mh_strip"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="22dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginEnd="22dp"
+                android:background="@drawable/bg_astro_strip"
+                android:orientation="horizontal"
+                android:paddingStart="4dp"
+                android:paddingTop="9dp"
+                android:paddingEnd="4dp"
+                android:paddingBottom="10dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/mh_daylen"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/home_a_efe3c4"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:id="@+id/mh_daylen_label"
+                        android:text="@string/mh_daylen_label"
+                        android:textColor="@color/home_a_9fb0a4"
+                        android:textSize="9sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/mh_midnight"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/home_a_efe3c4"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:id="@+id/mh_midnight_label"
+                        android:text="@string/mh_midnight_label"
+                        android:textColor="@color/home_a_9fb0a4"
+                        android:textSize="9sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/mh_last_third"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/home_a_efe3c4"
+                        android:textSize="14sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:id="@+id/mh_third_label"
+                        android:text="@string/mh_third_label"
+                        android:textColor="@color/home_a_9fb0a4"
+                        android:textSize="9sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ===================== الأقسام اللي كانت موجودة ===================== -->
+            <LinearLayout
+                android:id="@+id/mh_grid"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_marginTop="14dp"
+                android:layout_marginEnd="8dp"
+                android:orientation="vertical" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- الإطار الذهبي المزدوج فوق كل حاجة -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_margin="7dp"
+        android:background="@drawable/bg_astro_frame"
+        android:clickable="false"
+        android:focusable="false" />
+</FrameLayout>

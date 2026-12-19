@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- نخلتان صغيرتان على طرفي المسجد — مرسومة عندنا -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp" android:height="90dp"
+    android:viewportWidth="120" android:viewportHeight="90">
+    <!-- نخلة يسار -->
+    <path android:fillColor="#FF4F8C55" android:pathData="M22,90 Q24,66 25,50 L28,50 Q27,66 26,90 Z" />
+    <path android:fillColor="#FF5C9A60" android:pathData="M26,50 Q14,44 6,48 Q16,40 26,46 Z" />
+    <path android:fillColor="#FF5C9A60" android:pathData="M26,50 Q36,42 46,46 Q36,38 26,46 Z" />
+    <path android:fillColor="#FF4F8C55" android:pathData="M26,48 Q18,36 10,34 Q22,34 27,46 Z" />
+    <path android:fillColor="#FF4F8C55" android:pathData="M26,48 Q34,34 44,32 Q32,32 26,46 Z" />
+    <path android:fillColor="#FF67A76A" android:pathData="M26,46 Q22,34 26,26 Q30,34 26,46 Z" />
+    <!-- نخلة يمين -->
+    <path android:fillColor="#FF4F8C55" android:pathData="M94,90 Q92,68 91,54 L94,54 Q93,68 98,90 Z" />
+    <path android:fillColor="#FF5C9A60" android:pathData="M92,54 Q80,48 72,52 Q82,44 92,50 Z" />
+    <path android:fillColor="#FF5C9A60" android:pathData="M92,54 Q102,46 112,50 Q102,42 92,50 Z" />
+    <path android:fillColor="#FF4F8C55" android:pathData="M92,52 Q84,40 76,38 Q88,38 93,50 Z" />
+    <path android:fillColor="#FF4F8C55" android:pathData="M92,52 Q100,38 110,36 Q98,36 92,50 Z" />
+    <path android:fillColor="#FF67A76A" android:pathData="M92,50 Q88,38 92,30 Q96,38 92,50 Z" />
+</vector>

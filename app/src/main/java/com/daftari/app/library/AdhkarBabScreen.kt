@@ -1,0 +1,362 @@
+package com.daftari.app.library
+
+import android.os.Bundle
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import androidx.fragment.app.Fragment
+import com.daftari.app.CrashGuard
+import com.daftari.app.R
+import com.daftari.app.U
+import com.daftari.app.data.Prefs
+import com.daftari.app.ui.design.Ui
+
+/**
+ * شاشة الباب: قراءة متتابعة، كارت لكل ذكر، وسطر السند آخر الكارت تحت خط شعرة.
+ * عنوان الباب في الشريط العلوي، والموضع («١ من ٥») للباب المفتوح مش للإجمالي.
+ */
+class AdhkarBabScreen : Fragment() {
+
+    companion object {
+        private const val ARG = "group"
+
+        fun make(groupName: String): AdhkarBabScreen = AdhkarBabScreen().apply {
+            arguments = Bundle().apply { putString(ARG, groupName) }
+        }
+    }
+
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
+        val ctx = requireContext()
+        val prefs = Prefs(ctx)
+        val name = arguments?.getString(ARG) ?: ""
+        val group = Adhkar2.groups(ctx).firstOrNull { it.name == name }
+        // آخر باب اتفتح — بيغذّي صف «أكمل من حيث توقفت» في فهرس الأذكار.
+        if (name.isNotBlank()) prefs.putS("adh_last", name)
+        val col = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            // ٤٨dp ما كانتش كفاية: آخر سطر في الكارت كان بيستخبي تحت شريط التنقّل.
+            // ٩٦dp = ارتفاع الشريط + هامش مريح (قرار المصمم ٢٠٢٦-١٢-١٣ ٠١:٠٠).
+            setPadding(dp(16), dp(12), dp(16), dp(96))
+            setBackgroundColor(ctx.resources.getColor(R.color.paper, null))
+        }
+        val bar = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        bar.addView(ChevronLeft(ctx, ctx.resources.getColor(R.color.accent, null), 24, pointRight = true).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(8) }
+            setOnClickListener { parentFragmentManager.popBackStack() }
+        })
+        bar.addView(TextView(ctx).apply {
+            text = group?.let { it.titleClean.ifBlank { it.name } } ?: "الأذكار"
+            textSize = 15f
+            setTextColor(ctx.resources.getColor(R.color.heading, null))
+            gravity = Gravity.RIGHT
+            layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+        })
+        if (group != null && group.entries.isEmpty() && group.note.isNotBlank()) {
+            // باب ملاحظة فقط (hisn-ch-045): كلمة «ملاحظة» بدل عدّاد «٠ أذكار».
+            bar.addView(TextView(ctx).apply {
+                text = "ملاحظة"
+                textSize = 11f
+                setTextColor(ctx.resources.getColor(R.color.muted, null))
+                setPaddingRelative(dp(8), 0, 0, 0)
+            })
+        }
+        if (group != null && group.entries.isNotEmpty()) {
+            bar.addView(TextView(ctx).apply {
+                text = U.digits(AdhkarCounts.position(1, group.entries.size), prefs.arabicDigits)
+                textSize = 11f
+                setTextColor(ctx.resources.getColor(R.color.muted, null))
+                setPaddingRelative(dp(8), 0, 0, 0)
+            })
+        }
+        col.addView(bar)
+        if (group != null && group.note.isNotBlank()) {
+            col.addView(TextView(ctx).apply {
+                text = group.note; textSize = 15f; setLineSpacing(0f, 1.5f); gravity = Gravity.RIGHT
+                setTextColor(ctx.resources.getColor(R.color.ink, null)); setPadding(0, dp(10), 0, dp(6))
+            })
+        }
+        if (group != null && group.instruction.isNotBlank()) {
+            col.addView(TextView(ctx).apply {
+                text = group.instruction
+                textSize = 12f
+                gravity = Gravity.RIGHT
+                setTextColor(ctx.resources.getColor(R.color.gold_text, null))
+                setPadding(0, dp(4), 0, dp(2))
+            })
+        }
+        group?.links?.forEach { link ->
+            val row = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                isClickable = true
+                contentDescription = link.label
+                setPadding(0, dp(12), 0, dp(12))
+                setOnClickListener {
+                    try {
+                        parentFragmentManager.beginTransaction()
+                            .replace(com.daftari.app.R.id.container, AdhkarBabScreen.make(link.group))
+                            .addToBackStack(null).commitAllowingStateLoss()
+                    } catch (e: Throwable) { CrashGuard.log(e) }
+                }
+            }
+            row.addView(ChevronLeft(ctx, ctx.resources.getColor(R.color.gold, null), 16).apply {
+                layoutParams = LinearLayout.LayoutParams(dp(16), dp(16)).apply { marginStart = dp(6) }
+            })
+            row.addView(TextView(ctx).apply {
+                text = link.label
+                textSize = 13f
+                setTextColor(ctx.resources.getColor(R.color.ink, null))
+                gravity = Gravity.RIGHT
+                layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+            })
+            col.addView(row)
+        }
+        group?.entries?.forEachIndexed { idx, e ->
+            val card = Ui.card(ctx)
+            card.addView(TextView(ctx).apply {
+                text = run {
+                    // الآية تبدأ على سطر جديد — تغيير عرض بس، والنص في الحزمة ما بيلمسش.
+                    val (shown, ranges) = AyahBreaks.apply(e.displayText, ReaderMark.marks(e.displayText))
+                    val ss = android.text.SpannableString(shown)
+                    val mark = ctx.resources.getColor(R.color.accent, null)
+                    for (r in ranges) {
+                        if (r.last < shown.length) ss.setSpan(
+                            android.text.style.ForegroundColorSpan(mark), r.first, r.last + 1,
+                            android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    }
+                    ss
+                }
+                textSize = 18f
+                try { typeface = resources.getFont(R.font.daftari_meem) } catch (x: Throwable) {}
+                setLineSpacing(0f, 1.6f); gravity = Gravity.RIGHT
+                setTextColor(ctx.resources.getColor(R.color.ink, null))
+                setPadding(0, dp(4), 0, dp(6))
+            })
+            // وقت الذكر (`context` = «إِذَا أَصْبَحَ»): سطر مستقل على الكارت، مش في ترويسة الباب.
+            // باب «الصباح والمساء» جامع الاتنين، فالمستخدم لازم يشوف الوقت على الذكر نفسه.
+            if (e.text.isNotBlank() && e.context.isNotBlank()) card.addView(TextView(ctx).apply {
+                text = e.context
+                textSize = 12f
+                gravity = Gravity.RIGHT
+                setTextColor(ctx.resources.getColor(R.color.muted, null))
+                setPadding(0, dp(2), 0, dp(2))
+            })
+            // عدّ الذكر: بيتعرض بس لما الحزمة توفّره. v26 فاضي في الـ٣٠٤، فمفيش سطر فاضي.
+            if (e.countNote.isNotBlank()) card.addView(TextView(ctx).apply {
+                text = e.countNote
+                textSize = 12f
+                gravity = Gravity.RIGHT
+                setTextColor(ctx.resources.getColor(R.color.gold_text, null))
+                setPadding(0, dp(2), 0, dp(2))
+            })
+            if (e.instruction.isNotBlank() && group?.instruction.isNullOrBlank()) card.addView(TextView(ctx).apply {
+                text = e.instruction
+                textSize = 12f
+                gravity = Gravity.RIGHT
+                setTextColor(ctx.resources.getColor(R.color.gold_text, null))
+                setPadding(0, dp(2), 0, dp(2))
+            })
+            if (e.displayNote.isNotBlank()) card.addView(TextView(ctx).apply {
+                text = e.displayNote
+                textSize = 11f
+                gravity = Gravity.RIGHT
+                setTextColor(ctx.resources.getColor(R.color.muted, null))
+                setPadding(0, dp(2), 0, dp(4))
+            })
+            for ((kind, txt) in e.otherParts) {
+                // ١٧ ديسمبر ٢٠٢٦: **`instruction` عدد/تعليمة، مش كلام راوي.**
+                // كان بيتعرض تحت «كلام الراوي» — و«(ثلاثًا وثلاثين)» عدد مش قول راوي،
+                // فالعنوان ده كان بيوهم المستخدم بحاجة غلط. بقى سطر مميّز بلونه
+                // وبلا عنوان، و«كلام الراوي» بقت للحكاية (`narrator`) بس.
+                if (kind == "instruction") {
+                    card.addView(TextView(ctx).apply {
+                        text = txt; textSize = 14f; gravity = Gravity.RIGHT
+                        setTypeface(typeface, android.graphics.Typeface.BOLD)
+                        setTextColor(ctx.resources.getColor(R.color.gold_text, null))
+                        setPadding(0, dp(3), 0, dp(3))
+                    })
+                    continue
+                }
+                val label = when (kind) {
+                    "narrator" -> "كلام الراوي"
+                    "ruling" -> "حكم"
+                    "reward" -> "الثواب"
+                    else -> "ملاحظة"
+                }
+                card.addView(TextView(ctx).apply {
+                    text = "[$label] $txt"; textSize = 15f; gravity = Gravity.RIGHT
+                    setTextColor(ctx.resources.getColor(R.color.muted, null)); setPadding(0, dp(2), 0, dp(2))
+                })
+            }
+            if (e.variants.isNotEmpty()) {
+                card.addView(TextView(ctx).apply {
+                    text = "صيغ أخرى"
+                    textSize = 11f
+                    gravity = Gravity.RIGHT
+                    setTextColor(ctx.resources.getColor(R.color.gold_text, null))
+                    setPadding(0, dp(10), 0, dp(2))
+                })
+                for (v in e.variants) {
+                    if (v.text.isBlank()) continue
+                    card.addView(TextView(ctx).apply {
+                        text = v.text
+                        textSize = 15f
+                        try { typeface = resources.getFont(R.font.daftari_meem) } catch (x: Throwable) {}
+                        setLineSpacing(0f, 1.5f); gravity = Gravity.RIGHT
+                        setTextColor(ctx.resources.getColor(R.color.ink, null))
+                        setPadding(0, dp(4), 0, 0)
+                    })
+                    val numTxt = v.number?.let { U.digits(it.toString(), prefs.arabicDigits) } ?: ""
+                    val line = listOf(v.source, numTxt).filter { it.isNotBlank() }.joinToString(" · ")
+                    if (line.isNotBlank()) card.addView(TextView(ctx).apply {
+                        text = line
+                        textSize = 10f
+                        gravity = Gravity.RIGHT
+                        setTextColor(ctx.resources.getColor(R.color.muted, null))
+                        setPadding(0, dp(2), 0, 0)
+                    })
+                }
+            }
+            if (e.sanad.isNotBlank()) {
+                card.addView(View(ctx).apply {
+                    setBackgroundColor(ctx.resources.getColor(R.color.line, null))
+                    layoutParams = LinearLayout.LayoutParams(-1, 1).apply { topMargin = dp(8); bottomMargin = dp(6) }
+                })
+                card.addView(TextView(ctx).apply {
+                    text = e.sanad; textSize = 10f; gravity = Gravity.RIGHT
+                    setTextColor(ctx.resources.getColor(R.color.gold_text, null))
+                })
+            }
+            // سطر المصدر الكامل: الكتاب • الباب • رقم الحديث — بأرقام غربية زي باقي التطبيق.
+            val srcLine = listOf(e.source, e.bab, e.number?.let { U.digits(it.toString()) })
+                .filter { !it.isNullOrBlank() }.joinToString(" • ")
+            if (srcLine.isNotBlank()) {
+                card.addView(TextView(ctx).apply {
+                    text = srcLine; textSize = 10f; gravity = Gravity.RIGHT
+                    setTextColor(ctx.resources.getColor(R.color.muted, null))
+                    setPadding(0, dp(4), 0, 0)
+                })
+            }
+            col.addView(card)
+
+            // عدّ الذكر بالضغط (١٧ ديسمبر ٢٠٢٦): العدّ كان ضايع — مفيش كاتب للمفتاح.
+            // المفتاح من `DhikrCount.key` بنفس الشكل اللي `Adhkar2Screen` بتقراه،
+            // واليوم من `T.today()` فالمفتاح بيتغيّر كل يوم لوحده (تصفير يومي).
+            try {
+                val day = com.daftari.app.tools.T.today()
+                // **مصدر واحد للمفتاح** (١٧ ديسمبر ٢٠٢٦): `AdhkarStore` بيبني أبوابه من
+                // `Adhkar2.groups` بنفس الترتيب و`id = index + 1`، و`Adhkar2Screen` بتقرا
+                // `adh_<يوم>_<s.id>_<فهرس>`. فالمفتاح هنا لازم يكون بنفس المعرّف الرقمي،
+                // مش باسم الباب — اسم الباب في مفتاح تاني = نفس مرض «مفيش كاتب».
+                // العدد من جدول المدقق بالـ`id` (بيانات `DhikrCounts`)، مش من نص:
+                // ممنوع (فعل النبي ﷺ) → بلا عدّاد · بلا عدد → عدّاد مفتوح · رقم → سقف.
+                val row = com.daftari.app.library.DhikrCounts.of(e.id)
+                val kind = com.daftari.app.library.DhikrCount.kindOf(row.kind)
+                if (!kind.counts || e.text.isBlank()) return@forEachIndexed
+
+                // **مدخل بمشتقات** (hisn-106): الأصلي ما بيعرضش كارت، والمشتقات
+                // بتتعرض كروت بعددها — كل كارت بمفتاحه (فهرس العنصر × ١٠ + رقم المشتق)
+                // عشان التلات عدّادات يبقوا مستقلين فعلًا.
+                val derived = com.daftari.app.library.DhikrCounts.derived(e.id)
+                if (derived.isNotEmpty()) {
+                    val phrases = com.daftari.app.library.DhikrCount.phrasesForDerived(
+                        e.displayText, e.segments.map { Triple(it.start, it.end, it.kind) })
+                    if (phrases.size == derived.size) {
+                        val day = com.daftari.app.tools.T.today()
+                        val gi = com.daftari.app.library.Adhkar2.groups(ctx).indexOfFirst { it.name == group?.name }
+                        if (gi < 0) return@forEachIndexed
+                        val sp = com.daftari.app.tools.T.sp(ctx)
+                        val digits: (String) -> String = { v -> U.digits(v, prefs.arabicDigits) }
+                        phrases.forEachIndexed { k, phrase ->
+                            val dRow = derived[k]
+                            val dKind = com.daftari.app.library.DhikrCount.kindOf(dRow.kind)
+                            val cap = dRow.cap ?: 0
+                            val dck = com.daftari.app.library.DhikrCount.key(day, "${gi + 1}", idx * 10 + k)
+                            val c2 = Ui.card(ctx)
+                            c2.addView(TextView(ctx).apply {
+                                text = phrase
+                                textSize = 18f
+                                try { typeface = resources.getFont(R.font.daftari_meem) } catch (x: Throwable) {}
+                                setLineSpacing(0f, 1.6f); gravity = Gravity.RIGHT
+                                setTextColor(ctx.resources.getColor(R.color.ink, null))
+                                setPadding(0, dp(4), 0, dp(6))
+                            })
+                            val counter2 = TextView(ctx).apply {
+                                text = com.daftari.app.library.DhikrCount.label(sp.getInt(dck, 0), cap, dKind, digits)
+                                textSize = 12f; gravity = Gravity.RIGHT
+                                setTextColor(ctx.resources.getColor(R.color.gold_text, null))
+                                setPadding(0, dp(2), 0, dp(2))
+                            }
+                            if (prefs.getB("adh_counter", true)) c2.addView(counter2)
+                            c2.isClickable = true
+                            c2.setOnClickListener {
+                                try {
+                                    val now = com.daftari.app.library.DhikrCount.afterTap(sp.getInt(dck, 0), cap, dKind)
+                                    sp.edit().putInt(dck, now).apply()
+                                    counter2.text = com.daftari.app.library.DhikrCount.label(now, cap, dKind, digits)
+                                } catch (x: Throwable) { CrashGuard.log(x) }
+                            }
+                            col.addView(c2)
+                        }
+                        return@forEachIndexed
+                    }
+                }
+                val gi = com.daftari.app.library.Adhkar2.groups(ctx).indexOfFirst { it.name == group?.name }
+                val sectionId = gi + 1
+                val ck = com.daftari.app.library.DhikrCount.key(day, "$sectionId", idx)
+                val sp = com.daftari.app.tools.T.sp(ctx)
+                // **صفر استخراج رقم من نص حر** (قرار المدقق): «مائة مرة في اليوم» هدف يومي
+                // مش عدد جلسة. العدد من `DhikrCounts` (جدول صريح)؛ واللي مش في الجدول
+                // أو عدده مش رقم واحد → عدّ مفتوح.
+                val cap = row.cap ?: 0
+                val digits: (String) -> String = { v -> U.digits(v, prefs.arabicDigits) }
+                val counter = TextView(ctx).apply {
+                    text = com.daftari.app.library.DhikrCount.label(sp.getInt(ck, 0), cap, kind, digits)
+                    textSize = 12f
+                    gravity = Gravity.RIGHT
+                    setTextColor(ctx.resources.getColor(R.color.gold_text, null))
+                    setPadding(0, dp(2), 0, dp(2))
+                }
+                // لو الباب مش موجود في قايمة المصدر، مفيش معرّف نكتب بيه: مانكتبش مفتاح
+                // محدش بيقراه. (ده بالظبط اللي كان بيحصل قبل كده.)
+                if (gi < 0) return@forEachIndexed
+                if (prefs.getB("adh_counter", true)) card.addView(counter)
+                if (row.note.isNotBlank()) card.addView(TextView(ctx).apply {
+                    text = row.note
+                    textSize = 11f
+                    gravity = Gravity.RIGHT
+                    setTextColor(ctx.resources.getColor(R.color.muted, null))
+                    setPadding(0, dp(2), 0, dp(2))
+                })
+                card.isClickable = true
+                card.setOnClickListener {
+                    try {
+                        val now = com.daftari.app.library.DhikrCount.afterTap(sp.getInt(ck, 0), cap, kind)
+                        sp.edit().putInt(ck, now).apply()
+                        counter.text = com.daftari.app.library.DhikrCount.label(now, cap, kind, digits)
+                        if (prefs.getB("adh_vib", true) &&
+                            com.daftari.app.library.DhikrCount.isDone(now, cap, kind)) {
+                            try {
+                                val v = ctx.getSystemService(android.content.Context.VIBRATOR_SERVICE) as? android.os.Vibrator
+                                if (android.os.Build.VERSION.SDK_INT >= 26)
+                                    v?.vibrate(android.os.VibrationEffect.createOneShot(35, android.os.VibrationEffect.DEFAULT_AMPLITUDE))
+                                else @Suppress("DEPRECATION") v?.vibrate(35)
+                            } catch (x: Throwable) { CrashGuard.log(x) }
+                        }
+                    } catch (x: Throwable) { CrashGuard.log(x) }
+                }
+            } catch (x: Throwable) { CrashGuard.log(x) }
+        }
+        return ScrollView(ctx).apply {
+            // مساحة سفلية: من غير clipToPadding=false الحشو بيتقص مع الـclip وآخر سطر بيغرق تحت شريط التابات.
+            clipToPadding = false
+            setPadding(paddingLeft, paddingTop, paddingRight, (26 * resources.displayMetrics.density + 0.5f).toInt()); addView(col) }
+    }
+}

@@ -1,0 +1,219 @@
+package com.daftari.app.ui.design
+
+import android.content.Context
+import android.graphics.Typeface
+import android.view.Gravity
+import android.view.View
+import android.widget.CheckBox
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import com.daftari.app.R
+
+/** مكوّنات واجهة مشتركة للشاشات البرمجية: بطاقات بعمق وظل، عناوين بخط أميري، أزرار ذهبية. */
+object Ui {
+    private fun dp(ctx: Context, v: Int) = (v * ctx.resources.displayMetrics.density).toInt()
+    fun page(ctx: Context): Pair<ScrollView, LinearLayout> {
+        val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(ctx, 14), dp(ctx, 14), dp(ctx, 14), dp(ctx, 56)) }
+        val sv = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; clipToPadding = false; addView(col); setBackgroundColor(ctx.resources.getColor(R.color.cream, null)); isFillViewport = true
+            // نسيج «المشربية» (ضياء، بند ٣): نفس العنصر في كل الشاشات، بنفس المقاس والشفافية
+            try {
+                val mesh = MeshDrawable(ctx)
+                background = mesh
+                viewTreeObserver.addOnScrollChangedListener {
+                    try { mesh.setScroll(scrollY.toFloat()) } catch (e: Throwable) {}
+                }
+            } catch (e: Throwable) {
+                try { background = IslamicPattern(ctx) } catch (e2: Throwable) {}
+            } }
+        // الإطار المحفور حوالين الشاشة (١٧ ديسمبر ٢٠٢٦) — في `ViewOverlay` فما بيغيّرش
+        // نوع الجذر ولا التخطيط. `onLight = true` لأن صفحة `Ui` ورق كريمي: الدهبي الفاتح
+        // عليها بيروح في الورق، فالخط بيتحول لـ`gold_dim` الغامق.
+        Depth.attachFrame(sv, onLight = true)
+        return sv to col
+    }
+    fun title(ctx: Context, t: String) = TextView(ctx).apply {
+        // عنوان الصفحة بـgold_text، مش بـgold. الذهبي الفاتح تعبئة وزينة، وكنص بيفشل حد
+        // WCAG AA (قرار 2026-12-13). الأرقام مش مكتوبة هنا بقصد: `ContrastTest` بيقيسها من
+        // الألوان نفسها، وهو المرجع. نفس الحجم والوزن والموضع لكل الشاشات — نظام عنوان واحد.
+        text = t; textSize = 22f; setTextColor(ctx.resources.getColor(R.color.gold_text, null)); gravity = Gravity.CENTER; setPadding(0, dp(ctx, 4), 0, dp(ctx, 4))
+        try { typeface = ctx.resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {}
+    }
+    fun card(ctx: Context, gold: Boolean = false, strokeColor: Int? = null): LinearLayout = LinearLayout(ctx).apply {
+        orientation = LinearLayout.VERTICAL
+        // عمق (١٧ ديسمبر ٢٠٢٦): الكارت بيطلع درجة عن الورق (تدرّج أبيض ← كريمي) وظل ناعم تحته
+        // وحدّ ذهبي رفيع. الورق فاتح فـ`light = true`. الـ`gold` القديم معناه حدّ أبرز → سماكة ٢.
+        background = if (Depth.on()) Depth.cardBg(
+            ctx, light = true,
+            strokeColor = strokeColor ?: (if (gold) ctx.resources.getColor(R.color.gold, null) else Depth.cardStroke(90)),
+            strokeDp = if (gold) 2f else DepthTokens.CARD_STROKE_DP
+        ) else ctx.resources.getDrawable(R.drawable.bg_card, null).mutate().also {
+            if (gold) (it as android.graphics.drawable.GradientDrawable).setStroke(
+                dp(ctx, if (strokeColor != null) 2 else 1),
+                strokeColor ?: ctx.resources.getColor(R.color.gold, null)
+            )
+        }
+        setPadding(dp(ctx, 16), dp(ctx, 14), dp(ctx, 16), dp(ctx, 14)); elevation = if (Depth.on()) 0f else dp(ctx, 4).toFloat()
+        layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(ctx, 10) }
+        // مساحة الظلين: حشو + هوامش سالبة بنفس القيمة = مستطيل الجسم والمحتوى مكانهم بالحرف.
+        Depth.boxForShadow(ctx, this)
+    }
+
+    /** نجمة زخرفية ذهبية صغيرة — تحت العنوان، زي المرجع. */
+    fun star(ctx: Context): LinearLayout = LinearLayout(ctx).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER
+        addView(Depth.star(ctx).apply {
+            layoutParams = LinearLayout.LayoutParams(Depth.dp(ctx, DepthTokens.STAR_DP), Depth.dp(ctx, DepthTokens.STAR_DP))
+        })
+        layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(ctx, 4) }
+    }
+    /** المقاس الفعلي من نظام الطباعة (البند ٥ من ضياء): النمط والمقياس المختارين للواجهة. */
+    private fun typed(ctx: Context, base: Float): Pair<Float, Float> {
+        return try {
+            val style = Typography.styleOf(ctx, Typography.SEC_UI)
+            Typography.sizeSp(base, style, Typography.scaleOf(ctx, Typography.SEC_UI)) to Typography.style(style).lineFactor
+        } catch (e: Throwable) { base to 1.12f }
+    }
+
+    fun heading(ctx: Context, t: String) = KashidaTitleView(ctx).apply {
+        val (sz, lf) = typed(ctx, 17f)
+        // SYS-131: النص بيتحط عبر setTitle عشان العرض يتحسب من الأصل، والكشيدة تتوزّع على عرض السطر.
+        setTitle(com.daftari.app.U.bidi(t)); textSize = sz; setTextColor(ctx.resources.getColor(R.color.heading, null)); setPadding(0, 0, 0, dp(ctx, 6))
+        // مسافة زيادة بتمنع قصّ التشكيل (الشدة والحركات) فوق الحرف.
+        setLineSpacing(Typography.titleExtraSpacingSp(sz) * ctx.resources.displayMetrics.density, lf)
+        try { typeface = ctx.resources.getFont(R.font.cairo_bold) } catch (e: Throwable) {}
+    }
+    fun body(ctx: Context, t: String, size: Float = 14f) = TextView(ctx).apply {
+        val (sz, lf) = typed(ctx, size)
+        text = com.daftari.app.U.bidi(t); textSize = sz; setTextColor(ctx.resources.getColor(R.color.ink, null)); setLineSpacing(0f, lf)
+    }
+    /**
+     * نص قرآني بخط المصحف (KFGQPC حفص). الخط الافتراضي ما بيعرضش الألف الوصلية U+0671 (بتطلع مربع فاضي)
+     * ويلبّس ض/ح/غ/ع على المقاسات الصغيرة — فكل آية لازم تترسم بالخط ده.
+     */
+    fun quran(ctx: Context, t: String, size: Float = 18f, lineSpacing: Float = 1.7f) = TextView(ctx).apply {
+        text = t
+        textSize = size
+        setLineSpacing(0f, lineSpacing)
+        setTextColor(ctx.resources.getColor(R.color.ink, null))
+        try { typeface = ctx.resources.getFont(R.font.kfgqpc_hafs) } catch (e: Throwable) {}
+    }
+    /**
+     * رابط مصدر: سطر واحد باتجاه LTR يُقص من وسطه لو طال، والضغط عليه يفتح المتصفح.
+     * السبب: الروابط الطويلة داخل فقرة عربية بتتقص وتتقسم سطرين وبترجع معكوسة، فبتطلع غير مفهومة.
+     */
+    fun link(ctx: Context, url: String) = TextView(ctx).apply {
+        text = url
+        textSize = 11f
+        setTextColor(ctx.resources.getColor(R.color.muted, null))
+        setTextDirection(TextView.TEXT_DIRECTION_LTR)
+        textAlignment = TextView.TEXT_ALIGNMENT_VIEW_START
+        maxLines = 1
+        ellipsize = android.text.TextUtils.TruncateAt.MIDDLE
+        setPadding(0, dp(ctx, 4), 0, 0)
+        setOnClickListener {
+            try {
+                ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (e: Throwable) { com.daftari.app.tools.T.toast(ctx, "لا يوجد تطبيق متصفح") }
+        }
+    }
+    /**
+     * عدّ بصيغة مقروءة: صفر ← «لا شيء»، وغير كده الرقم + الوحدة، والأرقام بتحترم إعداد المستخدم.
+     * الشاشات اللي بتطبع عدّاد خام تستخدم دي بدل ما تبني النص بنفسها.
+     */
+    fun count(ctx: Context, n: Int, one: String, few: String = one, many: String = few): String {
+        if (n <= 0) return "لا شيء"
+        val unit = when {
+            n == 1 -> one
+            n in 2..10 -> few
+            else -> many
+        }
+        val digits = try { com.daftari.app.U.digits(n.toString(), com.daftari.app.data.Prefs(ctx).arabicDigits) } catch (e: Throwable) { n.toString() }
+        return digits + " " + unit
+    }
+
+    fun muted(ctx: Context, t: String) = TextView(ctx).apply {
+        val (sz, lf) = typed(ctx, 12f)
+        text = com.daftari.app.U.bidi(t); textSize = sz; setTextColor(ctx.resources.getColor(R.color.muted, null)); setLineSpacing(0f, lf); setPadding(0, dp(ctx, 8), 0, 0)
+    }
+    /**
+     * سطر مصدر مقروء: ١٤sp بوزن medium بلون muted على أسطح التطبيق.
+     * التباين بيتقاس في `ContrastTest` — وهو المرجع، مش رقم مكتوب هنا.
+     * مقاسه ثابت مش داخل سلم الطباعة، عشان ما ينزلش تحت ١٤sp مهما كان اختيار المستخدم.
+     */
+    fun source(ctx: Context, t: String) = TextView(ctx).apply {
+        text = com.daftari.app.U.bidi(t)
+        textSize = 14f
+        setLineSpacing(0f, 1.2f)
+        setTextColor(ctx.resources.getColor(R.color.muted, null))
+        try { typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL) } catch (e: Throwable) {}
+        setPadding(0, dp(ctx, 6), 0, 0)
+    }
+
+    fun button(ctx: Context, t: String, f: () -> Unit) = TextView(ctx).apply {
+        text = t; textSize = 15f; gravity = Gravity.CENTER; setTextColor(ctx.resources.getColor(R.color.on_gold, null)); isClickable = true
+        val g = ctx.resources.getColor(R.color.gold, null)
+        background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(androidx.core.graphics.ColorUtils.blendARGB(g, android.graphics.Color.WHITE, 0.22f), g,
+                androidx.core.graphics.ColorUtils.blendARGB(g, android.graphics.Color.BLACK, 0.16f))).apply {
+            cornerRadius = dp(ctx, 22).toFloat()
+            setStroke(dp(ctx, 1), androidx.core.graphics.ColorUtils.blendARGB(g, android.graphics.Color.BLACK, 0.30f))
+        }
+        setPadding(dp(ctx, 20), dp(ctx, 12), dp(ctx, 20), dp(ctx, 12)); elevation = dp(ctx, 4).toFloat()
+        layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(ctx, 10) }
+        setOnClickListener {
+            try { TouchFx.press(this) } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+            try { f() } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+        }
+    }
+    /** زر ثانوي: إطار بلا تعبئة ولون هادئ، للإجراءات اللي مش أساسية أو اللي بتمسح بيانات.
+     *  ⚠ جوّه `LinearLayout.HORIZONTAL` بيمدّ لعرض الأب (`-1`)، فكل زرار بيحط اللي بعده بعد الحافة.
+     *  متحطّهوش في صف بنفسك — استخدم [buttonRow]. */
+    fun buttonSecondary(ctx: Context, t: String, f: () -> Unit) = TextView(ctx).apply {
+        text = t; textSize = 15f; gravity = Gravity.CENTER
+        setTextColor(ctx.resources.getColor(R.color.ink, null)); isClickable = true; tag = "secondary"
+        background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(0x00000000); cornerRadius = dp(ctx, 22).toFloat()
+            setStroke(dp(ctx, 2), ctx.resources.getColor(R.color.line, null))
+        }
+        setPadding(dp(ctx, 20), dp(ctx, 12), dp(ctx, 20), dp(ctx, 12))
+        layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(ctx, 10) }
+        setOnClickListener { try { f() } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) } }
+    }
+    /** شريحة اختيار: قيمة واحدة من مجموعة (زي «هدف ١٠ / ٣٣ / ١٠٠»). عرضها بنصها مش بعرض الأب، فتتّسع في صف. */
+    fun chip(ctx: Context, t: String, selected: Boolean, f: () -> Unit) = TextView(ctx).apply {
+        text = t; textSize = 14f; gravity = Gravity.CENTER; isClickable = true
+        setTextColor(ctx.resources.getColor(if (selected) R.color.on_gold else R.color.ink, null))
+        background = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = dp(ctx, 16).toFloat()
+            if (selected) { setColor(ctx.resources.getColor(R.color.gold, null)) }
+            else { setColor(0x00000000) }
+            setStroke(dp(ctx, 1), ctx.resources.getColor(if (selected) R.color.gold else R.color.line, null))
+        }
+        setPadding(dp(ctx, 14), dp(ctx, 8), dp(ctx, 14), dp(ctx, 8))
+        layoutParams = LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(ctx, 6); marginEnd = dp(ctx, 6) }
+        setOnClickListener {
+            try { TouchFx.press(this) } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+            try { f() } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+        }
+    }
+    /** صف أفعال: يوزّع [buttonSecondary] بالـweight جوّه صف أفقي، فمفيش زرار بيروح بعد الحافة. */
+    fun buttonRow(ctx: Context, vararg b: Pair<String, () -> Unit>): LinearLayout = LinearLayout(ctx).apply {
+        orientation = LinearLayout.HORIZONTAL
+        b.forEachIndexed { i, (t, f) ->
+            val v = buttonSecondary(ctx, t, f)
+            v.layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { topMargin = dp(ctx, 6); if (i > 0) marginStart = dp(ctx, 6) }
+            addView(v)
+        }
+    }
+    fun check(ctx: Context, t: String, on: Boolean, f: (Boolean) -> Unit) = CheckBox(ctx).apply {
+        text = t; textSize = 15f; isChecked = on; setTextColor(ctx.resources.getColor(R.color.ink, null))
+        setOnCheckedChangeListener { _, c -> try { f(c) } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) } }
+    }
+    fun divider(ctx: Context) = if (Depth.on()) Depth.hairline(ctx, 46) else View(ctx).apply {
+        setBackgroundColor(ctx.resources.getColor(R.color.line, null))
+        layoutParams = LinearLayout.LayoutParams(-1, 2).apply { topMargin = dp(ctx, 8); bottomMargin = dp(ctx, 8) }
+    }
+}

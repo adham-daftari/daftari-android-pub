@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v8: صف قسم أذكار — 56dp -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:gravity="center_vertical" android:minHeight="@dimen/space_56"
+    android:paddingTop="@dimen/space_s" android:paddingBottom="@dimen/space_s" android:background="?attr/selectableItemBackground">
+    <TextView android:id="@+id/tvSectionTitle" android:layout_width="@dimen/space_0" android:layout_weight="1" android:layout_height="wrap_content"
+        android:textSize="@dimen/text_16" android:textColor="@color/ink" android:fontFamily="@font/cairo" />
+    <TextView android:id="@+id/tvSectionCount" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textSize="@dimen/text_dhikr_note" android:textColor="@color/muted" />
+</LinearLayout>

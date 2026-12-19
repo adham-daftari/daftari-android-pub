@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v8: السبحة — عدّاد كبير بخط أميري وزر ذهبي 80dp -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center" android:padding="@dimen/space_24"
+    android:background="@color/cream">
+    <TextView android:id="@+id/tvSabhaTotal" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="@color/muted" android:textSize="@dimen/text_14" />
+    <TextView android:id="@+id/tvSabhaCount" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="@color/heading" android:textSize="@dimen/text_72" android:fontFamily="@font/amiri_bold"
+        android:layout_marginTop="@dimen/space_10" android:layout_marginBottom="@dimen/space_10" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/btnSabhaTap"
+        android:layout_width="@dimen/space_220" android:layout_height="@dimen/space_80"
+        android:text="سبّح" android:textSize="@dimen/text_24" android:textAllCaps="false" android:fontFamily="@font/cairo_bold"
+        app:backgroundTint="@color/gold" android:textColor="@color/on_gold"
+        app:cornerRadius="@dimen/space_22" app:elevation="@dimen/space_6" />
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:layout_marginTop="@dimen/space_xl">
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnSabhaTarget" style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="@dimen/space_48" android:minWidth="@dimen/space_0"
+            android:paddingStart="@dimen/space_l" android:paddingEnd="@dimen/space_l" android:textColor="@color/heading"
+            android:textAllCaps="false" app:strokeColor="@color/line" app:cornerRadius="@dimen/space_22" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnSabhaReset" style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="@dimen/space_48" android:minWidth="@dimen/space_0"
+            android:paddingStart="@dimen/space_l" android:paddingEnd="@dimen/space_l" android:text="تصفير" android:textColor="@color/error"
+            android:textAllCaps="false" app:cornerRadius="@dimen/space_22" android:layout_marginStart="@dimen/space_s" />
+    </LinearLayout>
+</LinearLayout>

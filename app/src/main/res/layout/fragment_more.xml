@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- المزيد — نظام التصميم المعتمد (screens/more/design): عنوان في النص، أقسام، كروت صفوف.
+     كل المحتوى بيتبني بالكود في MoreFragment على باني Sys عشان الصفوف تفضل زي التصميم بالحرف. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:scrollbars="none">
+
+    <LinearLayout android:id="@+id/linksBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/space_l"
+        android:paddingEnd="@dimen/space_l"
+        android:paddingTop="@dimen/space_14"
+        android:paddingBottom="@dimen/space_24" />
+</androidx.core.widget.NestedScrollView>

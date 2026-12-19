@@ -1,0 +1,518 @@
+package com.daftari.app.blk2
+
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import com.daftari.app.CrashGuard
+import com.daftari.app.R
+import com.daftari.app.U
+import com.daftari.app.data.Prefs
+import com.daftari.app.ui.design.Depth
+import java.time.LocalDate
+
+/**
+ * لغة شكل «v8 الليلي» لشاشات ٤١–٦٠: خلفية كحلي، إطار ذهبي رفيع، هيدر بعنوان وسطر تاريخ،
+ * كروت كريمية بحواف كبيرة، صفوف أيقونتها دايرة كحلي على اليمين.
+ *
+ * كل المقاسات بالـdp على شبكة ٣٦٠dp زي صور التصميم (1080px ÷ 3).
+ * الألوان هنا مأخوذة بالقياس من صور التصميم نفسها (سكربت عيّنات على البكسل)،
+ * ومافيش لون منها ليه مقابل في `res/values/colors.xml` — التفاصيل في تقرير التسليم.
+ */
+object B2 {
+
+    // ——— رموز الألوان من res/values/colors.xml ———
+    // الشاشات دي بتاخد ألوانها من نفس رموز المشروع (c_*)، مفيش قيمة لون جديدة هنا.
+    // القيم بتتحمّل مرة واحدة من الريسورس في `load()` اللي بيندا من `screen()`.
+    @JvmField var BG = com.daftari.app.ui.design.DesignTokens.BG
+    @JvmField var CARD = com.daftari.app.ui.design.DesignTokens.CARD
+    @JvmField var CARD_EDGE = 0xFFE8E1D4.toInt()
+    @JvmField var CARD_IN = 0xFFD9D1C1.toInt()
+    @JvmField var INK = 0xFF1B2430.toInt()
+    @JvmField var MUTED = 0xFF6B7280.toInt()
+    @JvmField var TITLE = 0xFFF8F1E0.toInt()
+    @JvmField var SUB = 0xFF9FB6C2.toInt()
+    @JvmField var GOLD = com.daftari.app.ui.design.DesignTokens.GOLD
+    @JvmField var NAVY = com.daftari.app.ui.design.DesignTokens.LAPIS
+    @JvmField var TRACK = 0xFFE8E1D4.toInt()
+    @JvmField var TRACK_OFF = 0xFFD9D1C1.toInt()
+    @JvmField var DIV = 0xFFE8E1D4.toInt()
+    @JvmField var CHIP = 0xFFD9D1C1.toInt()
+    private var loaded = false
+
+    /** يحمّل رموز الألوان من الريسورس (نفس مفاتيح الثيم، فالوضع الليلي بيتغيّر معاها). */
+    fun load(ctx: Context) {
+        if (loaded) return
+        loaded = true
+        // الرموز الثلاثة اللي هيضيفها مالك الدمج (خلفية/كارت/كحلي) بتتحمّل من الريسورس
+        // وقت الدمج؛ لحد ما تتضاف، القيم الافتراضية فوق هي نفس قيم التصميم بالظبط.
+        // **بلا `try/catch` صامت.** كان بيلفّ `ctx.getColor(R.color.c_c9a227)` في `catch` بيسجّل
+        // ويسكت — يعني لو الاسم اتشال من `colors.xml` يوم، كل شاشة تفقد الذهبي والافتراضي
+        // يشتغل، ومحدش يعرف. الاسم موجود (`colors.xml:77`) فالفشل هنا مستحيل إلا لو الريسورس
+        // نفسه انكسر — وساعتها لازم يبان، مش يتغطى.
+        GOLD = ctx.getColor(R.color.c_c9a227)
+    }
+
+    fun dp(ctx: Context, v: Number): Int = (v.toFloat() * ctx.resources.displayMetrics.density).toInt()
+
+    fun round(ctx: Context, color: Int, radiusDp: Number, strokeDp: Number = 0, strokeColor: Int = 0): GradientDrawable =
+        GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = dp(ctx, radiusDp).toFloat()
+            if (strokeDp.toFloat() > 0f) setStroke(dp(ctx, strokeDp).coerceAtLeast(1), strokeColor)
+        }
+
+    fun cairo(ctx: Context, bold: Boolean = false): Typeface = try {
+        ctx.resources.getFont(if (bold) R.font.cairo_bold else R.font.cairo)
+    } catch (e: Throwable) { if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT }
+
+    fun meem(ctx: Context): Typeface = try { ctx.resources.getFont(R.font.daftari_meem) } catch (e: Throwable) { cairo(ctx) }
+
+    /** نص عام: الحجم بـsp، واللون والوزن صريحين. */
+    /**
+     * نص عادي. **بيعدّي على `U.bidi`** زي كيت `Ui` بالظبط: أي مقطع لاتيني (اسم مصدر، صيغة،
+     * كود) بيتعزل بـFSI/PDI، فما بيتقلبش ترتيبه جوه الجملة العربية. النص العربي الخالص
+     * ما بيتغيّرش (مفيش مقطع لاتيني فيتعزلش).
+     */
+    fun t(ctx: Context, text: String, size: Float, color: Int, bold: Boolean = false, center: Boolean = false): TextView =
+        TextView(ctx).apply {
+            this.text = com.daftari.app.U.bidi(text)
+            textSize = size
+            setTextColor(color)
+            typeface = cairo(ctx, bold)
+            if (center) gravity = Gravity.CENTER else gravity = Gravity.RIGHT
+            includeFontPadding = false
+            setLineSpacing(0f, 1.25f)
+        }
+
+    fun quran(ctx: Context, text: String, size: Float = 19f): TextView = TextView(ctx).apply {
+        this.text = text
+        textSize = size
+        setTextColor(INK)
+        typeface = meem(ctx)
+        gravity = Gravity.CENTER
+        includeFontPadding = false
+        setLineSpacing(0f, 1.7f)
+    }
+
+    /** «الأحد 4 رجب 1448 هـ · القاهرة» — نفس سطر التصميم، بأرقام لاتينية زي الصور. */
+    fun dateLine(ctx: Context): String = try {
+        val today = LocalDate.now()
+        val city = Prefs(ctx).cityName
+        (U.weekday(today) + " " + U.hijri(today, Prefs(ctx).arabicDigits) + " · " + city).trim()
+    } catch (e: Throwable) { CrashGuard.log(e); "" }
+
+    /** حاوية الشاشة: خلفية + إطار ذهبي + سكرول + هيدر. بترجّع عمود المحتوى. */
+    class Screen(val root: FrameLayout, val col: LinearLayout)
+
+    fun screen(ctx: Context, title: String, sub: String? = null, date: String? = null): Screen {
+        load(ctx)
+        val root = FrameLayout(ctx).apply { setBackgroundColor(BG) }
+        // ضوء الصفحة والفينييت (١٨ ديسمبر ٢٠٢٦): طبقة على الجذر تحت كل العناصر.
+        Depth.pageLight(root)
+        val col = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(ctx, 8), dp(ctx, 10), dp(ctx, 8), dp(ctx, 26))
+        }
+        val sv = ScrollView(ctx).apply {
+            isVerticalScrollBarEnabled = false
+            clipToPadding = false
+            isFillViewport = true
+            addView(col, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+        root.addView(sv, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        // الإطار الذهبي المحفور (١٧ ديسمبر ٢٠٢٦): الإطار بيتحط بنفسه على ٦dp من الحافة
+        // بزاوية ١٤dp، فالهوامش هنا صفر — الـdrawable هو اللي بيحدد البُعد.
+        root.addView(View(ctx).apply {
+            background = Depth.frameDrawable(ctx)
+            isClickable = false
+        }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+
+        col.addView(t(ctx, title, 22f, TITLE, bold = true, center = true).apply {
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(ctx, 8)
+            }
+        })
+        // نجمة ثمانية صغيرة تحت العنوان — زخرفة المرجع (١٧ ديسمبر ٢٠٢٦).
+        col.addView(Depth.star(ctx).apply {
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(ctx, 6)
+                gravity = Gravity.CENTER_HORIZONTAL
+            }
+        })
+        if (!sub.isNullOrBlank()) col.addView(t(ctx, sub, 11f, SUB, center = true).apply {
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(ctx, 2)
+            }
+        })
+        val d = date ?: dateLine(ctx)
+        if (d.isNotBlank()) col.addView(t(ctx, d, 11f, SUB, center = true).apply {
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(ctx, 2)
+            }
+        })
+        return Screen(root, col)
+    }
+
+    /** عنوان قسم: نص ذهبي على اليمين + معيّن صغير، وعلى الشمال عدّاد/وصف باهت. */
+    fun section(ctx: Context, text: String, trailing: String? = null): View {
+        val line = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(ctx, 4), 0, dp(ctx, 4), 0)
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(ctx, 10); bottomMargin = dp(ctx, 5)
+            }
+        }
+        line.addView(t(ctx, text, 13f, GOLD, bold = true))
+        line.addView(Diamond(ctx, dp(ctx, 5), GOLD).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(ctx, 5), dp(ctx, 5)).apply { marginStart = dp(ctx, 5) }
+        })
+        line.addView(View(ctx).apply { layoutParams = LinearLayout.LayoutParams(0, 1, 1f) })
+        if (!trailing.isNullOrBlank()) line.addView(t(ctx, trailing, 11f, SUB))
+        return line
+    }
+
+    /** كارت كريمي فاضي، تحطّ جواه اللي التصميم بيقوله. */
+    fun card(ctx: Context, padH: Int = 12, padV: Int = 10, radius: Int = 13, role: com.daftari.app.ui.design.Depth.Role = com.daftari.app.ui.design.Depth.Role.CARD): LinearLayout =
+        LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            // **نقطة دخول العمق لكل التطبيق.** ١١٥ ملف بينادوا على `B2.card` فبياخدوا
+            // نظام الارتفاع ده تلقائيًا. قبل كده كان `elevation = 2dp` مسطّحة واحدة،
+            // والظل المرسوم (تلات طبقات) كان بيدور بحسابه — دلوقتي المستوى هو المدخل.
+            background = Depth.cardBg(ctx, light = false, strokeColor = CARD_EDGE, radiusDp = radius.toFloat(), role = role)
+            setPadding(dp(ctx, padH), dp(ctx, padV), dp(ctx, padH), dp(ctx, padV))
+            // الـelevation الحقيقي بيتصفّر: ظل المنصّة مش بيترسم في الهارنس، والمرسوم
+            // بيغطي دوره — والاتنين مع بعض بيبقوا ظلين.
+            elevation = 0f
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(ctx, 4)
+            }
+        }
+
+    /**
+     * صف قائمة: دايرة أيقونة على اليمين، عنوان (وسطر ثانوي)، وعلى الشمال قيمة نصية
+     * أو مفتاح أو سهم — حسب اللي التصميم بيحطه.
+     */
+    fun row(
+        ctx: Context,
+        icon: GlyphKind?,
+        title: String,
+        sub: String? = null,
+        value: String? = null,
+        toggle: Boolean? = null,
+        chevron: Boolean = false,
+        chip: String? = null,
+        chipDark: Boolean = false,
+        titleColor: Int = INK,
+        onClick: (() -> Unit)? = null
+    ): View {
+        val line = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = round(ctx, CARD, 11, 1, CARD_EDGE)
+            setPadding(dp(ctx, 8), dp(ctx, com.daftari.app.ui.design.Density.padV(ctx)), dp(ctx, 8), dp(ctx, com.daftari.app.ui.design.Density.padV(ctx)))
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, com.daftari.app.ui.design.Density.rowH(ctx))).apply {
+                topMargin = dp(ctx, 4)
+            }
+            if (onClick != null) {
+                isClickable = true
+                setOnClickListener { try { onClick() } catch (e: Throwable) { CrashGuard.log(e) } }
+            }
+        }
+        // يمين: العنوان والوصف
+        val texts = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL or Gravity.RIGHT
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        texts.addView(t(ctx, title, 13f, titleColor, bold = true))
+        if (!sub.isNullOrBlank()) texts.addView(t(ctx, sub, 10f, MUTED).apply {
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(ctx, 1)
+            }
+        })
+        line.addView(texts)
+
+        // شمال: القيمة / الشريحة / المفتاح
+        if (!chip.isNullOrBlank()) line.addView(chipView(ctx, chip, chipDark).apply {
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                marginStart = dp(ctx, 8)
+            }
+        })
+        if (!value.isNullOrBlank()) line.addView(t(ctx, value, 11f, MUTED).apply {
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                marginStart = dp(ctx, 8)
+            }
+        })
+        if (toggle != null) line.addView(Switch(ctx, toggle).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(ctx, 34), dp(ctx, 18)).apply { marginStart = dp(ctx, 8) }
+        })
+        // **سهم = وعد بفعل** (من `batch46`). `onClick` بيتوصّل فوق أصلًا، فالحارس هنا بيمنع
+        // السهم من أي صف بلا فعل — ٥١ صف في ١٣ ملف كان بيوعد ومفيش حاجة بتحصل.
+        if (chevron && onClick != null) line.addView(com.daftari.app.library.ChevronLeft(ctx, GOLD, 13, false).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(ctx, 13), dp(ctx, 13)).apply { marginStart = dp(ctx, 8) }
+        })
+        // الآيقونة أقصى اليمين
+        if (icon != null) line.addView(circle(ctx, icon, 21).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(ctx, 21), dp(ctx, 21)).apply { marginStart = dp(ctx, 8) }
+        })
+        return line
+    }
+
+    /** دايرة كحلية بأيقونة فاتحة. */
+    fun circle(ctx: Context, kind: GlyphKind, sizeDp: Int = 21, bg: Int = NAVY, tint: Int = TITLE): View {
+        val f = FrameLayout(ctx)
+        f.background = if (bg == NAVY) Depth.ringBg(ctx) else round(ctx, bg, sizeDp / 2)
+        f.addView(Glyph(ctx, kind, tint).apply {
+            layoutParams = FrameLayout.LayoutParams(dp(ctx, (sizeDp * 0.56f).toInt()), dp(ctx, (sizeDp * 0.56f).toInt()), Gravity.CENTER)
+        })
+        return f
+    }
+
+    /** شريحة نص صغيرة (زي «آية» و«مراجعة» و«مستني»). */
+    fun chipView(ctx: Context, text: String, dark: Boolean = false): TextView = t(ctx, text, 10f, if (dark) TITLE else MUTED, bold = false, center = true).apply {
+        background = round(ctx, if (dark) NAVY else CHIP, 8)
+        setPadding(dp(ctx, 7), dp(ctx, 3), dp(ctx, 7), dp(ctx, 3))
+    }
+
+    /** شريط تقدم أفقي: مسار باهت وملى ذهبي. */
+    fun progress(ctx: Context, fraction: Float, heightDp: Number = 4): View {
+        val holder = FrameLayout(ctx).apply {
+            background = round(ctx, TRACK, heightDp.toFloat() / 2)
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, heightDp)).apply {
+                topMargin = dp(ctx, 6)
+            }
+        }
+        holder.addView(View(ctx).apply {
+            background = round(ctx, GOLD, heightDp.toFloat() / 2)
+        }, FrameLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT).apply {
+            gravity = Gravity.RIGHT
+            // العرض بيتحدد بعد القياس
+        }.also { lp -> holder.post { lp.width = (holder.width * fraction.coerceIn(0f, 1f)).toInt(); holder.requestLayout() } })
+        return holder
+    }
+
+    /** شريط مقسّم: ٧ خانات، الممتلئ ذهبي والباقي باهت (شاشات ٤٤ و٤٨). */
+    fun segments(ctx: Context, total: Int, filled: Int, heightDp: Number = 4): View {
+        val line = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, heightDp)).apply {
+                topMargin = dp(ctx, 6)
+            }
+        }
+        for (i in 0 until total) {
+            line.addView(View(ctx).apply {
+                background = round(ctx, if (i < filled) GOLD else TRACK, heightDp.toFloat() / 2)
+            }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
+                marginStart = if (i == 0) 0 else dp(ctx, 3)
+            })
+        }
+        return line
+    }
+
+    /** زر أساسي كحلي، أو ثانوي بإطار ذهبي. */
+    fun button(ctx: Context, text: String, primary: Boolean = true, onClick: (() -> Unit)? = null): TextView =
+        t(ctx, text, 12.5f, TITLE, bold = true, center = true).apply {
+            background = if (primary) round(ctx, NAVY, 15, 1, GOLD)
+            else round(ctx, Color.TRANSPARENT, 15, 1, GOLD)
+            setPadding(dp(ctx, 14), dp(ctx, 9), dp(ctx, 14), dp(ctx, 9))
+            isClickable = true
+            if (onClick != null) setOnClickListener { try { onClick() } catch (e: Throwable) { CrashGuard.log(e) } }
+        }
+
+    /** سطر ملاحظة أسفل الشاشة (باهت، وسط). */
+    /**
+     * إفصاح عن قايمة مقصوصة: «معروض ١٢ من ٤٠».
+     *
+     * الشاشات كانت بتعرض `.take(N)` من غير ما تقول إن فيه باقي — فالمستخدم يفتكر إن دي
+     * القايمة كلها. بيرجّع null لو مفيش قص، فما بيتضافش سطر زيادة.
+     */
+    fun moreNote(ctx: Context, shown: Int, total: Int): TextView? {
+        if (total <= shown) return null
+        val a = com.daftari.app.U.digits(shown.toString(), com.daftari.app.data.Prefs(ctx).arabicDigits)
+        val b = com.daftari.app.U.digits(total.toString(), com.daftari.app.data.Prefs(ctx).arabicDigits)
+        return note(ctx, "معروض " + a + " من " + b)
+    }
+
+    /**
+     * ملاحظة صغيرة تحت المحتوى.
+     * ⚠ لونها [SUB] — **للعمود الكحلي بس**. [SUB] على [CARD_IN] الكريمي = ١.٣٩:١ (نص مش متشاف).
+     * جوّه كارت كريمي استخدم [INK] مباشرة (`t(ctx, text, 10.5f, INK)`).
+     */
+    fun note(ctx: Context, text: String): TextView = t(ctx, text, 10.5f, SUB, center = true).apply {
+        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+            topMargin = dp(ctx, 10)
+        }
+    }
+
+    /** شريط تبويبات مقسّم: الكل | آيات | أحاديث … */
+    fun tabbar(ctx: Context, items: List<String>, selected: Int): View {
+        val bar = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            background = round(ctx, Color.TRANSPARENT, 17, 1, 0x66C9A227)
+            setPadding(dp(ctx, 3), dp(ctx, 3), dp(ctx, 3), dp(ctx, 3))
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 34)).apply {
+                topMargin = dp(ctx, 10)
+            }
+        }
+        items.forEachIndexed { i, s ->
+            val on = i == selected
+            bar.addView(t(ctx, s, 11f, if (on) TITLE else SUB, bold = on, center = true).apply {
+                gravity = Gravity.CENTER
+                if (on) background = round(ctx, NAVY, 14, 1, GOLD)
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+            })
+        }
+        return bar
+    }
+
+    /** حالة فراغ: دايرة أيقونة كبيرة، عنوان، وصف، وزر. */
+    fun emptyState(
+        ctx: Context,
+        kind: GlyphKind,
+        title: String,
+        sub: String,
+        action: String? = null,
+        onAction: (() -> Unit)? = null
+    ): LinearLayout {
+        val col = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(0, dp(ctx, 150), 0, 0)
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+        val ring = FrameLayout(ctx).apply {
+            background = round(ctx, Color.TRANSPARENT, 33, 1, 0x33A8B0C4)
+            layoutParams = LinearLayout.LayoutParams(dp(ctx, 66), dp(ctx, 66))
+        }
+        ring.addView(Glyph(ctx, kind, 0xFF8E97AC.toInt()).apply {
+            layoutParams = FrameLayout.LayoutParams(dp(ctx, 26), dp(ctx, 26), Gravity.CENTER)
+        })
+        col.addView(ring)
+        col.addView(t(ctx, title, 15f, TITLE, bold = true, center = true).apply {
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(ctx, 16)
+            }
+        })
+        col.addView(t(ctx, sub, 11f, SUB, center = true).apply {
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(ctx, 6)
+            }
+        })
+        // الزرار الصغير ده هو الفعل الوحيد في الحالة الفاضية (الزرار العريض مخفي وقتها)،
+        // فلازم يشتغل. قبل كده كان بيترسم من غير onClick، يعني زرار بيقول «إضافة» ومش بيعمل حاجة.
+        if (action != null) col.addView(button(ctx, action, onClick = onAction).apply {
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(ctx, 14)
+            }
+        })
+        return col
+    }
+
+    /** صف إحصاء داخل بطاقة: اسم على اليمين ورقم على الشمال. */
+    fun statRow(ctx: Context, label: String, value: String, big: Boolean = false): View {
+        val line = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = round(ctx, CARD_IN, 8)
+            setPadding(dp(ctx, 10), dp(ctx, if (big) 8 else 6), dp(ctx, 10), dp(ctx, if (big) 8 else 6))
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(ctx, 4)
+            }
+        }
+        // حارس الصفر: القيمة اللي كلها صفر بتتعرض «لا شيء» بدل «0».
+        val shown = value.trim().let { if (it == "0" || it == "٠") "لا شيء" else value }
+        line.addView(t(ctx, shown, if (big) 15f else 12.5f, INK, bold = true))
+        line.addView(View(ctx).apply { layoutParams = LinearLayout.LayoutParams(0, 1, 1f) })
+        line.addView(t(ctx, label, if (big) 11f else 10.5f, MUTED))
+        return line
+    }
+
+    /** مفتاح تبديل مرسوم: كحلي مقفول/مفتوح زي التصميم. */
+    class Switch(ctx: Context, on: Boolean) : FrameLayout(ctx) {
+        private val knob = View(ctx)
+        init {
+            background = round(ctx, if (on) NAVY else TRACK_OFF, 9)
+            knob.background = round(ctx, if (on) TITLE else 0xFFFFFFFF.toInt(), 7)
+            addView(knob, LayoutParams(dp(ctx, 14), dp(ctx, 14), if (on) Gravity.RIGHT else Gravity.START).apply {
+                topMargin = dp(ctx, 2)
+                marginStart = dp(ctx, 2)
+                marginEnd = dp(ctx, 2)
+                bottomMargin = dp(ctx, 2)
+            })
+        }
+    }
+
+    /** معيّن ذهبي صغير (زخرفة عنوان القسم). */
+    class Diamond(ctx: Context, private val side: Int, private val color: Int) : View(ctx) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color; style = Paint.Style.FILL }
+        private val path = Path()
+        override fun onDraw(canvas: Canvas) {
+            val w = width.toFloat(); val h = height.toFloat()
+            path.reset()
+            path.moveTo(w / 2f, 0f); path.lineTo(w, h / 2f); path.lineTo(w / 2f, h); path.lineTo(0f, h / 2f); path.close()
+            canvas.drawPath(path, paint)
+        }
+    }
+
+    /** حلقة السبحة: حلقة ذهبية منقّطة، قلب كريمي، رقم كبير. */
+    class BeadRing(ctx: Context, private val sizeDp: Int, private val count: String, private val caption: String) : View(ctx) {
+        private val gold = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = GOLD; style = Paint.Style.FILL }
+        private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = GOLD; style = Paint.Style.STROKE; strokeWidth = dp(context, 7).toFloat() }
+        private val cardPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = CARD; style = Paint.Style.FILL }
+        private val big = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = INK; textSize = dp(context, 30).toFloat(); typeface = cairo(context, true); textAlign = Paint.Align.CENTER }
+        private val small = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = MUTED; textSize = dp(context, 10).toFloat(); typeface = cairo(context, false); textAlign = Paint.Align.CENTER }
+        override fun onMeasure(w: Int, h: Int) {
+            val s = dp(context, sizeDp)
+            setMeasuredDimension(s, s)
+        }
+        override fun onDraw(canvas: Canvas) {
+            val cx = width / 2f; val cy = height / 2f
+            val rOuter = width / 2f - dp(context, 3)
+            val rInner = rOuter - dp(context, 10)
+            canvas.drawCircle(cx, cy, rInner + dp(context, 5), ringPaint)
+            canvas.drawCircle(cx, cy, rInner, cardPaint)
+            val beads = 44
+            for (i in 0 until beads) {
+                val a = Math.toRadians(i * 360.0 / beads)
+                val x = cx + (rOuter - dp(context, 5) / 2f) * Math.cos(a).toFloat()
+                val y = cy + (rOuter - dp(context, 5) / 2f) * Math.sin(a).toFloat()
+                canvas.drawCircle(x, y, dp(context, 1.6).toFloat(), gold)
+            }
+            canvas.drawText(count, cx, cy + dp(context, 4).toFloat(), big)
+            canvas.drawText(caption, cx, cy + dp(context, 20).toFloat(), small)
+        }
+    }
+
+    /** زخرفة «نجمة ثمانية» الذهبية (شاشة عن دفتري). */
+    class Ornament(ctx: Context, private val sizeDp: Int) : View(ctx) {
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = GOLD; style = Paint.Style.STROKE; strokeWidth = dp(context, 1.4).toFloat() }
+        private val path = Path()
+        override fun onMeasure(w: Int, h: Int) { val s = dp(context, sizeDp); setMeasuredDimension(s, s) }
+        override fun onDraw(canvas: Canvas) {
+            val cx = width / 2f; val cy = height / 2f; val r = width / 2f - dp(context, 2)
+            path.reset()
+            val n = 16
+            for (i in 0 until n) {
+                val rr = if (i % 2 == 0) r else r * 0.72f
+                val a = Math.toRadians(i * 360.0 / n - 90)
+                val x = cx + rr * Math.cos(a).toFloat(); val y = cy + rr * Math.sin(a).toFloat()
+                if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            }
+            path.close()
+            canvas.drawPath(path, paint)
+            canvas.drawCircle(cx, cy, r * 0.42f, paint)
+        }
+    }
+}

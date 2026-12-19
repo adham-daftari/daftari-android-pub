@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- شمس المشهد: توهج خفيف + قرص — مرسومة عندنا -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp" android:height="120dp"
+    android:viewportWidth="120" android:viewportHeight="120">
+    <path android:fillColor="#26FFFFFF" android:pathData="M60,4a56,56 0 1,0 0.01,0z" />
+    <path android:fillColor="#40FFF2C2" android:pathData="M60,20a40,40 0 1,0 0.01,0z" />
+    <path android:fillColor="#66FFF7D6" android:pathData="M60,32a28,28 0 1,0 0.01,0z" />
+    <path android:fillColor="#FFFBE9A8" android:pathData="M60,40a20,20 0 1,0 0.01,0z" />
+</vector>

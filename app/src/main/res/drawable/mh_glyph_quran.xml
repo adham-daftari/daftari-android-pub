@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- المصحف المفتوح = «القرآن».
+     بيحل محل الكتاب المقفول في كل مواضعه الستة: تاب الشريط، وبوابات «المزيد»،
+     و«المصحف» في المراجعة، و«دفتر اليوم» — المفتوح بيقرا مصحف في كل واحد منهم.
+     نفس الاسم، فمفيش أي تعديل كود.
+     المصدر: Tabler Icons (@tabler/icons 3.59.0) — `book` (outline). الرخصة: MIT.
+     خط بسماكة ٢ على شبكة ٢٤، fill=none، نهايات وزوايا مدورة. اللون من setColorFilter وقت التشغيل. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M3 6l0 13" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M12 6l0 13" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M21 6l0 13" />
+</vector>

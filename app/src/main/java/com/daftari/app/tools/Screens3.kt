@@ -1,0 +1,420 @@
+package com.daftari.app.tools
+
+import com.daftari.app.ui.design.ScopedPalette
+
+import com.daftari.app.ui.design.AppColors
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
+import android.graphics.Shader
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.lifecycle.lifecycleScope
+import com.daftari.app.CrashGuard
+import com.daftari.app.R
+import com.daftari.app.U
+import com.daftari.app.data.AppDb
+import com.daftari.app.data.PrayerState
+import com.daftari.app.data.Prefs
+import com.daftari.app.prayer.AdhanReceiver
+import com.daftari.app.prayer.AdhanScheduler
+import com.daftari.app.prayer.PrayerEngine
+import com.daftari.app.prayer.PrayerPlus
+import com.daftari.app.ui.design.Ui
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+import java.time.LocalDate
+import java.util.Date
+
+/** قواعد «ماذا أفعل الآن»: كلها قواعد وقت ثابتة بلا ذكاء اصطناعي. */
+object WhatNow {
+    data class Item(val title: String, val detail: String, val prayer: String? = null)
+    data class Out(val phase: String, val items: List<Item>)
+    private fun hm(d: Date): String { val c = java.util.Calendar.getInstance(); c.time = d; return U.digits(String.format(java.util.Locale.ROOT, "%02d:%02d", c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE))) }
+    /**
+     * أرقام العدّاد بتمشي على إعداد المستخدم: الافتراضي غربي (قرار المستخدم 10 ديسمبر 2026:
+     * «الأرقام تبقى 11:42 و1448 … مش ١١:٤٢»)، ولو فعّل «أرقام عربية» بترجع هندية.
+     */
+    private fun arNum(n: Long): String = com.daftari.app.U.digits(n.toString())
+    private fun unitAr(n: Long, one: String, two: String, few: String, many: String): String = when {
+        n == 1L -> one; n == 2L -> two; n in 3..10 -> arNum(n) + " " + few; else -> arNum(n) + " " + many }
+    /**
+     * ١٥ ديسمبر ٢٠٢٦: **المثنى هنا مجرور دايمًا** — `leftAr` بيتنادى بعد «بعد» في كل
+     * مواضعه التلاتة (`بعد left(...)`)، و«بعد» بتجرّ اللي بعدها. فالصح «ساعتين» و«دقيقتين»،
+     * مش «ساعتان» و«دقيقتان». الصيغة المرفوعة سايبها في `unitAr` لأي استعمال تاني كفاعل.
+     */
+    fun leftAr(ms: Long): String { val m = ms / 60000; if (m < 1) return "أقل من دقيقة"
+        if (m < 60) return unitAr(m, "دقيقة", "دقيقتين", "دقائق", "دقيقة")
+        val h = m / 60; val r = m % 60
+        if (r >= 55) return unitAr(h + 1, "ساعة", "ساعتين", "ساعات", "ساعة")
+        val hs = unitAr(h, "ساعة", "ساعتين", "ساعات", "ساعة")
+        return if (r == 0L) hs else hs + " و" + unitAr(r, "دقيقة واحدة", "دقيقتين", "دقائق", "دقيقة") }
+    private fun left(ms: Long): String = leftAr(ms)
+
+    fun compute(t: Map<String, Date>, yMaghrib: Date, tomorrowFajr: Date, now: Date, friday: Boolean): Out? {
+        val fajr = t["الفجر"] ?: return null; val sun = t["الشروق"] ?: return null; val dhuhr = t["الظهر"] ?: return null; val asr = t["العصر"] ?: return null; val mag = t["المغرب"] ?: return null; val isha = t["العشاء"] ?: return null
+        val n = now.time; val out = ArrayList<Item>()
+        val cur: Triple<String, Date, String>? = when {
+            n < fajr.time -> Triple("العشاء", fajr, "night")
+            n < sun.time -> Triple("الفجر", sun, "fajr")
+            n < dhuhr.time -> null
+            n < asr.time -> Triple("الظهر", asr, "")
+            n < mag.time -> Triple("العصر", mag, "")
+            n < isha.time -> Triple("المغرب", isha, "")
+            else -> Triple("العشاء", tomorrowFajr, "night")
+        }
+        val phase = when { n < fajr.time -> "night"; n < sun.time -> "dawn"; n < dhuhr.time -> "morning"; n < asr.time -> "noon"; n < mag.time -> "afternoon"; n < isha.time -> "sunset"; else -> "night" }
+        if (cur != null) out.add(Item("الصلاة الحاضرة: " + cur.first, "ينتهي وقتها (إلى " + (if (cur.third == "night" || cur.first == "الفجر") (if (cur.first == "الفجر") "الشروق" else "الفجر") else "الصلاة التالية") + ") بعد " + left(cur.second.time - n) + ". إن صلّيتها فعلّمها.", cur.first))
+        else out.add(Item("لا صلاة مفروضة الآن", "بين الشروق والظهر. الظهر الساعة " + hm(dhuhr) + ".", null))
+        val next = listOf("الفجر" to fajr, "الظهر" to dhuhr, "العصر" to asr, "المغرب" to mag, "العشاء" to isha).firstOrNull { it.second.time > n } ?: ("الفجر" to tomorrowFajr)
+        out.add(Item("الصلاة التالية: " + next.first, "الساعة " + hm(next.second) + "، بعد " + left(next.second.time - n)))
+        if (n >= fajr.time && n < dhuhr.time) out.add(Item("وقت أذكار الصباح", "من أذكار التطبيق (حصن المسلم)."))
+        if (n >= asr.time && n < isha.time) out.add(Item("وقت أذكار المساء", "من أذكار التطبيق (حصن المسلم)."))
+        val duhaStart = sun.time + 20 * 60_000L; val duhaEnd = dhuhr.time - 10 * 60_000L
+        if (n in duhaStart until duhaEnd) out.add(Item("وقت الضحى", "تقريبًا من " + hm(Date(duhaStart)) + " إلى " + hm(Date(duhaEnd)) + " (التحديد تقريبي: بعد الشروق بنحو 20 دقيقة)."))
+        val night = if (n < fajr.time) fajr.time - yMaghrib.time else tomorrowFajr.time - mag.time
+        val nf = if (n < fajr.time) fajr else tomorrowFajr
+        val third = nf.time - night / 3
+        if (n in third until nf.time) out.add(Item("الثلث الأخير من الليل", "من " + hm(Date(third)) + " إلى الفجر (يُحسب الليل من المغرب إلى الفجر)."))
+        // **«بعد المغرب» الرقم ده بكرة، والقارئ مش عارف.** كان بيقول «الثلث الأخير يبدأ الساعة ٠١:٠٧»
+        // بلا نهاردة/بكرة، فالرقم بيبان كأنه الليلة. بعد المغرب بنقول «ليلة بكرة» صريح.
+        else if (n >= mag.time) out.add(Item("الثلث الأخير من ليلة بكرة يبدأ الساعة " + hm(Date(third)), "بعد " + left(third - n)))
+        else if (n < fajr.time) out.add(Item("الثلث الأخير من الليلة يبدأ الساعة " + hm(Date(third)), "بعد " + left(third - n)))
+        if (friday) out.add(Item("اليوم الجمعة", "تذكير بسورة الكهف والصلاة على النبي ﷺ والتبكير. المصادر في شاشة تذكيرات الصلاة."))
+        return Out(phase, out)
+    }
+    fun sky(phase: String): IntArray = when (phase) {
+        "dawn" -> intArrayOf(AppColors.c_3b4a7a, AppColors.c_e8a87c); "morning" -> intArrayOf(AppColors.c_5aa7da, AppColors.c_f3e3b0)
+        "noon" -> intArrayOf(AppColors.c_3f8fcb, AppColors.c_bfe3f5); "afternoon" -> intArrayOf(AppColors.c_d9954b, AppColors.c_f2d6a0)
+        "sunset" -> intArrayOf(AppColors.c_5e3a63, AppColors.c_e07a4f); else -> intArrayOf(AppColors.c_0b1b3a, AppColors.c_24446e)
+    }
+}
+
+class WhatNowScreen : ToolScreen() {
+    override val screenTitle = "ماذا أفعل الآن؟"
+    override fun render(ctx: Context, col: LinearLayout) {
+        val prefs = Prefs(ctx); val today = LocalDate.now(); val now = Date()
+        val t = PrayerEngine.timesFor(prefs, today)
+        val adj = t.mapValues { (k, v) -> PrayerEngine.dateWithOffset(prefs, k, v).let { if (k == "الشروق") v else it } }
+        val y = PrayerEngine.timesFor(prefs, today.minusDays(1))["المغرب"]!!
+        val tf = PrayerEngine.timesFor(prefs, today.plusDays(1))["الفجر"]!!
+        val r = WhatNow.compute(adj, y, tf, now, today.dayOfWeek == java.time.DayOfWeek.FRIDAY) ?: run { col.addView(Ui.muted(ctx, "تعذّر حساب الوقت — مواقيت النهارده مش مكتملة في الموقع ده.")); return }
+        val sky = TextView(ctx).apply { text = PrayerEngine.cityLabel(prefs) + "   " + U.digits(String.format(java.util.Locale.ROOT, "%02d:%02d", java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY), java.util.Calendar.getInstance().get(java.util.Calendar.MINUTE))) + "\n" + U.hijri(today, prefs.arabicDigits)
+            textSize = 20f; setTextColor(ScopedPalette.CREAM); gravity = Gravity.CENTER; setPadding(T.dp(ctx, 16), T.dp(ctx, 28), T.dp(ctx, 16), T.dp(ctx, 28)); setShadowLayer(4f, 0f, 2f, 0x66000000)
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, ScopedPalette.sky(r.phase)).apply { cornerRadius = T.dp(ctx, 18).toFloat() } }
+        col.addView(sky, LinearLayout.LayoutParams(-1, -2).apply { topMargin = T.dp(ctx, 10) })
+        col.addView(Ui.muted(ctx, "قواعد وقت ثابتة محسوبة من مواقيت الصلاة في التطبيق، وليست ذكاءً اصطناعيًا."))
+        r.items.forEach { it0 ->
+            val c = Ui.card(ctx, it0.prayer != null); c.addView(Ui.heading(ctx, it0.title)); c.addView(Ui.body(ctx, it0.detail, 14f))
+            if (it0.prayer != null) c.addView(ScopedPalette.uiButton(ctx, "صلّيتها") {
+                viewLifecycleOwner.lifecycleScope.launch { try {
+                    // Room بيمنع أي وصول لقاعدة البيانات من الخيط الرئيسي، فالكتابة تروح IO.
+                    withContext(Dispatchers.IO) { AppDb.get(ctx).dao().savePrayerState(PrayerState(today.toString(), it0.prayer, true, "")) }
+                    T.logAction(ctx, "prayer_done"); T.toast(ctx, "سُجّلت ${it0.prayer}") } catch (e: Throwable) { CrashGuard.log(e) } } })
+            col.addView(c)
+        }
+    }
+}
+
+/** رسم صور التقرير والبطاقات: زخرفة هندسية بلا أي صورة ذات روح. */
+object ReportImage {
+    fun base(ctx: Context, w: Int, h: Int, scoped: Boolean = false): Pair<Bitmap, Canvas> {
+        val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); val c = Canvas(b)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = LinearGradient(0f, 0f, 0f, h.toFloat(), if (scoped) intArrayOf(ScopedPalette.EMERALD, ScopedPalette.EMERALD) else intArrayOf(AppColors.c_0f5c47, AppColors.c_0a3b31), null, Shader.TileMode.CLAMP) }
+        c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p)
+        val star = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = if (scoped) ScopedPalette.NAVY else 0x14FFFFFF; style = Paint.Style.STROKE; strokeWidth = 2f }
+        val step = 140
+        var y = 0; while (y < h + step) { var x = 0; while (x < w + step) { star(c, x.toFloat(), y.toFloat(), 56f, star); x += step }; y += step }
+        val fr = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = AppColors.c_c9a227; style = Paint.Style.STROKE; strokeWidth = 6f }
+        c.drawRoundRect(RectF(28f, 28f, w - 28f, h - 28f), 36f, 36f, fr)
+        return b to c
+    }
+    private fun star(c: Canvas, cx: Float, cy: Float, r: Float, p: Paint) {
+        for (k in 0 until 2) { val path = Path(); for (i in 0 until 4) { val a = Math.toRadians((i * 90 + k * 45).toDouble()); val x = cx + r * Math.cos(a).toFloat(); val y = cy + r * Math.sin(a).toFloat(); if (i == 0) path.moveTo(x, y) else path.lineTo(x, y) }; path.close(); c.drawPath(path, p) }
+    }
+    private fun paint(ctx: Context, size: Float, color: Int, bold: Boolean, align: Paint.Align) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        this.color = color; textSize = size; textAlign = align
+        try { typeface = ctx.resources.getFont(if (bold) R.font.amiri_bold else R.font.cairo_bold) } catch (e: Throwable) {}
+    }
+    fun report(ctx: Context, title: String, sub: String, rows: List<Triple<String, String, String>>, scoped: Boolean = false): Bitmap {
+        val h = 330 + rows.size * 120 + 120
+        val (b, c) = base(ctx, 1080, h, scoped)
+        val lit = if (scoped) ScopedPalette.CREAM else Color.WHITE
+        val gold = if (scoped) ScopedPalette.GOLD else AppColors.c_f3d77a
+        c.drawText(title, 540f, 150f, paint(ctx, 72f, gold, true, Paint.Align.CENTER))
+        c.drawText(sub, 540f, 220f, paint(ctx, 36f, lit, false, Paint.Align.CENTER))
+        var y = 320f
+        val lab = paint(ctx, 44f, lit, false, Paint.Align.RIGHT); val num = paint(ctx, 48f, gold, true, Paint.Align.LEFT); val cmp = paint(ctx, 34f, if (scoped) lit else 0xCCFFFFFF.toInt(), false, Paint.Align.CENTER)
+        rows.forEach { (l, v, d) -> c.drawText(l, 1000f, y, lab); c.drawText(v, 90f, y, num); c.drawText(d, 540f, y, cmp)
+            c.drawLine(80f, y + 36, 1000f, y + 36, Paint().apply { color = if (scoped) ScopedPalette.NAVY else 0x33FFFFFF; strokeWidth = 2f }); y += 120f }
+        c.drawText("دفتري", 540f, h - 70f, paint(ctx, 36f, if (scoped) lit else 0xAAFFFFFF.toInt(), false, Paint.Align.CENTER))
+        return b
+    }
+    fun card(ctx: Context, text: String, sub: String): Bitmap {
+        val (b, c) = base(ctx, 1080, 1080)
+        val p = paint(ctx, 110f, AppColors.c_f3d77a, true, Paint.Align.CENTER)
+        val lines = wrap(text, p, 900f); var y = 540f - (lines.size - 1) * 75f
+        lines.forEach { c.drawText(it, 540f, y, p); y += 150f }
+        if (sub.isNotBlank()) c.drawText(sub, 540f, 900f, paint(ctx, 48f, Color.WHITE, false, Paint.Align.CENTER))
+        return b
+    }
+    private fun wrap(t: String, p: Paint, w: Float): List<String> {
+        val out = ArrayList<String>(); var cur = ""
+        for (word in t.split(" ")) { val tr = if (cur.isEmpty()) word else "$cur $word"; if (p.measureText(tr) > w && cur.isNotEmpty()) { out.add(cur); cur = word } else cur = tr }
+        if (cur.isNotEmpty()) out.add(cur); return out
+    }
+}
+
+class WeeklyScreen : ToolScreen() {
+    override val screenTitle = "تقرير أسبوعي"
+    private var bmp: Bitmap? = null
+    private val saver = registerForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
+        if (uri != null) try { requireContext().contentResolver.openOutputStream(uri)?.use { bmp?.compress(Bitmap.CompressFormat.PNG, 100, it) }; T.toast(requireContext(), "تم الحفظ") } catch (e: Throwable) { T.toast(requireContext(), "تعذّر الحفظ") }
+    }
+    data class Row(val label: String, val now: Int, val prev: Int, val of: String = "")
+    override fun render(ctx: Context, col: LinearLayout) {
+        col.addView(Ui.muted(ctx, "ملخص آخر 7 أيام مقارنًا بالسبعة قبلها، مما سجّلته في التطبيق فقط (علامات الصلوات، أزرار الإشعارات، الصيام والصدقات المسجّلة). الصدقة الخفية لا تدخل هنا."))
+        viewLifecycleOwner.lifecycleScope.launch {
+            val dao = AppDb.get(ctx).dao(); val today = LocalDate.now()
+            fun days(from: Int) = (from until from + 7).map { today.minusDays(it.toLong()).toString() }
+            suspend fun prayers(l: List<String>) = l.sumOf { d -> dao.prayerStates(d).count { it.done } }
+            fun act(kind: String, l: List<String>) = l.sumOf { T.actionCount(ctx, kind, it) }
+            val w0 = days(0); val w1 = days(7)
+            val fl = com.daftari.app.data.FastLog.days(ctx).toList()
+            val led = T.Store(ctx, "ledger").list().filter { it.optString("type") != LedgerScreen.HIDDEN }.map { it.optString("date") }
+            val rows = listOf(
+                Row("صلوات سجّلتها", prayers(w0), prayers(w1), " من " + U.digits("${w0.size * PrayerEngine.FIVE.size}")),
+                Row("أذكار من أزرار الإشعارات", act("tasbih", w0), act("tasbih", w1)),
+                Row("ورد قرآن (أزرار وأجزاء)", act("wird", w0), act("wird", w1)),
+                Row("أيام صيام سجّلتها", fl.count { it in w0 }, fl.count { it in w1 }),
+                Row("صدقات مسجّلة", led.count { it in w0 }, led.count { it in w1 }),
+                Row("قضاء", act("qada", w0), act("qada", w1)),
+                Row("بطاقات حفظ", act("cards", w0), act("cards", w1)))
+            if (!isAdded) return@launch
+            val c = Ui.card(ctx, true)
+            rows.forEach { r -> val d = r.now - r.prev; c.addView(Ui.body(ctx, r.label + ": " + U.digits("${r.now}") + r.of + "   (" + (if (d > 0) "▲ +" + U.digits("$d") else if (d < 0) "▼ " + U.digits("$d") else "=") + " عن الأسبوع الماضي)", 15f)); c.addView(Ui.divider(ctx)) }
+            col.addView(c)
+            val img = ReportImage.report(ctx, "أسبوعي الإيماني", U.gregorian(LocalDate.parse(w0.last()), U.arabicMode) + "  إلى  " + U.gregorian(LocalDate.parse(w0.first()), U.arabicMode), rows.map { Triple(it.label, U.digits("${it.now}") + it.of, (if (it.now - it.prev > 0) "▲ +" else if (it.now - it.prev < 0) "▼ " else "= ") + (if (it.now != it.prev) U.digits("${it.now - it.prev}") else "")) }, scoped = true)
+            bmp = img
+            col.addView(ImageView(ctx).apply { setImageBitmap(img); adjustViewBounds = true; contentDescription = "معاينة الصورة" }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = T.dp(ctx, 10) })
+            col.addView(ScopedPalette.uiButton(ctx, "حفظ كصورة") { saver.launch("daftari-week-" + today + ".png") })
+        }
+    }
+}
+
+class GreetScreen : ToolScreen() {
+    override val screenTitle = "بطاقات تهنئة"
+    // **«جمعة مباركة» افتراضيًا في أي يوم من الأسبوع** كانت بتقول للمستخدم حاجة غلط خمس أيام من
+    // سبعة. الافتراضي بقى محسوب من اليوم: الجمعة غير، وأي يوم تاني «أسبوع مبارك».
+    private var phrase = if (java.time.LocalDate.now().dayOfWeek == java.time.DayOfWeek.FRIDAY) "جمعة مباركة" else "أسبوع مبارك"
+    private var sub = ""; private var bmp: Bitmap? = null
+    private val saver = registerForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
+        if (uri != null) try { requireContext().contentResolver.openOutputStream(uri)?.use { bmp?.compress(Bitmap.CompressFormat.PNG, 100, it) }; T.toast(requireContext(), "تم الحفظ، شاركها من المعرض") } catch (e: Throwable) { T.toast(requireContext(), "تعذّر الحفظ") }
+    }
+    override fun render(ctx: Context, col: LinearLayout) {
+        col.addView(Ui.muted(ctx, "بطاقة بزخرفة هندسية بلا صور ذوات أرواح. اختر عبارة أو اكتب عبارتك، ثم احفظها كصورة وشاركها."))
+        col.addView(Ui.button(ctx, "اختر عبارة: $phrase") { val l = arrayOf("جمعة مباركة", "عيد مبارك", "كل عام وأنتم بخير", "رمضان كريم", "تقبّل الله طاعاتكم", "أسبوع مبارك"); android.app.AlertDialog.Builder(ctx).setItems(l) { _, w -> phrase = l[w]; draw() }.show() })
+        col.addView(Ui.button(ctx, "اكتب عبارتك أو اسمك") { form("العبارة", listOf("العبارة", "سطر صغير (اختياري)"), listOf(phrase, sub)) { v -> if (v[0].isNotBlank()) phrase = v[0]; sub = v[1]; draw() } })
+        val img = ReportImage.card(ctx, phrase, sub); bmp = img
+        col.addView(ImageView(ctx).apply { setImageBitmap(img); adjustViewBounds = true; contentDescription = "معاينة الصورة" }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = T.dp(ctx, 10) })
+        col.addView(Ui.button(ctx, "حفظ كصورة") { saver.launch("daftari-card.png") })
+    }
+}
+
+/** المنبّهات الخفيفة للأدوات: مواعيد الدفتر، تذكير الصدقة الخفية، ليلة الأيام الفاضلة. تُستدعى مع كل إعادة جدولة للأذان. */
+object ToolsScheduler {
+    fun nextDailyAt(now: Long, hour: Int, minute: Int = 0): Long {
+        val c = java.util.Calendar.getInstance().apply { timeInMillis = now; set(java.util.Calendar.HOUR_OF_DAY, hour); set(java.util.Calendar.MINUTE, minute); set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0) }
+        if (c.timeInMillis <= now) c.add(java.util.Calendar.DAY_OF_YEAR, 1); return c.timeInMillis
+    }
+    private fun todayOf(now: Long): LocalDate = java.time.Instant.ofEpochMilli(now).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+    private fun dayAt(date: LocalDate, hour: Int = 9): Long = date.atTime(hour, 0).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+    private fun alarm(ctx: Context, at: Long, req: Int, text: String) {
+        val i = Intent(ctx, AdhanReceiver::class.java).apply { putExtra(AdhanScheduler.EXTRA_PRAYER, text); putExtra(AdhanScheduler.EXTRA_KIND, "todo") }
+        val pi = PendingIntent.getBroadcast(ctx, req, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        com.daftari.app.prayer.AlarmGuard.set(ctx, ctx.getSystemService(AlarmManager::class.java), at, pi, text)
+    }
+    private fun cancel(ctx: Context, req: Int) {
+        try { ctx.getSystemService(AlarmManager::class.java).cancel(PendingIntent.getBroadcast(ctx, req, Intent(ctx, AdhanReceiver::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)) } catch (e: Throwable) {}
+    }
+    fun schedule(ctx: Context, now: Long = System.currentTimeMillis()) {
+        try {
+            T.Store(ctx, "ledger").list().forEach { e ->
+                val due = e.optString("due"); if (e.optBoolean("done") || due.isBlank()) return@forEach
+                val at = try { LocalDate.parse(due).atTime(9, 0).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli() } catch (x: Exception) { return@forEach }
+                if (at > now) alarm(ctx, at, 2_000_000 + (e.optString("id").hashCode() and 0xFFFFF), if (e.optString("type") == LedgerScreen.HIDDEN) "تذكير" else "موعد في الدفتر: " + e.optString("title"))
+            }
+            val sp = T.sp(ctx)
+            when (sp.getInt("hidden_rem", 0)) {
+                1 -> alarm(ctx, nextDailyAt(now, 20), 2_900_001, "تذكير")
+                2 -> alarm(ctx, PrayerPlus.nextFriday(now, 20 * 60), 2_900_001, "تذكير")
+                else -> cancel(ctx, 2_900_001)
+            }
+            if (sp.getBoolean("blessed_alert", true)) {
+                val tomorrow = LocalDate.now().plusDays(1); val day = FastPlan.labels(tomorrow, Hijri.fields(tomorrow))
+                val special = day.labels.firstOrNull { it in listOf("يوم عرفة", "يوم عاشوراء", "تاسوعاء", "من الأيام البيض") }
+                val at = nextDailyAt(now, 20)
+                val sameDay = java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneId.systemDefault()).toLocalDate() == LocalDate.now()
+                if (special != null && sameDay) alarm(ctx, at, 2_900_002, "غدًا: $special") else cancel(ctx, 2_900_002)
+            }
+            // PRAY-12: مواعيد الدوا — كل بند مخزّن «اسم|HH:mm»، تنبيه يومي على نفس الدقيقة.
+            val today = todayOf(now)
+            for (i in 0 until 20) cancel(ctx, 3_100_000 + i)
+            com.daftari.app.blk2.pray.PStore(ctx).list("meds").take(20).forEachIndexed { i, e ->
+                val p = e.split("|")
+                val name = p.getOrNull(0)?.trim().orEmpty()
+                val hm = p.getOrNull(1)?.trim().orEmpty()
+                val h = hm.substringBefore(":", "").toIntOrNull()
+                val m = hm.substringAfter(":", "").toIntOrNull()
+                if (name.isNotBlank() && h != null && m != null && h in 0..23 && m in 0..59)
+                    alarm(ctx, nextDailyAt(now, h, m), 3_100_000 + i, "دواك: " + name)
+            }
+            // PRAY-10: بنود الفطرة — «اسم|كل كام يوم|تاريخ آخر مرة». التنبيه ٩ الصبح يوم الاستحقاق،
+            // ولو البند فات موعده بينبّه ٩ الصبح كل يوم لحد ما المستخدم يسجّله.
+            for (i in 0 until 20) cancel(ctx, 3_200_000 + i)
+            com.daftari.app.blk2.pray.PStore(ctx).list("fitra").take(20).forEachIndexed { i, e ->
+                val p = e.split("|")
+                val label = p.getOrNull(0)?.trim().orEmpty()
+                val every = p.getOrNull(1)?.toIntOrNull() ?: 0
+                val last = p.getOrNull(2)?.trim().orEmpty()
+                if (label.isBlank() || last.isBlank() || every <= 0) return@forEachIndexed
+                val due = try { LocalDate.parse(last).plusDays(every.toLong()) } catch (x: Exception) { return@forEachIndexed }
+                val at = if (due.isAfter(today)) dayAt(due) else nextDailyAt(now, 9)
+                alarm(ctx, at, 3_200_000 + i, "سنن الفطرة: " + label)
+            }
+            // FAM-26: رسائل بموعد — «الابن|المناسبة|التاريخ|النص». التنبيه ٩ الصبح يوم الرسالة بس.
+            for (i in 0 until 30) cancel(ctx, 3_300_000 + i)
+            com.daftari.app.blk2.family.FStore(ctx).list("letters").take(30).forEachIndexed { i, e ->
+                val p = e.split("|")
+                val child = p.getOrNull(0)?.trim().orEmpty()
+                val occ = p.getOrNull(1)?.trim().orEmpty()
+                val date = p.getOrNull(2)?.trim().orEmpty()
+                if (child.isBlank()) return@forEachIndexed
+                val d = try { LocalDate.parse(date) } catch (x: Exception) { return@forEachIndexed }
+                val at = dayAt(d)
+                if (at <= now) return@forEachIndexed
+                alarm(ctx, at, 3_300_000 + i, "رسالة لـ " + child + (if (occ.isNotBlank()) ": " + occ else ""))
+            }
+        } catch (e: Throwable) { CrashGuard.log(e) }
+    }
+}
+class ToolsHub : ToolScreen() {
+    override val screenTitle = "أدواتي"
+
+    /**
+     * شكل المصلي (قرار المستخدم، 11 ديسمبر 2026): سما فوق، كروت بيضا، دوائر لامعة.
+     * الشاشة بتتبني من MoslayUi بدل Ui.page القديمة، والمحتوى نفسه ما اتغيرش.
+     */
+    override fun onCreateView(i: android.view.LayoutInflater, c: android.view.ViewGroup?, s: android.os.Bundle?): android.view.View {
+        val ctx = requireContext()
+        return com.daftari.app.ui.design.MoslayUi.screen(ctx, "أدواتي", "كل الأدوات في مكان واحد، شغالة على جهازك") { col -> render(ctx, col) }
+    }
+
+    override fun render(ctx: Context, col: LinearLayout) {
+        val glyphs = intArrayOf(
+            R.drawable.mh_glyph_quran, R.drawable.mh_glyph_azkar, R.drawable.mh_glyph_sebha,
+            R.drawable.mh_glyph_qibla, R.drawable.mh_glyph_tasks, R.drawable.mh_glyph_hifz,
+            R.drawable.mh_glyph_khatma, R.drawable.mh_glyph_zakat, R.drawable.mh_glyph_library,
+            R.drawable.mh_glyph_more
+        )
+        val colors = intArrayOf(
+            ScopedPalette.NAVY, ScopedPalette.NAVY, ScopedPalette.EMERALD, ScopedPalette.NAVY,
+            ScopedPalette.NAVY, ScopedPalette.EMERALD, ScopedPalette.NAVY, ScopedPalette.NAVY,
+            ScopedPalette.NAVY, ScopedPalette.NAVY
+        )
+        var idx = 0
+        var card: LinearLayout? = null
+        fun newCard() { card = com.daftari.app.ui.design.MoslayUi.card(ctx); col.addView(card) }
+        fun sec(t: String) {
+            newCard()
+            col.addView(com.daftari.app.ui.design.MoslayUi.section(ctx, t))
+        }
+        fun go(label: String, sub: String, f: () -> androidx.fragment.app.Fragment) {
+            if (card == null) newCard()
+            val g = glyphs[idx % glyphs.size]; val cc = colors[idx % colors.size]; idx++
+            card!!.addView(com.daftari.app.ui.design.MoslayUi.row(ctx, g, cc, label, sub) { T.push(this, f()) }.apply {
+                // Only the row-based tools hub has these round glyphs; no global icon or card changes.
+                ((this as? LinearLayout)?.getChildAt(0) as? ImageView)?.apply {
+                    setColorFilter(ScopedPalette.GOLD)
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.OVAL
+                        setColor(cc)
+                        setStroke(T.dp(ctx, 1), ScopedPalette.GOLD)
+                    }
+                }
+            })
+        }
+        col.addView(com.daftari.app.ui.design.MoslayUi.card(ctx).apply {
+            addView(Ui.body(ctx, "كل ما هنا يعمل على جهازك ويُحفظ عليه، ويدخل في النسخة الاحتياطية. لا نصوص شرعية من تأليفنا.", 13f))
+        })
+        go("ماذا أفعل الآن؟", "الصلاة الحاضرة والتالية والضحى والثلث الأخير") { WhatNowScreen() }
+        sec("العبادة")
+        go("عدّاد الركعات", "لمس أو قرب اليد، مع اهتزاز") { RakatScreen() }
+        go("وضع الخشوع", "شاشة سوداء بمؤقت، وكتم الإشعارات إن سمحت") { KhushuScreen() }
+        go("صيام التطوع والأيام الفاضلة", "عدّ تنازلي وسجل صيام") { FastScreen() }
+        go("سجل القضاء", "صلوات وصيام مع خطة سداد") { QadaScreen() }
+        go("وضع المسافر", "جدول مواقيت الصلاة لمدة 30 يومًا بلا إنترنت") { TravelerScreen() }
+        go("الطاعات", "سجل الطاعات اليومية وحلقة الإنجاز") { DeedsScreen() }
+        // حزمة «أنا مسلم» مصنَّفة DENY/BLOCKED في tools/release-assets-allowlist.txt.
+        // الصفوف الأربعة اللي كانت هنا اتشالت بقرار صاحب المشروع ٢٠٢٦-١٢-١٢ ٢٣:٣٣:
+        // ممنوع نوصل المستخدم لحزمة إحنا نفسنا صنّفناها ممنوعة. البديل المرخَّص هو
+        // «الدعاء والرقية» تحت (DuaScreen) — من نصوص المسارات المشحونة.
+        go("الدعاء والرقية", "أدعية ورقية شرعية بمصادرها") { DuaScreen() }
+        go("ورد المحاسبة", "مراجعة يومية لنفسك: نية، عمل، شكر") { MuhasabaScreen() }
+        go("تعليم الختمة", "خطة ختم القرآن بالصفحة، والجزء والحزب والربع محسوبين من الصفحات") { KhatmaScreen() }
+        go("المؤقتات", "مؤقتات متعددة للعبادة والمراجعة") { TimersScreen() }
+        go("أقرب المساجد", "من خريطة OpenStreetMap") { MosquesScreen() }
+        go("الخصوصية وسجل الأذان", "ماذا يُحفظ وماذا يخرج، وموثوقية المنبّهات") { PrivacyScreen() }
+        go("معرض المكوّنات", "رموز التصميم وكل مكوّن بحالاته (مرجعي)") { com.daftari.app.ui.design.GalleryScreen() }
+        go("أوقات النهي عن الصلاة", "محسوبة من مواقيت يومك") { NahyScreen() }
+        go("لوحة التغطية", "نسبة اكتمال كل ملف مادة وأولويات العمل (لصاحب المشروع)") { CoverageScreen() }
+        go("سجل التصحيحات", "ما صُحّح من أخطاء المحتوى ومَن راجعه، بلا أسماء مبلّغين") { CorrectionsScreen() }
+        go("حزم الواجهة", "الشكل الحالي ونور وضياء: حالة كل حزمة بأمانة") { UiPackScreen() }
+        go("المحراب", "قوس يمتلئ بالضوء مع اقتراب الصلاة القادمة (ضياء، بند 2)") { MihrabScreen() }
+        go("الطباعة", "مقاس لكل قسم وأنماط قراءة جاهزة (ضياء، بند 5)") { TypographyScreen() }
+        go("استوديو الألوان", "ثلاثة ألوان يشتق منها الثيم، بتصحيح تباين AA (ضياء، بند 7)") { ColorStudioScreen() }
+        go("مكتبة الرسوم", "أربعين رسمًا هندسيًا بلا ذوات أرواح، مع سجل أصل لكل رسم (ضياء، بند 8)") { IllustrationsScreen() }
+        go("بطاقات المعرفة", "بطاقة موحّدة لكل مادة تتقلّب كرزمة، بمصدرها وبزر «كيف حُسب؟» لأي رقم (ضياء، بند 6)") { KnowledgeCardsScreen() }
+        sec("المال")
+        go(ToolTitles.LEDGER, "مع تذكير بالمواعيد") { LedgerScreen.make(false) }
+        go("خزانة الصدقة الخفية", "سجل خاص بقفل الجهاز وتذكير بلا تفاصيل") { LedgerScreen.make(true) }
+        go("حاسبة المواريث", "الحالات البسيطة فقط، بأدلتها من القرآن") { InheritScreen() }
+        sec("المفكرات")
+        go("مفكرة الدعاء", "بقفل الجهاز") { JournalScreen.make("dua") }
+        go("مفكرتي الشخصية", "بقفل الجهاز") { JournalScreen.make("note") }
+        go("أهدافي", "") { JournalScreen.make("goal") }
+        sec("الأسرة والتعلّم")
+        go("الأسرة: نجوم وختمة عائلية", "ملفات على الجهاز فقط") { FamilyScreen() }
+        go("بطاقات حفظ المتون", "الأربعون النووية وتحفة الأطفال بالتكرار المتباعد") { CardsScreen() }
+        go("اختبر معلوماتك عن المصحف", "أسئلة من بيانات المصحف") { QuizScreen() }
+        go("الفتاوى", "فتاوى محفوظة بمصادرها، بلا اجتهاد من التطبيق") { com.daftari.app.fatawa.FatawaScreen() }
+        go("المجتمع", "مشاركة نصوص عبر واتساب، بلا سيرفر ولا حسابات") { CommunityScreen() }
+        go("الكنز", "محتوى مختار بلا احتفاظ بأسرار") { KanzScreen() }
+        sec("تقارير وبطاقات")
+        go("تقرير أسبوعي", "ملخص ومقارنة، يُحفظ كصورة") { WeeklyScreen() }
+        go("بطاقات تهنئة", "زخرفة هندسية تُحفظ كصورة") { GreetScreen() }
+        go("رمز QR", "ولّد رمزًا لنص أو إنجاز واحفظه صورة") { QrScreen() }
+        go("قصّاصة الصوت", "قص مقطعًا من ملف صوتي تملكه") { TrimScreen() }
+        sec("النظام")
+        go("الأصوات والتراخيص", "مصدر كل صوت ورخصته، وحذف ملفاتك") { LicencesScreen() }
+        go("سجل المراجعين", "من راجع كل مادة وتاريخها، وقاعدة المراجعة المزدوجة") { ReviewersScreen() }
+        go("إعدادات الأدوات", "قفل التطبيق وحجم الخط وتذكيرات الأيام الفاضلة") { ToolsSettingsScreen() }
+        go("الإشعارات", "تذكيرات الصلاة والأذكار على جهازك") { NotificationsScreen() }
+        go("الإعدادات", "إعدادات التطبيق الكاملة") { com.daftari.app.ui.misc.SettingsScreen() }
+        go("ما الجديد", "سجل كل ميزة ونسخة داخل التطبيق") { ChangelogScreen() }
+    }
+}

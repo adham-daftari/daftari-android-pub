@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center"
+    android:background="#0E2A47" android:padding="@dimen/space_10">
+    <TextView android:id="@+id/tvWidgetNext" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="#C9A227" android:textSize="@dimen/text_15" android:textStyle="bold" />
+    <TextView android:id="@+id/tvWidgetCount" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="@color/on_navy" android:textSize="@dimen/text_13" android:layout_marginTop="@dimen/space_2" />
+</LinearLayout>

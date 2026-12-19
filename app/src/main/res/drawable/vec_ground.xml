@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- أرض تحت المسجد: مساحتين خضرا + حافة طرية -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp" android:height="56dp"
+    android:viewportWidth="360" android:viewportHeight="56">
+    <path android:fillColor="#FF9ED27A" android:pathData="M0,56 L0,14 Q90,-6 180,10 Q270,26 360,8 L360,56 Z" />
+    <path android:fillColor="#FF86C161" android:pathData="M0,56 L0,34 Q120,18 240,34 Q300,42 360,30 L360,56 Z" />
+</vector>

@@ -1,0 +1,208 @@
+package com.daftari.app
+
+import android.content.Context
+import android.content.res.Configuration
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+object U {
+    private val AR = charArrayOf('٠','١','٢','٣','٤','٥','٦','٧','٨','٩')
+    /** عزل اتجاه (LRI…PDI) حول أي رقم فيه فواصل، فالترتيب ما ينقلبش في نص عربي. */
+    fun isolate(s: String): String = "\u2066" + s + "\u2069"
+
+    /**
+     * عزل أي مقطع لاتيني (كلمة أو اسم أو رخصة) جوه نص عربي، فالترتيب ما يتكسرش
+     * وما ينفصلش حرف عن باقي الكلمة في العرض. الأثر بصري بحت، ومفيش أي تغيير في النص نفسه.
+     */
+    private val LATIN_RUN by lazy { Regex("\\(?[A-Za-z][A-Za-z0-9 .,:;'\\-/()]*[A-Za-z0-9)\\.]|[A-Za-z]") }
+    fun bidi(s: String): String = try {
+        LATIN_RUN.replace(s) { m -> if (m.value.length < 2) m.value else "\u2066" + m.value + "\u2069" }
+    } catch (e: Throwable) { s }
+
+    /**
+     * وضع الأرقام العام. الافتراضي **الأرقام العربية 1 2 3 4** (قرار المستخدم 2026-12-13)،
+     * واللي عايز الهندية ٠١٢٣ بيوّلها من الإعدادات. النص في الكود بيفضل لاتيني دايمًا،
+     * والتحويل بيحصل وقت العرض عن طريق [digits] — قاعدة `latin_digits_allowed.txt`.
+     */
+    @Volatile
+    var arabicMode: Boolean = false
+
+    /** ITM-0057: تصحيح المستخدم للتاريخ الهجري بالأيام (−٢..+٢)، بيتحدّث من `Prefs.hijriOffset`. */
+    @Volatile
+    var hijriOffsetDays: Int = 0
+
+    /**
+     * المُنسّق الوحيد للأرقام في الواجهة. **الافتراضي غربي 0-9** بقرار المستخدم (١٢ ديسمبر ٧:٢١م،
+     * وأكّده ١٣ ديسمبر ٣:١٥م): «احنا متفقين على ارقام هتكون مش هنديه... زي كده 123655488».
+     * الهندية ٠١٢٣ اختيار من الإعدادات، مش الافتراضي.
+     *
+     * استخدم `digits(s)` من غير الراية: بيقرا `arabicMode` اللي بيتحدّث من `Prefs.arabicDigits`
+     * عند الإقلاع وعند كل تبديل. الراية الصريحة للحالتين دول بس: قيمة قابلة للنسخ (رقم/كود)
+     * بـ`false`، ونص لازم يفضل هندي مهما كان الإعداد بـ`true`.
+     */
+    /**
+     * ١٥ ديسمبر ٢٠٢٦: قص نص عربي عند **آخر كلمة كاملة**، مش عند حرف.
+     * `.take(n)` على نص عربي بيقصّ الكلمة («الرحمن الرحي») — والقارئ بيفتكر إن ده خطأ في
+     * المصحف أو في الحديث، مش في العرض. لو مفيش مسافة معقولة بنرجع القص كما هو.
+     */
+    fun clipAtWord(s: String, limit: Int): String {
+        if (s.length <= limit) return s
+        val cut = s.take(limit)
+        val sp = cut.lastIndexOf(' ')
+        return if (sp > limit / 2) cut.substring(0, sp).trimEnd() + "…" else cut.trimEnd() + "…"
+    }
+
+    fun digits(s: String, arabic: Boolean): String {
+        if (!arabic) return s
+        val sb = StringBuilder()
+        for (c in s) sb.append(if (c in '0'..'9') AR[c - '0'] else c)
+        return sb.toString()
+    }
+    /** النسخة الافتراضية: تتبع إعداد المستخدم (`arabicMode` ← `Prefs.arabicDigits`). */
+    fun digits(s: String): String = digits(s, arabicMode)
+
+    /**
+     * حجم مقروء: بايت تحت الكيلو، وبعدها ك.ب/م.ب/ج.ب/ت.ب.
+     * التقريب: عدد صحيح لو ≥١٠٠، وعشري واحد تحت كده.
+     * [arabic] الافتراضي الإعداد العام؛ اللي عنده `Context` يبعت `Prefs(ctx).arabicDigits`.
+     */
+    fun size(bytes: Long, arabic: Boolean = arabicMode): String {
+        val units = arrayOf("ك.ب", "م.ب", "ج.ب", "ت.ب")
+        if (bytes < 1024L) return digits(bytes.toString(), arabic) + " بايت"
+        var v = bytes.toDouble() / 1024.0
+        var i = 0
+        while (v >= 1024.0 && i < units.lastIndex) { v /= 1024.0; i++ }
+        val s = if (v >= 100.0) String.format(Locale.US, "%.0f", v) else String.format(Locale.US, "%.1f", v)
+        return digits(s, arabic) + " " + units[i]
+    }
+
+    /**
+     * تحليل رقم من نص المستخدم: بيقبل الأرقام الهندية (٠-٩) والفارسية (۰-۹) واللاتينية.
+     * الحقل اللي بيتعرض بـ[digits] لازم يتحلّل من هنا، وإلا `toIntOrNull()` بيرجّع null
+     * والقيمة بتبقى الافتراضي من غير ما المستخدم يعرف.
+     */
+    fun parseInt(s: String): Int? = s.map { c ->
+        when {
+            c in '٠'..'٩' -> '0' + (c - '٠')
+            c in '۰'..'۹' -> '0' + (c - '۰')
+            else -> c
+        }
+    }.joinToString("").trim().toIntOrNull()
+
+    fun latin(s: String): String {
+        val sb = StringBuilder()
+        for (c in s) { val i = AR.indexOf(c); sb.append(if (i >= 0) ('0' + i) else c) }
+        return sb.toString()
+    }
+
+    /**
+     * ١٦ ديسمبر ٢٠٢٦ — **سؤال واحد، مصدر واحد: «الشاشة ليليّة دلوقتي؟»**
+     *
+     * `Prefs.themeMode` فيه تلات حالات مش اتنين: `0` حسب النظام · `1` نهاري · `2` ليلي
+     * (`SettingsScreen:200`، و`DaftariApp.applyTheme` بيترجمهم لـAppCompat).
+     * يعني `themeMode == 2` **مش** إجابة: على `0` مع نظام ليلي الشاشة ليلية فعلًا
+     * و`== 2` بترجّع `false`؛ وعلى `1` في نظام ليلي بترجّع `false` وده صح بالحظ مش بالحساب.
+     *
+     * بعد `applyTheme` الـconfig هو اللي عارف الحقيقة، فبنسأله هو — نفس اللي
+     * `ThemePacks:166` و`:195` بيعملوه.
+     */
+    fun isDarkNow(ctx: Context): Boolean =
+        (ctx.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+    private val FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd")
+    fun today(): String = LocalDate.now().format(FMT)
+    fun parse(d: String): LocalDate = LocalDate.parse(d, FMT)
+
+    private val WEEKDAYS = mapOf(
+        java.time.DayOfWeek.SATURDAY to "السبت", java.time.DayOfWeek.SUNDAY to "الأحد",
+        java.time.DayOfWeek.MONDAY to "الاثنين", java.time.DayOfWeek.TUESDAY to "الثلاثاء",
+        java.time.DayOfWeek.WEDNESDAY to "الأربعاء", java.time.DayOfWeek.THURSDAY to "الخميس",
+        java.time.DayOfWeek.FRIDAY to "الجمعة")
+    fun weekday(d: LocalDate): String = WEEKDAYS[d.dayOfWeek] ?: ""
+
+    /**
+     * ١٥ ديسمبر ٢٠٢٦: اسم اليوم **بدون أداة التعريف** — للتسميات الضيقة (مخططات وأعمدة).
+     * كل أسماء [WEEKDAYS] بتبدأ بـ«ال»، فقصّها بـ`take(2)` بيرجّع «ال» لكل الأعمدة.
+     * الشكل المختصر بييجي من جدول، **مش من قص نص**.
+     */
+    private val WEEKDAYS_SHORT = mapOf(
+        java.time.DayOfWeek.SATURDAY to "سبت", java.time.DayOfWeek.SUNDAY to "أحد",
+        java.time.DayOfWeek.MONDAY to "اثنين", java.time.DayOfWeek.TUESDAY to "ثلاثاء",
+        java.time.DayOfWeek.WEDNESDAY to "أربعاء", java.time.DayOfWeek.THURSDAY to "خميس",
+        java.time.DayOfWeek.FRIDAY to "جمعة")
+    fun weekdayShort(d: LocalDate): String = WEEKDAYS_SHORT[d.dayOfWeek] ?: ""
+
+    private val G_MONTHS = arrayOf("يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر")
+    fun gregorian(d: LocalDate, arabic: Boolean): String =
+        digits("${d.dayOfMonth}", arabic) + " " + G_MONTHS[d.monthValue - 1] + " " + digits("${d.year}", arabic) + " م"
+
+    private val H_MONTHS = arrayOf("محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة")
+    /**
+     * ITM-0212: (سنة، شهر ١..١٢، يوم) هجري — بنفس تقويم أم القرى وبنفس تصحيح الهلال
+     * اللي `hijri` بيستخدمه، عشان شاشة المناسبات ما تختلفش عن باقي الشاشات.
+     */
+    fun hijriFields(d: LocalDate): Triple<Int, Int, Int> {
+        val cal = try {
+            val c = android.icu.util.IslamicCalendar(android.icu.util.ULocale("ar_SA"))
+            c.calculationType = android.icu.util.IslamicCalendar.CalculationType.ISLAMIC_UMALQURA
+            c
+        } catch (e: Throwable) { android.icu.util.IslamicCalendar() }
+        val dd = if (hijriOffsetDays == 0) d else d.plusDays(hijriOffsetDays.toLong())
+        cal.time = java.util.Date.from(dd.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant())
+        return Triple(
+            cal.get(android.icu.util.IslamicCalendar.YEAR),
+            cal.get(android.icu.util.IslamicCalendar.MONTH) + 1,
+            cal.get(android.icu.util.IslamicCalendar.DAY_OF_MONTH)
+        )
+    }
+
+    fun hijri(d: LocalDate, arabic: Boolean): String {
+        return try {
+            // أم القرى هي التقويم اللي المستخدم المصري/الخليجي بيتوقعه (١ رجب ١٤٤٨ = الخميس ١٠ ديسمبر ٢٠٢٦).
+            // IslamicCalendar() الافتراضي تقويم جدولي حسابي وبيطلع يوم قبلها: اتقاس إن ١٣ ديسمبر ٢٠٢٦
+            // كان بيطلع «٣ رجب» والصح «٤ رجب».
+            val cal = try {
+                val c = android.icu.util.IslamicCalendar(android.icu.util.ULocale("ar_SA"))
+                c.calculationType = android.icu.util.IslamicCalendar.CalculationType.ISLAMIC_UMALQURA
+                c
+            } catch (e: Throwable) { android.icu.util.IslamicCalendar() }
+            // التصحيح بيتطبّق على اليوم اللي بنحوّله، فكل تواريخ التطبيق بتتحرك مع بعضها.
+            val dd = if (hijriOffsetDays == 0) d else d.plusDays(hijriOffsetDays.toLong())
+            cal.time = java.util.Date.from(dd.atStartOfDay(java.time.ZoneId.systemDefault()).toInstant())
+            val hy = cal.get(android.icu.util.IslamicCalendar.YEAR)
+            val hm = cal.get(android.icu.util.IslamicCalendar.MONTH)
+            val hd = cal.get(android.icu.util.IslamicCalendar.DAY_OF_MONTH)
+            digits("$hd", arabic) + " " + H_MONTHS[hm] + " " + digits("$hy", arabic) + " هـ"
+        } catch (e: Exception) { "" }
+    }
+
+    fun hourLabel(h: Int, arabic: Boolean): String {
+        val ampm = if (h < 12) "ص" else "م"
+        var h12 = h % 12; if (h12 == 0) h12 = 12
+        return digits("$h12", arabic) + " " + ampm
+    }
+    fun nowMinutes(): Int { val t = LocalTime.now(); return t.hour * 60 + t.minute }
+    fun toMinutes(timeText: String): Int? {
+        val m = Regex("^(\\d{1,2})[:٫.](\\d{2})").find(timeText.trim()) ?: return null
+        val h = m.groupValues[1].toInt(); val mi = m.groupValues[2].toInt()
+        if (h > 23 || mi > 59) return null
+        return h * 60 + mi
+    }
+    fun countdownAr(targetMin: Int, arabic: Boolean): String {
+        var diff = targetMin - nowMinutes(); if (diff < 0) diff += 24 * 60
+        if (diff <= 0) return "الآن"
+        val h = diff / 60; val m = diff % 60
+        val parts = mutableListOf<String>()
+        // ١٥ ديسمبر ٢٠٢٦: الكولر الوحيد (DayFragment:402) بيحط الناتج بعد «بعد»،
+        // فالمثنى مجرور: «بعد ساعتين» و«بعد دقيقتين»، مش «ساعتان» و«دقيقتان».
+        if (h == 1) parts.add("ساعة") else if (h == 2) parts.add("ساعتين") else if (h > 2) parts.add(digits("$h", arabic) + " ساعات")
+        if (m == 1) parts.add("دقيقة") else if (m == 2) parts.add("دقيقتين") else if (m > 2) parts.add(digits("$m", arabic) + " دقيقة")
+        return parts.joinToString(" و")
+    }
+    fun countdownText(targetMin: Int, arabic: Boolean): String {
+        var diff = targetMin - nowMinutes(); if (diff < 0) diff += 24 * 60
+        val h = diff / 60; val m = diff % 60
+        return digits("${h}:${String.format(java.util.Locale.ROOT, "%02d", m)}", arabic)
+    }
+}

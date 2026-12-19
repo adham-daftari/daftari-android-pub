@@ -1,0 +1,235 @@
+package com.daftari.app.tools
+
+import android.content.Context
+import android.widget.LinearLayout
+import com.daftari.app.U
+import com.daftari.app.ui.design.Ui
+import com.daftari.app.CrashGuard
+import com.daftari.app.review.ReviewGate
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * بند ٧٤ من ملحق ١٢: لوحة التغطية.
+ *
+ * لوحة جودة لصاحب المشروع: نسبة اكتمال كل ملف مادة (مواد معتمدة، قيد المراجعة،
+ * ناقصة المصدر)، وتصنيف أولويات لتوجيه العمل، وكشف الفجوات في المكتبة والأدعية
+ * والأحاديث ومواد الفقه.
+ *
+ * الأرقام كلها محسوبة من ملفات المحتوى الفعلية داخل الحزمة ومن سجل المواد
+ * المعتمد (بند ٧٢)؛ ما فيش رقم مقدَّر ولا نسبة من عندنا.
+ */
+object Coverage {
+
+    /** عناوين الإحصاءات كما تُعرض. المسافة غير القابلة للكسر تمنع انقسام العنوان عن رقمه. */
+    const val STAT_MATERIALS = "المواد"
+    const val STAT_APPROVED = "معتمدة"
+    const val STAT_PENDING = "قيد\u00A0المراجعة"
+    const val STAT_MISSING = "ناقصة\u00A0المصدر"
+    const val STAT_SOURCED = "لها\u00A0مصدر"
+    const val STAT_PRIORITY = "الأولوية"
+
+
+    /** مفتاح يُعدّ دليلًا على وجود مصدر للمادة. */
+    private val SOURCE_KEYS = listOf("source", "sourceId", "grade", "ref", "book", "publisher", "مصدر", "مرجع", "درجة")
+
+    data class Row(
+        val file: String,
+        val label: String,
+        val total: Int,
+        val withSource: Int,
+        val approved: Int
+    ) {
+        val pending: Int get() = (withSource - approved).coerceAtLeast(0)
+        val missingSource: Int get() = (total - withSource).coerceAtLeast(0)
+        /** نسبة المعتمد الحقيقية قبل أي تقريب. */
+        val approvedExact: Double get() = if (total == 0) 0.0 else approved * 100.0 / total
+        val sourcedExact: Double get() = if (total == 0) 0.0 else withSource * 100.0 / total
+        /**
+         * نص النسبة كما يُعرض: خانة عشرية واحدة، وأي نسبة غير صفرية لا تُعرض أبدًا كصفر.
+         * أصغر من ٠٫١ تُكتب «أقل من ٠٫١٪»، والصفر الحقيقي يبقى «٠٪».
+         */
+        val approvedPctText: String get() = pctText(approvedExact, approved)
+        val sourcedPctText: String get() = pctText(sourcedExact, withSource)
+        /** الأولوية تُصنَّف بالفجوة لا بالرأي: مواد بلا مصدر = عالية. */
+        val priority: String get() = when {
+            missingSource > 0 && missingSource * 4 >= total.coerceAtLeast(1) -> "عالية"
+            missingSource > 0 || pending > 0 -> "متوسطة"
+            total > 0 -> "مكتملة"
+            else -> "فارغة"
+        }
+    }
+
+    /** أسماء عربية للعائلات المعروفة، فلا يظهر معرّف لاتيني في واجهة عربية. */
+    private val FAMILIES = listOf(
+        "bukhari" to "صحيح البخاري", "muslim" to "صحيح مسلم", "tirmidhi" to "سنن الترمذي",
+        "abudawud" to "سنن أبي داود", "nasai" to "سنن النسائي", "ibnmajah" to "سنن ابن ماجه",
+        "malik" to "موطأ مالك", "ik" to "تفسير ابن كثير"
+    )
+
+    private fun arDigits(s: String): String = U.digits(s)
+
+    /** يحوّل نسبة إلى نص عربي بلا تقريب مضلِّل. */
+    fun pctText(exact: Double, count: Int): String {
+        if (count == 0) return "0٪"
+        if (exact > 0.0 && exact < 0.1) return "أقل من 0٫1٪"
+        val rounded = Math.round(exact * 10.0) / 10.0
+        val s = if (rounded == Math.floor(rounded)) rounded.toLong().toString()
+        else String.format(java.util.Locale.ROOT, "%.1f", rounded)
+        return U.digits(s).replace('.', '٫') + "٪"
+    }
+
+    fun label(file: String): String {
+        val base = file.substringAfterLast('/').removeSuffix(".json")
+        val head = base.substringBefore('_')
+        val tail = base.substringAfter('_', "")
+        val num = "" // الرقم في اسم الملف رقم ملف لا عدد مواد، فما بيتعرضش في العنوان
+        val fam = FAMILIES.firstOrNull { it.first == head }?.second
+        val prefix = when {
+            file.startsWith("hadith/") -> "حديث"
+            file.startsWith("books/") -> "كتاب"
+            file.startsWith("tafsir/") -> "تفسير"
+            else -> null
+        }
+        if (fam != null && prefix != null)
+            return prefix + ": " + fam
+        return when (file) {
+            "adhkar.json" -> "الأذكار"
+            "dhikr.json", "dhikr_list.json" -> "قائمة الأذكار"
+            "health.json" -> "باب الصحة"
+            "ruqya.json" -> "الرقية"
+            "tuhfa.json" -> "تحفة"
+            "library/books/940_arbaeen-nawawiya.001.jsonl" -> "الأربعين"
+            "CHANGELOG.json" -> "سجل التغييرات"
+            else -> (prefix ?: "ملف")
+        }
+    }
+
+    /** يعدّ مواد مصفوفة JSON: الكل، واللي له مصدر. */
+    private fun countArray(a: JSONArray): Pair<Int, Int> {
+        var withSource = 0
+        for (i in 0 until a.length()) {
+            val o = a.optJSONObject(i) ?: continue
+            if (SOURCE_KEYS.any { o.has(it) && o.optString(it).isNotBlank() }) withSource++
+        }
+        return a.length() to withSource
+    }
+
+    /** يمشي على الكائن: أي مصفوفة داخله تُعدّ، أو الكائن نفسه لو مفاتيحه مواد. */
+    private fun countObject(o: JSONObject): Pair<Int, Int> {
+        var total = 0; var withSource = 0
+        val keys = o.keys()
+        var arraySeen = false
+        while (keys.hasNext()) {
+            val k = keys.next()
+            val a = o.optJSONArray(k)
+            if (a != null) {
+                arraySeen = true
+                val (t, w) = countArray(a); total += t; withSource += w
+            }
+        }
+        if (!arraySeen) {
+            // كائن مفاتيحه مواد (مثل خريطة سور)
+            var n = 0; var w = 0
+            val it2 = o.keys()
+            while (it2.hasNext()) {
+                val v = o.opt(it2.next())
+                n++
+                if (v is JSONObject && SOURCE_KEYS.any { v.has(it) }) w++
+            }
+            return n to w
+        }
+        return total to withSource
+    }
+
+    /** يبني صفوف اللوحة من محتوى الحزمة. */
+    fun scan(ctx: Context, approvedByFile: Map<String, Int> = emptyMap()): List<Row> {
+        val out = ArrayList<Row>()
+        val am = ctx.assets
+        val roots = ArrayList<String>()
+        fun walk(path: String) {
+            val list = try { am.list(path) ?: return } catch (e: Throwable) { return }
+            for (n in list) {
+                val full = if (path.isEmpty()) n else "$path/$n"
+                val kids = try { am.list(full) } catch (e: Throwable) { emptyArray<String>() }
+                if (kids != null && kids.isNotEmpty()) walk(full) else if (full.endsWith(".json")) roots.add(full)
+            }
+        }
+        try { walk("") } catch (e: Throwable) { CrashGuard.log(e) }
+        for (f in roots) {
+            val text = try { am.open(f).bufferedReader().use { it.readText() } } catch (e: Throwable) { continue }
+            val (t, w) = try {
+                val trimmed = text.trim()
+                if (trimmed.startsWith("[")) countArray(JSONArray(trimmed)) else countObject(JSONObject(trimmed))
+            } catch (e: Throwable) { continue }
+            if (t == 0) continue
+            out.add(Row(f, label(f), t, w, approvedByFile[f] ?: 0))
+        }
+        return out.sortedWith(compareByDescending<Row> { it.missingSource }.thenByDescending { it.total })
+    }
+
+    /** إجمالي اللوحة: مجموع المواد ونسبة المعتمد الكلية. */
+    fun totals(rows: List<Row>): Triple<Int, Int, Int> {
+        val t = rows.sumOf { it.total }
+        val w = rows.sumOf { it.withSource }
+        val a = rows.sumOf { it.approved }
+        return Triple(t, w, a)
+    }
+}
+
+class CoverageScreen : ToolScreen() {
+    override val screenTitle = "لوحة التغطية"
+
+    override fun render(ctx: Context, col: LinearLayout) {
+        // فشل القراءة ≠ محتوى فاضي. لو رمى، الأرقام اللي كانت هتتعرض مش موثوقة — منعرضهاش.
+        val scanned = try { Coverage.scan(ctx) } catch (e: Throwable) { CrashGuard.log(e); null }
+        if (scanned == null) {
+            val c = Ui.card(ctx)
+            c.addView(Ui.heading(ctx, "تعذّر قراءة ملفات المحتوى"))
+            c.addView(Ui.body(ctx, "اللوحة مش قادرة تقرا ملفات المحتوى في الحزمة، فمش بنعرض أرقام — الأصفار كانت هتبان كأن المحتوى ناقص وهي مش كده. جرّب تاني، ولو تكرّر فالحزمة محتاجة فحص.", 14f))
+            c.addView(Ui.button(ctx, "حاول تاني") { col.removeAllViews(); render(ctx, col) })
+            col.addView(c)
+            return
+        }
+        val rows = scanned
+        val (total, sourced, approved) = Coverage.totals(rows)
+        col.addView(Ui.muted(ctx, "لوحة جودة لصاحب المشروع: كل رقم هنا محسوب من ملفات المحتوى الفعلية داخل الحزمة، ولا رقم مقدَّر. «ناقصة المصدر» أي مادة موجودة في الحزمة وليس لها حقل مصدر. ولا تُحسب مواد الأحكام «معتمدة» حتى تأتي من سجل المراجعين (بند 72)."))
+
+        val sum = Ui.card(ctx, true)
+        sum.addView(Ui.heading(ctx, "الصورة الكاملة"))
+        sum.addView(Ui.body(ctx, "إجمالي المواد: " + U.digits("$total"), 16f))
+        sum.addView(Ui.body(ctx, "لها مصدر: " + U.digits("$sourced") + " (" + Coverage.pctText(if (total == 0) 0.0 else sourced * 100.0 / total, sourced) + ")", 16f))
+        sum.addView(Ui.body(ctx, "معتمدة بمراجعين: " + U.digits("$approved") + " (" + Coverage.pctText(if (total == 0) 0.0 else approved * 100.0 / total, approved) + ")", 16f))
+        sum.addView(Ui.body(ctx, "ناقصة المصدر: " + U.digits("${total - sourced}"), 16f))
+        col.addView(sum)
+
+        if (rows.isEmpty()) {
+            val c = Ui.card(ctx)
+            c.addView(Ui.heading(ctx, "لا توجد ملفات محتوى"))
+            c.addView(Ui.body(ctx, "لم تجد اللوحة أي ملف محتوى قابل للعدّ. جرّب «إعادة المحاولة» أو راجع الحزمة.", 14f))
+            // ١٥ ديسمبر ٢٠٢٦: النص كان بيقول «جرّب إعادة المحاولة» والزر كان في فرع تعذّر
+            // القراءة بس — يعني بيدل على زر مش موجود في الحالة دي. الزر بقى هنا كمان.
+            c.addView(Ui.button(ctx, "حاول تاني") { col.removeAllViews(); render(ctx, col) })
+            col.addView(c)
+            return
+        }
+
+        col.addView(Ui.heading(ctx, "بند 74: تغطية كل ملف"))
+        for (r in rows) {
+            val c = Ui.card(ctx)
+            c.addView(Ui.heading(ctx, r.label))
+            // كل إحصائية في سطر لوحدها، والعنوان المركب بمسافة غير قابلة للكسر،
+            // فلا ينفصل العنوان عن رقمه ولا يظهر رقم تحت عنوان تاني.
+            for (stat in listOf(
+                Coverage.STAT_MATERIALS to r.total,
+                Coverage.STAT_APPROVED to r.approved,
+                Coverage.STAT_PENDING to r.pending,
+                Coverage.STAT_MISSING to r.missingSource
+            )) c.addView(Ui.body(ctx, stat.first + ": " + U.digits("${stat.second}"), 15f))
+            c.addView(Ui.body(ctx, Coverage.STAT_SOURCED + ": " + r.sourcedPctText, 14f))
+            c.addView(Ui.body(ctx, Coverage.STAT_PRIORITY + ": " + r.priority, 14f))
+            col.addView(c)
+        }
+        col.addView(Ui.muted(ctx, "ملفات بأولوية عالية = فيها مواد بلا مصدر، وهي أول ما يُوجَّه إليه العمل. الملفات «المكتملة» كل موادها لها مصدر، وباقي اعتمادها الشرعي على سجل المراجعين."))
+    }
+}

@@ -1,0 +1,133 @@
+package com.daftari.app.library
+
+import android.content.Context
+import com.daftari.app.CrashGuard
+import org.json.JSONObject
+
+/**
+ * الحديث: البخاري ومسلم من حزمة المكتبة.
+ * سجلات قليلة موسومة بأنها مستبعدة (ملاحظات قصيرة أو نص مقطوع في المصدر) ولا تُعرض إطلاقًا.
+ * التنبيهات (display_note) تُعرض في سطر مستقل بعد النص، لا تُدمج في المتن.
+ */
+object Hadith2 {
+
+    data class Rec(
+        val book: String,
+        val kitab: String,
+        val bab: String?,
+        val number: Int,
+        val variant: Int,
+        val text: String,
+        val displayNote: String?
+    )
+
+    val BOOKS = listOf("bukhari", "muslim")
+
+    // خريطة صريحة: المعرّف غير المعروف بيرجّع نص صريح، مش اسم كتاب تاني.
+    // قبل كده `else` كان بيرجّع «صحيح مسلم» لأي معرّف مش bukhari — يعني أول كتاب جديد
+    // كان هيظهر باسم كتاب تاني. مصدر الحديث ميتخمّنش.
+    private val TITLES = mapOf("bukhari" to "صحيح البخاري", "muslim" to "صحيح مسلم")
+    // 19 ديسمبر 2026: `Rec.book` بقى المعرّف (`bukhari`) مش الاسم. قبل كده كان بيتحوّل هنا
+    // لاسم، وبعدين الشاشات بتنادي `bookTitle` عليه تاني → «كتاب غير معروف». التحويل مرة واحدة.
+    // الاختبارات كانت أصلًا بتبني `Rec("bukhari", …)` بالمعرّف، فالكود هو اللي كان شاذ.
+    fun bookTitle(id: String): String = TITLES[id] ?: "كتاب غير معروف"
+
+    /**
+     * ١٩ ديسمبر ٢٠٢٦ — حالة اكتمال الكتاب من `library2/flags.json` → `book_status`.
+     * النص المعروض هو `notice` نفسه، فبيتغيّر من البيانات من غير كود.
+     * الكتاب اللي مالهوش مدخل بيرجّع null، والشاشة ما بتضيفش سطر.
+     */
+    data class Status(val complete: Boolean, val notice: String, val missing: Int, val total: Int)
+
+    private var statusCache: Map<String, Status>? = null
+
+    fun status(ctx: Context, id: String): Status? {
+        val c = statusCache
+        if (c != null) return c[id]
+        val m = HashMap<String, Status>()
+        try {
+            val js = JSONObject(ctx.assets.open("library2/flags.json").bufferedReader(Charsets.UTF_8).use { it.readText() })
+            val o = js.optJSONObject("book_status")
+            if (o != null) for (k in o.keys()) {
+                val b = o.optJSONObject(k) ?: continue
+                m[k] = Status(
+                    complete = b.optBoolean("complete", true),
+                    notice = b.optString("notice"),
+                    missing = b.optInt("missing_count"),
+                    total = b.optInt("source_total")
+                )
+            }
+        } catch (e: Throwable) { CrashGuard.log(e) }
+        statusCache = m
+        return m[id]
+    }
+
+    private val cache = HashMap<String, List<Rec>>()
+    private val excluded = HashMap<String, Set<String>>()
+
+    private fun key(kitab: String, number: Int, variant: Int) = "$kitab|$number|$variant"
+
+    private fun exclusions(ctx: Context): Set<String> {
+        excluded["all"]?.let { return it }
+        val out = HashSet<String>()
+        try {
+            val js = JSONObject(ctx.assets.open("library2/flags.json").bufferedReader(Charsets.UTF_8).use { it.readText() })
+            for (k in listOf("removed_headings", "removed_notes", "cut_at_next_chapter")) {
+                val a = js.optJSONArray(k) ?: continue
+                for (i in 0 until a.length()) {
+                    val o = a.optJSONObject(i) ?: continue
+                    out.add(key(o.optString("kitab"), o.optInt("number"), o.optInt("variant", 1)))
+                }
+            }
+        } catch (e: Throwable) { CrashGuard.log(e) }
+        excluded["all"] = out
+        return out
+    }
+
+    fun records(ctx: Context, id: String): List<Rec> {
+        cache[id]?.let { return it }
+        val skip = exclusions(ctx)
+        val out = ArrayList<Rec>()
+        try {
+            val js = JSONObject(ctx.assets.open("library2/$id.json").bufferedReader(Charsets.UTF_8).use { it.readText() })
+            val arr = js.optJSONArray("records") ?: return emptyList()
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                val kitab = o.optString("kitab")
+                val number = o.optInt("number")
+                val variant = o.optInt("variant", 1)
+                if (skip.contains(key(kitab, number, variant))) continue
+                val note = o.optString("display_note").takeIf { it.isNotBlank() }
+                out.add(
+                    Rec(
+                        book = id,
+                        kitab = kitab,
+                        bab = o.optString("bab").takeIf { it.isNotBlank() && it != "null" },
+                        number = number,
+                        variant = variant,
+                        text = o.optString("text"),
+                        displayNote = note
+                    )
+                )
+            }
+        } catch (e: Throwable) { CrashGuard.log(e) }
+        cache[id] = out
+        return out
+    }
+
+    /** الأبواب بترتيب ورودها، وعدد أحاديث كل باب */
+    fun kitabs(ctx: Context, id: String): List<Pair<String, Int>> {
+        val count = LinkedHashMap<String, Int>()
+        val first = HashMap<String, Int>()
+        for (r in records(ctx, id)) {
+            count[r.kitab] = (count[r.kitab] ?: 0) + 1
+            val f = first[r.kitab]
+            if (f == null || r.number < f) first[r.kitab] = r.number
+        }
+        // ترتيب الكتاب الأصلي: أقل رقم حديث في الباب، مش ترتيب أبجدي
+        return count.keys.sortedBy { first[it] ?: Int.MAX_VALUE }.map { it to (count[it] ?: 0) }
+    }
+
+    /** العدد المعروض فعلًا، محسوبًا من السجلات بعد الاستبعاد */
+    fun displayCount(ctx: Context, id: String): Int = records(ctx, id).size
+}

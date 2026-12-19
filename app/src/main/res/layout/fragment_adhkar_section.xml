@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v8: قسم أذكار — شريط عنوان بلون الهوية + قائمة بطاقات -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/cream">
+    <TextView android:id="@+id/tvSecTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:background="@color/navy" android:textColor="@color/gold" android:textSize="@dimen/text_20"
+        android:fontFamily="@font/amiri_bold" android:paddingStart="@dimen/space_l" android:paddingEnd="@dimen/space_l"
+        android:paddingTop="@dimen/space_14" android:paddingBottom="@dimen/space_14" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvDhikr"
+        android:layout_width="match_parent" android:layout_height="@dimen/space_0" android:layout_weight="1"
+        android:paddingStart="@dimen/space_l" android:paddingEnd="@dimen/space_l" android:paddingTop="@dimen/space_m"
+        android:paddingBottom="@dimen/space_l" android:clipToPadding="false" />
+</LinearLayout>

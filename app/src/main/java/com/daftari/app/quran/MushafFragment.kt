@@ -1,0 +1,1062 @@
+package com.daftari.app.quran
+
+import com.daftari.app.ui.design.AppColors
+import android.app.AlertDialog
+import android.graphics.Typeface
+import android.os.Bundle
+import android.text.Layout
+import android.text.Spannable
+import android.text.SpannableStringBuilder
+import android.text.StaticLayout
+import android.text.TextPaint
+import android.text.method.LinkMovementMethod
+import android.text.style.AlignmentSpan
+import android.text.style.BackgroundColorSpan
+import android.text.style.ClickableSpan
+import android.widget.HorizontalScrollView
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
+import android.text.style.StyleSpan
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.PagerSnapHelper
+import androidx.recyclerview.widget.RecyclerView
+import com.daftari.app.CrashGuard
+import com.daftari.app.R
+import com.daftari.app.U
+import com.daftari.app.data.Prefs
+import com.daftari.app.library.LibScreenFragment
+import com.daftari.app.ui.design.OrnamentView
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+
+/**
+ * مصحف بصفحات (١ إلى ٦٠٤). النص: Tanzil (CC BY 3.0). فهرس الصفحات: بيانات Tanzil الوصفية.
+ * الخط: KFGQPC Hafs من مجمع الملك فهد (مضمّن بلا تعديل، انظر assets/docs/KFGQPC_Hafs_LICENSE.txt).
+ * ألوان التجويد: نص Tanzil للتجويد عبر GlobalQuran/data (Apache 2.0).
+ */
+class MushafFragment : Fragment() {
+
+    /**
+     * صور صفحات المصحف (طبعة المدينة 1441هـ، 755×1080) داخل الـAPK.
+     * القاعدة: كثافة الشاشة ≥ 2× → الصورة، وكثافة 1× → المسار النصي،
+     * لأن الصورة على كثافة 1× تفقد تفاصيل الحركات والنص أوضح منها.
+     */
+    private object Images {
+        const val IMG_DIR = "ship_1080"
+        fun imagesInBuild(ctx: android.content.Context): Boolean = try {
+            ctx.assets.list(IMG_DIR)?.isNotEmpty() == true
+        } catch (e: Throwable) { CrashGuard.log(e); false }
+        /**
+         * ١٩ ديسمبر ٢٠٢٦: الاختيار بقى `Prefs.mushafImages` بدل كثافة الشاشة.
+         * قبل كده كل جهاز كثافته ≥ ٢× (يعني كل تليفون حقيقي) كان بياخد الصورة،
+         * والمسار النصي كان مقفول على كثافة ١×. المستخدم طلب النص افتراضيًا.
+         */
+        fun useImages(ctx: android.content.Context): Boolean =
+            com.daftari.app.data.Prefs(ctx).mushafImages && imagesInBuild(ctx)
+        fun pageAsset(page: Int): String = IMG_DIR + "/page_" + String.format(java.util.Locale.ROOT, "%03d", page) + ".webp"
+        /** عدد صور الصفحات الموجودة فعلًا في هذه الحزمة؛ 0 يعني لا صور (وضع النص). */
+        fun availablePages(ctx: android.content.Context): Int = try {
+            ctx.assets.list(IMG_DIR)?.count { it.startsWith("page_") && it.endsWith(".webp") } ?: 0
+        } catch (e: Throwable) { CrashGuard.log(e); 0 }
+    }
+
+    companion object {
+        fun new(page: Int) = MushafFragment().apply { arguments = Bundle().apply { putInt("page", page) } }
+        /** يقرأ فهرس الصفحات: لكل صفحة (سورة، آية) البداية */
+        fun loadStarts(ctx: android.content.Context): List<Pair<Int, Int>> {
+            val m = com.daftari.app.library.PageMap.starts(ctx)
+            if (m.size == com.daftari.app.library.Khatma.TOTAL_PAGES) return m
+            // احتياطي: خريطة الصفحات القديمة لو الجدول مش متاح
+            val a = JSONArray(ctx.assets.open("pages/pages.json").bufferedReader(Charsets.UTF_8).use { it.readText() })
+            return (0 until a.length()).map { val r = a.getJSONArray(it); r.getInt(1) to r.getInt(2) }
+        }
+    }
+    private var starts: List<Pair<Int, Int>> = emptyList()
+    private lateinit var prefs: Prefs
+    private var rv: RecyclerView? = null
+
+    /**
+     * كاش نص الصفحات للمسار النصي: بيجهّز الجارين برياضيات [com.daftari.app.mushaf.core.PageTurn]
+     * قبل ما توصلهما العين، فالتقليب على كثافة ١× بيبان زي صفحة مطبوعة بدل ما يبان فاضي لحظة.
+     */
+    private val textCache by lazy { TextPageCache(604, 1) { p -> buildPage(p) } }
+    /** آخر صفحة ظهرت، لمعرفة اتجاه القراءة اللي بيتجهّز نحوه. */
+    private var lastShown = 0
+    private var titleTv: TextView? = null
+    private var pageNav: TextView? = null
+    private val dbCache = HashMap<Int, Map<Int, String>>()
+    private val tajCache = HashMap<Int, List<TajweedStore.TajAyah>>()
+    private var hafs: Typeface? = null
+    private var amiri: Typeface? = null
+    /** رواية حفص من assets/riwayat — كلمات وأسطر وعلامات. null = الحزمة مش موجودة. */
+    private var riwayah: Riwayah? = null
+    /** خط الرواية نفسه (KFGQPC Hafs). خط عام بيطلّع مربعات لنقاط الترميز دي. */
+    private var riwayahFace: Typeface? = null
+
+    private fun btn(label: String, desc: String, f: () -> Unit) = TextView(requireContext()).apply {
+        // الحشو من 26 ل12: 52dp حشو افقي + 16dp مهامش = 68dp لكل زرار قبل اي
+        // كلمة. تسعة ازرار = 612dp على شاشة 320dp، فالمستخدم كان لازم يسحب
+        // افقيا عشان يوصل للاعدادات.
+        text = label; textSize = resources.getDimension(R.dimen.text_px_13); setPadding(12, 12, 12, 12); isClickable = true; contentDescription = desc
+        background = resources.getDrawable(R.drawable.bg_chip, null)
+        layoutParams = LinearLayout.LayoutParams(-2, -2).apply { marginStart = 8; marginEnd = 8 }
+        setTextColor(resources.getColor(R.color.heading, null)); setOnClickListener { try { f() } catch (e: Throwable) { CrashGuard.log(e) } }
+    }
+
+    override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
+        val ctx = requireContext(); prefs = Prefs(ctx)
+        val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(resources.getColor(R.color.cream, null)); setPadding(6, 4, 6, 4) }
+        val t = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_18); setTextColor(resources.getColor(R.color.accent, null)); gravity = Gravity.CENTER
+            try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
+        titleTv = t
+        // شكل المصلي (قرار المستخدم 11 ديسمبر): هيدر سما فوق شريط الأدوات، والعنوان القديم بيتشال
+        // من الشجرة بس لسه بيتحدّث بالكود (titleTv)، فمفيش أي سلوك بيتغيّر.
+        val dark = com.daftari.app.ui.design.AstrolabePrayerPanel.NAVY
+        val cream = com.daftari.app.ui.design.AstrolabePrayerPanel.PAPER
+        col.setBackgroundColor(dark)
+        col.layoutDirection = View.LAYOUT_DIRECTION_RTL
+        t.setTextColor(cream)
+        t.textSize = 19f
+        t.text = "المصحف"
+        col.addView(t)
+        val ornament = View(ctx).apply { setBackgroundColor(com.daftari.app.ui.design.AstrolabePrayerPanel.GOLD); layoutParams = LinearLayout.LayoutParams(-1,2) }
+        col.addView(ornament)
+        val bar = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(6, 4, 6, 4) }
+        // 4 في الشريط و5 في قائمة. القاعدة: اللي بيتعمل كل دقيقة (التنقل
+        // والخط) يبقى ظاهر، واللي بيتعمل مرة (تبديل الخط · تقسيم الصفحة · دفء
+        // الورق · دليل الألوان · العلامات) يبقى في المزيد. التسعة مع بعض
+        // كانوا 612dp حشو ومهامش على شاشة 320dp.
+        bar.addView(btn("اذهب لصفحة", "الذهاب إلى صفحة") { goTo() })
+        bar.addView(btn("بحث", "بحث في المصحف") { search() })
+        // ١٩ ديسمبر ٢٠٢٦: التكبير بقى مضاعف على مقاس الشاشة (mushafZoom)، مش رقم مطلق.
+        bar.addView(btn("أ+", "تكبير الخط") { zoomBy(1.15f) })
+        bar.addView(btn("أ-", "تصغير الخط") { zoomBy(1f / 1.15f) })
+        val tj = btn(if (prefs.tajweedColors) "تجويد: ملوّن" else "تجويد: عادي", "ألوان التجويد") {}
+        tj.setOnClickListener { prefs.tajweedColors = !prefs.tajweedColors; tj.text = if (prefs.tajweedColors) "تجويد: ملوّن" else "تجويد: عادي"; rv?.adapter?.notifyDataSetChanged() }
+        bar.addView(tj)
+        val more = btn("المزيد", "إعدادات المصحف") {}
+        more.setOnClickListener {
+            val pm = android.widget.PopupMenu(requireContext(), more)
+            pm.menu.add(0, 1, 1, if (prefs.mushafFont == 1) "الخط: مجمع الملك فهد" else "الخط: أميري")
+            pm.menu.add(0, 2, 2, "دليل الألوان")
+            pm.menu.add(0, 3, 3, "ملء الشاشة")
+            pm.menu.add(0, 4, 4, if (prefs.focusWarmth) "دفء تلقائي: مفعّل" else "دفء تلقائي: مطفأ")
+            pm.menu.add(0, 5, 5, "علاماتي")
+            pm.menu.add(0, 6, 6, if (prefs.mushafImages) "العرض: صفحات مصوّرة" else "العرض: نص")
+            pm.setOnMenuItemClickListener { item ->
+                try {
+                    when (item.itemId) {
+                        1 -> { prefs.mushafFont = 1 - prefs.mushafFont; rv?.adapter?.notifyDataSetChanged() }
+                        2 -> parentFragmentManager.beginTransaction().replace(R.id.container, LibScreenFragment.make("taj_legend")).addToBackStack(null).commit()
+                        3 -> { prefs.mushafZoom = 1f; textCache.clear(); rv?.adapter?.notifyDataSetChanged() }
+                        4 -> { prefs.focusWarmth = !prefs.focusWarmth; startWarmth() }
+                        5 -> showMarks()
+                        6 -> { prefs.mushafImages = !prefs.mushafImages; rv?.adapter?.notifyDataSetChanged() }
+                    }
+                } catch (e: Throwable) { CrashGuard.log(e) }
+                true
+            }
+            pm.show()
+        }
+        bar.addView(more)
+        val hs = HorizontalScrollView(ctx).apply {
+            // مساحة سفلية: من غير clipToPadding=false الحشو بيتقص مع الـclip وآخر سطر بيغرق تحت شريط التابات.
+            clipToPadding = false
+            setPadding(paddingLeft, paddingTop, paddingRight, (26 * resources.displayMetrics.density + 0.5f).toInt()); isHorizontalScrollBarEnabled = false; addView(bar) }
+        col.addView(hs)
+        val list = RecyclerView(ctx).apply { layoutManager = LinearLayoutManager(ctx, LinearLayoutManager.HORIZONTAL, false); setHasFixedSize(true) }
+        rv = list; PagerSnapHelper().attachToRecyclerView(list)
+        col.addView(list, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = 6 })
+        val note = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_10); gravity = Gravity.CENTER; setTextColor(resources.getColor(R.color.muted, null))
+            text = "نص Tanzil (CC BY 3.0) • خط أميري (OFL) أو KFGQPC Hafs من مجمع الملك فهد • تجويد: Tanzil عبر GlobalQuran (Apache 2.0)" }
+        note.setTextColor(cream)
+        val pages = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; layoutDirection = View.LAYOUT_DIRECTION_RTL }
+        // ١٥ ديسمبر ٢٠٢٦: `scrollToPosition` بتضمن إن العنصر **ظاهر**، مش إنه يتحاذى على أول
+        // الشاشة. لو الـLayoutManager فاكر إنه ظاهر أصلًا، مفيش سكرول خالص والزرّ يبان ميت.
+        // `scrollToPositionWithOffset(pos, 0)` بتجبر الإزاحة، والسلوك القديم فاضل كخطة ب.
+        fun move(step: Int) {
+            val p = (prefs.mushafPage + step).coerceIn(1, 604)
+            val lm = list.layoutManager as? LinearLayoutManager
+            if (lm != null) lm.scrollToPositionWithOffset(p - 1, 0) else list.scrollToPosition(p - 1)
+            show(p)
+        }
+        pages.addView(btn("السابق", "الصفحة السابقة") { move(-1) })
+        pages.addView(btn("أتممت", "أتممت هذه الصفحة") {
+            try {
+                val p = prefs.mushafPage
+                com.daftari.app.hifz.markKhatmaPages(ctx(), listOf(p), p !in com.daftari.app.library.KhatmaStore(ctx()).donePages())
+                rv?.adapter?.notifyDataSetChanged()
+            } catch (e: Throwable) { CrashGuard.log(e) }
+        })
+        pageNav = TextView(ctx).apply { textSize = 15f; setTextColor(cream); gravity = Gravity.CENTER }.also { pages.addView(it,LinearLayout.LayoutParams(0,-2,1f)) }
+        pages.addView(btn("التالي", "الصفحة التالية") { move(1) })
+        col.addView(pages)
+        col.addView(note)
+
+        // وضع التركيز (ضياء، البند ٩): ضغطة تخفي الواجهة، القرص يغيّر الحجم، والسحب من الحافة يقلّب
+        var chrome = true
+        fun applyChrome(show: Boolean) {
+            chrome = show
+            val target = if (show) 1f else 0f
+            for (v in listOf<View>(t, ornament, hs, pages, note)) {
+                v.animate().alpha(target).setDuration(180).withEndAction {
+                    v.visibility = if (show) View.VISIBLE else View.GONE
+                }.start()
+            }
+        }
+        val tapDetector = android.view.GestureDetector(ctx, object : android.view.GestureDetector.SimpleOnGestureListener() {
+            override fun onSingleTapUp(e: android.view.MotionEvent): Boolean {
+                try { applyChrome(FocusMode.chromeVisibleAfterTap(chrome)) } catch (x: Throwable) { CrashGuard.log(x) }
+                return false
+            }
+        })
+        val scaleDetector = android.view.ScaleGestureDetector(ctx, object : android.view.ScaleGestureDetector.SimpleOnScaleGestureListener() {
+            override fun onScale(d: android.view.ScaleGestureDetector): Boolean {
+                try {
+                    prefs.mushafZoom = (prefs.mushafZoom * d.scaleFactor).coerceIn(0.6f, 3f)
+                    textCache.clear()
+                    rv?.adapter?.notifyDataSetChanged()
+                } catch (x: Throwable) { CrashGuard.log(x) }
+                return true
+            }
+        })
+        var downX = 0f
+        var downY = 0f
+        var downEdge = 0
+        list.setOnTouchListener { v, e ->
+            try {
+                scaleDetector.onTouchEvent(e)
+                tapDetector.onTouchEvent(e)
+                when (e.actionMasked) {
+                    android.view.MotionEvent.ACTION_DOWN -> {
+                        downX = e.x; downY = e.y
+                        downEdge = FocusMode.edgeOf(e.x, v.width)
+                    }
+                    android.view.MotionEvent.ACTION_UP -> {
+                        val dx = e.x - downX
+                        val dy = e.y - downY
+                        if (kotlin.math.abs(dy) < kotlin.math.abs(dx)) {
+                            val dir = FocusMode.turnFor(downEdge, dx, v.width)
+                            if (dir != 0) {
+                                val lm = (v as? RecyclerView)?.layoutManager as? LinearLayoutManager
+                                val pos = lm?.findFirstCompletelyVisibleItemPosition() ?: -1
+                                if (pos >= 0) {
+                                    val target = (pos + dir).coerceIn(0, (rv?.adapter?.itemCount ?: 1) - 1)
+                                    (v as? RecyclerView)?.smoothScrollToPosition(target)
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch (x: Throwable) { CrashGuard.log(x) }
+            false
+        }
+        try { amiri = resources.getFont(R.font.amiri) } catch (e: Throwable) { CrashGuard.log(e) }
+        try { hafs = resources.getFont(R.font.kfgqpc_hafs) } catch (e: Throwable) { CrashGuard.log(e) }
+        lifecycleScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                try {
+                    starts = loadStarts(ctx)
+                    TajweedStore.sura(ctx, 1)
+                    // الرواية: قراءة واحدة لملف ٣ ميجا على IO، والخط من نفس الحزمة.
+                    riwayah = Riwayah.load(ctx, "hafs")
+                    riwayahFace = try {
+                        Typeface.createFromAsset(ctx.assets, "riwayat/fonts/" + (riwayah?.fontFile ?: "UthmanicHafs-v-3.0.ttf"))
+                    } catch (e: Throwable) { CrashGuard.log(e); null }
+                    true
+                } catch (e: Throwable) { CrashGuard.log(e); false }
+            }
+            if (!isAdded) return@launch
+            if (!ok) { t.text = "تعذّر تحميل فهرس الصفحات"; return@launch }
+            list.adapter = PageAdapter()
+            val p = (arguments?.getInt("page", 0) ?: 0).let { if (it > 0) it else prefs.mushafPage }.coerceIn(1, 604)
+            list.scrollToPosition(p - 1); show(p)
+            list.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                override fun onScrollStateChanged(r: RecyclerView, st: Int) {
+                    if (st == RecyclerView.SCROLL_STATE_IDLE) {
+                        // ١٥ ديسمبر ٢٠٢٦: `findFirstCompletelyVisibleItemPosition` بترجّع -1
+                        // لو العنصر مش ظاهر بالكامل (بادينج أو نصّ عنصر)، والشرط القديم كان
+                        // بيسكت — فالرقم بيقف والصفحة بتتقلب. السلّم: ظاهر بالكامل → ظاهر
+                        // جزئيًا → الصفحة المحفوظة. الرقم دايمًا من موضع الپيجر، مش عدّاد تاني.
+                        val lm = r.layoutManager as? LinearLayoutManager
+                        val pos = lm?.findFirstCompletelyVisibleItemPosition()?.takeIf { it >= 0 }
+                            ?: lm?.findFirstVisibleItemPosition()?.takeIf { it >= 0 }
+                            ?: (prefs.mushafPage - 1)
+                        show(pos + 1)
+                    }
+                }
+            })
+        }
+        warmthTarget = col
+        startWarmth()
+        // ١٩ ديسمبر ٢٠٢٦: «بدون أي إخطار بدون أي شيء» — الشاشة بتفتح على النص لوحده.
+        // ضغطة واحدة على الصفحة بترجّع الشريط والأزرار (FocusMode.chromeVisibleAfterTap).
+        try { applyChrome(false) } catch (e: Throwable) { CrashGuard.log(e) }
+        return col
+    }
+
+    // ————— دفء اللون بحساس الإضاءة المحيطة (وضع التركيز، البند ٩) —————
+    private var warmthTarget: LinearLayout? = null
+    private var lightSensor: android.hardware.SensorManager? = null
+    private var lightListener: android.hardware.SensorEventListener? = null
+    private var lastLux = 40f
+
+    private fun startWarmth() {
+        try {
+            stopWarmth()
+            if (!prefs.focusWarmth) { applyWarmth(0f); return }
+            val still = prefs.reduceMotion || prefs.powerSaving
+            if (!FocusMode.warmthEnabled(prefs.focusWarmth, still)) { applyWarmth(0f); return }
+            val sm = requireContext().getSystemService(android.content.Context.SENSOR_SERVICE) as? android.hardware.SensorManager ?: return
+            val light = sm.getDefaultSensor(android.hardware.Sensor.TYPE_LIGHT) ?: return
+            val l = object : android.hardware.SensorEventListener {
+                override fun onSensorChanged(e: android.hardware.SensorEvent?) {
+                    val v = e?.values?.firstOrNull() ?: return
+                    lastLux = if (v <= 0f) 1f else v
+                    applyWarmth(FocusMode.warmthOffset(lastLux))
+                }
+                override fun onAccuracyChanged(s: android.hardware.Sensor?, a: Int) = Unit
+            }
+            if (sm.registerListener(l, light, android.hardware.SensorManager.SENSOR_DELAY_NORMAL)) {
+                lightSensor = sm; lightListener = l
+            }
+        } catch (e: Throwable) { CrashGuard.log(e) }
+    }
+
+    private fun stopWarmth() {
+        try { lightListener?.let { lightSensor?.unregisterListener(it) } } catch (e: Throwable) { CrashGuard.log(e) }
+        lightSensor = null; lightListener = null
+    }
+
+    private fun applyWarmth(offset: Float) {
+        try {
+            val base = com.daftari.app.ui.design.AstrolabePrayerPanel.NAVY
+            warmthTarget?.setBackgroundColor(if (offset == 0f) base else FocusMode.warmPaper(base, offset))
+        } catch (e: Throwable) { CrashGuard.log(e) }
+    }
+
+    override fun onPause() { stopWarmth(); super.onPause() }
+    override fun onResume() { super.onResume(); try { startWarmth() } catch (e: Throwable) { CrashGuard.log(e) } }
+
+    private fun show(page: Int) {
+        val towards = if (lastShown == 0 || page >= lastShown) 1 else -1
+        lastShown = page
+        // المسار النصي بس: وضع الصور عنده كاش صوره، ومش عايزين نبني نص لصفحات مش هتتعرض.
+        if (!Images.useImages(requireContext())) textCache.prefetch(page, towards)
+        prefs.mushafPage = page
+        starts.getOrNull(page - 1)?.let { prefs.lastReadSura = it.first; prefs.lastReadAyah = it.second }
+        val s = starts.getOrNull(page - 1)?.first ?: 1
+        titleTv?.text = "سورة ${QuranDb.SURA_NAMES[s - 1]} · الجزء " + com.daftari.app.U.digits("${juzOf(page)}")
+        val totalPages = Images.availablePages(requireContext()).let { if (it > 0) it else com.daftari.app.library.Khatma.TOTAL_PAGES }
+        pageNav?.text = if (totalPages >= com.daftari.app.library.Khatma.TOTAL_PAGES) "صفحة " + com.daftari.app.U.digits("$page") + " من " + com.daftari.app.U.digits("${com.daftari.app.library.Khatma.TOTAL_PAGES}") else "صفحة " + com.daftari.app.U.digits("$page") + " من " + com.daftari.app.U.digits("$totalPages") + " · نسخة مختصرة"
+    }
+
+    private fun pageOf(sura: Int, ayah: Int): Int {
+        var p = 1
+        for (i in starts.indices) { val st = starts[i]; if (st.first < sura || (st.first == sura && st.second <= ayah)) p = i + 1 else break }
+        return p
+    }
+    private fun showMarks() {
+        val l = AyahMarks.list(requireContext())
+        if (l.isEmpty()) { android.widget.Toast.makeText(requireContext(), "لا توجد علامات بعد. اضغط أي آية ثم «علّم هذه الآية للمراجعة».", android.widget.Toast.LENGTH_LONG).show(); return }
+        val names = l.map { "سورة " + QuranDb.SURA_NAMES[it.first - 1] + " • آية " + it.second }.toTypedArray()
+        AlertDialog.Builder(requireContext()).setTitle("علامات المراجعة").setItems(names) { _, i ->
+            val n = pageOf(l[i].first, l[i].second); rv?.scrollToPosition(n - 1); show(n) }.setNegativeButton("إغلاق", null).show()
+    }
+
+    /** الوضع الليلي من التطبيق نفسه (`values-night` + DaftariApp.applyTheme)، مش مفتاح خاص بالمصحف. */
+    private fun isNight(): Boolean = try {
+        (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+    } catch (e: Throwable) { CrashGuard.log(e); false }
+
+    /**
+     * لون حكم التجويد على الخلفية الحالية وحجم الخط الحالي.
+     * الألوان الأصلية متظبطة على خلفية كريمي وخط ~٢٨؛ على الأسود أو على خط ٦٠+ الغامق بيتقل،
+     * فبنفتّح بنسبة محسوبة مع الحفاظ على الصبغة (مش استبدال بلون تاني).
+     */
+    private fun tajColor(c: Int): Int {
+        val night = isNight()
+        // تفتيح متصل مع الحجم، مش عتبة: ٢٠ → صفر · ٤٠ → ثلث · ٨٤+ → كامل.
+        // العتبة كانت بتخلي الحجم ٤٥ زي ٤٤ بالظبط، والفرق بيبان عند ٦٠.
+        val big = ((lastSize - 20f) / 64f).coerceIn(0f, 1f)
+        val f = if (night) 0.30f + 0.28f * big else 0.24f * big
+        if (f <= 0.001f) return c
+        fun ch(shift: Int): Int { val v = (c shr shift) and 0xFF; return (v + ((255 - v) * f)).toInt().coerceIn(0, 255) }
+        return android.graphics.Color.argb(255, ch(16), ch(8), ch(0))
+    }
+
+    private fun search() {
+        val ctx = requireContext()
+        val et = EditText(ctx).apply { hint = "كلمة في القرآن"; inputType = android.text.InputType.TYPE_CLASS_TEXT }
+        AlertDialog.Builder(ctx).setTitle("بحث في المصحف").setView(et).setPositiveButton("ابحث") { _, _ ->
+            try {
+                val q = QuranDb.normalize(et.text.toString())
+                if (q.isBlank()) return@setPositiveButton
+                val res = try { QuranDb.search(ctx, q) } catch (e: Throwable) { CrashGuard.log(e); emptyList() }
+                if (res.isEmpty()) {
+                    android.widget.Toast.makeText(ctx, "مفيش نتيجة", android.widget.Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                val shown = res.take(50)
+                val items = shown.map { (s, a, t) ->
+                    "سورة " + QuranDb.SURA_NAMES[s - 1] + " · " + U.digits("$a") + "\n" + t.replace("\n", " ").take(60)
+                }.toTypedArray()
+                AlertDialog.Builder(ctx)
+                    .setTitle("نتائج: " + U.digits("${res.size}"))
+                    .setItems(items) { _, i ->
+                        try {
+                            val (s, a, _) = shown[i]
+                            val pg = pageOf(s, a)
+                            rv?.scrollToPosition(pg - 1); show(pg)
+                        } catch (e: Throwable) { CrashGuard.log(e) }
+                    }.setNegativeButton("إلغاء", null).show()
+            } catch (e: Throwable) { CrashGuard.log(e) }
+        }.setNegativeButton("إلغاء", null).show()
+    }
+
+    private fun goTo() {
+        val et = EditText(requireContext()).apply { hint = "رقم الصفحة من " + com.daftari.app.U.digits("1") + " إلى " + com.daftari.app.U.digits("${com.daftari.app.library.Khatma.TOTAL_PAGES}"); inputType = android.text.InputType.TYPE_CLASS_NUMBER }
+        AlertDialog.Builder(requireContext()).setTitle("اذهب لصفحة").setView(et).setPositiveButton("اذهب") { _, _ ->
+            val n = com.daftari.app.U.parseInt(et.text.toString())
+            if (n == null || n !in 1..com.daftari.app.library.Khatma.TOTAL_PAGES) android.widget.Toast.makeText(requireContext(), "اكتب رقمًا من " + com.daftari.app.U.digits("1") + " إلى " + com.daftari.app.U.digits("${com.daftari.app.library.Khatma.TOTAL_PAGES}"), android.widget.Toast.LENGTH_SHORT).show()
+            else { rv?.scrollToPosition(n - 1); show(n) }
+        }.setNegativeButton("إلغاء", null).show()
+    }
+
+    private fun ayahsOf(s: Int) = dbCache.getOrPut(s) { QuranDb.ayahs(requireContext(), s).toMap() }
+    private fun tajOf(s: Int) = tajCache.getOrPut(s) { TajweedStore.sura(requireContext(), s) }
+
+    /** نص الصفحة: عناوين السور والبسملة ثم الآيات بأرقامها */
+    fun buildPage(page: Int): CharSequence {
+        val sb = SpannableStringBuilder()
+        val accent = resources.getColor(R.color.accent_text, null)
+        val (s0, a0) = starts[page - 1]
+        val end = if (page < com.daftari.app.library.Khatma.TOTAL_PAGES) starts[page] else (114 to 7)
+        var s = s0; var a = a0
+        val useTaj = prefs.tajweedColors
+        val marks = AyahMarks.list(requireContext())
+        while (s <= QuranDb.SURA_NAMES.size && (s < end.first || (s == end.first && a < end.second))) {
+            if (a == 1) {
+                val h = "﴿ سورة " + QuranDb.SURA_NAMES[s - 1] + " ﴾\n"
+                val st = sb.length; sb.append(h)
+                sb.setSpan(AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER), st, sb.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                sb.setSpan(ForegroundColorSpan(accent), st, sb.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                sb.setSpan(RelativeSizeSpan(1.2f), st, sb.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                sb.setSpan(StyleSpan(Typeface.BOLD), st, sb.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                if (s != 1 && s != 9) {
+                    val bs = sb.length; sb.append((ayahsOf(1)[1] ?: "") + "\n")
+                    sb.setSpan(AlignmentSpan.Standard(Layout.Alignment.ALIGN_CENTER), bs, sb.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
+            }
+            val plain = ayahsOf(s)[a] ?: ""
+            val taj = if (useTaj) tajOf(s).getOrNull(a - 1) else null
+            val start = sb.length
+            if (taj != null) {
+                sb.append(taj.text)
+                for (sp in taj.spans) {
+                    val color = TajweedStore.RULES[sp.rule]?.second ?: continue
+                    if (sp.start in 0 until sp.end && sp.end <= taj.text.length)
+                        sb.setSpan(ForegroundColorSpan(tajColor(color)), start + sp.start, start + sp.end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
+            } else sb.append(plain)
+            // علامة السجدة (۩) موجودة أصلًا في نص الآية جوه قاعدة القرآن في الـ15 موضع
+            // بالظبط — فمش بنضيفها. أول نسخة ضافتها فطلعت «۩ ۩» مرتين (قِسناها: count=2).
+            val ns = sb.length
+            val ss = s; val aa = a
+            sb.append(" ﴿" + U.digits("$a") + "﴾ ")
+            sb.setSpan(object : ClickableSpan() {
+                override fun onClick(w: View) { AyahSheet.show(requireContext(), ss, aa) { rv?.adapter?.notifyDataSetChanged() } }
+                override fun updateDrawState(ds: android.text.TextPaint) { ds.isUnderlineText = false }
+            }, start, sb.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+            if (marks.contains(s to a)) sb.setSpan(BackgroundColorSpan((resources.getColor(R.color.gold, null) and 0x00FFFFFF) or 0x40000000), start, sb.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+            sb.setSpan(ForegroundColorSpan(accent), ns, sb.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+            a++; if (a > QuranDb.SURA_AYAH_COUNTS[s - 1]) { s++; a = 1 }
+        }
+        return sb
+    }
+
+    private val JUZ_PAGES = intArrayOf(1, 22, 42, 62, 82, 102, 121, 142, 162, 182, 201, 222, 242, 262, 282, 302, 322, 342, 362, 382, 402, 422, 442, 462, 482, 502, 522, 542, 562, 582)
+    /**
+     * جزء هيدر الصفحة من خريطة الصفحات (page_labeled_juz)، لا من جدول أجزاء محسوب.
+     * ده الجزء اللي مطبوع على الصفحة نفسها، وممكن يختلف عن جزء الآية (ayah_juz) في 9 آيات.
+     */
+    private fun juzOf(page: Int): Int = com.daftari.app.library.PageMap.labeledJuz(ctx(), page)
+
+    /** آخر حجم خط اتحسب فعليًا — التجويد بيعتمد عليه في تفتيح اللون. */
+    private var lastSize = 40f
+    /** مقاس ملء الشاشة المحسوب لكل (صفحة، عرض، ارتفاع): الحساب بيكلّف ~٣٠ تخطيط. */
+    private val fitCache = HashMap<String, Float>()
+    /** صفحات اتصلحت ألوانها مرة واحدة بعد ما الحجم اتحدد — عشان مفيش إعادة ربط لا نهائية. */
+    private val repainted = HashSet<Int>()
+
+    /** تجميع الحجم لتلات درجات — التفتيح بيتغيّر عند الحدود دي بس. */
+    private fun tajBucket(s: Float): Int = when { s < 28f -> 0; s < 44f -> 1; s < 64f -> 2; else -> 3 }
+
+    private fun zoomBy(f: Float) {
+        try {
+            prefs.mushafZoom = prefs.mushafZoom * f
+            textCache.clear(); repainted.clear()
+            rv?.adapter?.notifyDataSetChanged()
+        } catch (e: Throwable) { CrashGuard.log(e) }
+    }
+
+    /**
+     * ١٩ ديسمبر ٢٠٢٦ — مقاس المصحف من الشاشة نفسها.
+     *
+     * صفحة المصحف المدني **١٥ سطرًا**، فالمقاس = أكبر حجم خط تتّسع معه الصفحة في ١٥ سطرًا
+     * داخل المساحة المتاحة فعلًا (عرض النص × ارتفاع السكرولر). بيتحسب من جديد مع كل ربط،
+     * فأي تغيير في المقاس أو الاتجاه (تابلت · لاندسكيب) بيعيد الحساب بدل ما النص يفضل
+     * صغير في نص شاشة كبيرة.
+     *
+     * والتكبير اليدوي (`mushafZoom`) بيتضرب في الناتج — **فوق** المقاس، مش بدله.
+     */
+    /**
+     * ١٩ ديسمبر ٢٠٢٦ — رسم الصفحة **سطر سطر** من أسطر الرواية.
+     *
+     * الـfit بيحقق الشرطين مع بعض: **أطول سطر يدخل عرض المساحة**، و**كل أسطر الصفحة
+     * تدخل ارتفاعها**. بيتقاس على النص الفعلي بالـpaint، مش بحسبة سطور×ارتفاع ثابتة،
+     * لأن عدد الأسطر بيختلف (٩ · ١١ · ١٣ · ١٥) — وأي رقم ثابت بيبقى غلط في صفحة منهم.
+     * والتكبير اليدوي (`mushafZoom`) بيتضرب في المقاس الناتج — فوقه مش بدله.
+     */
+    private fun renderLines(inner: LinearLayout, sv: ScrollView, lines: List<List<String>>) {
+        val box = inner.findViewWithTag<LinearLayout>("lines") ?: return
+        val wFull = sv.width - sv.paddingLeft - sv.paddingRight
+        val h = sv.height
+        if (wFull <= 0 || h <= 0 || lines.isEmpty()) return
+        // ١٩ ديسمبر ٢٠٢٦ — عمود الصفحة: على شاشة عريضة (نسبة > ٠٫٨) النص بيتحط في عمود
+        // بنسبة صفحة المصحف (٠٫٦٦ من الارتفاع) وبيتوسّط أفقيًا. العمود هو اللي الـfit
+        // بيشتغل عليه — عرضه وارتفاعه — مش عرض الشاشة.
+        // ١٩ ديسمبر ٢٠٢٦ (تصحيح): البلوك أبوه `pageContent` وهو **FrameLayout**، فالفرع
+        // اللي كان بيتشرط على `LinearLayout.LayoutParams` عمره ما اشتغل، و`gravity`
+        // ما كانتش بتتطبق أصلًا — فالنص كان بيقف على يمين الشاشة. دلوقتي البارامز
+        // بتتبني من نوع الأب نفسه.
+        val colW = if (wFull.toFloat() / h.toFloat() > 0.8f) {
+            Math.min(wFull, (h * 0.66f).toInt())
+        } else wFull
+        val colH = h
+        val w = colW
+        try {
+            val parent = box.parent as? android.view.ViewGroup
+            box.layoutParams = when (parent) {
+                is FrameLayout -> FrameLayout.LayoutParams(
+                    colW, android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                    android.view.Gravity.CENTER_HORIZONTAL)
+                is LinearLayout -> LinearLayout.LayoutParams(
+                    colW, android.view.ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    gravity = android.view.Gravity.CENTER_HORIZONTAL }
+                else -> android.view.ViewGroup.LayoutParams(
+                    colW, android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
+            }
+        } catch (e: Throwable) { CrashGuard.log(e) }
+        val dm = resources.displayMetrics
+        val face = riwayahFace
+        val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG)
+        if (face != null) paint.typeface = face
+
+        // قنبل ملهاش أسطر مطبوعة: الأسطر بتيجي كتيار كلمات واحد وبتتقطّع بالقياس.
+        val stream: List<String>? = if (riwayah?.hasPrintedLines == false) lines.firstOrNull() else null
+
+        fun layoutAt(sizeSp: Float): List<List<String>> {
+            paint.textSize = sizeSp * dm.scaledDensity
+            return if (stream != null) wrapWords(stream, paint, w.toFloat()) else lines
+        }
+
+        var base = 12f
+        var display = layoutAt(base)
+        var size = 160f
+        while (size >= 12f) {
+            paint.textSize = size * dm.scaledDensity
+            val fm = paint.fontMetrics
+            // ١٫٠٤: سطور المصحف متلاصقة — التكبير بيكبّر الحرف مش المسافة.
+            // ceil زي onMeasure بالظبط: الفرق بين 775 و777 بكسل هو اللي خلّى fits=false.
+            val lh = Math.ceil(((fm.descent - fm.ascent) * 1.04f).toDouble()).toFloat()
+            val cand = layoutAt(size)
+            // ١٩ ديسمبر ٢٠٢٦ — القيد على **عرض السطر كله** (كلمات + مسافات) مش على
+            // أوسع كلمة لوحدها. القيد القديم كان بيعدّي حجم خط السطر عنده أوسع من
+            // المساحة بمرتين، فالنص كان بيطلع بره الشاشة من الشمال.
+            var widestLine = 0f
+            var heads = 0
+            for (l in cand) {
+                // شريط عنوان السورة مش سطر نص: مش بيتقاس بالخط ومش بياخد ارتفاع سطر كامل.
+                if (AyahMarkers.isDecorative(l)) { heads++; continue }
+                val m = MushafLineView.measure(paint, l); if (m > widestLine) widestLine = m
+            }
+            val rows = (cand.size - heads) + 0.55f * heads
+            if (lh * rows <= h && widestLine <= w) { base = size; display = cand; break }
+            size -= 2f
+        }
+        val eff = (base * prefs.mushafZoom).coerceIn(12f, 200f)
+        lastSize = eff
+        paint.textSize = eff * dm.scaledDensity
+        // مكبّر فوق المقاس؟ الأسطر المطبوعة مش هتدخل العرض، فبنعيد التقطيع على كلماتها
+        // بدل ما تتقص من الطرف. عند المقاس الطبيعي بالظبط، الأسطر المطبوعة زي ما هي.
+        display = if (stream != null) wrapWords(stream, paint, w.toFloat())
+                  else if (eff > base + 0.01f) wrapWords(lines.flatten(), paint, w.toFloat())
+                  else lines
+
+        // الخلفية والحبر من نفس المصدر: NightMode.windowBackground (اللي MainActivity
+        // بيدهنه على النافذة). قبل كده قِسنا R.color.cream وطلع نهارى (الثيم
+        // FOLLOW_SYSTEM والنظام فاتح) بينما النافذة نفسها متلوّنة ليلى بمواقيت الصلاة،
+        // فطلع حبر غامق على خلفية غامقة. دلوقتي اللي بنقيسه هو اللي بنرسمه.
+        val bg = try {
+            com.daftari.app.ui.design.NightMode.windowBackground(requireContext(), System.currentTimeMillis())
+        } catch (e: Throwable) { CrashGuard.log(e); resources.getColor(R.color.cream, null) }
+        val ink = if (luminance(bg) < 0.5) 0xFFF2EDE3.toInt() else 0xFF1B2436.toInt()
+        try { inner.setBackgroundColor(bg) } catch (e: Throwable) { CrashGuard.log(e) }
+        // ١٩ ديسمبر ٢٠٢٦ — الإطار: نفس الذهبي نهارًا، وبشفافية أهدى ليلًا (قرار صاحبه).
+        try {
+            val d = resources.displayMetrics.density
+            val gd = android.graphics.drawable.GradientDrawable()
+            gd.setColor(0x00000000)
+            gd.setStroke(
+                (1.4f * d).toInt().coerceAtLeast(1),
+                if (luminance(bg) < 0.5) 0x66C9A227 else 0xFFC9A227.toInt()
+            )
+            gd.cornerRadius = 2f * d
+            (inner.parent as? FrameLayout)?.findViewWithTag<View>("border")?.background = gd
+        } catch (e: Throwable) { CrashGuard.log(e) }
+
+        // الشرطين مقاسين على نفس الحجم اللي هيرسم بيه فعلًا: أوسع سطر مقابل العرض،
+        // وارتفاع الرسم مقابل الارتفاع.
+        var fitLineW = 0f
+        for (l in display) {
+            if (AyahMarkers.isDecorative(l)) continue
+            val m = MushafLineView.measure(paint, l); if (m > fitLineW) fitLineW = m
+        }
+
+        box.removeAllViews()
+        val px = eff * dm.scaledDensity
+        val night = luminance(bg) < 0.5
+        for ((idx, l) in display.withIndex()) {
+            // ١٩ ديسمبر ٢٠٢٦ — شريط عنوان السورة (قرار صاحبه: رفيع، مش سطر كامل):
+            // نص أصغر + خط دهبي، عشان مقاس خط الصفحة يفضل زي ما هو في كل الصفحات.
+            if (AyahMarkers.isSurahHead(l)) {
+                val hbox = LinearLayout(ctx()).apply { orientation = LinearLayout.VERTICAL }
+                val ht = TextView(ctx()).apply {
+                    text = l[0].substring(1)
+                    setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px * 0.52f)
+                    setTextColor(if (night) 0xFFD8B23A.toInt() else 0xFF8A6B1F.toInt())
+                    gravity = Gravity.CENTER
+                    layoutDirection = View.LAYOUT_DIRECTION_RTL
+                    textDirection = View.TEXT_DIRECTION_RTL
+                    try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {}
+                }
+                hbox.addView(ht, LinearLayout.LayoutParams(-1, -2))
+                hbox.addView(
+                    View(ctx()).apply { setBackgroundColor(if (night) 0x66C9A227 else 0x88C9A227.toInt()) },
+                    LinearLayout.LayoutParams(-1, Math.max(1, (0.7f * dm.density).toInt())).apply {
+                        val m = (px * 0.06f).toInt()
+                        setMargins((px * 1.2f).toInt(), m, (px * 1.2f).toInt(), m)
+                    }
+                )
+                box.addView(hbox, LinearLayout.LayoutParams(-1, -2))
+                continue
+            }
+            // سطر البسملة: نص قرآني من نفس الملف، بلون ذهبي عشان يتميز عن الآيات،
+            // وبيتحسب في الـfit بنفس نسبة الشريط فمش بياخد سطر كامل.
+            if (AyahMarkers.isBasmalah(l)) {
+                val bt = TextView(ctx()).apply {
+                    text = l[0].substring(1)
+                    setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px * 0.72f)
+                    setTextColor(if (night) 0xFFD8B23A.toInt() else 0xFF8A6B1F.toInt())
+                    gravity = Gravity.CENTER
+                    layoutDirection = View.LAYOUT_DIRECTION_RTL
+                    textDirection = View.TEXT_DIRECTION_RTL
+                    try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {}
+                }
+                box.addView(bt, LinearLayout.LayoutParams(-1, -2).apply {
+                    val m = (px * 0.06f).toInt()
+                    setMargins(0, m, 0, m)
+                })
+                continue
+            }
+            val lv = MushafLineView(ctx())
+            lv.setLine(l, px, face, ink, idx == display.size - 1)
+            box.addView(lv, LinearLayout.LayoutParams(-1, -2))
+        }
+        box.post {
+            try {
+                // الارتفاع المرسوم من غير الحشو اللي ممكن يكون اتحط في لفة سابقة.
+                val drawn = box.height - box.paddingTop - box.paddingBottom
+                // ١٩ ديسمبر ٢٠٢٦ — توسيط رأسي: صفحة قصيرة (٧ سطور) مستحيل تملأ شاشة
+                // طولية بحجم خط بيعدّي العرض، فالفراغ بيتقسم فوق وتحت بالتساوي —
+                // يبان هامش صفحة مش نص واقع فوق. (مش توزيع على مسافات السطور:
+                // ٦ سطور على ١٧٩١ بكسل تبقى المسافة ٤–٥× حجم النص، وده بيبان مكسور.)
+                val pad = if (drawn in 1 until colH) (colH - drawn) / 2 else 0
+                if (box.paddingTop != pad) box.setPadding(box.paddingLeft, pad, box.paddingRight, pad)
+                // «فيت» = الشرطين مع بعض. قياس الارتفاع لوحده كان بيقول true على
+                // صفحة سطرها طالع بره الشاشة.
+                val fits = drawn <= colH && fitLineW <= w
+                android.util.Log.e("DAFTARI_FIT", "drawn_h=" + drawn + " avail_h=" + colH +
+                    " max_line_w=" + Math.round(fitLineW) + " avail_w=" + w +
+                    " colW=" + colW + " colH=" + colH + " wFull=" + wFull + " svH=" + h +
+                    " fits=" + fits + " lines=" + display.size + " size=" + eff +
+                    " base=" + base + " zoom=" + prefs.mushafZoom)
+            } catch (e: Throwable) { CrashGuard.log(e) }
+        }
+        android.util.Log.e("DAFTARI_LINES", "src=" + lines.size + " drawn=" + display.size + " size=" + eff +
+            " base=" + base + " h=" + colH + " w=" + colW + " wFull=" + wFull +
+            " printed=" + (riwayah?.hasPrintedLines ?: false))
+    }
+
+    /** تقطيع تيار كلمات على عرض المساحة — بس لما مفيش أسطر مطبوعة. */
+    private fun wrapWords(words: List<String>, paint: TextPaint, maxW: Float): List<List<String>> {
+        val out = ArrayList<List<String>>()
+        var cur = ArrayList<String>()
+        var curW = 0f
+        val space = paint.measureText(" ")
+        for (x in words) {
+            val ww = paint.measureText(x)
+            if (cur.isEmpty()) { cur.add(x); curW = ww; continue }
+            if (curW + space + ww <= maxW) { cur.add(x); curW += space + ww }
+            else { out.add(cur); cur = ArrayList(); cur.add(x); curW = ww }
+        }
+        if (cur.isNotEmpty()) out.add(cur)
+        return out
+    }
+
+    /**
+     * إضاءة نسبية ٠ (أسود) → ١ (أبيض). بتفرّق «غامق» من «فاتح» بلا افتراضات عن الثيم —
+     * كانت بتتقارن على الخلفية الفعلية عشان التباين، واتشالت بالغلط مع بلوك الرسم.
+     */
+    private fun luminance(c: Int): Double {
+        fun ch(shift: Int): Double {
+            val v = ((c shr shift) and 0xFF) / 255.0
+            return if (v <= 0.03928) v / 12.92 else Math.pow((v + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * ch(16) + 0.7152 * ch(8) + 0.0722 * ch(0)
+    }
+
+    private fun autoFit(tv: TextView, sv: ScrollView, text: CharSequence, page: Int) {
+        val w = tv.width - tv.paddingLeft - tv.paddingRight
+        val h = sv.height
+        if (w <= 0 || h <= 0) return
+        val dm = resources.displayMetrics
+        val key = "$page|$w|$h"
+        val base = fitCache[key] ?: run {
+            val paint = TextPaint(tv.paint)
+            var size = 120f; var found = 14f
+            while (size >= 14f) {
+                paint.textSize = size * dm.scaledDensity
+                val lay = StaticLayout.Builder.obtain(text, 0, text.length, paint, w)
+                    .setJustificationMode(Layout.JUSTIFICATION_MODE_INTER_WORD).build()
+                if (lay.lineCount <= 15) { found = size; break }
+                size -= 2f
+            }
+            if (fitCache.size > 64) fitCache.clear()
+            fitCache[key] = found
+            found
+        }
+        val before = lastSize
+        val eff = (base * prefs.mushafZoom).coerceIn(14f, 160f)
+        lastSize = eff
+        tv.textSize = eff
+        val paint = TextPaint(tv.paint)
+        paint.textSize = eff * dm.scaledDensity
+        val lh = paint.fontMetrics.let { it.descent - it.ascent + it.leading }
+        // داخل في ١٥ سطر (مش مكبّر): التباعد يتوزّع على الارتفاع كله.
+        val mult = if (eff <= base + 0.01f) (h.toFloat() / (15f * lh)).coerceIn(1.05f, 2.6f) else 1.5f
+        tv.setLineSpacing(0f, mult)
+        // الحجم اتحدد بعد ما النص اتبنى، فلو درجة ألوان التجويد اتغيّرت بنعيد بناء الصفحة مرة.
+        if (tajBucket(before) != tajBucket(eff) && repainted.add(page)) {
+            textCache.clear()
+            rv?.adapter?.notifyItemChanged(page - 1)
+        }
+    }
+
+    /** فك تشفير صفحة من الأصول خارج الخيط الرئيسي، بمقاس مناسب لعرض الشاشة. */
+    private fun loadPageBitmap(page: Int, onDone: (android.graphics.Bitmap?) -> Unit) {
+        val ctx = ctx()
+        // تشخيص مؤقت لمسار الصور: الصفحة مربع كريمي فاضي على كثافة 2x+،
+        // و604 ملف webp موجودين في الـAPK، ومفيش استثناء في الـlogcat.
+        // السطر ده بيفرّق بين «الفك رجّع null» و«الصورة اترسمت في View ارتفاعه صفر».
+        val dbgPath = Images.pageAsset(page)
+        val targetW = (resources.displayMetrics.widthPixels * 0.9f).toInt().coerceAtLeast(360)
+        lifecycleScope.launch {
+            val bmp = withContext(Dispatchers.IO) {
+                try {
+                    val opts = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    ctx.assets.open(Images.pageAsset(page)).use { android.graphics.BitmapFactory.decodeStream(it, null, opts) }
+                    var sample = 1
+                    while (opts.outWidth / (sample * 2) >= targetW) sample *= 2
+                    val o2 = android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
+                    ctx.assets.open(Images.pageAsset(page)).use { android.graphics.BitmapFactory.decodeStream(it, null, o2) }
+                } catch (e: Throwable) { CrashGuard.log(e); null }
+            }
+            android.util.Log.e("DAFTARI_IMG", "page=" + page + " bmp=" + (if (bmp == null) "null" else "" + bmp.width + "x" + bmp.height) + " path=" + dbgPath)
+            if (isAdded) onDone(bmp)
+        }
+    }
+
+    private inner class PageAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+        override fun getItemCount() = 604
+        override fun onCreateViewHolder(p: ViewGroup, t: Int): RecyclerView.ViewHolder {
+            val ctx = p.context
+            val dp = resources.displayMetrics.density
+            val frame = FrameLayout(ctx).apply { layoutParams = RecyclerView.LayoutParams(-1, -1); setPadding((8 * dp).toInt(), (6 * dp).toInt(), (8 * dp).toInt(), (6 * dp).toInt()) }
+            val inner = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = resources.getDrawable(R.drawable.bg_page, null); setPadding((14 * dp).toInt(), (12 * dp).toInt(), (14 * dp).toInt(), (10 * dp).toInt()); elevation = 6 * dp }
+            val head = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; tag = "head" }
+            val hSura = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); setTextColor(resources.getColor(R.color.accent_text, null)); tag = "hs"; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
+            val hJuz = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); setTextColor(resources.getColor(R.color.accent_text, null)); tag = "hj"; gravity = Gravity.RIGHT; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
+            head.addView(hSura, LinearLayout.LayoutParams(0, -2, 1f)); head.addView(hJuz, LinearLayout.LayoutParams(0, -2, 1f))
+            inner.addView(head)
+            inner.addView(View(ctx).apply { setBackgroundColor(resources.getColor(R.color.gold, null)) }, LinearLayout.LayoutParams(-1, (1.2f * dp).toInt()).apply { topMargin = (4 * dp).toInt(); bottomMargin = (4 * dp).toInt() })
+            // ١٥ ديسمبر ٢٠٢٦: سكرولر رأسي جوه پيجر أفقي بياكل السحب الأفقي على أجهزة كتير.
+            // (أ) إلغاء الـnested scrolling بيمنعه ينضم لسلسلة اللمس،
+            // (ب) الليسنر بيفكّ منع الاعتراض بمجرد ما الحركة تطلع أفقية، فالپيجر ياخدها.
+            var svDownX = 0f
+            var svDownY = 0f
+            val sv = ScrollView(ctx).apply {
+                // شريط رفيع + ارتداد عند الطرف: إشارة إن فيه باقي صفحة تحت.
+                // صفحة المصحف بتتعرض بنسبتها الكاملة (٥٢٤×٧٤٩) والـviewport أقصر
+                // منها (٥٦٣)، فمن غير إشارة المستخدم يحسب الصفحة خلصت.
+                isVerticalScrollBarEnabled = true
+                scrollBarStyle = View.SCROLLBARS_INSIDE_INSET
+                overScrollMode = View.OVER_SCROLL_ALWAYS
+                tag = "sv"
+                isNestedScrollingEnabled = false
+                setOnTouchListener { v, e ->
+                    when (e.actionMasked) {
+                        android.view.MotionEvent.ACTION_DOWN -> { svDownX = e.x; svDownY = e.y }
+                        android.view.MotionEvent.ACTION_MOVE ->
+                            if (kotlin.math.abs(e.x - svDownX) > kotlin.math.abs(e.y - svDownY)) {
+                                try { v.parent?.requestDisallowInterceptTouchEvent(false) } catch (x: Throwable) { CrashGuard.log(x) }
+                            }
+                        else -> {}
+                    }
+                    false
+                }
+            }
+            val tv = TextView(ctx).apply { setTextColor(resources.getColor(R.color.ink, null)); layoutDirection = View.LAYOUT_DIRECTION_RTL
+                textDirection = View.TEXT_DIRECTION_RTL; justificationMode = Layout.JUSTIFICATION_MODE_INTER_WORD; highlightColor = 0x00000000; tag = "tv" }
+                // التحديد (طلب المستخدم ١٩ ديسمبر): `setTextIsSelectable` بيستبدل الـmovement
+                // method بـArrowKey، فبنرجّع LinkMovementMethod بعده عشان أرقام الآيات تفضل
+                // قابلة للضغط (بتفتح AyahSheet).
+                try { tv.setTextIsSelectable(true); tv.movementMethod = LinkMovementMethod.getInstance() } catch (e: Throwable) { CrashGuard.log(e) }
+            val img = ImageView(ctx).apply {
+                tag = "img"; visibility = View.GONE
+                contentDescription = "صفحة المصحف"
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                adjustViewBounds = true
+                layoutParams = LinearLayout.LayoutParams(-1, -2)
+            }
+            // سطر ورا سطر: كل سطر TextView مستقل عشان الحجم والضبط يتحكموا فيه لوحده.
+            val linesBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; tag = "lines"; visibility = View.GONE }
+            val pageContent = FrameLayout(ctx).apply {
+                addView(tv,FrameLayout.LayoutParams(-1,-2))
+                addView(linesBox,FrameLayout.LayoutParams(-1,-2))
+                addView(img,FrameLayout.LayoutParams(-1,-2))
+            }
+            sv.addView(pageContent); inner.addView(sv, LinearLayout.LayoutParams(-1, 0, 1f))
+            val key = FrameLayout(ctx).apply { tag = "key" }
+            inner.addView(key, LinearLayout.LayoutParams(-1, -2).apply { topMargin = (4 * dp).toInt() })
+            val foot = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); gravity = Gravity.CENTER; setTextColor(resources.getColor(R.color.accent_text, null)); tag = "foot"; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
+            // رقم الصفحة والشيب في سطر واحد: الشيب على الطرف جنب الرقم بدل ما ياخد سطر
+            // كامل تحت كل صفحة (قرار: الفيتشر ظاهر، ومش بيطوّل كل صفحة في القائمة).
+            // رقم الصفحة في نص عرض الصفحة بالظبط، والشيب يطفو فوقه على الشمال:
+            // في المصحف المطبوع رقم الصفحة دايمًا في نص الهامش، وأي انزياح بيفضح إنها
+            // مش مطبوعة. FrameLayout بيدي الاتنين نفس المساحة.
+            val footRow = FrameLayout(ctx)
+            val doneBtn = TextView(ctx).apply {
+                tag = "done"; textSize = resources.getDimension(R.dimen.text_px_13); gravity = Gravity.CENTER
+                isClickable = true
+                // مساحة لمس 40dp على الأقل حتى لو الشكل صغير — الشيب اللي مش بيتلمس بسهولة
+                // أسوأ من زر كبير.
+                val min = (40 * dp).toInt()
+                minWidth = min; minHeight = min
+                setPadding((10 * dp).toInt(), (10 * dp).toInt(), (10 * dp).toInt(), (10 * dp).toInt())
+                background = resources.getDrawable(R.drawable.bg_chip, null)
+                // ١٩ ديسمبر ٢٠٢٦: «بدون اي اخطار بدون اي شيء» — زرار عايم على نص المصحف
+                // ممنوع. اتنقل للشريط السفلي.
+                visibility = View.GONE
+            }
+            footRow.addView(foot, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
+            footRow.addView(doneBtn, FrameLayout.LayoutParams(-2, -2, Gravity.RIGHT or Gravity.CENTER_VERTICAL).apply { marginEnd = (4 * dp).toInt() })
+            inner.addView(footRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = (2 * dp).toInt() })
+            frame.addView(inner, FrameLayout.LayoutParams(-1, -1))
+            // ١٩ ديسمبر ٢٠٢٦ — إطار رفيع دهبي (قرار صاحبه): خط واحد ١–١٫٥dp بلا زخرفة ولا أركان،
+            // **جوه الهامش الموجود** فمش بياخد مساحة من النص. اللون بيتحط في `renderLines`
+            // لأن الليلي بيتحدد من خلفية الصفحة نفسها.
+            val border = View(ctx).apply { tag = "border"; isClickable = false; isFocusable = false }
+            frame.addView(border, FrameLayout.LayoutParams(-1, -1).apply {
+                val m = (3 * dp).toInt()
+                setMargins(m, m, m, m)
+            })
+            return object : RecyclerView.ViewHolder(frame) {}
+        }
+        override fun onBindViewHolder(h: RecyclerView.ViewHolder, pos: Int) {
+            val inner = (h.itemView as FrameLayout).getChildAt(0) as LinearLayout
+            val sv = inner.findViewWithTag<ScrollView>("sv"); val tv = inner.findViewWithTag<TextView>("tv")
+            val page = pos + 1
+            (if (prefs.mushafFont == 1) hafs else amiri)?.let { tv.typeface = it }
+            val imgView = (inner.findViewWithTag<ImageView?>("img"))
+            var pageText: CharSequence? = null
+            var pageLines: List<List<String>>? = null
+            val svBox = inner.findViewWithTag<ScrollView>("sv")
+            if (Images.useImages(ctx())) {
+                // وضع الصفحة المصورة: نفس إطار الصفحة والشيب، والمحتوى صورة الطبعة.
+                // الـScrollView بياخد wrap_content بدل weight=1: بارتفاع 0 ووزن،
+                // الصورة كانت بتتقص في نص السطر واللجند بيركب فوقها. دلوقتي
+                // الصورة بتفرض ارتفاعها بنسبة الصفحة، واللجند تحتها.
+                try {
+                    val d = resources.displayMetrics.density
+                    inner.background = resources.getDrawable(R.drawable.bg_page, null)
+                    inner.elevation = 6 * d
+                    inner.setPadding((14 * d).toInt(), (12 * d).toInt(), (14 * d).toInt(), (10 * d).toInt())
+                    (h.itemView as? FrameLayout)?.setPadding((8 * d).toInt(), (6 * d).toInt(), (8 * d).toInt(), (6 * d).toInt())
+                } catch (e: Throwable) { CrashGuard.log(e) }
+                svBox?.layoutParams = LinearLayout.LayoutParams(-1, -2)
+                tv.visibility = View.GONE
+                // لو كنا في وضع النص قبل كده، أسطره لازم تختفي وإلا هتبان تحت الصورة.
+                inner.findViewWithTag<LinearLayout>("lines")?.visibility = View.GONE
+                imgView?.visibility = View.VISIBLE
+                imgView?.setImageBitmap(null)
+                imgView?.tag = "img"
+                loadPageBitmap(page) { bmp -> try {
+                    if (imgView?.tag == "img") {
+                        imgView.setImageBitmap(bmp)
+                        // الارتفاع بيتساب للنظام: `adjustViewBounds` بيشتغل **بس** لما
+                        // الارتفاع wrap_content. أي رقم ثابت بنحطه بيلغيه ويرجّع الصورة
+                        // مقيّدة (524x563 بدل 524x749). فمفيش أي ارتفاع مكتوب هنا.
+                        imgView.adjustViewBounds = true
+                        imgView.scaleType = ImageView.ScaleType.FIT_CENTER
+                        imgView.layoutParams = FrameLayout.LayoutParams(
+                            FrameLayout.LayoutParams.MATCH_PARENT,
+                            FrameLayout.LayoutParams.WRAP_CONTENT
+                        )
+                        if (bmp != null) {
+                            // القياس الأول بياخد عرض ٣٩٤ (قبل ما الكارت ياخد عرضه النهائي)،
+                            // وadjustViewBounds بيحسب ٥٦٣ ويقفل. طلب تخطيط جديد بعد ما العرض
+                            // يستقر بيخلي القياس التاني يمشي على ٥٢٤ ← ٧٤٩.
+                            imgView.post { imgView.requestLayout() }
+                            imgView.postDelayed({ try { imgView.requestLayout() } catch (e: Throwable) { CrashGuard.log(e) } }, 300)
+                            imgView.post {
+                                try {
+                                    val f = imgView.parent as? View
+                                    val sc = svBox
+                                    val pv = sc?.parent as? View
+                                    android.util.Log.e("DAFTARI_IMGCHAIN", "img=" + imgView.width + "x" + imgView.height +
+                                        " frame=" + (f?.width ?: -1) + "x" + (f?.height ?: -1) +
+                                        " scroll=" + (sc?.width ?: -1) + "x" + (sc?.height ?: -1) +
+                                        " parent=" + (pv?.width ?: -1) + "x" + (pv?.height ?: -1) +
+                                        " bmp=" + bmp.width + "x" + bmp.height)
+                                } catch (e: Throwable) { CrashGuard.log(e) }
+                            }
+                        }
+                        android.util.Log.e("DAFTARI_IMG", "view=" + imgView.width + "x" + imgView.height + " vis=" + imgView.visibility + " lpH=" + imgView.layoutParams?.height + " lpW=" + imgView.layoutParams?.width)
+                    }
+                } catch (e: Throwable) { CrashGuard.log(e) } }
+            } else {
+                // ١٩ ديسمبر ٢٠٢٦: النص بيملا الشاشة. الإطار والظل والحشو ١٤+٨+٨ كانوا
+                // للصفحة المصوّرة؛ في النص بقوا هوامش فاضية حوالين كلام الله.
+                try {
+                    val d = resources.displayMetrics.density
+                    inner.background = null
+                    inner.elevation = 0f
+                    inner.setPadding((8 * d).toInt(), (6 * d).toInt(), (8 * d).toInt(), (6 * d).toInt())
+                    (h.itemView as? FrameLayout)?.setPadding((2 * d).toInt(), 0, (2 * d).toInt(), 0)
+                } catch (e: Throwable) { CrashGuard.log(e) }
+                svBox?.layoutParams = LinearLayout.LayoutParams(-1, 0, 1f)
+                imgView?.visibility = View.GONE
+                val rw = riwayah
+                val lb = inner.findViewWithTag<LinearLayout>("lines")
+                if (rw != null && lb != null) {
+                    // النص من الرواية: أسطرها هي، مش إعادة بناء.
+                    tv.visibility = View.GONE
+                    lb.visibility = View.VISIBLE
+                    // ١٩ ديسمبر ٢٠٢٦ — علامة نهاية الآية ورقمها على آخر كلمة في كل آية.
+                    pageLines = rw.pageLinesWithSurahHeads(page)
+                    pageText = null
+                } else {
+                    // احتياطي: الحزمة مش موجودة → النص القديم من quran.db.
+                    lb?.visibility = View.GONE
+                    tv.visibility = View.VISIBLE
+                    val text = try { textCache.get(page) } catch (e: Throwable) { CrashGuard.log(e); "تعذّر عرض هذه الصفحة" }
+                    tv.setLineSpacing(0f, 1.6f); tv.textSize = lastSize
+                    tv.text = text
+                    pageText = text
+                }
+            }
+            val s0 = starts.getOrNull(page - 1)?.first ?: 1
+            // ١٩ ديسمبر ٢٠٢٦ — رأس الصفحة من بيانات الرواية نفسها: اسم السورة، مكية/مدنية،
+            // عدد آياتها، والحزب جنب الجزء. والأرقام **عربية هندية** جوه المصحف بس
+            // (قرار صاحبه)، والصيغة كلها في `AyahMarkers.arabicNumber` — مكان واحد.
+            val hsTv = inner.findViewWithTag<TextView>("hs")
+            val hjTv = inner.findViewWithTag<TextView>("hj")
+            val rwm = riwayah
+            if (rwm != null) {
+                val fw = rwm.pageFirstWord(page)
+                val sn = rwm.surahAtWord(fw)
+                val parts = ArrayList<String>(4)
+                parts.add("سُورَةُ " + rwm.surahNameAr(sn))
+                rwm.surahKind(sn).takeIf { it.isNotBlank() }?.let { parts.add(it) }
+                rwm.surahAyahs(sn).takeIf { it > 0 }
+                    ?.let { parts.add(AyahMarkers.arabicNumber(it) + " آية") }
+                hsTv.text = parts.joinToString(" · ")
+                val hz = rwm.hizbAtWord(fw)
+                hjTv.text = "الجُزْءُ " + AyahMarkers.arabicNumber(juzOf(page)) +
+                    (if (hz > 0) " · الحِزْبُ " + AyahMarkers.arabicNumber(hz) else "")
+            } else {
+                hsTv.text = "سورة " + QuranDb.SURA_NAMES[s0 - 1]
+                hjTv.text = "الجزء " + AyahMarkers.arabicNumber(juzOf(page))
+            }
+            inner.findViewWithTag<TextView>("foot").text = "﴿ " + AyahMarkers.arabicNumber(page) + " ﴾"
+            val kst = com.daftari.app.library.KhatmaStore(ctx())
+            val doneBtn = inner.findViewWithTag<TextView>("done")
+            val isDone = page in kst.donePages()
+            doneBtn.text = if (isDone) "✓ أتممت" else "أتممت"
+            doneBtn.setTextColor(resources.getColor(if (isDone) R.color.heading else R.color.accent_text, null))
+            doneBtn.setOnClickListener {
+                try {
+                    com.daftari.app.hifz.markKhatmaPages(ctx(), listOf(page), page !in kst.donePages())
+                    notifyItemChanged(pos)
+                } catch (e: Throwable) { CrashGuard.log(e) }
+            }
+            val key = inner.findViewWithTag<FrameLayout>("key"); key.removeAllViews()
+            if (prefs.tajweedColors) {
+                val sb = SpannableStringBuilder()
+                for (entry in TajweedStore.RULES.values) {
+                    val st = sb.length; sb.append("● " + entry.first + "   ")
+                    sb.setSpan(ForegroundColorSpan(entry.second), st, sb.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
+                val kt = TextView(ctx()); kt.text = sb; kt.textSize = resources.getDimension(R.dimen.text_px_9); kt.gravity = Gravity.CENTER; kt.maxLines = 3
+                key.addView(kt, FrameLayout.LayoutParams(-1, -2)); key.visibility = View.VISIBLE
+            } else key.visibility = View.GONE
+            sv.scrollTo(0, 0)
+            val pend = pageLines
+            if (pend != null) {
+                sv.post { try { renderLines(inner, sv, pend) } catch (e: Throwable) { CrashGuard.log(e) } }
+            } else pageText?.let { pt -> sv.post { try { autoFit(tv, sv, pt, page) } catch (e: Throwable) { CrashGuard.log(e) } } }
+        }
+    }
+    private fun ctx() = requireContext()
+
+    /**
+     * ١٩ ديسمبر ٢٠٢٦ — الشاشة بتلف والتطبيق مش بيتعاد إنشاؤه
+     * (`configChanges=orientation|screenSize` في المانيفست)، فالعناصر كانت بتفضل بمقاسات
+     * البورتريه: الصفحة تطلع أوسع من الشاشة ومقطوعة من اليمين، والعنوان مقصوص.
+     * إعادة الربط بتخلّي `renderLines` يحسب `colW/colH` من المقاس الجديد.
+     */
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        try { rv?.post { try { rv?.adapter?.notifyDataSetChanged() } catch (e: Throwable) { CrashGuard.log(e) } } }
+        catch (e: Throwable) { CrashGuard.log(e) }
+    }
+
+    override fun onDestroyView() { rv?.adapter = null; rv = null; titleTv = null; super.onDestroyView() }
+}

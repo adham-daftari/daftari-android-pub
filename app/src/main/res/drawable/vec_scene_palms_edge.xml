@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- نخلتان على حافّتي المشهد، قدام المسجد — مرسومة عندنا -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp" android:height="100dp"
+    android:viewportWidth="360" android:viewportHeight="100">
+    <!-- يسار -->
+    <path android:fillColor="#FF3F7A48" android:pathData="M14,100 Q17,72 18,56 L22,56 Q21,72 20,100 Z" />
+    <path android:fillColor="#FF4C8C52" android:pathData="M20,56 Q6,50 -2,55 Q8,44 20,52 Z" />
+    <path android:fillColor="#FF4C8C52" android:pathData="M20,56 Q32,46 44,50 Q33,42 20,52 Z" />
+    <path android:fillColor="#FF3F7A48" android:pathData="M20,54 Q10,40 2,38 Q14,38 21,52 Z" />
+    <path android:fillColor="#FF3F7A48" android:pathData="M20,54 Q30,38 42,36 Q28,38 20,52 Z" />
+    <path android:fillColor="#FF5C9A60" android:pathData="M20,52 Q15,38 20,28 Q25,38 20,52 Z" />
+    <!-- يمين -->
+    <path android:fillColor="#FF3F7A48" android:pathData="M342,100 Q345,74 346,58 L350,58 Q349,74 348,100 Z" />
+    <path android:fillColor="#FF4C8C52" android:pathData="M348,58 Q334,52 326,57 Q336,46 348,54 Z" />
+    <path android:fillColor="#FF4C8C52" android:pathData="M348,58 Q360,48 368,52 Q357,44 348,54 Z" />
+    <path android:fillColor="#FF3F7A48" android:pathData="M348,56 Q338,42 330,40 Q342,40 349,54 Z" />
+    <path android:fillColor="#FF3F7A48" android:pathData="M348,56 Q358,40 370,38 Q356,40 348,54 Z" />
+    <path android:fillColor="#FF5C9A60" android:pathData="M348,54 Q343,40 348,30 Q353,40 348,54 Z" />
+</vector>

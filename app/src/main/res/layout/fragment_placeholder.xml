@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/scoped_navy" android:orientation="vertical" android:gravity="center" android:padding="@dimen/space_32">
+    <TextView android:id="@+id/tvPhTitle" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="@color/scoped_cream" android:textSize="@dimen/text_24" android:fontFamily="@font/amiri_bold" />
+    <TextView android:id="@+id/tvPhDesc" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textColor="@color/scoped_cream" android:textSize="@dimen/text_15" android:layout_marginTop="@dimen/space_10" android:gravity="center" />
+</LinearLayout>

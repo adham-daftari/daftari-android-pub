@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ITM-0197: التطبيق بيعلن لـ Android Auto إنه تطبيق وسائط صوتية. مفيش أي صلاحية زيادة. -->
+<automotiveApp>
+    <uses name="media" />
+</automotiveApp>

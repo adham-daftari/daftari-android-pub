@@ -1,0 +1,313 @@
+package com.daftari.app.build.blk4
+
+import com.daftari.app.ui.design.ScopedPalette
+
+import android.app.AlertDialog
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.text.InputType
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.LinearLayout
+import androidx.fragment.app.Fragment
+import org.json.JSONArray
+import org.json.JSONObject
+import java.time.LocalDate
+import java.util.Locale
+import kotlin.math.roundToInt
+
+/**
+ * النسخ الحقيقية للشاشات اللي كانت «قشرة» في ٨٠–٩٨:
+ * حالة محفوظة + إدخال + حساب فعلي. نفس الشكل البصري، بس شغّالة.
+ * كلاس جديد لكل شاشة (مش تعديل على الملف المدموج) — التبديل في المسار بسطر واحد.
+ */
+object W {
+    class Store(private val c: Context, private val key: String) {
+        private fun sp() = c.getSharedPreferences("daftari_live", Context.MODE_PRIVATE)
+        fun list(): MutableList<JSONObject> {
+            val out = ArrayList<JSONObject>()
+            try {
+                val a = JSONArray(sp().getString(key, "[]"))
+                for (i in 0 until a.length()) out.add(a.getJSONObject(i))
+            } catch (e: Throwable) { }
+            return out
+        }
+        fun save(l: List<JSONObject>) { val a = JSONArray(); l.forEach { a.put(it) }; sp().edit().putString(key, a.toString()).apply() }
+        fun add(o: JSONObject): JSONObject {
+            o.put("id", "w" + System.currentTimeMillis() + (Math.random() * 1000).toInt())
+            val l = list(); l.add(o); save(l); return o
+        }
+        fun update(id: String, f: (JSONObject) -> Unit) { val l = list(); l.firstOrNull { it.optString("id") == id }?.let(f); save(l) }
+        fun remove(id: String) { save(list().filter { it.optString("id") != id }) }
+        fun clear() { save(emptyList()) }
+    }
+    fun store(c: Context, k: String) = Store(c, k)
+    fun get(c: Context, k: String, d: String): String =
+        c.getSharedPreferences("daftari_live", Context.MODE_PRIVATE).getString(k, d) ?: d
+    fun put(c: Context, k: String, v: String) {
+        c.getSharedPreferences("daftari_live", Context.MODE_PRIVATE).edit().putString(k, v).apply()
+    }
+    fun num(s: String): Double {
+        val sb = StringBuilder()
+        for (ch in s) when {
+            ch in '٠'..'٩' -> sb.append(ch - '٠')
+            ch in '۰'..'۹' -> sb.append(ch - '۰')
+            ch in '0'..'9' -> sb.append(ch)
+            ch == '.' || ch == ',' -> sb.append('.')
+            ch == '-' -> sb.append('-')
+        }
+        val t = sb.toString().trim().trim('.')
+        if (t.isEmpty() || t == "-") return 0.0
+        return t.toDoubleOrNull() ?: 0.0
+    }
+    /** نفس القيمة، بمرور على إعداد الأرقام: الافتراضي غربي زي ما هو. */
+    fun money(c: Context, v: Double): String =
+        com.daftari.app.U.digits(money(v), com.daftari.app.data.Prefs(c).arabicDigits)
+
+    fun money(v: Double): String {
+        val neg = v < 0; val a = Math.abs(v)
+        val w = Math.floor(a).toLong(); val f = Math.round((a - w) * 100).toInt()
+        // معزول LTR: من غير العزل الإشارة السالبة بتتقفّى آخر الرقم في واجهة عربية.
+        return com.daftari.app.U.isolate((if (neg) "−" else "") + String.format(Locale.US, "%,d", w) + if (f > 0) String.format(Locale.US, ".%02d", f) else "")
+    }
+    fun ask(c: Context, title: String, fields: List<Pair<String, String>>, numeric: Set<Int> = emptySet(), onOk: (List<String>) -> Unit) {
+        val box = LinearLayout(c).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(B4.dp(c, 18), B4.dp(c, 8), B4.dp(c, 18), 0)
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val inputs = fields.mapIndexed { i, f ->
+            val e = EditText(c).apply {
+                hint = f.first; setText(f.second); textSize = 15f
+                if (i in numeric) inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+            }
+            box.addView(e, LinearLayout.LayoutParams(-1, -2)); e
+        }
+        AlertDialog.Builder(c).setTitle(title).setView(box)
+            .setPositiveButton("حفظ") { _, _ -> try { onOk(inputs.map { it.text.toString().trim() }) } catch (e: Throwable) { } }
+            .setNegativeButton("إلغاء", null).show()
+    }
+    fun say(c: Context, title: String, msg: String) { AlertDialog.Builder(c).setTitle(title).setMessage(msg).setPositiveButton("تمام", null).show() }
+}
+
+/** ٨٤ — حاسبة الزكاة (حساب فعلي) */
+class B4ZakatLive : Fragment() {
+    private lateinit var col: LinearLayout
+    private val fields = listOf("cash" to "نقد وأرصدة", "gold" to "ذهب للادخار", "silver" to "فضة",
+        "stock" to "عروض تجارة", "shares" to "أسهم وصناديق", "lent" to "ديون لك", "debt" to "ديون عليك")
+    private fun reload() {
+        val c = requireContext(); col.removeAllViews()
+        val card = B4.card(c, col); B4.cardHead(c, card, "أموالك", "اضغط أى بند لتعديل قيمته", "◉")
+        var pool = 0.0
+        fields.forEach { (key, label) ->
+            val v = W.num(W.get(c, "z_$key", "0"))
+            pool += if (key == "debt") -v else v
+            B4.hr(c, card, 4, 4)
+            B4.row(c, card, label, "", B4.text(c, W.money(c, v) + " ج.م", 13f, B4.ink(c), bold = true)).also {
+                card.getChildAt(card.childCount - 1).setOnClickListener {
+                    W.ask(requireContext(), label, listOf("المبلغ" to v.toString()), setOf(0)) { x ->
+                        W.put(requireContext(), "z_$key", x[0]); reload()
+                    }
+                }
+            }
+        }
+        B4.hr(c, card, 8, 6)
+        B4.row(c, card, "الوعاء الزكوي", "", B4.text(c, W.money(c, pool) + " ج.م", 15f, B4.ink(c), bold = true))
+
+        val s = B4.card(c, col); B4.cardHead(c, s, "النصاب", "بسعر الفضة اللي تحدده", "⚖")
+        val gram = W.num(W.get(c, "z_silver", "0"))
+        val nisab = 595.0 * gram
+        // «٠ ج.م» مش سعر — الخانة كانت بتدّي رقم بدل ما تقول إنها محتاجة إدخال.
+        B4.row(c, s, "سعر جرام الفضة", "", B4.text(c, if (gram <= 0) "حدّد السعر" else W.money(c, gram) + " ج.م", 13f, B4.ink(c), bold = true)).also {
+            s.getChildAt(s.childCount - 1).setOnClickListener {
+                W.ask(requireContext(), "سعر جرام الفضة", listOf("السعر" to gram.toString()), setOf(0)) { x ->
+                    W.put(requireContext(), "z_silver", x[0]); reload()
+                }
+            }
+        }
+        B4.hr(c, s, 4, 4)
+        B4.row(c, s, "النصاب (595 جم)", "", B4.text(c, W.money(c, nisab), 13f, B4.ink(c), bold = true))
+        val reached = gram > 0 && pool >= nisab
+        B4.row(c, s, "بلغ النصاب؟", "", B4.text(c, if (gram <= 0) "حدّد السعر" else if (reached) "نعم" else "لأ",
+            14f, if (reached) B4.ok(c) else B4.muted(c), bold = true))
+        // بلوغ النصاب لوحده مش سبب وجوب: الزكاة بتلزم بعد حول قمري كامل. الشاشة كانت بتطلع
+        // الرقم بمجرد بلوغ النصاب، والتحذير في آخر الكارت بخط صغير — والمستخدم بياخد الرقم
+        // كأنه واجب عليه دلوقتي. بقى الرقم مش بيظهر غير لما الحول يتأكد.
+        val hawlSet = W.get(c, "z_hawl", "")
+        val hawl = hawlSet == "1"
+        B4.row(c, s, "المال عدّى عليه حول قمري؟", "", B4.text(c,
+            if (hawlSet.isBlank()) "حدّد" else if (hawl) "نعم" else "لأ",
+            14f, if (hawl) B4.ok(c) else B4.muted(c), bold = true)).also {
+            s.getChildAt(s.childCount - 1).setOnClickListener {
+                W.put(requireContext(), "z_hawl", if (hawl) "0" else "1"); reload()
+            }
+        }
+        val zakat = if (reached && hawl) pool * 0.025 else 0.0
+        B4.hr(c, s, 4, 4)
+        B4.row(c, s, "الزكاة (2.5%)", "", B4.text(c, when {
+            !reached -> "—"
+            !hawl -> "لسه ما وجبتش — الحول ما كملش"
+            else -> W.money(c, zakat) + " ج.م"
+        }, 16f, if (reached && hawl) B4.gold(c) else B4.muted(c), bold = true))
+        s.addView(B4.text(c, "الحساب: (نقد + ذهب + فضة + عروض + أسهم + ديون لك − ديون عليك). والزكاة 2.5% بتظهر بعد شرطين مع بعض: الوعاء يبلغ 595 جم فضة × السعر، ويكون المال عدّى عليه حول قمري.", 10.5f, B4.muted(c)).apply { setPadding(0, B4.dp(c, 8), 0, 0) })
+        B4.footer(c, col, "حساب فعلي محفوظ على الجهاز — مش فتوى")
+    }
+    override fun onCreateView(i: LayoutInflater, p: ViewGroup?, s: android.os.Bundle?): View {
+        val c = requireContext(); val (sv, c0) = B4.screen(c, "حاسبة الزكاة", "84 · حساب فعلي")
+        col = c0; reload(); return sv
+    }
+}
+
+/** ٩٦ — الحاسبة (محرك حساب فعلي) */
+class B4CalcLive : Fragment() {
+    private lateinit var col: LinearLayout
+    private val expr = StringBuilder()
+    private var display: android.widget.TextView? = null
+    private var history: android.widget.TextView? = null
+
+    private fun draw() {
+        val c = requireContext(); col.removeAllViews()
+        val d = B4.card(ScopedPalette.b4(c), col)
+        val res = CalcMath.eval(expr.toString())
+        d.addView(B4.text(ScopedPalette.b4(c), com.daftari.app.U.digits(expr.toString(), com.daftari.app.data.Prefs(c).arabicDigits).ifBlank { "0" }, 15f, B4.muted(ScopedPalette.b4(c))).apply { gravity = Gravity.START })
+        d.addView(B4.text(ScopedPalette.b4(c), if (res == null) "—" else W.money(c, res), 34f, B4.ink(ScopedPalette.b4(c)), bold = true).apply {
+            gravity = Gravity.START; setPadding(0, B4.dp(c, 6), 0, 0)
+        })
+        val k = B4.card(ScopedPalette.b4(c), col)
+        val rows = listOf(
+            listOf("C", "⌫", "(", ")"),
+            listOf("7", "8", "9", "÷"),
+            listOf("4", "5", "6", "×"),
+            listOf("1", "2", "3", "-"),
+            listOf("0", ".", "=", "+")
+        )
+        rows.forEach { r ->
+            val row = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 6) } }
+            r.forEach { key ->
+                val op = key in listOf("÷", "×", "-", "+", "=")
+                row.addView(B4.text(ScopedPalette.b4(c), key, 17f, if (op) B4.cream(ScopedPalette.b4(c)) else B4.ink(ScopedPalette.b4(c)), bold = true).apply {
+                    gravity = Gravity.CENTER
+                    background = if (op) B4.rounded(c, B4.blue(ScopedPalette.b4(c)), 14) else B4.rounded(c, B4.cream(ScopedPalette.b4(c)), 14)
+                    setPadding(0, B4.dp(c, 16), 0, B4.dp(c, 16)); isClickable = true
+                    setOnClickListener {
+                        when (key) {
+                            "C" -> expr.clear()
+                            "⌫" -> if (expr.isNotEmpty()) expr.deleteCharAt(expr.length - 1)
+                            "=" -> {
+                                val r = CalcMath.eval(expr.toString())
+                                if (r != null) {
+                                    W.put(requireContext(), "calc_last", expr.toString() + " = " + W.money(c, r))
+                                    expr.clear()
+                                    // `W.money` بيحط فاصلة آلاف وبيحوّل لأرقام عربية، و`CalcMath.eval`
+                                    // مابيفهمش لا الفاصلة ولا الأرقام العربية — فأي متابعة بعد «=»
+                                    // كانت بترجع «1» أو صفر. بنخزّن الرقم خام في التعبير، والعرض بس
+                                    // هو اللي بيتنسّق.
+                                    expr.append(
+                                        if (r == Math.floor(r) && Math.abs(r) < 1e15) r.toLong().toString()
+                                        else r.toString()
+                                    )
+                                }
+                            }
+                            else -> expr.append(key)
+                        }
+                        draw()
+                    }
+                }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = B4.dp(c, 6) })
+            }
+            k.addView(row)
+        }
+        val last = W.get(c, "calc_last", "")
+        if (last.isNotBlank()) k.addView(B4.text(ScopedPalette.b4(c), "آخر عملية: $last", 10.5f, B4.muted(ScopedPalette.b4(c))).apply { setPadding(0, B4.dp(c, 8), 0, 0) })
+        B4.footer(ScopedPalette.b4(c), col, "محرك حساب فعلي بأسبقية العمليات والأقواس")
+    }
+    override fun onCreateView(i: LayoutInflater, p: ViewGroup?, s: android.os.Bundle?): View {
+        val c = requireContext(); val (sv, c0) = B4.screen(ScopedPalette.b4(c), "الحاسبة", "96 · حساب فعلي")
+        col = c0; draw(); return sv
+    }
+}
+
+/** ٩٧ — السبحة (عدّاد فعلي + هدف + جلسات) */
+class B4SabhaLive : Fragment() {
+    private lateinit var col: LinearLayout
+    private fun count(c: Context) = W.get(c, "sb_count", "0").toIntOrNull() ?: 0
+    private fun target(c: Context) = W.get(c, "sb_target", "33").toIntOrNull() ?: 33
+    private fun reload() {
+        val c = requireContext(); col.removeAllViews()
+        val n = count(c); val t = target(c)
+        val head = B4.card(c, col)
+        B4.row(c, head, "الذكر", "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", B4.text(c, "تغيير", 11f, B4.muted(c)).apply {
+            background = B4.rounded(c, B4.cream(c), 12); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5)); isClickable = true
+            setOnClickListener {
+                W.ask(requireContext(), "الذكر", listOf("الذكر" to W.get(requireContext(), "sb_dhikr", "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ"))) { v ->
+                    W.put(requireContext(), "sb_dhikr", v[0]); reload()
+                }
+            }
+        })
+        head.addView(B4.text(c, W.get(c, "sb_dhikr", "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ"), 19f, B4.ink(c), bold = true, amiri = true).apply {
+            gravity = Gravity.CENTER; setPadding(0, B4.dp(c, 14), 0, B4.dp(c, 6))
+        })
+        val ring = android.widget.FrameLayout(c).apply {
+            layoutParams = LinearLayout.LayoutParams(B4.dp(c, 280), B4.dp(c, 280)).apply { topMargin = B4.dp(c, 12); gravity = Gravity.CENTER_HORIZONTAL }
+        }
+        // الحلقة كانت بترجع فاضية عند الهدف بالظبط (٣٣ % ٣٣ = ٠) فمفيش أي علامة إن الهدف خلص.
+        // والرقم الكبير كان `cream` على كارت كريمي — يعني أهم رقم في الشاشة مش باين أصلًا.
+        val ringFill = if (t <= 0) 0f else {
+            val r = (n % t).toFloat() / t
+            if (r == 0f && n > 0) 1f else r
+        }
+        ring.addView(B4Ring(c, ringFill, B4.blue(c), B4.gold(c), 10), android.widget.FrameLayout.LayoutParams(-1, -1))
+        val inner = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
+        inner.addView(B4.text(c, "$n", 64f, B4.ink(c), bold = true).apply { gravity = Gravity.CENTER })
+        inner.addView(B4.text(c, "من $t", 14f, B4.muted(c)).apply { gravity = Gravity.CENTER })
+        ring.addView(inner, android.widget.FrameLayout.LayoutParams(-1, -1))
+        col.addView(ring)
+        val goals = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 10) } }
+        goals.addView(B4.text(c, "الهدف", 11f, B4.muted(c)))
+        listOf(33, 99, 100).forEach { g ->
+            goals.addView(B4.text(c, "$g", 11f, if (g == t) B4.cream(c) else B4.muted(c), bold = true).apply {
+                background = if (g == t) B4.rounded(c, B4.blue(c), 12) else B4.rounded(c, B4.soft(c), 12)
+                setPadding(B4.dp(c, 12), B4.dp(c, 5), B4.dp(c, 12), B4.dp(c, 5)); isClickable = true
+                setOnClickListener { W.put(requireContext(), "sb_target", "$g"); reload() }
+            }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = B4.dp(c, 6) })
+        }
+        goals.addView(B4.text(c, "مخصص", 11f, B4.muted(c), bold = true).apply {
+            background = B4.rounded(c, B4.soft(c), 12); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5)); isClickable = true
+            setOnClickListener {
+                W.ask(requireContext(), "هدف مخصص", listOf("الهدف" to "$t"), setOf(0)) { v -> W.put(requireContext(), "sb_target", v[0]); reload() }
+            }
+        }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = B4.dp(c, 6) })
+        col.addView(goals)
+        col.addView(B4.text(c, "☆ تسبيح", 18f, B4.cream(c), bold = true).apply {
+            gravity = Gravity.CENTER
+            background = B4.rounded(c, B4.blue(c), 24)
+            setPadding(0, B4.dp(c, 20), 0, B4.dp(c, 20)); isClickable = true
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 12) }
+            setOnClickListener { W.put(requireContext(), "sb_count", "${count(requireContext()) + 1}"); reload() }
+        })
+        val acts = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 8) } }
+        B4.addW(acts, B4.button(c, "إعادة", filled = false) {
+            val cur = count(requireContext())
+            W.put(requireContext(), "sb_count", "0")
+            if (cur > 0) W.store(requireContext(), "sb_sessions").add(JSONObject().put("n", cur).put("date", LocalDate.now().toString()))
+            reload()
+        }, 1f, 0)
+        B4.addW(acts, B4.button(c, "حفظ الجلسة", filled = false) {
+            val cur = count(requireContext())
+            if (cur > 0) { W.store(requireContext(), "sb_sessions").add(JSONObject().put("n", cur).put("date", LocalDate.now().toString())); W.put(requireContext(), "sb_count", "0"); reload() }
+        }, 1f, 8)
+        col.addView(acts)
+        val sessions = W.store(c, "sb_sessions").list()
+        val last = sessions.lastOrNull()
+        val card = B4.card(c, col)
+        B4.row(c, card, "آخر جلسة", if (last == null) "مفيش جلسات" else last.optString("n") + " تسبيحة · " + last.optString("date"), B4.circle(c, "▤", 40))
+        card.addView(B4.text(c, "إجمالي التسبيح المحفوظ: " + com.daftari.app.U.digits(sessions.sumOf { it.optString("n").toIntOrNull() ?: 0 }.toString()) + " في " + sessions.size + " جلسة", 10.5f, B4.muted(c)).apply { setPadding(0, B4.dp(c, 8), 0, 0) })
+        B4.footer(c, col, "العدّ والهدف والجلسات محفوظين على الجهاز")
+    }
+    override fun onCreateView(i: LayoutInflater, p: ViewGroup?, s: android.os.Bundle?): View {
+        val c = requireContext(); val (sv, c0) = B4.screen(c, "السبحة", "97 · عدّاد فعلي")
+        col = c0; reload(); return sv
+    }
+}

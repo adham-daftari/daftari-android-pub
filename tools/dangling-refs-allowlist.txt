@@ -1,0 +1,23 @@
+# مراجع الأنواع المعلّقة: مسموح بيها بالاسم وسببها مكتوب.
+# البوابة بتفشل على أي مرجع ناقص مش في القائمة دي.
+# كل سطر: <descriptor>|<السبب>
+# --- JVM فقط: كلاسات موجودة في الـJDK ومش موجودة على أندرويد، وبتتلمس في مسارات
+#     معالجة تعليقات أو أدوات، مش في كود التطبيق وقت التشغيل.
+Ljava/lang/instrument/ClassFileTransformer;|JVM-only (java.lang.instrument) — مش موجود على أندرويد ومش بيتحمّل
+Ljava/lang/instrument/Instrumentation;|JVM-only
+Ljava/lang/ClassValue;|JVM-only
+Ljavax/lang/model/element/Modifier;|JVM-only (javax.lang.model) — معالجة تعليقات وقت البناء
+Lsun/misc/Signal;|JVM-only (sun.misc) — مش موجود على أندرويد
+Lsun/misc/SignalHandler;|JVM-only (sun.misc)
+# --- تعارض نسخ: Material قديم بيورّث من DrawableWrapper اللي اتشال من appcompat 1.6.1.
+#     مُتحقَّق منه ١٤ ديسمبر ٢٠٢٦: صفر new-instance، وصفر مرجع من بره جسم الكلاس
+#     (٢٢٥ ذكر كلهم جوه نطاقه 1342150..1343450) — يعني كود ميّت مش بيتحمّل أبدًا.
+Landroidx/appcompat/graphics/drawable/DrawableWrapper;|تعارض نسخ Material/appcompat — كود ميّت: صفر new-instance وصفر مرجع خارجي
+# --- Paging: الجرة مش في releaseRuntimeClasspath. الوحيد اللي بيشاور عليها
+#     androidx.room.paging.LimitOffsetDataSource، ومفيش حاجة بتشاور عليه، و٠ ذكر paging
+#     في كود التطبيق (com/daftari). يعني كود ميّت كمان.
+Landroidx/paging/PositionalDataSource;|paging غير موجود في الـclasspath — خطر كامن
+Landroidx/paging/PositionalDataSource$LoadInitialCallback;|paging
+Landroidx/paging/PositionalDataSource$LoadInitialParams;|paging
+Landroidx/paging/PositionalDataSource$LoadRangeCallback;|paging
+Landroidx/paging/PositionalDataSource$LoadRangeParams;|paging

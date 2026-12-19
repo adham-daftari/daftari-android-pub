@@ -1,0 +1,116 @@
+// حارس المسارات ↔ شبكة الأبواب (ITM-1190): شاشة ليها مسار ومش في الشبكة = مش بتوصل.
+// Gradle task، مش JUnit — نفس سبب digits-guard: البيئة offline ومفيش junit/robolectric.
+//
+// البيسلاين = الدين المسجَّل الحالي، مش صفر. الحارس بيفشل على أي زيادة،
+// وبيحذّر على أي نقص (حد وصّل حاجة = خبر حلو، يعيد توليد البيسلاين).
+// إعادة التوليد:  ./gradlew verifyRoutesPlacement -ProutesPlacementWrite
+def R_ROOT      = file('src/main/java')
+def R_PLACEMENT = file('src/main/assets/design/placement.json')
+def R_BASELINE  = file('src/test/resources/routes-placement-baseline.txt')
+
+def rWalk = { File dir ->
+    List out = []
+    if (dir.isDirectory()) {
+        dir.eachFileRecurse(groovy.io.FileType.FILES) { if (it.name.endsWith('.kt')) out << it }
+    }
+    out.sort { it.path }
+    out
+}
+
+// كل الأسماء المعلنة (class/object/interface) في الشجرة.
+def rDeclared = { List fs ->
+    Set s = new LinkedHashSet()
+    fs.each { f ->
+        f.getText('UTF-8').readLines().each { line ->
+            def m = line =~ /^\s*(?:@\w+\s*)*(?:internal\s+|private\s+|public\s+)*(?:abstract\s+|open\s+|sealed\s+|data\s+|enum\s+)*(?:class|object|interface)\s+([A-Za-z_]\w*)/
+            if (m.find()) s << m.group(1)
+        }
+    }
+    s
+}
+
+// مفاتيح المسارات: "Key" -> ...
+def rRoutes = { File f ->
+    Set s = new LinkedHashSet()
+    if (f == null || !f.isFile()) return s
+    f.getText('UTF-8').readLines().each { line ->
+        def m = line =~ /"([A-Za-z0-9_]+)"\s*->/
+        while (m.find()) s << m.group(1)
+    }
+    s
+}
+
+tasks.register('verifyRoutesPlacement') {
+    group = 'verification'
+    description = 'حارس المسارات ↔ شبكة الأبواب: مسار مش في placement.json = فشل.'
+    doLast {
+        if (!R_PLACEMENT.isFile()) {
+            throw new GradleException("حارس المسارات: مفيش ${R_PLACEMENT} — الحارس مش قادر يفحص، والفحص الغائب مش نجاح.")
+        }
+        List fs = rWalk(R_ROOT)
+        if (fs.isEmpty()) {
+            throw new GradleException("حارس المسارات: مفيش مصادر تحت ${R_ROOT} — الحارس مش قادر يفحص.")
+        }
+        Set declared = rDeclared(fs)
+        File routesFile = fs.find { it.path.replace('\\', '/').endsWith('ui/doors/Routes.kt') }
+        Set routes = rRoutes(routesFile)
+        if (routes.isEmpty()) {
+            throw new GradleException("حارس المسارات: مقدرتش أقرا مفاتيح المسارات من Routes.kt — الحارس مش قادر يفحص.")
+        }
+        def js = new groovy.json.JsonSlurper().parse(R_PLACEMENT)
+        List screens = (js.screens ?: []) as List
+        Set ids = new LinkedHashSet()
+        Set doors = new LinkedHashSet()
+        screens.each { if (it.id) ids << it.id.toString() }
+        ((js.doors ?: []) as List).each { if (it.id) doors << it.id.toString() }
+        if (ids.isEmpty()) {
+            throw new GradleException("حارس المسارات: placement.json مفيهوش screens — الحارس مش قادر يفحص.")
+        }
+        // مفتاح مكتبة `Lib:x` بيتحل من LibraryHub.kt، مش من الأسماء المعلنة.
+        File hubFile = fs.find { it.path.replace('\\', '/').endsWith('library/LibraryHub.kt') }
+        String hub = (hubFile != null && hubFile.isFile()) ? hubFile.getText('UTF-8') : ''
+
+        List found = []
+        // اتجاه أ: مسار ومش في الشبكة = مش بتوصل.
+        routes.each { if (!ids.contains(it)) found << "ROUTE|${it}".toString() }
+        // اتجاه ب: في الشبكة ومش قابل للوصول بالمسار ولا بالاسم.
+        ids.each { id ->
+            if (routes.contains(id)) return
+            boolean ok = id.startsWith('Lib:') ? hub.contains(id.substring(4)) : declared.contains(id)
+            if (!ok) found << "PLACEMENT|${id}".toString()
+        }
+        // اتجاه ج: شاشة بباب مش معرّف في doors.
+        screens.each { s ->
+            if (s.door && !doors.contains(s.door.toString())) found << "DOOR|${s.id}|${s.door}".toString()
+        }
+        found = found.sort()
+
+        if (project.hasProperty('routesPlacementWrite')) {
+            R_BASELINE.parentFile.mkdirs()
+            // سطرين توثيق في أول الملف: الكتابة كانت بتمسحهم، واللي بعدنا محتاج
+            // يعرف البيسلاين ده اتعمل امتى وعلى أنهي شجرة — والقارئ بيتخطى #.
+            def stamp = new java.text.SimpleDateFormat('yyyy-MM-dd HH:mm').format(new Date())
+            def head = "# بيسلاين ${found.size()} مدخل · ${stamp} · الشجرة: ${routes.size()} مسار · ${ids.size()} شاشة في الشبكة\n" +
+                       "# الرقم ده دين مسجَّل مش صفر — الحارس بيفشل على أي زيادة ويحذّر على أي نقص.\n"
+            R_BASELINE.setText(head + found.join('\n') + '\n', 'UTF-8')
+            println "حارس المسارات: كتب البيسلاين — ${found.size()} مدخل (بسطرَي توثيق)"
+            return
+        }
+        Set baseline = R_BASELINE.isFile()
+            ? R_BASELINE.getText('UTF-8').readLines().collect { it.trim() }.findAll { !it.isEmpty() && !it.startsWith('#') } as Set
+            : ([] as Set)
+        List fresh = found.findAll { !baseline.contains(it) }
+        List gone  = baseline.findAll { !found.contains(it) }.sort()
+        println "حارس المسارات: ${routes.size()} مسار · ${ids.size()} شاشة في الشبكة · ${found.size()} دين مسجَّل · جديد ${fresh.size()} · اتصلح ${gone.size()}"
+        println "حارس المسارات: الرقم ${found.size()} دين مسجَّل في البيسلاين، مش صفر — والشجرة دي مش خالية منه."
+        if (!fresh.isEmpty()) {
+            throw new GradleException("حارس المسارات: ${fresh.size()} مدخل جديد:\n" + fresh.take(60).join('\n') + "\nصلّحه، أو زوّده للشبكة/المسارات. متكتبهوش في البيسلاين عشان يعدّي.")
+        }
+        if (!gone.isEmpty()) println "حارس المسارات (تحذير): ${gone.size()} مدخل اتصلح ولسه في البيسلاين — أعد توليده بـ -ProutesPlacementWrite: " + gone.take(40).join(', ')
+        println "حارس المسارات: سليم — صفر جديد، ${gone.size()} تحذير نقص."
+    }
+}
+
+// assembleDebug كمان: كل بناء بنسلّمه debug، والحارس كان مربوط بـassembleRelease/check
+// بس — يعني ما اشتغلش ولا مرة على الـAPK اللي بنسلّمه.
+tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'verifyRoutesPlacement' }

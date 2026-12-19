@@ -1,0 +1,147 @@
+// حارس تصنيف التخزين — Gradle task، مش JUnit test (نفس سبب `digits-guard.gradle`:
+// البيئة offline، ومفيش داعي لمكتبة زيادة).
+//
+// بيفحص حاجة واحدة: كل ملف تفضيلات (`getSharedPreferences(...)`) في الكود لازم يكون مسجّل
+// في `SyncPolicy` — إما باسمه في `store = "..."` أو في `files = listOf("...")`.
+//
+// ليه: المفتاح غير المصنَّف بيتحجب من النسخة الاحتياطية (`PrefsDump.mayBackUp` بيشترط
+// `isClassified`). يعني ملف تفضيلات ناسيينه = بيانات مستخدم مش بترجع بعد إعادة التثبيت.
+// ده اللي حصل مع `daftari_khatma` و`daftari_tools` و`daftari_hifz`.
+//
+// ليه على مستوى الملف مش المفتاح: مفاتيح كتير بتتبنى وقت التشغيل (`Store(ctx, key)`،
+// `Kit.list(key)`)، فحارس بيرصد بعض المفاتيح وساكت عن الباقي بيكدب.
+//
+// ⚠ الاسم بيتحل من نص حرفي **أو من متغير** معرّف في نفس الملف (`val SP = "..."`)، لأن خمس
+// ملفات (`error_reports` · `daftari_tilawa` · `daftari_occasions` · `daftari_nav` ·
+// `daftari_scroll`) كانت مكتوبة بالشكل التاني و**مستخبية عن الحارس**. ولو الاسم مش قابل للحل
+// → **فشل**، مش تعدية بصمت. المرآة المرجعية: `tools/verify_sync_classification.py`.
+
+def S_ROOT = file('src/main/java')
+def S_POLICY = file('src/main/java/com/daftari/sync/SyncPolicy.kt')
+def S_SP = java.util.regex.Pattern.compile('getSharedPreferences\\(\\s*([A-Za-z_][A-Za-z0-9_]*|"[^"]*")')
+def S_STORE = java.util.regex.Pattern.compile('store\\s*=\\s*"([^"]*)"')
+def S_FILES = java.util.regex.Pattern.compile('files\\s*=\\s*listOf\\(([^)]*)\\)')
+def S_QUOTED = java.util.regex.Pattern.compile('"([^"]+)"')
+def S_TOKEN = java.util.regex.Pattern.compile('[^A-Za-z0-9_]+')
+// نفس قالب `CONST` في السكربت البايثون بالحرف: متغيّر واحد بنفس الاسم، واسمه نص حرفي.
+def S_CONST_TPL = '(?:private\\s+)?(?:const\\s+)?val\\s+%s\\s*(?::\\s*String\\s*)?=\\s*"([^"]+)"'
+
+// أسماء ملفات بتتحل وقت التشغيل بقصد. كل استثناء لازم يكون له سبب مكتوب.
+// (المفتاح نسبي لـ`src/main/java` — مش لجذر الريبو.)
+def S_UNRESOLVED_OK = [
+    'com/daftari/app/ui/misc/PrefsDump.kt':
+        'بيدوّر على كل ملفات التفضيلات وقت التشغيل بقصد — اسم الملف مش ثابت',
+    // ١٧ ديسمبر: أداتين من مسار SYS. **سبب الاستثناء: الاسم معرّف محليًا، والحارس مش بيقرا النطاق**
+    // — `S_CONST_TPL` بيحل `val X = "..."` على مستوى الملف بس، مش متغيّر حلقة ولا `val` جوّه دالة.
+    // اتأكد بالكود: `Sys37:41` (`for (name in FILES)`) و`Sys37:142` (`val name = names.next()`)
+    // · `Sys84:53` و`Sys84:67` (`val p = spec.split("|")`).
+    // و**مش عيب في الكود**: الباني شغّل الملفين — ١٣ خطأ كلهم اعتماديات غايب، ولا سطر عن `name`/`p`.
+    // الاتنين **بيلمسوا بيانات المزامنة**: النسخ الاحتياطي بيلف على `FILES` كلها
+    // والاستعادة بتكتب في أي ملف تفضيلات. ده استثناء من الحل الساكن، **مش تصنيف**
+    // — التصنيف في `SyncPolicy` لسه مطلوب لو الاتنين دخلوا مسار المزامنة.
+    'com/daftari/app/build/sys/Sys37.kt':
+        'اسم معرّف محليًا (متغيّر حلقة / val جوّه دالة) — الحارس مش بيقرا النطاق؛ وبيلف على FILES كلها بقصد (نسخ احتياطي)',
+    'com/daftari/app/build/sys/Sys84.kt':
+        'اسم معرّف محليًا (val p = spec.split("|")) — الحارس مش بيقرا النطاق؛ وبيقرا مفتاح بصيغة "ملف|مفتاح" بقصد (استعادة إعدادات)',
+]
+
+// ملفات موجودة ومش مصنَّفة بعد. كل واحد لازم يكون له سبب مكتوب.
+// أول ما يتصنّف في `SyncPolicy` لازم يتشال من هنا — وإلا الحارس بيفشل.
+// ١٧ ديسمبر: كان فيه دَين هنا لـ`daftari_pray` و`daftari_dhikr`. **اتقفل** — الاتنين
+// اتصنّفوا في `SyncPolicy.kt` (daftari_dhikr:285 · daftari_pray:298)، والحارس رمى
+// «STALE» لأنه لاقاهم مصنَّفين ولسه مكتوبين دَين. اتشالوا بعد ما التصنيف اتأكد.
+def S_PENDING = [:]
+
+def sScan = {
+    if (!S_ROOT.isDirectory()) throw new GradleException("حارس التصنيف: مش لاقي src/main/java")
+    if (!S_POLICY.isFile()) throw new GradleException("حارس التصنيف: مش لاقي SyncPolicy.kt")
+    String policy = S_POLICY.getText('UTF-8')
+
+    // ١) المفاتيح المعروفة من SyncPolicy
+    Set known = new HashSet()
+    // ⚠ `Matcher.each` مش بتلفّ على المطابقات في Groovy — بتسلّم قايمة. find()/while هو الشكل اللي بيشتغل.
+    java.util.regex.Matcher ms = S_STORE.matcher(policy)
+    while (ms.find()) {
+        for (String t : S_TOKEN.split(ms.group(1))) { if (t) known << t }
+    }
+    java.util.regex.Matcher mf = S_FILES.matcher(policy)
+    while (mf.find()) {
+        java.util.regex.Matcher mq = S_QUOTED.matcher(mf.group(1))
+        while (mq.find()) { known << mq.group(1) }
+    }
+
+    // ٢) ملفات التفضيلات في الكود + الأسماء اللي مش قادر أحلها
+    Map files = new TreeMap()
+    Map unresolved = new TreeMap()
+    S_ROOT.eachFileRecurse { File f ->
+        if (f.isFile() && f.name.endsWith('.kt')) {
+            String rel = S_ROOT.toPath().relativize(f.toPath()).toString().replace('\\', '/')
+            String text = f.getText('UTF-8')
+            java.util.regex.Matcher mp = S_SP.matcher(text)
+            while (mp.find()) {
+                String raw = mp.group(1)
+                String name = null
+                if (raw.startsWith('"')) {
+                    name = raw.substring(1, raw.length() - 1)
+                } else {
+                    java.util.regex.Matcher mc =
+                        java.util.regex.Pattern.compile(String.format(S_CONST_TPL, java.util.regex.Pattern.quote(raw))).matcher(text)
+                    if (mc.find()) name = mc.group(1)
+                }
+                if (name == null) {
+                    if (!unresolved.containsKey(rel)) unresolved[rel] = new TreeSet()
+                    unresolved[rel] << raw
+                } else {
+                    if (!files.containsKey(name)) files[name] = new TreeSet()
+                    files[name] << rel
+                }
+            }
+        }
+    }
+    if (files.isEmpty()) throw new GradleException("حارس التصنيف: مفيش أي getSharedPreferences في الكود — الفحص مش بيقرا حاجة")
+
+    // ٣) الحساب — ArrayList + Collections.sort (مش .sort() على Set: بيرجع TreeSet ومش بيتحول لـList)
+    List covered = new ArrayList(files.keySet().findAll { known.contains(it) })
+    java.util.Collections.sort(covered)
+    List missing = new ArrayList(files.keySet().findAll { !known.contains(it) })
+    java.util.Collections.sort(missing)
+    List stale = new ArrayList(S_PENDING.keySet().findAll { known.contains(it) })
+    java.util.Collections.sort(stale)
+    List unknown = new ArrayList(missing.findAll { !S_PENDING.containsKey(it) })
+    java.util.Collections.sort(unknown)
+    List badUnresolved = new ArrayList(unresolved.keySet().findAll { !S_UNRESOLVED_OK.containsKey(it) })
+    java.util.Collections.sort(badUnresolved)
+
+    return [total: files.size(), covered: covered, missing: missing, stale: stale,
+            unknown: unknown, badUnresolved: badUnresolved, where: files, unresolved: unresolved]
+}
+
+tasks.register('verifySyncClassificationGuard') {
+    group = 'verification'
+    description = 'حارس تصنيف التخزين: أي ملف تفضيلات مش مسجّل في SyncPolicy = فشل.'
+    doLast {
+        def r = sScan()
+        println "حارس التصنيف: ${r.total} ملف تفضيلات · ${r.covered.size()} مصنَّف · ${r.missing.size() - r.unknown.size()} دَين مكتوب · ${r.unknown.size()} غير معروفة · ${r.badUnresolved.size()} اسم مش محلول"
+        if (!r.missing.isEmpty()) {
+            r.missing.each { n -> println "  دَين: ${n} — ${S_PENDING.containsKey(n) ? S_PENDING[n] : 'غير معروف'}  (${r.where[n].join(', ')})" }
+        }
+        if (!r.stale.isEmpty()) {
+            throw new GradleException("حارس التصنيف: الملفات دي بقت مصنَّفة ولازم تتشال من S_PENDING:\n" + r.stale.join('\n'))
+        }
+        if (!r.badUnresolved.isEmpty()) {
+            throw new GradleException("حارس التصنيف: ${r.badUnresolved.size()} ملف فيه اسم تفضيلات مش قادر أحله (متغيّر مش ثابت نصي):\n" +
+                r.badUnresolved.collect { "  ${it}  (${r.unresolved[it].join(', ')})" }.join('\n') +
+                "\nحوّله لثابت نصي في نفس الملف، أو ضيف الملف في S_UNRESOLVED_OK بسبب مكتوب.")
+        }
+        if (!r.unknown.isEmpty()) {
+            throw new GradleException("حارس التصنيف: ${r.unknown.size()} ملف تفضيلات جديد مش في SyncPolicy ولا في S_PENDING:\n" +
+                r.unknown.collect { "  ${it}  (${r.where[it].join(', ')})" }.join('\n') +
+                "\nصلّحها بواحدة من اتنين: صنّفها في SyncPolicy.dataTypes، أو ضيفها في S_PENDING بسبب مكتوب.")
+        }
+        println "حارس التصنيف: سليم — كل ملف تفضيلات إما مصنَّف أو دَين مكتوب بسبب."
+    }
+}
+
+// الربط بالبناء شغّال: الحارس بوّابة على كل بناء.
+// 18 ديسمبر 2026: مش بوابة على البناء لحد ما يتظبط — بيدخل مع check.
+tasks.matching { it.name == 'check' }.configureEach { dependsOn 'verifySyncClassificationGuard' }

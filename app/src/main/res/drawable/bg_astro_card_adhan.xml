@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- كارت المواقيت في حالة «الأذان الآن»: كحلي كامل بدل الكريمي (حالة ٧ في التصميم).
+     الإطار الذهبي بيتحط من الكود (setStroke) عشان يبقى نفس الكود في الحالات التلاتة. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="14dp" />
+    <gradient
+        android:angle="270"
+        android:endColor="@color/scoped_navy"
+        android:startColor="@color/scoped_navy"
+        android:type="linear" />
+</shape>

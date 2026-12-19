@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- v8: رموز الوضع الليلي (assets/design/tokens.night.json) -->
+    <color name="navy">#3E8A6A</color>
+    <color name="navy_dark">#14211C</color>
+    <color name="gold">#D9B44A</color>
+    <color name="cream">#12100E</color>
+    <color name="ink">#F2EDE3</color>
+    <color name="muted">#BFB6A4</color>
+    <color name="card">#1B1815</color>
+    <color name="line">#3A342B</color>
+    <color name="soft">#242019</color>
+    <color name="card2">#1B1815</color>
+    <color name="paper">#12100E</color>
+    <color name="accent">#6FB894</color>
+    <color name="heading">#6FB894</color>
+    <color name="on_gold">#0E1F19</color>
+    <color name="bar">#101A16</color>
+    <color name="bar_active">#EBD489</color>
+    <color name="bar_inactive">#B6C6BE</color>
+    <color name="on_navy">#F2F7F4</color>
+    <color name="on_navy_soft">#C9DCD2</color>
+    <color name="error">#E08A80</color>
+    <color name="accent_text">#6FB894</color>
+    <color name="masjid_deep">#FF0B2A1F</color>
+    <color name="masjid_mid">#FF1C5A44</color>
+    <color name="masjid_mid_text">#FFD7EADF</color>
+    <color name="masjid_light">#FF2E7D4F</color>
+    <color name="masjid_track">#FF3E6B58</color>
+    <color name="masjid_time">#FFE6D08A</color>
+    <color name="masjid_on">#FFFFFFFF</color>
+    <color name="masjid_paper">#FF12100E</color>
+    <color name="gold_text">#D9B44A</color>
+</resources>

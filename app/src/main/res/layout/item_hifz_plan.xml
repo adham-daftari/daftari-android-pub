@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v8: بطاقة خطة حفظ — سطح بطاقة، نصف قطر 18، أزرار 44dp -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+    android:padding="@dimen/space_m" android:layout_marginTop="@dimen/space_s" android:background="@drawable/bg_card"
+    android:elevation="@dimen/space_1">
+    <TextView android:id="@+id/tvPlanTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="@color/heading" android:textSize="@dimen/text_15" android:fontFamily="@font/cairo_bold" />
+    <ProgressBar android:id="@+id/pbPlan" style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_6" />
+    <TextView android:id="@+id/tvPlanStatus" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="@color/ink" android:textSize="@dimen/text_14" android:layout_marginTop="@dimen/space_xs" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="@dimen/space_s">
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnPlanDone"
+            android:layout_width="@dimen/space_0" android:layout_weight="1" android:layout_height="@dimen/space_44"
+            android:text="أنجزت ورد اليوم" android:textSize="@dimen/text_14" android:textAllCaps="false"
+            app:backgroundTint="@color/gold" android:textColor="@color/on_gold" app:cornerRadius="@dimen/space_22" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnPlanFinish"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="@dimen/space_0" android:layout_weight="1" android:layout_height="@dimen/space_44"
+            android:text="أنهيت المقطع كاملًا" android:textSize="@dimen/text_14" android:textColor="@color/heading"
+            android:textAllCaps="false" app:strokeColor="@color/line" app:cornerRadius="@dimen/space_22"
+            android:layout_marginStart="@dimen/space_s" />
+    </LinearLayout>
+</LinearLayout>

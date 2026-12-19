@@ -1,0 +1,126 @@
+// حارس الأرقام — Gradle task، مش JUnit test.
+// السبب: البيئة offline ومفيهاش junit/robolectric، و testDebugUnitTest بيموت OOM.
+// الخوارزمية منقولة حرفيًا من DigitsGuardTest (نفس الـwrappers ونفس ترتيب الفحوص).
+def D_ROOT = file('src/main/java')
+def D_BASELINE = file('src/test/resources/digits-baseline.txt')
+
+def D_WRAPPERS = ['U.size(', 'U.digits(', 'ArCount.count(', 'AdhkarCounts.digits(', 'U.isolate(', 'B2.n(', 'B2.pct(', 'iso(', 'ar(']
+def D_ARABIC  = java.util.regex.Pattern.compile('[\\u0600-\\u06FF]')
+// 18 ديسمبر 2026: القاعدة اتقلبت - المستخدم عايز 1234 مش 0123.
+// فالفشل بقى على الرقم الهندي في سطر عرض، والـNOWRAP بقى تحذير.
+def D_HINDI   = java.util.regex.Pattern.compile('[\u0660-\u0669]')
+def D_FLAG    = java.util.regex.Pattern.compile('digits\\([^()]*(,\\s*(true|false)\\s*\\)|,\\s*(true|false)\\s*$)')
+def D_SHADOW  = java.util.regex.Pattern.compile('fun\\s+(digits|pct|ar)\\s*\\(([^)]*)\\)')
+def D_SINKS   = java.util.regex.Pattern.compile('setText\\(|\\.text\\s*=|TextView\\(|txt\\(|label\\(|B2\\.(row|kv|t|statRow|note|section)\\(|Q\\.(kv|section|info)\\(|S\\.(kv|section)\\(|Ui\\.(body|muted|heading|button)\\(|card\\(|toast\\(|setMessage\\(|setTitle\\(|setHint\\(|contentDescription\\s*=|setItems\\(|makeText\\(')
+// آخر بديل (\\$\\{?[A-Za-z_]...) هو إصلاح الثقب: $n من غير أقواس كانت بتعدّي.
+def D_OKMARK = java.util.regex.Pattern.compile('//\\s*digits-ok\\s*:\\s*(.*)$')
+def D_NUMERIC = java.util.regex.Pattern.compile('\\b[A-Za-z_][A-Za-z0-9_]*\\.size\\b|\\.toString\\(\\)|String\\.format\\(|\\$\\{[^}]*\\b(size|count|n|idx|i|total|num|day|page|ayah|sura|len|score|mins|hours|days|fails|enabled|books|records)\\b|\\$\\{?[A-Za-z_][A-Za-z0-9_]*')
+
+def dStrip = { String line ->
+    String s = line
+    int guard = 0
+    while (guard++ < 40) {
+        boolean cut = false
+        for (String w : D_WRAPPERS) {
+            int i = s.indexOf(w)
+            if (i < 0) continue
+            int depth = 0
+            int k = i + w.length() - 1
+            while (k < s.length()) {
+                char ch = s.charAt(k)
+                if (ch == '(') depth++
+                else if (ch == ')') { depth--; if (depth == 0) break }
+                k++
+            }
+            s = s.substring(0, i) + s.substring(Math.min(k + 1, s.length()))
+            cut = true
+            break
+        }
+        if (!cut) break
+    }
+    return s
+}
+
+def dScan = {
+    List out = []
+    List warn = []
+    List marked = []
+    List stale = []
+    if (!D_ROOT.isDirectory()) throw new GradleException("حارس الأرقام: مش لاقي src/main/java")
+    D_ROOT.eachFileRecurse { File f ->
+        if (f.isFile() && f.name.endsWith('.kt')) {
+            String rel = D_ROOT.toPath().relativize(f.toPath()).toString().replace('\\', '/')
+            List lines = f.getText('UTF-8').readLines()
+            Map seen = [:]
+            // 18 ديسمبر 2026: سطور التعليقات مش سطور عرض. قبل كده الـKDoc اللي
+            // فيه `setText(` كان بيتحسب sink، والرقم الهندي في تعليق كان بيتحسب
+            // مخالفة عرض. الحارس بيقيس اللي المستخدم بيشوفه، مش اللي المطوّر بيقراه.
+            lines.eachWithIndex { String s, int i ->
+                int line = i + 1
+                String st = s.trim()
+                if (st.startsWith('*') || st.startsWith('/*') || st.startsWith('//') || st.startsWith('*/')) return
+                // المفتاح = ملف + نص السطر + رقم التكرار (مش رقم السطر): رقم السطر بيتزحزح
+                // مع أي إدراج، والتكرار بيمنع نسخة جديدة من سطر معروف تعدّي كأنها قديمة.
+                String base = "${rel}|${s.trim()}".toString()
+                int nth = (seen[base] ?: 0) + 1
+                seen[base] = nth
+                def okm = D_OKMARK.matcher(s)
+                boolean hasOk = okm.find()
+                String okReason = hasOk ? okm.group(1).trim() : ''
+                String kind = null
+                def sm = D_SHADOW.matcher(s)
+                boolean shFound = sm.find()
+                String shArgs = shFound ? sm.group(2) : ''
+                boolean returnsBool = s.contains('): Boolean') || s.contains(': Boolean =')
+                if (!s.contains('fun digits') && D_FLAG.matcher(s).find()) kind = 'FLAG'
+                // 18 ديسمبر 2026: اللي بيرجّع Boolean قارئ إعداد، مش منسّق أرقام.
+                else if (!rel.endsWith('Util.kt') && shFound
+                    && !(shArgs.contains('Context') || shArgs.contains('Boolean'))
+                    && !returnsBool) kind = 'SHADOW'
+                else if (D_SINKS.matcher(s).find() && D_HINDI.matcher(s).find()) kind = 'HINDI'
+                else if (D_ARABIC.matcher(s).find() && D_SINKS.matcher(s).find() && D_NUMERIC.matcher(s).find() && D_NUMERIC.matcher(dStrip(s)).find()) kind = 'NOWRAP'
+                String here = (kind == null ? base : kind + "|" + base) + "|#" + nth
+                if (kind == null) { if (hasOk) stale << here; return }
+                if (kind == 'NOWRAP') { if (!hasOk) warn << here; return }
+                if (!hasOk) { out << here; return }
+                if (okReason.length() < 10) { out << "WEAKOK|${here}".toString(); return }
+                marked << here
+            }
+        }
+    }
+    return [violations: out.sort(), marked: marked.sort(), stale: stale.sort(), warn: warn.sort()]
+}
+
+tasks.register('verifyDigitsGuard') {
+    group = 'verification'
+    description = 'حارس الأرقام: أي رقم عريان في سطر عرض = فشل.'
+    doLast {
+        def r = dScan()
+        List found = r.violations
+        List marked = r.marked
+        List stale = r.stale
+        List warn = r.warn
+        if (project.hasProperty('digitsGuardWrite')) {
+            D_BASELINE.parentFile.mkdirs()
+            D_BASELINE.setText(found.join('\n') + '\n', 'UTF-8')
+            println "الحارس: كتب البيسلاين — ${found.size()} موضع"
+            return
+        }
+        Set baseline = D_BASELINE.isFile()
+            ? D_BASELINE.getText('UTF-8').readLines().collect { it.trim() }.findAll { !it.isEmpty() } as Set
+            : ([] as Set)
+        List fresh = found.findAll { !baseline.contains(it) }
+        List gone  = baseline.findAll { !found.contains(it) }.sort()
+        List markedInBaseline = marked.findAll { baseline.contains(it) }
+        println "الحارس: ${found.size()} مخالفة · البيسلاين ${baseline.size()} · جديد ${fresh.size()} · اتصلح ${gone.size()} · digits-ok ${marked.size()} · STALE ${stale.size()} · WEAKOK ${found.count { it.startsWith('WEAKOK|') }}"
+        if (!fresh.isEmpty()) throw new GradleException("حارس الأرقام: ${fresh.size()} مخالفة جديدة:\n" + fresh.take(40).join('\n') + "\nصلّحها، أو حط // digits-ok: <سبب ١٠ حروف> على نفس السطر.")
+        if (!warn.isEmpty()) println "الحارس (تحذير NOWRAP، مش فشل): ${warn.size()} رقم لاتيني مش ملفوف — رقم صحيح بس مش عبر U.digits/B2.n: " + warn.take(30).join(', ')
+        if (!stale.isEmpty()) println "الحارس (تحذير STALE): ${stale.size()} تعليق digits-ok على سطر مش مخالفة — مش فشل: " + stale.take(40).join(', ')
+        if (!markedInBaseline.isEmpty()) throw new GradleException("حارس الأرقام: ${markedInBaseline.size()} سطر معلَّم وموجود في البيسلاين كمان — واحد منهم غلط:\n" + markedInBaseline.take(40).join('\n'))
+        if (!gone.isEmpty()) println "الحارس (تحذير): ${gone.size()} موضع اتصلح ولسه في البيسلاين — المخطط يعيد توليده."
+        println "الحارس: سليم — صفر مخالفة جديدة، صفر WEAKOK، ${stale.size()} تحذير STALE."
+    }
+}
+
+// 18 ديسمبر 2026: مش بوابة على البناء لحد ما يتظبط — بيدخل مع check.
+tasks.matching { it.name == 'check' }.configureEach { dependsOn 'verifyDigitsGuard' }

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="database" path="quran-practice.db" />
+        <exclude domain="database" path="quran-practice.db-wal" />
+        <exclude domain="database" path="quran-practice.db-shm" />
+        <exclude domain="database" path="quran-practice.db-journal" />
+    </cloud-backup>
+</data-extraction-rules>

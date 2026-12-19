@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  تاب الأذكار: نجمة ثمانية مفرّغة بنفس عائلة أيقونات دفتري (star8 من حزمة الأيقونات
+  المعتمدة daftari-icons)، بدل فقاعة الكلام اللي كانت هنا.
+  الأيقونة مرسومة كمسار — مش حرف ولا رمز نصي — فاتجاهها ما يتعكسش في RTL.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M12.00,0.80 L14.41,6.18 L19.92,4.08 L17.82,9.59 L23.20,12.00 L17.82,14.41 L19.92,19.92 L14.41,17.82 L12.00,23.20 L9.59,17.82 L4.08,19.92 L6.18,14.41 L0.80,12.00 L6.18,9.59 L4.08,4.08 L9.59,6.18 Z" />
+</vector>

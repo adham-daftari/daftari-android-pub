@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- كاميرا مسح الباركود (Money22). مش required: التطبيق شغال بالإدخال اليدوي من غيرها. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- ITM-0199: وسم NFC على سجادة الصلاة. مش required: التطبيق شغال من غيره. -->
+    <uses-permission android:name="android.permission.NFC" />
+    <!-- ITM-0200: عدّاد تسبيح بلوتوث. مش required: التطبيق شغال من غيره. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
+    <uses-feature android:name="android.hardware.nfc" android:required="false" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- وضع الصدى (ITM-0435): تسجيل صوت المستخدم للمقارنة، في مخزن التطبيق الخاص وبيمسح بعد الجلسة -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- SCHEDULE_EXACT_ALARM: أندرويد ١٢–١٣ بيمنحها تلقائيًا، وأندرويد ١٤+ لأ.
+         USE_EXACT_ALARM: من ٣٣ بتتمنح من غير تدخّل لتطبيقات المنبّهات والتقويم — وتطبيق
+         مواقيت صلاة جوهره منبّه. الاتنين مع بعض، والحارس (AlarmGuard) بيمسك أي حالة تانية. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <application
+        android:name=".DaftariApp"
+        android:allowBackup="false"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="دفتري"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Daftari">
+        <activity android:name=".MainActivity" android:exported="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden">
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <receiver android:name=".prayer.AdhanReceiver" android:exported="false" />
+        <!-- ITM-0129: شاشة مهمة الفجر فوق القفل. مقفولة على حالة الفجر داخل الكود نفسه
+             (FajrMissionActivity.inFajrWindow)، وما بتفتحش من بره التطبيق (exported=false). -->
+        <activity android:name=".build.pray.FajrMissionActivity" android:exported="false"
+            android:showWhenLocked="true" android:turnScreenOn="true"
+            android:launchMode="singleTop" android:excludeFromRecents="true"
+            android:theme="@style/Theme.Daftari" />
+        <!-- ITM-0199: وسم NFC على السجادة. الوسم بيتبعت كـ`daftari://pray?salah=<الصلاة>`
+             وبيفتح NfcPrayActivity، اللي بتسجّل الصلاة وبتدّي زر وضع الخشوع. الاستعلام
+             (`?salah=`) مش جزء من مطابقة الـintent — المطابقة على scheme+host بس.
+             exported=true لازم لاستقبال NDEF_DISCOVERED من النظام. -->
+        <activity android:name=".build.pray.NfcPrayActivity" android:exported="true"
+            android:launchMode="singleTop" android:excludeFromRecents="true"
+            android:theme="@style/Theme.Daftari">
+            <intent-filter>
+                <action android:name="android.nfc.action.NDEF_DISCOVERED" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="daftari" android:host="pray" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="daftari" android:host="pray" />
+            </intent-filter>
+        </activity>
+        <receiver android:name=".tools.ActionReceiver" android:exported="false" />
+        <service android:name=".prayer.AdhanPlayService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+        <activity android:name=".quran.AyahCardActivity" android:exported="false" android:showWhenLocked="true" android:turnScreenOn="true"
+            android:launchMode="singleTop" android:excludeFromRecents="true" android:taskAffinity="" android:theme="@style/Theme.Daftari" />
+        <service android:name=".prayer.SoundService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+        <service android:name=".quran.KhatmaService" android:exported="false" />
+        <service android:name=".quran.PlayerService" android:exported="false" android:foregroundServiceType="mediaPlayback" />
+        <!-- ITM-0197: خدمة وسائط لوضع السيارة (Android Auto). إطار أندرويد بس — مفيش اعتماد جديد. -->
+        <service android:name=".build.sys.SysCarMediaService" android:exported="true"
+            android:foregroundServiceType="mediaPlayback">
+            <intent-filter>
+                <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+            <meta-data android:name="com.google.android.gms.car.application"
+                android:resource="@xml/automotive_app_desc" />
+        </service>
+        <receiver android:name=".prayer.BootReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <receiver android:name=".prayer.NextPrayerWidget" android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_next_prayer" />
+        </receiver>
+        <activity
+            android:name="com.daftari.sync.android.OAuthRedirectActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:noHistory="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="com.daftari.app" android:path="/oauth2redirect" />
+            </intent-filter>
+        </activity>
+        <service
+            android:name="com.daftari.sync.android.SyncJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <service
+            android:name="com.daftari.app.mushaf.core.IntegrityJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="com.daftari.app.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+    </application>
+</manifest>

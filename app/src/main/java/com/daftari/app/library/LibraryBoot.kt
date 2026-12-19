@@ -1,0 +1,219 @@
+package com.daftari.app.library
+
+import android.content.Context
+import com.daftari.app.data.Packs
+import java.io.File
+import java.util.concurrent.atomic.AtomicBoolean
+
+/**
+ * تجهيز فهرس المكتبة: إمّا نسخة جاهزة اتشحنت مع الحزمة، أو بناء مرة واحدة من ملفات الكتب.
+ *
+ * قواعد مقصودة (قرار صاحب التطبيق):
+ * - مفيش شاشة انتظار: القراءة والمصحف شغالين فورًا، والفهرس بيتبني في الخلفية.
+ * - البحث ما بيرجّعش «صفر نتائج» وهو بيتبني: بيقول «الفهرس بيتبني» لحد ما يخلص.
+ * - الحالة بتتقرا من [state] في أي وقت، والتقدّم بعدد السجلات.
+ *
+ * ١٨ ديسمبر ٢٠٢٦: الكتب والفهرس بقوا يُسأل عنهم `Packs.source` بدل `assets` مفروض:
+ * لو حزمة الكتب أو حزمة الفهرس الجاهز متنزّلة، القراءة بتتم من ملفاتها؛ ولو لأ، من الأصول
+ * زي ما كان. `Packs.source` بيرجّع نوع المصدر، فالقراءة بتفضل دالة واحدة لكل حالة.
+ */
+object LibraryBoot {
+
+    // حزمة متن الكتب: library/books (ملفات jsonl، ملف لكل جزء) + library/chapters (فهرس أبواب لكل كتاب).
+    // تعليق سطر مش كتلة: `*.jsonl` جوّه `/** … */` بيفتح تعليق متداخل في كوتلن، والـ`*/`
+    // بيقفل الداخلي ويسيب الخارجي مفتوح → «Unclosed comment» والملف كله بيبقى جوه تعليق.
+    const val PACK_BOOKS = "library.books"
+
+    /** حزمة الفهرس المبني مسبقًا (library/library-fts.db). */
+    const val PACK_FTS = "library.fts"
+
+    /** الجذر المشترك في الأصول — نفس المسار اللي الكود كان بيقرا منه. */
+    const val ASSET_ROOT = "library"
+
+    sealed class State {
+        object NotStarted : State()
+        /** [records] اللي اتفهرس لحد دلوقتي، [books] عدد الكتب اللي اتقرت. */
+        data class Building(val books: Int, val records: Int) : State()
+        data class Ready(val books: Int, val records: Int, val chars: Long) : State()
+        data class Failed(val message: String) : State()
+    }
+
+    @Volatile
+    var state: State = State.NotStarted
+        private set
+
+    /** زمن آخر بناء بالمللي — الرقم اللي يتقال، مش تقدير. */
+    @Volatile
+    var lastBuildMillis: Long = 0L
+        private set
+
+    /** زمن آخر بحث بالمللي. */
+    @Volatile
+    var lastSearchMillis: Long = 0L
+        private set
+
+    private val running = AtomicBoolean(false)
+
+    /** نفس الفهرس اللي بنيناه — أي مكان بيفتح المكتبة لازم يفتح الملف ده بالاسم ده. */
+    fun open(context: Context): LibraryStore = LibraryStore(context, dbFile(context).name)
+
+    /**
+     * مسار الفهرس على القرص — **نفس المسار اللي `SQLiteOpenHelper` بيفتحه فعلًا**.
+     *
+     * ١٤ ديسمبر ٢٠٢٦: كان `File(filesDir, "library-fts.db")`، والـhelper بيفتح
+     * `context.getDatabasePath(...)` = `<dataDir>/databases/library-fts.db`. يعني النسخة
+     * الجاهزة كانت بتتنسخ في مكان والفهرس بيتقرا من مكان تاني، فالشحن الجاهز ما كانش هيتلاقى
+     * أصلًا والبناء من الـjsonl كان بيحصل كل مرة. اتصلّح لمسار الـhelper نفسه.
+     */
+    fun dbFile(context: Context): File = context.getDatabasePath("library-fts.db")
+
+    /** مصدر الفهرس الجاهز: ملف حزمة، أو أصل، أو مفيش. */
+    private fun prebuiltSource(context: Context): Packs.Source =
+        Packs.source(context, PACK_FTS, ASSET_ROOT, "library-fts.db")
+
+    /** مصدر مجلد الكتب. */
+    private fun booksSource(context: Context): Packs.Source =
+        Packs.source(context, PACK_BOOKS, ASSET_ROOT, "books")
+
+    /**
+     * يبدأ التجهيز مرة واحدة. لو الفهرس مبني بالفعل (ملف موجود وعدّاده مقروء) يبقى Ready فورًا.
+     * [onReady] بتتنادى على نفس الثريد اللي نادى [start] بعد ما يخلص — الواجهة تعمل refresh.
+     */
+    fun start(context: Context, onReady: (State) -> Unit = {}) {
+        if (!running.compareAndSet(false, true)) return
+        val app = context.applicationContext
+        Thread({
+            try {
+                val db = dbFile(app)
+                if (!db.exists()) copyPrebuilt(app, db)
+                val store = LibraryStore(app, db.name)
+                val already = db.exists() && store.isBuilt()
+                if (!already) {
+                    val books = readBookRefs(app)
+                    if (books.isEmpty()) {
+                        // الكتب مش في النسخة دي ولا في حزمة متنزّلة — رسالة واضحة بدل مكتبة فاضية
+                        state = State.Failed(missingBooksMessage(app))
+                        onReady(state)
+                        return@Thread
+                    }
+                    state = State.Building(books.size, 0)
+                    val t0 = System.currentTimeMillis()
+                    val r = store.buildResumableRefs(books) { b, n -> state = State.Building(b, n) }
+                    lastBuildMillis = System.currentTimeMillis() - t0
+                    state = State.Ready(r.books, r.records, r.chars)
+                } else {
+                    val (b, n, c) = store.counts()
+                    state = State.Ready(b, n, c)
+                }
+                onReady(state)
+            } catch (e: Throwable) {
+                state = State.Failed(e.message ?: e.javaClass.simpleName)
+                onReady(state)
+            } finally {
+                running.set(false)
+            }
+        }, "library-index").apply { priority = Thread.MIN_PRIORITY }.start()
+    }
+
+    /** نسخ الفهرس الجاهز من مصدره لمكان القاعدة. */
+    private fun copyPrebuilt(context: Context, dest: File) {
+        when (val src = prebuiltSource(context)) {
+            is Packs.Source.Installed -> {
+                dest.parentFile?.mkdirs()
+                src.file.inputStream().use { input -> dest.outputStream().use { input.copyTo(it, 1 shl 16) } }
+            }
+            is Packs.Source.Bundled -> {
+                dest.parentFile?.mkdirs()
+                context.assets.open(src.assetPath).use { input -> dest.outputStream().use { input.copyTo(it, 1 shl 16) } }
+            }
+            is Packs.Source.Missing -> Unit   // مفيش فهرس جاهز: البناء من الكتب هو الطريق
+        }
+    }
+
+    /** رسالة «الكتب مش هنا» بتفرّق بين «بتتنزّل» و«لسه ما اتنشرتش». */
+    private fun missingBooksMessage(context: Context): String {
+        val src = booksSource(context)
+        val st = (src as? Packs.Source.Missing)?.state
+        return if (st == com.daftari.app.data.packs.PackState.NOT_PUBLISHED)
+            "كتب المكتبة لسه ما اتنشرتش للتنزيل في النسخة دي. باقي التطبيق يعمل كالمعتاد."
+        else
+            "كتب المكتبة مش في النسخة دي. نزّلها من مركز التنزيلات وبعدها الفهرس بيتبني."
+    }
+
+    /**
+     * الكتب من مصدرها: مراجع لملفات `.jsonl`، **مش نصوصها**.
+     *
+     * ١٩ ديسمبر ٢٠٢٦: الدالة دي كانت بترجّع `Triple(id, file, نص الكتاب كامل)`،
+     * يعني ٢١٤ ميجا نص في الذاكرة قبل ما الفهرس يبدأ — وده اللي كان بيعمل
+     * +١٦١٬٨٧٨KB على شاشة المكتبة. دلوقتي كل كتاب بيتفتح جوه الحلقة ويتقفل بعدها.
+     */
+    private fun readBookRefs(context: Context): List<LibraryStore.BookSource> {
+        val src = booksSource(context)
+        val dir = (src as? Packs.Source.Installed)?.file
+        val base = (src as? Packs.Source.Bundled)?.assetPath?.trimEnd('/')
+        if (dir == null && base == null) return emptyList()
+        val names: List<String> = if (dir != null) {
+            dir.listFiles().orEmpty()
+                .filter { it.isFile && it.name.endsWith(".jsonl") }
+                .map { it.name }
+                .sorted()
+        } else {
+            (context.assets.list(base!!) ?: emptyArray()).filter { it.endsWith(".jsonl") }.sorted()
+        }
+        // معرّف الكتاب = اسم الملف قبل أول نقطة، والتاني = اسم الملف بجزئه (1673_fath-al-bari.002)
+        // — مصدر كل سجل بيتخزن بيه، لأن رقم السجل داخل الكتاب مش رقم سطر في ملف واحد.
+        return names.map { n ->
+            LibraryStore.BookSource(n.substringBefore('.'), n.removeSuffix(".jsonl")) { block ->
+                val reader = if (dir != null) File(dir, n).bufferedReader(Charsets.UTF_8)
+                else context.assets.open("$base/$n").bufferedReader(Charsets.UTF_8)
+                reader.use { r -> block(r.lineSequence()) }
+            }
+        }
+    }
+
+    /**
+     * نص السجل من ملفات الحزمة — يقرا **سطر واحد بس** من الملف، من غير ما يحمّل الكتاب كله.
+     * النسخة القديمة كانت بتخزّن كل سطور الملف في الذاكرة (readLines)، والكتاب الواحد 18 ميجا،
+     * فبحث واحد بيلامس كتب كتير ويرفع الذاكرة مئات الميجا (اختبار الصورة مات بـ137).
+     */
+    fun bodyReader(context: Context): (String, Int) -> String? {
+        val src = booksSource(context)
+        val dir: File? = (src as? Packs.Source.Installed)?.file
+        val assetBase: String? = (src as? Packs.Source.Bundled)?.assetPath?.trimEnd('/')
+        if (dir == null && assetBase == null) return { _, _ -> null }
+
+        val names: List<String> = try {
+            if (dir != null) dir.listFiles().orEmpty().filter { it.isFile }.map { it.name }
+            else (context.assets.list(assetBase!!) ?: emptyArray()).toList()
+        } catch (e: Throwable) {
+            emptyList()
+        }
+
+        val nameCache = HashMap<String, String?>()
+        return { file, line ->
+            val name = nameCache.getOrPut(file) {
+                names.firstOrNull { it.startsWith("$file.") && it.endsWith(".jsonl") }
+            }
+            if (name == null || line < 0) null
+            else try {
+                val reader = if (dir != null) File(dir, name).bufferedReader(Charsets.UTF_8)
+                else context.assets.open("$assetBase/$name").bufferedReader(Charsets.UTF_8)
+                reader.use { r ->
+                    var i = 0
+                    var found: String? = null
+                    while (i <= line) {
+                        val l = r.readLine() ?: break
+                        if (i == line) found = l
+                        i++
+                    }
+                    val raw = found
+                    if (raw == null) null
+                    else {
+                        val o = com.daftari.app.mushaf.core.JsonParser.parse(raw).asObj("سطر $file")
+                        (o["text"] as? com.daftari.app.mushaf.core.Json.Str)?.value
+                    }
+                }
+            } catch (e: Throwable) { null }
+        }
+    }
+}

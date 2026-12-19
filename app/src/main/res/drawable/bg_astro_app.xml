@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- خلفية الرئيسية: تدرّج رأسي غامق + وهج ذهبي فوق + وهج أخضر تحت (نفس hm-app في hm.css). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:centerColor="@color/scoped_navy"
+                android:endColor="@color/scoped_navy"
+                android:startColor="@color/scoped_navy"
+                android:type="linear" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.5"
+                android:centerY="0.04"
+                android:endColor="@color/scoped_navy"
+                android:gradientRadius="240dp"
+                android:startColor="@color/scoped_navy"
+                android:type="radial" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.5"
+                android:centerY="1.18"
+                android:endColor="@color/scoped_navy"
+                android:gradientRadius="260dp"
+                android:startColor="@color/scoped_navy"
+                android:type="radial" />
+        </shape>
+    </item>
+</layer-list>

@@ -1,0 +1,233 @@
+package com.daftari.app.quran
+
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Typeface
+import android.text.TextPaint
+import android.view.View
+
+/**
+ * سطر مصحف مضبوط على عرض المساحة.
+ *
+ * ١٩ ديسمبر ٢٠٢٦ — السبب: `TextView` بيتوسّط أو بيقطع، ومش بيملا العرض. وسطر المصحف
+ * **بيملا العرض من أول حرف لآخر حرف** — ده اللي بيعمل شكل البلوك. فالرسم هنا بإيدينا:
+ * بنقيس عرض كل كلمة بالخط، وبعدين بنوزّع الفرق على المسافات بين الكلمات بالتساوي.
+ *
+ * وليه كلمة كلمة مش نص كامل: تشكيل الحروف العربية **مش بيتخطى المسافة**، فكل كلمة
+ * بتتشكّل لوحدها صح. فالتوزيع على مستوى الكلمة آمن.
+ */
+class MushafLineView(ctx: Context) : View(ctx) {
+
+    private val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply { isAntiAlias = true }
+
+    var words: List<String> = emptyList()
+        private set
+
+    /** ارتفاع السطر بالنقاط — بيتحسب من الخط، مش من مسافة ثابتة. */
+    var lineHeight: Float = 0f
+        private set
+
+    /** آخر سطر في الصفحة: بيتساب بطوله الطبيعي ومتوسّط، زي المطبوع. */
+    var isLastLine = false
+        private set
+
+    fun setLine(newWords: List<String>, sizePx: Float, face: Typeface?, color: Int, lastLine: Boolean = false) {
+        words = newWords
+        isLastLine = lastLine
+        paint.textSize = sizePx
+        if (face != null) paint.typeface = face
+        paint.color = color
+        val fm = paint.fontMetrics
+        // ١٫٠٤ بس: سطور المصحف متلاصقة. التكبير بيكبّر الحرف، مش المسافة.
+        lineHeight = (fm.descent - fm.ascent) * 1.04f
+        requestLayout()
+        invalidate()
+    }
+
+    /** عرض السطر الطبيعي بلا توزيع. */
+    fun naturalWidth(): Float {
+        var w = 0f
+        for (i in words.indices) {
+            w += paint.measureText(words[i])
+            if (i < words.size - 1) w += paint.measureText(" ")
+        }
+        return w
+    }
+
+    /** أوسع كلمة لوحدها — لو دي أوسع من المساحة، الحجم كبير مش الكلمة تتقطع. */
+    fun widestWord(): Float {
+        var w = 0f
+        for (x in words) { val m = paint.measureText(x); if (m > w) w = m }
+        return w
+    }
+
+    override fun onMeasure(widthSpec: Int, heightSpec: Int) {
+        val w = MeasureSpec.getSize(widthSpec)
+        setMeasuredDimension(w, Math.ceil(lineHeight.toDouble()).toInt().coerceAtLeast(1))
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        if (words.isEmpty()) return
+        val avail = width.toFloat()
+        val n = words.size
+        paint.letterSpacing = 0f
+        val spaceW = paint.measureText(" ")
+        val fm = paint.fontMetrics
+        val baseline = (height + (fm.descent - fm.ascent)) / 2f - fm.descent
+
+        if (n == 1) {
+            val ww = paint.measureText(words[0])
+            canvas.drawText(words[0], (avail - ww) / 2f, baseline, paint)
+            return
+        }
+
+        // ١٩ ديسمبر ٢٠٢٦ — الكشيدة (U+0640) هي اللي المطابع بتستعملها عشان السطر يوصل
+        // العرض الكامل من غير ما الفراغات بين الكلمات تكبر. آمنة على النص لو اتحطت
+        // بعد حرف بيتوصل باللي بعده بس؛ بعد «ا د ذ ر ز و» بتكسر الشكل، وبعد آخر حرف
+        // في الكلمة بتعمل ديل مقطوع. القواعد دي متطبقة في `kashidaSlots`.
+        // آخر سطر في الصفحة بيتساب بطوله الطبيعي ومتوسّط، زي المطبوع.
+        val drawn: List<String> = if (isLastLine) words else stretchWithKashida(words, avail - naturalWidth())
+
+        var sumWords = 0f
+        for (x in drawn) sumWords += paint.measureText(x)
+        val gapIdeal = (avail - sumWords) / (n - 1)
+        val gapMax = spaceW * 2.2f
+        val gap = gapIdeal.coerceIn(spaceW * 0.6f, gapMax)
+        val used = sumWords + gap * (n - 1)
+        val start = if (used < avail) (avail + used) / 2f else avail
+
+        var x = start
+        for (i in drawn.indices) {
+            val word = drawn[i]
+            val ww = paint.measureText(word)
+            canvas.drawText(word, x - ww, baseline, paint)
+            x -= ww
+            if (i < drawn.size - 1) x -= gap
+        }
+    }
+
+    /** حروف ما بتتوصلش باللي بعدها — الكشيدة بعدها بتكسر الكلمة. */
+    private val nonJoining = "اأإآدذرزوؤةىء"
+
+    /** علامة تشكيل/حركة: الكشيدة بتتحط بعد الحرف وحركته، مش بينهم. */
+    private fun isMark(c: Char): Boolean {
+        val v = c.code
+        return (v in 0x0610..0x061A) || (v in 0x064B..0x065F) ||
+            (v == 0x0670) || (v in 0x06D6..0x06ED) || (v in 0x08D3..0x08FF)
+    }
+
+    /**
+     * مواضع إدخال الكشيدة في الكلمة: بعد الحرف وحركته، وبس لو الحرف بيتوصل باللي بعده،
+     * وبس لو مش آخر حرف في الكلمة. الكلمة اللي حرفها واحد ملهاش مواضع.
+     */
+    private fun kashidaSlots(w: String): List<Int> {
+        val out = ArrayList<Int>()
+        // ١٩ ديسمبر ٢٠٢٦ — الكلمة ممكن تكون لازق فيها علامة نهاية الآية ورقمها (U+06DD).
+        // الكشيدة بتتحط في الكلمة العربية بس: مفيش كشيدة جوّه العلامة ولا بينها وبين الرقم.
+        val cut = w.indexOf('\u06DD')
+        val limit = if (cut >= 0) cut else w.length
+        var i = 0
+        while (i < limit) {
+            val c = w[i]
+            if (isMark(c)) { i++; continue }
+            var j = i + 1
+            while (j < limit && isMark(w[j])) j++
+            val lastLetter = j >= limit
+            if (!lastLetter && nonJoining.indexOf(c) < 0) out.add(j)
+            i = j
+        }
+        return out
+    }
+
+    private fun withKashidas(w: String, slots: List<Int>, k: Int): String {
+        if (k <= 0 || slots.isEmpty()) return w
+        val counts = IntArray(slots.size)
+        var left = k
+        var idx = 0
+        // توزيع بالتبادل على المواضع — مش كل الكشايد في مكان واحد.
+        while (left > 0 && idx < k * slots.size) { counts[idx % slots.size]++; idx++; left-- }
+        val sb = StringBuilder(w)
+        for (s in slots.indices.reversed()) {
+            if (counts[s] > 0) {
+                var add = ""
+                repeat(counts[s]) { add += "\u0640" }
+                sb.insert(slots[s], add)
+            }
+        }
+        return sb.toString()
+    }
+
+    /**
+     * تمديد السطر بالكشيدة لحد العرض المتاح. التوزيع بالتناسب مع عدد المواضع في كل
+     * كلمة (الكلمة الطويلة تاخد أكتر)، والباقي بيتوزّع بالتبادل. لو التمديد عدّى العرض
+     * (قياس الخط مش خطي بالظبط) بنشيل كشايد لحد ما يدخل — القياس هو الحكم مش الحساب.
+     */
+    private fun stretchWithKashida(ws: List<String>, need: Float): List<String> {
+        if (need <= 0f) return ws
+        val slotsPer = ws.map { kashidaSlots(it) }
+        val totalSlots = slotsPer.sumOf { it.size }
+        if (totalSlots == 0) return ws
+        val kWidth = paint.measureText("\u0640").coerceAtLeast(1f)
+        var kTotal = (need / kWidth).toInt()
+        if (kTotal <= 0) return ws
+        kTotal = minOf(kTotal, totalSlots * 3)
+        val counts = IntArray(ws.size)
+        var assigned = 0
+        for (i in ws.indices) {
+            val share = (kTotal.toFloat() * slotsPer[i].size / totalSlots).toInt()
+            counts[i] = minOf(share, slotsPer[i].size * 3)
+            assigned += counts[i]
+        }
+        var left = kTotal - assigned
+        var guard = 0
+        while (left > 0 && guard < 500) {
+            var progressed = false
+            for (i in ws.indices) {
+                if (left <= 0) break
+                if (counts[i] < slotsPer[i].size * 3) { counts[i]++; left--; progressed = true }
+            }
+            if (!progressed) break
+            guard++
+        }
+        var out = ArrayList<String>(ws.size)
+        for (i in ws.indices) out.add(withKashidas(ws[i], slotsPer[i], counts[i]))
+        // القياس هو الحكم: لو عدّى العرض نشيل كشايد من أطول الكلمات لحد ما يدخل.
+        var widthNow = lineWidth(out)
+        var shrink = 0
+        while (widthNow > need + naturalWidth() && shrink < 40) {
+            var big = -1
+            for (i in out.indices) if (counts[i] > 0 && (big < 0 || counts[i] > counts[big])) big = i
+            if (big < 0) break
+            counts[big]--
+            out = ArrayList(ws.size)
+            for (i in ws.indices) out.add(withKashidas(ws[i], slotsPer[i], counts[i]))
+            widthNow = lineWidth(out)
+            shrink++
+        }
+        return out
+    }
+
+    private fun lineWidth(ws: List<String>): Float {
+        var w = 0f
+        val sp = paint.measureText(" ")
+        for (i in ws.indices) {
+            w += paint.measureText(ws[i])
+            if (i < ws.size - 1) w += sp
+        }
+        return w
+    }
+
+    companion object {
+        /** عرض طبيعي لكلمات بسطر عند حجم معيّن — للـfit قبل الرسم. */
+        fun measure(paint: Paint, words: List<String>): Float {
+            var w = 0f
+            for (i in words.indices) {
+                w += paint.measureText(words[i])
+                if (i < words.size - 1) w += paint.measureText(" ")
+            }
+            return w
+        }
+    }
+}

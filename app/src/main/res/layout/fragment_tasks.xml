@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/scoped_navy" android:paddingStart="@dimen/space_l" android:paddingEnd="@dimen/space_l" android:paddingTop="@dimen/space_l" android:paddingBottom="@dimen/space_24">
+    <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content"
+        app:cardBackgroundColor="@color/scoped_cream" app:cardCornerRadius="@dimen/space_18" app:cardElevation="@dimen/space_3" app:strokeColor="@color/scoped_gold" app:strokeWidth="@dimen/space_1">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@color/scoped_navy" android:paddingStart="@dimen/space_l" android:paddingEnd="@dimen/space_l" android:paddingTop="@dimen/space_l" android:paddingBottom="@dimen/space_24">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <EditText android:id="@+id/etTask" android:layout_width="@dimen/space_0" android:layout_weight="1" android:layout_height="wrap_content"
+                    android:hint="اكتب المهمة" android:textColor="@color/scoped_navy" android:textColorHint="@color/scoped_emerald" android:textSize="@dimen/text_14" android:inputType="text" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnAddTask"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="@dimen/space_48" android:text="أضف"
+                    android:backgroundTint="@color/scoped_navy" android:textColor="@color/scoped_cream" android:minWidth="@dimen/space_0" android:layout_marginStart="@dimen/space_xs" app:cornerRadius="@dimen/space_22" />
+            </LinearLayout>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="@dimen/space_s">
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnViewDay"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="@dimen/space_0" android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="@dimen/space_48"
+                android:text="اليوم" android:textColor="@color/scoped_cream" app:strokeColor="@color/scoped_gold" android:textSize="@dimen/text_14" app:cornerRadius="@dimen/space_22"
+                android:paddingHorizontal="@dimen/space_2" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="@dimen/text_10" android:autoSizeMaxTextSize="@dimen/text_14" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnViewWeek"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="@dimen/space_0" android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="@dimen/space_48"
+                android:text="الأسبوع" android:textColor="@color/scoped_cream" app:strokeColor="@color/scoped_gold" android:textSize="@dimen/text_14" app:cornerRadius="@dimen/space_22"
+                android:paddingHorizontal="@dimen/space_2" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="@dimen/text_10" android:autoSizeMaxTextSize="@dimen/text_14" android:layout_marginStart="@dimen/space_xs" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnViewMonth"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="@dimen/space_0" android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="@dimen/space_48"
+                android:text="الشهر" android:textColor="@color/scoped_cream" app:strokeColor="@color/scoped_gold" android:textSize="@dimen/text_14" app:cornerRadius="@dimen/space_22"
+                android:paddingHorizontal="@dimen/space_2" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="@dimen/text_10" android:autoSizeMaxTextSize="@dimen/text_14" android:layout_marginStart="@dimen/space_xs" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnViewAll"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="@dimen/space_0" android:layout_weight="1" android:layout_height="wrap_content" android:minHeight="@dimen/space_48"
+                android:text="الكل" android:textColor="@color/scoped_cream" app:strokeColor="@color/scoped_gold" android:textSize="@dimen/text_14" app:cornerRadius="@dimen/space_22"
+                android:paddingHorizontal="@dimen/space_2" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="@dimen/text_10" android:autoSizeMaxTextSize="@dimen/text_14" android:layout_marginStart="@dimen/space_xs" />
+    </LinearLayout>
+    <LinearLayout android:id="@+id/boxEmpty" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:gravity="center" android:paddingTop="@dimen/space_32" android:paddingBottom="@dimen/space_l" android:visibility="gone">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"
+            android:text="لا توجد مهام في هذه الفترة" android:textColor="@color/scoped_cream" android:textSize="@dimen/text_16" android:textStyle="bold" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:layout_marginTop="@dimen/space_6"
+            android:text="اكتب المهمة في الخانة أعلاه واضغط «أضف». يمكنك أيضًا اختيار «الكل» لترى كل مهامك."
+            android:textColor="@color/scoped_cream" android:textSize="@dimen/text_14" />
+    </LinearLayout>
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvTasks"
+        android:layout_width="match_parent" android:layout_height="@dimen/space_0" android:layout_weight="1" android:layout_marginTop="@dimen/space_s" />
+</LinearLayout>

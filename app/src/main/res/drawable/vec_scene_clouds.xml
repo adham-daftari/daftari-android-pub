@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- سحابتان خفيفتان — مرسومة عندنا -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp" android:height="46dp"
+    android:viewportWidth="200" android:viewportHeight="46">
+    <path android:fillColor="#8CFFFFFF" android:pathData="M28,30 Q22,30 20,24 Q18,17 26,15 Q29,8 38,8 Q47,8 50,15 Q58,14 61,20 Q64,27 57,30 Z" />
+    <path android:fillColor="#66FFFFFF" android:pathData="M126,38 Q121,38 119,33 Q117,27 124,25 Q127,20 134,20 Q141,20 144,26 Q150,25 152,30 Q154,36 148,38 Z" />
+</vector>

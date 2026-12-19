@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    رموز التصميم المعتمد (design tokens) — مأخوذة حرفيًا من متغيّرات التصميم في ملفات الـHTML:
+    الخلفية 0A1224 · الكارت F8F1E0 · الكريمي F8F1E0 · الكريمي٢ EFE3C9 ·
+    الذهبي C9A227 · الذهبي للنص 8D6A18 · الحبر 1B2436 · الحبر٢ 4A5570 ·
+    الباهت A8B0C4 · اللازوردي 1E3A6E · الأخضر 1E3A6E · الشعر (ذهبي ٢٢٪) 38C9A227
+
+    الأسماء هنا بنفس اسم المتغيّر في التصميم بس بادئة c_ — أي شاشة جديدة تكتب ضد
+    الأسماء دي، ومكانها الوحيد هو الملف ده (وملف Kotlin المقابل: ui/design/Tokens.kt).
+    الألوان القديمة في colors.xml سايبينها لأن شاشات قديمة لسه بتستخدمها؛ الجديدة بتقرا من هنا.
+-->
+<resources>
+    <color name="c_bg">#0A1224</color>
+    <color name="c_card">#F8F1E0</color>
+    <color name="c_cream">#F8F1E0</color>
+    <color name="c_cream2">#EFE3C9</color>
+    <color name="c_gold">#C9A227</color>
+    <color name="c_gold2">#C9A227</color>
+    <color name="c_gold_dim">#8D6A18</color>
+    <color name="c_ink">#1B2436</color>
+    <color name="c_ink2">#4A5570</color>
+    <color name="c_muted">#A8B0C4</color>
+    <color name="c_sub">#A8B0C4</color>
+    <color name="c_lapis">#1E3A6E</color>
+    <color name="c_green">#1E3A6E</color>
+    <color name="c_hair">#38C9A227</color>
+
+    <!--
+        طبقة العمق (١٧ ديسمبر ٢٠٢٦) — نفس أرقام `DepthTokens` في DesignTokens.kt ونفس
+        ألوان `Depth` المحسوبة. مفيش لون جديد: كل قيمة تحت = مزج بين الأربعة المعتمدين
+        فوق (كريمي · كحلي · ذهبي · لازوردي) مع أبيض/أسود، والمزج محسوب بـblendARGB
+        مرة واحدة في `Depth`. `DepthTokensTest` بيقارن القيم دي بالكوتلن، فأي تبديل في
+        مكان واحد بيفشل الفحص — مش بيسيب مصدرين للحقيقة.
+    -->
+    <color name="c_card_top">#FBF8F1</color>
+    <color name="c_card_bottom">#DACFAF</color>
+    <color name="c_card_light_top">#FDFCFA</color>
+    <color name="c_card_light_bottom">#F2E7C9</color>
+    <color name="c_bg_top">#0E1A32</color>
+    <color name="c_bg_bottom">#050913</color>
+    <color name="c_ring_core">#122241</color>
+    <color name="c_ring_light">#4D6287</color>
+
+    <dimen name="d_frame_inset">6dp</dimen>
+    <dimen name="d_frame_stroke">1dp</dimen>
+    <dimen name="d_frame_radius">14dp</dimen>
+    <dimen name="d_card_radius">18dp</dimen>
+    <dimen name="d_card_stroke">1dp</dimen>
+    <dimen name="d_shadow_contact">4dp</dimen>
+    <dimen name="d_shadow_mid">6dp</dimen>
+    <dimen name="d_shadow_ambient">8dp</dimen>
+    <dimen name="d_shadow_dy">5dp</dimen>
+    <dimen name="d_card_shadow_pad">8dp</dimen>
+    <dimen name="d_card_shadow_pad_top">6dp</dimen>
+    <dimen name="d_card_shadow_pad_bottom">14dp</dimen>
+    <dimen name="d_bevel">3dp</dimen>
+    <dimen name="d_frame_light">1dp</dimen>
+    <dimen name="d_frame_dark">1dp</dimen>
+    <dimen name="d_badge">28dp</dimen>
+    <dimen name="d_star">11dp</dimen>
+    <dimen name="d_card_gap">8dp</dimen>
+</resources>

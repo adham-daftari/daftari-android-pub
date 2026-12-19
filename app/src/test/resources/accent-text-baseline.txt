@@ -1,0 +1,22 @@
+TEXT|com/daftari/app/library/LibraryHub.kt|3 -> { tv.textSize = bodySize + 2f; tv.setTextColor(res.getColor(R.color.accent_text, null)); try { tv.typeface = res.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
+TEXT|com/daftari/app/quran/AyahSheet.kt|text = label; textSize = 14f; setTextColor(accent); setPadding(30, 16, 30, 16); background = res.getDrawable(R.drawable.bg_chip, null)
+TEXT|com/daftari/app/quran/MushafFragment.kt|doneBtn.setTextColor(resources.getColor(if (isDone) R.color.heading else R.color.accent_text, null))
+TEXT|com/daftari/app/quran/MushafFragment.kt|val foot = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); gravity = Gravity.CENTER; setTextColor(resources.getColor(R.color.accent_text, null)); tag = "foot"; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
+TEXT|com/daftari/app/quran/MushafFragment.kt|val hJuz = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); setTextColor(resources.getColor(R.color.accent_text, null)); tag = "hj"; gravity = Gravity.RIGHT; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
+TEXT|com/daftari/app/quran/MushafFragment.kt|val hSura = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); setTextColor(resources.getColor(R.color.accent_text, null)); tag = "hs"; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
+TEXT|com/daftari/app/quran/MushafFragment.kt|val t = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_18); setTextColor(resources.getColor(R.color.accent, null)); gravity = Gravity.CENTER
+TEXT|com/daftari/app/tools/KnowledgeCardsScreen.kt|setTextColor(ctx.resources.getColor(com.daftari.app.R.color.accent, null))#1
+TEXT|com/daftari/app/tools/KnowledgeCardsScreen.kt|setTextColor(ctx.resources.getColor(com.daftari.app.R.color.accent, null))#2
+TEXT|com/daftari/app/tools/KnowledgeCardsScreen.kt|setTextColor(ctx.resources.getColor(com.daftari.app.R.color.accent, null))#3
+TEXT|com/daftari/app/tools/KnowledgeCardsScreen.kt|setTextColor(ctx.resources.getColor(com.daftari.app.R.color.accent, null))#4
+TEXT|com/daftari/app/tools/KnowledgeCardsScreen.kt|setTextColor(ctx.resources.getColor(com.daftari.app.R.color.accent, null))#5
+TEXT|com/daftari/app/tools/KnowledgeCardsScreen.kt|setTextColor(ctx.resources.getColor(com.daftari.app.R.color.accent, null))#6
+TEXT|com/daftari/app/tools/KnowledgeCardsScreen.kt|setTextColor(ctx.resources.getColor(com.daftari.app.R.color.accent, null))#7
+TEXT|com/daftari/app/tools/Screens2.kt|val n = TextView(ctx).apply { text = "\u2066" + digits(ctx, count) + " / " + digits(ctx, target) + "\u2069"; textSize = 64f; gravity = Gravity.CENTER; setTextColor(ctx.resources.getColor(R.color.accent_text, null)) }
+TEXT|com/daftari/app/ui/design/StateView.kt|setTextColor(palette?.accentText ?: Tokens.accent)
+TEXT|com/daftari/app/ui/home/HomeFragment.kt|setTextColor(ctx.resources.getColor(com.daftari.app.R.color.accent_text, null))
+TEXT|com/daftari/app/ui/home/MoslayHomeFragment.kt|setTextColor(ctx.resources.getColor(R.color.accent_text, null))
+TEXT|com/daftari/app/ui/home/MoslayHomeFragment.kt|setTextColor(if (isNext) HomePalette.cardAccent else HomePalette.cardMuted)
+TEXT|com/daftari/app/ui/misc/HijriFragment.kt|setTextColor(resources.getColor(R.color.accent, null))#1
+TEXT|com/daftari/app/ui/misc/HijriFragment.kt|setTextColor(resources.getColor(R.color.accent, null))#2
+TEXT|com/daftari/app/ui/misc/SabhaFragment.kt|setTextColor(if (n > 0) com.daftari.app.ui.design.Tokens.accent else resources.getColor(R.color.muted, null))

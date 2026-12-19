@@ -1,0 +1,84 @@
+# Release asset allowlist — Daftari v1
+# الصيغة: ALLOW|DENY  <glob>  <CLEARED|PENDING|BLOCKED>  <السبب/المصدر>
+# القواعد:
+#   DENY    = ما ينفعش يكون في أي حزمة (داخلية أو للمستخدم)
+#   ALLOW   = مسموح بالتغليف
+#   CLEARED = المصدر والترخيص موثّقان ومقبولان للتسليم الخارجي
+#   PENDING = الحقوق أو المصدر لسه غير محقَّقين → الحزمة تصلح للاختبار الداخلي فقط
+#   BLOCKED = ممنوع في التسليم الخارجي بأي حال
+# البوابة: tools/verify-release-assets.sh <apk> [--internal|--final]
+#   --internal: يفشل على DENY موجود أو مدخل غير مسجَّل
+#   --final   : زيادة على كده، يفشل على أي أصل حالته مش CLEARED
+#   ASSETS_LIST=1: يطبع أسماء كل الأصول اللي عدّها، مش العدد بس.
+#
+# قاعدة (١٤ ديسمبر ٢٠٢٦): أي عدد ملفات في تقرير أو بوابة لازم يبقى جنبه **قايمة الفرق بالاسم**.
+# رقم متساوٍ من طرحين مختلفين اتقابل بالغلط فعلًا النهاردة (١١٣٩−paths.json = ١١٣٩−adhkar.json = ١١٣٨)،
+# فالأسماء هي اللي بتحسم، مش الأرقام.
+#   فحص الانحدار: tools/verify-release-assets.selftest.sh
+
+# قرار المالك 18 ديسمبر 2026، 13:22 EET (رسالة المستخدم في القناة: «اتصرف في كل حاجه واعتبر التطبيق شخصي»،
+# وسبقها 13:21 EET: «اتصرف وما تسيبش اي حاجه»). الترخيص للنشر مش قيد على الاستخدام الشخصي.
+# برايل يفضل ممنوع — ترميز غير مراجَع مش ترخيص (app/src/main/assets/BLOCKED.md).
+# لو تغيّر قرار النشر، يُراجع قبل الشحن.
+# --- ممنوع في أي حزمة ---
+DENY    assets/adhkar.json                 BLOCKED  الأذكار القديمة (132 قسمًا/267 سجلًا) — موثّق OpenDua CC BY 4.0، لكن المسار مقفول بقرار المستخدم فوجوده توزيع لمادة غير معروضة
+ALLOW   assets/anaslim                     PENDING  حزمة «أنا مسلم» — منسوخة من تطبيق طرف ثالث بلا حقوق. الاستخدام الشخصي داخل النطاق. المصادر الأصلية المرخّصة أفضل عند الإتاحة: دار الإسلام ٢٥٢٢/٣٣٩٧٣١/١١٧٠٦٥ وموقع ابن باز
+ALLOW   assets/library/**                  PENDING  التطبيق شخصي وغير منشور، فقيد التوزيع سقط. المحتوى من مكتبة الشاملة، وشروطها م.٥ لا تمنح حق إعادة استخدام خارج ما يسمح به النظام — والاستخدام الشخصي داخل النطاق. لو تغيّر قرار النشر، يُراجع قبل الشحن
+# ١٤ ديسمبر ٢٠٢٦: الشيل كان هيخلي شاشة المكتبة وبحثها والأربعين النووية وكروت المراجعة فاضيين في سكوت
+# (LibraryBoot.kt:95,114,120 · Arbaeen.kt:11 · LibraryCatalog.kt:168). فالقرار: تفضل.
+
+# --- مسموح ---
+ALLOW   assets/CHANGELOG.json              CLEARED  ملف إصدار من عندنا
+ALLOW   assets/adhan/*                     CLEARED  ويكيميديا كومنز، ترخيص موثّق لكل ملف في sources.json
+ALLOW   assets/opendua/*                   CLEARED  OpenDua CC BY 4.0، مصادر في sources.json وdata_sources.json
+ALLOW   assets/quran.db                    CLEARED  Tanzil CC BY 3.0، docs/quran_source.json
+ALLOW   assets/licenses/*                  CLEARED  نصوص تراخيص (Amiri OFL 1.002)
+ALLOW   assets/hadith/*                    PENDING  مجموعة hadith-api (Unlicense) موثّقة في docs فقط؛ ملف المصدر داخل الأصول ناقص
+ALLOW   assets/library2/*                  PENDING  لا ملف مصدر/ترخيص داخل الأصول
+ALLOW   assets/tafsir3/*                   PENDING  لا ملف ترخيص للتفاسير
+ALLOW   assets/books/*                     PENDING  لا ملف مصدر/ترخيص
+ALLOW   assets/fatawa/*                    PENDING  لا ملف مصدر/ترخيص
+ALLOW   assets/ship_1080/*                 PENDING  صور مصحف بلا إثبات مطابقة لإصدار منشور
+ALLOW   assets/manifest_ship_1080.json     PENDING  مانيفست اتساق داخلي فقط، مش مصدر
+ALLOW   assets/manifest_ship_1080.csv      PENDING  نفس السبب
+ALLOW   assets/pages/*                     PENDING  خريطة صفحات بلا مصدر موثّق
+ALLOW   assets/voice/*                     PENDING  لا ملف ترخيص داخل الأصول
+ALLOW   assets/people.json                 PENDING  لا ملف مصدر
+ALLOW   assets/fts.db                      PENDING  مشتق من كتب غير محقَّقة الحقوق
+ALLOW   assets/design/*                    PENDING  أصول تصميم داخلية
+ALLOW   assets/docs/*                      PENDING  مختلط: quran_source واضح، وغيره غير محقَّق
+ALLOW   assets/mosque/*                    PENDING  صور مساجد — شروط الاستخدام غير موثّقة
+ALLOW   assets/themes/*                    PENDING  لا ملف مصدر
+ALLOW   assets/packs/*                     PENDING  لا ملف مصدر
+ALLOW   assets/review/*                    PENDING  لا ملف مصدر
+ALLOW   assets/khatma/*                    PENDING  لا ملف مصدر
+ALLOW   assets/kanz.json                   PENDING  لا ملف مصدر
+ALLOW   assets/tuhfa.json                  PENDING  لا ملف مصدر
+ALLOW   assets/ruqya.json                  PENDING  لا ملف مصدر
+ALLOW   assets/dhikr.json                  PENDING  لا ملف مصدر
+ALLOW   assets/dhikr_list.json             PENDING  لا ملف مصدر
+ALLOW   assets/health.json                 PENDING  محتوى صحي بلا مصدر موثّق
+ALLOW   assets/reciters.json               PENDING  فهرس قراء بلا ترخيص صوت موثّق
+ALLOW   assets/tajweed_hafs.txt            PENDING  لا ملف ترخيص
+ALLOW   assets/library2/paths.json       CLEARED  نصوص المسارات من المصادر المرخّصة (paths-ship-text: المصحف/الإسلام هاوس 2522/البخاري ومسلم)
+ALLOW   assets/library2/signs.json       CLEARED  علامات الساعة الكبرى — متون الصحيحين (ملك عام) عبر hadith-api، الأرقام من signs-final-6 الموقّع من المدقق
+ALLOW   assets/library2/catalog.json     CLEARED  بيانات وصفية للكتب (عنوان/مؤلف/طبعة/رخصة) — لا نصوص، من مصفوفة التغطية
+ALLOW   assets/credits.json                PENDING  قائمة حقوق ومصادر داخل الأصول — ملكنا، لكن محتواها لسه غير مراجَع
+ALLOW   assets/arabic-guard-rules.json     PENDING  قواعد فحص عربي داخلية من عندنا، لا طرف ثالث
+ALLOW   assets/quran-word-index-v1.sqlite3 PENDING  مشتق من نص المصحف (Tanzil CC BY 3.0، docs/quran_source.json) — الإسناد مطلوب مع النسخة
+ALLOW   assets/tajwid_course.json          PENDING  دورة تجويد حالتها pending_scholar_review و readyForRelease=false — لا يوصف بأنه معتمد
+ALLOW   assets/tafsir/*                   CLEARED  تفسير ابن كثير — CC BY-SA 4.0 (مصدر شمعة)، استخدام شخصي، مع نسبة في شاشة التراخيص
+ALLOW   assets/mustalahat.csv              PENDING  محتوى مدقَّق · نقل من الشاملة · قرار الترخيص لسه
+ALLOW   assets/arabic_drills.csv           PENDING  محتوى مدقَّق · الآجرومية عبر الشاملة · قرار الترخيص لسه
+ALLOW   assets/nahw.csv                    PENDING  محتوى مدقَّق · الآجرومية عبر الشاملة · قرار الترخيص لسه
+ALLOW   assets/arabic_lessons.csv          PENDING  محتوى مدقَّق · الآجرومية عبر الشاملة · قرار الترخيص لسه
+ALLOW   assets/quran_ulum.csv              PENDING  محتوى مدقَّق · تفسير ابن كثير عبر الشاملة · قرار الترخيص لسه
+ALLOW   assets/quran_ulum_sciences.csv     PENDING  محتوى مدقَّق · تفسير ابن كثير عبر الشاملة · قرار الترخيص لسه
+ALLOW   assets/quran_ulum2.csv             PENDING  محتوى مدقَّق · تفسير ابن كثير عبر الشاملة · قرار الترخيص لسه
+ALLOW   assets/masarat.csv                 PENDING  محتوى مدقَّق · الواسطية وأبو شجاع عبر الشاملة + تحفة الأطفال CC BY-SA
+ALLOW   assets/qasas.csv                   PENDING  محتوى مدقَّق · قصص الأنبياء وتفسير ابن كثير عبر الشاملة
+ALLOW   assets/tadabbur_plans.csv          PENDING  محتوى مدقَّق · تفسير ابن كثير عبر الشاملة
+ALLOW   assets/sa_definition.csv           PENDING  محتوى مدقَّق · المغني عبر الشاملة
+ALLOW   assets/asma_occurrences.csv        PENDING  مشتق من quran.db · Tanzil CC BY 3.0 · نسبة Tanzil واجبة
+ALLOW   assets/fadail.csv                  PENDING  حزم hadith-api (Unlicense) · أحكام المحكمين تحتاج نسبة بالاسم
+ALLOW   assets/motivation.csv              PENDING  حزم hadith-api (Unlicense) · أحكام المحكمين تحتاج نسبة بالاسم

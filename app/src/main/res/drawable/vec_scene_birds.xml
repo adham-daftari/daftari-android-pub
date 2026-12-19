@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- طيور: سربان بأحجام مختلفة — مرسومة عندنا -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="180dp" android:height="60dp"
+    android:viewportWidth="180" android:viewportHeight="60">
+    <!-- سرب قريب: ٣ طيور كبيرة -->
+    <path android:strokeColor="#B33E7C93" android:strokeWidth="2.4" android:strokeLineCap="round"
+        android:fillColor="#00000000" android:pathData="M8,20 Q15,11 22,20 Q29,11 36,20" />
+    <path android:strokeColor="#A63E7C93" android:strokeWidth="2.2" android:strokeLineCap="round"
+        android:fillColor="#00000000" android:pathData="M46,34 Q52,26 58,34 Q64,26 70,34" />
+    <path android:strokeColor="#B33E7C93" android:strokeWidth="2.4" android:strokeLineCap="round"
+        android:fillColor="#00000000" android:pathData="M86,16 Q93,7 100,16 Q107,7 114,16" />
+    <!-- سرب بعيد: ٤ طيور صغيرة باهتة -->
+    <path android:strokeColor="#7A3E7C93" android:strokeWidth="1.7" android:strokeLineCap="round"
+        android:fillColor="#00000000" android:pathData="M124,30 Q128,24 132,30 Q136,24 140,30" />
+    <path android:strokeColor="#6B3E7C93" android:strokeWidth="1.6" android:strokeLineCap="round"
+        android:fillColor="#00000000" android:pathData="M146,42 Q150,36 154,42 Q158,36 162,42" />
+    <path android:strokeColor="#7A3E7C93" android:strokeWidth="1.7" android:strokeLineCap="round"
+        android:fillColor="#00000000" android:pathData="M156,20 Q160,14 164,20 Q168,14 172,20" />
+    <path android:strokeColor="#5C3E7C93" android:strokeWidth="1.5" android:strokeLineCap="round"
+        android:fillColor="#00000000" android:pathData="M120,48 Q124,43 128,48 Q132,43 136,48" />
+</vector>

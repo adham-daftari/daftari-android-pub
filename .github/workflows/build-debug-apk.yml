@@ -1,0 +1,197 @@
+name: Build debug APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '7.6.4'
+
+      # LANG=C.UTF-8: رسايل بوابات التحقق عربية، وبدون UTF-8 بتطلع ????? في اللوج.
+      # الرقم والاسم اللاتيني بيظهروا دايماً، بس الرسالة هي اللي بتنقذ اللي بيصلّح.
+      - name: Assemble debug
+        env:
+          LANG: C.UTF-8
+          LC_ALL: C.UTF-8
+        run: gradle --no-daemon --stacktrace :app:assembleDebug
+
+      # ١٩ ديسمبر ٢٠٢٦ — توزيع الدرجات من run_verify.sh على أثر حقيقي: الـAPK ونواتج
+      # الترجمة اللي على الـrunner. ده القياس اللي بيتقرا، مش بوابة بوقف البناء
+      # (البوابات نفسها في tools/verify/verify.gradle وبتوقف البناء فعلًا).
+      - name: Verify distribution (run_verify.sh)
+        continue-on-error: true
+        env:
+          LANG: C.UTF-8
+          LC_ALL: C.UTF-8
+        run: |
+          set -uo pipefail
+          APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+          CLASSES_DIR=app/build/tmp/kotlin-classes/debug bash tools/verify/run_verify.sh "$APK" 2>&1 | tee verify-distribution.txt
+
+      - name: Upload verify distribution
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-distribution
+          path: verify-distribution.txt
+          if-no-files-found: warn
+          retention-days: 7
+
+      # يسجّل في سجل الـrun: حجم الـAPK، عدد ملفات dex، وكل ملف تحت assets/
+      # مع قايمة صريحة بالأصول البنيوية الناقصة.
+      - name: APK contents (assets + dex)
+        run: |
+          set -uo pipefail
+          APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+          echo "APK: $APK"
+          echo "APK_SIZE_BYTES=$(stat -c%s "$APK")"
+          echo "sha256: $(sha256sum "$APK")"
+          echo "DEX_COUNT=$(unzip -Z1 "$APK" | grep -c '\.dex$')"
+          echo "NATIVE_LIBS=$(unzip -Z1 "$APK" | grep -c '^lib/')"
+          echo "--- assets/ entries in the APK ---"
+          if unzip -Z1 "$APK" | grep -q '^assets/'; then
+            unzip -Z1 "$APK" | grep '^assets/' | sort | tee /tmp/apk-assets.txt
+            echo "ASSETS_COUNT=$(wc -l < /tmp/apk-assets.txt)"
+          else
+            echo "NO ASSETS IN APK (0 files under assets/)"
+            echo "ASSETS_COUNT=0"
+          fi
+          echo "--- sqlite assets compression (لازم Stored مش Defl) ---"
+          unzip -v "$APK" | grep -E 'assets/pages/quran_page_map.sqlite3|assets/quran.db' || echo "SQLITE_ASSETS_ABSENT"
+          echo "--- quran.db in APK ---"
+          unzip -l "$APK" | grep 'assets/quran.db' || echo "assets/quran.db ABSENT"
+          echo "--- structural assets ---"
+          for f in design/placement.json design/tokens.json themes/packs.json packs/catalog.json; do
+            if unzip -Z1 "$APK" | grep -qx "assets/$f"; then echo "PRESENT assets/$f"; else echo "MISSING assets/$f"; fi
+          done
+
+      # جرد الأصول: كل ملف الكود بيقراه من assets والملف مش في الـAPK.
+      # بيسجّل في اللوج ومش بيوقف البناء — الهدف يبان كل مرة.
+      # ١٩ ديسمبر ٢٠٢٦: السؤال «هل الـclient ID جوه الـAPK فعلًا؟» بيتقرا من البناء
+      # الناتج نفسه، مش من build.gradle. وبنطبع SHA-1 الموقّع — لأن الـclient من نوع
+      # Android مقيّد بالبصمة، وdebug keystore على الـrunner بيتولّد جديد كل مرة.
+      - name: OAuth client in the APK
+        run: |
+          APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+          unzip -o -q "$APK" 'classes*.dex' -d /tmp/dex
+          CID=$(grep -a -o '[0-9a-z-]*\.apps\.googleusercontent\.com' /tmp/dex/*.dex 2>/dev/null | head -1)
+          echo "OAUTH_IN_APK=${CID:-EMPTY}"
+          echo "SIGNER_SHA1=$(keytool -printcert -jarfile "$APK" 2>/dev/null | grep -m1 'SHA1:' || echo unknown)"
+
+      - name: Asset inventory (referenced but missing)
+        run: |
+          set +e
+          python3 tools/verify/asset-inventory.py | tee /tmp/asset-inventory.txt
+          echo "INVENTORY_EXIT=$?"
+
+      # الـAPK ١٠٨ ميجا، وكل push بيرفع واحد. الخطة المجانية فيها ٥٠٠ ميجا
+      # لأرتيفاكتس Actions، ووصلنا ٢٤٩٣ ميجا بـ٢٣ نسخة. الحل مش صلاحية زيادة:
+      # - نسخة عمرها يوم واحد بس، عشان مهمة الإموليتور تنزّلها (بتنزّل بالاسم
+      #   نفسه، فلازم الاسم يفضل `daftari-debug-apk`).
+      # - نسخة محفوظة أسبوع، بتترفع بس لما نطلبها بـworkflow_dispatch.
+      - name: Upload APK (ephemeral — for the smoke job)
+        uses: actions/upload-artifact@v4
+        with:
+          name: daftari-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Upload APK (keep — on demand only)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: daftari-debug-apk-keep
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
+
+      # الحراس الأربعة: كل واحد بيفحص شجرة الكود، مش الـAPK.
+      # متسجّلين على `check` مش على `assembleDebug` (قرار 18 ديسمبر) عشان ما يوقفوش
+      # بناء الـAPK — بس لازم يتشغّلوا فعلًا، وإلا يبقوا نائبين بلبس تاني.
+      # الترتيب مقصود: بعد رفع الـAPK، فأي فشل هنا مش بيضيّع الـAPK.
+      - name: Guards (digits · sync-classification · routes-placement · accent-text)
+        run: |
+          set +e
+          gradle --no-daemon --console=plain \
+            :app:verifyDigitsGuard \
+            :app:verifySyncClassificationGuard \
+            :app:verifyRoutesPlacement \
+            :app:verifyAccentText 2>&1 | tee /tmp/guards.txt
+          # 18 ديسمبر: set +e فوق عشان الـtee يكتب اللوج كامل. من غير exit ده،
+          # الحارس بيفشل والبناء بيكمل — ونفس النائب بلبس تاني.
+          CODE=${PIPESTATUS[0]}
+          echo "GUARDS_EXIT=$CODE"
+          echo "--- ملخص ---"
+          grep -E 'الحارس' /tmp/guards.txt | tail -20
+          exit $CODE
+
+  # إموليتور حقيقي: يركّب الـAPK ويفتحه ويصوّر الرئيسية ويجمع الـlogcat.
+  # **الوقوع نتيجة مش فشل**: المهمة بتعدّي وترفع اللوج واللقطة على أي حال.
+  smoke:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: daftari-debug-apk
+          path: apk
+
+      - name: Show APK
+        run: ls -l apk/
+
+      # KVM متاح على مشغّلات GitHub؛ القاعدة دي بتفتح الجهاز للمستخدم غير الجذر.
+      # أدوات القياس (tabbar-weight · chart-labels) بتستعمل Pillow، ومش
+      # متثبتة على المشغّل افتراضيًا. من غيرها بتطبع PIL_MISSING وبتسكت.
+      - name: Install measurement deps
+        run: python3 -m pip install --quiet pillow
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Emulator smoke test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: default
+          arch: x86_64
+          disable-animations: true
+          script: |
+            bash .github/scripts/smoke_navigate.sh
+
+      - name: Upload emulator evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-smoke
+          path: |
+            *.png
+            ui-*.xml
+            logcat.txt
+            logcat-mushaf.txt
+            routes-report.csv
+            content-shots/
+            hadith-check/
+            keyboard-check/
+            routes-shots/*.png
+            routes-shots/*.xml
+          if-no-files-found: warn
+          retention-days: 2

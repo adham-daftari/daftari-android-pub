@@ -1,0 +1,159 @@
+package com.daftari.app.library
+
+import android.content.Context
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import androidx.fragment.app.Fragment
+import com.daftari.app.CrashGuard
+import com.daftari.app.R
+import com.daftari.app.ui.design.Ui
+
+/**
+ * فهرس تصنيفات المكتبة (تصميم v4، باليت فاتح): ١٩ تصنيفًا و٩ كتب.
+ *
+ * - الرأس محسوب من البيانات: «١٩ تصنيفًا · ٩ كتب» — مفيش رقم مكتوب بالإيد.
+ * - كل صف: اسم التصنيف · مصدره · وسم الرخصة · عدد المداخل بالجمع الصح.
+ * - التصنيف اللي ليه شاشة جاهزة بيدخلها (علامات الساعة الكبرى)؛ والباقي «لسه بيتجهّز»
+ *   بلا سهم ومش قابل للضغط — مفيش تصنيف بيودّي على لا شيء.
+ * - تنبيه الطب النبوي بيظهر على التصنيف نفسه، مرة واحدة.
+ */
+class LibraryCatsScreen : Fragment() {
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
+        val ctx = requireContext()
+        val col = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(12), dp(16), dp(96))
+            setBackgroundColor(ctx.resources.getColor(R.color.paper, null))
+        }
+
+        val bar = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        bar.addView(ChevronLeft(ctx, ctx.resources.getColor(R.color.accent, null), 24, pointRight = true).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(8) }
+            contentDescription = "رجوع"
+            setOnClickListener { try { parentFragmentManager.popBackStack() } catch (e: Throwable) { CrashGuard.log(e) } }
+        })
+        bar.addView(TextView(ctx).apply {
+            text = "المكتبة"
+            textSize = 15f
+            setTextColor(ctx.resources.getColor(R.color.heading, null))
+            gravity = Gravity.RIGHT
+            layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+        })
+        col.addView(bar)
+
+        val cat = LibraryCatalogLoader.load(ctx)
+        if (cat == null) {
+            col.addView(TextView(ctx).apply {
+                text = "تعذّر تحميل فهرس المكتبة."
+                textSize = 15f; gravity = Gravity.RIGHT
+                setTextColor(ctx.resources.getColor(R.color.muted, null))
+                setPadding(0, dp(24), 0, 0)
+            })
+            return ScrollView(ctx).apply { addView(col) }
+        }
+
+        col.addView(TextView(ctx).apply {
+            text = cat.headerLine()
+            textSize = 11f
+            gravity = Gravity.RIGHT
+            setTextColor(ctx.resources.getColor(R.color.muted, null))
+            setPadding(0, dp(2), 0, dp(6))
+        })
+
+        for (c in cat.categories) {
+            val card = Ui.card(ctx)
+            card.contentDescription = c.name
+            // مصدر واحد للحقيقة: السهم والضغط بيقروا نفس المتغير، فمستحيل يفترقوا.
+            // قبل كده السهم كان بيقرا `c.ready` والضغط بيقرا `c.ready && الاسم == SIGNS_CATEGORY`.
+            val openable = c.ready && c.name == SIGNS_CATEGORY
+            val head = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+            if (openable) {
+                head.addView(ChevronLeft(ctx, ctx.resources.getColor(R.color.gold, null), 16).apply {
+                    layoutParams = LinearLayout.LayoutParams(dp(16), dp(16)).apply { marginStart = dp(6) }
+                })
+            }
+            head.addView(TextView(ctx).apply {
+                text = c.name
+                textSize = 15f
+                setTextColor(ctx.resources.getColor(R.color.heading, null))
+                gravity = Gravity.RIGHT
+                layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+            })
+            // v5.5: العلامة القصيرة جنب الاسم (`flag`)، بنفس شكل شارات الرخصة.
+            if (c.flag.isNotBlank()) head.addView(TextView(ctx).apply {
+                text = c.flag
+                textSize = 10f
+                gravity = Gravity.CENTER
+                setTextColor(ctx.resources.getColor(R.color.gold_text, null))
+                setPadding(dp(8), dp(2), dp(8), dp(2))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = dp(8).toFloat()
+                    setColor(0x00000000)
+                    setStroke(dp(1), ctx.resources.getColor(R.color.gold, null))
+                }
+                layoutParams = LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) }
+            })
+            // شارة الرخصة **مش** على صف التصنيف: الترخيص مكانه صفحة الكتاب (قرار التصميم v5).
+            card.addView(head)
+
+            if (c.source.isNotBlank()) card.addView(TextView(ctx).apply {
+                text = c.source
+                textSize = 11f
+                gravity = Gravity.RIGHT
+                setTextColor(ctx.resources.getColor(R.color.muted, null))
+                setPadding(0, dp(2), 0, 0)
+            })
+
+            card.addView(TextView(ctx).apply {
+                text = if (c.ready) LibraryCatalog.entriesCount(c.entries) else "قيد التجهيز · " + LibraryCatalog.entriesCount(c.entries)
+                textSize = 11f
+                gravity = Gravity.RIGHT
+                setTextColor(ctx.resources.getColor(R.color.muted, null))
+                setPadding(0, dp(4), 0, 0)
+            })
+
+            // السطر الطويل (`notice`) مكانه شاشة التصنيف مش القايمة — القايمة بتاخد `flag` بس.
+            // النسخة القديمة اللي كانت بترسمه هنا اتشالت: الشكل انتقل للكارت (`flag` فوق).
+
+            if (openable) {
+                card.isClickable = true
+                card.setOnClickListener {
+                    try {
+                        parentFragmentManager.beginTransaction()
+                            .replace(com.daftari.app.R.id.container, SignsScreen())
+                            .addToBackStack(null).commitAllowingStateLoss()
+                    } catch (e: Throwable) { CrashGuard.log(e) }
+                }
+            }
+            col.addView(card)
+        }
+        return ScrollView(ctx).apply { addView(col) }
+    }
+
+    private fun tag(ctx: Context, text: String): TextView = TextView(ctx).apply {
+        this.text = text
+        textSize = 10f
+        setPadding(dp(6), dp(2), dp(6), dp(2))
+        setTextColor(ctx.resources.getColor(R.color.gold_text, null))
+        background = GradientDrawable().apply {
+            cornerRadius = dp(8).toFloat()
+            setColor(0x00000000)
+            setStroke(dp(1), ctx.resources.getColor(R.color.gold, null))
+        }
+    }
+
+    companion object {
+        /** التصنيف اللي شاشته جاهزة فعلًا. */
+        const val SIGNS_CATEGORY = "علامات الساعة الكبرى"
+    }
+}

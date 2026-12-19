@@ -1,0 +1,127 @@
+// بوابات التحقق — تُطبَّق من app/build.gradle.
+//
+// tools/verify/ فيه تلات فحوصات كانت مكتوبة صح ومحدش بيندهم. هنا بقوا جزء من البناء:
+//   • check-dex-refs.sh        → كل مرجع com/daftari في الديكس لازم يكون معرَّف فيه
+//   • check-r-classes.sh       → كل كلاس R مشار إليه لازم يكون معرَّف
+//   • check-compile-coverage.sh → كل ملف .kt اترجم أو في الطابور أو في قايمة الفشل
+//
+// القاعدة: العدد > ٠ يوقّف البناء باسم السكربت والعدد، و«مش قادر أقيس» يوقّفه كمان
+// (مجهول ≠ صفر — نفس قاعدة HANDOVER §5). التحذير اللي بيعدّي هو اللي بيتشال في أول أسبوع.
+
+// اللوج بيمر على لوجر Gradle (println) عشان يبان في اللوج دايمًا، مش على fd 1 مباشرة.
+// عشان العربي ما يطلعش ????? لازم UTF-8 في gradle.properties (org.gradle.jvmargs -Dfile.encoding=UTF-8).
+def say = { String s -> println(s) }
+
+def verifyDir = file("$rootDir/tools/verify")
+def verifyBuildDir = buildDir
+
+ext.verifyRun = { String scriptName, List args ->
+    def script = new File(verifyDir, scriptName)
+    if (!script.exists()) {
+        throw new GradleException("بوابة التحقق: السكربت مش موجود — tools/verify/${scriptName}")
+    }
+    def cmd = ['bash', script.absolutePath] + args.collect { it.toString() }
+    def pb = new ProcessBuilder(cmd)
+    pb.redirectErrorStream(true)
+    pb.directory(rootDir)
+    def proc = pb.start()
+    def text = proc.inputStream.getText('UTF-8')
+    int rc = proc.waitFor()
+    text.eachLine { l -> say("    " + l) }
+    return [rc: rc, text: text]
+}
+
+ext.verifyNumber = { String text, String key ->
+    def m = (text =~ /(?m)^.*\b${key}=(\d+).*$/)
+    return m.find() ? m.group(1).toInteger() : null
+}
+
+ext.verifyStop = { String scriptName, String reason ->
+    throw new GradleException("بوابة ${scriptName}: ${reason} — البناء واقف.")
+}
+
+// مراجع الديكس: com/daftari بس هي اللي بتفشل. androidx وأخواتها في اللوج كتحذير.
+ext.verifyDexGate = { File apk ->
+    def r = verifyRun('check-dex-refs.sh', [apk.absolutePath])
+    def n = verifyNumber(r.text, 'daftari_dangling')
+    def ax = verifyNumber(r.text, 'androidx_dangling')
+    if (n == null) verifyStop('check-dex-refs.sh', "مفيش قياس (${r.text.trim().take(200)})")
+    say("بوابة check-dex-refs.sh: daftari_dangling=${n} androidx_dangling=${ax} — ${apk.name}")
+    if (n > 0) verifyStop('check-dex-refs.sh', "daftari_dangling=${n} (المسموح 0)")
+}
+
+ext.verifyRClassesGate = { File apk ->
+    def r = verifyRun('check-r-classes.sh', [apk.absolutePath])
+    def n = verifyNumber(r.text, 'r_classes_missing')
+    if (n == null) verifyStop('check-r-classes.sh', "مفيش قياس (${r.text.trim().take(200)})")
+    say("بوابة check-r-classes.sh: r_classes_missing=${n} — ${apk.name}")
+    if (n > 0) verifyStop('check-r-classes.sh', "r_classes_missing=${n} (المسموح 0)")
+}
+
+ext.verifyCoverageGate = { String variant ->
+    def src = file("$rootDir/app/src/main/java")
+    def outs = [
+        new File(verifyBuildDir, "tmp/kotlin-classes/${variant}"),
+        new File(verifyBuildDir, "intermediates/javac/${variant}/classes")
+    ].findAll { it.isDirectory() }
+    if (outs.isEmpty()) {
+        verifyStop('check-compile-coverage.sh', "مفيش مجلد نواتج للـ${variant} — مفيش ترجمة اتعملت")
+    }
+    def r = verifyRun('check-compile-coverage.sh', [src.absolutePath] + outs.collect { it.absolutePath })
+    def n = verifyNumber(r.text, 'lost')
+    if (n == null) verifyStop('check-compile-coverage.sh', "مفيش قياس (${r.text.trim().take(200)})")
+    say("بوابة check-compile-coverage.sh: lost=${n} (${variant})")
+    if (n > 0) verifyStop('check-compile-coverage.sh', "lost=${n} ملف مش اترجم ومش في الطابور (المسموح 0)")
+}
+
+// ١٩ ديسمبر ٢٠٢٦ — بوابة نص المستخدم: ممنوع `TODO(` جوه سترنج حرفي في app/src/main.
+// التطبيق كان بيعرض «TODO(مصدر)» بالأحمر على شاشات الأذكار (٧٩ موضع في ٤٧ ملف).
+// السكربت بيرجّع 2 لو مجلد المصادر مش موجود — الفحص الغائب فشل، مش نجاح.
+ext.verifyTodoGate = {
+    def script = new File(verifyDir, 'todo-visible-check.py')
+    if (!script.exists()) {
+        throw new GradleException("بوابة TODO: السكربت مش موجود — tools/verify/todo-visible-check.py")
+    }
+    def pb = new ProcessBuilder(['python3', script.absolutePath, '--root', rootDir.absolutePath])
+    pb.redirectErrorStream(true)
+    pb.directory(rootDir)
+    def proc = pb.start()
+    def text = proc.inputStream.getText('UTF-8')
+    int rc = proc.waitFor()
+    text.eachLine { l -> say("    " + l) }
+    if (rc == 2) verifyStop('todo-visible-check.py', "الفحص الغائب — مفيش app/src/main (exit 2)")
+    if (rc != 0) verifyStop('todo-visible-check.py', "فيه TODO( في نص ظاهر (exit ${rc})")
+    say("بوابة todo-visible-check.py: صفر TODO( في نص ظاهر")
+}
+
+// البوابة تاسك مستقل، ومربوط كـfinalizer على تاسك الـAPK.
+// ليه مش doLast جوه التاسك نفسه: Gradle بيعدّي التاسك UP-TO-DATE في البناء التاني،
+// وdoLast ما بيتنفّذش — يعني بوابة بتشتغل أول مرة بس وبتسكت بعد كده. ده بالظبط
+// العيب اللي كانت البوابة موجودة عشانه. finalizer بيتنفّذ كل مرة، والتاسك نفسه
+// outputs.upToDateWhen { false } عشان ما يتخطاش هو كمان.
+tasks.register('verifyApk') {
+    outputs.upToDateWhen { false }
+    doLast {
+        // بوابة نص المستخدم مش محتاجة APK — بتتنفّذ الأول عشان تمسك العيب بدري.
+        verifyTodoGate()
+        def apks = []
+        def root = new File(verifyBuildDir, 'outputs/apk')
+        if (root.isDirectory()) {
+            root.eachFileRecurse { f -> if (f.isFile() && f.name.endsWith('.apk')) apks << f }
+        }
+        apks = apks.sort { -it.lastModified() }
+        if (apks.isEmpty()) {
+            verifyStop('verify.gradle', "مفيش APK في outputs/apk — مفيش قياس، والمجهول مش صفر")
+        }
+        apks.each { apk ->
+            say("بوابة التحقق على ${apk.name} (${apk.length()} بايت)")
+            verifyDexGate(apk)
+            verifyRClassesGate(apk)
+        }
+        verifyCoverageGate('debug')
+    }
+}
+
+tasks.matching { it.name == 'assembleDebug' || it.name == 'assembleRelease' }.configureEach { t ->
+    t.finalizedBy 'verifyApk'
+}

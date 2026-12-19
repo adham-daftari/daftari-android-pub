@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- هيكل التطبيق: المحتوى فوق، وشريط تنقل سفلي بخمس تابات زي المصلي -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:id="@+id/container"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/space_0"
+        android:layout_weight="1" />
+
+    <LinearLayout
+        android:id="@+id/mh_tabbar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="@dimen/space_60"
+        android:orientation="horizontal"
+        android:background="#FFFFFFFF"
+        android:elevation="@dimen/space_10"
+        android:paddingTop="@dimen/space_7"
+        android:paddingBottom="@dimen/space_5" />
+</LinearLayout>

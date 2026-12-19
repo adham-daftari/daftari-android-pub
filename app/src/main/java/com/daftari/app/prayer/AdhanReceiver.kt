@@ -1,0 +1,183 @@
+package com.daftari.app.prayer
+
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import androidx.core.app.NotificationCompat
+import com.daftari.app.DaftariApp
+import com.daftari.app.MainActivity
+import com.daftari.app.R
+import com.daftari.app.data.Prefs
+
+class AdhanReceiver : BroadcastReceiver() {
+
+    /** وضع السيارة مفعّل؟ الاختيار مخزّن في S154Car عبر SysStore. */
+    private fun carModeOn(ctx: Context): Boolean = try {
+        com.daftari.app.blk2.sys.SysStore(ctx).b("mode_car", false)
+    } catch (e: Throwable) { false }
+
+    private fun hm(ms: Long): String {
+        val c = java.util.Calendar.getInstance(); c.timeInMillis = ms
+        return com.daftari.app.U.digits(String.format(java.util.Locale.ROOT, "%02d:%02d", c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE)))
+    }
+
+    override fun onReceive(ctx: Context, intent: Intent) {
+        com.daftari.app.tools.T.logEvent(ctx, "adhan", "fired")
+        val prayer = intent.getStringExtra(AdhanScheduler.EXTRA_PRAYER) ?: return
+        val kind = intent.getStringExtra(AdhanScheduler.EXTRA_KIND) ?: "adhan"
+        val prefs = Prefs(ctx)
+        if (kind in listOf(PrayerPlus.K_IQAMA, PrayerPlus.K_RESTORE, PrayerPlus.K_DHIKR, PrayerPlus.K_PHRASE, PrayerPlus.K_JUMUAH, PrayerPlus.K_FAST, PrayerPlus.K_BAR)) {
+            try { PrayerPlus.handle(ctx, kind, prayer, prefs) } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+            return
+        }
+        // DHIKR-04 (باتش): أنواع إشعارات الأذكار الجديدة (مراجعة · قراءة · مهام · مناسبات ·
+        // مواعيد · أهداف · دروس · اختبارات) بقت تتعرض. الشاشة بتجدولها بالفعل من الكود بتاعنا؛
+        // السطر ده هو اللي بيخلي الـreceiver يعرضها.
+        if (com.daftari.app.build.dhikr.DhikrNotifs.handle(ctx, kind, prayer)) return
+        // وضع السيارة (S154): الأذان بس هو اللي بيضرب، والباقي بيتكبّت.
+        // «فاكر تحفظ صفحة ٣» مش مفيد وهو سايق؛ الأذان هو اللي يهم. مش كتم كامل — الأذان بيفضل.
+        // سطرين في مكان واحد بدل ما كل مُرسِل يفتكر يفلتر بنفسه.
+        if (kind != "adhan" && carModeOn(ctx)) return
+        val nm = ctx.getSystemService(NotificationManager::class.java)
+        val openPi = PendingIntent.getActivity(ctx, 1, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val builder: NotificationCompat.Builder
+        if (kind == AdhanScheduler.KIND_NAHY) {
+            val start = intent.getLongExtra(AdhanScheduler.EXTRA_NAHY_START, 0L)
+            val end = intent.getLongExtra(AdhanScheduler.EXTRA_NAHY_END, 0L)
+            if (ReminderSound.inQuietNow(prefs)) return
+            val label = when (prayer) {
+                AdhanScheduler.NAHY_FAJR -> "من الفجر إلى الشروق"
+                AdhanScheduler.NAHY_ISTIWA -> "وقت الاستواء"
+                AdhanScheduler.NAHY_ASR -> "من العصر إلى المغرب"
+                else -> ""
+            }
+            val span = if (start > 0 && end > 0) " (" + hm(start) + " – " + hm(end) + ")" else ""
+            val nb = NotificationCompat.Builder(ctx, DaftariApp.CH_REMINDER)
+                .setContentTitle("وقت نهي عن الصلاة")
+                .setContentText(label + span + " — الحكم الشرعي لهذا الوقت: لم يُضف بعد، يحتاج مراجع.")
+                .setStyle(NotificationCompat.BigTextStyle().bigText(label + span + " — الحكم الشرعي لهذا الوقت: لم يُضف بعد، يحتاج مراجع. التطبيق يعرض الوقت فقط ولا يفتي."))
+                .setSmallIcon(R.drawable.ic_prayer)
+                .setContentIntent(openPi).setAutoCancel(true)
+            try { nm.notify(900000 + prayer.hashCode(), nb.build()) } catch (e: SecurityException) {}
+            return
+        }
+        if (kind == AdhanScheduler.KIND_EXIT) {
+            val end = intent.getLongExtra(AdhanScheduler.EXTRA_WINDOW_END, 0L)
+            val mins = if (end > 0) ((end - System.currentTimeMillis()) / 60_000L).coerceAtLeast(0L) else 0L
+            val nb = NotificationCompat.Builder(ctx, DaftariApp.CH_REMINDER)
+                .setContentTitle("باقي على خروج وقت " + prayer)
+                .setContentText("باقي " + com.daftari.app.U.digits(mins.toString()) + " دقيقة على خروج وقت " + prayer)
+                .setSmallIcon(R.drawable.ic_prayer)
+                .setContentIntent(openPi).setAutoCancel(true)
+            try { nm.notify(910000 + prayer.hashCode(), nb.build()) } catch (e: SecurityException) {}
+            return
+        }
+        if (kind == "reminder") {
+            // وقت الأذان الفعلي للصلاة دي + اسم المدينة، عشان {الوقت} و{المدينة} يتملوا بقيم حقيقية.
+            val adhanTime = try {
+                val t = com.daftari.app.prayer.PrayerEngine.timesFor(prefs, java.time.LocalDate.now())[prayer]
+                if (t != null) hm(t.time) else ""
+            } catch (e: Throwable) { "" }
+            val city = try { prefs.cityName } catch (e: Throwable) { "" }
+            val own = ReminderSound.play(ctx, "pre")
+            builder = NotificationCompat.Builder(ctx, if (own) ReminderSound.CH_Q else DaftariApp.CH_REMINDER)
+                // نص الإشعار بقى من القوالب المعتمدة (NotifTemplates) — المفتاحين
+                // s34_title/s34_body بقى لهم قارئ حقيقي هنا، ومفيش محرر نص حر.
+                .setContentTitle(com.daftari.app.prayer.NotifTemplates.render(
+                    com.daftari.app.prayer.NotifTemplates.title(ctx), prayer, adhanTime, city))
+                .setContentText(com.daftari.app.prayer.NotifTemplates.render(
+                    com.daftari.app.prayer.NotifTemplates.body(ctx), prayer, adhanTime, city))
+                .setSmallIcon(R.drawable.ic_prayer)
+                .setContentIntent(openPi).setAutoCancel(true)
+        } else if (kind == "todo") {
+            val own = ReminderSound.playAlert(ctx, "todo")
+            builder = NotificationCompat.Builder(ctx, if (own) ReminderSound.CH_Q else DaftariApp.CH_REMINDER)
+                .setContentTitle("تذكير بمهمة")
+                .setContentText(prayer)
+                .setSmallIcon(R.drawable.ic_adhkar)
+                .setContentIntent(openPi).setAutoCancel(true)
+            try { nm.notify(prayer.hashCode() + 700000, builder.build()) } catch (e: SecurityException) {}
+            return
+        } else if (kind == AdhanScheduler.KIND_MED) {
+            // تذكير جرعة دواء (P12). قناة التذكيرات، وبلا صوت أذان، وبلا إعادة جدولة بعده.
+            val medId = intent.getStringExtra(AdhanScheduler.EXTRA_MED_ID) ?: prayer
+            val at = intent.getStringExtra(AdhanScheduler.EXTRA_MED_TIME) ?: ""
+            val body = (if (at.isBlank()) "وقت الجرعة." else "الجرعة المجدولة الساعة " + at + ".") +
+                " الإشعار تذكير مش سجل — التطبيق مش بيسجّل إنك أخدت الجرعة."
+            builder = NotificationCompat.Builder(ctx, DaftariApp.CH_REMINDER)
+                .setContentTitle("جرعة: " + prayer)
+                .setContentText(body)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                .setSmallIcon(R.drawable.ic_adhkar)
+                .setContentIntent(openPi).setAutoCancel(true)
+            try { nm.notify(800000 + (medId.hashCode() and 0xFFFFFF), builder.build()) } catch (e: SecurityException) {}
+            return
+        } else if (kind == "kanz") {
+            val ownKanz = ReminderSound.playAlert(ctx, "kanz")
+            val body = "وقت ورد الكنز الذي اخترته. افتح الكنز وأكمل عدّاد اليوم. هذا الإشعار تذكير بالوقت فقط وبلا حكم شرعي."
+            builder = NotificationCompat.Builder(ctx, if (ownKanz) ReminderSound.CH_Q else DaftariApp.CH_REMINDER)
+                .setContentTitle("تذكير بورد الكنز")
+                .setContentText(body)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                .setSmallIcon(R.drawable.ic_adhkar)
+                .setContentIntent(openPi).setAutoCancel(true)
+        } else if (kind == "hifz") {
+            val ownHifz = ReminderSound.playAlert(ctx, "hifz")
+            val body = "وقت ورد التحفيظ اليومي. افتح التحفيظ وكمّل المراجعة. الإشعار تذكير بالوقت فقط."
+            builder = NotificationCompat.Builder(ctx, if (ownHifz) ReminderSound.CH_Q else DaftariApp.CH_REMINDER)
+                .setContentTitle("تذكير بالتحفيظ")
+                .setContentText(body)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                .setSmallIcon(R.drawable.ic_adhkar)
+                .setContentIntent(openPi).setAutoCancel(true)
+        } else if (kind == "adhkar") {
+            val ownAdh = ReminderSound.playAlert(ctx, "adhkar")
+            builder = NotificationCompat.Builder(ctx, if (ownAdh) ReminderSound.CH_Q else DaftariApp.CH_REMINDER)
+                .setContentTitle(prayer)
+                .setContentText("وقت " + prayer + "، افتح دفتري واقرأها بعدّاد")
+                .setSmallIcon(R.drawable.ic_adhkar)
+                .setContentIntent(openPi).setAutoCancel(true)
+        } else {
+            val custom = try { AdhanStore.fileFor(ctx, prayer) } catch (e: Throwable) { null }
+            val choice = prefs.adhanChoice(prayer)
+            // «اهتزاز» بيستخدم القناة اللي من غير اهتزاز، لأن النمط المخصص لكل صلاة
+            // هو اللي بيهزّ (ITM-0202). لو الاتنين اشتغلوا مع بعض، المستخدم بيحس بزوزتين.
+            // `adhanChoice` مابياخدش غير "default" و"silent" ومعرّفات الشيوخ — حوار الإعدادات
+            // (`AdhanSettingsFragment.choose`) مابيعرضش «اهتزاز» أصلًا، و`setAdhanChoice` مابيتنادى
+            // من مكان تاني غير التصفير. فالفرع ده كان مستحيل يتحقق. الاهتزاز الحقيقي في `adhanMode`.
+            val ch = if (choice == "silent") DaftariApp.CH_SILENT else if (custom == null && prefs.adhanMode(prayer) == "vibrate") DaftariApp.CH_VIBRATE_PATTERN else if (custom != null) DaftariApp.CH_VIBRATE else when (prefs.adhanMode(prayer)) {
+                "short" -> DaftariApp.CH_SHORT
+                "silent" -> DaftariApp.CH_SILENT
+                else -> DaftariApp.CH_FULL
+            }
+            // ITM-0129 (باتش): أذان الفجر بيفتح شاشة المهمة بدل الرئيسية العامة،
+            // والباقي زي ما هو. الشاشة موجودة: build/pray/PrayFajrMission.kt.
+            val adhanPi = if (prayer == AdhanHaptics.FAJR) PendingIntent.getActivity(ctx, 2,
+                Intent(ctx, MainActivity::class.java).putExtra("tab", "fajr_mission"),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE) else openPi
+            builder = NotificationCompat.Builder(ctx, ch)
+                .setContentTitle("حان الآن وقت صلاة " + prayer)
+                .setContentText(if (prayer == AdhanHaptics.FAJR) "اضغط للمهمة قبل ما تسكّت المنبّه" else "اضغط لفتح دفتري")
+                .setSmallIcon(R.drawable.ic_prayer)
+                .setContentIntent(adhanPi).setAutoCancel(true)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+        }
+        try { nm.notify(prayer.hashCode() + (if (kind == "reminder") 500000 else 0), builder.build()) } catch (e: SecurityException) {}
+        // ITM-0202: نمط اهتزاز مختلف لكل صلاة. في وضع «اهتزاز» الإشعار بيروح على
+        // CH_VIBRATE_PATTERN اللي من غير اهتزاز، فالنمط ده هو اللي بيهزّ — مرة واحدة.
+        if (kind == "adhan" && prefs.adhanMode(prayer) == "vibrate") {
+            AdhanHaptics.vibrate(ctx, prayer)
+        }
+        // ITM-0202 (باتش): وميض الكاميرا كإشارة بصرية مع الأذان. نفس شرط الاهتزاز،
+        // و٣ ومضات. لو الجهاز بلا كاميرا أو الإذن مقفول، الدالة بترجع false بهدوء.
+        if (kind == "adhan" && prefs.adhanMode(prayer) == "vibrate") {
+            try { com.daftari.app.build.pray.FlashSignal.flash(ctx, 3) } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+        }
+        if (kind == "adhan" && prefs.adhanChoice(prayer) != "silent") {
+            try { AdhanStore.fileFor(ctx, prayer)?.let { AdhanPlayService.play(ctx, it, "صلاة " + prayer) } } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+        }
+        AdhanScheduler.reschedule(ctx)
+    }
+}

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- مفاتيح الحالة من spec الوكيل — تُضاف إلى app/src/main/res/values/strings.xml -->
+    <string name="state_empty_title">لسه مفيش %1$s</string>
+    <string name="state_empty_body">%1$s</string>
+    <string name="state_error_title">حصلت مشكلة</string>
+    <string name="state_error_body">حاول تاني بعد شوية. لو المشكلة كملت، ابعتلنا سجل الأعطال من الإعدادات.</string>
+    <string name="state_error_retry">حاول تاني</string>
+    <string name="state_loading">بيتم تحميل %1$s</string>
+    <string name="state_offline_title">لا يوجد اتصال بالإنترنت</string>
+    <string name="state_offline_body">%1$s محتاج اتصال في أول مرة. بعد كده بيشتغل بلا إنترنت.</string>
+    <string name="state_offline_retry">حاول تاني</string>
+</resources>

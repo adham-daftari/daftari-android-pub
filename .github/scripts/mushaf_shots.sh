@@ -1,0 +1,198 @@
+#!/usr/bin/env bash
+# لقطات المصحف النصي: مقاس الشاشة والتكبير والوضع الليلي والتجويد.
+# كل لقطة من جهاز حقيقي (إموليتور)، مش من الكود.
+# المقاس بقى مضاعف (mushafZoom) على مقاس ملء الشاشة اللي التطبيق بيحسبه بنفسه،
+# فالسكربت بيحط المضاعف في SharedPreferences قبل كل تشغيل.
+set +e
+W="${GITHUB_WORKSPACE:-$PWD}"
+OUT="$W/mushaf-shots"; mkdir -p "$OUT"
+
+adb shell settings put global window_animation_scale 0
+adb shell settings put global transition_animation_scale 0
+adb shell settings put global animator_duration_scale 0
+
+adb install -r apk/app-debug.apk
+echo "INSTALL_EXIT=$?"
+adb shell am start -n com.daftari.app/.MainActivity >/dev/null 2>&1
+sleep 12
+adb shell am force-stop com.daftari.app >/dev/null 2>&1
+sleep 1
+
+# $1 = mushafZoom · $2 = tajweedColors 0/1 · $3 = themeMode (0 تلقائي · 1 نهاري · 2 ليلي) · $4 = mushafPage
+setprefs() {
+  cat > /tmp/daftari.xml <<EOF
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <float name="mushafZoom" value="$1" />
+    <boolean name="mushafImages" value="false" />
+    <boolean name="tajweedColors" value="$2" />
+    <int name="themeMode" value="$3" />
+    <int name="mushafPage" value="$4" />
+    <int name="mushafFont" value="0" />
+</map>
+EOF
+  adb push /tmp/daftari.xml /data/local/tmp/daftari.xml >/dev/null 2>&1
+  adb shell "run-as com.daftari.app sh -c 'cat /data/local/tmp/daftari.xml > shared_prefs/daftari.xml'"
+}
+
+shoot() { # $1 name · $2 zoom · $3 taj · $4 theme · $5 page
+  adb shell am force-stop com.daftari.app >/dev/null 2>&1
+  sleep 1
+  setprefs "$2" "$3" "$4" "$5"
+  adb shell am start -n com.daftari.app/.MainActivity --es route MushafFragment >/dev/null 2>&1
+  # ١٤ ثانية مش ٩: حفص.json ٣ ميجا بيتقرا مرة واحدة على IO عند فتح الشاشة،
+  # واللقطة عند ٩ كانت بتاخد الشاشة قبل ما الأسطر ترسم.
+  sleep 14
+  adb exec-out screencap -p > "$OUT/$1.png"
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml "$OUT/$1.xml" >/dev/null 2>&1
+  echo "SHOT $1 size=$(adb shell wm size | tr -d '\r') density=$(adb shell wm density | tr -d '\r') png=$(stat -c%s "$OUT/$1.png" 2>/dev/null)"
+}
+
+# مقاس الشاشة: `wm size` بيفشل بصمت لو الإموليتور لسه مش جاهز، وده اللي حصل —
+# كل اللقطات طلعت 320x640 وأنا حسبت إنها تلات أجهزة. دلوقتي بنتأكد وبنعيد المحاولة.
+setsize() {
+  for try in 1 2 3 4 5; do
+    adb shell wm size "$1" >/dev/null 2>&1
+    adb shell wm density "$2" >/dev/null 2>&1
+    sleep 2
+    local cur
+    cur=$(adb shell wm size 2>/dev/null | tr -d '\r')
+    echo "SETSIZE try=$try want=$1 got=$cur"
+    case "$cur" in *"Override size: $1"*) return 0;; esac
+    sleep 3
+  done
+  echo "SETSIZE_FAILED want=$1 got=$(adb shell wm size 2>/dev/null | tr -d '\r')"
+  return 1
+}
+
+# لقطة مسار عام (مش المصحف) — نفس الشاشة والتحقق بالصورة.
+route_shot() { # $1 name · $2 route
+  adb shell am force-stop com.daftari.app >/dev/null 2>&1
+  sleep 1
+  adb shell am start -n com.daftari.app/.MainActivity --es route "$2" >/dev/null 2>&1
+  sleep 10
+  adb exec-out screencap -p > "$OUT/$1.png"
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml "$OUT/$1.xml" >/dev/null 2>&1
+  echo "SHOT $1 route=$2 png=$(stat -c%s "$OUT/$1.png" 2>/dev/null)"
+}
+
+echo "DEVICE=${DEVICE:-phone} SIZE=$(adb shell wm size | tr -d '\r') DENSITY=$(adb shell wm density | tr -d '\r')"
+
+# ١٩ ديسمبر ٢٠٢٦ — الـlogcat كان بيتفِرّغ في آخر مسار الموبايل بس، فجولة التابلت
+# ما كانش معاها ولا قياس: الأرقام كانت بتتقال من غير دليل. دلوقتي الاتنين بيتفرّغوا،
+# والجولة بتفشل لو مفيش قياس أو لو لقطة ملء الشاشة (zoom=1.0) طلعت مقطوعة.
+dump_logs() {
+  adb logcat -d > "$OUT/logcat-mushaf.txt" 2>/dev/null
+  echo "LOGCAT_LINES=$(wc -l < "$OUT/logcat-mushaf.txt" 2>/dev/null)"
+  echo "DAFTARI_LINES=$(grep -c DAFTARI_LINES "$OUT/logcat-mushaf.txt" 2>/dev/null)"
+  echo "DAFTARI_FIT=$(grep -c DAFTARI_FIT "$OUT/logcat-mushaf.txt" 2>/dev/null)"
+  echo "=== DAFTARI_LINES ==="; grep -h DAFTARI_LINES "$OUT/logcat-mushaf.txt" 2>/dev/null | head -30
+  echo "=== DAFTARI_FIT ==="; grep -h DAFTARI_FIT "$OUT/logcat-mushaf.txt" 2>/dev/null | head -30
+  local fit_n bad_n
+  fit_n=$(grep -h DAFTARI_FIT "$OUT/logcat-mushaf.txt" 2>/dev/null | grep -c 'zoom=1.0')
+  bad_n=$(grep -h DAFTARI_FIT "$OUT/logcat-mushaf.txt" 2>/dev/null | grep 'zoom=1.0' | grep -c 'fits=false')
+  echo "FIT_CHECK zoom1=${fit_n:-0} bad=${bad_n:-0}"
+  if [ "${fit_n:-0}" -lt 1 ]; then
+    echo "FIT_CHECK=UNKNOWN — مفيش قياس DAFTARI_FIT خالص."
+    return 1
+  fi
+  if [ "${bad_n:-0}" -gt 0 ]; then
+    echo "FIT_CHECK=FAILED — لقطة ملء الشاشة طلعت مقطوعة:"
+    grep -h DAFTARI_FIT "$OUT/logcat-mushaf.txt" 2>/dev/null | grep 'zoom=1.0' | grep 'fits=false'
+    return 1
+  fi
+  return 0
+}
+
+if [ "${DEVICE:-phone}" = "tablet" ]; then
+  # ---------- تابلت: بروفايل Nexus 10 (2560×1600) ----------
+  shoot tablet-fit-fatiha     1.0 1 0 1
+  shoot tablet-fit-baqara     1.0 1 0 2
+  shoot tablet-fit-night      1.0 1 2 1
+  dump_logs || exit 1
+  adb shell am force-stop com.daftari.app >/dev/null 2>&1
+  echo "MUSHAF_SHOTS=$(ls "$OUT"/*.png 2>/dev/null | wc -l)"
+  exit 0
+fi
+
+# ---------- موبايل طولي (pixel_6: 1080×2400) ----------
+shoot phone-fit-fatiha      1.0 1 0 1
+shoot phone-zoom13-fatiha   1.3 1 0 1
+shoot phone-zoom20-fatiha   2.0 1 0 1
+shoot phone-fit-notaj       1.0 0 0 1
+shoot phone-fit-night       1.0 1 2 1
+shoot phone-fit-baqara      1.0 1 0 2
+shoot phone-zoom20-baqara   2.0 1 0 2
+shoot phone-fit-night-baqara 1.0 1 2 2
+
+# ---------- السبحة: آخر سطر كامل ولا مقصوص تحت شريط التابات ----------
+route_shot sabha-fit SabhaFragment
+
+# ---------- ٢) موبايل بالعرض ----------
+# ١٩ ديسمبر ٢٠٢٦ — الجولة اللي فاتت: `LANDSCAPE_PROBE=2400x1080` (الدوران اشتغل)
+# **واللقطة طلعت ١٠٨٠×٢٤٠٠**، والهارنس قال `LANDSCAPE=OK`. السبب: الدوران كان بيتم
+# والتطبيق مقفول، وأول ما الشاشة بتفتح بيرجع طولي. فالدوران دلوقتي بيتم **بعد** فتح
+# الشاشة، والتحقق على أبعاد الـPNG نفسه لكل لقطة، والجولة بتفشل لو طلعت طولية.
+landscape_failed=0
+rot() {
+  adb shell settings put system accelerometer_rotation 0 >/dev/null 2>&1
+  adb shell settings put system user_rotation "$1" >/dev/null 2>&1
+  adb shell cmd window user-rotation lock "$1" >/dev/null 2>&1
+  sleep 3
+}
+png_wh() {
+  python3 -c "import struct;d=open('$1','rb').read(33);print('%dx%d'%struct.unpack('>II',d[16:24]))" 2>/dev/null
+}
+shot_landscape() { # $1 name · $2 page
+  adb shell am force-stop com.daftari.app >/dev/null 2>&1
+  sleep 1
+  setprefs 1.0 1 0 "$2"
+  adb shell am start -n com.daftari.app/.MainActivity --es route MushafFragment >/dev/null 2>&1
+  sleep 14
+  rot 1
+  sleep 2
+  adb exec-out screencap -p > "$OUT/$1.png"
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml "$OUT/$1.xml" >/dev/null 2>&1
+  local wh; wh=$(png_wh "$OUT/$1.png")
+  SHOT_WH="$wh"
+  echo "SHOT $1 landscape wh=${wh:-none} png=$(stat -c%s "$OUT/$1.png" 2>/dev/null)"
+}
+check_landscape() { # $1 name · $2 wh
+  local w h
+  w=$(printf '%s' "$2" | cut -dx -f1); h=$(printf '%s' "$2" | cut -dx -f2)
+  case "$w$h" in ''|*[!0-9]*) w=0; h=0 ;; esac
+  if [ "$w" -gt "$h" ] && [ "$h" -gt 0 ]; then
+    echo "ORIENT_OK $1 ${w}x${h}"
+  else
+    echo "ORIENT_FAILED $1 ${2:-none} — لقطة اسمها لاندسكيب ومقاسها مش عرض>طول."
+    landscape_failed=1
+  fi
+}
+shot_landscape landscape-fit-fatiha 1; check_landscape landscape-fit-fatiha "$SHOT_WH"
+shot_landscape landscape-fit-baqara 2; check_landscape landscape-fit-baqara "$SHOT_WH"
+rot 0
+adb shell settings put system accelerometer_rotation 1 >/dev/null 2>&1
+sleep 2
+
+# ٣) الـlogcat: DAFTARI_LINES وDAFTARI_FIT — الأرقام اللي بتقول «داخل» ولا «مقطوع».
+fit_ok=0; dump_logs && fit_ok=1
+
+adb shell wm size reset >/dev/null 2>&1
+adb shell wm density reset >/dev/null 2>&1
+adb shell am force-stop com.daftari.app >/dev/null 2>&1
+echo "MUSHAF_SHOTS=$(ls "$OUT"/*.png 2>/dev/null | wc -l)"
+# لقطة ناقصة أو مسمّاة غلط أو قياس مقطوع = الجولة بتفشل بدل ما تعدّي بصمت.
+if [ "${landscape_failed:-0}" = "1" ]; then
+  echo "LANDSCAPE=FAILED — لقطات العرض ما اتاخدتش أو طلعت طولية."
+  exit 1
+fi
+echo "LANDSCAPE=OK"
+if [ "${fit_ok:-0}" != "1" ]; then
+  echo "FIT=FAILED — القياس ناقص أو فيه لقطة مقطوعة."
+  exit 1
+fi
+echo "FIT=OK"
+exit 0

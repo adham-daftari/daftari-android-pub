@@ -1,0 +1,136 @@
+name: Sweep all routes
+
+# جولة كل المسارات على إموليتور حقيقي — **يدوي بس**.
+# ٤٨٧ route × ٦٫٩ ثانية ≈ ٥٦ دقيقة لو job واحد، فبنقسّمهم على ٣ مشغّلات
+# بالتوازي (~١٩ دقيقة للـjob) ونجمّع التقرير في job رابع.
+#
+# ليه مش على كل push: الجولة بتاخد ~٢٥ دقيقة جداري، والبناء العادي بيكفي
+# للتغييرات اليومية. شغّلها لما تحب تتأكد إن كل شاشة بتفتح.
+
+on:
+  workflow_dispatch:
+    inputs:
+      wait_seconds:
+        description: "ثواني الانتظار بعد فتح كل route"
+        required: false
+        default: "4"
+
+concurrency:
+  group: sweep-all-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # نفس نسخة البناء اللي في build-debug-apk.yml بالحرف: Java 11 وGradle 7.6.4.
+      # جرّبت Java 17 + ./gradlew وطلع exit 127 (المستودع مفيهوش gradlew).
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '7.6.4'
+
+      - name: Assemble debug
+        run: gradle --no-daemon --stacktrace :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: sweep-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  sweep:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: sweep-apk
+          path: apk
+
+      - name: Install measurement deps
+        run: python3 -m pip install --quiet pillow
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Sweep part ${{ matrix.part }}
+        env:
+          ROUTE_WAIT: ${{ github.event.inputs.wait_seconds }}
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: default
+          arch: x86_64
+          disable-animations: true
+          # الأسطر بتتنفّذ كل واحد في shell لوحده، فكل الخطوات في ملف واحد.
+          script: bash .github/scripts/sweep_part.sh ${{ matrix.part }}
+
+      - name: Upload part ${{ matrix.part }}
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sweep-part-${{ matrix.part }}
+          path: |
+            routes-report-${{ matrix.part }}.csv
+            routes-shots-${{ matrix.part }}/*.png
+            routes-shots-${{ matrix.part }}/*.xml
+          if-no-files-found: warn
+          retention-days: 3
+
+  merge:
+    needs: sweep
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sweep-part-*
+          path: parts
+
+      - name: Merge reports and shots
+        run: |
+          mkdir -p routes-shots
+          first=1
+          for p in parts/sweep-part-*/routes-report-*.csv; do
+            [ -f "$p" ] || continue
+            if [ "$first" -eq 1 ]; then cat "$p" > routes-report.csv; first=0
+            else tail -n +2 "$p" >> routes-report.csv; fi
+          done
+          for d in parts/sweep-part-*/routes-shots-*; do
+            [ -d "$d" ] && cp -n "$d"/* routes-shots/ 2>/dev/null
+          done
+          echo "ROWS=$(wc -l < routes-report.csv)"
+          echo "SHOTS=$(ls routes-shots/*.png 2>/dev/null | wc -l)"
+          python3 tools/verify/report-summary.py routes-report.csv
+
+      - name: Upload merged report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: routes-report-all
+          path: |
+            routes-report.csv
+            routes-shots/*.png
+            routes-shots/*.xml
+          if-no-files-found: warn
+          retention-days: 3

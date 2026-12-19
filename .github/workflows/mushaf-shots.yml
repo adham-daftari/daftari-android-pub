@@ -1,0 +1,85 @@
+name: Mushaf shots
+
+# لقطات المصحف النصي على إموليتور: أحجام الخط، الوضع الليلي، التجويد.
+# يدوي — مش على كل push، لأن الجولة الكاملة (~٢٥ دقيقة) بتغطي الباقي.
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # نفس نسخة البناء في build-debug-apk.yml: Java 11 + Gradle 7.6.4 (المستودع مفيهوش gradlew).
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '7.6.4'
+
+      - name: Assemble debug
+        run: gradle --no-daemon --stacktrace :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mushaf-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  shots:
+    needs: build
+    runs-on: ubuntu-latest
+    # ١٩ ديسمبر ٢٠٢٦: `adb shell wm size` فشل على الإموليتور (٥ محاولات،
+    # Physical size: 320x640 ما اتغيّرش)، فكل اللقطات طلعت من نفس الجهاز الصغير
+    # و«لاندسكيب» و«تابلت» كانوا نسخ من بعض. المقاس بقى من بروفايل الـAVD نفسه.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - device: phone
+            profile: pixel_6
+          - device: tablet
+            profile: Nexus 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: mushaf-apk
+          path: apk
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Capture mushaf shots (${{ matrix.device }})
+        env:
+          DEVICE: ${{ matrix.device }}
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: default
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          disable-animations: true
+          script: bash .github/scripts/mushaf_shots.sh
+
+      - name: Upload shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mushaf-shots-${{ matrix.device }}
+          path: |
+            mushaf-shots/*.png
+            mushaf-shots/*.xml
+            mushaf-shots/logcat-mushaf.txt
+          if-no-files-found: warn
+          retention-days: 7

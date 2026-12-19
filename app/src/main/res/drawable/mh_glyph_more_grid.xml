@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- شبكة ٢×٢ = تاب «المزيد» في الشريط السفلي.
+     **ليه ملف مستقل ومانستبدلش mh_glyph_more:** الاسم القديم (٣ نقط) بيخدم
+     ٨ مواضع تانية — «بحث في كل شيء» في Doors.kt:86، و«عن دفتري» و«جولة في
+     التطبيق» في ReviewedMoreScreen.kt:198,200، و«الأرقام» MoreFragment.kt:142،
+     و«الأبواب» MoslayHomeFragment.kt:616، وتصنيفات في MoreFragment.kt:256
+     وDoors.kt:120. شبكة ٢×٢ مش رمز بحث. نفس استثناء mh_glyph_mihrab
+     (اتعمل مستقل عشان mh_glyph_azkar بيخدم ٩ مواضع).
+
+     **الوزن اتقاس مش اتخمّن** بـtools/verify/tabbar-weight.py (بكسلات مش
+     خلفية ÷ مساحة صندوق ٢٦×٢٦)، من لقطة الرئيسية على إموليتور حقيقي:
+       اليوم ٥٣٫١٪ (تاب مختار، خلفيته فاتحة) · العلم ٣٧٫٣٪ · العبادة ٣٦٫٧٪
+       القرآن ٣٢٫٨٪ · المزيد ٧٫١٪ قبل التغيير.
+     النقط المفتوحة وزنها خُمس جيرانها، فالشريط كان بيبان مخلوط.
+
+     **ليه ٦٫٢ بسماكة ١٫٧٥:** الوزن بيتناسب مع طول الحدود الكلي. المحراب طوله
+     ~٧٠ وحدة وقاس ٣٦٫٧٪. النسخة الأولى (٦ بسماكة ١٫٥، طول ~١٢٨) قاست ٢٨٫٤٪ —
+     أقل من المدى. النسخة دي طولها ~١٥٤ وحدة، فالوزن المفروض ٣٤٪ تقريبًا.
+     الرقم بيتقاس في كل بناء، وهو الحكم مش العين.
+
+     fill=none، نهايات وزوايا مدورة. اللون من setColorFilter وقت التشغيل. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.75"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M4.9,3.3 H7.9 A1.6,1.6 0 0 1 9.5,4.9 V7.9 A1.6,1.6 0 0 1 7.9,9.5 H4.9 A1.6,1.6 0 0 1 3.3,7.9 V4.9 A1.6,1.6 0 0 1 4.9,3.3 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.75"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M16.1,3.3 H19.1 A1.6,1.6 0 0 1 20.7,4.9 V7.9 A1.6,1.6 0 0 1 19.1,9.5 H16.1 A1.6,1.6 0 0 1 14.5,7.9 V4.9 A1.6,1.6 0 0 1 16.1,3.3 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.75"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M4.9,14.5 H7.9 A1.6,1.6 0 0 1 9.5,16.1 V19.1 A1.6,1.6 0 0 1 7.9,20.7 H4.9 A1.6,1.6 0 0 1 3.3,19.1 V16.1 A1.6,1.6 0 0 1 4.9,14.5 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="1.75"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M16.1,14.5 H19.1 A1.6,1.6 0 0 1 20.7,16.1 V19.1 A1.6,1.6 0 0 1 19.1,20.7 H16.1 A1.6,1.6 0 0 1 14.5,19.1 V16.1 A1.6,1.6 0 0 1 16.1,14.5 Z" />
+</vector>

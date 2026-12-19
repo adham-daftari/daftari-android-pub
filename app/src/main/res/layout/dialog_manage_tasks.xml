@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:padding="@dimen/space_l">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="إدارة المهام الثابتة" android:textColor="@color/heading" android:textSize="@dimen/text_17" android:textStyle="bold" />
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="اسحب ≡ لإعادة الترتيب، ✕ للحذف" android:textColor="@color/muted" android:textSize="@dimen/text_14" android:layout_marginTop="@dimen/space_2" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/rvManage"
+        android:layout_width="match_parent" android:layout_height="@dimen/space_280" android:layout_marginTop="@dimen/space_s" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <EditText android:id="@+id/etNewTask" android:layout_width="@dimen/space_0" android:layout_weight="1" android:layout_height="wrap_content"
+            android:hint="مهمة جديدة (كلمة أو كلمتين)" android:textSize="@dimen/text_14" android:inputType="text" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnAddTask"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="@dimen/space_48" android:text="إضافة" android:textSize="@dimen/text_13" app:cornerRadius="@dimen/space_22" />
+    </LinearLayout>
+</LinearLayout>

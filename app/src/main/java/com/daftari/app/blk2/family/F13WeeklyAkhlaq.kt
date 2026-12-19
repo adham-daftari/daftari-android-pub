@@ -1,0 +1,31 @@
+package com.daftari.app.blk2.family
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.fragment.app.Fragment
+
+/**
+ * F13WeeklyAkhlaq — خُلق الأسبوع للأسرة.
+ *
+ * الهيكل بس: التصنيفات والبنود بيدخلها المراجع بأسمائها ومصادرها.
+ * العدد المستهدف (0) من سجل المشروع، وكل بند لسه من غير مصدر بيظهر «محتاج مصدر».
+ */
+class F13WeeklyAkhlaq : Fragment() {
+    override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
+        val ctx = requireContext()
+        val store = FStore(ctx)
+        return Library.page(
+            ctx, "خُلق الأسبوع للأسرة", null,
+            store, "f13weeklyakhlaq",
+            0,
+            "بند",
+            { recreate() }
+        )
+    }
+
+    private fun recreate() {
+        try { parentFragmentManager.beginTransaction().detach(this).attach(this).commit() } catch (e: Throwable) {}
+    }
+}

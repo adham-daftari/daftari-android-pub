@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v8: صف سورة — 56dp، اسم بخط أميري، زر استماع 40dp -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:gravity="center_vertical" android:minHeight="@dimen/space_56"
+    android:paddingTop="@dimen/space_6" android:paddingBottom="@dimen/space_6" android:background="?attr/selectableItemBackground">
+    <TextView android:id="@+id/tvSuraName" android:layout_width="@dimen/space_0" android:layout_weight="1" android:layout_height="wrap_content"
+        android:textSize="@dimen/text_18" android:textColor="@color/ink" android:fontFamily="@font/amiri" />
+    <TextView android:id="@+id/tvSuraInfo" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textSize="@dimen/text_14" android:textColor="@color/muted" android:layout_marginStart="@dimen/space_s" android:layout_marginEnd="@dimen/space_s" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/btnPlay"
+        style="@style/Widget.MaterialComponents.Button.TextButton"
+        android:layout_width="wrap_content" android:layout_height="@dimen/space_40" android:minWidth="@dimen/space_0"
+        android:paddingStart="@dimen/space_10" android:paddingEnd="@dimen/space_10" android:insetTop="@dimen/space_0" android:insetBottom="@dimen/space_0"
+        android:text="استماع" android:textSize="@dimen/text_14" android:textColor="@color/heading"
+        android:textAllCaps="false" app:cornerRadius="@dimen/space_xl" />
+</LinearLayout>

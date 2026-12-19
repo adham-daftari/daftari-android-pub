@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    رموز التصميم — نسخة الوضع الليلي (١٦ ديسمبر ٢٠٢٦).
+    كل قيمة هنا مأخوذة من values-night/colors.xml (صفر لون جديد):
+    cream #12100E · card #1B1815 · soft #242019 · ink #F2EDE3 · muted #BFB6A4
+    gold #D9B44A · navy_dark #14211C · line #3A342B
+    السبب: themes.xml بيقرا @color/c_bg و@color/c_cream، والاتنين كانوا في
+    values/design_tokens.xml بلا نسخة ليلية — فالواجهة كانت داكنة دايمًا (c_bg #0A1224).
+-->
+<resources>
+    <color name="c_bg">#12100E</color>
+    <color name="c_card">#1B1815</color>
+    <color name="c_cream">#12100E</color>
+    <color name="c_cream2">#242019</color>
+    <color name="c_gold">#D9B44A</color>
+    <color name="c_gold2">#D9B44A</color>
+    <color name="c_gold_dim">#D9B44A</color>
+    <color name="c_ink">#F2EDE3</color>
+    <color name="c_ink2">#BFB6A4</color>
+    <color name="c_muted">#BFB6A4</color>
+    <color name="c_sub">#BFB6A4</color>
+    <color name="c_lapis">#14211C</color>
+    <color name="c_green">#14211C</color>
+    <color name="c_hair">#38C9A227</color>
+</resources>

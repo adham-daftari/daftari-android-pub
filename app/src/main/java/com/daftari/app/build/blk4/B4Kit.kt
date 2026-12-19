@@ -1,0 +1,347 @@
+package com.daftari.app.build.blk4
+
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import com.daftari.app.R
+
+/**
+ * عدة بناء الحزمة ٤ (شاشات ٨٠–٩٨) على لوحة التصميم الجديدة:
+ * كحلي غامق للصفحة + كروت كريمي + ذهبي للتأكيد + دوائر زرقاء للأيقونات.
+ * كل القيم من res/values/colors.xml (c_*) — مفيش قيمة لون جديدة هنا.
+ */
+object B4 {
+    fun dp(c: Context, v: Int): Int = (v * c.resources.displayMetrics.density).toInt()
+
+    // ربط الرموز: الأسماء دي هي نقطة التحويل الوحيدة في الحزمة.
+    // المطلوب عند الدمج: navy → R.color.c_bg (#0A1224) · cream → R.color.c_card (#F8F1E0)
+    // · gold → R.color.c_gold (#C9A227) · blue → R.color.c_lapis (#1E3A6E).
+    // لحد ما توكنات design_tokens.xml تبقى موجودة، القيم الحالية هي أقرب توكنات c_* متاحة.
+    fun navy(c: Context) = c.getColor(R.color.c_0b1b3a)
+    fun cream(c: Context) = c.getColor(R.color.c_fbf6e9)
+    fun gold(c: Context) = c.getColor(R.color.c_c9a227)
+    fun blue(c: Context) = c.getColor(R.color.c_24446e)
+    fun ink(c: Context) = c.getColor(R.color.c_10253f)
+    fun muted(c: Context) = c.getColor(R.color.c_6b7280)
+    fun line(c: Context) = c.getColor(R.color.c_e8e1d4)
+    fun soft(c: Context) = c.getColor(R.color.c_f2ede3)
+    fun ok(c: Context) = c.getColor(R.color.c_2e7d4f)
+    fun bad(c: Context) = c.getColor(R.color.c_9b2c2c)
+    fun onNavySoft(c: Context) = c.getColor(R.color.c_9fcbe4)
+
+    fun font(c: Context, id: Int, fallback: String = "sans-serif"): Typeface =
+        try { c.resources.getFont(id) } catch (e: Throwable) { Typeface.create(fallback, Typeface.NORMAL) }
+
+    fun rounded(c: Context, fill: Int, radius: Int, stroke: Int? = null, strokeWidth: Int = 1): GradientDrawable =
+        GradientDrawable().apply {
+            setColor(fill); cornerRadius = dp(c, radius).toFloat()
+            if (stroke != null) setStroke(dp(c, strokeWidth), stroke)
+        }
+
+    fun text(c: Context, s: String, size: Float, color: Int, bold: Boolean = false, amiri: Boolean = false): TextView =
+        TextView(c).apply {
+            text = s; textSize = size; setTextColor(color); gravity = Gravity.CENTER_VERTICAL or Gravity.START
+            typeface = when {
+                amiri -> font(c, R.font.amiri)
+                bold -> font(c, R.font.cairo_bold, "sans-serif-medium")
+                else -> font(c, R.font.cairo)
+            }
+        }
+
+    /** «الأحد 4 رجب 1448 هـ · القاهرة» — محسوبة من تاريخ الجهاز وإعداد المدينة، مش مكتوبة. */
+    fun dateLine(c: Context): String = com.daftari.app.blk2.B2.dateLine(c)
+
+    fun page(c: Context): Pair<ScrollView, LinearLayout> {
+        val col = LinearLayout(c).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(c, 14), dp(c, 14), dp(c, 14), dp(c, 40))
+        }
+        val sv = ScrollView(c).apply {
+            isVerticalScrollBarEnabled = false; isFillViewport = true
+            // **طبقة العمق:** الكحلي + نمط هندسي محفور بسقف شفافية ≈٥.٩٪، ورا المحتوى مش فوقه.
+            // النمط مرسوم بالكود (مفيش صورة)، وشدّته من إعداد المستخدم، ومقصوصة عند السقف.
+            // ترتيب الطبقات: تدرّج → نمط → محتوى → فينييت.
+            background = try { com.daftari.app.build.sys.SysBPatterns.pageBackground(c) }
+                         catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); android.graphics.drawable.ColorDrawable(navy(c)) }
+            // الفينييت فوق المحتوى: `foreground` بيترسم بعد الأبناء وما بياخدش لمس.
+            foreground = try { com.daftari.app.build.sys.SysBPatterns.vignette(c) }
+                         catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); null }
+            addView(col)
+        }
+        return sv to col
+    }
+
+    /** الباب المفتوح دلوقتي — بيكتبه `DoorFragment` عند الفتح. فاضي = لون الهوية. */
+    fun currentDoor(c: Context): String = try { com.daftari.app.build.sys.S.prefs(c).get("b4_door", "") } catch (e: Throwable) { "" }
+
+    fun setCurrentDoor(c: Context, door: String) { try { com.daftari.app.build.sys.S.prefs(c).put("b4_door", door) } catch (e: Throwable) { } }
+
+    /** لون الباب من نفس خريطة الأبواب — ومفيش لون جديد. ٠ = مفيش باب مفتوح. */
+    fun doorAccent(c: Context): Int {
+        val id = currentDoor(c)
+        if (id.isBlank()) return 0
+        return try { com.daftari.app.build.sys.SysBDoorDesign.accent(c, id) } catch (e: Throwable) { 0 }
+    }
+
+    /** خط ٢dp بيتلاشى من الطرفين — شكل محفور، مش شريط. */
+    private fun accentRule(c: Context, color: Int): View = object : View(c) {
+        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) {
+            super.onSizeChanged(w, h, ow, oh)
+            p.shader = android.graphics.LinearGradient(0f, 0f, w.toFloat(), 0f,
+                intArrayOf(0x00FFFFFF and color, (0xD0 shl 24) or (color and 0x00FFFFFF), 0x00FFFFFF and color),
+                floatArrayOf(0f, 0.5f, 1f), android.graphics.Shader.TileMode.CLAMP)
+        }
+        override fun onDraw(canvas: Canvas) { canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), p) }
+    }.apply {
+        layoutParams = LinearLayout.LayoutParams(-1, dp(c, 2)).apply { topMargin = dp(c, 6); bottomMargin = dp(c, 6) }
+    }
+
+    fun header(c: Context, col: LinearLayout, title: String, sub: String = "", date: String = dateLine(c)) {
+        col.addView(text(c, title, 26f, cream(c), bold = true).apply {
+            gravity = Gravity.CENTER; setPadding(0, dp(c, 8), 0, dp(c, 4))
+        })
+        // **معرّف التذكرة ما بيتعرضش.** ٣٢ شاشة بتبعت `"SYS-95 · الاستيقاظ والتكلفة"` في الـ`sub`،
+        // فالمستخدم كان بيقرا `SYS-95` تحت العنوان في نص الشاشات — والتطبيق يبان نصّه شغل.
+        // بنشيل المعرّف وأول `·` بعده، ونسيب باقي الوصف. لو الـ`sub` كله معرّف، بيتشال بالكامل.
+        // **لون الباب:** خط رفيع متدرّج تحت العنوان، من لون الباب نفسه. محفور (بيتلاشى من الطرفين)
+        // مش شريط مصمت — عشان ما ينافسش العنوان وما ياكلش التباين.
+        val accent = doorAccent(c)
+        if (accent != 0) col.addView(accentRule(c, accent))
+        val shownSub = sub.replace(Regex("^[A-Z]+-\\d+\\s*[·•-]?\\s*"), "")
+        if (shownSub.isNotBlank()) col.addView(text(c, shownSub, 13f, onNavySoft(c)).apply { gravity = Gravity.CENTER })
+        if (date.isNotBlank()) col.addView(text(c, date, 12f, onNavySoft(c)).apply {
+            gravity = Gravity.CENTER; setPadding(0, dp(c, 4), 0, dp(c, 6))
+        })
+    }
+
+    fun screen(c: Context, title: String, sub: String = "", date: String = dateLine(c)): Pair<ScrollView, LinearLayout> {
+        val (sv, col) = page(c); header(c, col, title, sub, date); return sv to col
+    }
+
+    fun card(c: Context, col: LinearLayout, goldBorder: Boolean = false): LinearLayout {
+        val box = LinearLayout(c).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            background = rounded(c, cream(c), 22, if (goldBorder) gold(c) else null, 1)
+            setPadding(dp(c, 16), dp(c, 14), dp(c, 16), dp(c, 14))
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(c, 12) }
+        }
+        col.addView(box); return box
+    }
+
+    fun circle(c: Context, glyph: String, size: Int = 44, fill: Int = blue(c), glyphColor: Int = gold(c)): TextView =
+        TextView(c).apply {
+            text = glyph; textSize = 17f; gravity = Gravity.CENTER; setTextColor(glyphColor)
+            background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(fill) }
+            layoutParams = LinearLayout.LayoutParams(dp(c, size), dp(c, size))
+        }
+
+    fun cardHead(c: Context, card: LinearLayout, title: String, sub: String = "", glyph: String = "") {
+        val row = LinearLayout(c).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val colT = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
+        colT.addView(text(c, title, 17f, ink(c), bold = true))
+        if (sub.isNotBlank()) colT.addView(text(c, sub, 12f, muted(c)).apply { setPadding(0, dp(c, 2), 0, 0) })
+        row.addView(colT, LinearLayout.LayoutParams(0, -2, 1f))
+        if (glyph.isNotBlank()) row.addView(circle(c, glyph), LinearLayout.LayoutParams(dp(c, 44), dp(c, 44)).apply { marginStart = dp(c, 12) })
+        card.addView(row)
+    }
+
+    fun hr(c: Context, card: LinearLayout, top: Int = 6, bottom: Int = 6) {
+        card.addView(View(c).apply {
+            setBackgroundColor(line(c))
+            layoutParams = LinearLayout.LayoutParams(-1, dp(c, 1)).apply { topMargin = dp(c, top); bottomMargin = dp(c, bottom) }
+        })
+    }
+
+    fun hrow(c: Context): LinearLayout = LinearLayout(c).apply {
+        orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+        layoutDirection = View.LAYOUT_DIRECTION_RTL
+    }
+
+    fun addW(parent: LinearLayout, v: View, weight: Float, gap: Int = 8) {
+        parent.addView(v, LinearLayout.LayoutParams(0, -2, weight).apply { marginStart = B4.dp(v.context, gap) })
+    }
+
+    fun row(c: Context, card: LinearLayout, title: String, sub: String = "", end: View? = null, titleColor: Int? = null) {
+        val r = LinearLayout(c).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(0, dp(c, com.daftari.app.ui.design.Density.padV(c) + 7), 0, dp(c, com.daftari.app.ui.design.Density.padV(c) + 7))
+        }
+        val colT = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
+        colT.addView(text(c, title, com.daftari.app.ui.design.Density.textSp(c), titleColor ?: ink(c), bold = true))
+        if (sub.isNotBlank()) colT.addView(text(c, sub, 11.5f, muted(c)).apply { setPadding(0, dp(c, 2), 0, 0) })
+        r.addView(colT, LinearLayout.LayoutParams(0, -2, 1f))
+        if (end != null) r.addView(end, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(c, 10) })
+        card.addView(r)
+    }
+
+    fun pill(c: Context, s: String, on: Boolean = false, small: Boolean = false): TextView =
+        text(c, s, if (small) 11f else 12.5f, if (on) cream(c) else onNavySoft(c), bold = true).apply {
+            gravity = Gravity.CENTER
+            background = if (on) rounded(c, blue(c), 14) else rounded(c, navy(c), 14, gold(c))
+            setPadding(dp(c, 14), dp(c, 7), dp(c, 14), dp(c, 7))
+        }
+
+    fun creamPill(c: Context, s: String): TextView = text(c, s, 11f, ink(c), bold = true).apply {
+        gravity = Gravity.CENTER
+        background = rounded(c, soft(c), 12); setPadding(dp(c, 10), dp(c, 5), dp(c, 10), dp(c, 5))
+    }
+
+    fun toggle(c: Context, on: Boolean): View = B4Toggle(c, on)
+
+    fun toggleRow(c: Context, card: LinearLayout, title: String, sub: String, on: Boolean) {
+        row(c, card, title, sub, toggle(c, on))
+        hr(c, card, 2, 2)
+    }
+
+    fun button(c: Context, s: String, filled: Boolean = true, onClick: (() -> Unit)? = null): TextView =
+        text(c, s, 15f, cream(c), bold = true).apply {
+            gravity = Gravity.CENTER
+            background = if (filled) rounded(c, blue(c), 18) else rounded(c, c.getColor(R.color.c_0b2a1f), 18, gold(c))
+            setPadding(dp(c, 14), dp(c, 14), dp(c, 14), dp(c, 14))
+            isClickable = true
+            if (onClick != null) setOnClickListener { onClick() }
+        }
+
+    fun footer(c: Context, col: LinearLayout, s: String) {
+        col.addView(text(c, s, 12f, onNavySoft(c)).apply {
+            gravity = Gravity.CENTER; setPadding(0, dp(c, 18), 0, dp(c, 8))
+        })
+    }
+
+    fun spacer(c: Context, col: LinearLayout, h: Int) {
+        col.addView(View(c).apply { layoutParams = LinearLayout.LayoutParams(-1, dp(c, h)) })
+    }
+
+    fun bar(c: Context, ratio: Float, h: Int = 4): View {
+        val wrap = LinearLayout(c).apply {
+            orientation = LinearLayout.HORIZONTAL; layoutDirection = View.LAYOUT_DIRECTION_RTL
+            layoutParams = LinearLayout.LayoutParams(-1, dp(c, h))
+            background = rounded(c, line(c), h)
+        }
+        val fill = View(c).apply { background = rounded(c, gold(c), h) }
+        wrap.addView(fill, LinearLayout.LayoutParams(0, dp(c, h), ratio.coerceIn(0f, 1f)))
+        if (ratio < 1f) wrap.addView(View(c), LinearLayout.LayoutParams(0, dp(c, h), (1f - ratio).coerceIn(0f, 1f)))
+        return wrap
+    }
+
+
+    // ---- مكوّنات مشتركة بين شاشات الحزمة ----
+    fun goldPill(c: Context, s: String): TextView = text(c, s, 11f, ink(c), bold = true).apply {
+        gravity = Gravity.CENTER
+        background = rounded(c, gold(c), 12); setPadding(dp(c, 10), dp(c, 5), dp(c, 10), dp(c, 5))
+    }
+
+    fun chip(c: Context, s: String, on: Boolean): TextView = text(c, s, 12.5f, if (on) ink(c) else cream(c), bold = true).apply {
+        gravity = Gravity.CENTER
+        background = if (on) rounded(c, cream(c), 16) else rounded(c, navy(c), 16, gold(c))
+        setPadding(dp(c, 14), dp(c, 8), dp(c, 14), dp(c, 8))
+        isClickable = true
+    }
+
+    fun segmented(c: Context, items: List<String>, selected: Int): View {
+        val row = hrow(c)
+        items.forEachIndexed { i, s ->
+            val on = i == selected
+            row.addView(text(c, s, 11.5f, if (on) cream(c) else muted(c), bold = on).apply {
+                gravity = Gravity.CENTER
+                background = if (on) rounded(c, blue(c), 10) else rounded(c, c.getColor(com.daftari.app.R.color.c_e8e1d4), 10)
+                setPadding(dp(c, 10), dp(c, 6), dp(c, 10), dp(c, 6))
+            }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = B4.dp(c, 4) })
+        }
+        return row
+    }
+
+    fun valueBox(c: Context, s: String, bg: Int? = null): TextView = text(c, s, 13f, ink(c), bold = true).apply {
+        gravity = Gravity.CENTER
+        background = rounded(c, bg ?: soft(c), 10); setPadding(dp(c, 12), dp(c, 8), dp(c, 12), dp(c, 8))
+        layoutParams = LinearLayout.LayoutParams(dp(c, 96), -2)
+    }
+
+    fun stepper(c: Context, label: String, value: Int): View {
+        val row = LinearLayout(c).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            background = rounded(c, soft(c), 12)
+            setPadding(dp(c, 8), dp(c, 5), dp(c, 8), dp(c, 5))
+            layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+        }
+        row.addView(text(c, label, 12.5f, ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+        row.addView(text(c, "−", 14f, muted(c)).apply { gravity = Gravity.CENTER })
+        row.addView(text(c, "$value", 13f, ink(c), bold = true).apply {
+            gravity = Gravity.CENTER
+            background = rounded(c, cream(c), 10, gold(c)); setPadding(dp(c, 9), dp(c, 3), dp(c, 9), dp(c, 3))
+        })
+        row.addView(text(c, "+", 14f, muted(c)).apply { gravity = Gravity.CENTER })
+        return row
+    }
+
+    fun tableHead(c: Context, card: LinearLayout, cols: List<String>) {
+        val r = hrow(c).apply { setPadding(0, dp(c, 8), 0, dp(c, 6)) }
+        cols.forEachIndexed { i, s ->
+            r.addView(text(c, s, 11f, muted(c), bold = true).apply {
+                gravity = if (i == 0) Gravity.CENTER_VERTICAL else Gravity.CENTER
+            }, LinearLayout.LayoutParams(0, -2, if (i == 0) 1.4f else 1f))
+        }
+        card.addView(r)
+        hr(c, card, 0, 4)
+    }
+
+    fun tableRow(c: Context, card: LinearLayout, cells: List<String>, bold: Boolean = false) {
+        val r = hrow(c).apply { setPadding(0, dp(c, 7), 0, dp(c, 7)) }
+        cells.forEachIndexed { i, s ->
+            r.addView(text(c, s, if (i == 0) 13f else 12.5f, ink(c), bold = bold || i == 0).apply {
+                gravity = if (i == 0) Gravity.CENTER_VERTICAL else Gravity.CENTER
+            }, LinearLayout.LayoutParams(0, -2, if (i == 0) 1.4f else 1f))
+        }
+        card.addView(r)
+        hr(c, card, 0, 0)
+    }
+
+    fun dashed(c: Context, fill: Int): GradientDrawable = GradientDrawable().apply {
+        setColor(fill); cornerRadius = dp(c, 18).toFloat()
+        setStroke(dp(c, 1), gold(c), dp(c, 5).toFloat(), dp(c, 4).toFloat())
+    }
+}
+
+/** مفتاح تشغيل/إيقاف بالشكل اللي في التصميم: مسار مستدير + قرص داخلي. */
+class B4Toggle(c: Context, private var on: Boolean) : View(c) {
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val r = Paint(Paint.ANTI_ALIAS_FLAG)
+    override fun onMeasure(w: Int, h: Int) { setMeasuredDimension(B4.dp(context, 46), B4.dp(context, 26)) }
+    override fun onDraw(canvas: Canvas) {
+        val hh = height.toFloat(); val ww = width.toFloat(); val rad = hh / 2f
+        p.color = if (on) B4.gold(context) else 0xFFCFCFCF.toInt()
+        canvas.drawRoundRect(RectF(0f, 0f, ww, hh), rad, rad, p)
+        r.color = B4.navy(context)
+        canvas.drawCircle(if (on) rad else ww - rad, rad, rad - B4.dp(context, 3), r)
+    }
+}
+
+/** قوس تقدّم (حلقة) للعدّادات والمؤقتات. */
+class B4Ring(c: Context, private var progress: Float, private val trackColor: Int, private val arcColor: Int, private val thickDp: Int = 10) : View(c) {
+    fun setProgress(v: Float) { progress = v }
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
+    override fun onDraw(canvas: Canvas) {
+        p.strokeWidth = B4.dp(context, thickDp).toFloat()
+        val pad = p.strokeWidth / 2f
+        val box = RectF(pad, pad, width - pad, height - pad)
+        p.color = trackColor; canvas.drawArc(box, 0f, 360f, false, p)
+        p.color = arcColor; canvas.drawArc(box, -90f, 360f * progress.coerceIn(0f, 1f), false, p)
+    }
+}

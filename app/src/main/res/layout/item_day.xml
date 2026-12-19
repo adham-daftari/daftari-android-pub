@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v8: صف يوم — بطاقة 18dp، عنوان Cairo، تاريخ بخط ثانوي -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/space_s"
+    app:cardBackgroundColor="@color/card" app:cardCornerRadius="@dimen/space_18" app:cardElevation="@dimen/space_1"
+    app:strokeColor="@color/line" app:strokeWidth="@dimen/space_1">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="@dimen/space_14">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+            android:gravity="center_vertical">
+            <TextView android:id="@+id/tvDayName" android:layout_width="@dimen/space_0" android:layout_weight="1" android:layout_height="wrap_content"
+                android:textColor="@color/scoped_navy" android:textSize="@dimen/text_16" android:fontFamily="@font/cairo_bold" />
+            <TextView android:id="@+id/tvStars" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:textColor="@color/scoped_emerald" android:textSize="@dimen/text_14" />
+        </LinearLayout>
+        <TextView android:id="@+id/tvDayDate" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="@color/scoped_emerald" android:textSize="@dimen/text_12" android:layout_marginTop="@dimen/space_2" />
+        <TextView android:id="@+id/tvDayIntention" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="@color/scoped_navy" android:textSize="@dimen/text_13" android:maxLines="1" android:ellipsize="end" android:layout_marginTop="@dimen/space_xs" />
+        <ProgressBar android:id="@+id/pbDayRow" style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent" android:layout_height="@dimen/space_6" android:layout_marginTop="@dimen/space_s"
+            android:max="100" android:progressTint="@color/gold" android:progressBackgroundTint="@color/line" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

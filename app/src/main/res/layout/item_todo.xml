@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+    android:gravity="center_vertical" android:padding="@dimen/space_s" android:layout_marginTop="@dimen/space_6" android:background="@drawable/bg_scoped_todo_card">
+    <TextView android:id="@+id/tvTodoCheck" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="☐" android:textSize="@dimen/text_22" android:textColor="@color/scoped_emerald" android:padding="@dimen/space_xs" />
+    <LinearLayout android:layout_width="@dimen/space_0" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+        <TextView android:id="@+id/tvTodoTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="@color/scoped_navy" android:textSize="@dimen/text_14" />
+        <TextView android:id="@+id/tvTodoMeta" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textColor="@color/scoped_emerald" android:textSize="@dimen/text_11" />
+    </LinearLayout>
+    <TextView android:id="@+id/tvTodoPri" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:textSize="@dimen/text_13" android:padding="@dimen/space_xs" />
+    <TextView android:id="@+id/tvTodoDel" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="🗑" android:textSize="@dimen/text_15" android:padding="@dimen/space_6" />
+</LinearLayout>

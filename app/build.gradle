@@ -1,0 +1,347 @@
+import java.util.regex.Pattern
+
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'kotlin-kapt'
+}
+android {
+
+    testOptions { unitTests { includeAndroidResources = true; all { maxHeapSize = "900m"; forkEvery = 5 } } }
+    namespace 'com.daftari.app'
+    compileSdk 33
+    defaultConfig {
+        applicationId "com.daftari.app"
+        minSdk 26
+        targetSdk 33
+        versionCode 156
+        versionName "3.66.0"
+        ndk { abiFilters "arm64-v8a" }
+        // معرّف عميل OAuth لوحدة المزامنة. اللي بيسقط بالترجمة هو **غياب السطر ده نفسه**
+        // (ساعتها `BuildConfig.OAUTH_CLIENT_ID` مش موجود). أما **غياب المعرّف** فمش خطأ ترجمة:
+        // بيرجع نص فاضي، والمزامنة تقول «مش متظبط» من غير أي نداء شبكة — وده الصح لحد ما
+        // مشروع Google Cloud يتعمل.
+        def oauthClientId = System.getenv("DAFTARI_OAUTH_CLIENT_ID")
+                ?: (project.findProperty("DAFTARI_OAUTH_CLIENT_ID") ?: "")
+        buildConfigField "String", "OAUTH_CLIENT_ID", "\"${oauthClientId}\""
+    }
+    signingConfigs {
+        // مفتاح إصدار واحد ثابت للتطبيق: keystore/daftari.jks، alias `daftari`، متعقّب في git.
+        // بصمته SHA-1 هي `A0:25:0B:65:…:87:59` المسجّلة في عميل أندرويد على جوجل — تغييرها
+        // بيكسر تسجيل الدخول.
+        //
+        // **الـrelease بس هو اللي بيتوقّع بالمفتاح ده. الـdebug بيفضل على مفتاح الـdebug
+        // الافتراضي** (قرار ١٤ ديسمبر ٢٠٢٦) عشان البناء العادي ما يحتاجش باسوردات.
+        // القاعدة اللي بتحكم التسليم: **أي نسخة بتتسلّم للمستخدم لازم تكون موقّعة release**،
+        // لأن مفتاح الـdebug بيتولّد من جديد على كل جهاز ببصمة مختلفة.
+        // أثر جانبي معروف: نسخة debug مش بتتركب فوق نسخة موقّعة بالمفتاح ده، والعكس.
+        //
+        // الباسوردات: البيئة، ثم local.properties، ثم keystore/signing.properties
+        // (الأخير متعقّب في git بقرار صاحبه — التطبيق شخصي والاستمرارية أهم من السرية هنا).
+        release {
+            def localProps = new Properties()
+            def lp = rootProject.file('local.properties')
+            if (lp.exists()) localProps.load(new FileInputStream(lp))
+            def repoProps = new Properties()
+            def rp = rootProject.file('keystore/signing.properties')
+            if (rp.exists()) repoProps.load(new FileInputStream(rp))
+            def envOrProp = { String k, String d ->
+                System.getenv(k) ?: localProps.getProperty(k) ?: repoProps.getProperty(k) ?: (project.findProperty(k) ?: d)
+            }
+            storeFile rootProject.file(envOrProp("DAFTARI_STORE_FILE", "keystore/daftari.jks"))
+            storePassword envOrProp("DAFTARI_STORE_PASSWORD", "")
+            keyAlias envOrProp("DAFTARI_KEY_ALIAS", "daftari")
+            keyPassword envOrProp("DAFTARI_KEY_PASSWORD", "")
+            enableV1Signing true
+            enableV2Signing true
+            enableV3Signing true
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+        // debug بمفتاح debug الافتراضي بقرار ١٤ ديسمبر ٢٠٢٦: البناء العادي ما يحتاجش باسوردات.
+        // اللي بيتسلّم للمستخدم بيتوقّع release — راجع الكومنت فوق signingConfigs.
+        debug { }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+    kotlinOptions { jvmTarget = '1.8' }
+    buildFeatures { viewBinding true }
+    lintOptions { checkReleaseBuilds false; abortOnError false }
+    // ملفات قواعد البيانات لازم تفضل غير مضغوطة. كل القارئين في الشجرة
+    // (QuranDb · SearchAll · S149Assets · PageMap) بيفتحوها بـAssetManager.openFd،
+    // وopenFd بيرفض الملف المضغوط: FileNotFoundException «probably compressed».
+    // الضغط كان بيوفر ~1.9 ميجا من 165 ميجا، ومقابلها خريطة الصفحات والأجزاء
+    // كانت ميتة في صمت (PageMap.open بيرجع null فstarts() فاضية).
+    androidResources {
+        noCompress += ['sqlite3', 'db']
+    }
+}
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.11.1'
+    testImplementation 'androidx.test:core:1.5.0'
+    testImplementation 'org.json:json:20231013'
+    implementation 'androidx.core:core-ktx:1.10.1'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.9.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+    implementation 'androidx.recyclerview:recyclerview:1.3.1'
+    implementation 'androidx.fragment:fragment-ktx:1.6.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.6.1'
+    implementation 'androidx.room:room-runtime:2.5.2'
+    implementation 'androidx.room:room-ktx:2.5.2'
+    implementation 'com.batoulapps.adhan:adhan:1.2.1'
+    implementation 'com.google.zxing:core:3.5.2'
+    kapt 'androidx.room:room-compiler:2.5.2'
+}
+
+// اختبارات Robolectric بتحتاج جرة android-all من Maven وقت التشغيل، والبناء هنا بلا شبكة.
+// لما ROBOLECTRIC_DEPS يكون مضبوطًا على مجلد فيه الجرة، الاختبارات تشتغل offline من غير أي تنزيل.
+tasks.withType(Test).configureEach {
+    def rbDeps = System.getenv('ROBOLECTRIC_DEPS')
+    if (rbDeps) {
+        systemProperty 'robolectric.offline', 'true'
+        systemProperty 'robolectric.dependency.dir', rbDeps
+        // الذاكرة هنا ٢ جيجا للحاوية كلها: نضبط هيب عملية الاختبار عشان ما تتقتلش (exit 137).
+        maxHeapSize = System.getenv('TEST_HEAP') ?: '512m'
+    }
+}
+
+// ══════════════════════════════════════════════════════════════════════
+// حارس اللغة العربية (بند ٧٥ من ملحق ١٢)
+//
+// بيقرا القواعد من `src/main/assets/arabic-guard-rules.json` ويمشي على نصوص
+// الواجهة في `.kt` (السلاسل بس، التعليقات مستثناة) و`.xml`.
+// أي إصابة = **فشل البناء**، حتى لو القاعدة WARN: تحذير محدش بيبص له مش حماية.
+//
+// نفس القواعد اللي بيقراها `com.daftari.app.text.ArabicGuard` وقت التشغيل،
+// فالفحص هنا والفحص هناك متطابقين ومصدرهم ملف واحد.
+// ══════════════════════════════════════════════════════════════════════
+
+def guardCountNewlines = { String s -> s.count('\n') }
+
+// نصوص Kotlin: نقرا السلاسل ونسيب التعليقات (نفس منطق ArabicGuard.scanKotlin).
+// كل إصابة بتتسجل كخريطة (مسار/سطر/قاعدة/مقتطف) مش كنص، عشان الاستثناءات المعلنة تتطابق عليها.
+def guardScanKotlin = { String src, String path, List<Map> ruleSpecs, List<Map> out ->
+    int i = 0, line = 1
+    int n = src.length()
+    while (i < n) {
+        if (src.startsWith('//', i)) {
+            int j = src.indexOf('\n', i); i = (j < 0) ? n : j
+        } else if (src.startsWith('/*', i)) {
+            int j = src.indexOf('*/', i + 2); int e = (j < 0) ? n : j + 2
+            line += guardCountNewlines(src.substring(i, e)); i = e
+        } else if (src[i] == '"') {
+            boolean raw = src.startsWith('"""', i)
+            int start = i
+            int j = i + (raw ? 3 : 1)
+            while (j < n && !(raw ? src.startsWith('"""', j) : src[j] == '"')) {
+                j += (!raw && src[j] == '\\') ? 2 : 1
+            }
+            int end = Math.min(n, j + (raw ? 3 : 1))
+            String body = src.substring(Math.min(n, start + (raw ? 3 : 1)), Math.min(n, j))
+            if (body.trim()) {
+                boolean isCode = body.contains('val ') || body.contains('fun ') || body.contains('import ') ||
+                        body.contains('addView(') || body.contains('R.color') || body.contains('Locale.') ||
+                        body.contains('setText') || body.contains('requireContext')
+                if (!isCode) {
+                    ruleSpecs.each { Map spec ->
+                        if (spec.pattern.matcher(body).find()) {
+                            out.add([path: path, line: line, rule: spec.id, label: spec.label, snippet: body.take(120)])
+                        }
+                    }
+                }
+            }
+            line += guardCountNewlines(src.substring(start, end)); i = end
+        } else {
+            if (src[i] == '\n') line++
+            i++
+        }
+    }
+}
+
+// قواعد الكود: على الكود نفسه بعد شيل التعليقات (نفس منطق ArabicGuard.scanCodeRules).
+def guardScanCode = { String src, String path, List<Map> codeSpecs, List<Map> out ->
+    if (!codeSpecs) return
+    boolean inBlock = false
+    String[] lines = src.split('\n', -1)
+    for (int i = 0; i < lines.length; i++) {
+        String l = lines[i]
+        if (inBlock) {
+            int e = l.indexOf('*/')
+            if (e < 0) continue
+            l = l.substring(e + 2); inBlock = false
+        }
+        int sl = l.indexOf('//')
+        if (sl >= 0) l = l.substring(0, sl)
+        int op = l.indexOf('/*')
+        if (op >= 0) { inBlock = true; l = l.substring(0, op) }
+        codeSpecs.each { Map spec ->
+            if (spec.pattern.matcher(l).find()) {
+                out.add([path: path, line: i + 1, rule: spec.id, label: spec.label, snippet: lines[i].trim().take(120)])
+            }
+        }
+    }
+}
+
+tasks.register('checkArabicGuard') {
+    group = 'verification'
+    description = 'حارس اللغة العربية: بيفشل البناء لو لقى إصابة في نصوص الواجهة'
+    doLast {
+        File rulesFile = file('src/main/assets/arabic-guard-rules.json')
+        if (!rulesFile.exists()) {
+            throw new GradleException("حارس اللغة العربية: مفيش ملف قواعد في ${rulesFile}")
+        }
+        def cfg = new groovy.json.JsonSlurper().parse(rulesFile, 'UTF-8')
+        List<String> exclude = (cfg.exclude ?: []).collect { it.toString() }
+
+        // القاعدة التالفة ما توقفش الفحص كله برسالة غامضة: بنسمّي القاعدة الغلط.
+        List<Map> textSpecs = []
+        (cfg.rules ?: []).each { r ->
+            def pat = null
+            if ((r.kind ?: '') == 'word') {
+                String AR = '\u0621-\u064A'
+                List<String> items = (r.items ?: []).collect { Pattern.quote(it.toString()) }
+                if (items) pat = Pattern.compile('(?<![' + AR + '])(?:' + items.join('|') + ')(?![' + AR + '])')
+            } else if (r.pattern) {
+                pat = Pattern.compile(r.pattern.toString())
+            }
+            if (pat == null) {
+                throw new GradleException("حارس اللغة العربية: القاعدة «${r.id ?: '?'}» مالهاش نمط صالح")
+            }
+            textSpecs.add([id: (r.id ?: '?').toString(), label: (r.label ?: '').toString(), pattern: pat])
+        }
+
+        List<Map> codeSpecs = []
+        (cfg.code_rules ?: []).each { r ->
+            if (!r.pattern) throw new GradleException("حارس اللغة العربية: قاعدة الكود «${r.id ?: '?'}» مالهاش نمط")
+            codeSpecs.add([id: (r.id ?: '?').toString(), label: (r.label ?: '').toString(), pattern: Pattern.compile(r.pattern.toString())])
+        }
+
+        // سبب مكتوب لكل استثناء بالمسار: الاستثناء اللي بيعدّي في صمت هو بوابة بتتخطى الفحص.
+        Map excludeReasons = [:]
+        (cfg.exclude_reasons ?: [:]).each { k, v -> excludeReasons[k.toString()] = v.toString() }
+
+        List<Map> exceptions = (cfg.text_exceptions ?: []).collect { e ->
+            [file: (e.file ?: '').toString(), line: (e.line ?: -1) as int, rule: (e.rule ?: '*').toString(), reason: (e.reason ?: '').toString()]
+        }
+
+        File javaDir = file('src/main/java')
+        File resDir = file('src/main/res')
+        List<File> targets = []
+        if (javaDir.exists()) targets.addAll(fileTree(javaDir).matching { include '**/*.kt' }.files)
+        if (resDir.exists()) targets.addAll(fileTree(resDir).matching { include '**/*.xml' }.files)
+        targets = targets.sort { it.absolutePath }
+
+        // المسارات في التقرير نسبية لجذر المشروع: التقرير بيتحفظ في أرشيف وبيتقري بره الجهاز.
+        String rootPath = rootProject.projectDir.absolutePath.replace('\\', '/')
+        def relPath = { File f ->
+            String abs = f.absolutePath.replace('\\', '/')
+            return abs.startsWith(rootPath + '/') ? abs.substring(rootPath.length() + 1) : abs
+        }
+
+        List<Map> raw = []
+        List<Map> skipped = []
+        int checked = 0
+        targets.each { File f ->
+            String abs = f.absolutePath.replace('\\', '/')
+            String hit = exclude.find { it && abs.contains(it) }
+            if (hit) { skipped.add([path: relPath(f), entry: hit]); return }
+            checked++
+            String text = f.getText('UTF-8')
+            String rel = relPath(f)
+            if (f.name.endsWith('.kt')) {
+                guardScanKotlin(text, rel, textSpecs, raw)
+                guardScanCode(text, rel, codeSpecs, raw)
+            } else {
+                // تعليقات XML بتتشال مع الحفاظ على أرقام السطور — تعليق عربي مش نص واجهة،
+                // وكان بيولّد إنذارات كاذبة على ملفات الرسومات.
+                String xml = text.replaceAll(/(?s)<!--.*?-->/) { String m -> m.replaceAll(/[^\n]/, ' ') }
+                xml.split('\n', -1).eachWithIndex { String ln, int idx ->
+                    textSpecs.each { Map spec ->
+                        if (spec.pattern.matcher(ln).find()) {
+                            raw.add([path: rel, line: idx + 1, rule: spec.id, label: spec.label, snippet: ln.trim().take(120)])
+                        }
+                    }
+                }
+            }
+        }
+
+        // الاستثناءات المعلنة: بتطابق بالمسار والسطر (والقاعدة لو اتحددت)، وبتظهر في التقرير.
+        List<Map> applied = []
+        List<Map> active = []
+        raw.each { Map f ->
+            Map hit = exceptions.find { Map e ->
+                f.path.endsWith(e.file) && f.line == e.line && (e.rule == '*' || e.rule == f.rule)
+            }
+            if (hit) applied.add([f: f, reason: hit.reason]) else active.add(f)
+        }
+
+        // التقرير العربي على الكونسول بيتبع ترميز لوكال الجهاز، وعلى لوكال POSIX بيطلع «؟؟؟».
+        // فبنكتب نسخة UTF-8 على القرص دائمًا: أي بيئة CI تقراها صح، والكونسول يفضل زي ما هو.
+        File reportDir = file("${buildDir}/reports")
+        reportDir.mkdirs()
+        File reportFile = new File(reportDir, 'arabic-guard.txt')
+        List<String> lines = []
+
+        println 'تقرير حارس اللغة العربية (بند ٧٥)'
+        lines.add("الملفات المفحوصة: ${checked}")
+        lines.add("قواعد نصية: ${textSpecs.size()} · قواعد كود: ${codeSpecs.size()} · استثناءات بالمسار: ${exclude.size()} (ملفات متخطّاة: ${skipped.size()}) · استثناءات معلنة: ${exceptions.size()}")
+        // قاعدة التمييز بين الإصابة والميزة — بتتطبع مع كل تقرير عشان اللي بيقراه ميشيلش ميزة وهو فاكر إنه بيصلّح.
+        List<String> notes = (cfg.notes ?: []).collect { it.toString() }
+        if (notes) {
+            lines.add("قاعدة التمييز:")
+            notes.each { lines.add("  • ${it}") }
+        }
+        // كل مدخل استثناء بيتطبع بسببه وعدد الملفات اللي طابقها — حتى لو صفر، عشان يبان إنه مالوش أثر هنا.
+        exclude.findAll { it }.each { String entry ->
+            int hits = targets.count { it.absolutePath.replace('\\', '/').contains(entry) }
+            lines.add("  [مسار مستثنى] ${entry} — ملفات مطابقة: ${hits} — بسبب: ${excludeReasons[entry] ?: 'بدون سبب مكتوب'}")
+        }
+        lines.add("الإصابات: ${active.size()} · مستثنى بسبب: ${applied.size()}")
+        skipped.each { Map k ->
+            lines.add("  [متخطّى] ${k.path} — بمدخل: ${k.entry}")
+        }
+        applied.each { Map a ->
+            lines.add("  [مستثنى] ${a.f.path}:${a.f.line} — ${a.f.rule} — بسبب: ${a.reason}")
+        }
+        active.each { Map f ->
+            lines.add("  [WARN] ${f.path}:${f.line} — ${f.rule} — ${f.label} — «${f.snippet}»")
+        }
+        lines.each { println it }
+        reportFile.setText('تقرير حارس اللغة العربية (بند ٧٥)\n' + lines.join('\n') + '\n', 'UTF-8')
+        println "نسخة UTF-8: ${reportFile}" 
+        if (active) {
+            throw new GradleException("حارس اللغة العربية: ${active.size()} إصابة. الحارس ما بيعدّلش نصًا — الإصلاح للمراجع، والبناء واقف لحد ما يتصلح.")
+        }
+        println 'الحارس: صفر إصابات.'
+    }
+}
+
+// أي `check` أو `build` بيشغّله تلقائيًا.
+tasks.matching { it.name == 'check' }.configureEach { dependsOn 'checkArabicGuard' }
+
+// حارس لون التمييز على النص (ITM-1186): يمنع رسم نص بلون accent من غير تسجيل.
+// ١٨ ديسمبر ٢٠٢٦: الملف بقى موجود في الشجرة، فاتفعّل.
+apply from: 'accent-text-guard.gradle'
+
+// حارس المسارات ↔ شبكة الأبواب (ITM-1190): شاشة ليها مسار ومش في الشبكة = مش بتوصل.
+// ١٨ ديسمبر ٢٠٢٦: الملف بقى موجود في الشجرة، فاتفعّل. باقي الحراس التلاتة
+// (accent-text · digits · sync-classification) لسه مش في المستودع — ملفاتهم
+// مش موجودة خالص، مش معطّلة بس. التعليق القديم كان بيقول «مش في الأرشيف المصدر».
+apply from: 'routes-placement-guard.gradle'
+
+// حارس الأرقام: رقم هندي (٠-٩) في سطر عرض = فشل. الرقم اللاتيني المش ملفوف = تحذير NOWRAP.
+// 18 ديسمبر 2026: اتوجّه للقاعدة الجديدة (1234 مش ٠١٢٣) — البيسلاين صفر.
+apply from: 'digits-guard.gradle'
+
+// حارس تصنيف التخزين: أي ملف تفضيلات (`getSharedPreferences`) مش مسجّل في `SyncPolicy` = فشل.
+apply from: 'sync-classification-guard.gradle'
+
+// بوابات التحقق (١٩ ديسمبر ٢٠٢٦): التلات سكربتات في tools/verify/ كانت مكتوبة ومحدش بيندهم.
+// دلوقتي بتتنفّذ في آخر assembleDebug/assembleRelease وبتوقّف البناء لو العدد > ٠.
+// المجهول (مفيش APK · مفيش dexdump · مفيش نواتج) بيوقّف البناء كمان — مش صفر.
+apply from: "$rootDir/tools/verify/verify.gradle"

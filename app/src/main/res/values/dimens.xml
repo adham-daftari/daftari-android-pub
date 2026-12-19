@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  رموز المسافات والأنصاف — القيم الحالية هي قيم التصميم v8 منقولة كما هي بلا تغيير.
+  الاسم وصفي (وظيفي) مش رقمي، عشان لما التصميم الجديد يقفل تتبدّل القيم هنا وحدها
+  وكل الشاشات تتحرك معاها.
+-->
+<resources>
+    <!-- مسافات -->
+    <dimen name="space_xs">4dp</dimen>
+    <dimen name="space_s">8dp</dimen>
+    <dimen name="space_m">12dp</dimen>
+    <dimen name="space_l">16dp</dimen>
+    <dimen name="space_xl">20dp</dimen>
+    <dimen name="space_screen">16dp</dimen>
+    <!-- بطاقات -->
+    <dimen name="radius_card">18dp</dimen>
+    <dimen name="radius_button">22dp</dimen>
+    <dimen name="card_elevation">3dp</dimen>
+    <dimen name="card_stroke">1dp</dimen>
+    <dimen name="card_padding">16dp</dimen>
+    <!-- أزرار -->
+    <dimen name="button_min_height">48dp</dimen>
+    <dimen name="button_padding_h">20dp</dimen>
+    <!-- أحجام نص -->
+    <dimen name="text_dhikr">19sp</dimen>
+    <dimen name="text_dhikr_note">13sp</dimen>
+    <dimen name="text_button">14sp</dimen>
+    <dimen name="space_0">0dp</dimen>
+    <dimen name="space_10">10dp</dimen>
+    <dimen name="space_28">28dp</dimen>
+    <dimen name="space_44">44dp</dimen>
+    <dimen name="space_5">5dp</dimen>
+    <dimen name="space_50">50dp</dimen>
+    <dimen name="space_56">56dp</dimen>
+    <dimen name="space_6">6dp</dimen>
+    <dimen name="text_12">12sp</dimen>
+    <dimen name="text_15">15sp</dimen>
+    <dimen name="text_16">16sp</dimen>
+    <dimen name="text_18">18sp</dimen>
+    <dimen name="space_1">1dp</dimen>
+    <dimen name="space_11">11dp</dimen>
+    <dimen name="space_130">130dp</dimen>
+    <dimen name="space_14">14dp</dimen>
+    <dimen name="space_150">150dp</dimen>
+    <dimen name="space_172">172dp</dimen>
+    <dimen name="space_18">18dp</dimen>
+    <dimen name="space_2">2dp</dimen>
+    <dimen name="space_218">218dp</dimen>
+    <dimen name="space_22">22dp</dimen>
+    <dimen name="space_24">24dp</dimen>
+    <dimen name="space_26">26dp</dimen>
+    <dimen name="space_260">260dp</dimen>
+    <dimen name="space_3">3dp</dimen>
+    <dimen name="space_30">30dp</dimen>
+    <dimen name="space_32">32dp</dimen>
+    <dimen name="space_34">34dp</dimen>
+    <dimen name="space_40">40dp</dimen>
+    <dimen name="space_42">42dp</dimen>
+    <dimen name="space_52">52dp</dimen>
+    <dimen name="space_58">58dp</dimen>
+    <dimen name="space_7">7dp</dimen>
+    <dimen name="space_72">72dp</dimen>
+    <dimen name="space_76">76dp</dimen>
+    <dimen name="space_86">86dp</dimen>
+    <dimen name="space_9">9dp</dimen>
+    <dimen name="space_92">92dp</dimen>
+    <dimen name="space_96">96dp</dimen>
+    <dimen name="text_11">11sp</dimen>
+    <dimen name="text_14">14sp</dimen>
+    <dimen name="text_42">42sp</dimen>
+    <dimen name="text_72">72sp</dimen>
+    <dimen name="space_220">220dp</dimen>
+    <dimen name="space_80">80dp</dimen>
+    <dimen name="text_24">24sp</dimen>
+    <dimen name="space_48">48dp</dimen>
+    <dimen name="text_17">17sp</dimen>
+    <dimen name="text_44">44sp</dimen>
+    <dimen name="space_250">250dp</dimen>
+    <dimen name="text_13">13sp</dimen>
+    <dimen name="space_88">88dp</dimen>
+    <dimen name="text_20">20sp</dimen>
+    <dimen name="text_10">10sp</dimen>
+    <dimen name="text_9">9sp</dimen>
+    <dimen name="text_px_16">16px</dimen>
+    <dimen name="text_px_12">12px</dimen>
+    <dimen name="text_px_15">15px</dimen>
+    <dimen name="text_px_14">14px</dimen>
+    <dimen name="text_px_20">20px</dimen>
+    <dimen name="text_px_13">13px</dimen>
+    <dimen name="text_px_18">18px</dimen>
+    <dimen name="text_px_10">10px</dimen>
+    <dimen name="text_px_9">9px</dimen>
+    <dimen name="text_30">30sp</dimen>
+    <dimen name="space_84">84dp</dimen>
+    <dimen name="text_19">19sp</dimen>
+    <dimen name="text_1">1sp</dimen>
+    <dimen name="space_60">60dp</dimen>
+    <dimen name="space_280">280dp</dimen>
+    <dimen name="text_22">22sp</dimen>
+    <dimen name="space_36">36dp</dimen>
+    <dimen name="space_108">108dp</dimen>
+</resources>

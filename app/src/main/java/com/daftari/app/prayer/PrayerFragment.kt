@@ -1,0 +1,195 @@
+package com.daftari.app.prayer
+
+import android.Manifest
+import android.app.AlertDialog
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
+import android.provider.Settings
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.NumberPicker
+import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.Fragment
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.daftari.app.R
+import com.daftari.app.U
+import com.daftari.app.data.Prefs
+import com.daftari.app.databinding.FragmentPrayerBinding
+import com.daftari.app.databinding.ItemPrayerTimeBinding
+import java.time.LocalDate
+import com.daftari.app.ui.design.Depth
+
+class PrayerFragment : Fragment() {
+    private var _b: FragmentPrayerBinding? = null
+    private val b get() = _b!!
+    private lateinit var prefs: Prefs
+    private val handler = Handler(Looper.getMainLooper())
+    private val ticker = object : Runnable { override fun run() { updateCountdown(); handler.postDelayed(this, 20000) } }
+    private var todayTimes: Map<String, java.util.Date> = emptyMap()
+
+    private val locPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) locateByGps() else Toast.makeText(requireContext(), "بدون إذن الموقع، اختار مدينتك يدويًا", Toast.LENGTH_SHORT).show()
+    }
+
+    override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
+        _b = FragmentPrayerBinding.inflate(i, c, false); return b.root
+    }
+    override fun onViewCreated(v: View, s: Bundle?) {
+        // طبقة العمق (١٧ ديسمبر ٢٠٢٦): إطار محفور حوالين الشاشة + كروت بتدرّج وحدّ ذهبي.
+        Depth.attachFrame(v)
+        Depth.deepenCards(v)
+        prefs = Prefs(requireContext())
+        b.rvTimes.layoutManager = LinearLayoutManager(requireContext())
+        b.btnPickCity.setOnClickListener { pickCity() }
+        b.btnGps.setOnClickListener {
+            when {
+                ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED -> locateByGps()
+                else -> locPerm.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+            }
+        }
+        b.btnMethod.setOnClickListener { pickMethod() }
+        b.btnMadhhab.setOnClickListener { pickMadhhab() }
+        b.btnOffsets.setOnClickListener { pickOffsets() }
+        b.btnPreReminder.setOnClickListener { pickPreReminder() }
+        b.btnPlus.setOnClickListener { parentFragmentManager.beginTransaction().replace(com.daftari.app.R.id.container, PrayerPlusFragment()).addToBackStack(null).commit() }
+        b.btnBattery.setOnClickListener { batteryHelp() }
+        refresh()
+    }
+    private fun refresh() {
+        todayTimes = PrayerEngine.timesFor(prefs, LocalDate.now())
+        val ar = prefs.arabicDigits
+        b.tvCity.text = prefs.cityName
+        b.btnMethod.text = "طريقة الحساب: " + (PrayerEngine.METHODS[prefs.method] ?: prefs.method)
+        b.btnMadhhab.text = "مذهب العصر: " + (if (prefs.madhhab == "HANAFI") "حنفي" else "شافعي/جمهور")
+        b.btnPreReminder.text = if (prefs.preReminderMin == 0) "تذكير قبل الأذان: مغلق"
+            else "تذكير قبل الأذان بـ " + U.digits("${prefs.preReminderMin}", ar) + " دقيقة"
+        // كل تاريخ في سطر واحد مستقل: لا يُقطع يوم الشهر عن شهره، ولا شرطة بينهما.
+        b.tvDateHijri.text = U.hijri(LocalDate.now(), ar)
+        b.tvDateGreg.text = U.gregorian(LocalDate.now(), ar)
+        b.rvTimes.adapter = TimesAdapter()
+        updateCountdown()
+        if (!prefs.batteryDialogShown) { prefs.batteryDialogShown = true; batteryHelp() }
+    }
+    private fun updateCountdown() {
+        if (_b == null) return
+        val next = PrayerEngine.nextPrayer(prefs)
+        if (next == null) { b.tvNextPrayer.text = ""; b.tvCountdown.text = ""; return }
+        b.tvNextPrayer.text = "الصلاة القادمة: " + next.first
+        val diff = (next.second.time - System.currentTimeMillis()) / 1000
+        b.tvCountdown.text = remainingText(diff)
+    }
+    /**
+     * عدّاد مكتوب بالكلمات العربية لا بصيغة «٣:١٤:٤٤».
+     * الأرقام المفصولة بنقطتين تنقلب أو تُقصّ في العربية، والكلمات لا تنقلب ولا تُقصّ.
+     */
+    private fun remainingText(seconds: Long): String =
+        com.daftari.app.ui.home.Mihrab.leftText(seconds * 1000L, prefs.arabicDigits)
+
+    private fun modeLabel(m: String) = when (m) { "short" -> "إشعار قصير"; "vibrate" -> "اهتزاز"; "silent" -> "صامت"; else -> "أذان كامل" }
+
+    inner class TimesAdapter : RecyclerView.Adapter<TimesAdapter.VH>() {
+        inner class VH(val ib: ItemPrayerTimeBinding) : RecyclerView.ViewHolder(ib.root)
+        override fun onCreateViewHolder(p: ViewGroup, v: Int) = VH(ItemPrayerTimeBinding.inflate(LayoutInflater.from(p.context), p, false))
+        override fun getItemCount() = PrayerEngine.PRAYERS.size
+        override fun onBindViewHolder(h: VH, pos: Int) {
+            val name = PrayerEngine.PRAYERS[pos]
+            val d = todayTimes[name] ?: return
+            h.ib.tvPName.text = name
+            h.ib.tvPTime.text = U.digits(PrayerEngine.fmt(prefs, name, d), prefs.arabicDigits)
+            if (name == "الشروق") { h.ib.btnPMode.visibility = View.INVISIBLE }
+            else {
+                h.ib.btnPMode.visibility = View.VISIBLE
+                h.ib.btnPMode.text = modeLabel(prefs.adhanMode(name))
+                h.ib.btnPMode.setOnClickListener { pickMode(name) }
+            }
+        }
+    }
+    private fun pickMode(prayer: String) {
+        val modes = arrayOf("أذان كامل", "تنبيه قصير", "اهتزاز فقط", "صامت")
+        val keys = arrayOf("full", "short", "vibrate", "silent")
+        AlertDialog.Builder(requireContext()).setTitle("تنبيه " + prayer)
+            .setItems(modes) { _, w -> prefs.setAdhanMode(prayer, keys[w]); AdhanScheduler.reschedule(requireContext()); refresh() }.show()
+    }
+    private fun pickCity() {
+        val names = PrayerEngine.CITIES.keys.toTypedArray()
+        AlertDialog.Builder(requireContext()).setTitle("اختيار المدينة")
+            .setItems(names) { _, w ->
+                val c = names[w]; val (la, lo) = PrayerEngine.CITIES[c]!!
+                prefs.cityName = c; prefs.lat = la; prefs.lon = lo; prefs.locationSet = true
+                // ١٥ ديسمبر ٢٠٢٦: المنطقة الزمنية تتحرك مع المدينة، مش تفضل منطقة المدينة القديمة.
+                // الجدول هنا مفيهوش مناطق، فبنرجع لمنطقة الجهاز (وهي الصح للمستخدم اللي في مدينته).
+                prefs.cityTz = ""
+                AdhanScheduler.reschedule(requireContext()); refresh()
+            }.show()
+    }
+    private fun locateByGps() {
+        try {
+            val lm = requireContext().getSystemService(android.content.Context.LOCATION_SERVICE) as android.location.LocationManager
+            val loc = lm.getProviders(true).firstNotNullOfOrNull { p -> try { lm.getLastKnownLocation(p) } catch (e: SecurityException) { null } }
+            if (loc != null) {
+                prefs.lat = loc.latitude; prefs.lon = loc.longitude; prefs.cityName = "موقعي الحالي (GPS)"; prefs.locationSet = true
+                prefs.cityTz = ""
+                AdhanScheduler.reschedule(requireContext()); refresh()
+            } else Toast.makeText(requireContext(), "تعذر تحديد الموقع، شغّل الـ GPS وحاول تاني", Toast.LENGTH_SHORT).show()
+        } catch (e: Exception) { Toast.makeText(requireContext(), "تعذر تحديد الموقع", Toast.LENGTH_SHORT).show() }
+    }
+    private fun pickMethod() {
+        val names = PrayerEngine.METHODS.values.toTypedArray(); val keys = PrayerEngine.METHODS.keys.toTypedArray()
+        AlertDialog.Builder(requireContext()).setTitle("طريقة الحساب")
+            .setItems(names) { _, w -> prefs.method = keys[w]; AdhanScheduler.reschedule(requireContext()); refresh() }.show()
+    }
+    private fun pickMadhhab() {
+        AlertDialog.Builder(requireContext()).setTitle("مذهب العصر")
+            .setItems(arrayOf("شافعي/جمهور", "حنفي")) { _, w -> prefs.madhhab = if (w == 1) "HANAFI" else "SHAFI"; AdhanScheduler.reschedule(requireContext()); refresh() }.show()
+    }
+    private fun pickOffsets() {
+        val col = LinearLayout(requireContext()); col.orientation = LinearLayout.VERTICAL
+        val pad = (16 * resources.displayMetrics.density).toInt(); col.setPadding(pad, 0, pad, 0)
+        val pickers = mutableMapOf<String, NumberPicker>()
+        PrayerEngine.FIVE.forEach { p ->
+            val row = LinearLayout(requireContext()); row.orientation = LinearLayout.HORIZONTAL
+            val tv = TextView(requireContext()); tv.text = p; tv.layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            val np = NumberPicker(requireContext()); np.minValue = -10; np.maxValue = 10; np.value = prefs.offset(p)
+            row.addView(tv); row.addView(np); col.addView(row); pickers[p] = np
+        }
+        AlertDialog.Builder(requireContext()).setTitle("تعديل الدقائق (+/-)").setView(col)
+            .setPositiveButton("تم") { _, _ ->
+                pickers.forEach { (p, np) -> prefs.setOffset(p, np.value) }
+                AdhanScheduler.reschedule(requireContext()); refresh()
+            }.setNegativeButton("إلغاء", null).show()
+    }
+    private fun pickPreReminder() {
+        val opts = arrayOf("مغلق", "5 دقائق", "10 دقائق", "15 دقيقة", "30 دقيقة")
+        val vals = intArrayOf(0, 5, 10, 15, 30)
+        AlertDialog.Builder(requireContext()).setTitle("تذكير قبل الأذان")
+            .setItems(opts) { _, w -> prefs.preReminderMin = vals[w]; AdhanScheduler.reschedule(requireContext()); refresh() }.show()
+    }
+    private fun batteryHelp() {
+        AlertDialog.Builder(requireContext())
+            .setTitle("لكي يصل الأذان في وقته")
+            .setMessage("بعض الأجهزة بتوقف التطبيقات في الخلفية. استثني دفتري من توفير البطارية من إعدادات الجهاز.")
+            .setPositiveButton("افتح الإعدادات") { _, _ ->
+                try {
+                    val pm = requireContext().getSystemService(PowerManager::class.java)
+                    if (!pm.isIgnoringBatteryOptimizations(requireContext().packageName)) {
+                        startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                    }
+                } catch (e: Exception) { startActivity(Intent(Settings.ACTION_SETTINGS)) }
+            }
+            .setNegativeButton("لاحقًا", null).show()
+    }
+    override fun onResume() { super.onResume(); handler.post(ticker) }
+    override fun onPause() { super.onPause(); handler.removeCallbacks(ticker) }
+    override fun onDestroyView() { super.onDestroyView(); _b = null }
+}

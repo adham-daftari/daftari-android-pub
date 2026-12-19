@@ -1,0 +1,419 @@
+package com.daftari.app.blk2
+
+import com.daftari.app.ui.design.ScopedPalette
+
+import android.content.Context
+import android.content.Intent
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import androidx.fragment.app.Fragment
+import com.daftari.app.CrashGuard
+import org.json.JSONArray
+import org.json.JSONObject
+import java.time.LocalDate
+
+/** ٥٨ · ٤٢ · ٤٧ · ٤٦ · ٥٧ · ٥٩ · ٦٠ — تغطية محسوبة، حديث من مخزن، وحالات حقيقية. */
+
+/** مصدر التغطية: الأرقام بتيجي من المحتوى، مش من الشاشة. */
+interface CoverageSource {
+    fun pages(): Int
+    fun hadith(): Int
+    fun adhkar(): Int
+}
+object NoCoverage : CoverageSource { override fun pages() = 0; override fun hadith() = 0; override fun adhkar() = 0 }
+
+/** ٥٨ — التغطية: صفر أرقام مكتوبة. اللي مش محسوب بيتكتب «مش محسوب». */
+class S58Live : Fragment() {
+    private var src: CoverageSource = NoCoverage
+    override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: android.os.Bundle?): View {
+        val ctx = requireContext()
+        val sc = B2.screen(ctx, "التغطية", "المحتوى المراجع")
+        val col = sc.col
+        val pages = src.pages(); val had = src.hadith(); val adh = src.adhkar()
+        val measured = pages > 0 || had > 0 || adh > 0
+
+        val total = B2.card(ctx, 12, 12, 14)
+        total.addView(B2.t(ctx, "التغطية الإجمالية", 13f, B2.INK, bold = true))
+        total.addView(B2.t(ctx, if (measured) "محسوبة من المحتوى المحمّل" else "مش محسوبة — مفيش مصدر بيانات متاح",
+            10.5f, B2.MUTED))
+        col.addView(total)
+
+        fun line(label: String, covered: Int, of: Int) {
+            val card = B2.card(ctx, 12, 10, 12)
+            card.addView(B2.t(ctx, label, 13f, B2.INK, bold = true))
+            if (covered == 0 && of == 0) {
+                card.addView(B2.t(ctx, "مش محسوب", 10.5f, B2.MUTED))
+            } else {
+                card.addView(B2.t(ctx, Ar.ratio(covered, of), 10.5f, B2.MUTED))
+                card.addView(B2.progress(ctx, if (of > 0) covered.toFloat() / of else 0f, 4))
+            }
+            col.addView(card)
+        }
+        col.addView(B2.section(ctx, "القرآن"))
+        line("صفحات المصحف", pages, 604)
+        col.addView(B2.section(ctx, "الحديث والأذكار"))
+        line("الأحاديث", had, 0)
+        line("الأذكار", adh, 0)
+        col.addView(B2.note(ctx, if (measured)
+            "الأرقام محسوبة من المحتوى المحمّل على الجهاز. أي بند بلا مصدر بيتكتب «مش محسوب» بدل ما ياخد رقم."
+        else
+            "الشاشة دي مش بتدّعي تغطية. لحد ما يتربط مصدر المحتوى، كل بند بيقول «مش محسوب» — مفيش رقم ولا علامة «مكتمل» بتتعرض من غير حساب."))
+        return sc.root
+    }
+}
+
+/** الحديث: المحتوى في مخزن، مش في الشاشة. */
+data class Hadith(val book: String, val chapter: String, val number: Int, val text: String, val narrator: String, val takhreej: String)
+interface HadithSource {
+    fun get(book: String, index: Int): Hadith?
+    /** (مفتاح الحزمة، العنوان العربي) — الشاشة بتبني منها التابات، مش من أسماء مكتوبة في الكود. */
+    fun books(): List<Pair<String, String>>
+    /** إجمالي أحاديث الكتاب — الرقم اللي بيتكتب «س من ص» لازم يتحسب، مش يتكتب. */
+    fun total(book: String): Int
+}
+object NoHadith : HadithSource {
+    override fun get(book: String, index: Int): Hadith? = null
+    override fun books(): List<Pair<String, String>> = emptyList()
+    override fun total(book: String): Int = 0
+}
+
+/**
+ * **مصدر الحديث من `assets/hadith`** — ٣٨٤ ملف باب + `index.json` فيه لكل كتاب عنوانه العربي
+ * وأبوابه وأعدادها. قبل كده `S42Live` كان واخد `NoHadith`، يعني الشاشة بتقول «مفيش أحاديث محمّلة»
+ * والتطبيق شايل ٣٨٤ ملف.
+ *
+ * **واللي مش في الحزمة مبيتخترعش:** الحزمة مفيهاش حقل راوٍ منفصل، فالحقل بيفضل فاضي والشاشة
+ * مش بتعرض سطره. وأسماء الأبواب في الحزمة **إنجليزية**، فالشاشة بتعرض «باب N» بالرقم المحسوب
+ * بدل ما تحط إنجليزي في واجهة عربية.
+ */
+class FileHadith(private val ctx: Context) : HadithSource {
+    private val idx: JSONObject? by lazy {
+        try { JSONObject(ctx.assets.open("hadith/index.json").bufferedReader(Charsets.UTF_8).use { it.readText() }) }
+        catch (e: Throwable) { CrashGuard.log(e); null }
+    }
+    override fun books(): List<Pair<String, String>> {
+        val o = idx ?: return emptyList()
+        val out = ArrayList<Pair<String, String>>()
+        val it = o.keys()
+        while (it.hasNext()) {
+            val k = it.next()
+            val label = o.optJSONObject(k)?.optString("label").orEmpty()
+            out.add(k to label.ifBlank { k })
+        }
+        return out
+    }
+    // **جسم بلوك مش تعبيري:** `return` جوه `= try { … }` مش مسموح في كوتلن.
+    override fun total(book: String): Int {
+        return try {
+            val secs = idx?.optJSONObject(book)?.optJSONArray("sections") ?: return 0
+            var n = 0
+            for (i in 0 until secs.length()) n += secs.getJSONObject(i).optInt("count")
+            n
+        } catch (e: Throwable) { CrashGuard.log(e); 0 }
+    }
+    // **جسم بلوك:** الدالة فيها خمس `return` داخلية.
+    override fun get(book: String, index: Int): Hadith? {
+        return try {
+            val b = idx?.optJSONObject(book) ?: return null
+            val secs = b.optJSONArray("sections") ?: return null
+            var sec: JSONObject? = null
+            for (i in 0 until secs.length()) {
+                val s = secs.getJSONObject(i)
+                if (index in s.optInt("first")..s.optInt("last")) { sec = s; break }
+            }
+            if (sec == null && secs.length() > 0) sec = secs.optJSONObject(0)
+            val s = sec ?: return null
+            val arr = JSONObject(ctx.assets.open(s.optString("file")).bufferedReader(Charsets.UTF_8).use { it.readText() })
+            val items = arr.optJSONArray("items") ?: return null
+            var pick: JSONArray? = null
+            for (i in 0 until items.length()) {
+                val a = items.optJSONArray(i) ?: continue
+                if (a.optInt(0) == index) { pick = a; break }
+            }
+            if (pick == null) pick = items.optJSONArray(0)
+            val p = pick ?: return null
+            val num = p.optInt(0)
+            val grades = arr.optJSONObject("grades")?.optJSONArray(num.toString())
+            val takhreej = StringBuilder()
+            if (grades != null) for (i in 0 until grades.length()) {
+                val g = grades.optJSONArray(i) ?: continue
+                if (takhreej.isNotEmpty()) takhreej.append(" · ")
+                takhreej.append(g.optString(0)).append(": ").append(g.optString(1))
+            }
+            Hadith(
+                book = b.optString("label").ifBlank { book },
+                chapter = "باب " + s.optInt("sec"),
+                number = num,
+                text = p.optString(1),
+                narrator = "",
+                takhreej = takhreej.toString()
+            )
+        } catch (e: Throwable) { CrashGuard.log(e); null }
+    }
+}
+
+/** ٤٢ — الحديث (من المخزن) */
+class S42Live : Fragment() {
+    private var src: HadithSource = NoHadith
+    private var book = 0
+    private var books: List<Pair<String, String>> = emptyList()
+    override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: android.os.Bundle?): View {
+        val ctx = requireContext()
+        val sc = B2.screen(ctx, "الحديث")
+        val col = sc.col
+        // التابات من الحزمة نفسها — كانت أربعة أسماء مكتوبة في الكود، واحد منها («الأربعون»)
+        // مش موجود في `assets/hadith` أصلًا.
+        src = FileHadith(ctx)
+        books = src.books()
+        if (books.isEmpty()) {
+            col.addView(B2.emptyState(ctx, GlyphKind.BOOK, "مفيش أحاديث محمّلة على الجهاز لسه",
+                "الأحاديث بتتقرأ من مصدرها، والشاشة بتعرضه من غير ما تغيّره.", null))
+            return sc.root
+        }
+        if (book !in books.indices) book = 0
+        val tabs = B2.tabbar(ctx, books.map { it.second }, book)
+        col.addView(tabs)
+        val h = src.get(books[book].first, 0)
+        if (h == null) {
+            // النص الهندسي مكانه هنا مش على الشاشة: الحديث لازم ييجي من مخزنه بمصدره،
+            // والشاشة بتقول للمستخدم حالته بس. مفيش محمّل مربوط لسه، فمفيش زرار بيدّعي تحميل.
+            col.addView(B2.emptyState(ctx, GlyphKind.BOOK, "مفيش أحاديث محمّلة على الجهاز لسه",
+                "الأحاديث بتتقرأ من مصدرها، والشاشة بتعرضه من غير ما تغيّره.", null))
+            return sc.root
+        }
+        // «من ٤٢» كانت رقمًا مكتوبًا في الكود. بقى إجمالي الكتاب من `index.json`.
+        col.addView(B2.section(ctx, h.book + " · " + h.chapter, Ar.n(h.number) + " من " + Ar.n(src.total(books[book].first))))
+        val card = B2.card(ctx, 12, 12, 14)
+        card.addView(B2.quran(ctx, h.text, 15f))
+        card.addView(B2.t(ctx, h.takhreej, 10f, B2.MUTED))
+        col.addView(card)
+        // الحزمة مفيهاش حقل راوٍ منفصل — السطر بيظهر بس لو فيه قيمة، مش بنخترع اسمًا.
+        if (h.narrator.isNotBlank()) col.addView(B2.row(ctx, GlyphKind.USER, h.narrator, "راوي الحديث", chevron = true))
+        return sc.root
+    }
+}
+
+/** ٤٧ — البودكاست (مضاف ومحفوظ) */
+class S47Live : Fragment() {
+    private fun render(f: Fragment): View {
+        val ctx = f.requireContext()
+        val sc = B2.screen(ctx, "البودكاست")
+        val col = sc.col
+        val st = L.store(ctx, "s47_podcasts")
+        val all = st.list()
+        val addEpisode: () -> Unit = {
+            L.ask(ctx, "حلقة", listOf("العنوان" to "", "اللينك" to "")) { v ->
+                if (v[0].isNotBlank() && v[1].startsWith("http")) {
+                    st.add(JSONObject().put("title", v[0]).put("url", v[1]))
+                    (f.view as? ViewGroup)?.let { r -> r.removeAllViews(); r.addView(render(f)) }
+                }
+            }
+        }
+        col.addView(B2.section(ctx, "قائمة الاستماع", Ar.count(all.size, "حلقة")))
+        if (all.isEmpty()) {
+            sc.root.setBackgroundColor(ScopedPalette.NAVY)
+            val empty = B2.emptyState(ctx, GlyphKind.SPEAKER, "مفيش بودكاست", "ضيف حلقة بلينك، وهتتفتح في مشغل الجهاز", "إضافة +", onAction = addEpisode)
+            (empty.getChildAt(0) as? android.widget.FrameLayout)?.apply {
+                (background as? android.graphics.drawable.GradientDrawable)?.setStroke(B2.dp(ctx, 1), ScopedPalette.GOLD)
+                getChildAt(0)?.let { glyph ->
+                    val layer = android.graphics.Paint().apply {
+                        colorFilter = android.graphics.PorterDuffColorFilter(ScopedPalette.GOLD, android.graphics.PorterDuff.Mode.SRC_IN)
+                    }
+                    glyph.setLayerType(View.LAYER_TYPE_HARDWARE, layer)
+                }
+            }
+            for (index in 1..2) (empty.getChildAt(index) as? android.widget.TextView)?.setTextColor(ScopedPalette.CREAM)
+            (empty.getChildAt(3) as? android.widget.TextView)?.apply {
+                setTextColor(ScopedPalette.CREAM)
+                (background as? android.graphics.drawable.GradientDrawable)?.apply {
+                    setColor(ScopedPalette.NAVY); setStroke(B2.dp(ctx, 1), ScopedPalette.GOLD)
+                }
+            }
+            col.addView(empty)
+        }
+        all.forEach { o ->
+            col.addView(B2.row(ctx, GlyphKind.SPEAKER, o.optString("title"), o.optString("url"), chevron = true).apply {
+                isClickable = true
+                setOnClickListener {
+                    try {
+                        ctx.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(o.optString("url")))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    } catch (e: Throwable) { L.say(ctx, "مفيش مشغل", "مفيش تطبيق يفتح اللينك ده.") }
+                }
+                setOnLongClickListener {
+                    L.confirm(ctx, "تحذف الحلقة؟") {
+                        st.remove(o.optString("id"))
+                        (f.view as? ViewGroup)?.let { r -> r.removeAllViews(); r.addView(render(f)) }
+                    }
+                    true
+                }
+            })
+        }
+        if (all.isNotEmpty()) col.addView(B2.button(ctx, "إضافة حلقة +", onClick = addEpisode))
+        return sc.root
+    }
+    override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: android.os.Bundle?): View = render(this)
+}
+
+/** ٤٦ — المجتمع (مشاركة فعلية + عدّاد) */
+class S46Live : Fragment() {
+    override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: android.os.Bundle?): View {
+        val ctx = requireContext()
+        val sc = B2.screen(ctx, "المجتمع")
+        val col = sc.col
+        // السبيك: «مشاركة ملف التطبيق وحزم المحتوى… مع عرض البصمة للتحقق من سلامة الملف».
+        // كان بيشارك نص بس. دلوقتي بيشارك الـAPK نفسه + بصمة SHA-256 معروضة على الشاشة.
+        val apk = java.io.File(ctx.applicationInfo.sourceDir)
+        val fp: String = try { sha256(apk) } catch (e: Throwable) { "—" }
+        val share: () -> Unit = {
+            try {
+                val dir = java.io.File(ctx.cacheDir, "shares").apply { mkdirs() }
+                val vn = try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName } catch (e: Throwable) { "app" }
+                val out = java.io.File(dir, "daftari-" + vn + ".apk")
+                if (!out.exists() || out.length() != apk.length()) apk.copyTo(out, overwrite = true)
+                val uri = androidx.core.content.FileProvider.getUriForFile(ctx, "com.daftari.app.fileprovider", out)
+                val i2 = Intent(Intent.ACTION_SEND).setType("application/vnd.android.package-archive")
+                    .putExtra(Intent.EXTRA_STREAM, uri)
+                    .putExtra(Intent.EXTRA_TEXT, "دفتري — بصمة الملف SHA-256:\n" + fp)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                ctx.startActivity(Intent.createChooser(i2, "شارك").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (e: Throwable) { L.say(ctx, "تعذّر", "مفيش تطبيق مشاركة أو الملف مش متاح.") }
+        }
+        // الحالة هنا مش قائمة فاضية، دي شرح دائم. الفعل الوحيد هو الزرار العريض تحت،
+        // فمفيش زرار جوه الحالة (كان بيطلع زرارين لبعض).
+        col.addView(B2.emptyState(ctx, GlyphKind.SHARE, "شارك التطبيق",
+            "المشاركة بتفتح واتساب أو أي تطبيق عندك — مفيش سيرفر ولا حساب."))
+        col.addView(B2.button(ctx, "مشاركة", onClick = share))
+        col.addView(B2.card(ctx, 12, 12, 14).apply {
+            addView(B2.t(ctx, "بصمة الملف (SHA-256)", 10f, B2.SUB))
+            addView(B2.t(ctx, fp, 9.5f, B2.MUTED).apply {
+                setTextIsSelectable(true)
+                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B2.dp(ctx, 6) }
+            })
+        })
+        return sc.root
+    }
+    private fun sha256(f: java.io.File): String {
+        val md = java.security.MessageDigest.getInstance("SHA-256")
+        f.inputStream().use { ins ->
+            val buf = ByteArray(1 shl 16)
+            while (true) { val n = ins.read(buf); if (n <= 0) break; md.update(buf, 0, n) }
+        }
+        return md.digest().joinToString("") { String.format("%02x", it) }
+    }
+}
+
+/** ٥٧ — التصحيحات (سجل حقيقي) */
+class S57Live : Fragment() {
+    private fun render(f: Fragment): View {
+        val ctx = f.requireContext()
+        val sc = B2.screen(ctx, "التصحيحات")
+        val col = sc.col
+        val st = L.store(ctx, "s57_fixes")
+        val all = st.list().sortedByDescending { it.optString("date") }
+        val open = all.count { !it.optBoolean("done") }
+        // العنوان جزئين (عدد · حالة). لما العدد صفر الجزئين بيبقوا «مفيش · مفيش»،
+        // وده مش كلام. فبنقول الحالة مرة واحدة.
+        col.addView(B2.section(ctx, "السجل",
+            if (all.isEmpty()) "السجل فاضي" else Ar.count(all.size, "تصحيح") + " · " + Ar.count(open, "مفتوح")))
+        // زر واحد بس: في الحالة الفاضية الزر جوه emptyState، وبره منها زر أسفل القائمة.
+        val addFix: () -> Unit = {
+            L.ask(ctx, "تصحيح", listOf("الخطأ" to "", "المصدر" to "")) { v ->
+                if (v[0].isNotBlank()) {
+                    st.add(JSONObject().put("what", v[0]).put("source", v[1])
+                        .put("date", Ar.date(LocalDate.now())).put("done", false))
+                    (f.view as? ViewGroup)?.let { r -> r.removeAllViews(); r.addView(render(f)) }
+                }
+            }
+        }
+        if (all.isEmpty()) col.addView(B2.emptyState(ctx, GlyphKind.REFRESH, "مفيش تصحيحات", "سجّل أي خطأ في المحتوى ومصدره", "تصحيح جديد +", onAction = addFix))
+        all.forEach { o ->
+            col.addView(B2.row(ctx, GlyphKind.REFRESH, o.optString("what"), o.optString("date") + " · " + o.optString("source"),
+                chip = if (o.optBoolean("done")) "اتصلّح" else "مفتوح", chipDark = o.optBoolean("done")).apply {
+                isClickable = true
+                setOnClickListener {
+                    st.update(o.optString("id")) { it.put("done", !o.optBoolean("done")) }
+                    (f.view as? ViewGroup)?.let { r -> r.removeAllViews(); r.addView(render(f)) }
+                }
+                setOnLongClickListener {
+                    L.confirm(ctx, "تحذف التصحيح؟") {
+                        st.remove(o.optString("id"))
+                        (f.view as? ViewGroup)?.let { r -> r.removeAllViews(); r.addView(render(f)) }
+                    }
+                    true
+                }
+            })
+        }
+        if (all.isNotEmpty()) col.addView(B2.button(ctx, "تصحيح جديد +", onClick = addFix))
+        return sc.root
+    }
+    override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: android.os.Bundle?): View = render(this)
+}
+
+/** ٥٩ — سجل الأعطال (من مصدر، بلا أرقام مكتوبة) */
+interface CrashSource { fun count(): Int; fun last(): String }
+object NoCrash : CrashSource { override fun count() = 0; override fun last() = "" }
+
+/**
+ * **سجل الأعطال الحقيقي** — نفس الملف اللي `PrivacyScreen` بيقراه: `filesDir/crash.log`.
+ * قبل كده الشاشة كانت واخدة `NoCrash`، فبتعرض «٠» ثابت، و`PrivacyScreen` بيعرض الرقم الحقيقي
+ * من نفس الملف — **شاشتين لنفس الحقيقة، واحدة بتقرا وواحدة بتكدب.**
+ *
+ * العدّ بنفس صيغة `Privacy` (`readLines().size`) عشان الرقمين يتطابقوا بالظبط.
+ */
+class FileCrash(private val ctx: Context) : CrashSource {
+    private fun all(): List<String> = try { java.io.File(ctx.filesDir, "crash.log").readLines() }
+        catch (e: Throwable) { CrashGuard.log(e); emptyList() }
+    // `all()` بترجّع أسطر الملف. العطل الواحد = سطر تاريخ + stack trace + سطر `----`،
+    // فـ`all().size` كان بيعدّ الـstack كأنه أعطال — عطل واحد كان بيتقري ٣٠–٦٠ عطل.
+    // العدّ على الفاصل، ونفس الصيغة في `Privacy`: التطابق بقى على العدّ الصح مش على الغلط.
+    override fun count(): Int = all().count { it.trim() == "----" }
+    override fun last(): String {
+        val lines = all().filter { it.isNotBlank() }
+        if (lines.isEmpty()) return ""
+        return com.daftari.app.U.clipAtWord(lines[lines.size - 1], 120)
+    }
+}
+
+class S59Live : Fragment() {
+    private var src: CrashSource = NoCrash
+    override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: android.os.Bundle?): View {
+        val ctx = requireContext()
+        val sc = B2.screen(ctx, "سجل الأعطال")
+        val col = sc.col
+        src = FileCrash(ctx)
+        val n = src.count()
+        col.addView(B2.row(ctx, GlyphKind.SHIELD, "عدد الأعطال المسجّلة", Ar.count(n)))
+        col.addView(B2.row(ctx, GlyphKind.CLOCK, "آخر عطل", src.last().ifBlank { "—" }))
+        col.addView(B2.note(ctx, if (n == 0)
+            "السجل بيعرض الأعطال اللي اتسجلت على جهازك. مفيش أحداث مكتوبة من عندنا — ولو مفيش سجل، الشاشة بتقول مفيش."
+        else "الأرقام من سجل الأعطال الحقيقي."))
+        return sc.root
+    }
+}
+
+/** ٦٠ — الأدمن (أرقام محسوبة من المخازن) */
+class S60Live : Fragment() {
+    override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: android.os.Bundle?): View {
+        val ctx = requireContext()
+        val sc = B2.screen(ctx, "الأدمن")
+        val col = sc.col
+        val tasks = L.store(ctx, "s48_tasks").list()
+        val cards = L.store(ctx, "s45_cards").list()
+        val lessons = L.store(ctx, "s43_lessons").list()
+        val paths = L.store(ctx, "s44_paths").list()
+        val fixes = L.store(ctx, "s57_fixes").list()
+        val openFixes = fixes.count { !it.optBoolean("done") }
+        col.addView(B2.section(ctx, "أرقام المحتوى"))
+        col.addView(B2.row(ctx, GlyphKind.CHECK, "مهام", Ar.count(tasks.size)))
+        col.addView(B2.row(ctx, GlyphKind.TARGET, "بطاقات ممارسة", Ar.count(cards.size)))
+        col.addView(B2.row(ctx, GlyphKind.BOOK, "دروس", Ar.count(lessons.size)))
+        col.addView(B2.row(ctx, GlyphKind.LINES, "مسارات", Ar.count(paths.size)))
+        col.addView(B2.section(ctx, "طابور المراجعة", Ar.count(openFixes, "مفتوح")))
+        col.addView(B2.row(ctx, GlyphKind.REFRESH, "تصحيحات مفتوحة", Ar.count(openFixes), chevron = false))
+        col.addView(B2.note(ctx, "كل رقم هنا محسوب من المخازن المحلية — مفيش رقم مكتوب في الشاشة."))
+        return sc.root
+    }
+}

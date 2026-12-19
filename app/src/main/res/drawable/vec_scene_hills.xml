@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- كثبان رملية دافية بثلاث طبقات بعمق — مرسومة عندنا -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp" android:height="96dp"
+    android:viewportWidth="360" android:viewportHeight="96">
+    <path android:fillColor="#FFF7EAD2" android:pathData="M0,96 L0,44 Q46,24 92,38 Q140,52 186,34 Q234,16 278,34 Q318,50 360,30 L360,96 Z" />
+    <path android:fillColor="#FFEFDCB8" android:pathData="M0,96 L0,62 Q66,32 140,54 Q214,76 284,50 Q324,36 360,46 L360,96 Z" />
+    <path android:fillColor="#FFE4CB9F" android:pathData="M0,96 L0,80 Q98,54 188,76 Q266,96 360,68 L360,96 Z" />
+</vector>

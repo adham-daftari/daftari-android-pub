@@ -1,0 +1,79 @@
+// حارس لون التمييز على النص (ITM-1186): يمنع رسم نص بلون accent من غير تسجيل.
+// Gradle task، مش JUnit — نفس سبب digits-guard: البيئة offline ومفيش junit/robolectric.
+//
+// «مسجَّل» = مدخل في البيسلاين، والبيسلاين مولَّد من الاستخدام الحالي في الشجرة.
+// مفتاح المدخل = المسار + السطر نفسه (مسافات مطبَّعة) + ترتيب التكرار، مش رقم السطر —
+// فتحريك السطور لفوق أو تحت مش بيعمل ضجة، وزيادة استخدام جديد بتفشل.
+// إعادة التوليد:  ./gradlew verifyAccentText -PaccentTextWrite
+def A_ROOT     = file('src/main/java')
+def A_BASELINE = file('src/test/resources/accent-text-baseline.txt')
+
+def aWalk = { File dir ->
+    List out = []
+    if (dir.isDirectory()) {
+        dir.eachFileRecurse(groovy.io.FileType.FILES) { if (it.name.endsWith('.kt')) out << it }
+    }
+    out.sort { it.path }
+    out
+}
+
+// سطر بيلوّن نص بلون accent؟ setTextColor/textColor + accent، ومع استثناء onAccent
+// (ده نص فوق خلفية accent — عكس القاعدة).
+def aIsHit = { String line ->
+    String low = line.toLowerCase()
+    if (!(low.contains('settextcolor') || low.contains('textcolor'))) return false
+    if (!low.contains('accent')) return false
+    if (low.contains('onaccent')) return false
+    return true
+}
+
+tasks.register('verifyAccentText') {
+    group = 'verification'
+    description = 'حارس لون التمييز: نص بلون accent من غير تسجيل = فشل.'
+    doLast {
+        List fs = aWalk(A_ROOT)
+        if (fs.isEmpty()) {
+            throw new GradleException("حارس التمييز: مفيش مصادر تحت ${A_ROOT} — الحارس مش قادر يفحص.")
+        }
+        Map keys = new TreeMap()
+        fs.each { f ->
+            String rel = f.path.replace('\\', '/')
+            int i = rel.indexOf('src/main/java/')
+            if (i >= 0) rel = rel.substring(i + 'src/main/java/'.length())
+            f.getText('UTF-8').readLines().each { line ->
+                if (aIsHit(line)) {
+                    String snip = line.trim().replaceAll('\\s+', ' ')
+                    String k = rel + '|' + snip
+                    keys[k] = (keys[k] ?: 0) + 1
+                }
+            }
+        }
+        List found = []
+        keys.each { k, n ->
+            for (int x = 1; x <= n; x++) found << ('TEXT|' + k + (n == 1 ? '' : '#' + x))
+        }
+        found = found.sort()
+
+        if (project.hasProperty('accentTextWrite')) {
+            A_BASELINE.parentFile.mkdirs()
+            A_BASELINE.setText(found.join('\n') + '\n', 'UTF-8')
+            println "حارس التمييز: كتب البيسلاين — ${found.size()} مدخل"
+            return
+        }
+        Set baseline = A_BASELINE.isFile()
+            ? A_BASELINE.getText('UTF-8').readLines().collect { it.trim() }.findAll { !it.isEmpty() && !it.startsWith('#') } as Set
+            : ([] as Set)
+        List fresh = found.findAll { !baseline.contains(it) }
+        List gone  = baseline.findAll { !found.contains(it) }.sort()
+        println "حارس التمييز: ${found.size()} موضع مسجَّل · جديد ${fresh.size()} · اتشال ${gone.size()}"
+        if (!fresh.isEmpty()) {
+            throw new GradleException("حارس التمييز: ${fresh.size()} نص بلون accent من غير تسجيل:\n" + fresh.take(40).join('\n') + "\nسجّله في البيسلاين بقرار، أو غيّر اللون.")
+        }
+        if (!gone.isEmpty()) println "حارس التمييز (تحذير): ${gone.size()} مدخل مش مستخدم — أعد التوليد بـ -PaccentTextWrite: " + gone.take(30).join(', ')
+        println "حارس التمييز: سليم — صفر جديد، ${gone.size()} تحذير."
+    }
+}
+
+// assembleDebug كمان: كل بناء بنسلّمه debug، والربط بـassembleRelease/check بس
+// كان معناه إن الحارس ما اشتغلش ولا مرة على الـAPK اللي بنسلّمه.
+tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'verifyAccentText' }
