@@ -243,7 +243,7 @@ class AdhanReceiver : BroadcastReceiver() {
             // ١٩ ديسمبر ٢٠٢٦: سطر قرار واحد يتقرا من اللوج في كل حالة (رفض/قبول/صامت/DND/override).
             // القنوات بتتزامن من هنا، مش من شاشة الإعداد بس — الـoverride ممكن يتغيّر من غيرها.
             val chSynced = AdhanRing.syncChannels(ctx)
-            val ring = ringNow
+            val ring = AdhanRing.mayRingNow(ctx)
             if (custom != null && !playOk) android.util.Log.i("DAFTARI_ADHAN", "fallback_channel=" + ch + " err=[" + (playErr ?: "none") + "]")
             android.util.Log.i("DAFTARI_ADHAN", "decide prayer=" + prayer + " mayRing=" + ring +
                 " ringer=" + AdhanRing.ringerOf(ctx) + " filter=" + AdhanRing.filterOf(ctx) +
