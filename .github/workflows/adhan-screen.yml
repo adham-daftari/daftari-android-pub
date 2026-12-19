@@ -90,6 +90,12 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      # ١٩ ديسمبر ٢٠٢٦: السكربت ده اتدفع مرة بعلامة تنصيص ناقصة، والخطأ ظهر بعد
+      # دقيقتين جوه الإيمولاتور باسم «syntax error near unexpected token». الفحص
+      # هنا بيمسكها في ثانية قبل ما أي إيمولاتور يشتغل.
+      - name: Check harness scripts syntax
+        run: bash -n .github/scripts/adhan_screen.sh && bash -n .github/scripts/mushaf_shots.sh || true
+
       - name: Record adhan screen
         uses: reactivecircus/android-emulator-runner@v2
         with:

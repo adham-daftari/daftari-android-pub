@@ -80,7 +80,7 @@ for i in $(seq 1 18); do
     [ -n "$XY" ] && break
   fi
 done
-echo "MORE_SWIPES=$SWIPES
+echo "MORE_SWIPES=$SWIPES"
 if [ -n "${XY:-}" ]; then
   echo "MORE_TAP=$XY"
   adb shell input tap $XY
