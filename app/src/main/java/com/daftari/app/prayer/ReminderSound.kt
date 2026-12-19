@@ -193,8 +193,10 @@ object ReminderSound {
     /** يشغّل صوت هذا النوع لو سمحت القواعد ووُجد ملف. يرجع true لو بدأ التشغيل. */
     /**
      * قاعدة الكتم (١٦ ديسمبر ٢٠٢٦) — «الأذان لا يُكتم في أي وضع إلا بقرار صريح من المستخدم»:
-     * - **ساعات الهدوء** (`inQuietNow`) و**صامت الهاتف** (`ringerNormal`) بيكتموا **التنبيهات العادية**،
-     *   ومش بيكتموا **الأذان**. الأذان بيشغّل على `USAGE_ALARM` في SoundService فبيسمع رغم الصامت.
+     * - **ساعات الهدوء** (`inQuietNow`) و**صامت الهاتف** (`ringerNormal`) بيكتموا **التنبيهات العادية**.
+     * - **الأذان** (قرار صاحبه ١٩ ديسمبر ٢٠٢٦، وده بيلغي قاعدة ١٦ ديسمبر): **بيحترم الصامت
+     *   وعدم الإزعاج**. الشاشة والإشعار بيوصلوا، والصوت بيتكتم. الحكم في `AdhanRing.mayRing`،
+     *   والإعداد «الأذان يرن حتى لو الموبايل مكتوم» (افتراضي مقفول) هو الطريقة الوحيدة للتجاوز.
      * - **القرار الصريح الوحيد** اللي بنحترمه = كتم المستخدم بنفسه من شاشة «الصلاة قدامي»
      *   (`silenceMin`)، اللي بيحط فلتر المقاطعة على `INTERRUPTION_FILTER_ALARMS` — [explicitSilence].
      * - مسار السيارة (AdhanReceiver:39) ومسار DND مش بيتلمسوا هنا.
@@ -203,6 +205,9 @@ object ReminderSound {
     fun play(ctx: Context, kind: String): Boolean {
         val isAdhan = kind == "adhan"
         if (!isAdhan && !allowedNow(ctx)) return false
+        // مسار الأذان هنا مش مستخدم حاليًا (AdhanReceiver بينادي AdhanPlayService مباشرة)،
+        // بس البوابة موجودة عشان أي مسار جديد ما يعدّيهاش.
+        if (isAdhan && !AdhanRing.mayRingNow(ctx)) return false
         if (isAdhan && explicitSilence(ctx)) return false
         val f = fileFor(ctx, kind) ?: return false
         return start(ctx, f, isAdhan)
@@ -277,7 +282,7 @@ class SoundService : Service() {
     private val cap = Runnable { nextOrFinish() }
     /** طابور الأصوات: تنبيه جديد ما بيسكّتش اللي شغّال، بيستنى دوره */
     private val q = java.util.ArrayDeque<String>()
-    /** الأذان بيتشغّل على قناة منبّه (USAGE_ALARM) عشان يسمع رغم صامت الهاتف. */
+    /** الأذان بيتشغّل على USAGE_ALARM — لكن **بعد** بوابة `AdhanRing`، فمش تجاوز للصامت. */
     private var alarmMode = false
     override fun onBind(i: Intent?): IBinder? = null
 
