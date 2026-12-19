@@ -16,9 +16,19 @@ object U {
      * عزل أي مقطع لاتيني (كلمة أو اسم أو رخصة) جوه نص عربي، فالترتيب ما يتكسرش
      * وما ينفصلش حرف عن باقي الكلمة في العرض. الأثر بصري بحت، ومفيش أي تغيير في النص نفسه.
      */
-    private val LATIN_RUN by lazy { Regex("\\(?[A-Za-z][A-Za-z0-9 .,:;'\\-/()]*[A-Za-z0-9)\\.]|[A-Za-z]") }
+    // ١٩ ديسمبر ٢٠٢٦: المقطع بيبدأ بحرف أو رقم، والشرطة السفلية جزء منه.
+    // قبل كده «3.65.0 build 122» كان بيتعزل من «build» بس، و«pages/quran_page_map.sqlite3»
+    // كان بيتقطع عند أول «_». والعزل بيحصل **بس** لو المقطع فيه حرف لاتيني،
+    // فالأرقام الخالصة (3.65.0 · 1/8 · 45%) مابتتعزلش زي ما الاختبارات بتشترط.
+    private val LATIN_RUN by lazy {
+        Regex("\\(?[A-Za-z0-9_][A-Za-z0-9 .,:;'\\-_/()]*[A-Za-z0-9_).]|[A-Za-z]")
+    }
     fun bidi(s: String): String = try {
-        LATIN_RUN.replace(s) { m -> if (m.value.length < 2) m.value else "\u2066" + m.value + "\u2069" }
+        LATIN_RUN.replace(s) { m ->
+            val v = m.value
+            val hasLatin = v.any { it in 'A'..'Z' || it in 'a'..'z' }
+            if (v.length < 2 || !hasLatin) v else "\u2066" + v + "\u2069"
+        }
     } catch (e: Throwable) { s }
 
     /**

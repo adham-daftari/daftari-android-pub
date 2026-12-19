@@ -43,7 +43,7 @@ sys.exit(1)
 PY
 }
 
-# أسماء الأبواب من الحزمة نفسها، وأول ٣ أبواب فيها سطور مصدر متوقعة
+# أسماء **كل** الأبواب اللي فيها سطور مصدر متوقعة — اللفة الكاملة
 python3 - > /tmp/groups.txt <<'PY'
 import json, os
 base='app/src/main/assets/library2'
@@ -55,7 +55,6 @@ for g in d['groups']:
     if not ents: continue
     print(g['name'].replace('\n',' '))
     n+=1
-    if n>=3: break
 PY
 cat /tmp/groups.txt
 
@@ -69,9 +68,10 @@ while IFS= read -r gname; do
   [ -z "$gname" ] && continue
   P=$(tap_text "$OUT/adhkar-index.xml" "$gname")
   if [ -z "$P" ]; then echo "group$i: NOT-FOUND-IN-INDEX ($gname)" >> "$OUT/VERDICT.txt"; continue; fi
-  adb shell input tap $P >/dev/null 2>&1; sleep 8
+  adb shell input tap $P >/dev/null 2>&1; sleep 6
   dump "bab$i"
-  adb exec-out screencap -p > "$OUT/bab$i.png"
+  # لقطة لكل باب غالية؛ بنصوّر أول باب بس وبنعدّ الشجرة في الكل
+  [ "$i" = "1" ] && adb exec-out screencap -p > "$OUT/bab1.png"
   # عدّ السطور المتوقعة لهذا الباب مقابل اللي ظهر في الشجرة
   python3 - "$i" "$gname" <<'PY' >> "$OUT/VERDICT.txt"
 import json, os, re, sys
