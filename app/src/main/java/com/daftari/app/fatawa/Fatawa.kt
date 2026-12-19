@@ -45,7 +45,10 @@ data class Fatwa(
     }
     fun sourceLine(): String {
         val parts = mutableListOf<String>()
-        if (mufti.isNotBlank()) parts.add(mufti)
+        // ١٩ ديسمبر ٢٠٢٦ — الاسم المعروض للمفتي بيتفلتر: تصنيف زي «فتاوى المرأة»
+        // مش اسم عالم، والفاضي بيتكتب «من فتاوى أهل العلم» بدل ما يفضل سطر فاضي.
+        val who = FatawaAuthors.display(mufti)
+        if (who.isNotBlank()) parts.add(who)
         if (src.isNotBlank()) parts.add(src)
         if (ref.isNotBlank()) parts.add(ref)
         if (parts.isEmpty()) return "بدون مفتي أو مرجع مذكور في المصدر"
@@ -56,6 +59,24 @@ data class Fatwa(
 }
 
 /** حدّ عرض نتائج البحث في الفتاوى — مكانه الوحيد هنا، والشرط والنص بيقروا منه. */
+/**
+ * الاسم اللي بيتعرض كمفتي. المصدر فيه قيم **مش أسماء علما**:
+ * - «فتاوى المرأة» تصنيف (بيتحط في `g`)، مش مؤلف — ما تتعرضش كاسم أبدًا.
+ * - «اللجنة الدائمة» **هيئة** مش شخص — تتعرض باسمها الكامل بلا لقب «الشيخ».
+ * - الفاضي: «من فتاوى أهل العلم» (نص نهائي، مفيش اسم عالم بيتحط بدله).
+ * النص الأصلي في `mufti` ما بيتغيّرش — ده عرض بس، والمصدر بيفضل في مكانه.
+ */
+object FatawaAuthors {
+    const val UNKNOWN = "من فتاوى أهل العلم"
+    private val CATEGORIES = setOf("فتاوى المرأة", "فتاوى المراة", "المرأة", "النساء")
+    fun display(mufti: String): String {
+        val m = mufti.trim()
+        if (m.isEmpty() || m in CATEGORIES) return UNKNOWN
+        if (m.startsWith("اللجنة")) return "اللجنة الدائمة للبحوث العلمية والإفتاء"
+        return m
+    }
+}
+
 private const val SEARCH_LIMIT = 40
 
 object FatawaRepo {
