@@ -76,7 +76,7 @@ class DuaScreen : ToolScreen() {
         //      أقسامنا الستة فوق زي ما هي؛ ده إضافة، مش بديل.
         val tp = card()
         tp.addView(title("آيات موضوعية"))
-        tp.addView(note("مكتبة آيات مرتّبة بالموضوع، والمراجع بس هي المخزّنة — النص بيتقرا من قاعدة القرآن. الاختيار والترتيب من مصدره."))
+        tp.addView(note("فهرس آيات مرتّبة بالموضوع — مش رقية. الرقية في القسم اللي فوق. المراجع بس هي المخزّنة، والنص بيتقرا من قاعدة القرآن. الاختيار والترتيب من مصدره."))
         try {
             val o = JSONObject(ctx.assets.open("ruqya.json").bufferedReader(Charsets.UTF_8).use { it.readText() })
             val topics = o.optJSONArray("topics") ?: org.json.JSONArray()
