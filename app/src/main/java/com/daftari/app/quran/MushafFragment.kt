@@ -545,9 +545,12 @@ class MushafFragment : Fragment() {
         // اللي كان بيتشرط على `LinearLayout.LayoutParams` عمره ما اشتغل، و`gravity`
         // ما كانتش بتتطبق أصلًا — فالنص كان بيقف على يمين الشاشة. دلوقتي البارامز
         // بتتبني من نوع الأب نفسه.
-        val colW = if (wFull.toFloat() / h.toFloat() > 0.8f) {
-            Math.min(wFull, (h * 0.66f).toInt())
-        } else wFull
+        // ١٩ ديسمبر ٢٠٢٦ — اللاندسكيب كان بيدخل نفس قاعدة العمود فبيطلع شريط ضيق في نص
+        // شاشة عريضة (colW=٣٩٤ من ٢١٩٩)، والسطر ما بيدخلش فيه حتى بأصغر مقاس (fits=false).
+        // القاعدة الصح: العمود بنسبة الصفحة **لما الشاشة أطول من عرضها**، وشاشة أعرض من
+        // طولها تاخد العرض كله. والقياس هو الحكم: FIT_CHECK كان بيفشل على اللقطتين دول.
+        val colW = if (wFull.toFloat() / h.toFloat() > 1.05f) wFull
+                   else Math.min(wFull, (h * 0.66f).toInt())
         val colH = h
         val w = colW
         try {
