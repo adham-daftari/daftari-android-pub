@@ -142,12 +142,30 @@ class AdhanReceiver : BroadcastReceiver() {
         } else {
             val custom = try { AdhanStore.fileFor(ctx, prayer) } catch (e: Throwable) { null }
             val choice = prefs.adhanChoice(prayer)
+            // ١٩ ديسمبر ٢٠٢٦ (قرار صاحبه): الصوت بيتجرب **قبل** اختيار القناة. لو الخدمة
+            // ما قدرتش تبدأ (ForegroundServiceStartNotAllowed على أندرويد ١٤) الإشعار
+            // ما ينفعش يطلع ساكت — ينشر على قناة بصوت ويتكتب `fallback_channel`.
+            val ringNow = if (kind == "adhan" && choice != "silent") AdhanRing.mayRingNow(ctx) else false
+            var playOk = false
+            var playErr: String? = null
+            if (kind == "adhan" && ringNow && custom != null) {
+                try {
+                    AdhanPlayService.play(ctx, custom, "صلاة " + prayer)
+                    playOk = true
+                } catch (e: Throwable) {
+                    playErr = e.javaClass.simpleName + ": " + e.message
+                    com.daftari.app.CrashGuard.log(e)
+                }
+            }
+            android.util.Log.i("DAFTARI_ADHAN", "play ok=" + playOk + " err=[" + (playErr ?: "none") + "]")
             // «اهتزاز» بيستخدم القناة اللي من غير اهتزاز، لأن النمط المخصص لكل صلاة
             // هو اللي بيهزّ (ITM-0202). لو الاتنين اشتغلوا مع بعض، المستخدم بيحس بزوزتين.
             // `adhanChoice` مابياخدش غير "default" و"silent" ومعرّفات الشيوخ — حوار الإعدادات
             // (`AdhanSettingsFragment.choose`) مابيعرضش «اهتزاز» أصلًا، و`setAdhanChoice` مابيتنادى
             // من مكان تاني غير التصفير. فالفرع ده كان مستحيل يتحقق. الاهتزاز الحقيقي في `adhanMode`.
-            val ch = if (choice == "silent") DaftariApp.CH_SILENT else if (custom == null && prefs.adhanMode(prayer) == "vibrate") DaftariApp.CH_VIBRATE_PATTERN else if (custom != null) DaftariApp.CH_VIBRATE else when (prefs.adhanMode(prayer)) {
+            // القناة الساكتة مسموحة بس لما الصوت اشتغل فعلًا من الخدمة — مفيش صوت مزدوج،
+            // ومفيش إشعار ساكت لما الصوت فشل.
+            val ch = if (choice == "silent") DaftariApp.CH_SILENT else if (custom != null && playOk) DaftariApp.CH_VIBRATE else if (custom != null) (if (prefs.adhanMode(prayer) == "vibrate") DaftariApp.CH_VIBRATE_PATTERN else DaftariApp.CH_FULL) else if (custom == null && prefs.adhanMode(prayer) == "vibrate") DaftariApp.CH_VIBRATE_PATTERN else when (prefs.adhanMode(prayer)) {
                 "short" -> DaftariApp.CH_SHORT
                 "silent" -> DaftariApp.CH_SILENT
                 else -> DaftariApp.CH_FULL
@@ -199,15 +217,14 @@ class AdhanReceiver : BroadcastReceiver() {
             // ١٩ ديسمبر ٢٠٢٦: سطر قرار واحد يتقرا من اللوج في كل حالة (رفض/قبول/صامت/DND/override).
             // القنوات بتتزامن من هنا، مش من شاشة الإعداد بس — الـoverride ممكن يتغيّر من غيرها.
             val chSynced = AdhanRing.syncChannels(ctx)
-            val ring = AdhanRing.mayRingNow(ctx)
+            val ring = ringNow
+            if (custom != null && !playOk) android.util.Log.i("DAFTARI_ADHAN", "fallback_channel=" + ch + " err=[" + (playErr ?: "none") + "]")
             android.util.Log.i("DAFTARI_ADHAN", "decide prayer=" + prayer + " mayRing=" + ring +
                 " ringer=" + AdhanRing.ringerOf(ctx) + " filter=" + AdhanRing.filterOf(ctx) +
                 " override=" + AdhanRing.bypassOn(prefs) + " channels=" + chSynced +
                 " reason=[" + AdhanRing.reason(ctx) + "] choice=" + prefs.adhanChoice(prayer))
             if (ring) {
-                val f = try { AdhanStore.fileFor(ctx, prayer) } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); null }
-                android.util.Log.i("DAFTARI_ADHAN", "file=" + (f ?: "none"))
-                try { f?.let { AdhanPlayService.play(ctx, it, "صلاة " + prayer) } } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+                android.util.Log.i("DAFTARI_ADHAN", "file=" + (custom ?: "none"))
             } else {
                 // مش صمت أعمى: بيتسجل في اللوج بسبب واضح، عشان يبان في التشخيص ليه ما رِنّش.
                 com.daftari.app.tools.T.logEvent(ctx, "adhan_muted", prayer + " — " + AdhanRing.reason(ctx))
