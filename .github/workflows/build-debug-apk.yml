@@ -90,9 +90,21 @@ jobs:
           LC_ALL: C.UTF-8
         # خطوتين: المصفوفة لوحدها الأول عشان نتيجتها تبقى منسوبة ليها بالاسم،
         # وبعدها المجموعة كلها. الاتنين بلا || true.
+        # نداء gradle واحد: كل نداء --no-daemon بيكلّف دقايق هنا، ونداءين ضاعفوا الوقت.
+        run: gradle --no-daemon --stacktrace :app:testDebugUnitTest
+
+      # ١٩ ديسمبر ٢٠٢٦: إثبات إن اختبار المصفوفة نفّذ فعلًا — من تقرير JUnit نفسه،
+      # مش من غياب اسمه في اللوج. لو الصنف مش موجود أو فيه فشل، الخطوة بتفشل.
+      - name: Prove the ring matrix test ran
         run: |
-          gradle --no-daemon --stacktrace :app:testDebugUnitTest --tests 'com.daftari.app.AdhanRingMatrixTest'
-          gradle --no-daemon --stacktrace :app:testDebugUnitTest
+          F=$(ls app/build/test-results/testDebugUnitTest/TEST-com.daftari.app.AdhanRingMatrixTest.xml 2>/dev/null || true)
+          if [ -z "$F" ]; then echo "adhan_ring_matrix=MISSING"; exit 1; fi
+          T=$(grep -o 'tests="[0-9]*"' "$F" | head -1 | grep -o '[0-9]*')
+          FA=$(grep -o 'failures="[0-9]*"' "$F" | head -1 | grep -o '[0-9]*')
+          ER=$(grep -o 'errors="[0-9]*"' "$F" | head -1 | grep -o '[0-9]*')
+          echo "adhan_ring_matrix_tests=$T failures=$FA errors=$ER"
+          echo "### adhan_ring_matrix_tests=$T failures=$FA errors=$ER" >> $GITHUB_STEP_SUMMARY
+          [ "$FA" = "0" ] && [ "$ER" = "0" ]
 
       # الدين يفضل ظاهر في كل بناء. لو الرقم زاد، يبان في اللوج من غير ما حد يفتح الريبو.
       - name: Quarantined tests
