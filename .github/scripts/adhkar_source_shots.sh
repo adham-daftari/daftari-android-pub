@@ -44,11 +44,14 @@ PY
 }
 
 # أسماء **كل** الأبواب اللي فيها سطور مصدر متوقعة — اللفة الكاملة
+# ١٩ ديسمبر ٢٠٢٦: جوب التسجيل مابينزّلش ريبو المحتوى (الـassets بتتنسخ في جوب البناء بس)،
+# فالحزمة بتتقرا من الـAPK نفسه — نفس اللي على الجهاز بالحرف.
+unzip -p apk/*.apk assets/library2/adhkar.json > /tmp/adhkar.json 2>/dev/null
+unzip -p apk/*.apk assets/library2/adhkar_sources.json > /tmp/adhkar_sources.json 2>/dev/null
 python3 - > /tmp/groups.txt <<'PY'
-import json, os
-base='app/src/main/assets/library2'
-d=json.load(open(os.path.join(base,'adhkar.json'),encoding='utf-8'))
-src=json.load(open(os.path.join(base,'adhkar_sources.json'),encoding='utf-8'))['items']
+import json
+d=json.load(open('/tmp/adhkar.json',encoding='utf-8'))
+src=json.load(open('/tmp/adhkar_sources.json',encoding='utf-8'))['items']
 n=0
 for g in d['groups']:
     ents=[e for e in g.get('entries',[]) if e.get('id') in src]
@@ -57,7 +60,7 @@ for g in d['groups']:
     n+=1
 PY
 # تشخيص: عدد الأبواب اللي اتقرت من الحزمة، والحزمة نفسها موجودة ولا لأ
-ls -l app/src/main/assets/library2/adhkar.json app/src/main/assets/library2/adhkar_sources.json > "$OUT/assets-check.txt" 2>&1
+ls -l /tmp/adhkar.json /tmp/adhkar_sources.json > "$OUT/assets-check.txt" 2>&1
 wc -l < /tmp/groups.txt > "$OUT/groups-count.txt" 2>&1
 cp /tmp/groups.txt "$OUT/groups.txt" 2>/dev/null
 head -3 /tmp/groups.txt
@@ -79,11 +82,10 @@ while IFS= read -r gname; do
   [ "$i" = "1" ] && adb exec-out screencap -p > "$OUT/bab1.png"
   # عدّ السطور المتوقعة لهذا الباب مقابل اللي ظهر في الشجرة
   python3 - "$i" "$gname" <<'PY' >> "$OUT/VERDICT.txt"
-import json, os, re, sys
+import json, re, sys
 idx, gname = sys.argv[1], sys.argv[2]
-base='app/src/main/assets/library2'
-d=json.load(open(os.path.join(base,'adhkar.json'),encoding='utf-8'))
-src=json.load(open(os.path.join(base,'adhkar_sources.json'),encoding='utf-8'))['items']
+d=json.load(open('/tmp/adhkar.json',encoding='utf-8'))
+src=json.load(open('/tmp/adhkar_sources.json',encoding='utf-8'))['items']
 grp=None
 for g in d['groups']:
     if g['name'].replace('\n',' ') == gname: grp=g; break
