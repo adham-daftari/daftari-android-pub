@@ -73,9 +73,10 @@ dump selector-base
 grep -o 'text="[^"]*"' "$OUT/selector-base.xml" | sed 's/text="//;s/"$//' | grep -v '^$' > "$OUT/selector-base-texts.txt"
 # المُنتقي في PopupMenu على زرار الـoverflow (MushafFragment سطر ١٧٨: «الرواية: …» id=7)،
 # مش صف ظاهر على الشاشة. بنفتح القايمة الأول وبعدين بندوّر على البند.
-OVF=$(tap_node "$OUT/selector-base.xml" "More options" desc)
-[ -z "$OVF" ] && OVF=$(tap_node "$OUT/selector-base.xml" "خيارات" desc)
-[ -z "$OVF" ] && OVF=$(tap_node "$OUT/selector-base.xml" "المزيد" desc)
+# الزرار في شريط المصحف نفسه: نصّه «المزيد» ووصفه «إعدادات المصحف» (MushafFragment:169).
+# البحث بـ«المزيد» وقع على تاب البار السفلي وطلع شاشة «المحتوى» — الوصف هو اللي بيفرّق.
+OVF=$(tap_node "$OUT/selector-base.xml" "إعدادات المصحف" desc)
+[ -z "$OVF" ] && OVF=$(tap_node "$OUT/selector-base.xml" "More options" desc)
 if [ -n "$OVF" ]; then adb shell input tap $OVF >/dev/null 2>&1; sleep 2; dump selector-menu; else echo "selector: NO-OVERFLOW-BUTTON" >> "$OUT/VERDICT.txt"; fi
 ROW=$(tap_node "$OUT/selector-base.xml" "الرواية" text)
 [ -z "$ROW" ] && ROW=$(tap_node "$OUT/selector-menu.xml" "الرواية" text)
