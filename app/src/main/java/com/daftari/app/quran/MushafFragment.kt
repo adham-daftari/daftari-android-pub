@@ -553,6 +553,20 @@ class MushafFragment : Fragment() {
                    else Math.min(wFull, (h * 0.66f).toInt())
         val colH = h
         val w = colW
+        // ١٩ ديسمبر ٢٠٢٦ — رأس الصفحة بيتقاس على **العمود الفعلي** مش على مقاس قديم:
+        // في اللاندسكيب كان بيفضل بمقاس البورتريه فبيتقطع من الطرف. بنصغّر الخط لحد ما
+        // النص يدخل نص العمود، بحد أدنى مقروء ٩sp — مفيش رقم سحري، القياس هو الحكم.
+        val headHalf = colW / 2f - 10f * resources.displayMetrics.density
+        for (tg in listOf("hs", "hj")) {
+            val tv = inner.findViewWithTag<TextView>(tg) ?: continue
+            var sp = 13f
+            while (sp > 9f) {
+                tv.textSize = sp
+                if (tv.paint.measureText(tv.text?.toString() ?: "") <= headHalf) break
+                sp -= 0.5f
+            }
+            tv.textSize = sp
+        }
         try {
             val parent = box.parent as? android.view.ViewGroup
             box.layoutParams = when (parent) {
@@ -719,6 +733,14 @@ class MushafFragment : Fragment() {
                     }
                 }
                 if (box.paddingTop != 0 || box.paddingBottom != 0) box.setPadding(box.paddingLeft, 0, box.paddingRight, 0)
+                // قياس الرأس المرسوم فعلاً: عرض النص مقابل النص المتاح من العمود.
+                for (tg in listOf("hs", "hj")) {
+                    val tv = inner.findViewWithTag<TextView>(tg) ?: continue
+                    android.util.Log.e("DAFTARI_HEAD", tg + " sp=" + tv.textSize / resources.displayMetrics.scaledDensity +
+                        " text_w=" + Math.round(tv.paint.measureText(tv.text?.toString() ?: "")) +
+                        " view_w=" + tv.width + " avail_half=" + Math.round(headHalf) +
+                        " colW=" + colW + " fits=" + (tv.paint.measureText(tv.text?.toString() ?: "") <= headHalf))
+                }
                 android.util.Log.e("DAFTARI_VFILL", "spare_before=" + (colH - drawn) + " per_gap=" + per +
                     " cap=" + cap + " lines=" + nLines + " spare_after=" + spare + " left_at_top=0")
                 // «فيت» = الشرطين مع بعض. قياس الارتفاع لوحده كان بيقول true على
