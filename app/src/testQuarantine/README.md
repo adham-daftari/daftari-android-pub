@@ -12,6 +12,7 @@
 
 | الملف | أول أخطاء |
 |---|---|
+| `sysb/SysBStatesTest.kt` | نسخة مكررة بالاسم من `build/sys/SysBStatesTest.kt` — `Redeclaration: SysBStatesTest` |
 | `AdhkarStoreTest.kt` | `Unresolved reference: repeatOf` (سطر 58) |
 | `AlarmGuardTest.kt` | `Unresolved reference: setCanScheduleExactAlarms` (سطر 39) |
 | `ArabicGuardTest.kt` | `Unresolved reference: text` (سطر 3) · `Unresolved reference: ArabicGuard` (سطر 22) |
