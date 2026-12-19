@@ -235,14 +235,42 @@ class AdhkarBabScreen : Fragment() {
                 })
             }
             // سطر المصدر الكامل: الكتاب • الباب • رقم الحديث — بأرقام غربية زي باقي التطبيق.
-            val srcLine = listOf(e.source, e.bab, e.number?.let { U.digits(it.toString()) })
-                .filter { !it.isNullOrBlank() }.joinToString(" • ")
+            // ١٩ ديسمبر ٢٠٢٦ (قرار صاحبه): لو فيه مصدر مراجَع للذكر، السطر بيبقى `source_line`
+            // **حرفيًا** من `adhkar_sources.json` — ما يتجمّعش من حقول. والقديم يفضل رجوع.
+            val mapped = com.daftari.app.library.AdhkarSources.of(ctx, e.id)
+            val srcLine = mapped?.sourceLine?.takeIf { it.isNotBlank() }
+                ?: listOf(e.source, e.bab, e.number?.let { U.digits(it.toString()) })
+                    .filter { !it.isNullOrBlank() }.joinToString(" • ")
             if (srcLine.isNotBlank()) {
-                card.addView(TextView(ctx).apply {
+                val srcRow = LinearLayout(ctx).apply {
+                    orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                    setPadding(0, dp(4), 0, 0)
+                }
+                srcRow.addView(TextView(ctx).apply {
                     text = srcLine; textSize = 10f; gravity = Gravity.RIGHT
                     setTextColor(ctx.resources.getColor(R.color.muted, null))
-                    setPadding(0, dp(4), 0, 0)
+                    layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
                 })
+                // علامة الاستفهام: تفتح شاشة المصدر بالتفاصيل (`refs`)، والسطر يفضل زي ما هو.
+                val refsList = mapped?.refs.orEmpty()
+                val mappedType = mapped?.type ?: ""
+                if (refsList.isNotEmpty()) {
+                    srcRow.addView(TextView(ctx).apply {
+                        text = "؟"; textSize = 12f; gravity = Gravity.CENTER
+                        setTextColor(ctx.resources.getColor(R.color.gold_text, null))
+                        setPadding(dp(8), 0, 0, 0)
+                        setOnClickListener {
+                            val msg = refsList.joinToString("\n\n")
+                            try {
+                                android.app.AlertDialog.Builder(ctx)
+                                    .setTitle("مصدر الذكر" + if (mappedType.isNotBlank()) " — " + mappedType else "")
+                                    .setMessage(msg)
+                                    .setPositiveButton("تمام", null).show()
+                            } catch (x: Throwable) { com.daftari.app.CrashGuard.log(x) }
+                        }
+                    })
+                }
+                card.addView(srcRow)
             }
             col.addView(card)
 
