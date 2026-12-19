@@ -24,6 +24,7 @@ shoot() { # $1 name · $2 lat-bits · $3 lon-bits
     <long name="lat" value="$2" />
     <long name="lon" value="$3" />
     <int name="themeMode" value="1" />
+    <boolean name="batteryDialogShown" value="true" />
 </map>
 EOF
   adb push /tmp/daftari.xml /data/local/tmp/daftari.xml >/dev/null 2>&1
