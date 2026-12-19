@@ -68,7 +68,11 @@ class AdhanPlayService : Service() {
                 setDataSource(path); setVolume(vol, vol)
                 setOnCompletionListener { release(); stopForeground(true); stopSelf() }
                 setOnErrorListener { _, _, _ -> release(); stopForeground(true); stopSelf(); true }
-                prepare(); start()
+                prepare()
+                // ١٩ ديسمبر ٢٠٢٦ — المدة الحقيقية للملف، عشان شاشة الأذان تعرف تقفل امتى
+                // من غير ما تخمّن. كانت مش بتتبعت في المسار الحقيقي خالص.
+                try { Prefs(this@AdhanPlayService).lastAdhanDurMs = duration.toLong() } catch (x: Throwable) { CrashGuard.log(x) }
+                start()
             }
             playing = true
             // PRAY-17: إيماءة قلب الهاتف بتسكت الأذان — المستشعر مسجّل طول ما الصوت شغال بس.

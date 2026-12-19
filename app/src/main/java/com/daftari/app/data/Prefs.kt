@@ -352,6 +352,11 @@ class Prefs(ctx: Context) {
         // المستخدم طلب خط يتكبّر — فالنص بيتكسر على عرض الشاشة بحجمه، و«١٥ سطرًا» بقى خيارًا.
         get() = sp.getBoolean("mushafFit", false)
         set(v) = sp.edit().putBoolean("mushafFit", v).apply()
+    /** مدة الأذان اللي بيشتغل دلوقتي بالمللي (بيكتبها AdhanPlayService لما يبدأ). ٠ = مش معروفة. */
+    var lastAdhanDurMs: Long
+        get() = sp.getLong("lastAdhanDurMs", 0L)
+        set(v) = sp.edit().putLong("lastAdhanDurMs", v).apply()
+
     /** الرواية المختارة للمصحف (١٩ ديسمبر ٢٠٢٦). الافتراضي حفص — الاختيار بيتحفظ ويُعاد تحميله. */
     var mushafRiwayah: String
         get() = sp.getString("mushafRiwayah", "hafs") ?: "hafs"

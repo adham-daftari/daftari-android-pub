@@ -131,7 +131,9 @@ class AdhanFullScreen : Activity() {
         bg.post { bg.start(list) }
 
         // ٥) تقفل لما الأذان يخلص (أو بعد سقف زمني) — الشاشة بتتبع الصوت مش الساعة.
-        val planned = intent?.getLongExtra(EXTRA_DURATION, 0L) ?: 0L
+        // المدة: من الـintent لو جاية، وإلا من اللي المشغّل كتبه لما بدأ (المسار الحقيقي).
+        var planned = intent?.getLongExtra(EXTRA_DURATION, 0L) ?: 0L
+        if (planned <= 0L) planned = try { Prefs(this).lastAdhanDurMs } catch (e: Throwable) { 0L }
         // سطر القياس: المدة اللي وصلت فعلًا. من غير السطر ده بنخمّن ليه الشاشة قفلت.
         android.util.Log.i(AdhanBackdrop.TAG, "screen_start prayer=" + prayer + " duration_ms=" + planned)
         val started = System.currentTimeMillis()
@@ -142,6 +144,9 @@ class AdhanFullScreen : Activity() {
                     val elapsed = System.currentTimeMillis() - started
                     // لو المدة معلومة (طول ملف الأذان) الشاشة بتقفل عندها. غير كده بتتبع
                     // الصوت: بتقفل بعد ما التشغيل يخلص، مش بعد الساعة.
+                    // لو المشغّل كتب المدة بعد ما الشاشة فتحت، بنقراها دلوقتي (سباق طبيعي:
+                    // الشاشة بتفتح مع بداية التشغيل).
+                    if (planned <= 0L) planned = try { Prefs(this@AdhanFullScreen).lastAdhanDurMs } catch (e: Throwable) { 0L }
                     val done = if (planned > 0) elapsed > planned + 2_000L
                                else (!AdhanPlayService.isPlaying() && elapsed > 6_000L) || elapsed > capMs
                     if (done) {
