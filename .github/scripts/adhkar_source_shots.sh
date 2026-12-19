@@ -135,6 +135,20 @@ for e in ents:
 print('bab%s (%s): source_lines_shown=%d of %d%s' % (idx, gname, shown, len(ents),
       ('  missing=' + ','.join(missing[:6])) if missing else ''))
 PY
+  # ١٩ ديسمبر ٢٠٢٦: أول باب بس — نضغط «؟» ونصوّر حوار المصدر (الـrefs).
+  if [ "$i" = "1" ]; then
+    Q=$(tap_text "$OUT/bab$i.xml" "؟")
+    if [ -n "$Q" ]; then
+      adb shell input tap $Q >/dev/null 2>&1; sleep 2
+      dump refs
+      adb exec-out screencap -p > "$OUT/refs.png"
+      echo "refs: opened tap=$Q" >> "$OUT/VERDICT.txt"
+      grep -o 'text="[^"]*"' "$OUT/refs.xml" | sed 's/text="//;s/"$//' | grep -v '^$' | head -8 | sed 's/^/refs: /' >> "$OUT/VERDICT.txt"
+      adb shell input keyevent 4 >/dev/null 2>&1; sleep 1
+    else
+      echo "refs: NO-QUESTION-MARK-ON-SCREEN" >> "$OUT/VERDICT.txt"
+    fi
+  fi
   # نرجع للفهرس من الأول (من غير سكرول متراكم) للباب اللي بعده
   adb shell am start -n com.daftari.app/.MainActivity --es route AdhkarFragment >/dev/null 2>&1
   sleep 4
