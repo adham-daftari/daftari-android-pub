@@ -49,12 +49,17 @@ object AdhanRing {
 
     fun mayRingNow(ctx: Context): Boolean = mayRing(ringerOf(ctx), filterOf(ctx), bypassOn(Prefs(ctx)))
 
-    /** سبب الصمت بكلام ينفع يتسجل أو يتعرض. سلسلة فاضية = مفيش مانع. */
+    /**
+     * سبب الصمت بكلام ينفع يتسجل أو يتعرض. سلسلة فاضية = مفيش مانع.
+     * ١٩ ديسمبر ٢٠٢٦: بيجمع **كل** الأسباب مش أولها بس — الصامت وDND ممكن يكونوا
+     * الاتنين قافلين، وسطر القرار في اللوج لازم يوريهم الاتنين.
+     */
     fun reason(ctx: Context): String {
         if (bypassOn(Prefs(ctx))) return ""
-        if (ringerOf(ctx) != AudioManager.RINGER_MODE_NORMAL) return "الموبايل مكتوم أو على الاهتزاز"
-        if (filterOf(ctx) != NotificationManager.INTERRUPTION_FILTER_ALL) return "وضع عدم الإزعاج مفعّل"
-        return ""
+        val parts = ArrayList<String>()
+        if (ringerOf(ctx) != AudioManager.RINGER_MODE_NORMAL) parts.add("الموبايل مكتوم أو على الاهتزاز")
+        if (filterOf(ctx) != NotificationManager.INTERRUPTION_FILTER_ALL) parts.add("وضع عدم الإزعاج مفعّل")
+        return parts.joinToString(" + ")
     }
 
     /** صلاحية عدم الإزعاج ممنوحة؟ (طلبها بيتفتح من الإعداد بس) */
@@ -66,6 +71,13 @@ object AdhanRing {
      * قنوات الأذان: تفعيل/إلغاء تجاوز عدم الإزعاج. بتتنادى وقت تغيير الإعداد فقط،
      * وبتحتاج صلاحية عدم الإزعاج — من غيرها بترجع false بهدوء وما بتغيّرش حاجة.
      */
+    /**
+     * مزامنة القنوات مع إعداد الـoverride. ١٩ ديسمبر ٢٠٢٦: كانت بتتنادى من شاشة
+     * الإعداد بس، فلو الإعداد اتغيّر من مكان تاني (أو الـprefs اتكتبت مباشرة)
+     * القنوات بتفضل على حالها. دلوقتي مسار الاستقبال بيناديها بنفسه.
+     */
+    fun syncChannels(ctx: Context): Boolean = applyChannels(ctx, bypassOn(Prefs(ctx)))
+
     fun applyChannels(ctx: Context, bypass: Boolean): Boolean = try {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         if (bypass && !nm.isNotificationPolicyAccessGranted) false else {

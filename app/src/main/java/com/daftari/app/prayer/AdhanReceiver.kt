@@ -197,8 +197,12 @@ class AdhanReceiver : BroadcastReceiver() {
         // السبب: واحد في اجتماع أو جنبه حد نايم؛ الأذان اللي بيرنّ عليه مش رحمة.
         if (kind == "adhan" && prefs.adhanChoice(prayer) != "silent") {
             // ١٩ ديسمبر ٢٠٢٦: سطر قرار واحد يتقرا من اللوج في كل حالة (رفض/قبول/صامت/DND/override).
+            // القنوات بتتزامن من هنا، مش من شاشة الإعداد بس — الـoverride ممكن يتغيّر من غيرها.
+            val chSynced = AdhanRing.syncChannels(ctx)
             val ring = AdhanRing.mayRingNow(ctx)
             android.util.Log.i("DAFTARI_ADHAN", "decide prayer=" + prayer + " mayRing=" + ring +
+                " ringer=" + AdhanRing.ringerOf(ctx) + " filter=" + AdhanRing.filterOf(ctx) +
+                " override=" + AdhanRing.bypassOn(prefs) + " channels=" + chSynced +
                 " reason=[" + AdhanRing.reason(ctx) + "] choice=" + prefs.adhanChoice(prayer))
             if (ring) {
                 val f = try { AdhanStore.fileFor(ctx, prayer) } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); null }
