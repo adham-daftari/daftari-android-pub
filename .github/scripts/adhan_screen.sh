@@ -62,10 +62,14 @@ adb logcat -c >/dev/null 2>&1 || true
 adb shell am start -n com.daftari.app/.MainActivity --es route "AyahTopic:28" >/dev/null 2>&1
 sleep 7
 adb exec-out screencap -p > "$OUT/topic-28-first.png"
+# زرار «المزيد» تحت الشاشة، وشريط التابات تحت فيه تاب اسمه «المزيد» برضه.
+# المرة اللي فاتت الضغط راح على التاب (نفس الاسم) فالصفحة ماتقلّبتش والقياس ضاع.
+# الحل: نسحب لتحت الأول، وبندوّر على «آية متبقية» — نص مش موجود غير في زرار التقسيم.
+for i in 1 2 3; do adb shell input swipe 540 1900 540 700 220 >/dev/null 2>&1; sleep 1; done
 adb shell uiautomator dump /sdcard/topic.xml >/dev/null 2>&1
 adb pull /sdcard/topic.xml "$OUT/topic-28-first.xml" >/dev/null 2>&1
 
-XY=$(python3 .github/scripts/topic_tap.py "$OUT/topic-28-first.xml" "المزيد")
+XY=$(python3 .github/scripts/topic_tap.py "$OUT/topic-28-first.xml" "آية متبقية")
 if [ -n "${XY:-}" ]; then
   echo "MORE_TAP=$XY"
   adb shell input tap $XY
