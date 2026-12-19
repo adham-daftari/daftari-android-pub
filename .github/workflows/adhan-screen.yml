@@ -123,5 +123,7 @@ jobs:
             adhan-shot/meminfo-after.txt
             adhan-shot/gfxinfo-live.txt
             adhan-shot/*.xml
+            prayer-shots/*.png
+            prayer-shots/*.xml
           if-no-files-found: warn
           retention-days: 7

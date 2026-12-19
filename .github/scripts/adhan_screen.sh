@@ -113,3 +113,7 @@ fi
 SIZE=$(stat -c%s "$OUT/adhan.mp4")
 echo "ADHAN_RECORD=OK bytes=$SIZE"
 [ "$SIZE" -gt 200000 ] || { echo "ADHAN_RECORD=FAILED — الفيديو صغير قوي ($SIZE)"; exit 1; }
+
+# ---------- سطر «مواقيت مقدّرة»: عرض عالي مقابل القاهرة، نفس اليوم ----------
+echo "=== لقطات المواقيت المقدّرة ==="
+bash .github/scripts/prayer_lat_shots.sh || echo "PRAYER_SHOTS=FAILED"
