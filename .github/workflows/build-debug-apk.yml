@@ -78,6 +78,15 @@ jobs:
           LC_ALL: C.UTF-8
         run: gradle --no-daemon --stacktrace :app:assembleDebug
 
+      # ١٩ ديسمبر ٢٠٢٦ — مصفوفة قرار الأذان. الرنّر على الإيموليتور مش بيتغيّر بأمر
+      # الشل، فحالة «الصامت» بتتحقق هنا على مستوى القرار، ومكتوب في التقرير كده.
+      # بلا || true: الاختبار اللي بيفشل والباقي بيكمل مابيختبرش.
+      - name: Unit tests — adhan ring matrix
+        env:
+          LANG: C.UTF-8
+          LC_ALL: C.UTF-8
+        run: gradle --no-daemon --stacktrace :app:testDebugUnitTest --tests 'com.daftari.app.AdhanRingMatrixTest'
+
       # ١٩ ديسمبر ٢٠٢٦ — توزيع الدرجات من run_verify.sh على أثر حقيقي: الـAPK ونواتج
       # الترجمة اللي على الـrunner. ده القياس اللي بيتقرا، مش بوابة بوقف البناء
       # (البوابات نفسها في tools/verify/verify.gradle وبتوقف البناء فعلًا).
