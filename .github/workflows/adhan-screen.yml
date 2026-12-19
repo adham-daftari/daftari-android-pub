@@ -94,7 +94,10 @@ jobs:
       # دقيقتين جوه الإيمولاتور باسم «syntax error near unexpected token». الفحص
       # هنا بيمسكها في ثانية قبل ما أي إيمولاتور يشتغل.
       - name: Check harness scripts syntax
-        run: bash -n .github/scripts/adhan_screen.sh && bash -n .github/scripts/mushaf_shots.sh || true
+        run: |
+          set -e
+          # بلا || true: الحارس اللي بيفشل والبناء بيكمل مابيحرسش.
+          for f in .github/scripts/*.sh; do echo "bash -n $f"; bash -n "$f"; done
 
       - name: Record adhan screen
         uses: reactivecircus/android-emulator-runner@v2
