@@ -24,9 +24,14 @@ class AdhkarBabScreen : Fragment() {
 
     companion object {
         private const val ARG = "group"
+        private const val ARG_ID = "group_id"
 
         fun make(groupName: String): AdhkarBabScreen = AdhkarBabScreen().apply {
             arguments = Bundle().apply { putString(ARG, groupName) }
+        }
+        /** نفس الشاشة بمعرّف الباب (`ch-132`) — مسار الفحص، بيتفادى تحويل الاسم العربي. */
+        fun makeById(groupId: String): AdhkarBabScreen = AdhkarBabScreen().apply {
+            arguments = Bundle().apply { putString(ARG_ID, groupId) }
         }
     }
 
@@ -37,7 +42,10 @@ class AdhkarBabScreen : Fragment() {
         val ctx = requireContext()
         val prefs = Prefs(ctx)
         val name = arguments?.getString(ARG) ?: ""
-        val group = Adhkar2.groups(ctx).firstOrNull { it.name == name }
+        val gid = arguments?.getString(ARG_ID) ?: ""
+        val group = Adhkar2.groups(ctx).let { gs ->
+            if (gid.isNotBlank()) gs.firstOrNull { it.id == gid } else gs.firstOrNull { it.name == name }
+        }
         // ٢٠ ديسمبر ٢٠٢٦: اسم باب مش موجود كان بيرسم **صفحة فاضية بلا رسالة**
         // (شوفناها بالعين في رن f43aab8 لما الـroute وصل مقطوع). دلوقتي بتقولها وبتدّي رجوع.
         if (group == null) {

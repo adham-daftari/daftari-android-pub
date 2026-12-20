@@ -546,6 +546,11 @@ object Routes {
         // ليه: فهرس الأذكار قايمة بتتسكرول، والوصول لباب تحت الشجرة كان بيحتاج سكرول
         // لكل باب (الرن قعد ٤٠ دقيقة على ١٥ باب واتلغى). المسار بيشيل السكرول من الحساب.
         else if (id.startsWith("AdhkarBab:")) com.daftari.app.library.AdhkarBabScreen.make(id.removePrefix("AdhkarBab:"))
+        // ٢٠ ديسمبر ٢٠٢٦ — مسار الفحص بالمعرّف: `AdhkarBabId:ch-132` بدل اسم الباب.
+        // ليه: الاسم العربي بالتشكيل والفراغات بيتقطّع في `adb shell` (والاسم اللي مبيوصلش
+        // بيرجع «القسم مش موجود» أو أول باب)، فالفحص بيقيس شاشة تانية ويطلع رقم غلط.
+        // المعرّف ASCII فمفيش تحويل ولا تنصيص.
+        else if (id.startsWith("AdhkarBabId:")) com.daftari.app.library.AdhkarBabScreen.makeById(id.removePrefix("AdhkarBabId:"))
         // ١٩ ديسمبر ٢٠٢٦ — قسم آيات موضوعية بالرقم: `AyahTopic:28` (آيات العذاب، أكبر قسم).
         // موجود عشان أداة الفحص تقيس زمن الرسم على أسوأ حالة، وعشان الشاشة تتفحص آليًا.
         else if (id.startsWith("AyahTopic:")) com.daftari.app.tools.AyahTopicScreen(

@@ -126,7 +126,9 @@ object Adhkar2 {
          * تعليمة الباب (v19: «يَبْدَأُ بِرِجْلِهِ اليُمْنَى»). بتترندر تحت العنوان.
          * `chapter_instruction_source` **ما بيترندرش**: ده مصدر، مكانه شاشة المصادر.
          */
-        val instruction: String = ""
+        val instruction: String = "",
+        /** معرّف الباب في البيانات (`ch-132`) — ASCII، بيتستخدمه مسار الفحص بدل الاسم العربي. */
+        val id: String = ""
     )
 
     private var cached: List<Group>? = null
@@ -272,7 +274,7 @@ object Adhkar2 {
                 val clean = g.optString("title_clean").ifBlank { AdhkarTitle.clean(name) }
                 out.add(Group(
                     name, ents, cleanText(g.optString("note")), links, clean,
-                    g.optString("title_kind"), groupInstr
+                    g.optString("title_kind"), groupInstr, g.optString("id")
                 ))
             }
         } catch (e: Throwable) {
