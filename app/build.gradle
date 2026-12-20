@@ -324,8 +324,10 @@ tasks.register('checkArabicGuard') {
 }
 
 // أي `check` أو `build` بيشغّله تلقائيًا.
-// ٢٠ ديسمبر ٢٠٢٦ — checkArabicGuard كان مربوط بـcheck بس وعمره ما اشتغل في CI.
-tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'checkArabicGuard' }
+// ٢٠ ديسمبر ٢٠٢٦ — checkArabicGuard مش ممكن يتشغّل: ملف قواعده assets/arabic-guard-rules.json
+// مش موجود لا في الريبو ولا في ريبو المحتوى، والمهمة بتفشل فورًا على غياب الملف.
+// ربطها بـassembleDebug وقّف كل بناء (إثبات: run 50637609334). فرجعت لـcheck لحد ما القواعد تتكتب.
+tasks.matching { it.name == 'check' }.configureEach { dependsOn 'checkArabicGuard' }
 
 // حارس لون التمييز على النص (ITM-1186): يمنع رسم نص بلون accent من غير تسجيل.
 // ١٨ ديسمبر ٢٠٢٦: الملف بقى موجود في الشجرة، فاتفعّل.
