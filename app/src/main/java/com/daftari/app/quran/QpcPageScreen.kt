@@ -23,10 +23,15 @@ import kotlin.random.Random
  * **جدول مواضع الكلمات** بيتحسب **وقت الرسم نفسه** (مش بعده): كل كلمة لها `x0`/`x1`
  * بعد الشد، فنفس الأرقام اللي اترسمت هي اللي بتتحاكم في اللمس والتظليل.
  *
- * **القاعدة بالنوع مش بالعرض** (٢٠٢٦/١٢/٢٠): اللي بيتوسّط هو عنوان السورة والبسملة بس،
- * ونوعهم جاي من البيانات (`t` = `surah_name`/`basmala`). أي سطر فيه كلام قرآن بيتشد
- * للمقاس الكامل مهما كان قصير — زي المطبوع. مفيش «قصير أوي فبيتوسّط»: لو سطر قرآن طلع
- * قصير ده عيب بيانات بيتصلّح في المصدر، مش يتخفي بقاعدة عرض.
+ * **التمديد بالفراغات مش بشد الحرف** (٢٠٢٦/١٢/٢٠، بقرار المالك): مقاس الحرف ثابت زي ما
+ * الخط رسمه، والفرق بين عرض الرموز وإطار الصفحة بيتوزّع على الفراغات بين الكلمات.
+ *  - سطر محتاج فراغ ≤ `GAP_CAP_EM` (٠٫٦١em) → الفراغ يتوزّع والسطر يقف على الإطارين.
+ *  - سطر محتاج أكتر من كده → **يتوسّط** بفراغه الطبيعي بلا شد. ده اللي المطبوع بيعمله:
+ *    قياس صور `ship_1080` على ص٦٠٢/٦٠٤/٥٢٨ طلّع كل السطور على محور واحد (مركز ٤٢٣±٣)
+ *    بعروض من ٩٩ لـ٥٥٧px — يعني السطر القصير عندهم متوسّط مش مشدود.
+ *  - `GAP_CAP_EM` مش رقم مزاج: أكبر فراغ بين كلمتين في ٢١ صفحة من `ship_1080` = ١٤px
+ *    (وسيط) و١٧px (p95) و٢٧px (أقصى) على عرض نص ٤٨١px → ٣٫٥٪ من العرض = ٠٫٦١em.
+ *    عنوان السورة والبسملة (`surah_name`/`basmala`) بيتوسّطوا دايمًا مهما كان عرضهم.
  */
 class QpcPageScreen : Fragment() {
     companion object {
@@ -56,6 +61,8 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
     private var lines: List<List<QpcTok>> = emptyList()
     private val words = ArrayList<QpcWord>()
     private var size = 0f
+    /** سقف فراغ الكلمة كنسبة من مقاس الحرف — مقيس من المطبوع، مش مختار. */
+    private val GAP_CAP_EM = 0.61f
     private val pad = (24 * resources.displayMetrics.density).toInt()
     private var logged = false
 
@@ -124,51 +131,51 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         val n = lines.size
         val lineH = if (n > 0) lineHeight() else 0f
         words.clear()
-        var maxScale = 0f; var over = 0; var minScale = 9f; var head = 0; var qOver = 0
+        var maxGapEm = 0f; var centered = 0; var deficit = 0; var over = 0
         for ((i, ws) in lines.withIndex()) {
             if (ws.isEmpty()) continue
             val lineStr = ws.joinToString("") { it.c }
-            val w = paint.measureText(lineStr)
-            if (w <= 0f) continue
-            // النوع من البيانات: عنوان سورة أو بسملة → توسيط. أي كلام تاني → شد كامل.
+            val gw = paint.measureText(lineStr)
+            if (gw <= 0f) continue
+            val cnt = ws.size
+            val need = if (cnt > 1) (inner - gw) / (cnt - 1) else 0f
+            val cap = GAP_CAP_EM * size
             val isHeader = ws.all { it.t == "surah_name" || it.t == "basmala" || it.t == "header" }
-            val sx = if (isHeader) 1f else inner / w
-            if (isHeader) head++ else {
-                if (sx > maxScale) maxScale = sx
-                if (sx < minScale) minScale = sx
-                if ((sx - 1f) * w > 1f) over++
-                if (sx > 1.06f) qOver++
-            }
+            // عنوان/بسملة أو سطر محتاج فراغ فوق السقف → توسيط بلا شد (زي المطبوع).
+            val isCentered = isHeader || need > cap
+            val gap = if (isCentered) 0f else need
+            if (!isCentered && gap > cap) deficit++
+            if (!isCentered && gap / size > maxGapEm) maxGapEm = gap / size
+            if (!isCentered && (gap - 0f) > 0f) over++
+            val lineW = gw + gap * (cnt - 1).coerceAtLeast(0)
+            val startX = if (isCentered) (width - lineW) / 2f else (width - pad) - lineW
+            if (isCentered) centered++
             val baseline = pad + i * lineH - paint.fontMetrics.ascent
             val y0 = pad + i * lineH
             val y1 = y0 + lineH
-            val startX = if (isHeader) (width - w) / 2f else (width - pad) - w * sx
-            canvas.save()
-            canvas.translate(startX, baseline)
-            canvas.scale(sx, 1f)
-            canvas.drawText(lineStr, 0f, 0f, paint)
-            canvas.restore()
-            var cursor = w
+            var right = startX + lineW
             for ((j, word) in ws.withIndex()) {
                 val ww = paint.measureText(word.c)
-                val x0 = startX + (cursor - ww) * sx
-                val x1 = startX + cursor * sx
-                words.add(QpcWord(i, j, x0, x1, y0, y1))
-                cursor -= ww
+                val x0 = right - ww
+                words.add(QpcWord(i, j, x0, right, y0, y1))
+                paint.textAlign = Paint.Align.LEFT
+                canvas.drawText(word.c, x0, baseline, paint)
+                right -= ww + gap
                 if (!logged) android.util.Log.e("QPC_WORD", "page=" + page + " line=" + (i + 1) +
-                    " word=" + (j + 1) + " x0=" + Math.round(x0) + " x1=" + Math.round(x1) +
+                    " word=" + (j + 1) + " x0=" + Math.round(x0) + " x1=" + Math.round(right + gap) +
                     " y0=" + Math.round(y0) + " y1=" + Math.round(y1))
             }
             if (!logged) android.util.Log.e("QPC_LINE", "page=" + page + " line=" + (i + 1) +
-                " line_w=" + Math.round(w) + " inner=" + inner + " scale_x=" + String.format("%.4f", sx))
+                " glyph_w=" + Math.round(gw) + " inner=" + inner + " gap=" + String.format("%.1f", gap) +
+                " gap_em=" + String.format("%.3f", gap / size) + (if (isCentered) " CENTERED" else "") +
+                " line_w=" + Math.round(lineW))
         }
         if (!logged) {
             logged = true
             android.util.Log.e("QPC_PAGE", "page=" + page + " lines=" + n + " size=" + String.format("%.2f", size) +
-                " inner=" + inner + " max_scale_x=" + String.format("%.4f", maxScale) +
-                " min_scale_x=" + String.format("%.4f", minScale) +
-                " spread=" + String.format("%.4f", maxScale - minScale) +
-                " lines_over_1px=" + over + " header_lines=" + head + " quran_lines_over_106=" + qOver +
+                " inner=" + inner + " gap_cap_em=" + String.format("%.2f", GAP_CAP_EM) +
+                " max_gap_em=" + String.format("%.3f", maxGapEm) + " justified_lines=" + over +
+                " centered_lines=" + centered + " line_deficit=" + deficit + " scale_x=1.0000" +
                 " words=" + words.size)
             tapTest()
         }
