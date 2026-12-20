@@ -1,6 +1,6 @@
-name: Route missing shots
+name: Doors and refs shots
 
-# ٢٠ ديسمبر ٢٠٢٦ — شاشة «القسم مش موجود»: مسار أو اسم باب مش معروف.
+# ٢٠ ديسمبر ٢٠٢٦ — شاشة «القسم مش موجود» (مسار/باب مش معروف) + حوار مصدر الذكر «؟».
 # الحكم من شجرة uiautomator (`missing_screen_shown=1`)، واللقطة للتأكيد بالعين.
 # يدوي — مش على كل push.
 on:
@@ -101,7 +101,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Capture route-missing shots
+      - name: Capture doors and refs shots
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -115,7 +115,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: route-missing-shots
+          name: doors-refs-shots
           path: |
             route-missing/*.png
             route-missing/*.xml

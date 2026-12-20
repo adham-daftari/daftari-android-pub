@@ -29,16 +29,24 @@ adb shell "run-as com.daftari.app sh -c 'cat /data/local/tmp/daftari.xml > share
 dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/$1.xml" >/dev/null 2>&1; }
 
 tap_text() { # $1 xml · $2 نص
+  # ٢٠ ديسمبر ٢٠٢٦ — الباج: `needle in text` كان بيلاقي **الكارت** (uiautomator بيحط نص
+  # الأبناء على الأب)، فالضغطة نزلت في نص الكارت وزوّدت العدّاد ٠→١ بدل ما تفتح الحوار.
+  # الشرط بقى: النص **بالظبط**، ولو فيه أكتر من عقدة ناخد **أصغرها** مساحة.
   python3 - "$1" "$2" <<'PY'
 import sys, re
-xml=open(sys.argv[1],encoding='utf-8',errors='replace').read(); needle=sys.argv[2]
+xml=open(sys.argv[1],encoding='utf-8',errors='replace').read(); needle=sys.argv[2].strip()
+best=None
 for m in re.finditer(r'<node[^>]*>', xml):
     n=m.group(0)
     t=re.search(r'text="([^"]*)"', n)
-    if t and needle in t.group(1):
-        b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n)
-        if b:
-            x1,y1,x2,y2=map(int,b.groups()); print((x1+x2)//2,(y1+y2)//2); sys.exit(0)
+    if not t or t.group(1).strip()!=needle: continue
+    b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', n)
+    if not b: continue
+    x1,y1,x2,y2=map(int,b.groups())
+    area=(x2-x1)*(y2-y1)
+    if best is None or area<best[0]: best=(area,(x1+x2)//2,(y1+y2)//2)
+if best:
+    print(best[1],best[2]); sys.exit(0)
 sys.exit(1)
 PY
 }
@@ -159,7 +167,13 @@ PY
       adb shell input tap $Q >/dev/null 2>&1; sleep 2
       dump refs
       adb exec-out screencap -p > "$OUT/refs.png"
-      echo "refs: opened tap=$Q" >> "$OUT/VERDICT.txt"
+      # ٢٠ ديسمبر ٢٠٢٦: الحوار لازم يبان في الشجرة — عنوانه «مصدر الذكر». لو مش موجود
+      # يبقى الضغطة نزلت على حاجة تانية، وما ينفعش نقول «اتفتح».
+      if grep -qF 'مصدر الذكر' "$OUT/refs.xml"; then
+        echo "refs: opened tap=$Q dialog=YES" >> "$OUT/VERDICT.txt"
+      else
+        echo "refs: opened tap=$Q dialog=NO" >> "$OUT/VERDICT.txt"
+      fi
       grep -o 'text="[^"]*"' "$OUT/refs.xml" | sed 's/text="//;s/"$//' | grep -v '^$' | head -8 | sed 's/^/refs: /' >> "$OUT/VERDICT.txt"
       adb shell input keyevent 4 >/dev/null 2>&1; sleep 1
     else
