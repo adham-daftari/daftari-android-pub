@@ -88,7 +88,9 @@ class DuaScreen : ToolScreen() {
                     setPadding(0, T.dp(ctx, 8), 0, T.dp(ctx, 8))
                 }
                 row.addView(body(t.optString("t"), 14f), LinearLayout.LayoutParams(0, -2, 1f))
-                row.addView(source(U.digits(t.optInt("n").toString(), prefs.arabicDigits) + " آية"))
+                // ٢٠ ديسمبر ٢٠٢٦ — «٧ آية» عربي غلط: ٣–١٠ بياخدوا جمع (آيات)، والباقي مفرد.
+                val n = t.optInt("n")
+                row.addView(source(U.digits(n.toString(), prefs.arabicDigits) + if (n in 3..10) " آيات" else " آية"))
                 val idx = i
                 row.isClickable = true
                 row.setOnClickListener {

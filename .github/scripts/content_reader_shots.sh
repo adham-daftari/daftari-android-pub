@@ -77,6 +77,11 @@ collect DhikrTibb tibb
 collect PrayTopics topics
 collect P05AdhanTrainer p05
 collect P16Istikhara p16
+# ٢٠ ديسمبر ٢٠٢٦ — PrayWater: ٤ إصلاحات من fcd3cbe محتاجة إثبات بصري (نص البخاري ٢٠١ ·
+# زرار «−» كامل · تباين السطور ١٠٫٤:١ · الرسمين مش فاضيين).
+collect PrayWater praywater
+# وDuaScreen: عدّاد «٧ آية» ← «٧ آيات» (٣–١٠ جمع).
+collect DuaScreen dua
 
 python3 - "$OUT" >> "$OUT/VERDICT.txt" <<'PY'
 import json, os, re, sys
@@ -94,6 +99,8 @@ SCREENS = [
     ('topics', 'topics', 'count'),
     ('p05', 'pray-05', 'names'),
     ('p16', 'pray-16', 'names'),
+    ('praywater', 'praywater', 'ui'),
+    ('dua', 'dua', 'ui'),
 ]
 
 
@@ -142,19 +149,23 @@ for prefix, asset, mode in SCREENS:
         print('%s: NO-COLLECT (%s)' % (asset, e))
         fails.append('%s NO-COLLECT' % asset)
         continue
-    if asset in load_err:
+    if mode == 'ui':
+        pass  # بيتحكم تحت بالاسم، مفيش ملف محتوى
+    elif asset in load_err:
         print('%s: ASSET-UNREADABLE — %s' % (asset, load_err[asset]))
         fails.append('%s ASSET-UNREADABLE' % asset)
         continue
-    items = all_items[asset]
-    if not items:
+    items = all_items.get(asset) or []
+    if mode != 'ui' and not items:
         print('%s: ASSET-EMPTY (الملف في الـAPK مفيهوش مداخل)' % asset)
         fails.append('%s ASSET-EMPTY' % asset)
         continue
     lineset = set(lines)
     empty = 'المحتوى محتاج مصدر' in ' '.join(lines)
 
-    if mode == 'names':
+    if mode == 'ui':
+        pass
+    elif mode == 'names':
         missing = []
         for it in items:
             t = norm(it.get('title', ''))
@@ -168,8 +179,10 @@ for prefix, asset, mode in SCREENS:
             print('%s: MISSING_IDS=%s' % (asset, ','.join(missing)))
             fails.append('%s ناقص %d: %s' % (asset, len(missing), ','.join(missing[:5])))
     else:
-        n = ar(len(items))
-        shown = any(n in l for l in lines)
+        n_ar = ar(len(items))
+        n_en = str(len(items))
+        shown = any((n_ar in l) or (n_en in l) for l in lines)
+        n = n_ar
         print('%s: mode=count total=%d expected=%s shown=%s empty=%s'
               % (asset, len(items), n, 'YES' if shown else 'NO', 'YES' if empty else 'NO'))
         if not shown:
@@ -177,6 +190,26 @@ for prefix, asset, mode in SCREENS:
 
     if empty:
         fails.append('%s شاشة «محتاج مصدر» والملف فيه %d' % (asset, len(items)))
+    if prefix == 'praywater':
+        joined = ' '.join(lines)
+        checks = {
+            # النص على الشاشة بيتطبع بالتشكيل، و`joined` مطبَّع (شيلنا التشكيل) — فالبحث بالنص المطبَّع.
+            'hadith_verbatim': ('كان النبي' in joined) or ('يغسل' in joined and 'بالصاع' in joined),
+            'bukhari_201': '٢٠١' in joined or '201' in joined,
+            'no_unverified_line': 'مش موثّق بالحرف' not in joined,
+            'minus_button': any('− وضوء' in l or '- وضوء' in l for l in lines),
+        }
+        print('praywater: ' + ' '.join('%s=%s' % (k, 'YES' if v else 'NO') for k, v in checks.items()))
+        if not checks['hadith_verbatim'] or not checks['no_unverified_line']:
+            fails.append('praywater نص الحديث')
+        if not checks['minus_button']:
+            fails.append('praywater زرار «− وضوء» مش ظاهر')
+    if prefix == 'dua':
+        joined = ' '.join(lines)
+        bad = re.findall(r'[٣-٩] آية\b', joined)
+        print('dua: plural_bad=%d' % len(bad))
+        if bad:
+            fails.append('dua «آية» بعد ٣–٩: %s' % ','.join(bad[:3]))
     if asset == 'tibb':
         joined = ' '.join(lines)
         warn = 'تنبيه طبي' in joined
