@@ -393,6 +393,45 @@ tasks.register('verifyArabicGuardSelftest') {
 }
 tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'verifyArabicGuardSelftest' }
 
+// ٢٠ ديسمبر ٢٠٢٦ — حارس «محتوى بلا قارئ» على **كل** شجرة الحزمة.
+// `content_guard.py` بيسأل السؤال ده جوه `library2` بس؛ ده بيسأله على أول مستويين تحت
+// `assets/`. السبب: ١٢٦ ملف صوت في `sounds/adhkar/` وصلوا الحزمة ومفيش سطر في الكود
+// بيفتحهم. الاستثناءات في `content_readers_known.json` بسبب مكتوب لكل واحد، والعدد
+// بيتطبع في كل بناء و**ما يزيدش**. الـselftest جوه البناء: الحارس اللي ما بيتحققش من
+// نفسه بيموت بصمت.
+tasks.register('verifyContentReaderGuard') {
+    group = 'verification'
+    description = 'محتوى في الحزمة ومفيش كود بيفتحه = فشل (باستثناء مكتوب السبب).'
+    doLast {
+        def run = { List args ->
+            def out = new ByteArrayOutputStream()
+            def r = exec {
+                commandLine(['python3', 'tools/verify/content_readers.py'] + args)
+                workingDir rootProject.projectDir
+                standardOutput = out
+                errorOutput = out
+                ignoreExitValue = true
+            }
+            [code: r.exitValue, text: out.toString('UTF-8')]
+        }
+        def st = run(['--selftest'])
+        println "حارس محتوى بلا قارئ (selftest): ${st.text.trim()}"
+        if (st.code != 0) throw new GradleException("حارس محتوى بلا قارئ: الـselftest فشل — الأداة نفسها مش موثوقة.\n${st.text}")
+        def res = run([])
+        println "حارس محتوى بلا قارئ:\n${res.text.trim()}"
+        if (res.code == 2) {
+            // شجرة الأصول مش موجودة (نسخة محلية من غير محتوى). في CI ده فشل: البناء
+            // بيسحب المحتوى قبل assembleDebug، فغيابه معناه إن السحب ما اشتغلش.
+            if (System.getenv('CI')) throw new GradleException('حارس محتوى بلا قارئ: شجرة الأصول مش موجودة في CI — سحب المحتوى ما اشتغلش.')
+            println "حارس محتوى بلا قارئ: مفيش شجرة أصول محليًا — الحارس هيحكم في CI."
+        } else if (res.code != 0) {
+            throw new GradleException("حارس محتوى بلا قارئ: فيه محتوى في الحزمة ومفيش كود بيفتحه.\n${res.text}")
+        }
+    }
+}
+
+tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'verifyContentReaderGuard' }
+
 // حارس تصنيف التخزين: أي ملف تفضيلات (`getSharedPreferences`) مش مسجّل في `SyncPolicy` = فشل.
 apply from: 'sync-classification-guard.gradle'
 

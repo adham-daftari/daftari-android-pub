@@ -10,3 +10,4 @@ verifyGuardManifest
 verifyWriteOnly
 verifyArabicGuardSelftest
 verifyStreamBQuranGuard
+verifyContentReaderGuard
