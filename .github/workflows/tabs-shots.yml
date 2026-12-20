@@ -25,6 +25,12 @@ jobs:
     # معناه مفيش لقطات — مش لقطات على كود أحمر.
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
+    # ٢٠ ديسمبر ٢٠٢٦ — **القلب زي ما اقترحت:** الـjob كله على JDK 17، فأدوات الـSDK
+    # والتراخيص والمحاكي شايفين 17 من غير أي تصدير أو ترتيب خطوات. وGradle بياخد 11
+    # من `env` بتاع خطواته هو (تحت). الـrunner بيوفّر JAVA_HOME_17_X64 جاهز.
+    env:
+      JAVA_HOME: ${{ env.JAVA_HOME_17_X64 }}
+      SKIP_JDK_VERSION_CHECK: '1'
     steps:
       # مع `workflow_run` الـcheckout لازم يكون على بصمة اللي فتح الجولة، مش على رأس الفرع.
       - uses: actions/checkout@v4
@@ -103,6 +109,8 @@ jobs:
 
 
       - name: Assemble debug
+        env:
+          JAVA_HOME: ${{ env.JAVA_HOME_11_X64 }}
         run: gradle --no-daemon --stacktrace :app:assembleDebug
 
       - name: Collect apk
@@ -197,6 +205,14 @@ jobs:
           echo "JAVA_HOME=$J17" >> "$GITHUB_ENV"
           echo "SKIP_JDK_VERSION_CHECK=1" >> "$GITHUB_ENV"
           echo "EMULATOR_JAVA_HOME=$J17"
+
+      # ٢٠ ديسمبر ٢٠٢٦ — `sdkmanager --licenses > /dev/null` جوه الـaction بيخفي السبب.
+      # بنعمله هنا **بمخرج ظاهر**، فلو فشل بنشوف ليه من أول مرة.
+      - name: Accept SDK licenses (visible output)
+        run: |
+          set -o pipefail
+          yes | sdkmanager --licenses 2>&1 | tail -5
+          echo "LICENSES_EXIT=$?"
 
       - name: Emulator
         uses: reactivecircus/android-emulator-runner@v2
