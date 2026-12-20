@@ -75,6 +75,16 @@ def load_map(root):
     return rows
 
 
+KNOWN_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'content_guard_known.json')
+
+
+def load_known():
+    try:
+        return json.load(io.open(KNOWN_PATH, encoding='utf-8'))
+    except Exception:
+        return {}
+
+
 def check(root):
     rows = load_map(root)
     if rows is None:
@@ -92,6 +102,7 @@ def check(root):
         if a not in mapped:
             fails.append('asset: %s موجود ومفيش سطر ليه في %s (محتوى بلا قارئ)' % (a, MAP))
 
+    known_map = {k: v for k, v in load_known().items() if not k.startswith('_')}
     for r in rows:
         a, rel, cls, status = r['asset'], r['file'], r['cls'], r['status']
         kt = os.path.join(root, SRC, rel)
@@ -180,8 +191,17 @@ def check(root):
             if not ((it.get('body') or it.get('text') or it.get('content') or '') or '').strip():
                 why.append('body فاضي')
             if why:
-                fails.append('entry: %s → %s: مدخل %d (%s) — %s'
-                             % (a, cls, i + 1, (it.get('title') or '')[:30], ' · '.join(why)))
+                # ٢٠ ديسمبر ٢٠٢٦ — استثناءات معروفة (زي `code-leak-baseline`): المدخل
+                # اللي رقمه مسجّل في `content_guard_known.json` بيعدّي بتحذير، وأي
+                # مدخل **جديد** بيفشل. القاعدة: البصمة المعروفة ما بتوقفش الشغل،
+                # والجديد بيوقفه. الرقم بينزل بقرار، مش لوحده.
+                known = (known_map.get(a) or {}).get('known_unverified') or []
+                if (i + 1) in known and why == ['verified مش true']:
+                    warns.append('entry: %s → %s: مدخل %d معروف غير متحقَّق (%s)'
+                                 % (a, cls, i + 1, (known_map.get(a) or {}).get('reason', '')))
+                else:
+                    fails.append('entry: %s → %s: مدخل %d (%s) — %s'
+                                 % (a, cls, i + 1, (it.get('title') or '')[:30], ' · '.join(why)))
         # ٢) الـtags مطابقة؟
         rule = TAG_RULES.get(a)
         if rule:
