@@ -11,7 +11,11 @@ def D_ARABIC  = java.util.regex.Pattern.compile('[\\u0600-\\u06FF]')
 def D_HINDI   = java.util.regex.Pattern.compile('[\u0660-\u0669]')
 def D_FLAG    = java.util.regex.Pattern.compile('digits\\([^()]*(,\\s*(true|false)\\s*\\)|,\\s*(true|false)\\s*$)')
 def D_SHADOW  = java.util.regex.Pattern.compile('fun\\s+(digits|pct|ar)\\s*\\(([^)]*)\\)')
-def D_SINKS   = java.util.regex.Pattern.compile('setText\\(|\\.text\\s*=|TextView\\(|txt\\(|label\\(|B2\\.(row|kv|t|statRow|note|section)\\(|Q\\.(kv|section|info)\\(|S\\.(kv|section)\\(|Ui\\.(body|muted|heading|button)\\(|card\\(|toast\\(|setMessage\\(|setTitle\\(|setHint\\(|contentDescription\\s*=|setItems\\(|makeText\\(')
+// ٢٠ ديسمبر ٢٠٢٦: `text = "..."` جوه `TextView(ctx).apply { }` هو النمط الغالب في الشجرة،
+// والحارس ماكانش بيشوفه — كان بيدوّر على `.text =` بنقطة قبلها بس.
+// الدليل: رقم هندي مقصود في سطر `text =` عدّى البناء أخضر (run 50603768543).
+// اتضاف الشكل ده للـsinks، فالحارس بقى يشوف اللي المستخدم بيشوفه.
+def D_SINKS   = java.util.regex.Pattern.compile('setText\\(|\\.text\\s*=|(^|[^A-Za-z0-9_.])text\\s*=|TextView\\(|txt\\(|label\\(|B2\\.(row|kv|t|statRow|note|section)\\(|Q\\.(kv|section|info)\\(|S\\.(kv|section)\\(|Ui\\.(body|muted|heading|button)\\(|card\\(|toast\\(|setMessage\\(|setTitle\\(|setHint\\(|contentDescription\\s*=|setItems\\(|makeText\\(')
 // آخر بديل (\\$\\{?[A-Za-z_]...) هو إصلاح الثقب: $n من غير أقواس كانت بتعدّي.
 def D_OKMARK = java.util.regex.Pattern.compile('//\\s*digits-ok\\s*:\\s*(.*)$')
 def D_NUMERIC = java.util.regex.Pattern.compile('\\b[A-Za-z_][A-Za-z0-9_]*\\.size\\b|\\.toString\\(\\)|String\\.format\\(|\\$\\{[^}]*\\b(size|count|n|idx|i|total|num|day|page|ayah|sura|len|score|mins|hours|days|fails|enabled|books|records)\\b|\\$\\{?[A-Za-z_][A-Za-z0-9_]*')
