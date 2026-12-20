@@ -175,6 +175,14 @@ class TilawaScreen : Fragment() {
                 try { renderVerse() } catch (x: Throwable) { CrashGuard.log(x) }
             }
 
+            override fun onProgress(surah: Int, ayah: Int, wordIndex: Int, wordText: String, confidence: Double) {
+                // المكان اللحظي: بنعرض الكلمة اللي المحرك واقف عندها دلوقتي.
+                if (wordText.isNotBlank()) {
+                    lastWord = wordText
+                    try { renderVerse() } catch (x: Throwable) { CrashGuard.log(x) }
+                }
+            }
+
             override fun onSlowDevice(keepUp: Double) {
                 say("الجهاز مش لاحق على التحليل (سرعة ${"%.2f".format(keepUp)}×). الجلسة اتوقفت لوحدها — جرّب مقطع أقصر.")
                 started = false
@@ -215,7 +223,7 @@ class TilawaScreen : Fragment() {
         }
         v.text = sb
         posView?.text = when {
-            lastWord.isNullOrBlank() -> "مكانك: — (بيتحدّد بعد الجلسة)"
+            lastWord.isNullOrBlank() -> "مكانك: — (لسه ما بدأش)"
             else -> "مكانك: «" + lastWord + "» من " + com.daftari.app.U.digits("${ws.size}") + " كلمة"
         }
     }

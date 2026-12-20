@@ -45,6 +45,12 @@ interface TilawaListener {
     fun onSession(summary: TilawaSessionSummary, warningsJson: String) {}
     /** الجهاز مش لاحق: keepUp أقل من ٠.٨٥، والجلسة اتلغت لوحدها. */
     fun onSlowDevice(keepUp: Double) {}
+    /**
+     * ٢٠ ديسمبر ٢٠٢٦ — **مكانك الحالي وهو بيسمّع.** بيتنادى كل ما الصفحة تعرف موقعها،
+     * بـ{@code surah, ayah, wordIndex, wordText, confidence}. من غيره وضع الإخفاء
+     * بيخفي النص وما فيه مؤشر بيتحرك.
+     */
+    fun onProgress(surah: Int, ayah: Int, wordIndex: Int, wordText: String, confidence: Double) {}
     fun onError(stage: String, message: String) {}
 }
 
@@ -214,6 +220,17 @@ class TilawaEngine(context: Context) : WebView(context) {
                 l.onReady(o?.optLong("createMs", 0L) ?: 0L, o?.optString("tier"), o?.optString("backend"))
             }
             "started" -> l.onStarted(pendingPassage)
+            // ٢٠٢٦/١٢/٢٠ — حدث المكان اللحظي. الصفحة بتبعت {surah,ayah,wordIndex,wordText,confidence}.
+            "progress" -> {
+                val o = runCatching { JSONObject(payload) }.getOrNull() ?: return
+                l.onProgress(
+                    o.optInt("surah", 0),
+                    o.optInt("ayah", 0),
+                    o.optInt("wordIndex", -1),
+                    o.optString("wordText").orEmpty(),
+                    o.optDouble("confidence", 0.0),
+                )
+            }
             "slow" -> {
                 val o = runCatching { JSONObject(payload) }.getOrNull()
                 l.onSlowDevice(o?.optDouble("ratio", 0.0) ?: 0.0)
