@@ -100,18 +100,30 @@ PY
   # ١٩ ديسمبر ٢٠٢٦: uiautomator بيسجّل **الظاهر على الشاشة بس**. سطر المصدر تحت الكارت
   # الطويل (أو في كارت تحت الشاشة) مش في الـdump، فكان بيتحسب «مش ظاهر» وهو موجود.
   cp "$OUT/bab$i.xml" "$OUT/bab$i-all.xml"
-  for _k in 1 2 3 4 5 6; do
+  # ٢٠ ديسمبر ٢٠٢٦ — السقف الثابت (٦ سكرولات) كان بيقف قبل آخر الباب في الأبواب الطويلة:
+  # bab37 فيه ٢٤ ذكر والسقف وصّل لـ١٣ بس، فـ١١ سطر مصدر اتحسبوا «مش ظاهرين» وهما موجودين.
+  # القاعدة الجديدة: اسكرول لحد ما الشاشة تبطّل تتغيّر (مرتين ورا بعض) — يعني وصلنا آخر الباب.
+  # سقف ٣٠ عشان باب مفتوح على حاجة بتتحرك باستمرار ما يعلّقش الرن.
+  prev_sig=""
+  _k=0
+  while [ "$_k" -lt 30 ]; do
+    _k=$((_k+1))
     adb shell input swipe 360 1200 360 400 250 >/dev/null 2>&1
     sleep 1
     dump "bab$i-scroll$_k"
-    python3 - "$OUT/bab$i-all.xml" "$OUT/bab$i-scroll$_k.xml" <<'MERGE'
-import re, sys
+    sig=$(python3 - "$OUT/bab$i-all.xml" "$OUT/bab$i-scroll$_k.xml" <<'MERGE'
+import re, sys, hashlib
 a=open(sys.argv[1],encoding='utf-8',errors='replace').read()
 b=open(sys.argv[2],encoding='utf-8',errors='replace').read()
 extra=''.join(re.findall(r'<node[^>]*/?>', b))
 open(sys.argv[1],'w',encoding='utf-8').write(a.replace('</hierarchy>', extra+'</hierarchy>') if '</hierarchy>' in a else a+extra)
+print(hashlib.sha1(extra.encode('utf-8','replace')).hexdigest())
 MERGE
+)
+    if [ "$sig" = "$prev_sig" ]; then break; fi
+    prev_sig="$sig"
   done
+  echo "bab$i scrolls=$_k"
   adb logcat -d -t 600 2>/dev/null | grep "DAFTARI_ADHKAR" | tail -120 > "$OUT/bab$i-cards.txt"
   # لقطة لكل باب غالية؛ بنصوّر أول باب بس وبنعدّ الشجرة في الكل
   [ "$i" = "1" ] && adb exec-out screencap -p > "$OUT/bab1.png"
