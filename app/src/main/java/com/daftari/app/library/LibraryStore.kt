@@ -134,11 +134,25 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
         // seen = الكتب المحسوبة كلها (المكتملة قبل كده + اللي بتخلص دلوقتي). بيبدأ بعدد
         // اللي في meta عشان books_indexed ما يعدّش الكتاب مرتين.
         var seen = doneBookIds()
+        // ٢٠٢٦/١٢/٢٠ — عدّ الأسطر الفعلية لكل ملف بجانب السجلات اللي دخلت، عشان المطابقة
+        // تبقى رقم مقيس مش تقدير: INDEX_FILE لكل ملف، وINDEX_TOTAL في الآخر.
+        var linesTotal = 0
+        var filesDone = 0
         for (b in books) {
             if (done.contains(b.file)) continue
             var parsed: LibraryBook? = null
-            b.forEachLine { lines -> parsed = LibraryJson.parseLines(b.id, lines, b.file) }
+            var lineCount = 0
+            b.forEachLine { lines ->
+                parsed = LibraryJson.parseLines(b.id, lines.onEach { lineCount++ }, b.file)
+            }
             val book = parsed ?: continue
+            filesDone++
+            linesTotal += lineCount
+            android.util.Log.e(
+                "INDEX_FILE",
+                "id=" + b.id + " file=" + b.file + " lines=" + lineCount +
+                    " items=" + book.items.size + " title=" + book.title
+            )
             if (book.items.isEmpty()) continue
             db.beginTransaction()
             try {
@@ -177,6 +191,20 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
         db.execSQL("INSERT OR REPLACE INTO meta(key,value) VALUES('records_indexed', ?)", arrayOf(indexed.toString()))
         db.execSQL("INSERT OR REPLACE INTO meta(key,value) VALUES('books_indexed', ?)", arrayOf(seen.toString()))
         db.execSQL("INSERT OR REPLACE INTO meta(key,value) VALUES('chars_indexed', ?)", arrayOf(chars.toString()))
+        // تكرار = نفس (الكتاب، الملف، السطر) مرتين. لازم صفر بعد أي إعادة بناء.
+        val dup = try {
+            db.rawQuery(
+                "SELECT count(*) FROM (SELECT 1 FROM records GROUP BY book_id, src_file, src_line HAVING count(*) > 1)",
+                null
+            ).use { if (it.moveToFirst()) it.getInt(0) else -1 }
+        } catch (e: Throwable) { -1 }
+        val rows = countRecords()
+        android.util.Log.e(
+            "INDEX_TOTAL",
+            "books=" + seen + " records=" + indexed + " rows_in_db=" + rows +
+                " files=" + filesDone + " lines_read=" + linesTotal +
+                " diff=" + (linesTotal - indexed) + " dup=" + dup
+        )
         return BuildResult(seen, indexed, chars)
     }
 
