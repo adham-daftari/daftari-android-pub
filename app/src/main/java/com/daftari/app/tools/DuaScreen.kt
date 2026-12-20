@@ -10,6 +10,7 @@ import com.daftari.app.CrashGuard
 import com.daftari.app.U
 import com.daftari.app.data.Prefs
 import com.daftari.app.library.HadithStore
+import com.daftari.app.library.HadithMap
 import com.daftari.app.quran.QuranDb
 import com.daftari.app.ui.design.Ui
 import org.json.JSONObject
@@ -113,8 +114,16 @@ class DuaScreen : ToolScreen() {
                 sn.addView(title(h.optString("t")))
                 val found = try { HadithStore.find(ctx, key, n) } catch (e: Throwable) { CrashGuard.log(e); null }
                 if (found != null) sn.addView(ScopedPalette.creamText(Depth.naskhText(ctx, found.second, 15f)))
-                // المصدر في حبّة ذهبية زي «رواه البخاري» في المرجع — بدل سطر رمادي بيضيع.
-                sn.addView(Depth.goldPill(ctx, (if (key == "bukhari") "صحيح البخاري" else key) + "، رقم " + U.digits(n, prefs.arabicDigits)).apply {
+                // ٢٠ ديسمبر ٢٠٢٦ — الرقم المعروض لازم يكون **ترقيم سنّة.كوم** مش رقم الملف.
+                // `ruqya.json` فيه مسلم ٥٧٠٠ · ٥٧٣٢ · ٦٨٧٨ وهي أرقام الحزمة المتسلسلة،
+                // وسنّة.كوم عندها ٢١٨٦ · ٢٢٠٠ · ٢٧٠٨ a. طباعة رقم الحزمة بتسند الحديث
+                // للنبي ﷺ برقم غلط. والرقم اللي مش في الجدول ما يتطبعش — زي `Hadith2Screen`.
+                val mapEntry = try { HadithMap.entry(ctx, key, n.toIntOrNull() ?: -1) } catch (t: Throwable) { CrashGuard.log(t); null }
+                val shownNum = mapEntry?.number?.takeIf { mapEntry.mapped }
+                val bookLabel = when (key) { "bukhari" -> "صحيح البخاري"; "muslim" -> "صحيح مسلم"; else -> key }
+                val pill = if (shownNum != null) bookLabel + "، حديث " + U.digits(shownNum, prefs.arabicDigits)
+                           else bookLabel + " — الرقم مش موجود في المصدر"
+                sn.addView(Depth.goldPill(ctx, pill).apply {
                     layoutParams = LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
                     ).apply { topMargin = T.dp(ctx, 6) }

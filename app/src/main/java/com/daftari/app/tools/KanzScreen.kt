@@ -8,6 +8,7 @@ import android.widget.TextView
 import com.daftari.app.CrashGuard
 import com.daftari.app.U
 import com.daftari.app.data.Prefs
+import com.daftari.app.library.HadithMap
 import com.daftari.app.ui.design.Ui
 import org.json.JSONObject
 
@@ -153,16 +154,24 @@ class KanzScreen : ToolScreen() {
                 else card.addView(Ui.muted(ctx, "الحديث المذكور لم يحدد عددًا — الهدف تحت اختيارك أنت."))
 
                 card.addView(Ui.source(ctx, "الفضل كما في نص الحديث: «" + o.optString("reward") + "»"))
-                card.addView(Ui.source(ctx, (when (o.optString("book")) {
+                // ٢٠ ديسمبر ٢٠٢٦ — رقم سنّة.كوم مش رقم الملف. `kanz.json` فيه مسلم
+                // ٥٦٠١ (×٤) · ٦٨٤٧، وهي أرقام الحزمة المتسلسلة؛ سنّة.كوم عندها
+                // ٢١٣٧ a · ٢٦٩٥. طباعة رقم الحزمة بتسند الحديث للنبي ﷺ برقم غلط.
+                // مفيش تعارض، ووجوده كان بيقر بالغلط بدل ما يصلّحه.
+                val kanzBook = o.optString("book")
+                val kanzEntry = try { HadithMap.entry(ctx, kanzBook, o.optString("num").toIntOrNull() ?: -1) } catch (t: Throwable) { CrashGuard.log(t); null }
+                val kanzNum = kanzEntry?.number?.takeIf { kanzEntry.mapped }
+                val kanzLabel = when (kanzBook) {
                     "bukhari" -> "صحيح البخاري"; "muslim" -> "صحيح مسلم"; "tirmidhi" -> "سنن الترمذي"
                     "abudawud" -> "سنن أبي داود"; "nasai" -> "سنن النسائي"; "ibnmajah" -> "سنن ابن ماجه"; else -> "موطأ مالك"
-                }) + "، رقم " + U.digits(o.optString("num"), ar)))
+                }
+                card.addView(Ui.source(ctx, if (kanzNum != null) kanzLabel + "، حديث " + U.digits(kanzNum, ar)
+                                             else kanzLabel + " — الرقم مش موجود في المصدر"))
                 val gr = o.optJSONArray("grades")
                 if (gr != null && gr.length() > 0) {
                     val line = (0 until gr.length()).joinToString(" • ") { g -> gr.getJSONArray(g).let { a -> a.optString(0) + ": " + a.optString(1) } }
                     card.addView(Ui.source(ctx, "الدرجة كما في البيانات: " + line))
                 }
-                card.addView(Ui.muted(ctx, "الترقيم حسب بيانات الأحاديث المضمّنة، وقد يختلف عن ترقيم الطبعات المطبوعة."))
 
                 // العدّاد والهدف
                 card.addView(Ui.body(ctx, "اليوم: " + U.digits("$done", ar) + " من " + U.digits("$goal", ar) +
