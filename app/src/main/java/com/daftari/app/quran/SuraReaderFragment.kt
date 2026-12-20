@@ -140,7 +140,6 @@ class SuraReaderFragment : Fragment() {
             h.ib.tvBookmark.visibility = View.VISIBLE
             h.ib.tvAyah.textSize = fontSize
             val num = U.digits("$n")
-            val basmala = (pos == 0 && sura != 1 && sura != 9)
             val suffix = " ﴿" + num + "﴾"
             if (prefs.tajweedColors) {
                 val taj = tajList?.getOrNull(i)
