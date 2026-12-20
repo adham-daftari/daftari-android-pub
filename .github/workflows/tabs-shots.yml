@@ -110,13 +110,26 @@ jobs:
       # مايحاولش يقتل حاجة. وبنطبع حالة adb عشان لو رجعت تبان من غير تخمين.
       - name: Reset adb
         run: |
-          adb kill-server || true
-          adb start-server || true
-          adb devices
-          # ٢٠٢٦/١٢/٢٠ — الـshell هنا `bash -e`، و`grep` بيرجع 1 لما مفيش سطر مطابق،
-          # فالخطوة كانت بتفشل **بعد** ما adb اتصفّى — يعني الإصلاح نفسه وقّف الجوب.
-          # `|| true` على آخر أمر مش كفاية لو grep هو آخر أمر في pipeline؛ بنلفّه في مجموعة.
+          set +e
+          ADB="$(command -v adb 2>/dev/null || true)"
+          if [ -z "$ADB" ]; then
+            for c in "${ANDROID_HOME:-}/platform-tools/adb" "${ANDROID_SDK_ROOT:-}/platform-tools/adb" \
+                     "$HOME/android-sdk/platform-tools/adb" /usr/local/lib/android/sdk/platform-tools/adb; do
+              [ -x "$c" ] && ADB="$c" && break
+            done
+          fi
+          if [ -n "$ADB" ]; then
+            "$ADB" kill-server >/dev/null 2>&1 || true
+            "$ADB" start-server >/dev/null 2>&1 || true
+            "$ADB" devices || true
+            echo "ADB=$ADB"
+          else
+            # ٢٠ ديسمبر ٢٠٢٦ — الخطوة كانت بتفشل بـ127 (adb: command not found) قبل ما
+            # الـemulator action ينزّل الـSDK. مفيش داعي نوقف الجوب: الـaction بيبدأ adb بتاعه.
+            echo "ADB=none — الـemulator action هيبدأ الخادم"
+          fi
           { env | grep -i '^ANDROID' || echo 'ANDROID_ENV=none'; } | sed 's/=.*/=<set>/'
+          exit 0
 
       - name: Emulator
         uses: reactivecircus/android-emulator-runner@v2
