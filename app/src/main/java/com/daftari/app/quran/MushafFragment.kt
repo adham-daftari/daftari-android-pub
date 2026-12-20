@@ -1137,6 +1137,21 @@ class MushafFragment : Fragment() {
         footRow.addView(foot, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
         footRow.addView(doneBtn, FrameLayout.LayoutParams(-2, -2, Gravity.RIGHT or Gravity.CENTER_VERTICAL).apply { marginEnd = (4 * dp).toInt() })
         inner.addView(footRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = (2 * dp).toInt() })
+        // ٢٠ ديسمبر ٢٠٢٦ — قياس القص: ارتفاع الصفحة مقابل ارتفاع الـviewport وارتفاع المحتوى.
+        // `overflow > 0` معناها المحتوى أطول من الإطار — وده اللي بيخلّي آخر سطر يبان
+        // مقصوص عند حد الصفحة. الرقم بيطلع في اللوج، مش من اللقطة.
+        inner.post {
+            val lastBottom = if (linesBox.childCount > 0) {
+                val c = linesBox.getChildAt(linesBox.childCount - 1); c.top + c.height
+            } else -1
+            android.util.Log.e(
+                "PAGE_FIT",
+                "inner_h=" + inner.height + " sv_h=" + sv.height + " content_h=" + pageContent.height +
+                    " tv_h=" + tv.height + " lines_h=" + linesBox.height + " last_line_bottom=" + lastBottom +
+                    " overflow=" + (pageContent.height - sv.height) +
+                    " foot_h=" + footRow.height + " spread=" + isSpread()
+            )
+        }
         return inner
     }
 

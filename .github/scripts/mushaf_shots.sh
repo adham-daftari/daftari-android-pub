@@ -328,6 +328,14 @@ spread_check() { # $1 name · $2 رقم الصفحة اليمين عربي · $3
   fi
 }
 
+# ٢٠ ديسمبر ٢٠٢٦ — القص: كل صفحة بتطبع ارتفاع الإطار وارتفاع المحتوى وآخر سطر.
+# الحكم من اللوج مش من اللقطة: `fits=false` أو `overflow>0` = فيه سطر بره الصفحة.
+clip_check() { # $1 name · $2 رقم الصفحة
+  local f="$OUT/logcat-mushaf.txt" line
+  line=$(grep -h "PAGE_FIT" "$f" 2>/dev/null | grep -E "page=$2( |$)" | tail -1)
+  [ -n "$line" ] || line=$(grep -h "QPC_FRAME" "$f" 2>/dev/null | grep "page=$2 " | tail -1)
+  echo "CLIP $1 ${line:-PAGE_FIT_MISSING}"
+}
 # الصفحة ٣ + ٤ (اللي طلبها بالاسم)، و١+٢ أول مجموعة، و٥٠+٥١ (بداية آل عمران).
 shot_landscape landscape-spread-p1 1;  check_landscape landscape-spread-p1 "$SHOT_WH"
 shot_landscape landscape-spread-p3 3;  check_landscape landscape-spread-p3 "$SHOT_WH"
@@ -337,6 +345,9 @@ spread_check landscape-spread-p1  "١" "٢" 1 2
 spread_check landscape-spread-p3  "٣" "٤" 3 4
 # ٥٠ هي الصفحة الشمال في مجموعة ٤٩+٥٠ (يمين = الفردي).
 spread_check landscape-spread-p50 "٤٩" "٥٠" 49 50
+clip_check landscape-spread-p1 1
+clip_check landscape-spread-p3 3
+clip_check landscape-spread-p50 50
 rot 0
 adb shell settings put system accelerometer_rotation 1 >/dev/null 2>&1
 sleep 2

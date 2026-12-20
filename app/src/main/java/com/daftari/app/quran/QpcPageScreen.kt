@@ -66,6 +66,8 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
     private val GAP_CAP_EM = 0.61f
     private val pad = (24 * resources.displayMetrics.density).toInt()
     private var logged = false
+    private var lastFrameH = -1
+    private var draws = 0
 
     init {
         try { paint.typeface = Typeface.createFromAsset(ctx.assets, "qpc/p" + page + ".ttf") }
@@ -183,6 +185,15 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                 " glyph_w=" + Math.round(gw) + " inner=" + inner + " gap=" + String.format("%.1f", gap) +
                 " gap_em=" + String.format("%.3f", gap / size) + (if (isCentered) " CENTERED" else "") +
                 " line_w=" + Math.round(lineW))
+        }
+        // ٢٠ ديسمبر ٢٠٢٦ — قياس القص: ارتفاع الإطار اللي الكانفس بيترسم فيه، وآخر سطر بيوصل لفين.
+        // أي `last_y1` أكبر من `h - pad` معناه آخر سطر بيتقص عند حد الصفحة.
+        if (lastFrameH != height || draws < 3) {
+            lastFrameH = height
+            draws++
+            android.util.Log.e("QPC_FRAME", "page=" + page + " w=" + width + " h=" + height + " pad=" + pad +
+                " lines=" + n + " line_h=" + Math.round(lineH) + " last_y1=" + Math.round(topPad + n * lineH) +
+                " fits=" + ((topPad + n * lineH) <= (height - pad)) + " draw=" + draws)
         }
         if (!logged) {
             logged = true
