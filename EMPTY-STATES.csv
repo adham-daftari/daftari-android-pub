@@ -1,0 +1,149 @@
+screen,file,routes,assets,message
+Adhkar2Screen,library/Adhkar2Screen.kt,AdhkarFragment,,محتوى الأذكار غير متاح في هذه النسخة.
+B4LocationLive,build/blk4/B4Live5.kt,B4LocationLive,,الموعد الجاي غير متاح
+B4SuraIndexLive,build/blk4/B4Live5.kt,B4SuraIndexLive,,نوع السورة (مكية/مدنية) غير موجود في بيانات المصحف المضمّنة — محتاج مصدر.
+CondolenceScreen,build/blk6/CondolenceScreen.kt,CondolenceScreen,,كتاب «الأذكار» مش في النسخة دي من التطبيق، فمفيش نص يتعرض.  | لسه مفيش نص للباب ده
+DhikrBle,build/dhikr/DhikrBle.kt,DhikrBle,,مفيش تسجيل تلقائي في السبحة — الشاشة عدّاد خارجي مستقل.
+DhikrItikaf,build/dhikr/DhikrItikaf.kt,DhikrItikaf,,اللي محتاج مصدر | محتاج مصدر
+DhikrLibrary,build/dhikr/DhikrLibrary.kt,DhikrLibrary,,الكتاب مش متاح في النسخة الحالية
+DhikrQrPlaces,build/dhikr/DhikrQrPlaces.kt,DhikrQrPlaces,,الباب ده مش موجود في حزمة الأذكار على الجهاز — مفيش نص معروض. | المحتوى لسه مش موثّق
+DhikrTibb,build/dhikr/DhikrTibb.kt,DhikrTibb,tibb,الرقية موجودة، والطب النبوي محتاج مصدر | إيه اللي محتاج مصدر بالظبط
+DhikrTravel,build/dhikr/DhikrTravel.kt,DhikrTravel,,محتاج مصدر | المحتوى لسه مش موثّق
+DownloadsCenter,build/blk6/DownloadsCenter.kt,DownloadsCenter,,الفهرس مش متاح دلوقتي. جرّب تاني، ولو المشكلة كملت ابعت سجل الأعطال من الإعدادات. | مش جاهز
+F01KidsMode,blk2/family/F01KidsMode.kt,F01KidsMode,,قريبًا | قريبًا
+F19Rights,blk2/family/F19Rights.kt,F19Rights,,محتاج مصدر | الوحدة ما بتفتيش في الحقوق والواجبات: البنود اللي فيها حكم شرعي لازم تيجي بمصدرها من المراجع. اللي من غير مصدر بيظهر «محتاج مصدر».
+F28Kinship,blk2/family/F28Kinship.kt,F28Kinship,,محتاج مصدر
+Itm0175,build/sys/Itm0175.kt,Itm0175,,الحافظة مش متاحة على الجهاز ده. | الأداة بتنظّم وبتعدّ الكلمات وبس. مراجعة النص ومدته وأحكام الخطبة مسؤولية الخطيب، ومفيش نص جاهز مكتوب من التطبيق.
+Itm0188,build/sys/Itm0188.kt,Itm0188,,المواقيت مش متاحة — اضبط الموقع في الإعدادات الأول
+Itm0197,build/sys/Itm0197.kt,Itm0197,,مش متاح في النسخة المثبتة | وضع السيارة مش متاح في النسخة المثبتة
+Itm0279,build/sys/Itm0279.kt,Itm0279,,مفيش نص حديث مكتوب هنا
+Itm0283,build/sys/Itm0283.kt,Itm0283,,مفيش نص عقدي مكتوب من غير مصدر
+Itm081,build/sys/Itm081.kt,Itm081,,الإملاء مش متاح
+Itm182,build/sys/Itm182.kt,Itm182,,فهرس السور مش متاح في النسخة دي
+Itm233,build/sys/Itm233.kt,Itm233,,مفيش حساب · مفيش سيرفر · مفيش تسجيل — المشاركة ملف
+Itm547,build/sys/Itm547.kt,Itm547,,التوقيع فشل — المفتاح مش متاح
+K07Rulings,blk2/know/K07Rulings.kt,K07Rulings,,مفيش مسائل — البيانات محتاجة المراجع | محتاج مصدر
+K12AgeFit,blk2/know/K12AgeFit.kt,K12AgeFit,,مفيش مواد مسجّلة | مفيش مواد. ضيف مادة بنطاقها العمري تحت — النطاق بيتحدد من المراجع.
+K17Fatwa,blk2/know/K17Fatwa.kt,K17Fatwa,,محتاج مصدر
+K20Seerah,blk2/know/K20Seerah.kt,K20Seerah,,محتاج مصدر
+K22Companions,blk2/know/K22Companions.kt,K22Companions,,محتاج مصدر
+K26Research,blk2/know/K26Research.kt,K26Research,,محتاج مصدر
+K28Khutab,blk2/know/K28Khutab.kt,K28Khutab,,محتاج مصدر
+K29Articles,blk2/know/K29Articles.kt,K29Articles,,محتاج مصدر
+K32References,blk2/know/K32References.kt,K32References,,محتاج مصدر
+K34History,blk2/know/K34History.kt,K34History,,محتاج مصدر
+K35Culture,blk2/know/K35Culture.kt,K35Culture,,محتاج مصدر
+Money09,build/money/MoneyBatch4.kt,Money09,,الشاشة دي هيكل أبواب بس. مفيش فيها حكم ولا تعريف ولا شرط مكتوب من عندي — كل باب محتاج مصدر معتمد يتحط بنصّه. لحد ما المصدر يوصل، الباب بيفتح على «محتاج مصدر». |
+Money16,build/money/MoneyBatch2.kt,Money16,,محتاج مصدر | البنود دي مش متاحة في النسخة دي.
+Money23,build/money/MoneyBatch3.kt,Money23,,القسمة أثلاث محسوبة على المبلغ. عدد الأنعام اللي بتدخله هو اللي بيتحسب — الشاشة مش بتحدد عدد رؤوس الأضحية أو العقيقة، لأن الحكم في ده محتاج مصدر معتمد. | مخطط ح
+P04Steps,blk2/pray/P04Steps.kt,P04Steps,,خطوة تقريبًا للمسجد
+P05AdhanTrainer,blk2/pray/P05AdhanTrainer.kt,P05AdhanTrainer,,وقت الصلاة الجاي مش متاح — لازم موقع وطريقة حساب متسجلين. | محتاج مصدر معتمد
+P06Imama,blk2/pray/P06Imama.kt,P06Imama,,المحرك جاهز، والمحتوى محتاج مصدر معتمد قبل ما يتحمّل. | محتاج مصدر
+P07TenNights,blk2/pray/P07TenNights.kt,P07TenNights,,اللي محتاج مصدر | محتاج مصدر
+P08Wudu,blk2/pray/P08Wudu.kt,P08Wudu,,محتاج مصدر
+P10Fitra,blk2/pray/P10Fitra.kt,P10Fitra,,محتاج مصدر
+P12Medication,blk2/pray/P12Medication.kt,P12Medication,,التنبيه بيوصل في حدود 15 دقيقة في وضع توفير البطارية — أندرويد بيأخّر التنبيهات الدقيقة وقت الخمول. الشاشة تذكير مش سجل: مفيش تسجيل إن الجرعة اتاخدت. | محتاج مص
+P14Friday,blk2/pray/P14Friday.kt,P14Friday,,محتاج مصدر
+P15LeaveNow,blk2/pray/P15LeaveNow.kt,P15LeaveNow,,وقت الصلاة الجاي مش متاح — لازم موقع وطريقة حساب متسجلين.
+P16Istikhara,blk2/pray/P16Istikhara.kt,P16Istikhara,,محتاج مصدر
+PlayerFragment,quran/PlayerFragment.kt,PlayerFragment,,تحديد مدى الآيات غير متاح لهذا القارئ الآن؛ سيُشغَّل ملف السورة كاملًا
+PracticeScreen,hifz/PracticeScreen.kt,HifzFragment;KhatmaFragment,,نص السورة مش متاح على الجهاز.
+PrayDawn,build/pray/PrayDawn.kt,PrayDawn,,الحساب تقريب NOAA: زاوية الساعة + ميل الشمس + معادلة الزمن، بدقة دقيقة واحدة تقريبًا. مش بديل عن رؤية الهلال ولا عن طريقة حساب معتمدة.
+PrayEclipse,build/pray/PrayEclipse.kt,PrayEclipse,,محتاج مصدر | المحتوى لسه مش موثّق
+PrayEid,build/pray/PrayEid.kt,PrayEid,,الموعد · الحاسبة · وما محتاج مصدر | الموعد · الحاسبة · وما محتاج مصدر
+PrayFajrMission,build/pray/PrayFajrMission.kt,PrayFajrMission,,حزمة الأذكار مش مقروءة — المهمة دي مش متاحة دلوقتي
+PrayFiqhBab,build/pray/PrayFiqhBab.kt,PrayFiqhBab,fiqh-bab,محتاج مصدر
+PrayFiqhEasy,build/pray/PrayFiqhEasy.kt,PrayFiqhEasy,fiqh-easy,محتاج مصدر | مفيش مسائل مقارنة معتمدة بعد
+PrayIllnessMode,build/pray/PrayIllnessMode.kt,PrayIllnessMode,,محتاج مصدر | المحتوى لسه مش موثّق
+PrayKids,build/pray/PrayKids.kt,PrayKids,,الشاشة دي مش متاحة في النسخة الحالية
+PrayMaterials,build/pray/PrayMaterials.kt,PrayMaterials,,مفيش مواد معتمدة مقروءة دلوقتي
+PrayNewMuslim,build/pray/PrayNewMuslim.kt,PrayNewMuslim,new-muslim
+PrayNfcTag,build/pray/PrayNfcTag.kt,PrayNfcTag,,فتح الشاشة تلقائيًا لسه مش متاح
+PrayRakatSmart,build/pray/PrayRakatSmart.kt,PrayRakatSmart,,مفيش تسجيل بعد | الحساس بيتقرأ بس والشاشة مفتوحة، والفاصل 1.5 ثانية بين العدّتين. مفيش تسجيل في الخلفية ولا إذن إضافي.
+PrayRulings,build/pray/PrayRulings.kt,PrayRulings,prayer-rulings,محتاج مصدر
+PraySeerah,build/pray/PraySeerah.kt,PraySeerah,seerah-365
+PrayTopics,build/pray/PrayTopics.kt,PrayTopics,topics
+PrayWomenFiqh,build/pray/PrayWomenFiqh.kt,PrayWomenFiqh,women-minorities,محتاج مصدر | محتاج مصدر
+PrayWomenMode,build/pray/PrayWomenMode.kt,PrayWomenMode,,محتاج مصدر | المحتوى لسه مش موثّق
+PrayerPlusFragment,prayer/PrayerPlusFragment.kt,PrayerPlusFragment,,نص الحديث غير متاح الآن
+QItm0030,build/quran/QuranBatch6.kt,QItm0030,,محتاج مصدر — مفيش مدخلات لهذا الباب لسه. | مفيش نص ديني من غير مصدره على الشاشة دي
+QItm0032,build/quran/QuranBatch6.kt,QItm0032,,نص الآية مش متاح في البناء ده (قاعدة نص المصحف مش موجودة). الموضع والجدول شغالين، والنص بيظهر أول ما القاعدة تتحط. | قائمة القراء مش متاحة في البناء ده.
+QItm0035,build/quran/QuranBatch6.kt,QItm0035,,محتاج مصدر — الباب ده مستني محتواه المدقَّق.
+QItm0036,build/quran/QuranBatch6.kt,QItm0036,,نص الآية مش متاح في البناء ده (قاعدة نص المصحف مش موجودة). | الفضل: محتاج مصدر — مفيش حديث مدقَّق لهذا الموضع لسه.
+QItm0049,build/quran/QuranScreens7.kt,QItm0049,,محتاج مصدر — الباب ده مستني محتواه المدقَّق.
+QItm0074,build/quran/QuranScreens7.kt,QItm0074,,محتاج مصدر — مسار الباب ده لسه ما وصلش.
+QItm0078,build/quran/QuranScreens7.kt,QItm0078,,محتاج مصدر — قواعد الباب ده لسه ما وصلتش.
+QItm0082,build/quran/QuranScreens7.kt,QItm0082,,محتاج مصدر — رسائل اليوم لسه ما وصلتش.
+QItm0272,build/quran/QuranBatch7.kt,QItm0272,,محتاج مصدر — الباب ده مستني محتواه المدقَّق.
+QItm0280,build/quran/QuranBatch7.kt,QItm0280,,البحث بالراوي وبالموضوع محتاج بيانات وصفية لكل حديث (الراوي، الموضوع) مش موجودة في حزم التطبيق. لما تتوفر، الشاشة تتوسّع — مش قبل كده.
+QItm0309,build/quran/QuranBatch7.kt,QItm0309,,"محتاج مصدر — بنك التمارين فاضي. الشكل: item_id,key,question,answer,source,note."
+QItm0397,build/quran/QuranBatch8.kt,QItm0397,,نص الآيات مش متاح في البناء ده (قاعدة نص المصحف مش موجودة). المقارنة بتشتغل أول ما القاعدة تتحط. | محتاج مصدر — قاعدة المتشابه اللفظي لسه ما وصلتش. الشكل: item_
+QItm0442,build/quran/QuranScreens7.kt,QItm0442,,محتاج مصدر — خطة السورة دي لسه ما وصلتش.
+QItm0462,build/quran/QuranScreens7.kt,QItm0462,,محتاج مصدر — مواضع الأسماء لسه ما وصلتش.
+QItm0515,build/quran/QuranScreens7.kt,QItm0515,,محتاج مصدر — مقدار الصاع لسه ما وصلش.
+Quran042,build/quran/QuranBatch9.kt,QItm0042,,محتاج مصدر: ملف  | محتاج مصدر
+Quran049,build/quran/QuranBatch9.kt,Quran049,,محتاج مصدر: ملف  | محتاج مصدر:
+Quran06,build/quran/QuranBatch2.kt,Quran06,,محتاج مصدر | كل تعريف هنا لازم يكون معاه مصدر مكتوب. المصطلح اللي بلا مصدر بيتعلّم «محتاج مصدر» ومش بيتعرض كتعريف معتمد.
+Quran074,build/quran/QuranBatch9.kt,Quran074,,محتاج مصدر: ملف  | محتاج مصدر: مفتاح «
+Quran078,build/quran/QuranBatch9.kt,Quran078,,محتاج بيانات: نص المصحف مش متاح على الجهاز، فمفيش عدّ. | مفيش نص يتحسب
+Quran082,build/quran/QuranBatch9.kt,Quran082,,محتاج مصدر: motivation.csv — رسالة تحفيزية واحدة بحديثها أو آيتها ومرجعها. مفيش نص مكتوب من عندي. | الشاشة بتعدّ الأعمال اللي سجلتها. وزن الأجر ومضاعفته مش محسو
+Quran115,build/quran/QuranBatch9.kt,QItm0115,,محتاج بيانات: قايمة القراء مش محمّلة، فمفيش مصدر يتعرض. | محتاج بيانات
+Quran12,build/quran/QuranBatch2.kt,Quran12,,الحافظة مش متاحة على الجهاز ده.
+Quran24,build/quran/QuranBatch2.kt,Quran24,,مفيش معنى مكتوب هنا من عندنا. كل مدخل بيتكتب بمصدره (تفسير/كتاب)، واللي بلا مصدر بيتعلّم «محتاج مصدر». | محتاج مصدر
+Quran28,build/quran/QuranBatch3.kt,Quran28,,محتاج مصدر
+Quran30,build/quran/QuranBatch6.kt,Quran30,,فهرس الصفحات مش متاح في البناء ده، فالأساس 604 (المصحف المدني المعتاد) — عدّله لو نسختك غير كده.
+Quran32,build/quran/QuranBatch6.kt,Quran32,,قائمة القراء مش متاحة في البناء ده (ملف القراء مش موجود). القايمة بتتحفظ، والتشغيل بيشتغل لما الملف يتحط. | غير متاح
+Quran37,build/quran/QuranBatch3.kt,Quran37,,محتاج مصدر | محتاج مصدر
+Quran39,build/quran/QuranBatch4.kt,Quran39,,مش متاحة في النسخة دي | المرآة مش متاحة في النسخة دي. الجلسات بتتسجّل بإيدك من الأزرار تحت.
+Quran401,build/quran/QuranBatch9.kt,QItm0401,, · محتاج مصدر | محتاج مصدر: mutoon.csv بمفتاح «
+Quran433,build/quran/QuranBatch9.kt,QItm0433,,محتاج بيانات: نص المصحف مش متاح، فمفيش كلمات. | محتاج بيانات: نص المصحف مش متاح.
+Quran435,build/quran/QuranBatch9.kt,QItm0435,,مفيش تسجيل | مفيش تسجيل يتسمع
+Quran436,build/quran/QuranBatch9.kt,QItm0436,,محتاج بيانات: قايمة القراء مش موجودة في الأصول، فمفيش قارئ يتشغّل. | محتاج بيانات
+Quran441,build/quran/QuranBatch9.kt,QItm0441,,محتاج بيانات: نص المصحف مش متاح
+Quran442,build/quran/QuranBatch9.kt,Quran442,,محتاج بيانات: نص السورة مش متاح على الجهاز. | مفيش نص
+Quran444,build/quran/QuranBatch9.kt,QItm0444,,محتاج بيانات: ملف أحكام التجويد مش محمّل على الجهاز.
+Quran461,build/quran/QuranItmBatch2.kt,QItm0461;Quran461,,محتاج بيانات: قاعدة نص المصحف مش في هذه النسخة | محتاج بيانات
+Quran462,build/quran/QuranItmBatch2.kt,Quran462,,محتاج بيانات: قاعدة نص المصحف مش في هذه النسخة | محتاج بيانات
+Quran466,build/quran/QuranItmBatch1.kt,QItm0466;Quran466,, — المحرك جاهز والمحتوى محتاج مصدر | المحرك شغال على أي قائمة؛ المحتوى محتاج مصدرك، والقوائم الفاضية بتظهر صريح.
+Quran488,build/quran/QuranItmBatch2.kt,QItm0488;Quran488,,9 مواضع · توزيع · محتاج بيانات
+Quran489,build/quran/QuranItmBatch3.kt,QItm0489;Quran489,,محتاج بيانات
+Quran48Timing,build/sys/Quran48Timing.kt,Quran48Timing,,المشاركة مش متاحة على الجهاز. | النسخ مش متاح.
+Quran515,build/quran/QuranItmBatch3.kt,Quran515,,شرح مقدار الصاع (مدّان وربع، أو ما يعادله بالكيلو) محتاج مصدرًا مكتوبًا — مش هكتبه من الذاكرة
+Quran519,build/quran/QuranItmBatch3.kt,QItm0519;Quran519,,التشفير فشل — المفتاح مش متاح
+Quran51Kaffara,build/sys/Quran51Kaffara.kt,Quran51Kaffara,,المشاركة مش متاحة. | النسخ مش متاح.
+Quran52Heirs,build/sys/Quran52Heirs.kt,Quran52Heirs,,الحافظة مش متاحة.
+Quran531,build/quran/QuranItmBatch4.kt,QItm0531;Quran531,,محتاج بيانات: جدول برايل مش محمّل | محتاج بيانات
+S46Live,blk2/B2Live3.kt,S46Live,,مفيش تطبيق مشاركة أو الملف مش متاح.
+S53Privacy,blk2/S53Privacy.kt,S53Privacy,,مفيش تسجيل ولا حساب ولا بريد إلكتروني.
+S55Sources,blk2/S55Sources.kt,S55Sources,,كل نص ديني في التطبيق مربوط بكتابه وبابه ورقمه، ومفيش نص مكتوب من غير مصدر. التخريج لسه مش مكتوب، وحالته ظاهرة في شاشة التغطية.
+Sys120,build/sys/Sys120.kt,Sys120,,مدير النشاط مش متاح على الجهاز ده
+Sys136,build/sys/SysBatch1.kt,Sys136,,كل نص في الشاشة إما من التصميم أو من إدخال المستخدم — مفيش نص مؤلَّف؟
+Sys24,build/sys/Sys24.kt,Sys24,,مش متاح على الجهاز ده
+Sys284,build/sys/Sys284.kt,Sys284,shubuhat
+Sys301,build/sys/Sys301.kt,Sys301,akhlaq,مش متاح
+Sys317,build/sys/Sys317.kt,Sys317,qna
+Sys318,build/sys/Sys318.kt,Sys318,reference
+Sys320,build/sys/Sys320.kt,Sys320,atheism
+Sys426,build/sys/Sys426.kt,Sys426,,الصوت المسجَّل لكل درس لسه مش متاح — محتاج تسجيلات مرخّصة أو بإذن أصحابها. مفيش صوت مخترع هنا.
+Sys427,build/sys/Sys427.kt,Sys427,letters
+Sys428,build/sys/Sys428.kt,Sys428,,الصوت مش متاح | التسجيل محتاج مصدر مرخّص. مفيش صوت مخترع في التطبيق.
+Sys438,build/sys/Sys438.kt,Sys438,manzil,مفيش تسجيل بعد | مش متاح
+Sys439,build/sys/Sys439.kt,Sys439,,مش متاح
+Sys455,build/sys/Sys455.kt,Sys455,roots
+Sys460,build/sys/Sys460.kt,Sys460,narrators
+Sys473,build/sys/Sys473.kt,Sys473,playbooks
+Sys517,build/sys/Sys517.kt,Sys517,masarif
+Sys541,build/sys/Sys541.kt,Sys541,water,مفيش تسجيل
+Sys588,build/sys/Sys588.kt,Sys588,,الاختصار بيفتح الشاشة اللي اخترتها. لو الشاشة مش موجودة، بيقول «مش متاح» بدل ما يفشل بصمت. | مش متاح
+TasmeeScreen,tasmee/TasmeeScreen.kt,TasmeeScreen,,تسميع يدوي: إنت بتقرأ وإنت اللي بتعلّم الكلمة الغلط. مفيش تسجيل صوت ومفيش حكم تلقائي.
+AnaslimScreen,tools/AnaslimScreen.kt,,,قسم غير متاح | هذا القسم غير متاح في هذه النسخة.
+AstrolabePrayerPanel,ui/design/AstrolabePrayerPanel.kt,,,طول النهار غير متاح
+B4Dua,build/blk4/B4ScreensA.kt,,,مفيش نص جاهز معروض قبل ما أهل العلم يعتمدوه
+DoorFragment,ui/doors/Doors.kt,,,هذه الشاشة غير متاحة الآن
+HifzFragment,hifz/HifzFragment.kt,,,صفحة (20 آية تقريبًا)
+LocationScreen,prayer/LocationScreen.kt,,,غير متاح بعد | غير متاح بعد
+S70Week,build/sys/S70Week.kt,,,مفيش تسجيل في السبعة أيام اللي فاتوا. أول ما تسجّل تسبيح أو صيام أو تخلّص باب أذكار، الأرقام دي هتتحرك لوحدها.
+S77Zenith,build/sys/S77Zenith.kt,,,المحرك رجّع المواقيت، بس نافذة الاستواء مش متاحة. الشاشة ما بتكمّلش بحساب بديل.
+SearchAllScreen,library/SearchAllScreen.kt,,,البحث مش جاهز
+SearchFragment,ui/doors/SearchFragment.kt,,,هذه الشاشة غير متاحة الآن
+Tafsir3Screen,tools/Tafsir3Screen.kt,,,هذا الكتاب غير متاح في هذه النسخة.
