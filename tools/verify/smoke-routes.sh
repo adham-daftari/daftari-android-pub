@@ -62,20 +62,29 @@ base_size=$(stat -c%s "$SHOTS/_baseline_home.png" 2>/dev/null || echo 0)
 # «المقارنة ما اشتغلتش»، والتقرير مش بيفرّق بينهم. دلوقتي بنعيد المحاولة،
 # ولو الأساس فضل فاضي الجولة بتفشل: رقم مجهول مش صفر.
 home_title=""
-for attempt in 1 2 3; do
+# ٢٠٢٦/١٢/٢٠ — الجولة 50619289964 طلعت **صفر صف** من ١٦٣ مسار: `uiautomator dump`
+# رجّع ٠ بايت ٣ مرات، والبوابة اللي بتمنع «صفر كاذب» عملت `exit 1` **قبل** الحلقة.
+# الحكم الصح: الأساس المجهول يخلي عمود `same_as_home` مجهول **في كل صف**، مش يوقف
+# القياس كله — الصفوف لازم تتكتب، والمجهول يتعدّ في سطله.
+for attempt in 1 2 3 4 5 6; do
+  adb shell rm -f /sdcard/ui-home.xml </dev/null >/dev/null 2>&1
   adb shell uiautomator dump /sdcard/ui-home.xml </dev/null >/dev/null 2>&1
-  adb pull /sdcard/ui-home.xml "$SHOTS/_baseline_home.xml" >/dev/null 2>&1
-  home_title=$(ui_texts "$SHOTS/_baseline_home.xml" | cut -d'|' -f1)
+  dev_bytes=$(adb shell stat -c%s /sdcard/ui-home.xml </dev/null 2>/dev/null | tr -d '\r')
+  case "$dev_bytes" in ''|*[!0-9]*) dev_bytes=0 ;; esac
+  if [ "$dev_bytes" -gt 0 ]; then
+    adb pull /sdcard/ui-home.xml "$SHOTS/_baseline_home.xml" >/dev/null 2>&1
+    home_title=$(ui_texts "$SHOTS/_baseline_home.xml" | cut -d'|' -f1)
+  fi
   [ -n "$home_title" ] && break
-  echo "BASELINE_RETRY attempt=$attempt xml_bytes=$(stat -c%s "$SHOTS/_baseline_home.xml" 2>/dev/null || echo 0)"
-  sleep 2
+  echo "BASELINE_RETRY attempt=$attempt device_bytes=$dev_bytes local_bytes=$(stat -c%s "$SHOTS/_baseline_home.xml" 2>/dev/null || echo 0)"
+  sleep 3
 done
 echo "BASELINE_SHA=$base_sha"
 echo "BASELINE_TITLE=$home_title"
+base_unknown=0
 if [ -z "$home_title" ]; then
-  echo "BASELINE_UNKNOWN=1 reason=no_visible_text_in_baseline_dump"
-  echo "SAME_AS_HOME=UNKNOWN — الأساس مش مقروء، فالرقم مالوش معنى. الجولة بتفشل بدل ما تطلع صفر."
-  exit 1
+  base_unknown=1
+  echo "BASELINE_UNKNOWN=1 reason=no_visible_text_in_baseline_dump — الجولة بتكمل وsame_as_home بيتسجل مجهول في كل صف."
 fi
 
 # 19 ديسمبر 2026: حوار إذن واحد قعد فوق الشاشة وعمل 159 PROCESS_GONE زائفة.
@@ -218,8 +227,10 @@ for route in "${ROUTES[@]}"; do
   [ "$fatal" -eq 1 ] && fatal_n=$((fatal_n + 1))
   [ "$is_blank" -eq 1 ] && blank_n=$((blank_n + 1))
   [ "$logged" -eq 1 ] && logged_n=$((logged_n + 1))
-  if [ "$DUMP" = "1" ] && [ -z "$same_home" ]; then
+  if [ "$DUMP" = "1" ] && { [ -z "$same_home" ] || [ "$base_unknown" = "1" ]; }; then
+    same_home=""
     same_unknown_n=$((same_unknown_n + 1))
+    [ "$base_unknown" = "1" ] && note="BASELINE_UNKNOWN ${note:-}"
   fi
   [ "$same_home" = "1" ] && same_n=$((same_n + 1))
 
