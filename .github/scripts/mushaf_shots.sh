@@ -66,6 +66,17 @@ setsize() {
   return 1
 }
 
+# ٢٠ ديسمبر ٢٠٢٦ — dump نضيف. الـdump القديم كان بيفضل على الجهاز لما الأمر يفشل
+# (شاشة بتتحرك أو دوران)، و`adb pull` كان بينسخ الشجرة **القديمة**، فالفحص بيقيس
+# شاشة تانية ويطلع رقم غلط — حصل فعلًا: شجرة الافتراش طلعت نسخة من شجرة التدبر.
+dump_ui() { # $1 = مسار الملف المحلي
+  adb shell rm -f /sdcard/ui.xml >/dev/null 2>&1
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml "$1" >/dev/null 2>&1
+  if [ ! -s "$1" ]; then echo "DUMP_MISSING $1 — مفيش شجرة جديدة، والفحص عليها مش هيتحسب."; return 1; fi
+  return 0
+}
+
 # لقطة مسار عام (مش المصحف) — نفس الشاشة والتحقق بالصورة.
 route_shot() { # $1 name · $2 route
   adb shell am force-stop com.daftari.app >/dev/null 2>&1
@@ -73,8 +84,7 @@ route_shot() { # $1 name · $2 route
   adb shell am start -n com.daftari.app/.MainActivity --es route "$2" >/dev/null 2>&1
   sleep 10
   adb exec-out screencap -p > "$OUT/$1.png"
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-  adb pull /sdcard/ui.xml "$OUT/$1.xml" >/dev/null 2>&1
+  dump_ui "$OUT/$1.xml"
   echo "SHOT $1 route=$2 png=$(stat -c%s "$OUT/$1.png" 2>/dev/null)"
 }
 
@@ -146,6 +156,19 @@ route_shot sabha-fit SabhaFragment
 # ---------- ٢٠ ديسمبر ٢٠٢٦) شاشة «القرآن تدبر وعمل»: صفحة ١ من الكتاب ----------
 # الفحص من الشجرة (uiautomator) مش من اللقطة: الترتيب هو المطلوب، والترتيب بيتقاس.
 route_shot tadabbur-p1 TadabburFragment
+# ٢٠ ديسمبر ٢٠٢٦ — «الأقسام مش موجودة» كانت غلطة فحص مش غلطة شاشة: الشجرة فيها
+# اللي على الشاشة بس، والأقسام (معاني الكلمات · العمل بالآيات · التوجيهات) تحت الطية.
+# بنمرّر ونجمع الشجر في ملف واحد، والحكم في الآخر على المجموع — والترتيب محفوظ.
+: > "$OUT/tadabbur-all.xml"
+tad_ok=0
+for i in $(seq 1 12); do
+  if dump_ui "$OUT/tadabbur-part$i.xml"; then cat "$OUT/tadabbur-part$i.xml" >> "$OUT/tadabbur-all.xml"; fi
+  if python3 "$W/.github/scripts/check_tadabbur.py" "$OUT/tadabbur-all.xml" >/dev/null 2>&1; then tad_ok=1; echo "TADABBUR_SCROLL pages=$i"; break; fi
+  adb shell input swipe 540 1600 540 700 250 >/dev/null 2>&1
+  sleep 1
+done
+cp "$OUT/tadabbur-all.xml" "$OUT/tadabbur-p1.xml" 2>/dev/null
+echo "TADABBUR_SCROLL_OK=$tad_ok"
 python3 "$W/.github/scripts/check_tadabbur.py" "$OUT/tadabbur-p1.xml" || { echo "TADABBUR=FAILED"; tadabbur_failed=1; }
 
 # ---------- ٢) موبايل بالعرض ----------
@@ -167,13 +190,15 @@ shot_landscape() { # $1 name · $2 page
   adb shell am force-stop com.daftari.app >/dev/null 2>&1
   sleep 1
   setprefs 1.0 1 0 "$2"
-  adb shell am start -n com.daftari.app/.MainActivity --es route MushafFragment >/dev/null 2>&1
-  sleep 14
+  # ٢٠ ديسمبر ٢٠٢٦ — الدوران **قبل** فتح الشاشة. الدوران بعد الفتح كان بيخلي
+  # الأكتيفيتي تعيد إنشاء نفسها وتفقد `route`، فالتطبيق بيرجع للبيت: اللقطة طلعت
+  # «البيت» والـdump فضل قديم من شاشة التدبر، والفحص قال «الافتراش مش صفحتين».
   rot 1
   sleep 2
+  adb shell am start -n com.daftari.app/.MainActivity --es route MushafFragment >/dev/null 2>&1
+  sleep 14
   adb exec-out screencap -p > "$OUT/$1.png"
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-  adb pull /sdcard/ui.xml "$OUT/$1.xml" >/dev/null 2>&1
+  dump_ui "$OUT/$1.xml"
   local wh; wh=$(png_wh "$OUT/$1.png")
   SHOT_WH="$wh"
   echo "SHOT $1 landscape wh=${wh:-none} png=$(stat -c%s "$OUT/$1.png" 2>/dev/null)"
