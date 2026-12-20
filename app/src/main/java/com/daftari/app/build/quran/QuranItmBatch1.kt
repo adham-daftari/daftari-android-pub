@@ -275,7 +275,8 @@ object Qa456 {
         val w = word.trim()
         if (w.isBlank()) return null
         val st = Q.store(c, KEY)
-        val exists = st.list().firstOrNull { it.optString("w", "") == w }
+        // نفس قواعد الوحدة (تطبيع + عدّاد + مفيش تكرار) — المقارنة على المفتاح المطبَّع.
+        val exists = st.list().firstOrNull { Qa456Words.key(it.optString("w", "")) == Qa456Words.key(w) }
         if (exists != null) {
             Q.store(c, KEY).update(exists.optString("id", "")) { it.put("hits", it.optInt("hits", 1) + 1) }
             return exists

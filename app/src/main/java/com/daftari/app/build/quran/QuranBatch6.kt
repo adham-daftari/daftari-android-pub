@@ -514,7 +514,8 @@ class QItm0030 : Fragment() {
     private fun reload() {
         val c = requireContext(); col.removeAllViews()
         val all = Q2.content(c, "quran_ulum")
-        val withSrc = all.count { it.source.isNotBlank() }
+        val ulum = all.map { Qa030Ulum.Row(it.key, it.text, it.source) }
+        val withSrc = Qa030Ulum.sourcedCount(ulum)
 
         val s = Q.section(c, col, "علوم الآية", "خمسة أبواب بمصادرها", "▤")
         Q.kv(c, s, "مدخلات محمّلة", Q2.c(c, all), bold = true)
@@ -522,7 +523,7 @@ class QItm0030 : Fragment() {
         Q.note(c, s, "المحتوى بيتقرا من ملف مدقَّق. السطر اللي من غير مصدر بيترفض قبل ما يوصل للشاشة.")
 
         sections.forEach { (key, title, sub) ->
-            val rows = all.filter { it.key == key }
+            val rows = Qa030Ulum.byKeyIndex(ulum, key).map { all[it] }
             Q2.contentCard(c, col, title, sub, rows, "محتاج مصدر — مفيش مدخلات لهذا الباب لسه.")
         }
 

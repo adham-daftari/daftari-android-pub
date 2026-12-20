@@ -1192,23 +1192,11 @@ object Qa441 {
 
     fun total(): Int = QuranDb.SURA_AYAH_COUNTS.sum()
 
-    /** رقم الآية العام (من 1) لموضع سورة/آية. */
-    fun globalIndex(sura: Int, ayah: Int): Int {
-        var n = 0
-        for (i in 0 until (sura - 1).coerceIn(0, 113)) n += QuranDb.SURA_AYAH_COUNTS[i]
-        return n + ayah
-    }
+    /** رقم الآية العام (من 1) لموضع سورة/آية — الحساب في `Qa441Session`. */
+    fun globalIndex(sura: Int, ayah: Int): Int = Qa441Session.globalIndex(QuranDb.SURA_AYAH_COUNTS, sura, ayah)
 
     /** العكس: من الرقم العام لسورة/آية. */
-    fun locate(idx: Int): Pair<Int, Int> {
-        var left = idx.coerceAtLeast(1)
-        for (i in QuranDb.SURA_AYAH_COUNTS.indices) {
-            val c = QuranDb.SURA_AYAH_COUNTS[i]
-            if (left <= c) return (i + 1) to left
-            left -= c
-        }
-        return 114 to QuranDb.SURA_AYAH_COUNTS[113]
-    }
+    fun locate(idx: Int): Pair<Int, Int> = Qa441Session.locate(QuranDb.SURA_AYAH_COUNTS, idx)
 
     fun size(c: Context): Int = Q.store(c, SIZE).list().firstOrNull()?.optInt("n", 10) ?: 10
 
@@ -1418,14 +1406,10 @@ object Qa444 {
 
     const val KEY = "q444"
 
-    /** رمز لكل حكم — عرض بديل للألوان، مش بديل للحكم. */
-    val SYMBOLS: Map<Char, String> = mapOf(
-        'h' to "◌", 's' to "·", 'l' to "∙", 'n' to "‿", 'p' to "≈", 'm' to "≋",
-        'q' to "!", 'o' to "~", 'c' to "◍", 'f' to "●", 'w' to "▲", 'i' to "↺",
-        'a' to "◒", 'u' to "◓", 'd' to "◆", 'b' to "◇", 'g' to "٭"
-    )
+    /** رمز لكل حكم — الجدول في `Qa444Tajweed` عشان يتقاس. */
+    val SYMBOLS: Map<Char, String> = Qa444Tajweed.SYMBOLS
 
-    fun mode(c: Context): Int = Q.store(c, KEY).list().firstOrNull()?.optInt("m", 0) ?: 0
+    fun mode(c: Context): Int = Qa444Tajweed.mode(Q.store(c, KEY).list().firstOrNull()?.optInt("m", 0) ?: 0)
 
     fun setMode(c: Context, m: Int) {
         val st = Q.store(c, KEY); st.clear(); st.add(JSONObject().put("m", m))

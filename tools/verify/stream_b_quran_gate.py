@@ -317,6 +317,54 @@ if n6 < 14:
     b25.append("عدد التستات " + str(n6) + " أقل من ١٤")
 check("B25", not b25, "تست الدفعة الخامسة (" + str(n6) + " تست) " + str(b25))
 
+# ── B26..B28 · ٠٠٣٠ · ٠٤٤١ · ٠٤٤٤ · ٠٤٥٦
+mods5 = {
+    "StreamBQ030Ulum.kt": ["fun byKeyIndex(", "fun byKey(", "fun sourcedCount(", "fun board("],
+    "StreamBQ441Session.kt": ["fun globalIndex(", "fun locate(", "fun dayStart(", "fun dayRange("],
+    "StreamBQ444Tajweed.kt": ["fun symbol(", "fun mode(", "fun visible("],
+    "StreamBQ456Words.kt": ["fun key(", "fun add(", "fun top("],
+}
+missing5 = []
+for name, fns in mods5.items():
+    s = read(QURAN / name)
+    if not s:
+        missing5.append(name + " (مش موجود)")
+        continue
+    for fn in fns:
+        if fn not in s:
+            missing5.append(name + " بلا " + fn.strip())
+check("B26", not missing5, "وحدات الدفعة السادسة " + str(missing5))
+
+b27 = []
+s6 = read(QURAN / "QuranBatch6.kt")
+if "Qa030Ulum.byKeyIndex(" not in s6:
+    b27.append("٠٠٣٠ الأبواب مش من الوحدة")
+if "Qa030Ulum.sourcedCount(" not in s6:
+    b27.append("٠٠٣٠ عدّ الموثّق مش من الوحدة")
+if "Qa441Session.globalIndex(" not in s082:
+    b27.append("٠٤٤١ الموضع العام مش من الوحدة")
+if "Qa441Session.locate(" not in s082:
+    b27.append("٠٤٤١ العكس مش من الوحدة")
+if "Qa444Tajweed.SYMBOLS" not in s082:
+    b27.append("٠٤٤٤ الرموز مش من الوحدة")
+if "Qa444Tajweed.mode(" not in s082:
+    b27.append("٠٤٤٤ الوضع مش من الوحدة")
+if "Qa456Words.key(" not in s446:
+    b27.append("٠٤٥٦ التطبيع مش من الوحدة")
+check("B27", not b27, "٠٠٣٠ + ٠٤٤١ + ٠٤٤٤ + ٠٤٥٦ مربوطين " + str(b27))
+
+t7 = read(ROOT / "app/src/test/java/com/daftari/app/StreamBQuranTest7.kt")
+b28 = []
+if not t7:
+    b28.append("ملف تست الدفعة السادسة مش موجود")
+for obj in ["Qa030Ulum", "Qa441Session", "Qa444Tajweed", "Qa456Words"]:
+    if obj not in t7:
+        b28.append("مفيش تست لـ" + obj)
+n7 = len(re.findall(r"@Test\b", t7))
+if n7 < 14:
+    b28.append("عدد التستات " + str(n7) + " أقل من ١٤")
+check("B28", not b28, "تست الدفعة السادسة (" + str(n7) + " تست) " + str(b28))
+
 # ── B6 · المسارات لسه موجودة
 routes = read(SRC / "ui/doors/Routes.kt")
 body = routes[routes.index("else when (id)"):] if "else when (id)" in routes else routes
