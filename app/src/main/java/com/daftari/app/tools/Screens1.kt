@@ -162,7 +162,8 @@ class FastScreen : ToolScreen() {
         for ((name, f) in listOf<Pair<String, (Pair<Int, Int>) -> Boolean>>(
             "بداية رمضان" to { h -> h.first == 8 && h.second == 1 }, "أول عشر ذي الحجة" to { h -> h.first == 11 && h.second == 1 },
             "يوم عرفة" to { h -> h.first == 11 && h.second == 9 }, "يوم عاشوراء" to { h -> h.first == 0 && h.second == 10 },
-            "أول الأيام البيض (13)" to { h -> h.second == 13 && h.first != 8 })) {
+            // ٢٠ ديسمبر ٢٠٢٦ — ١٣ ذي الحجة من أيام التشريق (صيامها محرّم)، فمش «أول الأيام البيض».
+            "أول الأيام البيض (13)" to { h -> com.daftari.app.prayer.FastDays.isWhiteDay(h.first, 13) })) {
             var d = today; var n = 0
             while (n < 400 && !f(Hijri.fields(d))) { d = d.plusDays(1); n++ }
             if (n < 400) c.addView(Ui.body(ctx, name + ": " + (if (n == 0) "اليوم" else if (n == 1) "غدًا" else "بعد $n يومًا") + "  (" + U.gregorian(d, ar) + ")", 14f))

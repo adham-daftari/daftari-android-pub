@@ -72,11 +72,12 @@ class RamadanFragment : Fragment() {
         val (_, hm0, hd) = com.daftari.app.U.hijriFields(today)
         val hm = hm0 - 1   // ٠..١١ زي اللي كان، لأن الكود اللي تحت بيقارن بالشكل ده
         // كان `hd in 12..14` والنص بيقول «13-15» — يعني بيظهر يوم ١٢ ومش بيظهر يوم ١٥.
-        if (hd in 13..15) sb.append("• الأيام البيض تقترب (" + com.daftari.app.U.digits("13–15") + " من الشهر الهجري)\n")
+        // ٢٠ ديسمبر ٢٠٢٦ — ١٣ ذي الحجة تشريق (صيامها محرّم)، فمش بيتعرض كصيام مستحب.
+        if (com.daftari.app.prayer.FastDays.isWhiteDay(hm, hd)) sb.append("• الأيام البيض تقترب (" + com.daftari.app.U.digits("13–15") + " من الشهر الهجري)\n")
         if (hm == 11 && hd == 9) sb.append("• اليوم يوم عرفة\n")
         if (hm == 0 && hd in 9..10) sb.append("• تاسوعاء وعاشوراء\n")
         b.tvSunnahFasts.text = com.daftari.app.U.digits(
-            if (sb.isEmpty()) "الصيام المستحب: الاثنين والخميس، والأيام البيض (13–15 هجري)." else sb.toString().trim()
+            if (sb.isEmpty()) "الصيام المستحب: الاثنين والخميس، والأيام البيض (13–15 هجري، إلا 13 ذي الحجة فهو من التشريق)." else sb.toString().trim()
         )
     }
     override fun onDestroyView() { super.onDestroyView(); _b = null }

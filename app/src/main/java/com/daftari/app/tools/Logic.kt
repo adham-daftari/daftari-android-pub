@@ -194,7 +194,8 @@ object FastPlan {
         if (!banned) {
             if (date.dayOfWeek == java.time.DayOfWeek.MONDAY) l.add("الاثنين")
             if (date.dayOfWeek == java.time.DayOfWeek.THURSDAY) l.add("الخميس")
-            if (d in 13..15 && m != 8) l.add("من الأيام البيض")
+            // القاعدة (ومنها ١٣ ذي الحجة = تشريق) في `FastDays`، مش مكررة هنا.
+            if (com.daftari.app.prayer.FastDays.isWhiteDay(m, d)) l.add("من الأيام البيض")
             if (m == 11 && d == 9) l.add("يوم عرفة")
             if (m == 0 && d == 10) l.add("يوم عاشوراء")
             if (m == 0 && d == 9) l.add("تاسوعاء")
