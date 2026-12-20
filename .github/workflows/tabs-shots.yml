@@ -158,6 +158,16 @@ jobs:
           SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
           echo "SDK=$SDK"
           export PATH="$SDK/cmdline-tools/latest/bin:$SDK/platform-tools:$SDK/emulator:$PATH"
+          # ٢٠ ديسمبر ٢٠٢٦ — **ده كان سبب فشل الإيموليتور الحقيقي:**
+          # sdkmanager الجديد بيرفض JDK 11 (اللي Gradle محتاجه) وبيقول:
+          #   "This tool requires JDK 17 or later. Your version was detected as 11.0.33.1."
+          # فتنزيل الـsystem image بيفشل بصمت جوه الـaction، والإيموليتور ما بيقومش،
+          # والجولة بتخلص في ١٨ ثانية بـ"could not connect to TCP port 5554".
+          # الحل: نستخدم JDK 17 لخطوة التنزيل بس (Gradle يفضل على 11).
+          for J in /usr/lib/jvm/temurin-17-jdk-amd64 /usr/lib/jvm/java-17-openjdk-amd64 "$JAVA_HOME_17_X64"; do
+            if [ -n "$J" ] && [ -x "$J/bin/java" ]; then export JAVA_HOME="$J"; echo "SDK_JAVA_HOME=$J"; break; fi
+          done
+          export SKIP_JDK_VERSION_CHECK=1
           command -v sdkmanager >/dev/null || { echo "SYSTEM_IMAGE=no_sdkmanager"; exit 1; }
           sdkmanager --list_installed 2>/dev/null | head -30 || true
           IMG="system-images;android-30;default;x86_64"
