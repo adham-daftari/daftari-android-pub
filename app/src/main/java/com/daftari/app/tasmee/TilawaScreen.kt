@@ -55,7 +55,7 @@ class TilawaScreen : Fragment() {
         col.addView(Ui.muted(ctx, "سمّع من المصحف، والتطبيق يسمعك ويعلّم الكلمات اللي فيها شك. الجلسة بتتخزن في سجل التسميع."))
 
         status = TextView(ctx).apply {
-            text = "المقطع: الفاتحة ١–٧. اضغط «ابدأ التسميع» واسمح بالميكروفون."
+            text = "المقطع: الفاتحة " + com.daftari.app.U.digits("1–7") + ". اضغط «ابدأ التسميع» واسمح بالميكروفون."
             textSize = 13f
             setLineSpacing(0f, 1.4f)
             setTextColor(ctx.resources.getColor(R.color.ink, null))
