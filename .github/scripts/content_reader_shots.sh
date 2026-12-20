@@ -83,6 +83,24 @@ collect PrayWater praywater
 # وDuaScreen: عدّاد «٧ آية» ← «٧ آيات» (٣–١٠ جمع).
 collect DuaScreen dua
 
+# ٢٠ ديسمبر ٢٠٢٦ — عيّنة تحويل لوحة B4: ٣ شاشات من العائلات الكبيرة (مال · نظام · قرآن).
+# الغرض مقارنة قبل/بعد، مش حكم آلي — اللقطات بتروح في الـartifact.
+for pair in "Money04:money04" "Sys28:sys28" "Quran01:quran01"; do
+  R="${pair%%:*}"; N="${pair##*:}"
+  adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
+  adb shell "am start -n com.daftari.app/.MainActivity --es route '$R'" >/dev/null 2>&1
+  sleep 7
+  adb exec-out screencap -p > "$OUT/$N.png"
+  dump "$OUT/$N-0.xml"
+  python3 - "$OUT/$N-0.xml" > "$OUT/$N-texts.txt" <<'PYTXT'
+import re, sys
+xml = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+for t in re.findall(r'text="([^"]*)"', xml):
+    if t.strip(): print(t.replace('\n', ' '))
+PYTXT
+  echo "sample $N: lines=$(wc -l < "$OUT/$N-texts.txt")"
+done
+
 # ٢٠ ديسمبر ٢٠٢٦ — «البخاري ومسلم ناقصين بصمت»: الكتاب الناقص لازم يقول إنه ناقص،
 # والأرقام جوه الإشعار عربية. الفهرس بيعرض «صحيح البخاري (٧٥٨٠ · ناقص)»،
 # والنقر عليه بيعرض `book_status.notice` من flags.json.
