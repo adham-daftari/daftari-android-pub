@@ -1,6 +1,7 @@
 package com.daftari.app.library
 
 import android.content.Context
+import com.daftari.app.CrashGuard
 import android.util.LruCache
 import org.json.JSONArray
 import org.json.JSONObject
@@ -24,9 +25,14 @@ object HadithStore {
     @Synchronized fun grades(ctx: Context, file: String, num: String): List<Pair<String, String>> {
         var m = gradeCache.get(file)
         if (m == null) {
-            val js = JSONObject(ctx.assets.open(file).bufferedReader(Charsets.UTF_8).use { it.readText() })
-            val g = js.optJSONObject("grades"); val mm = HashMap<String, List<Pair<String, String>>>()
-            if (g != null) for (k in g.keys()) { val a = g.getJSONArray(k); mm[k] = (0 until a.length()).map { a.getJSONArray(it).let { r -> r.getString(0) to r.getString(1) } } }
+            // ٢٠ ديسمبر ٢٠٢٦ — assets.open بلا catch = كراش لو الملف مش في النسخة دي.
+            // الفشل بيرجع خريطة فاضية (شارة الدرجة تختفي) وبيتسجل، مش بيوقّع القارئ.
+            val mm = HashMap<String, List<Pair<String, String>>>()
+            try {
+                val js = JSONObject(ctx.assets.open(file).bufferedReader(Charsets.UTF_8).use { it.readText() })
+                val g = js.optJSONObject("grades")
+                if (g != null) for (k in g.keys()) { val a = g.getJSONArray(k); mm[k] = (0 until a.length()).map { a.getJSONArray(it).let { r -> r.getString(0) to r.getString(1) } } }
+            } catch (e: Throwable) { CrashGuard.log(e) }
             m = mm; gradeCache.put(file, m)
         }
         return m[num] ?: emptyList()
@@ -37,8 +43,11 @@ object HadithStore {
 
     @Synchronized fun book(ctx: Context, key: String): Book? {
         if (books == null) {
-            val js = JSONObject(ctx.assets.open("hadith/index.json").bufferedReader(Charsets.UTF_8).use { it.readText() })
+            // ٢٠ ديسمبر ٢٠٢٦ — فهرس الحديث مقروء من غير catch = كراش. الفشل بيرجع خريطة
+            // فاضية، والشاشة بتقول «مش مقروء من النسخة دي» بدل ما تقع.
             val m = HashMap<String, Book>()
+            val js = try { JSONObject(ctx.assets.open("hadith/index.json").bufferedReader(Charsets.UTF_8).use { it.readText() }) }
+                     catch (e: Throwable) { CrashGuard.log(e); JSONObject() }
             for (k in KEYS) {
                 val o = js.optJSONObject(k) ?: continue
                 val a = o.getJSONArray("sections")
@@ -61,11 +70,16 @@ object HadithStore {
 
     @Synchronized fun items(ctx: Context, file: String): List<Pair<String, String>> {
         cache.get(file)?.let { return it }
-        val js = JSONObject(ctx.assets.open(file).bufferedReader(Charsets.UTF_8).use { it.readText() })
-        val a: JSONArray = js.getJSONArray("items")
-        val out = ArrayList<Pair<String, String>>(a.length())
-        for (i in 0 until a.length()) { val r = a.getJSONArray(i); out.add(fmt(r.getDouble(0)) to r.getString(1)) }
-        cache.put(file, out); return out
+        // ٢٠ ديسمبر ٢٠٢٦ — فشل قراءة ملف الباب بيرجع قايمة فاضية ومش بيتكاش (عشان إعادة
+        // الفتح تنجح بعد ما الملف يتصلح)، والكراش بيتشال من المعادلة.
+        val out = ArrayList<Pair<String, String>>()
+        try {
+            val js = JSONObject(ctx.assets.open(file).bufferedReader(Charsets.UTF_8).use { it.readText() })
+            val a: JSONArray = js.getJSONArray("items")
+            for (i in 0 until a.length()) { val r = a.getJSONArray(i); out.add(fmt(r.getDouble(0)) to r.getString(1)) }
+            cache.put(file, out)
+        } catch (e: Throwable) { CrashGuard.log(e) }
+        return out
     }
 
     /** يرجع نص الحديث بالرقم كما في المصدر أو null */

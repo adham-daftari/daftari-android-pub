@@ -23,9 +23,13 @@ object AdhkarSources {
     @Volatile private var cache: Map<String, Src>? = null
 
     private fun parse(ctx: Context): Map<String, Src> {
-        val raw = ctx.assets.open("library2/adhkar_sources.json")
-            .bufferedReader(Charsets.UTF_8).use { it.readText() }
-        val items = JSONObject(raw).optJSONObject("items") ?: return emptyMap()
+        // ٢٠ ديسمبر ٢٠٢٦ — قراءة الملف بلا catch كانت كراش. الفشل = خريطة فاضية (سطور
+        // المصدر تختفي) + سطر في السجل، مش وقوع الشاشة.
+        val items = try {
+            val raw = ctx.assets.open("library2/adhkar_sources.json")
+                .bufferedReader(Charsets.UTF_8).use { it.readText() }
+            JSONObject(raw).optJSONObject("items")
+        } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); null } ?: return emptyMap()
         val out = HashMap<String, Src>(items.length() * 2)
         val keys = items.keys()
         while (keys.hasNext()) {

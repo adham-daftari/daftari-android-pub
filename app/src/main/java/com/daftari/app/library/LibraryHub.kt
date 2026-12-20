@@ -275,7 +275,11 @@ class LibScreenFragment : Fragment() {
 
 
     // ───────── أقسام 3.0 ─────────
-    private fun assetJson(path: String) = JSONObject(requireContext().assets.open(path).bufferedReader(Charsets.UTF_8).use { it.readText() })
+    // ٢٠ ديسمبر ٢٠٢٦ — قراءة أصل بلا catch = كراش. الفشل بيرجّع كائن فاضي، فالشاشة
+    // بتعرض قايمة فاضية بدل ما تقع، والفشل بيتسجل.
+    private fun assetJson(path: String) = try {
+        JSONObject(requireContext().assets.open(path).bufferedReader(Charsets.UTF_8).use { it.readText() })
+    } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); JSONObject() }
     private var peopleCache: JSONObject? = null
     private fun peopleJson(): JSONObject = peopleCache ?: assetJson("people.json").also { peopleCache = it }
     private fun paras(t: String, out: MutableList<LibRow>) { t.split("\n").filter { it.isNotBlank() }.forEach { out.add(LibRow(4, it.trim())) } }

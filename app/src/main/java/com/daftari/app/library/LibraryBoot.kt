@@ -124,7 +124,11 @@ object LibraryBoot {
             }
             is Packs.Source.Bundled -> {
                 dest.parentFile?.mkdirs()
-                context.assets.open(src.assetPath).use { input -> dest.outputStream().use { input.copyTo(it, 1 shl 16) } }
+                // ٢٠ ديسمبر ٢٠٢٦ — نسخ أصل من الحزمة بلا catch = كراش عند أول تشغيل.
+                // فشل النسخ بيرجّع لبناء الفهرس من الكتب (نفس مسار Missing) بدل ما يقع.
+                try {
+                    context.assets.open(src.assetPath).use { input -> dest.outputStream().use { input.copyTo(it, 1 shl 16) } }
+                } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
             }
             is Packs.Source.Missing -> Unit   // مفيش فهرس جاهز: البناء من الكتب هو الطريق
         }
@@ -164,9 +168,14 @@ object LibraryBoot {
         // — مصدر كل سجل بيتخزن بيه، لأن رقم السجل داخل الكتاب مش رقم سطر في ملف واحد.
         return names.map { n ->
             LibraryStore.BookSource(n.substringBefore('.'), n.removeSuffix(".jsonl")) { block ->
-                val reader = if (dir != null) File(dir, n).bufferedReader(Charsets.UTF_8)
-                else context.assets.open("$base/$n").bufferedReader(Charsets.UTF_8)
-                reader.use { r -> block(r.lineSequence()) }
+                // ٢٠ ديسمبر ٢٠٢٦ — فتح ملف كتاب من الحزمة بلا catch = كراش. الفشل بيتسجل
+                // وبيرجع صفر أسطر، فالشاشة تقول «مش مقروء» بدل ما تقع.
+                val reader = try {
+                    if (dir != null) File(dir, n).bufferedReader(Charsets.UTF_8)
+                    else context.assets.open("$base/$n").bufferedReader(Charsets.UTF_8)
+                } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); null }
+                // اللامبدا لازم ترجّع Unit (نوع `consume` في BookSource)، مش Int.
+                if (reader == null) Unit else reader.use { r -> block(r.lineSequence()) }
             }
         }
     }

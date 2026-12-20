@@ -4,25 +4,46 @@ ROOT = 'app/src/main/java'
 AR = re.compile(r'"([^"]*[\u0600-\u06FF][^"]*)"')
 
 def enclosing_fun(lines, idx):
-    """Return (start, name) of the nearest preceding 'fun ' declaration."""
+    """الدالة اللي **بتشمل** السطر فعلاً، مش أقرب `fun` فوقه.
+
+    ٢٠ ديسمبر ٢٠٢٦ — كان بياخد أقرب `fun` فوق السطر، ولو ده `fun add(...) = ...` بسطر
+    واحد يبقى الجسم سطرين والموضع مش جواه أصلًا → بيتحسب «بلا catch» وهو محمي.
+    دلوقتي بنمشي لفوق وبناخد أول دالة جسمها (بمطابقة الأقواس) بيغطي السطر.
+    """
     for i in range(idx, -1, -1):
         m = re.search(r'\bfun\s+([A-Za-z_][A-Za-z0-9_]*)', lines[i])
-        if m:
+        if not m:
+            continue
+        end = fun_body(lines, i)
+        if i <= idx < end:
             return i, m.group(1)
     return 0, '?'
 
 def fun_body(lines, start):
-    """Body from start until the next 'fun ' at the same or lower indent, capped 120 lines."""
-    base = len(lines[start]) - len(lines[start].lstrip())
-    end = min(len(lines), start + 120)
-    for j in range(start + 1, end):
-        l = lines[j]
-        if not l.strip():
-            continue
-        ind = len(l) - len(l.lstrip())
-        if ind <= base and re.match(r'\s*(private |internal |public )?(override )?fun ', l):
-            return j
-    return end
+    """نهاية جسم الدالة بمطابقة الأقواس — مش بالسطر اللي بعده.
+
+    ٢٠ ديسمبر ٢٠٢٦ — النسخة الأولى كانت بتقف عند أول `fun` تاني بنفس الإزاحة أو عند
+    ١٢٠ سطر. الموضع المتداخل جوه `when` جوه `build()` كان جسمه بيتحسب **قبل** سطر
+    الفتح، فالـ`catch` اللي تحته ما كانش داخل الجسم → الموضع بيتحسب «بلا catch» وهو
+    محمي. الرقم كان بيقول ٢٢ كراش وفيهم مواضع محمية. مطابقة الأقواس بتدّي الجسم الحقيقي.
+    """
+    # نبدأ من أول `{` بعد تعريف الدالة، وبنعدّ الأقواس مع تجاهل اللي جوه النصوص.
+    depth = 0
+    opened = False
+    for j in range(start, min(len(lines), start + 400)):
+        line = lines[j]
+        # شيل محتوى النصوص والتعليقات قبل عدّ الأقواس
+        code = re.sub(r'"(?:[^"\\]|\\.)*"', '""', line)
+        code = re.sub(r'//.*$', '', code)
+        for ch in code:
+            if ch == '{':
+                depth += 1
+                opened = True
+            elif ch == '}':
+                depth -= 1
+                if opened and depth == 0:
+                    return j + 1
+    return min(len(lines), start + 400)
 
 sites = []
 for dp, _, fs in os.walk(ROOT):
