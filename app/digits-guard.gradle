@@ -127,7 +127,10 @@ tasks.register('verifyDigitsGuard') {
 }
 
 // 18 ديسمبر 2026: مش بوابة على البناء لحد ما يتظبط — بيدخل مع check.
-tasks.matching { it.name == 'check' }.configureEach { dependsOn 'verifyDigitsGuard' }
+// ٢٠ ديسمبر ٢٠٢٦ — كان مربوط بـcheck بس، وcheck مش بيتنفّذ في CI.
+// الدليل: verifyDigitsGuard كان بيتشغّل في build-debug-apk فقط، وverifyCodeLeak عدّى حقن تسريب
+// لما كان على check. الحارس اللي مش بيتشغّل هو كود مش حارس.
+tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'verifyDigitsGuard' }
 
 // =====================================================================
 
@@ -224,3 +227,38 @@ tasks.register('verifyCodeLeak') {
 // الدليل: حقنت Doors.kt:DoorFragment في سطر عرض والبناء طلع أخضر — الحارس ما اشتغلش.
 // الحارس اللي مش بيتشغّل هو كود مش حارس.
 tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'verifyCodeLeak' }
+
+// =====================================================================
+// ٢٠ ديسمبر ٢٠٢٦ — `verifyGuardManifest`: يمنع تكرار «حارس مش بيتشغّل».
+//
+// اللي حصل: `checkArabicGuard` اتكتب ومربوط بـ`check`، و`check` مش بيتنفّذ في CI،
+// فالحارس عمره ما اشتغل. و`verifyDigitsGuard` و`verifySyncClassificationGuard` كانوا
+// بيشتغلوا في وركفلو واحد بس. الغلطة دي اتكررت ٣ مرات، فالمطلوب **آلية** مش يقظة.
+//
+// الآلية: كل حارس مسجّل في `tools/verify/guards.txt`. المهمة بتقارن الـtasks المسجّلة
+// فعلًا بالملف، وتفشل على:
+//   - حارس مسجّل في الكود ومش في الملف (حد كتب حارس ونسي يسجّله)
+//   - سطر في الملف مالوش task (حد شال حارس وساب سطره)
+// وبتطبع سطر لكل حارس عشان اللوج يبان فيه إنه اتفحص.
+// =====================================================================
+def G_MANIFEST = file('../tools/verify/guards.txt')
+
+tasks.register('verifyGuardManifest') {
+    group = 'verification'
+    description = 'كل حارس مسجّل ومربوط — وإلا البناء يفشل.'
+    doLast {
+        def pattern = ~/^(verify|check)[A-Za-z]*(Guard|Leak|Text|Placement|Manifest)$/
+        List registered = project.tasks.names.findAll { it ==~ pattern }.sort()
+        if (!G_MANIFEST.isFile()) throw new GradleException("حارس الحوارس: مفيش ${G_MANIFEST} — الملف ده هو سجل الحوارس.")
+        List listed = G_MANIFEST.getText('UTF-8').readLines()
+            .collect { it.trim() }.findAll { !it.isEmpty() && !it.startsWith('#') }.sort()
+        List notListed = registered.findAll { !listed.contains(it) }
+        List notRegistered = listed.findAll { !registered.contains(it) }
+        registered.each { println "GUARD name=${it} listed=${listed.contains(it) ? 1 : 0}" }
+        if (!notListed.isEmpty()) throw new GradleException("حارس الحوارس: ${notListed.size()} حارس في الكود ومش مسجّل في guards.txt: " + notListed.join(', ') + " — سجّله في نفس كوميته.")
+        if (!notRegistered.isEmpty()) throw new GradleException("حارس الحوارس: ${notRegistered.size()} سطر في guards.txt مالوش task: " + notRegistered.join(', '))
+        println "حارس الحوارس: ${registered.size()} حارس، كلهم مسجّلين ومربوطين."
+    }
+}
+
+tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'verifyGuardManifest' }

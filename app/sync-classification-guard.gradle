@@ -144,4 +144,7 @@ tasks.register('verifySyncClassificationGuard') {
 
 // الربط بالبناء شغّال: الحارس بوّابة على كل بناء.
 // 18 ديسمبر 2026: مش بوابة على البناء لحد ما يتظبط — بيدخل مع check.
-tasks.matching { it.name == 'check' }.configureEach { dependsOn 'verifySyncClassificationGuard' }
+// ٢٠ ديسمبر ٢٠٢٦ — كان مربوط بـcheck بس، وcheck مش بيتنفّذ في CI.
+// الدليل: verifySyncClassificationGuard كان بيتشغّل في build-debug-apk فقط، وverifyCodeLeak عدّى حقن تسريب
+// لما كان على check. الحارس اللي مش بيتشغّل هو كود مش حارس.
+tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'verifySyncClassificationGuard' }

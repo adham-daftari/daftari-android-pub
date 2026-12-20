@@ -1,0 +1,9 @@
+# سجل الحوارس — كل task اسمه verify*/check* لازم يكون هنا، وإلا `verifyGuardManifest` يفشل.
+# كلهم مربوطين بـassembleDebug (٢٠ ديسمبر ٢٠٢٦: كانوا على `check`، و`check` مش بيتنفّذ في CI).
+checkArabicGuard
+verifyAccentText
+verifyCodeLeak
+verifyDigitsGuard
+verifyRoutesPlacement
+verifySyncClassificationGuard
+verifyGuardManifest

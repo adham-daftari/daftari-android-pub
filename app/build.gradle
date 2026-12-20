@@ -324,7 +324,8 @@ tasks.register('checkArabicGuard') {
 }
 
 // أي `check` أو `build` بيشغّله تلقائيًا.
-tasks.matching { it.name == 'check' }.configureEach { dependsOn 'checkArabicGuard' }
+// ٢٠ ديسمبر ٢٠٢٦ — checkArabicGuard كان مربوط بـcheck بس وعمره ما اشتغل في CI.
+tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'checkArabicGuard' }
 
 // حارس لون التمييز على النص (ITM-1186): يمنع رسم نص بلون accent من غير تسجيل.
 // ١٨ ديسمبر ٢٠٢٦: الملف بقى موجود في الشجرة، فاتفعّل.
