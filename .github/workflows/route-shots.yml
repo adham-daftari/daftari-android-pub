@@ -1,0 +1,143 @@
+name: Route shots
+
+# ٢٠ ديسمبر ٢٠٢٦ — لقطات التابات الخمسة (اليوم · العبادة · القرآن · العلم · المزيد)
+# وشاشة محتواها ناقص، بعين صاحب التطبيق لا بملخص الجولة. يدوي.
+permissions:
+  contents: write
+
+on:
+  workflow_dispatch:
+    inputs:
+      routes:
+        description: 'أسماء مسارات مفصولة بمسافة (زي QItm0515 QItm0082)'
+        required: true
+      tag:
+        description: 'بادئة أسماء الملفات'
+        required: false
+        default: 'routes'
+      device:
+        description: 'اسم الجهاز في اللوج'
+        required: false
+        default: 'phone'
+
+concurrency:
+  group: emulator-5554
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build must be green
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 .github/scripts/require_green_build.py
+
+      - name: Resolve content revision
+        id: content
+        env:
+          DATA_KEY: ${{ secrets.DATA_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          [ -n "${DATA_KEY:-}" ] || { echo "سر DATA_DEPLOY_KEY مش موجود"; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$DATA_KEY" > ~/.ssh/data_key && chmod 600 ~/.ssh/data_key
+          ssh-keyscan -H github.com >> ~/.ssh/known_hosts 2>/dev/null
+          SHA=$(GIT_SSH_COMMAND="ssh -i ~/.ssh/data_key" \
+                git ls-remote git@github.com:adham-daftari/daftari-data.git HEAD | cut -f1)
+          [ -n "$SHA" ] || { echo "تعذّر قراءة بصمة ريبو المحتوى"; exit 1; }
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Restore content cache
+        id: cc
+        uses: actions/cache/restore@v4
+        with:
+          path: app/src/main/assets
+          key: assets-${{ steps.content.outputs.sha }}
+
+      - name: Fetch content (private daftari-data)
+        if: steps.cc.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          GIT_SSH_COMMAND="ssh -i ~/.ssh/data_key" \
+            git clone --depth 1 --quiet git@github.com:adham-daftari/daftari-data.git /tmp/daftari-data
+          mkdir -p app/src/main/assets
+          cp -a /tmp/daftari-data/. app/src/main/assets/
+          rm -rf app/src/main/assets/.git
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '7.6.4'
+
+      - name: Apply placement delta (content lag)
+        run: python3 .github/scripts/apply_placement_delta.py
+      # ٢٠ ديسمبر ٢٠٢٦ — جسر الأصول: ١٢ ملف library2 + قواعد حارس العربية، مسجّلة في الريبو
+
+      # لحد ما تدخل ريبو المحتوى. المحتوى بيكسب لو موجود، والعدّاد بيطبع في كل بناء.
+
+      - name: Apply asset bridge (content lag)
+
+        run: python3 .github/scripts/apply_asset_bridge.py
+
+
+      - name: Assemble debug
+        run: gradle --no-daemon --stacktrace :app:assembleDebug
+
+      - name: Collect apk
+        run: |
+          mkdir -p apk
+          cp app/build/outputs/apk/debug/*.apk apk/app-debug.apk
+          ls -la apk/
+
+      # ٢٠ ديسمبر ٢٠٢٦ — الجولة الأولى فشلت بـ«could not connect to TCP port 5554»
+      # لأن الإموليتور ما قامش: /dev/kvm مش متاح للـrunner غير بالخطوة دي (زي mushaf-shots).
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # ٢٠ ديسمبر ٢٠٢٦ — فشلت أربع مرات، والرابعة اتقتلت في ٠.٤ ثانية قبل ما الإموليتور يبدأ:
+      # خطوة «Terminate Emulator» جوّه الـaction نادت `adb -s emulator-5554 emu kill` وadb
+      # لقى جهاز في القايمة مش موجود، فرجّع «could not connect to TCP port 5554» ووقف الجوب.
+      # الحل: نبدأ خادم adb بنفسنا في الخطوة اللي قبلها، فيبقى `adb devices` فاضي والـaction
+      # مايحاولش يقتل حاجة. وبنطبع حالة adb عشان لو رجعت تبان من غير تخمين.
+      - name: Reset adb
+        run: |
+          adb kill-server || true
+          adb start-server || true
+          adb devices
+          env | grep -i '^ANDROID' | sed 's/=.*/=<set>/' || true
+
+      - name: Emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          ROUTES: ${{ inputs.routes }}
+          TAG: ${{ inputs.tag }}
+          DEVICE: ${{ inputs.device }}
+        with:
+          api-level: 30
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash .github/scripts/route_shots.sh
+
+      - name: Upload shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: route-shots-${{ inputs.tag }}
+          path: |
+            route-shots/*.png
+            route-shots/*.xml
+            route-shots/VERDICT.txt
