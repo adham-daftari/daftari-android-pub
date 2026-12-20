@@ -1,0 +1,285 @@
+package com.daftari.app.quran
+
+import android.graphics.Typeface
+import android.os.Bundle
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import androidx.fragment.app.Fragment
+import com.daftari.app.CrashGuard
+import com.daftari.app.R
+import com.daftari.app.library.PageMap
+import org.json.JSONObject
+
+/**
+ * ٢٠ ديسمبر ٢٠٢٦ — شاشة «القرآن تدبر وعمل».
+ *
+ * طلب صاحب التطبيق: صفحتها بنفس فكرة صفحة الكتاب بالظبط، مش بانل تعليقات جانبي.
+ * الترتيب من الطبعة نفسها (صفحة ١ صورتها عنده): صفحة المصحف بعرض الشاشة، فوقها
+ * شريط ترويسة، وتحتها الوقفات التدريبية ← معاني الكلمات ← العمل بالآيات ← التوجيهات.
+ *
+ * قرارات متبعة هنا:
+ * - **صفحة المصحف مش متعاد بناؤها**: بنستضيف `MushafFragment` نفسه كـchild fragment
+ *   بمفتاح `chrome=false` (يخفي شرايطه هو، مش محركه). أي تغيير في محرك الصفحة
+ *   بيوصل هنا لوحده، ومفيش نسخة تانية من الرسم تفرق عنه.
+ * - **نص الآيات من quran.db** بتشكيله الكامل، مش من نص الكتاب — توحيد النص.
+ * - **أرقام غربية 0-9** في الترويسة وأرقام الوقفات والمصادر (قاعدة التطبيق وحارس الأرقام).
+ * - **ألوان التطبيق** (الأخضر والذهبي) مش أحمر الكتاب: الشكل والترتيب من الكتاب،
+ *   والهوية من التطبيق.
+ * - المحتوى من أصل مشحون (`assets/tadabbur/pNNN.json`)، ومفيش محتوى ديني مكتوب في الكود.
+ */
+class TadabburFragment : Fragment() {
+
+    private val page: Int get() = arguments?.getInt("page", 1) ?: 1
+
+    private var cInk = 0
+    private var cHead = 0
+    private var cGold = 0
+    private var cMuted = 0
+    private var cCream = 0
+    private var bold: Typeface? = null
+
+    override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
+        val ctx = requireContext()
+        cInk = resources.getColor(R.color.ink, null)
+        cHead = resources.getColor(R.color.heading, null)
+        cGold = resources.getColor(R.color.gold, null)
+        cMuted = resources.getColor(R.color.muted, null)
+        cCream = resources.getColor(R.color.cream, null)
+        bold = try { resources.getFont(R.font.amiri_bold) } catch (e: Throwable) { null }
+
+        val col = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(cCream)
+            setPadding(dp(10), dp(8), dp(10), dp(24))
+        }
+        val sv = ScrollView(ctx).apply { fillViewport = true; addView(col) }
+
+        val data = load()
+        // ١) شريط الترويسة فوق إطار المصحف: «سورة (…) الجزء (…) صفحة (…)».
+        col.addView(headerBar(data))
+
+        // ٢) صفحة المصحف بعرض الشاشة — نفس المحرك، ومفيش أي حاجة من رسمه بتتعاد هنا.
+        // معرّف ثابت من الموارد (مش generateViewId): بعد اللف الـFragmentManager
+        // بيلاقي الحاوية بنفس الـid.
+        val host = FrameLayout(ctx).apply { id = R.id.tadabbur_mushaf_host; tag = "mushaf-host" }
+        col.addView(host, LinearLayout.LayoutParams(-1, (resources.displayMetrics.heightPixels * 0.62f).toInt()))
+        if (s == null) {
+            val args = Bundle().apply { putInt("page", page); putBoolean("chrome", false) }
+            val mf = MushafFragment().apply { arguments = args }
+            try { childFragmentManager.beginTransaction().add(host.id, mf).commit() }
+            catch (e: Throwable) { CrashGuard.log(e) }
+        }
+
+        if (data == null) {
+            // مش بنخترع صفحة بديلة: الصفحة اللي مش موجودة بتقول إنها مش موجودة.
+            col.addView(note("محتوى التدبر لصفحة " + page.toString() + " مش موجود في الحزمة.", cMuted, 14f))
+            return sv
+        }
+
+        // ٣) الوقفات التدريبية
+        col.addView(sectionTitle("الوقفات التدريبية"))
+        val stops = data.optJSONArray("stops")
+        for (k in 0 until (stops?.length() ?: 0)) {
+            val o = stops!!.optJSONObject(k) ?: continue
+            col.addView(stopBlock(o))
+        }
+
+        // ٤) معاني الكلمات — جدول عمودين
+        col.addView(sectionTitle("معاني الكلمات"))
+        col.addView(wordsTable(data.optJSONArray("words")))
+
+        // ٥) العمل بالآيات  ٦) التوجيهات — نفس الشكل
+        col.addView(sectionTitle("العمل بالآيات"))
+        val amal = data.optJSONArray("amal")
+        for (k in 0 until (amal?.length() ?: 0)) {
+            amal!!.optJSONObject(k)?.let { col.addView(partsBlock(k + 1, it.optJSONArray("parts"))) }
+        }
+        col.addView(sectionTitle("التوجيهات"))
+        val tw = data.optJSONArray("tawjihat")
+        for (k in 0 until (tw?.length() ?: 0)) {
+            tw!!.optJSONObject(k)?.let { col.addView(partsBlock(k + 1, it.optJSONArray("parts"))) }
+        }
+        return sv
+    }
+
+    // ---------------------------------------------------------------- المحتوى
+
+    /** يقرا صفحة التدبر من الحزمة. null = مش موجودة (مش صفر، ومش بديل مخترع). */
+    private fun load(): JSONObject? = try {
+        val name = "tadabbur/p" + String.format(java.util.Locale.ROOT, "%03d", page) + ".json"
+        val txt = requireContext().assets.open(name).bufferedReader().use { it.readText() }
+        JSONObject(txt)
+    } catch (e: Throwable) { CrashGuard.log(e); null }
+
+    /** نص الآية من quran.db — الشكل الكامل، ومش من نص الكتاب. */
+    private fun ayahText(sura: Int, ayah: Int): String? = try {
+        QuranDb.ayahs(requireContext(), sura).firstOrNull { it.first == ayah }?.second
+    } catch (e: Throwable) { CrashGuard.log(e); null }
+
+    // ---------------------------------------------------------------- الأجزاء
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    private fun note(t: String, color: Int, sp: Float) = TextView(requireContext()).apply {
+        text = t; textSize = sp; setTextColor(color); setLineSpacing(0f, 1.45f)
+        layoutDirection = View.LAYOUT_DIRECTION_RTL; textDirection = View.TEXT_DIRECTION_RTL
+        setPadding(0, dp(4), 0, dp(4))
+    }
+
+    /** شريط الترويسة: «سورة (الفاتحة) الجزء (1) صفحة (1)» — بيتقرا من بيانات الصفحة. */
+    private fun headerBar(data: JSONObject?): View {
+        val ctx = requireContext()
+        val names = ArrayList<String>()
+        data?.optJSONArray("suras")?.let { a -> for (k in 0 until a.length()) names.add(a.optString(k)) }
+        if (names.isEmpty()) names.add(QuranDb.SURA_NAMES[0])
+        val juz = data?.optInt("juz", PageMap.labeledJuz(ctx, page)) ?: PageMap.labeledJuz(ctx, page)
+        val txt = "سورة (" + names.joinToString("، ") + ") الجزء (" + juz.toString() + ") صفحة (" + page.toString() + ")"
+        return TextView(ctx).apply {
+            text = txt; textSize = 15f; setTextColor(cHead); gravity = Gravity.CENTER
+            typeface = bold
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL; textDirection = View.TEXT_DIRECTION_RTL
+            setBackgroundColor(0x140F3D2E)
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) }
+        }
+    }
+
+    private fun sectionTitle(t: String): View {
+        val ctx = requireContext()
+        val row = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(16), 0, dp(6))
+            layoutParams = LinearLayout.LayoutParams(-1, -2)
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        // الخط الذهبي الرفيع قبل العنوان — نفس فكرة الكتاب، بلون التطبيق.
+        row.addView(View(ctx).apply { setBackgroundColor(cGold) }, LinearLayout.LayoutParams(dp(3), dp(18)).apply { marginEnd = dp(8) })
+        row.addView(TextView(ctx).apply {
+            text = t; textSize = 17f; setTextColor(cHead); typeface = bold
+            layoutDirection = View.LAYOUT_DIRECTION_RTL; textDirection = View.TEXT_DIRECTION_RTL
+        })
+        return row
+    }
+
+    /** الآية بين ﴿﴾ وجوّاها رقمها. النص من quran.db، والرقم غربي. */
+    private fun ayahChip(sura: Int, ayah: Int): View {
+        val ctx = requireContext()
+        val body = ayahText(sura, ayah) ?: "﴿﴾"
+        return TextView(ctx).apply {
+            text = "﴿" + body + " " + ayah.toString() + "﴾"
+            textSize = 17f
+            setTextColor(cInk)
+            typeface = bold
+            setLineSpacing(0f, 1.5f)
+            layoutDirection = View.LAYOUT_DIRECTION_RTL; textDirection = View.TEXT_DIRECTION_RTL
+            setPadding(dp(10), dp(6), dp(10), dp(6))
+            setBackgroundColor(0x0FC9A227)
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4); bottomMargin = dp(4) }
+        }
+    }
+
+    /** وقفة تدبرية: رقم في دايرة، الآيات، كلام المفسر، المصدر، السؤال. */
+    private fun stopBlock(o: JSONObject): View {
+        val ctx = requireContext()
+        val box = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(8), 0, dp(10))
+            layoutParams = LinearLayout.LayoutParams(-1, -2)
+        }
+        val head = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val circle = TextView(ctx).apply {
+            text = o.optInt("n", 0).toString()
+            textSize = 13f; setTextColor(cCream); gravity = Gravity.CENTER; typeface = bold
+            background = resources.getDrawable(R.drawable.bg_chip, null)
+            minWidth = dp(26); minHeight = dp(26)
+            setPadding(dp(6), dp(2), dp(6), dp(2))
+        }
+        head.addView(circle)
+        box.addView(head)
+        o.optJSONArray("ayat")?.let { a ->
+            for (k in 0 until a.length()) {
+                val p = a.optJSONArray(k) ?: continue
+                box.addView(ayahChip(p.optInt(0, 1), p.optInt(1, 1)))
+            }
+        }
+        box.addView(note(o.optString("text"), cInk, 16f))
+        val src = o.optString("source")
+        if (src.isNotBlank()) box.addView(note(src, cGold, 13f))
+        val q = o.optString("question")
+        if (q.isNotBlank()) box.addView(note("السؤال: " + q, cHead, 15f))
+        return box
+    }
+
+    /** جدول معاني الكلمات: ترويسة مميزة وصفوف بخطوط فاصلة. */
+    private fun wordsTable(words: org.json.JSONArray?): View {
+        val ctx = requireContext()
+        val tbl = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(0x0FC9A227)
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) }
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        fun row(cell: String, mean: String, isHead: Boolean) {
+            val r = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                if (isHead) setBackgroundColor(0x33C9A227)
+            }
+            val w = TextView(ctx).apply {
+                text = cell; textSize = if (isHead) 15f else 16f
+                setTextColor(if (isHead) cHead else cInk); typeface = bold; gravity = Gravity.CENTER
+                setPadding(dp(6), dp(8), dp(6), dp(8))
+                layoutDirection = View.LAYOUT_DIRECTION_RTL; textDirection = View.TEXT_DIRECTION_RTL
+            }
+            val m = TextView(ctx).apply {
+                text = mean; textSize = if (isHead) 15f else 16f
+                setTextColor(if (isHead) cHead else cInk); if (isHead) typeface = bold
+                setPadding(dp(6), dp(8), dp(6), dp(8)); gravity = Gravity.CENTER_VERTICAL
+                layoutDirection = View.LAYOUT_DIRECTION_RTL; textDirection = View.TEXT_DIRECTION_RTL
+            }
+            r.addView(w, LinearLayout.LayoutParams(0, -2, 0.32f))
+            r.addView(View(ctx).apply { setBackgroundColor(0x33C9A227) }, LinearLayout.LayoutParams(dp(1), -1))
+            r.addView(m, LinearLayout.LayoutParams(0, -2, 0.68f))
+            tbl.addView(r, LinearLayout.LayoutParams(-1, -2))
+            tbl.addView(View(ctx).apply { setBackgroundColor(0x33C9A227) }, LinearLayout.LayoutParams(-1, dp(1)))
+        }
+        row("الكلمة", "المعنى", true)
+        for (k in 0 until (words?.length() ?: 0)) {
+            val o = words!!.optJSONObject(k) ?: continue
+            row(o.optString("word"), o.optString("meaning"), false)
+        }
+        return tbl
+    }
+
+    /** بند مرقّم من أجزاء: نص، ثم الآية اللي اشتُق منها، ثم نص. */
+    private fun partsBlock(n: Int, parts: org.json.JSONArray?): View {
+        val ctx = requireContext()
+        val box = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(4), 0, dp(10))
+            layoutParams = LinearLayout.LayoutParams(-1, -2)
+        }
+        if (parts == null) return box
+        for (k in 0 until parts.length()) {
+            val o = parts.optJSONObject(k) ?: continue
+            val t = o.optString("t")
+            if (t.isNotBlank()) {
+                // الترقيم على أول جزء نصي بس، زي الكتاب: «1. النص...».
+                val prefix = if (box.childCount == 0) n.toString() + ". " else ""
+                box.addView(note(prefix + t, cInk, 16f))
+            }
+            val a = o.optJSONArray("ayah")
+            if (a != null) box.addView(ayahChip(a.optInt(0, 1), a.optInt(1, 1)))
+        }
+        return box
+    }
+}

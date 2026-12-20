@@ -46,6 +46,7 @@ object Routes {
         "HistoryFragment" to "دفتر الأيام",
         "AdhkarFragment" to "الأذكار",
         "TilawaFragment" to "التسميع بالصوت",
+        "TadabburFragment" to "القرآن تدبر وعمل",
         "SabhaFragment" to "السبحة",
         "JournalScreen" to "مفكرة الدعاء والملاحظات",
         "GreetScreen" to "بطاقات تهنئة",
@@ -583,6 +584,8 @@ object Routes {
             "HistoryFragment" -> com.daftari.app.ui.history.HistoryFragment()
             // ٢٠ ديسمبر ٢٠٢٦ — التسميع بالصوت: المحرك كان مبني بلا شاشة ولا مسار.
             "TilawaFragment" -> com.daftari.app.tasmee.TilawaScreen()
+            // ٢٠ ديسمبر ٢٠٢٦ — شاشة «القرآن تدبر وعمل»: صفحة الكتاب نفسها بترتيبها.
+            "TadabburFragment" -> com.daftari.app.quran.TadabburFragment()
             "AdhkarFragment" -> com.daftari.app.library.Adhkar2Screen()
             "SabhaFragment" -> com.daftari.app.ui.misc.SabhaFragment()
             "JournalScreen" -> com.daftari.app.tools.JournalScreen.make("dua")

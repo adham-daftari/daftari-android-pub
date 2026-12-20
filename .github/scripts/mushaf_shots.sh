@@ -143,6 +143,11 @@ shoot phone-fit-night-imran 1.0 1 2 50
 # ---------- السبحة: آخر سطر كامل ولا مقصوص تحت شريط التابات ----------
 route_shot sabha-fit SabhaFragment
 
+# ---------- ٢٠ ديسمبر ٢٠٢٦) شاشة «القرآن تدبر وعمل»: صفحة ١ من الكتاب ----------
+# الفحص من الشجرة (uiautomator) مش من اللقطة: الترتيب هو المطلوب، والترتيب بيتقاس.
+route_shot tadabbur-p1 TadabburFragment
+python3 "$W/.github/scripts/check_tadabbur.py" "$OUT/tadabbur-p1.xml" || { echo "TADABBUR=FAILED"; tadabbur_failed=1; }
+
 # ---------- ٢) موبايل بالعرض ----------
 # ١٩ ديسمبر ٢٠٢٦ — الجولة اللي فاتت: `LANDSCAPE_PROBE=2400x1080` (الدوران اشتغل)
 # **واللقطة طلعت ١٠٨٠×٢٤٠٠**، والهارنس قال `LANDSCAPE=OK`. السبب: الدوران كان بيتم
@@ -222,6 +227,10 @@ adb shell wm density reset >/dev/null 2>&1
 adb shell am force-stop com.daftari.app >/dev/null 2>&1
 echo "MUSHAF_SHOTS=$(ls "$OUT"/*.png 2>/dev/null | wc -l)"
 # لقطة ناقصة أو مسمّاة غلط أو قياس مقطوع = الجولة بتفشل بدل ما تعدّي بصمت.
+if [ "${tadabbur_failed:-0}" = "1" ]; then
+  echo "TADABBUR=FAILED — الأقسام مش بالترتيب أو حاجة ناقصة."
+  exit 1
+fi
 if [ "${landscape_failed:-0}" = "1" ]; then
   echo "LANDSCAPE=FAILED — لقطات العرض ما اتاخدتش، أو طلعت طولية، أو الافتراش مش صفحتين."
   exit 1

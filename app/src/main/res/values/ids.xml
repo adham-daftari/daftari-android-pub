@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ٢٠ ديسمبر ٢٠٢٦ — معرّفات ثابتة للحاويات اللي بتستضيف fragments جوّه شاشة.
+     `View.generateViewId()` بيتغير مع كل عملية، فبعد اللف الـFragmentManager بيدوّر
+     على الحاوية القديمة ومش بيلاقيها. المعرّف لازم يكون ثابت في الموارد. -->
+<resources>
+    <item name="tadabbur_mushaf_host" type="id" />
+</resources>

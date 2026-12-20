@@ -236,6 +236,12 @@ class MushafFragment : Fragment() {
         pages.addView(btn("التالي", "الصفحة التالية") { move(1) })
         col.addView(pages)
         col.addView(note)
+        // ٢٠ ديسمبر ٢٠٢٦ — وضع «جوّه شاشة تانية» (التدبر): المستضيف بيحط ترويسته
+        // وشرايطه بنفسه، فالشرايط دي بتتشال من الشجرة. **المحرك ما اتلمسش**:
+        // نفس الصفحة ونفس القياس، بس الشرايط مش ظاهرة.
+        if (arguments?.getBoolean("chrome", true) == false) {
+            for (v in listOf(headRow, ornament, hs, pages, note)) v.visibility = View.GONE
+        }
 
         // وضع التركيز (ضياء، البند ٩): ضغطة تخفي الواجهة، القرص يغيّر الحجم، والسحب من الحافة يقلّب
         var chrome = true
@@ -388,8 +394,12 @@ class MushafFragment : Fragment() {
         lastShown = page
         // المسار النصي بس: وضع الصور عنده كاش صوره، ومش عايزين نبني نص لصفحات مش هتتعرض.
         if (!Images.useImages(requireContext())) textCache.prefetch(page, towards)
-        prefs.mushafPage = page
-        starts.getOrNull(page - 1)?.let { prefs.lastReadSura = it.first; prefs.lastReadAyah = it.second }
+        // ٢٠ ديسمبر ٢٠٢٦ — الصفحة المستضافة (التدبر) مش بتتحفظ كـ«آخر قراءة»:
+        // فتح شاشة التدبر مش معناه إن المستخدم وقف على الصفحة دي في مصحفه.
+        if (!embedded()) {
+            prefs.mushafPage = page
+            starts.getOrNull(page - 1)?.let { prefs.lastReadSura = it.first; prefs.lastReadAyah = it.second }
+        }
         val s = starts.getOrNull(page - 1)?.first ?: 1
         titleTv?.text = "سورة ${QuranDb.SURA_NAMES[s - 1]} · الجزء " + com.daftari.app.U.digits("${juzOf(page)}")
         val totalPages = Images.availablePages(requireContext()).let { if (it > 0) it else com.daftari.app.library.Khatma.TOTAL_PAGES }
@@ -1103,7 +1113,7 @@ class MushafFragment : Fragment() {
     }
 
     private inner class PageAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-        override fun getItemCount() = itemCount()
+        override fun getItemCount() = pagerItems()
         override fun onCreateViewHolder(p: ViewGroup, t: Int): RecyclerView.ViewHolder {
             val ctx = p.context
             val dp = resources.displayMetrics.density
@@ -1302,6 +1312,11 @@ class MushafFragment : Fragment() {
     }
     private fun ctx() = requireContext()
 
+    /** الشاشة مستضافة جوّه شاشة تانية (التدبر): الشرايط مخفية والحفظ بيتوقف. */
+    private fun embedded(): Boolean = try {
+        arguments?.getBoolean("chrome", true) == false
+    } catch (e: Throwable) { false }
+
     /**
      * ٢٠ ديسمبر ٢٠٢٦ — الافتراش: الوضع الأفقي بيحط صفحتين في كل عنصر پيجر.
      * كل حسبة صفحة ↔ عنصر بتعدي من هنا، عشان مفيش مكان يحسبها لوحده ويغلط.
@@ -1312,7 +1327,7 @@ class MushafFragment : Fragment() {
     } catch (e: Throwable) { false }
     private fun perItem(): Int = if (isSpread()) 2 else 1
     private fun idxOf(page: Int): Int = (page - 1) / perItem()
-    private fun itemCount(): Int = (PAGES_TOTAL + perItem() - 1) / perItem()
+    private fun pagerItems(): Int = (PAGES_TOTAL + perItem() - 1) / perItem()
 
     /**
      * ١٩ ديسمبر ٢٠٢٦ — الشاشة بتلف والتطبيق مش بيتعاد إنشاؤه
