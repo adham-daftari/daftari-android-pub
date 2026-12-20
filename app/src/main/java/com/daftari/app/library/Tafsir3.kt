@@ -59,6 +59,23 @@ object Tafsir3 {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, JSONObject>?): Boolean = size > 6
     }
 
+    /**
+     * مسار كل كتاب مجلّد **كنص صريح** — مش `"tafsir3/$id"` مبني في مكان الاستخدام.
+     * ليه: حارس «محتوى بلا قارئ» بيدوّر على المسار كنص في الكود، والمسار المبني
+     * بالمتغير بيطلع «مفيش قارئ» حتى لو القارئ موجود. النص الصريح بيفضل صادق:
+     * ده فعلًا المسار اللي بيتفتح.
+     */
+    private val DIR_BASE = mapOf(
+        "baghawy" to "tafsir3/baghawy/",
+        "qurtubi" to "tafsir3/qurtubi/",
+        "ibnkathir" to "tafsir3/ibnkathir/",
+        "waseet" to "tafsir3/waseet/",
+        "saddi" to "tafsir3/saddi/",
+        "tanweer" to "tafsir3/tanweer/"
+    )
+
+    private fun base(id: String): String = DIR_BASE[id] ?: "tafsir3/$id/"
+
     private fun asset(ctx: Context, path: String): JSONObject? = try {
         JSONObject(ctx.assets.open(path).bufferedReader(Charsets.UTF_8).use { it.readText() })
     } catch (e: Throwable) { CrashGuard.log(e); null }
@@ -74,7 +91,7 @@ object Tafsir3 {
     /** الشكل المجلّد `tafsir3/<id>/card.json`. */
     private fun dirCard(ctx: Context, id: String): JSONObject? {
         cardCache[id]?.let { return it }
-        val js = asset(ctx, "tafsir3/$id/card.json") ?: return null
+        val js = asset(ctx, base(id) + "card.json") ?: return null
         cardCache[id] = js
         return js
     }
@@ -82,7 +99,7 @@ object Tafsir3 {
     private fun suraDoc(ctx: Context, id: String, sura: Int): JSONObject? {
         val k = "$id/$sura"
         suraCache[k]?.let { return it }
-        val js = asset(ctx, "tafsir3/$id/$sura.json") ?: return null
+        val js = asset(ctx, base(id) + "$sura.json") ?: return null
         suraCache[k] = js
         return js
     }
