@@ -113,7 +113,10 @@ jobs:
           adb kill-server || true
           adb start-server || true
           adb devices
-          env | grep -i '^ANDROID' | sed 's/=.*/=<set>/' || true
+          # ٢٠٢٦/١٢/٢٠ — الـshell هنا `bash -e`، و`grep` بيرجع 1 لما مفيش سطر مطابق،
+          # فالخطوة كانت بتفشل **بعد** ما adb اتصفّى — يعني الإصلاح نفسه وقّف الجوب.
+          # `|| true` على آخر أمر مش كفاية لو grep هو آخر أمر في pipeline؛ بنلفّه في مجموعة.
+          { env | grep -i '^ANDROID' || echo 'ANDROID_ENV=none'; } | sed 's/=.*/=<set>/'
 
       - name: Emulator
         uses: reactivecircus/android-emulator-runner@v2

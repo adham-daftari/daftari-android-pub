@@ -61,7 +61,13 @@ class AdhanPlayService : Service() {
             startForeground(4401, n)
             release()
             val gate = com.daftari.app.build.sys.SysBAudio.claim(this, java.io.File(path).name)
-            if (!gate.allowed) { CrashGuard.log(IllegalStateException("adhan blocked: " + gate.reason)); release(); stopForeground(true); stopSelf(); return START_NOT_STICKY }
+            if (!gate.allowed) {
+                // ٢٠٢٦/١٢/٢٠ — لوج الصوت الحقيقي. قبل كده مفيش ولا سطر بيثبت إن المشغّل اشتغل:
+                // `AdhanReceiver` كان بيطبع `play ok=true` بمجرد ما `startForegroundService` ترجع،
+                // والخدمة ممكن بعدها ترفض أو تفشل. الرقم ده كان بيقيس قبول الطلب مش الصوت.
+                android.util.Log.i("ADHAN_PLAY", "path=" + java.io.File(path).name + " state=failed reason=gate:" + gate.reason)
+                CrashGuard.log(IllegalStateException("adhan blocked: " + gate.reason)); release(); stopForeground(true); stopSelf(); return START_NOT_STICKY
+            }
             val vol = Prefs(this).adhanVolume / 100f
             mp = MediaPlayer().apply {
                 setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
@@ -74,11 +80,15 @@ class AdhanPlayService : Service() {
                 try { Prefs(this@AdhanPlayService).lastAdhanDurMs = duration.toLong() } catch (x: Throwable) { CrashGuard.log(x) }
                 start()
             }
+            android.util.Log.i("ADHAN_PLAY", "path=" + java.io.File(path).name + " state=started dur=" + (mp?.duration ?: -1))
             playing = true
             startMs = SystemClock.elapsedRealtime()
             // PRAY-17: إيماءة قلب الهاتف بتسكت الأذان — المستشعر مسجّل طول ما الصوت شغال بس.
             startFlipWatch()
-        } catch (e: Throwable) { CrashGuard.log(e); release(); try { stopForeground(true) } catch (x: Throwable) {}; stopSelf() }
+        } catch (e: Throwable) {
+            android.util.Log.i("ADHAN_PLAY", "state=failed reason=" + e.javaClass.simpleName + ":" + (e.message ?: ""))
+            CrashGuard.log(e); release(); try { stopForeground(true) } catch (x: Throwable) {}; stopSelf()
+        }
         return START_NOT_STICKY
     }
 

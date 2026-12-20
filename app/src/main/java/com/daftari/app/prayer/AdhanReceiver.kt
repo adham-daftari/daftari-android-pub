@@ -192,7 +192,10 @@ class AdhanReceiver : BroadcastReceiver() {
                     com.daftari.app.CrashGuard.log(e)
                 }
             }
-            android.util.Log.i("DAFTARI_ADHAN", "play ok=" + playOk + " err=[" + (playErr ?: "none") + "]")
+            // ٢٠٢٦/١٢/٢٠ — التسمية كانت بتوهم: `play ok=true` معناها **الخدمة قبلت الطلب**،
+            // مش إن الصوت طلع. الدليل الوحيد على الصوت هو سطر `ADHAN_PLAY state=started`
+            // من الخدمة نفسها + `dumpsys audio`. السطر ده اتسمّى باسمه.
+            android.util.Log.i("DAFTARI_ADHAN", "service_start accepted=" + playOk + " err=[" + (playErr ?: "none") + "] — مش دليل صوت؛ الدليل ADHAN_PLAY")
             // «اهتزاز» بيستخدم القناة اللي من غير اهتزاز، لأن النمط المخصص لكل صلاة
             // هو اللي بيهزّ (ITM-0202). لو الاتنين اشتغلوا مع بعض، المستخدم بيحس بزوزتين.
             // `adhanChoice` مابياخدش غير "default" و"silent" ومعرّفات الشيوخ — حوار الإعدادات
