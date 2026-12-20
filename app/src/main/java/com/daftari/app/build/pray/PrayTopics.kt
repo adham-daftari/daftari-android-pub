@@ -70,12 +70,17 @@ class PrayTopics : Fragment() {
         val card = B2.card(ctx, 12, 10, 14)
         col.addView(card)
         card.addView(B2.t(ctx,
-            if (hasIndex) "الفهرس الموضوعي محمّل (" + PK.n(ctx, ts.size) + " موضوع)"
+            if (hasIndex) PK.n(ctx, ts.size) + " مواضيع · " + PK.n(ctx, Content.visible(ctx, "topics").size) + " مدخل"
             else "الفهرس الموضوعي لسه ما وصلش — الشبكة بتعرض أبواب الأذكار مؤقتًا (" + PK.n(ctx, ts.size) + " باب)",
             12f, if (hasIndex) B2.INK else 0xFF9B2C2C.toInt(), bold = true))
-        card.addView(B2.t(ctx, "المطلوب: فهرس موضوعي موثّق (آية ← موضوع/قصة/حكم) في ملف الفهرس الموضوعي. لحد ما يوصل، العرض على بيانات موجودة فعلًا بمصادرها.", 10.5f, B2.MUTED).apply {
-            setPadding(0, B2.dp(ctx, 4), 0, 0)
-        })
+        // ٢٠ ديسمبر ٢٠٢٦ — السطر ده كان **نص مواصفة داخلي ظاهر للمستخدم** («المطلوب: فهرس
+        // موضوعي موثّق… لحد ما يوصل…»). ده كلام للباني مش للمستخدم، واتشال.
+        // وسطر «العرض مؤقت من أبواب الأذكار» بيتقال بس لما الفهرس مش موجود فعلًا.
+        if (!hasIndex) {
+            card.addView(B2.t(ctx, "الشبكة بتعرض أبواب الأذكار لحد ما الفهرس الموضوعي يوصل.", 10.5f, B2.SUB).apply {
+                setPadding(0, B2.dp(ctx, 4), 0, 0)
+            })
+        }
 
         if (ts.isEmpty()) {
             Content.empty(ctx, col, "الفهرس الموضوعي", "topics")
@@ -101,7 +106,8 @@ class PrayTopics : Fragment() {
         }
 
         nodes = nodesOf(topic)
-        col.addView(B2.section(ctx, "شبكة «" + topic + "»", PK.n(ctx, nodes.size) + " عقدة"))
+        // ٢٠ ديسمبر ٢٠٢٦ — «3 عقدة» عربي غلط (جمع ٣–١٠ مجرور: عُقَد). بقت «٣ عُقد».
+        col.addView(B2.section(ctx, "شبكة «" + topic + "»", PK.n(ctx, nodes.size) + " عُقد"))
         val g = B2.card(ctx, 8, 8, 16)
         col.addView(g)
         g.addView(TopicGraph(ctx, nodes.size, picked, topic) { idx -> picked = idx; build() },

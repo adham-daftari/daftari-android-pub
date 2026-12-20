@@ -28,13 +28,10 @@ class P16Istikhara : Fragment() {
 
         val entries = store.list("istikhara")
 
+        // ٢٠ ديسمبر ٢٠٢٦ — الكارت «محتاج مصدر» اتشال: كان مكتوبًا قبل ما المحتوى يوصل،
+        // والمدخل موجود فعلًا بمصدره ورقمه (`p16-b1` · صحيح البخاري ١١٦٦ · verified).
+        // كارت بيقول «محتاج مصدر» وتحته المتن الكامل = تناقض على شاشة واحدة.
         col.addView(B2.section(ctx, "الدعاء"))
-        col.addView(B2.t(ctx, "محتاج مصدر", 12f, B2.INK, bold = true).apply {
-            background = B2.round(ctx, B2.CARD_IN, 8)
-            setPadding(B2.dp(ctx, 10), B2.dp(ctx, 10), B2.dp(ctx, 10), B2.dp(ctx, 10))
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        })
-        col.addView(B2.note(ctx, "نص دعاء الاستخارة محتاج نصه ورقم حديثه من مصدر معتمد — مش هكتبه من الذاكرة."))
 
         col.addView(B2.section(ctx, "قرارات مسجّلة"))
         if (entries.isEmpty()) col.addView(B2.note(ctx, "مفيش قرارات مسجّلة."))
@@ -78,8 +75,10 @@ class P16Istikhara : Fragment() {
             col.addView(B2.note(ctx, "نصوص الاستخارة لسه مش متاحة في النسخة دي — ما بنكتبش نص ديني من غير مصدر."))
         } else {
             for (e in istEntries) {
-                col.addView(B2.t(ctx, e.title, 13f, B2.INK, bold = true))
-                col.addView(B2.t(ctx, e.body, 12f, B2.INK))
+                // ٢٠ ديسمبر ٢٠٢٦ — كان INK (#1B2430) على خلفية NAVY (#0A1224) = تباين 1.19:1،
+                // أي نص مش مقروء. بقى TITLE = 16.58:1، وسطر المصدر SUB = 8.84:1.
+                col.addView(B2.t(ctx, e.title, 13f, B2.TITLE, bold = true))
+                col.addView(B2.t(ctx, e.body, 12f, B2.TITLE))
                 col.addView(B2.t(ctx, "المصدر: " + e.source + (if (e.grade.isNotBlank()) " — " + e.grade else ""), 10.5f, B2.SUB))
             }
         }
