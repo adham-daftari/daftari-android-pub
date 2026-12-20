@@ -7,7 +7,8 @@ package com.daftari.app.tilawa
  * `docs/recitealign_test_vectors.json` (١٨ حالة). الدالة دي **مطابقة للمعيار** —
  * اختبار `ReciteAlignVectorsTest` بيقرا نفس الحالات ويقارنها كلمة-بكلمة.
  *
- * التصنيف تلاتة بس: موجودة · ناقصة (أحمر) · متلوّة غلط (قايمة المراجعة).
+ * التصنيف تلاتة بس: موجودة · ناقصة (أحمر، `delete` بس) · متلوّة غلط (قايمة المراجعة).
+ * **مفيش عتبة تصنيف في الكود** — العتبة الوحيدة للعرض (أول ٣ في القايمة).
  *
  * **قاعدة الحدود (مهمة):** التفكيك بيتم على **مقطع واحد بطول آية**، والتطبيع
  * `per_feature` بيتم على نفس المقطع. وصل مقطعين في تفكيك واحد بيولّد حروفًا مكررة
@@ -28,14 +29,6 @@ object ReciteAlign {
     }
 
     data class Verdict(val index: Int, val kind: Kind, val score: Double)
-
-    /**
-     * ٢٠ ديسمبر ٢٠٢٦ — **مؤقّت ومحتاج حكم صاحب المواصفة.** المواصفة بتقول «replace ومسافة > ١
-     * حرف = متلوّة غلط» على طول؛ الـ١٨ حالة بتفرض حدًّا: أعلى درجة «غلط» فيها ٠٫٦ وأقل
-     * «ناقصة» ٠٫٧٥. الرقم ده مش مكتوب في المواصفة، فمتغيّرش التنفيذ عليه — لو الحالات
-     * هي اللي تتصلّح، التغيير سطر واحد هنا.
-     */
-    const val SUB_MAX_SCORE = 0.6
 
     /** الحروف اللي بتتشال قبل المقارنة: تشكيل + علامات + تطويل. */
     private fun stripMarks(text: String): String {
@@ -140,7 +133,7 @@ object ReciteAlign {
      * - كلمة زيادة في الفرض (الموديل قسّم كلمة لكلمتين) **ما تأثرش** — مش خطأ المستخدم.
      * - كلمة مرجعية ٢ حرف أو أقل **ما تتعلّمش أحمر أبدًا** (دليلها الصوتي ضعيف)؛ بتدخل القايمة فقط.
      */
-    fun classify(reference: String, hypothesis: String, subMaxScore: Double = SUB_MAX_SCORE): List<Verdict> {
+    fun classify(reference: String, hypothesis: String): List<Verdict> {
         val r = words(reference)
         val h = words(hypothesis)
         val out = ArrayList<Verdict>(r.size)
@@ -155,26 +148,25 @@ object ReciteAlign {
             if (op.refTo - op.refFrom == op.hypTo - op.hypFrom) {
                 for (k in 0 until op.refTo - op.refFrom) {
                     val ri = op.refFrom + k
-                    val hi = op.hypFrom + k
                     val ref = r[ri]
-                    val dist = editDistance(ref, h[hi])
-                    if (dist <= 1) {
-                        out[ri] = Verdict(ri, Kind.PRESENT, 0.0)
-                        continue
-                    }
-                    val score = dist.toDouble() / ref.length
-                    val kind = if (score <= subMaxScore) Kind.WRONG else Kind.MISSING
-                    out[ri] = Verdict(ri, kind, if (kind == Kind.MISSING) 1.0 else score)
+                    val dist = editDistance(ref, h[op.hypFrom + k])
+                    out[ri] = if (dist <= 1) Verdict(ri, Kind.PRESENT, 0.0)
+                    else Verdict(ri, Kind.WRONG, dist.toDouble() / ref.length)
                 }
+            } else {
+                // ٢٠ ديسمبر ٢٠٢٦ — بلوك استبدال بأعداد مختلفة = «متلوّة غلط» بدرجة ١٫٠،
+                // **مش «ناقصة»**. (كان «ناقصة» في نسختي الأولى، والحالات القديمة كانت غلط.)
+                for (k in op.refFrom until op.refTo) out[k] = Verdict(k, Kind.WRONG, 1.0)
             }
-            // أعداد مختلفة: كلمات المرجع في البلوك تفضل «ناقصة» — الموديل دمج/قسّم.
+            // ٢٠ ديسمبر ٢٠٢٦ — **مفيش عتبة تصنيف في الكود.** الأحمر = delete بس.
         }
         return out
     }
 
     /**
      * قايمة المراجعة: الكلمات «متلوّة غلط» بدرجة شك = المسافة ÷ طول الكلمة، تنازليًا.
-     * المسافة ≤ ١ حرف **بتتستثنى خالص**. الشاشة بتعرض أول ٣.
+     * المسافة ≤ ١ حرف **بتتستثنى خالص** (وبتكون PRESENT أصلًا). الشاشة بتعرض أول ٣ —
+     * والـ٣ دول عتبة **عرض** مش عتبة تصنيف.
      */
     fun reviewList(verdicts: List<Verdict>, limit: Int = 3): List<Verdict> =
         verdicts.filter { it.kind == Kind.WRONG && it.score > 0.0 }
