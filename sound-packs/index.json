@@ -1,5 +1,32 @@
 {
   "version": 1,
-  "note": "فهرس حزم الأصوات. كل حزمة لازم يكون لها ترخيص مفتوح مكتوب وصفحة مصدر. الحزمة اللي بلا ترخيص مش بتتنشر. الحزم نفسها ملفات صوت + sha256، وبتُخزَّن في GitHub Releases للريبو العام (raw.githubusercontent بيخدم الفهرس ده بس).",
-  "packs": []
+  "note": "حزم صوت الأذكار الموثّقة. كل حزمة تسجيل كامل بترخيصه ومصدره وبصمته. ملف ٤١:٣٥ بتاع فارس عباد ما دخلش: مش أذكار حصن المسلم، ده كتاب «أذكار طرفي النهار» لبكر أبو زيد من إنتاج تسجيلات القادسية الإسلامية بالدمام، وفي آخره إعلان منتج تجاري — فعلامة الملكية العامة اللي حاططها الرافع مش سارية عليه.",
+  "packs": [
+    {
+      "id": "adhkar-sabah-masaa-fares-abbad",
+      "name": "أذكار الصباح والمساء والنوم — فارس عباد",
+      "reciter": "فارس عباد",
+      "category": "adhkar",
+      "bytes": 24277157,
+      "sha256": "d0e47c042c5cc8348f00ef401607b79e5799ab8aa03bd859e48decece66b7c1e",
+      "url": "https://github.com/adham-daftari/daftari-android-pub/releases/download/adhkar-packs-1/adhkar-sabah-masaa-fares-abbad.mp3",
+      "audio": "adhkar-sabah-masaa-fares-abbad.mp3",
+      "licence": "Public Domain Mark 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "source": "https://archive.org/details/20240229_20240229_0237"
+    },
+    {
+      "id": "adhkar-masaa-omar-abdul-kafi",
+      "name": "أذكار المساء — عمر عبد الكافي",
+      "reciter": "عمر عبد الكافي",
+      "category": "adhkar",
+      "bytes": 9464050,
+      "sha256": "d03a80d07345ede3ff29227a8ac6175adaa90b6f758c842f629ed3bdcc3abe19",
+      "url": "https://github.com/adham-daftari/daftari-android-pub/releases/download/adhkar-packs-1/adhkar-masaa-omar-abdul-kafi.mp3",
+      "audio": "adhkar-masaa-omar-abdul-kafi.mp3",
+      "licence": "CC0 1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "source": "https://archive.org/details/02._2024031402."
+    }
+  ]
 }
