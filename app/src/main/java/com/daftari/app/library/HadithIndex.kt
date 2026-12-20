@@ -25,17 +25,34 @@ object HadithIndex {
         recs.groupBy { it.book }
             .toSortedMap()
             .map { (book, bookRecs) ->
+                // ٢٠ ديسمبر ٢٠٢٦ — الترتيب بترتيب المصدر مش أبجديًا.
+                // كان: الكتب البابية بـ`toSortedMap()` والأبواب بـ`compareBy { it.name }` —
+                // يعني الفهرس كان بيرتّب عربي أبجديًا، والقرآن مش مرتّب كده. الأبواب بقت
+                // بـ[Hadith2.Rec.seq] (ترتيب الحديث في المصدر)، والكتب البابية بترتيب ورودها.
                 val kitabs = bookRecs.groupBy { it.kitab.trim().ifEmpty { NO_BAB } }
-                    .toSortedMap()
-                    .map { (kitab, kitabRecs) ->
-                        val babs = kitabRecs
-                            .groupBy { it.bab?.trim()?.takeIf { b -> b.isNotEmpty() } ?: NO_BAB }
-                            .map { (name, rs) -> Bab(name, rs.size) }
-                            .sortedWith(compareBy({ it.name == NO_BAB }, { it.name }))
-                        Kitab(kitab, kitabRecs.size, babs)
-                    }
+                    .map { (kitab, kitabRecs) -> Kitab(kitab, kitabRecs.size, babsOf(kitabRecs)) }
                 Book(book, bookRecs.size, kitabs)
             }
+
+    /**
+     * أبواب كتاب بابي واحد مرتّبة بترتيب المصدر.
+     * المفتاح = أول `seq` بيظهر فيه الباب؛ ولو السجل بلا `seq` (٦ بخاري · ١٦٥ مسلم)
+     * بياخد أول رقم بعد جاره، فيفضل ملاصق لمكانه بدل ما ينطّ لآخر الكتاب.
+     */
+    private fun babsOf(recs: List<Hadith2.Rec>): List<Bab> {
+        val order = LinkedHashMap<String, Int>()
+        val counts = LinkedHashMap<String, Int>()
+        var lastSeq = 0
+        for (r in recs) {
+            val name = r.bab?.trim()?.takeIf { b -> b.isNotEmpty() } ?: NO_BAB
+            val s = r.seq
+            if (s != null && s > lastSeq) lastSeq = s
+            if (!order.containsKey(name)) order[name] = s ?: (lastSeq + 1)
+            counts[name] = (counts[name] ?: 0) + 1
+        }
+        return counts.map { (name, c) -> Bab(name, c) }
+            .sortedWith(compareBy({ it.name == NO_BAB }, { order[it.name] ?: 0 }, { it.name }))
+    }
 
     /** مجموع الأحاديث في الفهرس — لازم يساوي عدد السجلات المدخلة. */
     fun total(index: List<Book>): Int = index.sumOf { b -> b.kitabs.sumOf { it.total } }

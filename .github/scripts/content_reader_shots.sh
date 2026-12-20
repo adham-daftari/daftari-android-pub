@@ -118,9 +118,35 @@ for t in re.findall(r'text="([^"]*)"', xml):
     if t.strip(): print(t.replace('\n', ' '))
 PYTXT
   echo "hadith-book: tap=$TAP lines=$(wc -l < "$OUT/hadith-book-texts.txt")"
+  # وجوه الأبواب: ننقر أول «كتاب …» جوّه البخاري ونصوّر قايمة الأبواب بأسمائها.
+  TAP2=$(python3 - "$OUT/hadith-book-0.xml" <<'PYTAP'
+import re, sys
+xml = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
+    if m.group(1).strip().startswith('كتاب '):
+        x1, y1, x2, y2 = (int(m.group(i)) for i in (2, 3, 4, 5))
+        print('%d %d' % ((x1 + x2) // 2, (y1 + y2) // 2)); break
+PYTAP
+)
+  if [ -n "$TAP2" ]; then
+    adb shell input tap $TAP2 >/dev/null 2>&1; sleep 5
+    dump "$OUT/hadith-babs-0.xml"
+    adb exec-out screencap -p > "$OUT/hadith-babs.png"
+    python3 - "$OUT/hadith-babs-0.xml" > "$OUT/hadith-babs-texts.txt" <<'PYTXT'
+import re, sys
+xml = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+for t in re.findall(r'text="([^"]*)"', xml):
+    if t.strip(): print(t.replace('\n', ' '))
+PYTXT
+    echo "hadith-babs: tap=$TAP2 lines=$(wc -l < "$OUT/hadith-babs-texts.txt")"
+  else
+    echo "hadith-babs: TAP-NOT-FOUND"
+    : > "$OUT/hadith-babs-texts.txt"
+  fi
 else
   echo "hadith-book: TAP-NOT-FOUND"
   : > "$OUT/hadith-book-texts.txt"
+  : > "$OUT/hadith-babs-texts.txt"
 fi
 
 python3 - "$OUT" >> "$OUT/VERDICT.txt" <<'PY'
@@ -143,6 +169,7 @@ SCREENS = [
     ('dua', 'dua', 'ui'),
     ('hadith-index', 'flags', 'ui'),
     ('hadith-book', 'flags', 'ui'),
+    ('hadith-babs', 'flags', 'ui'),
 ]
 
 
@@ -268,6 +295,15 @@ for prefix, asset, mode in SCREENS:
         print('hadith-book: ' + ' '.join('%s=%s' % (k, 'YES' if v else 'NO') for k, v in checks.items()))
         if not all(checks.values()):
             fails.append('hadith-book ' + ','.join(k for k, v in checks.items() if not v))
+    if prefix == 'hadith-babs':
+        # الدليل: أسماء أبواب حقيقية بترتيبها، مش «بلا باب».
+        named = [l for l in lines if l.startswith('باب')]
+        nobab = any('بلا باب' in l for l in lines)
+        print('hadith-babs: named_babs=%d no_bab_label=%s' % (len(named), 'YES' if nobab else 'NO'))
+        if len(named) < 3:
+            fails.append('hadith-babs أسماء الأبواب مش ظاهرة (%d)' % len(named))
+        if nobab:
+            fails.append('hadith-babs «بلا باب» لسه ظاهر')
     if asset == 'tibb':
         joined = ' '.join(lines)
         warn = 'تنبيه طبي' in joined

@@ -39,6 +39,43 @@ class HadithIndexTest {
         assertEquals(2, wahi.babs.first { it.name == "باب كيف كان بدء الوحي" }.count)
     }
 
+    // ٢٠ ديسمبر ٢٠٢٦ — الترتيب بترتيب المصدر (`seq`) مش أبجديًا.
+    // ده اللي كان بيخلي الفهرس يعرض الأبواب أبجديًا بدل ترتيب المصحف.
+    private fun recSeq(book: String, kitab: String, bab: String?, number: Int, seq: Int?) =
+        Hadith2.Rec(book, kitab, bab, number, 1, "متن", null, seq)
+
+    @Test
+    fun babsFollowSourceOrderNotAlphabet() {
+        val r = listOf(
+            recSeq("bukhari", "الإيمان", "باب ز", 1, 1),
+            recSeq("bukhari", "الإيمان", "باب أ", 2, 2),
+            recSeq("bukhari", "الإيمان", "باب م", 3, 3),
+        )
+        val babs = HadithIndex.build(r).first { it.id == "bukhari" }.kitabs.first().babs
+        assertEquals(listOf("باب ز", "باب أ", "باب م"), babs.map { it.name })
+    }
+
+    @Test
+    fun babWithoutSeqStaysNextToItsNeighbour() {
+        val r = listOf(
+            recSeq("bukhari", "الإيمان", "باب أول", 1, 1),
+            recSeq("bukhari", "الإيمان", "باب بلا ترتيب", 2, null),
+            recSeq("bukhari", "الإيمان", "باب آخر", 3, 9),
+        )
+        val babs = HadithIndex.build(r).first { it.id == "bukhari" }.kitabs.first().babs
+        assertEquals(listOf("باب أول", "باب بلا ترتيب", "باب آخر"), babs.map { it.name })
+    }
+
+    @Test
+    fun kitabsFollowSourceOrderNotAlphabet() {
+        val r = listOf(
+            recSeq("bukhari", "كتاب ز", "باب ١", 1, 1),
+            recSeq("bukhari", "كتاب أ", "باب ٢", 2, 2),
+        )
+        val kitabs = HadithIndex.build(r).first { it.id == "bukhari" }.kitabs
+        assertEquals(listOf("كتاب ز", "كتاب أ"), kitabs.map { it.name })
+    }
+
     @Test
     fun babWithoutNameIsRecordedNotDropped() {
         val idx = HadithIndex.build(recs)

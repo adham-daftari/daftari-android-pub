@@ -18,7 +18,13 @@ object Hadith2 {
         val number: Int,
         val variant: Int,
         val text: String,
-        val displayNote: String?
+        val displayNote: String?,
+        /**
+         * ٢٠ ديسمبر ٢٠٢٦ — ترتيب الحديث جوه كتابه في المصدر (من `library2/<book>_bab.json`).
+         * `babNo` مش صالح للترتيب: بيتصفّر في كتب كتير (كتاب التفسير بيرقّم لكل سورة)،
+         * فترتيب الأبواب بيه كان بيعمل انقلابات. `seq` بيزيد مع المصدر.
+         */
+        val seq: Int? = null
     )
 
     // ٢٠ ديسمبر ٢٠٢٦ — الخمسة الباقيين اتوصلوا: كانوا في `hadith/` ومفيش `library2/<id>.json`
@@ -120,6 +126,8 @@ object Hadith2 {
                 if (skip.contains(key(kitab, number, variant))) continue
                 val note = o.optString("display_note").takeIf { it.isNotBlank() }
                 val ownBab = o.optString("bab").takeIf { it.isNotBlank() && it != "null" }
+                // ٢٠ ديسمبر ٢٠٢٦ — ترتيب المصدر: بيحدد ترتيب الأبواب في الفهرس.
+                val ownSeq = o.optInt("seq", 0).takeIf { it > 0 }
                 val mapBab = if (ownBab == null) map[number]?.bab else null
                 if (ownBab == null && mapBab != null) filledBab++
                 out.add(
@@ -130,7 +138,8 @@ object Hadith2 {
                         number = number,
                         variant = variant,
                         text = o.optString("text"),
-                        displayNote = note
+                        displayNote = note,
+                        seq = ownSeq
                     )
                 )
             }
