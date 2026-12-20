@@ -64,6 +64,11 @@ object Hadith2 {
 
     private val cache = HashMap<String, List<Rec>>()
     private val excluded = HashMap<String, Set<String>>()
+    // ٢٠ ديسمبر ٢٠٢٦ — الفشل كان بيتحوّل لقايمة فاضية، والشاشة كانت بتقول
+    // «لا توجد أحاديث معروضة في هذا الكتاب» — يعني بتلوم المحتوى على ملف ناقص.
+    // دلوقتي الفشل بيتسجّل، والشاشة بتفرّق بينه وبين كتاب مفيهوش أحاديث.
+    private val failed = HashSet<String>()
+    fun missing(id: String): Boolean = failed.contains(id)
 
     private fun key(kitab: String, number: Int, variant: Int) = "$kitab|$number|$variant"
 
@@ -110,8 +115,9 @@ object Hadith2 {
                     )
                 )
             }
-        } catch (e: Throwable) { CrashGuard.log(e) }
-        cache[id] = out
+        } catch (e: Throwable) { CrashGuard.log(e); failed.add(id) }
+        // تحميل فاشل ما بيتخزّنش: لو الملف اتصلّح أو الحزمة نزلت، إعادة الفتح بتقرا تاني.
+        if (!failed.contains(id)) cache[id] = out
         return out
     }
 
