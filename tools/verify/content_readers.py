@@ -85,7 +85,10 @@ def scan(root, assets_rel=ASSETS):
     if not os.path.isdir(assets):
         return None
     top = sorted(os.listdir(assets))
-    skipped = [e for e in top if e.startswith('.') or e.endswith('.md')]
+    # ٢٠ ديسمبر ٢٠٢٦ — `docs/` توثيق مش محتوى بيتعرض، وملفات `.md` كمان. الفحص كان
+    # بيفشل على `docs` (المواصفات والحالات) وهي مش داخلة الحزمة أصلًا.
+    DOC_DIRS = {'docs'}
+    skipped = [e for e in top if e.startswith('.') or e.endswith('.md') or e in DOC_DIRS]
     # ٢٠ ديسمبر ٢٠٢٦ — الفحص على مستويين: `sounds/` مقروء (sounds.json) و`sounds/adhkar/`
     # جواه ١٢٦ ملف صوت مفيش قارئ. الفحص على أول مستوى لوحده كان بيغطّي العيب ده.
     entries = [e for e in top if e not in skipped]
