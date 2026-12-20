@@ -98,7 +98,12 @@ class PrayNewMuslim : Fragment() {
             }
         }
 
-        Content.empty(ctx, col, "دروس البرنامج (40 يومًا)", "new-muslim")
+        // ٢٠ ديسمبر ٢٠٢٦ — كان بينادي Content.empty بلا شرط، فبطاقة «المحتوى محتاج مصدر»
+        // بتظهر دايمًا حتى لو الملف مليان. التلاتة التانية (PrayFiqhBab · PrayRulings · PraySeerah)
+        // محروسين بـif على القايمة الفاضية — ده بقى بنفس الحارس.
+        if (Content.load(ctx, "new-muslim").isEmpty()) {
+            Content.empty(ctx, col, "دروس البرنامج (40 يومًا)", "new-muslim")
+        }
         col.addView(B2.note(ctx, "ضغطة بتفتح الشاشة المرتبطة بالفعل، وضغطة طويلة بتعلّم اليوم كـ«خلّصته». المحتوى المكتوب لكل يوم بينزل في ملف المسلم الجديد بمصدره."))
     }
 }
