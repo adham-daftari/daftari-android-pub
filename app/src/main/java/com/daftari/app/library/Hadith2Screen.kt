@@ -122,8 +122,18 @@ class Hadith2Screen : Fragment() {
     private fun recordCard(r: Hadith2.Rec, prefs: Prefs): View {
         val ctx = requireContext()
         val card = Ui.card(ctx)
+        // ٢٠ ديسمبر ٢٠٢٦ — الرقم المعروض هو رقم **سنّة.كوم** من `HadithMap`، مش رقم الملف.
+        // رقم الملف متسلسل (مسلم لحد ٧٥٦٣ وسنّة.كوم لحد ٣٠٣٣)، فطبعه كان بيسند الحديث لنبي ﷺ
+        // برقم غلط. والرقم اللي مش في الجدول ما يتطبعش خالص.
+        val map = HadithMap.entry(ctx, r.book, r.number)
+        val mapped = map != null && map.mapped && map.number != null
+        val headText = when {
+            mapped -> Hadith2.bookTitle(r.book) + " · حديث " + U.digits(map!!.number!!, prefs.arabicDigits)
+            HadithMap.available(ctx, r.book) -> "الرقم ده مش موجود في المصدر — ما بنطبعش رقم من عندنا"
+            else -> "رقم " + U.digits("${r.number}", prefs.arabicDigits)
+        } + (if (r.variant > 1) " • رواية " + U.digits("${r.variant}", prefs.arabicDigits) else "")
         val head = TextView(ctx).apply {
-            text = "رقم " + U.digits("${r.number}", prefs.arabicDigits) + (if (r.variant > 1) " • رواية " + U.digits("${r.variant}", prefs.arabicDigits) else "")
+            text = headText
             textSize = 12f
             setTextColor(resources.getColor(R.color.muted, null))
         }

@@ -132,7 +132,10 @@ class HadithIndexScreen : Fragment() {
         if (inBab.isEmpty()) { col.addView(Ui.muted(ctx, "لا توجد أحاديث معروضة في هذا الباب.")); return }
         for (r in inBab.sortedWith(compareBy({ it.number }, { it.variant }))) {
             val card = Ui.card(ctx)
-            card.addView(Ui.muted(ctx, "رقم " + n(r.number, prefs) + (if (r.variant > 1) " • رواية " + n(r.variant, prefs) else "")))
+            // ٢٠ ديسمبر ٢٠٢٦ — رقم سنّة.كوم من `HadithMap`، والرقم غير المربوط بيقول إنه مش في المصدر.
+            val numLabel = HadithMap.label(ctx, r.book, r.number) { U.digits(it, prefs.arabicDigits) }
+                ?: ("رقم " + n(r.number, prefs))
+            card.addView(Ui.muted(ctx, numLabel + (if (r.variant > 1) " • رواية " + n(r.variant, prefs) else "")))
             card.addView(Ui.body(ctx, r.text, 15f))
             if (!r.displayNote.isNullOrBlank()) card.addView(Ui.muted(ctx, r.displayNote))
             card.addView(Ui.source(ctx, Hadith2.bookTitle(r.book) + " • " + r.kitab + (if (!r.bab.isNullOrBlank()) " • " + r.bab else "")))

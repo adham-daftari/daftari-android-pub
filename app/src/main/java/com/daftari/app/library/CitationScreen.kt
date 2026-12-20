@@ -112,7 +112,9 @@ class CitationScreen : Fragment() {
             val inKitab = all.filter { it.kitab == k }.sortedBy { it.number }
             if (inKitab.isEmpty()) { col.addView(Ui.muted(ctx, "مفيش أحاديث معروضة في الكتاب ده.")); return }
             for (x in inKitab) {
-                val head = "حديث " + U.digits("${x.number}", prefs.arabicDigits) + " · " + com.daftari.app.U.clipAtWord(x.text, 48)
+                val numLabel = HadithMap.label(ctx, x.book, x.number) { U.digits(it, prefs.arabicDigits) }
+                    ?: ("حديث " + U.digits("${x.number}", prefs.arabicDigits))
+                val head = numLabel + " · " + com.daftari.app.U.clipAtWord(x.text, 48)
                 col.addView(Ui.button(ctx, head) { rec = x; draw() })
             }
             return
@@ -122,11 +124,26 @@ class CitationScreen : Fragment() {
         // عناوين الكتب في `library2` مش موثوقة: كتاب الطلاق فيه ٩٨ حديث بأرقام من ١ لـ٥٠٣٥،
         // وكتاب الإكراه ١٣ حديث من ٧ لـ٦٥٥٢. فالإحالة ما بتحملش اسم باب لحد ما تبقى عندنا
         // خريطة أبواب صح — إحالة بلا باب أأمن من إحالة بباب غلط بتتنسخ في ورقة.
+        // ٢٠ ديسمبر ٢٠٢٦ — الإحالة بقت من `HadithMap`: رقم سنّة.كوم + الكتاب البابي + الباب.
+        // قبل كده كانت بتطبع رقم الملف الخام، ورقم الملف متسلسل — يعني «صحيح مسلم ٢٠٠٠»
+        // في الإحالة = ٨٦٣ في المصدر. والرقم اللي مش في الجدول ما بيتطبعش.
+        val map = HadithMap.entry(ctx, r.book, r.number)
+        val mapped = map != null && map.mapped && map.number != null
+        if (!mapped && HadithMap.available(ctx, r.book)) {
+            val card = Ui.card(ctx)
+            card.addView(Ui.muted(ctx, "الإحالة متوقفة"))
+            card.addView(Ui.body(ctx, "الرقم ده مش موجود في المصدر — ما بنولّدش إحالة برقم مش متحقَّق.", 15f))
+            col.addView(card)
+            cardSource(ctx, r)
+            return
+        }
+        fun strip(v: String?, prefix: String): String? =
+            v?.trim()?.removePrefix(prefix)?.trim()?.takeIf { it.isNotEmpty() }
         val ref = CitationFormat.Ref(
             collection = Hadith2.bookTitle(r.book),
-            number = U.digits("${r.number}", prefs.arabicDigits),
-            kitab = null,
-            bab = null,
+            number = if (mapped) U.digits(map!!.number!!, prefs.arabicDigits) else "",
+            kitab = strip(map?.kitab, "كتاب "),
+            bab = strip(map?.bab, "باب "),
             continuousNo = null,
             edition = null
         )
@@ -146,7 +163,8 @@ class CitationScreen : Fragment() {
             col.addView(card)
         }
         CitationFormat.missingEditionNote(ref)?.let { col.addView(Ui.muted(ctx, it)) }
-        col.addView(Ui.muted(ctx, "الإحالة بلا اسم باب: عناوين الأبواب في الملف ده مش موثوقة، واسم باب غلط أوحش من مفيش."))
+        if (ref.bab.isNullOrBlank())
+            col.addView(Ui.muted(ctx, "الإحالة بلا اسم باب: مفيش باب في الجدول للرقم ده، واسم باب غلط أوحش من مفيش."))
         cardSource(ctx, r)
     }
 

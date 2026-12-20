@@ -94,6 +94,10 @@ object Hadith2 {
     fun records(ctx: Context, id: String): List<Rec> {
         cache.get(id)?.let { return it }
         val skip = exclusions(ctx)
+        // ٢٠ ديسمبر ٢٠٢٦ — الأبواب وأرقام سنّة.كوم من `HadithMap` (مصدرها `daftari-data`).
+        // السجلات في الحزمة `bab = null` لكل الـ٧٥٨٠، فالفهرس كان بيعرض «بلا باب» لكل كتاب بابي.
+        val map = HadithMap.entries(ctx, id)
+        var filledBab = 0
         val out = ArrayList<Rec>()
         try {
             val js = JSONObject(ctx.assets.open("library2/$id.json").bufferedReader(Charsets.UTF_8).use { it.readText() })
@@ -105,11 +109,14 @@ object Hadith2 {
                 val variant = o.optInt("variant", 1)
                 if (skip.contains(key(kitab, number, variant))) continue
                 val note = o.optString("display_note").takeIf { it.isNotBlank() }
+                val ownBab = o.optString("bab").takeIf { it.isNotBlank() && it != "null" }
+                val mapBab = if (ownBab == null) map[number]?.bab else null
+                if (ownBab == null && mapBab != null) filledBab++
                 out.add(
                     Rec(
                         book = id,
                         kitab = kitab,
-                        bab = o.optString("bab").takeIf { it.isNotBlank() && it != "null" },
+                        bab = ownBab ?: mapBab,
                         number = number,
                         variant = variant,
                         text = o.optString("text"),
@@ -118,6 +125,11 @@ object Hadith2 {
                 )
             }
         } catch (e: Throwable) { CrashGuard.log(e); failed.add(id) }
+        android.util.Log.e(
+            "HADITH_MAP",
+            "book=" + id + " map_entries=" + map.size + " records=" + out.size + " babs_from_map=" + filledBab +
+                " available=" + HadithMap.available(ctx, id)
+        )
         // تحميل فاشل ما بيتخزّنش: لو الملف اتصلّح أو الحزمة نزلت، إعادة الفتح بتقرا تاني.
         if (!failed.contains(id)) cache.put(id, out)
         return out
