@@ -39,6 +39,41 @@ object Ui {
         text = t; textSize = 22f; setTextColor(ctx.resources.getColor(R.color.gold_text, null)); gravity = Gravity.CENTER; setPadding(0, dp(ctx, 4), 0, dp(ctx, 4))
         try { typeface = ctx.resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {}
     }
+    /**
+     * ٢٠ ديسمبر ٢٠٢٦ — **مكوّنات سطح كحلي.**
+     * `title` و`muted` و`buttonSecondary` مضبوطين على صفحة **كريمية**: `gold_text` و`ink`
+     * و`muted` كلهم ألوان غامقة. على صفحة كحلي (`DesignTokens.BG`) التباين المقاس:
+     * `gold_text` **١٫٥٤:١** · `ink` **١٫٢٠:١** · `muted` **٢٫٥١:١** — التلاتة مش مقروءة،
+     * والحد الأدنى ٤٫٥ لنص عادي و٣ لنص كبير.
+     * الشاشات اللي بتحط خلفيتها الكحلي بنفسها (`HadithIndexScreen` · `Hadith2Screen`)
+     * لازم تستعمل الدوال دي، مش الأصلية. المقابل المقاس على الكحلي:
+     * `gold` **٧٫٧٢:١** · `c_muted` **٨٫٦٠:١** · `cream` **١٦٫٥٨:١**.
+     */
+    fun titleOnDark(ctx: Context, t: String) = TextView(ctx).apply {
+        text = t; textSize = 22f; gravity = Gravity.CENTER
+        setTextColor(ctx.resources.getColor(R.color.c_gold, null))
+        setPadding(0, dp(ctx, 4), 0, dp(ctx, 4))
+        try { typeface = ctx.resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {}
+    }
+
+    fun mutedOnDark(ctx: Context, t: String) = TextView(ctx).apply {
+        text = t; textSize = 12.5f
+        setTextColor(ctx.resources.getColor(R.color.c_muted, null))
+        setPadding(0, dp(ctx, 2), 0, dp(ctx, 2))
+    }
+
+    fun buttonSecondaryOnDark(ctx: Context, t: String, f: () -> Unit) = TextView(ctx).apply {
+        text = t; textSize = 15f; gravity = Gravity.CENTER
+        setTextColor(ctx.resources.getColor(R.color.cream, null)); isClickable = true; tag = "secondary"
+        background = android.graphics.drawable.GradientDrawable().apply {
+            setColor(0x00000000); cornerRadius = dp(ctx, 22).toFloat()
+            setStroke(dp(ctx, 2), ctx.resources.getColor(R.color.c_gold, null))
+        }
+        setPadding(dp(ctx, 20), dp(ctx, 12), dp(ctx, 20), dp(ctx, 12))
+        layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(ctx, 10) }
+        setOnClickListener { try { f() } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) } }
+    }
+
     fun card(ctx: Context, gold: Boolean = false, strokeColor: Int? = null): LinearLayout = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL
         // عمق (١٧ ديسمبر ٢٠٢٦): الكارت بيطلع درجة عن الورق (تدرّج أبيض ← كريمي) وظل ناعم تحته

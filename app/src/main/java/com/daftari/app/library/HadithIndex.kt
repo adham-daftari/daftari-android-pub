@@ -11,6 +11,20 @@ object HadithIndex {
 
     const val NO_BAB = "بلا باب"
 
+    /**
+     * ٢٠ ديسمبر ٢٠٢٦ — عنوان الباب اللي المصدر سايبه «باب» لوحده.
+     * قرار صاحبه: **يتعرض، ويتكتب «بلا عنوان في المصدر»** — مش يختفي (٦ أحاديث بتختفي)
+     * ومش يتألّه له عنوان. ده وصف للحالة مش عنوان مخترع.
+     */
+    const val BARE_BAB = "بلا عنوان في المصدر"
+
+    private val TASHKEEL = Regex("[\u064B-\u065F\u0670\u06D6-\u06ED]")
+
+    fun babLabel(name: String): String {
+        val bare = TASHKEEL.replace(name, "").trim().trimEnd('.', '۔', ' ')
+        return if (bare == "باب") BARE_BAB else name
+    }
+
     /** باب واحد وعدد أحاديثه. */
     data class Bab(val name: String, val count: Int)
 

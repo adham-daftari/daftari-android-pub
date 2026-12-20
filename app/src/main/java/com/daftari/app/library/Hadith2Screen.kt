@@ -88,21 +88,21 @@ class Hadith2Screen : Fragment() {
         val ctx = requireContext()
         val prefs = Prefs(ctx)
         col.removeAllViews()
-        col.addView(Ui.title(ctx, Hadith2.bookTitle(bookId)))
+        col.addView(Ui.titleOnDark(ctx, Hadith2.bookTitle(bookId)))
         val k = kitab
         if (k == null) {
             val all = Hadith2.records(ctx, bookId)
             // ٢٠ ديسمبر ٢٠٢٦: ملف الكتاب الناقص بيقول إنه ناقص — مش «٠ حديث معروض».
             if (Hadith2.missing(bookId)) {
-                col.addView(Ui.muted(ctx, "تعذّر قراءة ملف أحاديث الكتاب ده من النسخة. ده نقص في النسخة نفسها مش في استخدامك — جرّب تقفل التطبيق وتفتحه تاني."))
+                col.addView(Ui.mutedOnDark(ctx, "تعذّر قراءة ملف أحاديث الكتاب ده من النسخة. ده نقص في النسخة نفسها مش في استخدامك — جرّب تقفل التطبيق وتفتحه تاني."))
                 return
             }
-            col.addView(Ui.muted(ctx, "الأحاديث المعروضة " + com.daftari.app.ArCount.count(all.size.toLong(), "حديث واحد", "حديثان", "أحاديث", "حديثًا", prefs.arabicDigits) + "، " + numbering(all, prefs)))
+            col.addView(Ui.mutedOnDark(ctx, "الأحاديث المعروضة " + com.daftari.app.ArCount.count(all.size.toLong(), "حديث واحد", "حديثان", "أحاديث", "حديثًا", prefs.arabicDigits) + "، " + numbering(all, prefs)))
             // ١٩ ديسمبر ٢٠٢٦ — الكتاب الناقص بيقول إنه ناقص. النص من `book_status.notice`.
             Hadith2.status(ctx, bookId)?.let { st ->
                 // ٢٠ ديسمبر ٢٠٢٦ — الإشعار جاي من `flags.json` بأرقام لاتينية («9 من 7589»)
                 // وبيتعرض خام في واجهة عربية. الأرقام تمر على U.digits زي أي رقم مرئي.
-                if (!st.complete) col.addView(Ui.muted(ctx, U.digits(st.notice, prefs.arabicDigits)))
+                if (!st.complete) col.addView(Ui.mutedOnDark(ctx, U.digits(st.notice, prefs.arabicDigits)))
             }
             for ((name, n) in Hadith2.kitabs(ctx, bookId)) {
                 col.addView(Ui.button(ctx, name + "  (" + U.digits("$n", prefs.arabicDigits) + ")") {
@@ -110,16 +110,16 @@ class Hadith2Screen : Fragment() {
                 })
             }
         } else {
-            col.addView(Ui.muted(ctx, "الكتاب: " + k))
+            col.addView(Ui.mutedOnDark(ctx, "الكتاب: " + k))
             // «رجوع» ثانوي دائمًا — الأساسي للفعل اللي الشاشة موجودة عشانه.
-            col.addView(Ui.buttonSecondary(ctx, "رجوع إلى الأبواب") { kitab = null; draw() })
+            col.addView(Ui.buttonSecondaryOnDark(ctx, "رجوع إلى الأبواب") { kitab = null; draw() })
             // نفس مقارنة HadithIndexScreen:113 (بـ`trim`) — كانت هنا بلا `trim`،
             // فنفس الصف بيتطابق في شاشة وبيفشل في التانية.
             val recs = Hadith2.records(ctx, bookId).filter { it.kitab.trim() == k.trim() }
             // العنوان فوق بيقول «الكتاب: k» — فالمستخدم في مستوى الكتاب مش الباب.
             if (Hadith2.missing(bookId)) {
-                col.addView(Ui.muted(ctx, "تعذّر قراءة ملف أحاديث الكتاب ده من النسخة — ده نقص في النسخة مش في استخدامك."))
-            } else if (recs.isEmpty()) col.addView(Ui.muted(ctx, "الكتاب مقروء ومفيش فيه أحاديث في الباب ده."))
+                col.addView(Ui.mutedOnDark(ctx, "تعذّر قراءة ملف أحاديث الكتاب ده من النسخة — ده نقص في النسخة مش في استخدامك."))
+            } else if (recs.isEmpty()) col.addView(Ui.mutedOnDark(ctx, "الكتاب مقروء ومفيش فيه أحاديث في الباب ده."))
             for (r in recs) col.addView(recordCard(r, prefs))
         }
     }

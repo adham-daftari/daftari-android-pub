@@ -84,6 +84,24 @@ object ContrastTest {
         }
     }
 
+    /**
+     * ٢٠ ديسمبر ٢٠٢٦ — **نص على صفحة كحلي.**
+     * الشاشات اللي بتحط خلفيتها `DesignTokens.BG` بنفسها كانت بتستخدم مكوّنات مضبوطة على
+     * ورق كريمي: `gold_text` طلع **١٫٥٤:١** و`ink` **١٫٢٠:١** و`muted` **٢٫٥١:١** على الكحلي —
+     * عنوان الشاشة وزرار «رجوع» كانوا مش مقروءين، وده اللي شافه صاحب التطبيق في اللقطات.
+     * التست ده بيقفل الصنف: الغامق **ممنوع** على الكحلي، والفاتح **لازم** يعدّي AA.
+     */
+    private fun textOnNavyPageMeetsAa() {
+        for (t in listOf("cream", "c_gold", "c_muted")) {
+            val r = ratio(t, "c_bg")
+            check("نص على كحلي: $t على c_bg = ${"%.2f".format(r)} (>= 4.5)", r >= ColorStudio.AA_NORMAL)
+        }
+        for (t in listOf("gold_text", "ink", "muted")) {
+            val r = ratio(t, "c_bg")
+            check("ممنوع كنص على كحلي: $t على c_bg = ${"%.2f".format(r)} (< 4.5)", r < ColorStudio.AA_NORMAL)
+        }
+    }
+
     // --------------------------------------- نص كبير وأيقونات: ٣ على الأقل
     private fun largeTextAndIconsMeet3() {
         val rows = listOf(
@@ -134,6 +152,7 @@ object ContrastTest {
         C = colors()
         contrastMathMatchesTheWcagReference()
         normalTextMeetsAaOnEverySurface()
+        textOnNavyPageMeetsAa()
         largeTextAndIconsMeet3()
         goldAndAccentAreFillsNotText()
         navBarInactiveIconMeets3()

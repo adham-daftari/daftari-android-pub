@@ -74,13 +74,13 @@ class HadithIndexScreen : Fragment() {
         val ctx = requireContext()
         val prefs = Prefs(ctx)
         col.removeAllViews()
-        col.addView(Ui.title(ctx, "فهرس الأبواب والموضوعات"))
-        col.addView(Ui.muted(ctx, "الفهرس مبني على بيانات الأحاديث المعروضة نفسها: الكتاب ثم الكتاب البابي ثم الباب."))
+        col.addView(Ui.titleOnDark(ctx, "فهرس الأبواب والموضوعات"))
+        col.addView(Ui.mutedOnDark(ctx, "الفهرس مبني على بيانات الأحاديث المعروضة نفسها: الكتاب ثم الكتاب البابي ثم الباب."))
 
         val b = book
         if (b == null) {
             val index = HadithIndex.build(Hadith2.BOOKS.flatMap { records(ctx, it) })
-            if (index.isEmpty()) { col.addView(Ui.muted(ctx, "مفيش أحاديث معروضة لبناء فهرس.")); return }
+            if (index.isEmpty()) { col.addView(Ui.mutedOnDark(ctx, "مفيش أحاديث معروضة لبناء فهرس.")); return }
             for (bk in index) {
                 // ١٩ ديسمبر ٢٠٢٦ — الكتاب الناقص يبان من برّه، مش بس جوه.
                 val st = Hadith2.status(ctx, bk.id)
@@ -95,13 +95,13 @@ class HadithIndexScreen : Fragment() {
         col.addView(Ui.heading(ctx, Hadith2.bookTitle(b)))
         // ٢٠ ديسمبر ٢٠٢٦ — نفس إصلاح Hadith2Screen: الإشعار بأرقام لاتينية من `flags.json`.
         Hadith2.status(ctx, b)?.let { st ->
-            if (!st.complete) col.addView(Ui.muted(ctx, U.digits(st.notice, Prefs(ctx).arabicDigits)))
+            if (!st.complete) col.addView(Ui.mutedOnDark(ctx, U.digits(st.notice, Prefs(ctx).arabicDigits)))
         }
-        col.addView(Ui.buttonSecondary(ctx, "رجوع إلى الكتب") { book = null; kitab = null; bab = null; draw() })
+        col.addView(Ui.buttonSecondaryOnDark(ctx, "رجوع إلى الكتب") { book = null; kitab = null; bab = null; draw() })
 
         val recs = records(ctx, b)
         val index = HadithIndex.build(recs).firstOrNull { it.id == b }
-        if (index == null) { col.addView(Ui.muted(ctx, "مفيش أحاديث معروضة في هذا الكتاب.")); return }
+        if (index == null) { col.addView(Ui.mutedOnDark(ctx, "مفيش أحاديث معروضة في هذا الكتاب.")); return }
 
         val k = kitab
         if (k == null) {
@@ -113,26 +113,27 @@ class HadithIndexScreen : Fragment() {
             return
         }
 
-        col.addView(Ui.muted(ctx, "الكتاب البابي: " + k))
-        col.addView(Ui.buttonSecondary(ctx, "رجوع إلى الكتب البابية") { kitab = null; bab = null; draw() })
+        col.addView(Ui.mutedOnDark(ctx, "الكتاب البابي: " + k))
+        col.addView(Ui.buttonSecondaryOnDark(ctx, "رجوع إلى الكتب البابية") { kitab = null; bab = null; draw() })
         val kb = index.kitabs.firstOrNull { it.name == k }
-        if (kb == null) { col.addView(Ui.muted(ctx, "مفيش أبواب في هذا الكتاب البابي.")); return }
+        if (kb == null) { col.addView(Ui.mutedOnDark(ctx, "مفيش أبواب في هذا الكتاب البابي.")); return }
 
         val bb = bab
         if (bb == null) {
             for (x in kb.babs) {
-                col.addView(Ui.button(ctx, x.name + "  (" + n(x.count, prefs) + ")") { bab = x.name; draw() })
+                // الاسم المعروض ممكن يكون «بلا عنوان في المصدر»؛ والقيمة المخزّنة تفضل زي ما هي.
+                col.addView(Ui.button(ctx, HadithIndex.babLabel(x.name) + "  (" + n(x.count, prefs) + ")") { bab = x.name; draw() })
             }
             return
         }
 
-        col.addView(Ui.muted(ctx, "الباب: " + bb))
-        col.addView(Ui.buttonSecondary(ctx, "رجوع إلى الأبواب") { bab = null; draw() })
+        col.addView(Ui.mutedOnDark(ctx, "الباب: " + HadithIndex.babLabel(bb)))
+        col.addView(Ui.buttonSecondaryOnDark(ctx, "رجوع إلى الأبواب") { bab = null; draw() })
         val inBab = recs.filter {
             it.kitab.trim() == k.trim() &&
                 (it.bab?.trim()?.takeIf { s -> s.isNotEmpty() } ?: HadithIndex.NO_BAB) == bb
         }
-        if (inBab.isEmpty()) { col.addView(Ui.muted(ctx, "لا توجد أحاديث معروضة في هذا الباب.")); return }
+        if (inBab.isEmpty()) { col.addView(Ui.mutedOnDark(ctx, "لا توجد أحاديث معروضة في هذا الباب.")); return }
         for (r in inBab.sortedWith(compareBy({ it.number }, { it.variant }))) {
             val card = Ui.card(ctx)
             // ٢٠ ديسمبر ٢٠٢٦ — رقم سنّة.كوم من `HadithMap`، والرقم غير المربوط بيقول إنه مش في المصدر.
