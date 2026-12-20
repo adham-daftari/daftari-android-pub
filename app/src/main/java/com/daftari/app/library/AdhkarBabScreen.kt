@@ -37,7 +37,20 @@ class AdhkarBabScreen : Fragment() {
         val prefs = Prefs(ctx)
         val name = arguments?.getString(ARG) ?: ""
         val group = Adhkar2.groups(ctx).firstOrNull { it.name == name }
+        // ٢٠ ديسمبر ٢٠٢٦: اسم باب مش موجود كان بيرسم **صفحة فاضية بلا رسالة**
+        // (شوفناها بالعين في رن f43aab8 لما الـroute وصل مقطوع). دلوقتي بتقولها وبتدّي رجوع.
+        if (group == null) {
+            return com.daftari.app.ui.doors.RouteMissingScreen.build(
+                ctx,
+                "الباب اللي بتحاول تفتحه مش في فهرس الأذكار. يمكن الاسم اتغيّر أو الرابط قديم.",
+            ) {
+                parentFragmentManager.beginTransaction()
+                    .replace(com.daftari.app.R.id.container, Adhkar2Screen())
+                    .commitAllowingStateLoss()
+            }
+        }
         // آخر باب اتفتح — بيغذّي صف «أكمل من حيث توقفت» في فهرس الأذكار.
+        // (بيتكتب للباب الموجود بس: الاسم الغلط ما يلوّثش «أكمل من حيث توقفت».)
         if (name.isNotBlank()) prefs.putS("adh_last", name)
         val col = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL

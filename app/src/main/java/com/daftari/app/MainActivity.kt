@@ -145,6 +145,12 @@ class MainActivity : AppCompatActivity() {
             if (!routeId.isNullOrBlank()) {
                 val f = com.daftari.app.ui.doors.Routes.open(routeId)
                 if (f != null) { openUnit(f); return }
+                // ٢٠ ديسمبر ٢٠٢٦: مسار مش معروف كان بيعدّي من هنا ويسكت، فيقف التطبيق
+                // على الشاشة اللي قبله (أو صفحة فاضية) من غير ما يقول حاجة.
+                openUnit(com.daftari.app.ui.doors.RouteMissingScreen.make(
+                    detail = "المسار اللي بتحاول تفتحه مش معروف في التطبيق. يمكن الاسم اتغيّر أو الرابط قديم."
+                ))
+                return
             }
         } catch (e: Throwable) { CrashGuard.log(e) }
         try { when (i?.getStringExtra("tab")) {
