@@ -9,7 +9,7 @@
 | السكربت | الملف اللي بيعدّله في المصدر | التغيير اللي بيمثله | الحالة |
 |---|---|---|---|
 | `.github/scripts/apply_placement_delta.py` | `placement.json` (شبكة الأبواب/الشاشات) | ٧ مداخل ناقصة: AdhkarSections · K07Rulings · Quran049 · Quran074 · Quran078 · Quran082 · Quran442 | مؤقت |
-| `.github/scripts/apply_adhkar_corrections.py` | `library2/adhkar.json` | ١١ تصحيحًا: إحالة (041 · 033 · 039 · 022 · 087) · درجة (005 · 086 · 113) · نوع نص (004) · رابط (013) · ملاحظة درجة (033). الملف `adhkar-corrections.json` = v3، sha256 `b5d3c997…` | مؤقت |
+| `.github/scripts/apply_adhkar_corrections.py` | `library2/adhkar.json` | ١٢ تصحيحًا: إحالة (041 · 033 · 039 · 022 · 087 · 097) · درجة (005 · 086 · 113) · نوع نص (004) · رابط (013) · ملاحظة درجة (033). الملف `adhkar-corrections.json` = v4، sha256 `1a4c8d96…` | مؤقت |
 | `.github/scripts/apply_asset_bridge.py` | أي ملف تحت `assets/` | ١٥ ملف `library2/*.json` + `arabic-guard-rules.json` + `covers/*.jpg` (١٢ غلاف) | مؤقت |
 
 ## قواعد السكربتات دي
