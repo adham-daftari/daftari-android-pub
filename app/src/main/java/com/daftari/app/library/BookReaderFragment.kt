@@ -91,6 +91,8 @@ class BookReaderFragment : Fragment() {
         }
         sv = ScrollView(ctx).apply { isFillViewport = true; addView(col) }
         root.addView(sv, LinearLayout.LayoutParams(-1, 0, 1f))
+        // ٢٠٢٦/١٢/٢٠ — مفتاح الألوان تحت الصفحة: كل نوع نص ولونه، بنفس الألوان المستخدمة.
+        root.addView(colorKey())
 
         total = try { store?.bookRecordCount(bookId) ?: 0 } catch (e: Throwable) { CrashGuard.log(e); 0 }
         // الموضع: من الـarguments لو جاي من نتيجة بحث، وإلا المحفوظ.
@@ -144,14 +146,74 @@ class BookReaderFragment : Fragment() {
         textDirection = View.TEXT_DIRECTION_RTL
     }
 
+    /**
+     * ٢٠٢٦/١٢/٢٠ — اللون من **نوع النص** مش من شكل السطر:
+     * آية كاملة → لون الآية · حديث → لون الحديث · اللي نوعه مش معروف → لون المتن.
+     * والآية اللي جوّه حديث/متن واسم النبي ﷺ بيتلوّنوا جوّه السطر من [TextKinds].
+     */
     private fun recordView(t: String): View = TextView(requireContext()).apply {
-        text = t; textSize = 17f
-        setTextColor(resources.getColor(R.color.ink, null))
+        val ctx = requireContext()
+        val kind = try { TextKinds.kindOf(ctx, t) } catch (e: Throwable) { CrashGuard.log(e); TextKinds.Kind.MATN }
+        val base = when (kind) {
+            TextKinds.Kind.AYAH -> resources.getColor(R.color.reader_ayah, null)
+            TextKinds.Kind.HADITH -> resources.getColor(R.color.reader_hadith, null)
+            else -> resources.getColor(R.color.ink, null)
+        }
+        text = try { TextKinds.marked(ctx, t, base) } catch (e: Throwable) { CrashGuard.log(e); t }
+        // سطر قياس واحد لكل سجل: الفحص بيعدّ الأنواع من اللوج مش من اللقطة.
+        android.util.Log.e("READER_KIND", "kind=" + kind.name + " len=" + t.length)
+        textSize = 17f
+        setTextColor(base)
         try { typeface = resources.getFont(R.font.amiri) } catch (e: Throwable) {}
         setLineSpacing(dp(4).toFloat(), 1.3f)
         setPadding(0, dp(4), 0, dp(10))
         layoutDirection = View.LAYOUT_DIRECTION_RTL
         textDirection = View.TEXT_DIRECTION_RTL
+    }
+
+    /** مفتاح الألوان: نقطة بلون النوع + اسمه، في سطر بيلف لو المساحة ضاقت. */
+    private fun colorKey(): View {
+        val ctx = requireContext()
+        val box = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(6), dp(14), dp(10))
+            setBackgroundColor(resources.getColor(R.color.soft, null))
+        }
+        box.addView(TextView(ctx).apply {
+            text = "مفتاح الألوان"; textSize = 11f
+            setTextColor(resources.getColor(R.color.muted, null))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        })
+        val row = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val items = arrayOf(
+            "عنوان" to R.color.heading,
+            "آية" to R.color.reader_ayah,
+            "حديث" to R.color.reader_hadith,
+            "اسم النبي ﷺ" to R.color.reader_prophet,
+            "متن" to R.color.ink)
+        for ((label, colorRes) in items) {
+            val chip = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, 0, dp(12), 0)
+            }
+            chip.addView(View(ctx).apply {
+                setBackgroundColor(resources.getColor(colorRes, null))
+                layoutParams = LinearLayout.LayoutParams(dp(9), dp(9))
+            })
+            chip.addView(TextView(ctx).apply {
+                text = label; textSize = 11f
+                setTextColor(resources.getColor(colorRes, null))
+                setPadding(dp(4), 0, 0, 0)
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+            })
+            row.addView(chip)
+        }
+        box.addView(row)
+        return box
     }
 
     private fun updatePos() {
