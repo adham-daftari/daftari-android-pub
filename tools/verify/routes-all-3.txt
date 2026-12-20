@@ -166,3 +166,6 @@ Lib:wb_book?q=wabil
 Lib:wb_sec?q=wabil&a=0
 Lib:tafsir_sura?a=2
 Lib:mu_sura?a=2
+Sura:1
+Sura:2
+Sura:9

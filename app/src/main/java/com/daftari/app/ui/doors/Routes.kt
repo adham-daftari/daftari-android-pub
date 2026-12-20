@@ -555,6 +555,10 @@ object Routes {
         // ٢٠ ديسمبر ٢٠٢٦ — مسار الفحص بالرقم: `BooksN:1`. الاسم العربي في `adb shell` بيتقطّع،
         // والفحص كان بيفتح شاشة «مش لاقيين القسم ده» ويقول القارئ مكسور.
         // ٢٠٢٦/١٢/٢٠ — صفحة مصحف بخط الصفحة (QPC V2): `QpcPage:3`. مسار فحص للرسم الجديد.
+        // ٢١ ديسمبر ٢٠٢٦ — مسار فحص لقارئ سورة برقمها: `Sura:2`. ليه: التحقق من البسملة
+        // محتاج لقطات لسورة فيها بسملة (٢)، وسورة بلا بسملة (٩)، والفاتحة (بسملتها آية).
+        else if (id.startsWith("Sura:")) com.daftari.app.quran.SuraReaderFragment.new(
+            id.removePrefix("Sura:").toIntOrNull() ?: 1, 1)
         else if (id.startsWith("QpcPage:")) com.daftari.app.quran.QpcPageScreen.make(
             id.removePrefix("QpcPage:").toIntOrNull() ?: 3)
         else if (id.startsWith("BooksN:")) com.daftari.app.library.BooksListScreen.makeByNumber(
