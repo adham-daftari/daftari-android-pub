@@ -23,6 +23,9 @@ object Adhkar2 {
 
     /** صيغة أخرى للذكر: نصها ومصدرها كما وردا في الحزمة، بلا دمج ولا ترجيح من عندنا. */
     data class Variant(val text: String, val source: String, val number: Int?)
+    /** حكم واحد على الذكر بقائله ومصدره، زي ما وصل من المدقق. */
+    data class Ruling(val grade: String, val by: String, val source: String, val url: String)
+
     data class Entry(
         val id: String,
         val section: String,
@@ -57,7 +60,14 @@ object Adhkar2 {
          * بيتعرض «الدرجة تحت المراجعة» ومش بيتحسب صحيح بالتقادم.
          */
         val grade: String = "",
-        val grader: String = ""
+        val grader: String = "",
+        /**
+         * ٢٠ ديسمبر ٢٠٢٦ — **كل** الأحكام على الذكر لما يكون فيه خلاف. `hisn-209` عليه
+         * تلاتة (حسن — الألباني · ضعيف — دار السلام · لم يصح — ابن العربي)، ولو الشاشة
+         * كتبت واحد بس يبقى اختارت نيابة عن المستخدم. الترتيب زي ما وصل بالحرف —
+         * مفيش ترتيب بالأقوى ولا ترجيح: ترتيب الأحكام حكم شرعي مش قرار عرض.
+         */
+        val rulings: List<Ruling> = emptyList()
     ) {
         /** النص اللي بيتعرض فعلًا: المتن، وإلا الحكاية. */
         val displayText: String get() = if (text.isNotBlank()) text else context
@@ -200,7 +210,17 @@ object Adhkar2 {
                             instruction = cleanText(e.optString("chapter_instruction")),
                             countNote = cleanText(e.optString("count_note")),
                             grade = cleanText(e.optString("grade")),
-                            grader = cleanText(e.optString("grader"))
+                            grader = cleanText(e.optString("grader")),
+                            rulings = buildList {
+                                val ra = e.optJSONArray("rulings") ?: return@buildList
+                                for (k in 0 until ra.length()) {
+                                    val r = ra.optJSONObject(k) ?: continue
+                                    val g = cleanText(r.optString("grade"))
+                                    val b = cleanText(r.optString("by"))
+                                    if (g.isBlank() || b.isBlank()) continue
+                                    add(Ruling(g, b, cleanText(r.optString("source")), r.optString("url")))
+                                }
+                            }
                         )
                     )
                 }

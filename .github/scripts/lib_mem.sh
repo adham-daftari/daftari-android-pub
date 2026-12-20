@@ -44,9 +44,11 @@ alive() { # $1 = tag
 }
 
 open_route() { # $1 = route
+  # ٢٠ ديسمبر ٢٠٢٦: أسماء الأبواب فيها فراغات وتشكيل، و`adb shell` بيبعت الأمر كنص واحد
+  # للشل على الجهاز — فالتنصيص لازم **جوه** الأمر، وإلا الاسم بيتقطّع والمسار ما يوصلش.
   adb shell am force-stop "$PKG" >/dev/null 2>&1
   sleep 2
-  adb shell am start -n "$PKG/.MainActivity" --es route "$1" >/dev/null 2>&1
+  adb shell "am start -n $PKG/.MainActivity --es route '$1'" >/dev/null 2>&1
 }
 
 # ---------- ١) البيت: خط الأساس ----------
@@ -87,6 +89,33 @@ open_route LibraryFragment
 sleep 20
 mem library_second
 alive library_second
+
+# ---------- ٤.٥) سطر الحكم: الخلاف لازم يظهر كله (٢٠ ديسمبر ٢٠٢٦) ----------
+# الحكم على الذكر معلومة دينية، والحكم الواحد على بند فيه خلاف = اختيار نيابة عن المستخدم.
+# القاضي هنا dump الشجرة (uiautomator) مش صورة: الصورة بتوري الشكل، والـdump بيوري النص.
+# المتوقع هو السطر كامل بترتيبه زي ما وصل من المدقق، وقائل كل حكم جنبه.
+grade_check() { # $1 = اسم الباب · $2 = السطر المتوقع · $3 = اسم ملف الـdump
+  open_route "AdhkarBab:$1"
+  sleep 12
+  local i hit=0
+  for i in $(seq 1 30); do
+    adb shell uiautomator dump /sdcard/g.xml </dev/null >/dev/null 2>&1
+    adb pull /sdcard/g.xml "$OUT/$3.xml" >/dev/null 2>&1
+    if grep -qF "$2" "$OUT/$3.xml" 2>/dev/null; then hit=1; break; fi
+    adb shell input swipe 540 1700 540 600 250 </dev/null >/dev/null 2>&1
+    sleep 1
+  done
+  if [ "$hit" = 1 ]; then log "GRADE_LINE ok $3 :: $2"
+  else log "GRADE_LINE MISS $3 :: $2 (دورنا ٣٠ تمريرة على الشجرة)"; fi
+  HIT=$hit
+}
+
+grade_check "مِنْ أَنْوَاعِ الْخَيْرِ وَالآدَابِ الْجَامِعَةِ" "حسن — الألباني · ضعيف — دار السلام · لم يصح — ابن العربي" grade209; g209=$HIT
+grade_check "دُعَاءُ المَرِيضِ الَّذِي يَئِسَ مِنْ حَيَاتِهِ" "صحيح — الألباني · ضعيف — دار السلام" grade152; g152=$HIT
+grade_check "الدُّعَاءُ لِمَنْ لَبِسَ ثَوْبًا جَدِيدًا" "صحيح — الألباني · ضعيف — دار السلام · أخرجه في صحيحه — ابن حبان" grade008; g008=$HIT
+found=$(( ${g209:-0} + ${g152:-0} + ${g008:-0} ))
+log "GRADES_FOUND=$found/3"
+[ "$found" = 3 ] && log "GRADES=PASS" || log "GRADES=FAIL — سطر حكم مش زي ما وصل"
 
 # ---------- ٥) الفروق ----------
 first=$(awk '/^MEM library_first /{for(i=1;i<=NF;i++) if($i ~ /^total_pss_kb=/){sub("total_pss_kb=","",$i); print $i}}' "$REPORT")

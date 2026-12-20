@@ -297,8 +297,12 @@ class AdhkarBabScreen : Fragment() {
             //   إن ده حكم حد.
             // غيرهم: الدرجة **وقائلها** لما تكون في البيانات؛ وإلا «الدرجة تحت المراجعة»
             //   بخط واضح مش باهت، لأنها معلومة المستخدم بيبني عليها.
+            // ٢٠ ديسمبر ٢٠٢٦ — الخلاف على الذكر: كل حكم بقائله، والترتيب زي ما وصل.
+            // «حسن — الألباني · ضعيف — دار السلام» كفاية، ومفيش سطر شرح ولا ترجيح.
             val gradeLine = when {
+                e.rulings.size > 1 -> e.rulings.joinToString(" · ") { it.grade + " — " + it.by }
                 e.source.contains("البخاري") || e.source.contains("مسلم") -> ""
+                e.rulings.size == 1 -> e.rulings[0].grade + " — " + e.rulings[0].by
                 e.grade.isNotBlank() && e.grader.isNotBlank() -> e.grade + " — " + e.grader
                 e.grade.isNotBlank() -> e.grade + " — القائل مش متحقق"
                 else -> "الدرجة تحت المراجعة"

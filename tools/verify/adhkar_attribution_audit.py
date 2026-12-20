@@ -93,6 +93,22 @@ def main(path):
     print("RULE3_NO_NUMBER=%d (%.1f%% of total)" % (len(no_number), pct(len(no_number))))
     print("RULE4_NO_SANAD=%d (%.1f%% of total) — بنود مفيهاش سطر تخريج في البيانات"
           % (len(no_sanad), pct(len(no_sanad))))
+    # (٥) الخلاف في الحكم: كل حكم لازم بقائله، والأحكام كلها تتعدّ — مش واحد بس.
+    # بند عليه أكتر من حكم ومعروض بحكم واحد = الشاشة اختارت نيابة عن المستخدم.
+    rul_items, rul_total, rul_noauthor, rul_single = [], 0, [], []
+    for g, e in ents:
+        rs = e.get("rulings") or []
+        if not rs:
+            continue
+        eid = str(e.get("id"))
+        rul_items.append(eid)
+        rul_total += len(rs)
+        if len(rs) == 1:
+            rul_single.append(eid)
+        for r in rs:
+            if not str(r.get("grade") or "").strip() or not str(r.get("by") or "").strip():
+                rul_noauthor.append(eid + "(حكم بلا قائل)")
+
     need = sorted(set(athar_bad) | set(composite_bad) | set(no_number))
     print("NEEDS_CORRECTION=%d of %d (%.1f%%)" % (len(need), total, pct(len(need))))
     if athar_bad:
@@ -101,6 +117,15 @@ def main(path):
         print("RULE2_IDS=" + ", ".join(composite_bad[:40]) + (" …" if len(composite_bad) > 40 else ""))
     if no_number:
         print("RULE3_IDS=" + ", ".join(no_number[:40]))
+    print("RULE5_RULINGS_ITEMS=%d RULINGS_TOTAL=%d RULINGS_NO_AUTHOR=%d SINGLE_RULING=%d"
+          % (len(rul_items), rul_total, len(rul_noauthor), len(rul_single)))
+    for g, e in ents:
+        rs = e.get("rulings") or []
+        if len(rs) > 1:
+            print("RULING_IDS %s = %s" % (e.get("id"),
+                  " · ".join("%s — %s" % (r.get("grade"), r.get("by")) for r in rs)))
+    if rul_noauthor:
+        print("RULE5_IDS=" + ", ".join(rul_noauthor))
     return 0
 
 
