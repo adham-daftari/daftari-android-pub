@@ -45,6 +45,7 @@ object Routes {
         "KhatmaScreen" to "تعليم الختمة",
         "HistoryFragment" to "دفتر الأيام",
         "AdhkarFragment" to "الأذكار",
+        "TilawaFragment" to "التسميع بالصوت",
         "SabhaFragment" to "السبحة",
         "JournalScreen" to "مفكرة الدعاء والملاحظات",
         "GreetScreen" to "بطاقات تهنئة",
@@ -580,6 +581,8 @@ object Routes {
             "CardsScreen" -> com.daftari.app.tools.CardsScreen()
             "KhatmaScreen" -> com.daftari.app.tools.KhatmaScreen()
             "HistoryFragment" -> com.daftari.app.ui.history.HistoryFragment()
+            // ٢٠ ديسمبر ٢٠٢٦ — التسميع بالصوت: المحرك كان مبني بلا شاشة ولا مسار.
+            "TilawaFragment" -> com.daftari.app.tasmee.TilawaScreen()
             "AdhkarFragment" -> com.daftari.app.library.Adhkar2Screen()
             "SabhaFragment" -> com.daftari.app.ui.misc.SabhaFragment()
             "JournalScreen" -> com.daftari.app.tools.JournalScreen.make("dua")

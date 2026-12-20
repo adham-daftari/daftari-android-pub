@@ -18,7 +18,9 @@ object TilawaStore {
     private fun sp(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     /** بينادي عليه بعد كل جلسة. warningsJson جاي من TilawaListener.onSession زي ما هو. */
-    fun recordSession(ctx: Context, passage: TilawaPassage, summary: TilawaSessionSummary, warningsJson: String) {
+    // ٢٠ ديسمبر ٢٠٢٦ — نوع الجلسة: "audio" من محرك الصوت، و"text" من شاشة النص.
+    // من غير الحقل ده، سجل التسميع مايفرقش بين جلسة سمعها وجلسة اتكتبت.
+    fun recordSession(ctx: Context, passage: TilawaPassage, summary: TilawaSessionSummary, warningsJson: String, kind: String = "audio") {
         val now = System.currentTimeMillis()
         val row = JSONObject()
             .put("t", now)
@@ -30,6 +32,7 @@ object TilawaStore {
             .put("words", summary.words)
             .put("warnings", summary.warnings)
             .put("slow", summary.abortedSlowDevice)
+            .put("kind", kind)
 
         val arr = runCatching { JSONArray(sp(ctx).getString(KEY_SESSIONS, "[]")) }.getOrElse { JSONArray() }
         arr.put(row)
