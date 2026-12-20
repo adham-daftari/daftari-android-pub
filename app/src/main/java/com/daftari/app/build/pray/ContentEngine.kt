@@ -125,6 +125,47 @@ object Content {
             setPadding(0, B2.dp(ctx, 6), 0, 0)
         })
         c.addView(B2.t(ctx, "المحتوى لسه مش موثّق", 11f, 0xFF9B2C2C.toInt(), bold = true).apply { setPadding(0, B2.dp(ctx, 4), 0, 0) })
+
+        // ---- فعل حقيقي بعد الرسالة، مش زينة ----
+        // الشكوى كانت إن الكارت بيقول «محتاج مصدر» وبيسيب المستخدم واقف. الزرارين بيفتحوا
+        // شاشتين موجودتين فعلًا ومسجّلتين في `Routes.open`. ولو مسار واحد منهم مش مسجّل،
+        // الزرار ما بيتضافش خالص: زرار ميت أسوأ من مفيش زرار.
+        val row = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, B2.dp(ctx, 8), 0, 0)
+        }
+        addAction(ctx, row, "إيه اللي مشحون؟", "TextsScreen", primary = false)
+        addAction(ctx, row, "بلّغ عن مصدر", "CorrectionsScreen", primary = true)
+        if (row.childCount > 0) c.addView(row)
+    }
+
+    /** الزرار بيتضاف بس لو مساره موجود فعلًا. */
+    private fun addAction(ctx: Context, row: LinearLayout, label: String, route: String, primary: Boolean) {
+        if (!routeOpenable(route)) return
+        val b = B2.button(ctx, label, primary) { openRoute(ctx, route) }
+        row.addView(b, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+            if (row.childCount > 0) marginStart = B2.dp(ctx, 8)
+        })
+    }
+
+    private fun routeOpenable(route: String): Boolean = try {
+        com.daftari.app.ui.doors.Routes.open(route) != null
+    } catch (e: Throwable) { CrashGuard.log(e); false }
+
+    /**
+     * يفتح مسار من `Context` مش من `Fragment`، لأن حالة الفراغ بتترسم من دالة على الـContext.
+     * بيرجع false لو مفيش Activity أو المسار مش موجود.
+     */
+    private fun openRoute(ctx: Context, route: String): Boolean {
+        val act = ctx as? androidx.fragment.app.FragmentActivity ?: return false
+        val f = try { com.daftari.app.ui.doors.Routes.open(route) } catch (e: Throwable) { CrashGuard.log(e); null } ?: return false
+        return try {
+            act.supportFragmentManager.beginTransaction()
+                .replace(com.daftari.app.R.id.container, f)
+                .addToBackStack("content-empty")
+                .commitAllowingStateLoss()
+            true
+        } catch (e: Throwable) { CrashGuard.log(e); false }
     }
 
     /** عدّاد صغير: «٣ معتمد من ١٢» — بيتعرض فوق أي قائمة محتوى. */

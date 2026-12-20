@@ -51,6 +51,27 @@ def arabic_literals(src):
     return out
 
 
+def action_targets(root):
+    """معرّفات الشاشات اللي أزرار حالة الفراغ بتفتحها في `ContentEngine.kt`."""
+    p = os.path.join(root, 'app/src/main/java/com/daftari/app/build/pray/ContentEngine.kt')
+    if not os.path.isfile(p):
+        return []
+    src = read(p)
+    ids = re.findall(r'addAction\(\s*ctx\s*,\s*row\s*,\s*"[^"]*"\s*,\s*"([A-Za-z:_.0-9]+)"', src)
+    ids += re.findall(r'openRoute\(\s*ctx\s*,\s*"([A-Za-z:_.0-9]+)"', src)
+    return ids
+
+
+def check_actions(root, existing_routes, manifest_ids):
+    """زرار بيفتح مسار مش موجود أسوأ من مفيش زرار. كل هدف لازم يكون مسجّل."""
+    errs = []
+    for rid in action_targets(root):
+        if rid in existing_routes or rid in manifest_ids:
+            continue
+        errs.append('action: حالة الفراغ بتفتح %s، ومش مسجّل لا في Routes.kt ولا في %s' % (rid, ROUTES_MD))
+    return errs
+
+
 def check_row(root, row, existing_routes, manifest_ids, routes_md):
     errs = []
     path = os.path.join(root, SRC, row['path'])
@@ -69,14 +90,17 @@ def check_row(root, row, existing_routes, manifest_ids, routes_md):
             errs.append('view: onCreateView مش بترجّع View')
 
     rid = row['route']
-    if rid in existing_routes:
-        errs.append('route: المعرّف %s مستخدم بالفعل في Routes.kt' % rid)
+    # المسار إما اتدفع خلاص في `Routes.kt` (ونفس الكلاس)، أو لسه مستني في ملف المسارات.
+    # «مستخدم في Routes.kt» مش خطأ لو بيشاور على نفس الكلاس — ده النجاح نفسه.
     if manifest_ids.count(rid) > 1:
         errs.append('route: المعرّف %s مكرر في المانيفست' % rid)
-    if not routes_md:
-        errs.append('route: %s مش موجود' % ROUTES_MD)
+    if rid in existing_routes:
+        if existing_routes[rid] != row['cls']:
+            errs.append('route: %s في Routes.kt بيشاور على %s مش %s' % (rid, existing_routes[rid], row['cls']))
+    elif not routes_md:
+        errs.append('route: %s مش في Routes.kt و%s مش موجود' % (rid, ROUTES_MD))
     elif not re.search(r'^\|\s*`?%s`?\s*\|[^\n]*%s' % (re.escape(rid), re.escape(row['cls'])), routes_md, re.M):
-        errs.append('route: %s مش مسجّل في %s بنفس الكلاس' % (rid, ROUTES_MD))
+        errs.append('route: %s مش في Routes.kt ولا مسجّل في %s بنفس الكلاس' % (rid, ROUTES_MD))
 
     lits = arabic_literals(src)
     if len(lits) < 6:
@@ -96,12 +120,16 @@ def run(root, quiet=False):
     if not rows:
         print('UNKNOWN: المانيفست فاضي')
         return 2, []
-    existing = set()
+    existing = {}
     kt = os.path.join(root, ROUTES_KT)
     if os.path.isfile(kt):
         src = read(kt)
         oi = src.find('fun open(')
-        existing = set(re.findall(r'"([A-Za-z:_.0-9]+)"\s*->\s*com\.daftari\.', src[oi:]))
+        for m in re.finditer(r'"([A-Za-z:_.0-9]+)"\s*->\s*(com\.daftari\.[A-Za-z0-9_.]+)', src[oi:]):
+            parts = m.group(2).split('.')
+            if parts[-1][:1].islower() and len(parts) > 1:
+                parts = parts[:-1]
+            existing[m.group(1)] = parts[-1]
     md_path = os.path.join(root, ROUTES_MD)
     routes_md = read(md_path) if os.path.isfile(md_path) else ''
     ids = [r['route'] for r in rows]
@@ -109,6 +137,9 @@ def run(root, quiet=False):
     for r in rows:
         errs = check_row(root, r, existing, ids, routes_md)
         out.append({'item': r['item'], 'route': r['route'], 'cls': r['cls'], 'errors': errs})
+    act_errs = check_actions(root, existing, ids)
+    if act_errs:
+        out.append({'item': 'ACTIONS', 'route': '-', 'cls': 'Content.empty', 'errors': act_errs})
     fails = [o for o in out if o['errors']]
     if not quiet:
         print('root: %s · شاشات: %d · عدّت: %d · فشلت: %d' % (root, len(out), len(out) - len(fails), len(fails)))

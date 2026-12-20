@@ -20,6 +20,7 @@
 "Quran078" -> com.daftari.app.build.quran.Quran078()
 "Quran082" -> com.daftari.app.build.quran.Quran082()
 "Quran442" -> com.daftari.app.build.quran.Quran442()
+"TextsScreen" -> com.daftari.app.library.TextsScreen()
 ```
 
 وتحتهم في `labels`:
@@ -32,6 +33,7 @@
 "Quran078" to "لغة القرآن",
 "Quran082" to "ميزان الحسنات",
 "Quran442" to "خطط التدبر",
+"TextsScreen" to "عن النصوص",
 ```
 
 ## الجدول
@@ -45,6 +47,7 @@
 | Quran078 | Quran078 | لغة القرآن | quran | القرآن | تكرار المفردات محسوب من نص المصحف، وأول موضع شاهد |
 | Quran082 | Quran082 | ميزان الحسنات | worship | العبادة | أرقام أسبوعية وشهرية من سجلات المستخدم نفسه |
 | Quran442 | Quran442 | خطط التدبر | quran | القرآن | أيام الخطة ومقاطعها؛ **ومربوط بالفعل من تصنيف «خطط التدبر» في `QuranBatch5.kt:55` بمسار `Quran442` اللي مش موجود** |
+| TextsScreen | TextsScreen | عن النصوص | knowledge | العلم | الشاشة اللي بتقول المستخدم إيه المشحون وإيه اللي مش مشحون. **محتاجة مسار لأن زرار «إيه اللي مشحون؟» في حالة الفراغ بيفتحها**؛ وهي موصولة كوحدة من الرئيسية (`Modules.kt:20`) بس مش كمسار |
 
 ## اللي كان في القايمة وطلع موصول فعلًا
 

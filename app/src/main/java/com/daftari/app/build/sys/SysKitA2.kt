@@ -172,7 +172,10 @@ object S2 {
         card.addView(B4.text(c, what + " مش منشور، لأن مفيش نص مدقَّق بمصدره.", 11.5f, B4.ink(c)).apply {
             setPadding(0, B4.dp(c, 4), 0, 0)
         })
-        card.addView(B4.text(c, "المكان الجاهز: ملف " + asset + " — ينزل فيه المحتوى المعتمد ويشتغل من غير تحديث التطبيق.", 10.5f, B4.muted(c)).apply {
+        // ٢٠٢٦/١٢/٢٠ — اسم الملف الداخلي كان بيتطبع للمستخدم («المكان الجاهز: ملف letters»)
+        // في ١١ نداء / ٨ شاشات. المستخدم مالوش دعوة باسم ملف جوه التطبيق: الاسم في اللوج بس.
+        android.util.Log.e("CONTENT_EMPTY", "asset=" + asset + " what=" + what)
+        card.addView(B4.text(c, "المكان جاهز، وناقصه المحتوى المعتمد بمصدره — وينزل من غير تحديث التطبيق.", 10.5f, B4.muted(c)).apply {
             setPadding(0, B4.dp(c, 6), 0, 0)
         })
         card.addView(B4.text(c, "المحتوى لسه مش موثّق", 11f, B4.bad(c), bold = true).apply { setPadding(0, B4.dp(c, 4), 0, 0) })
