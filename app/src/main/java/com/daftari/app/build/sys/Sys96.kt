@@ -36,12 +36,12 @@ class Sys96 : Fragment() {
 
         val sbom = SB.jsonAsset(c, "sbom.json")
         if (sbom == null) {
-            SB.banner(c, col, "ملف sbom.json مش في أصول الشجرة دي — قائمة المواد مش مقروءة هنا.", B4.muted(c))
+            SB.banner(c, col, "قائمة المواد مش مرفقة في الشجرة دي — القايمة مش مقروءة هنا.", B4.muted(c))
         } else {
             val comps = sbom.optJSONArray("components") ?: sbom.optJSONArray("dependencies")
             val n = if (comps == null) 0 else comps.length()
             SB.banner(c, col, "قائمة مواد مقروءة: " + SB.n(c, n.toLong()) + " مكوّن", B4.ok(c))
-            val s = S.section(c, col, "المكوّنات", "من sbom.json", "▤")
+            val s = S.section(c, col, "المكوّنات", "من قائمة المواد المرفقة", "▤")
             if (comps != null) {
                 val lim = if (comps.length() > 25) 25 else comps.length()
                 B4.tableHead(c, s, listOf("المكوّن", "الإصدار", "الرخصة"))

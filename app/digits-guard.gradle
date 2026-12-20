@@ -178,7 +178,12 @@ def cScan = {
                 if (!D_SINKS.matcher(s).find()) return
                 boolean leak = false
                 def lm = C_LITERAL.matcher(s)
-                while (lm.find()) { if (cLeakIn(lm.group(1))) { leak = true; break } }
+                // ٢٠ ديسمبر ٢٠٢٦ — `${...}` جوه النص كود بيتحسب وقت العرض، مش نص ظاهر.
+                def INTERP = java.util.regex.Pattern.compile('\\$\\{[^}]*\\}')
+                while (lm.find()) {
+                    String litOnly = INTERP.matcher(lm.group(1)).replaceAll(" ")
+                    if (cLeakIn(litOnly)) { leak = true; break }
+                }
                 if (!leak) return
                 def okm = C_OKMARK.matcher(s)
                 if (okm.find() && okm.group(1).trim().length() >= 10) return
