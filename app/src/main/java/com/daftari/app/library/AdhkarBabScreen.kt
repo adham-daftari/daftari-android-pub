@@ -13,6 +13,7 @@ import com.daftari.app.CrashGuard
 import com.daftari.app.R
 import com.daftari.app.U
 import com.daftari.app.data.Prefs
+import com.daftari.app.quran.AyahMarkers
 import com.daftari.app.ui.design.Ui
 
 /**
@@ -133,10 +134,37 @@ class AdhkarBabScreen : Fragment() {
         }
         group?.entries?.forEachIndexed { idx, e ->
             val card = Ui.card(ctx)
+            // ٢٠ ديسمبر ٢٠٢٦ (قاعدة صاحب التطبيق) — متنه آية؟ يتعرض كآية: ترويسة سورة/آية،
+            // والنص من `quran.db` بتشكيله مش من نص الذكر، والإحالة الحديثية «مرجع تفسير» تحته.
+            val quranText = if (e.quranSurah > 0 && e.quranFrom > 0) {
+                try {
+                    val to = if (e.quranTo >= e.quranFrom) e.quranTo else e.quranFrom
+                    val parts = ArrayList<String>()
+                    for (n in e.quranFrom..to) {
+                        val a = com.daftari.app.build.sys.QKit.ayah(ctx, e.quranSurah, n)
+                        if (a != null) parts.add(a.text.trim() + " \u06DD" + AyahMarkers.arabicNumber(n))
+                    }
+                    parts.joinToString(" ")
+                } catch (x: Throwable) { "" }
+            } else ""
+            if (e.quranSurah > 0 && e.quranFrom > 0) {
+                val to = if (e.quranTo >= e.quranFrom) e.quranTo else e.quranFrom
+                val label = if (to > e.quranFrom)
+                    com.daftari.app.build.sys.QKit.suraName(e.quranSurah) + " · الآيات " + e.quranFrom + "–" + to
+                else com.daftari.app.build.sys.QKit.suraName(e.quranSurah) + " · الآية " + e.quranFrom
+                card.addView(TextView(ctx).apply {
+                    text = label
+                    textSize = 12f
+                    gravity = Gravity.RIGHT
+                    setTextColor(ctx.resources.getColor(R.color.heading, null))
+                    setPadding(0, dp(2), 0, 0)
+                })
+            }
             card.addView(TextView(ctx).apply {
                 text = run {
                     // الآية تبدأ على سطر جديد — تغيير عرض بس، والنص في الحزمة ما بيلمسش.
-                    val (shown, ranges) = AyahBreaks.apply(e.displayText, ReaderMark.marks(e.displayText))
+                    val body = if (quranText.isNotBlank()) quranText else e.displayText
+                    val (shown, ranges) = AyahBreaks.apply(body, ReaderMark.marks(body))
                     val ss = android.text.SpannableString(shown)
                     val mark = ctx.resources.getColor(R.color.accent, null)
                     for (r in ranges) {
@@ -151,6 +179,14 @@ class AdhkarBabScreen : Fragment() {
                 setLineSpacing(0f, 1.6f); gravity = Gravity.RIGHT
                 setTextColor(ctx.resources.getColor(R.color.ink, null))
                 setPadding(0, dp(4), 0, dp(6))
+            })
+            // ٢٠ ديسمبر ٢٠٢٦ — الآية مصدرها القرآن؛ الإحالة الحديثية مرجع تفسير تحتها.
+            if (e.tafsirRef.isNotBlank()) card.addView(TextView(ctx).apply {
+                text = e.tafsirRef
+                textSize = 11f
+                gravity = Gravity.RIGHT
+                setTextColor(ctx.resources.getColor(R.color.muted, null))
+                setPadding(0, dp(2), 0, dp(2))
             })
             // وقت الذكر (`context` = «إِذَا أَصْبَحَ»): سطر مستقل على الكارت، مش في ترويسة الباب.
             // باب «الصباح والمساء» جامع الاتنين، فالمستخدم لازم يشوف الوقت على الذكر نفسه.

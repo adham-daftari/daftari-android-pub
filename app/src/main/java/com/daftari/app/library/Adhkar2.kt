@@ -67,7 +67,16 @@ object Adhkar2 {
          * كتبت واحد بس يبقى اختارت نيابة عن المستخدم. الترتيب زي ما وصل بالحرف —
          * مفيش ترتيب بالأقوى ولا ترجيح: ترتيب الأحكام حكم شرعي مش قرار عرض.
          */
-        val rulings: List<Ruling> = emptyList()
+        val rulings: List<Ruling> = emptyList(),
+        /**
+         * ٢٠ ديسمبر ٢٠٢٦ (قاعدة صاحب التطبيق) — **الذكر اللي متنه آية قرآنية يتعرض كآية**:
+         * النص من `quran.db` بتشكيله، وسورة/آية في ترويسة، والإحالة الحديثية تبقى
+         * «مرجع التفسير» تحتها مش مصدر المتن. `hisn-004` = آل عمران ١٩٠–٢٠٠.
+         */
+        val quranSurah: Int = 0,
+        val quranFrom: Int = 0,
+        val quranTo: Int = 0,
+        val tafsirRef: String = ""
     ) {
         /** النص اللي بيتعرض فعلًا: المتن، وإلا الحكاية. */
         val displayText: String get() = if (text.isNotBlank()) text else context
@@ -211,6 +220,10 @@ object Adhkar2 {
                             countNote = cleanText(e.optString("count_note")),
                             grade = cleanText(e.optString("grade")),
                             grader = cleanText(e.optString("grader")),
+                            quranSurah = e.optJSONObject("quran")?.optInt("surah") ?: 0,
+                            quranFrom = e.optJSONObject("quran")?.optInt("ayah_from") ?: 0,
+                            quranTo = e.optJSONObject("quran")?.optInt("ayah_to") ?: 0,
+                            tafsirRef = cleanText(e.optString("tafsir_ref_ar")),
                             rulings = buildList {
                                 val ra = e.optJSONArray("rulings") ?: return@buildList
                                 for (k in 0 until ra.length()) {
