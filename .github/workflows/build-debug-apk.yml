@@ -91,6 +91,42 @@ jobs:
       # ١٩ ديسمبر ٢٠٢٦ — مصفوفة قرار الأذان. الرنّر على الإيموليتور مش بيتغيّر بأمر
       # الشل، فحالة «الصامت» بتتحقق هنا على مستوى القرار، ومكتوب في التقرير كده.
       # بلا || true: الاختبار اللي بيفشل والباقي بيكمل مابيختبرش.
+      # ٢٠ ديسمبر ٢٠٢٦ — كاش روبولكتريك **قبل** الاختبارات: الـ429 وقع على `…pom.sha512`
+      # مش على الجرة، والتسخين القديم كان بينزّل الجرة بس. والكاش القديم كان بعد الاختبارات،
+      # يعني كان بيحفظ ومش بيرجّع. دلوقتي: استرجاع → تسخين الملفات الأربعة → اختبارات → حفظ.
+      - name: Restore Robolectric cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('app/build.gradle') }}
+
+      - name: Warm robolectric artifacts (jar + pom + sha512)
+        run: |
+          set -euo pipefail
+          V=13-robolectric-9030017-i4
+          D="$HOME/.m2/repository/org/robolectric/android-all-instrumented/$V"
+          B="https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$V/android-all-instrumented-$V"
+          mkdir -p "$D"
+          for EXT in jar pom pom.sha512 jar.sha512; do
+            F="$D/android-all-instrumented-$V.$EXT"
+            if [ -s "$F" ]; then echo "ROBOLECTRIC=$EXT cached $(wc -c <"$F")"; continue; fi
+            ok=0
+            for i in 1 2 3 4; do
+              if curl -fsSL --retry 3 --retry-delay 5 -o "$F.part" "$B.$EXT"; then
+                mv "$F.part" "$F"; echo "ROBOLECTRIC=$EXT fetched try=$i"; ok=1; break
+              fi
+              echo "ROBOLECTRIC=$EXT retry=$i"; sleep $((i*8))
+            done
+            if [ "$ok" != "1" ]; then
+              echo "INFRA-FAIL reason=robolectric-artifact-download file=$EXT url=$B.$EXT"
+              echo "### INFRA-FAIL reason=robolectric-artifact-download file=$EXT" >> $GITHUB_STEP_SUMMARY
+              exit 1
+            fi
+          done
+
+      # ١٩ ديسمبر ٢٠٢٦ — مصفوفة قرار الأذان. الرنّر على الإيموليتور مش بيتغيّر بأمر
+      # الشل، فحالة «الصامت» بتتحقق هنا على مستوى القرار، ومكتوب في التقرير كده.
+      # بلا || true: الاختبار اللي بيفشل والباقي بيكمل مابيختبرش.
       - name: Unit tests — adhan ring matrix
         # ١٩ ديسمبر ٢٠٢٦: الرن الأول قعد ١٨+ دقيقة في الخطوة. سقف زمني عشان
         # التعليق يبان فشل، ما يفضلش شغال لساعات. بلا continue-on-error.
@@ -111,18 +147,25 @@ jobs:
           gradle --no-daemon --stacktrace :app:testDebugUnitTest
           rc=$?
           if [ $rc -ne 0 ]; then
-            if grep -rl "MavenArtifactFetcher" app/build/test-results/testDebugUnitTest/ >/dev/null 2>&1; then
-              echo "retry_reason=robolectric-maven-fetch (الشبكة مش الكود)"
+            # ٢٠ ديسمبر ٢٠٢٦ — الفشل هنا كان بيبان «٣٧٣ تست فشل» وهو في الحقيقة ٤٩٨١ مرة
+            # HTTP 429 من Maven Central: الاختبارات ماجتش أصلًا. التصنيف بقى صريح.
+            if grep -rls "MavenArtifactFetcher\|response code: 429" app/build/test-results/testDebugUnitTest/ >/dev/null 2>&1; then
+              echo "INFRA-FAIL reason=maven-fetch-or-429 (الشبكة مش الكود — الاختبارات ماجتش)"
+              echo "### INFRA-FAIL reason=maven-fetch-or-429" >> $GITHUB_STEP_SUMMARY
+              echo "retry_reason=robolectric-maven-fetch"
               gradle --no-daemon --stacktrace :app:testDebugUnitTest
               rc=$?
+              if [ $rc -ne 0 ]; then
+                echo "INFRA-FAIL reason=maven-fetch-or-429-after-retry"
+                echo "### INFRA-FAIL reason=maven-fetch-or-429-after-retry" >> $GITHUB_STEP_SUMMARY
+              fi
             fi
           fi
           exit $rc
 
-      # جرّة android-all تتحفظ بين الرنات عشان التنزيل ما يتكررش كل بناء.
-      - name: Cache Robolectric jars
+      - name: Save Robolectric cache
         if: always()
-        uses: actions/cache@v4
+        uses: actions/cache/save@v4
         with:
           path: ~/.m2/repository/org/robolectric
           key: robolectric-${{ hashFiles('app/build.gradle') }}

@@ -118,22 +118,37 @@ jobs:
       # **الفرع**: لما جوب `content-counts` اتحط في نص الملف، خطوة `Tests gate` ضاعت
       # من جوب `tests` على الفرع بس. الجوب هنا كامل، والخطوة الجديدة الوحيدة هي تنزيل
       # جرة Robolectric — لأن سحب التبعية فشل على cfa92a5 ووقّع الاختبارات وظهر كأنه فشل كود.
-      - name: Warm robolectric runtime jar (3 tries)
+      # ٢٠ ديسمبر ٢٠٢٦ — الكاش كان ناقص، والتسخين كان بينزّل الجرة بس. الـ429 وقع على
+      # `…pom.sha512`، فالتستات فشلت ٣٧٣ من ٨١٣ والرقم كان بيبان كأنه عيب كود.
+      - name: Restore Robolectric cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('app/build.gradle') }}
+
+      - name: Warm robolectric artifacts (jar + pom + sha512)
         run: |
           set -euo pipefail
           V=13-robolectric-9030017-i4
           D="$HOME/.m2/repository/org/robolectric/android-all-instrumented/$V"
-          J="$D/android-all-instrumented-$V.jar"
-          U="https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$V/android-all-instrumented-$V.jar"
+          B="https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$V/android-all-instrumented-$V"
           mkdir -p "$D"
-          if [ -s "$J" ]; then echo "ROBOLECTRIC_JAR=cached $(wc -c <"$J")"; exit 0; fi
-          for i in 1 2 3; do
-            if curl -fsSL --retry 3 --retry-delay 5 -o "$J.part" "$U"; then
-              mv "$J.part" "$J"; echo "ROBOLECTRIC_JAR=fetched try=$i bytes=$(wc -c <"$J")"; exit 0
+          for EXT in jar pom pom.sha512 jar.sha512; do
+            F="$D/android-all-instrumented-$V.$EXT"
+            if [ -s "$F" ]; then echo "ROBOLECTRIC=$EXT cached $(wc -c <"$F")"; continue; fi
+            ok=0
+            for i in 1 2 3 4; do
+              if curl -fsSL --retry 3 --retry-delay 5 -o "$F.part" "$B.$EXT"; then
+                mv "$F.part" "$F"; echo "ROBOLECTRIC=$EXT fetched try=$i"; ok=1; break
+              fi
+              echo "ROBOLECTRIC=$EXT retry=$i"; sleep $((i*8))
+            done
+            if [ "$ok" != "1" ]; then
+              echo "INFRA-FAIL reason=robolectric-artifact-download file=$EXT url=$B.$EXT"
+              echo "### INFRA-FAIL reason=robolectric-artifact-download file=$EXT" >> $GITHUB_STEP_SUMMARY
+              exit 1
             fi
-            echo "ROBOLECTRIC_JAR=retry try=$i"; sleep $((i*10))
           done
-          echo "ROBOLECTRIC_JAR=failed $U"; exit 1
 
       - name: Compile for tests
         run: gradle --no-daemon --stacktrace :app:compileDebugUnitTestKotlin -PskipGuards
@@ -142,6 +157,13 @@ jobs:
       # أول اختبار بيفشل لازم يوقّف البوابة.
       - name: Unit tests
         run: gradle --no-daemon --stacktrace :app:testDebugUnitTest -PskipGuards
+
+      - name: Save Robolectric cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('app/build.gradle') }}
 
       - name: Tests gate
         run: echo "TESTS=OK"
