@@ -78,6 +78,12 @@ class RouteMissingScreen : Fragment() {
                 isClickable = true
                 // ٢٠ ديسمبر ٢٠٢٦: «رجوع» كانت نص عادي بنفس لون العنوان — تبان كلام مش زر.
                 // حدود دائرية رفيعة بتخليها تتدّي على إنها زر من غير زخرفة.
+                // وبعد ما شُفتها في اللقطة: الحبّة لازم تكون على قد الكلمة في النص،
+                // مش شريط بعرض الشاشة (LinearLayout بيمدّد الأبناء لعرضه افتراضيًا).
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                ).apply { gravity = Gravity.CENTER_HORIZONTAL }
                 background = android.graphics.drawable.GradientDrawable().apply {
                     cornerRadius = dp(22).toFloat()
                     setStroke(dp(1), ctx.resources.getColor(R.color.gold_text, null))

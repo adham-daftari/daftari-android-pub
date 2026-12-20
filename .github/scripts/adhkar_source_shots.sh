@@ -108,6 +108,28 @@ PY
   # ١٩ ديسمبر ٢٠٢٦: uiautomator بيسجّل **الظاهر على الشاشة بس**. سطر المصدر تحت الكارت
   # الطويل (أو في كارت تحت الشاشة) مش في الـdump، فكان بيتحسب «مش ظاهر» وهو موجود.
   cp "$OUT/bab$i.xml" "$OUT/bab$i-all.xml"
+  # ٢٠ ديسمبر ٢٠٢٦ — ترتيب: «؟» بيتضغط **قبل** السكرول. كان بعد آخر سكرول بيضغط
+  # إحداثيات من أول dump على شاشة اتسكرولت، فيقول dialog=NO وهو شغال (اتأكد في رن اللقطات).
+  # ١٩ ديسمبر ٢٠٢٦: أول باب بس — نضغط «؟» ونصوّر حوار المصدر (الـrefs).
+  if [ "$i" = "1" ]; then
+    Q=$(tap_text "$OUT/bab$i.xml" "؟")
+    if [ -n "$Q" ]; then
+      adb shell input tap $Q >/dev/null 2>&1; sleep 2
+      dump refs
+      adb exec-out screencap -p > "$OUT/refs.png"
+      # ٢٠ ديسمبر ٢٠٢٦: الحوار لازم يبان في الشجرة — عنوانه «مصدر الذكر». لو مش موجود
+      # يبقى الضغطة نزلت على حاجة تانية، وما ينفعش نقول «اتفتح».
+      if grep -qF 'مصدر الذكر' "$OUT/refs.xml"; then
+        echo "refs: opened tap=$Q dialog=YES" >> "$OUT/VERDICT.txt"
+      else
+        echo "refs: opened tap=$Q dialog=NO" >> "$OUT/VERDICT.txt"
+      fi
+      grep -o 'text="[^"]*"' "$OUT/refs.xml" | sed 's/text="//;s/"$//' | grep -v '^$' | head -8 | sed 's/^/refs: /' >> "$OUT/VERDICT.txt"
+      adb shell input keyevent 4 >/dev/null 2>&1; sleep 1
+    else
+      echo "refs: NO-QUESTION-MARK-ON-SCREEN" >> "$OUT/VERDICT.txt"
+    fi
+  fi
   # ٢٠ ديسمبر ٢٠٢٦ — السقف الثابت (٦ سكرولات) كان بيقف قبل آخر الباب في الأبواب الطويلة:
   # bab37 فيه ٢٤ ذكر والسقف وصّل لـ١٣ بس، فـ١١ سطر مصدر اتحسبوا «مش ظاهرين» وهما موجودين.
   # وبعد ما بقى «اسكرول لحد ما الشاشة تبطّل تتغيّر» ظهر عيب تاني: الآية الطويلة (hisn-004،
@@ -173,26 +195,6 @@ print('bab%s (%s): source_lines_shown=%d of %d%s' % (idx, gname, shown, len(ents
 if ents and ents[-1]['id'] in missing:
     print('bab%s: SCROLL-MAYBE-INCOMPLETE last=%s' % (idx, ents[-1]['id']))
 PY
-  # ١٩ ديسمبر ٢٠٢٦: أول باب بس — نضغط «؟» ونصوّر حوار المصدر (الـrefs).
-  if [ "$i" = "1" ]; then
-    Q=$(tap_text "$OUT/bab$i.xml" "؟")
-    if [ -n "$Q" ]; then
-      adb shell input tap $Q >/dev/null 2>&1; sleep 2
-      dump refs
-      adb exec-out screencap -p > "$OUT/refs.png"
-      # ٢٠ ديسمبر ٢٠٢٦: الحوار لازم يبان في الشجرة — عنوانه «مصدر الذكر». لو مش موجود
-      # يبقى الضغطة نزلت على حاجة تانية، وما ينفعش نقول «اتفتح».
-      if grep -qF 'مصدر الذكر' "$OUT/refs.xml"; then
-        echo "refs: opened tap=$Q dialog=YES" >> "$OUT/VERDICT.txt"
-      else
-        echo "refs: opened tap=$Q dialog=NO" >> "$OUT/VERDICT.txt"
-      fi
-      grep -o 'text="[^"]*"' "$OUT/refs.xml" | sed 's/text="//;s/"$//' | grep -v '^$' | head -8 | sed 's/^/refs: /' >> "$OUT/VERDICT.txt"
-      adb shell input keyevent 4 >/dev/null 2>&1; sleep 1
-    else
-      echo "refs: NO-QUESTION-MARK-ON-SCREEN" >> "$OUT/VERDICT.txt"
-    fi
-  fi
   # مفيش رجوع للفهرس — الباب اللي بعده بيتفتح بمساره
 done
 exec 3<&-
