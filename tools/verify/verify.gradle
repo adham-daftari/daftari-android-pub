@@ -129,7 +129,7 @@ tasks.matching { it.name == 'assembleDebug' || it.name == 'assembleRelease' }.co
 // ٢٠٢٦/١٢/٢٠ — بوابة مسار القرآن (Stream B) بقت حارس مش سكربت بالإيد.
 // كانت ٩٤ تست في ملف python محدش بينده، يعني البنود تقدر ترجع تعبانة والبناء يفضل أخضر.
 // مربوطة بـassembleDebug (dependsOn) ومسجّلة في tools/verify/guards.txt.
-tasks.register('verifyStreamBQuran') {
+tasks.register('verifyStreamBQuranGuard') {
     outputs.upToDateWhen { false }
     doLast {
         def script = new File(verifyDir, 'stream_b_quran_gate.py')
@@ -154,6 +154,6 @@ tasks.register('verifyStreamBQuran') {
 // فضل من غير جواب ٦ ساعات. الحوارس ليها جوبها، والبوابة بتطلب الاتنين.
 if (!project.hasProperty('skipGuards')) {
     tasks.matching { it.name == 'assembleDebug' || it.name == 'assembleRelease' }.configureEach { t ->
-        t.dependsOn 'verifyStreamBQuran'
+        t.dependsOn 'verifyStreamBQuranGuard'
     }
 }

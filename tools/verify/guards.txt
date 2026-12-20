@@ -9,4 +9,4 @@ verifySyncClassificationGuard
 verifyGuardManifest
 verifyWriteOnly
 verifyArabicGuardSelftest
-verifyStreamBQuran
+verifyStreamBQuranGuard
