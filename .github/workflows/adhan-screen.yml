@@ -124,6 +124,10 @@ jobs:
           for f in .github/scripts/*.sh; do echo "bash -n $f"; bash -n "$f"; done
 
       - name: Record adhan screen
+        # ٢٠ ديسمبر ٢٠٢٦ — الخطوة دي قعدت ٢٨ دقيقة بلا لوج وبلا نهاية وهي ماسكة
+        # الإموليتور (concurrency: emulator-5554)، فكل جولة لقطات فضلت pending.
+        # خطوة بتقعد بلا نهاية أسوأ من خطوة بتفشل: كل سكربت له مهلة، والخطوة كلها لها سقف.
+        timeout-minutes: 30
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ github.event.inputs.api_level || 30 }}
@@ -132,10 +136,24 @@ jobs:
           profile: pixel_6
           disable-animations: false
           script: |
-            bash .github/scripts/adhan_screen.sh
-            bash .github/scripts/adhan_audio_check.sh
-            bash .github/scripts/mushaf_selector_shots.sh
-            bash .github/scripts/adhkar_source_shots.sh
+            set -uo pipefail
+            step() { # $1=اسم · $2=ثواني
+              echo "--- STEP $1 (timeout $2s) ---"
+              timeout --signal=KILL "$2" bash ".github/scripts/$1.sh"
+              code=$?
+              if [ "$code" = "124" ] || [ "$code" = "137" ]; then
+                echo "STEP-TIMEOUT name=$1 seconds=$2"
+                exit 1
+              elif [ "$code" != "0" ]; then
+                echo "STEP-FAILED name=$1 code=$code"
+                exit "$code"
+              fi
+              echo "--- STEP $1 OK ---"
+            }
+            step adhan_screen 300
+            step adhan_audio_check 420
+            step mushaf_selector_shots 300
+            step adhkar_source_shots 300
 
       - name: Upload recording
         if: always()
