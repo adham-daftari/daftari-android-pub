@@ -160,6 +160,18 @@ class LibraryFragment : Fragment() {
                     val hits = store.search(query, 30, LibraryBoot.bodyReader(requireContext()))
                     if (hits.isEmpty()) bx.addView(txt("لا نتائج في " + com.daftari.app.U.digits("${st.books}") + " كتاب", 13f, R.color.muted))
                     for (h in hits) bx.addView(card().apply {
+                        // ٢٠ ديسمبر ٢٠٢٦ — النتيجة كانت بتوعد بمقتطف ومفيش طريق توصله.
+                        // دلوقتي الضغط بيفتح القارئ على نفس السجل.
+                        if (h.recordNumber > 0) {
+                            isClickable = true
+                            setOnClickListener {
+                                try {
+                                    parentFragmentManager.beginTransaction()
+                                        .replace(R.id.container, com.daftari.app.library.BookReaderFragment.make(h.bookId, h.bookTitle, h.recordNumber))
+                                        .addToBackStack(null).commitAllowingStateLoss()
+                                } catch (e: Throwable) { CrashGuard.log(e) }
+                            }
+                        }
                         addView(txt(h.bookTitle, 15f, R.color.heading, true))
                         addView(com.daftari.app.ui.design.Ui.muted(requireContext(), h.location + (if (h.chapter.isNotBlank()) " · " + h.chapter else "")))
                         addView(txt(h.snippet, itemSize, R.color.ink).apply {

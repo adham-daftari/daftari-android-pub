@@ -1,0 +1,122 @@
+package com.daftari.app.library
+
+import android.os.Bundle
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import androidx.fragment.app.Fragment
+import com.daftari.app.CrashGuard
+import com.daftari.app.R
+
+/**
+ * ٢٠ ديسمبر ٢٠٢٦ — قايمة كتب التصنيف.
+ *
+ * ليه: كارت التصنيف كان بيفتح شاشة واحدة مكتوبة بالإيد (`SignsScreen`) أو ما بيفتحش حاجة،
+ * فمفيش طريق يوصّل لأي كتاب. القايمة دي هي الحلقة اللي كانت ناقصة:
+ * البيت ← المكتبة ← تصنيف ← **قايمة كتب** ← كتاب ← [BookReaderFragment].
+ *
+ * الأرقام من البيانات: الكتب من كتالوج المكتبة (`library2/catalog.json`)، وعدد الأبواب
+ * من قاعدة الفهرس (`LibraryStore.bookChapterCount`) — مفيش رقم مكتوب بالإيد.
+ */
+class BooksListScreen : Fragment() {
+
+    private var category = ""
+
+    override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
+        val ctx = requireContext()
+        category = arguments?.getString("category") ?: ""
+        val col = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(resources.getColor(R.color.cream, null))
+            setPadding(dp(12), dp(10), dp(12), dp(28))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        col.addView(TextView(ctx).apply {
+            text = category; textSize = 18f
+            setTextColor(resources.getColor(R.color.heading, null))
+            try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {}
+            setPadding(0, 0, 0, dp(10))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        })
+
+        val cat = try { LibraryCatalogLoader.load(ctx) } catch (e: Throwable) { CrashGuard.log(e); null }
+        val mine = cat?.categories?.firstOrNull { it.name == category }
+        val books = cat?.books?.filter { mine?.bookIds?.contains(it.id) == true }.orEmpty()
+        val store = try { LibraryBoot.open(ctx) } catch (e: Throwable) { CrashGuard.log(e); null }
+
+        // علامات الساعة كانت الشاشة الوحيدة اللي كارت التصنيف بيفتحها. بتفضل موجودة،
+        // بس كصف جوّه القايمة — مش بديل عن الكتب.
+        if (category == LibraryCatsScreen.SIGNS_CATEGORY) {
+            col.addView(row("علامات الساعة الكبرى", "عرض الشاشة", onClick = {
+                parentFragmentManager.beginTransaction()
+                    .replace(R.id.container, SignsScreen()).addToBackStack(null).commitAllowingStateLoss()
+            }))
+        }
+
+        if (books.isEmpty()) {
+            col.addView(TextView(ctx).apply {
+                text = "مفيش كتب متنها متاح في التصنيف ده."
+                textSize = 14f; setTextColor(resources.getColor(R.color.muted, null))
+                setPadding(0, dp(6), 0, 0)
+            })
+        } else {
+            for (b in books) {
+                // عدد الأبواب من الفهرس. لو الفهرس لسه بيتبني، السطر بيقول كده بدل ما يقول صفر.
+                val chapters = try { store?.bookChapterCount(b.id) ?: -1 } catch (e: Throwable) { CrashGuard.log(e); -1 }
+                val sub = ArrayList<String>(3)
+                if (b.author.isNotBlank()) sub.add(b.author)
+                if (chapters > 0) sub.add(chapters.toString() + " بابًا")
+                else if (chapters < 0) sub.add("الفهرس لسه بيتجهّز")
+                if (b.edition.isNotBlank()) sub.add(b.edition)
+                col.addView(row(b.title, sub.joinToString(" · "), onClick = {
+                    if (!b.present) return@row
+                    parentFragmentManager.beginTransaction()
+                        .replace(R.id.container, BookReaderFragment.make(b.id, b.title))
+                        .addToBackStack(null).commitAllowingStateLoss()
+                }))
+            }
+        }
+        return ScrollView(ctx).apply { isFillViewport = true; addView(col) }
+    }
+
+    private fun row(title: String, sub: String, onClick: () -> Unit): View {
+        val ctx = requireContext()
+        val card = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            isClickable = true
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            background = resources.getDrawable(R.drawable.bg_page, null)
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) }
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setOnClickListener { try { onClick() } catch (e: Throwable) { CrashGuard.log(e) } }
+        }
+        card.addView(TextView(ctx).apply {
+            text = title; textSize = 16f
+            setTextColor(resources.getColor(R.color.ink, null))
+            try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {}
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            textDirection = View.TEXT_DIRECTION_RTL
+        })
+        if (sub.isNotBlank()) card.addView(TextView(ctx).apply {
+            text = sub; textSize = 12f
+            setTextColor(resources.getColor(R.color.muted, null))
+            setPadding(0, dp(2), 0, 0)
+            gravity = Gravity.RIGHT
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            textDirection = View.TEXT_DIRECTION_RTL
+        })
+        return card
+    }
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    companion object {
+        fun make(category: String): BooksListScreen = BooksListScreen().apply {
+            arguments = Bundle().apply { putString("category", category) }
+        }
+    }
+}

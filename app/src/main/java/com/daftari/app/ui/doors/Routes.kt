@@ -535,6 +535,13 @@ object Routes {
 
     fun open(id: String): Fragment? = try {
         if (id.startsWith("Lib:")) com.daftari.app.library.LibScreenFragment.make(id.removePrefix("Lib:"))
+        // ٢٠ ديسمبر ٢٠٢٦ — هوكس مسارات لمسار القارئ، عشان الفحص يوصله من غير دوس أعمى:
+        // Books:<اسم التصنيف> · LibBook:<bookId>[:<رقم السجل>]
+        if (id.startsWith("Books:")) com.daftari.app.library.BooksListScreen.make(id.removePrefix("Books:"))
+        if (id.startsWith("LibBook:")) {
+            val p = id.removePrefix("LibBook:").split(":", limit = 2)
+            com.daftari.app.library.BookReaderFragment.make(p[0], "", p.getOrNull(1)?.toIntOrNull() ?: 1)
+        }
         // ١٩ ديسمبر ٢٠٢٦ — مسار فحص: `AdhkarBab:<اسم الباب>` يفتح الباب مباشرة.
         // ليه: فهرس الأذكار قايمة بتتسكرول، والوصول لباب تحت الشجرة كان بيحتاج سكرول
         // لكل باب (الرن قعد ٤٠ دقيقة على ١٥ باب واتلغى). المسار بيشيل السكرول من الحساب.

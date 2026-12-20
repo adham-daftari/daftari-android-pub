@@ -214,7 +214,7 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
         if (terms.isEmpty()) return emptyList()
         // كل الكلمات لازم تكون موجودة (AND) — FTS4 بيستخدم AND ضمنيًا في المسافة.
         val match = terms.joinToString(" ") { "\"$it\"" }
-        val sql = """SELECT r.book_id, r.book_title, r.chapter, r.volume, r.page, r.page_label, r.src_file, r.src_line, r.snippet
+        val sql = """SELECT r.book_id, r.book_title, r.chapter, r.volume, r.page, r.page_label, r.src_file, r.src_line, r.snippet, r.record_no
                      FROM search s JOIN records r ON r.id = s.docid
                      WHERE search MATCH ? LIMIT ?"""
         return readableDatabase.rawQuery(sql, arrayOf(match, limit.toString())).use { c ->
@@ -238,7 +238,8 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
                         bookId = c.getString(0), bookTitle = c.getString(1), chapter = c.getString(2),
                         volume = c.getString(3), page = c.getString(4),
                         snippet = snippet(body, terms),
-                        score = terms.size, location = LibraryLocation.of(item, com.daftari.app.data.Prefs(appContext).arabicDigits)
+                        score = terms.size, location = LibraryLocation.of(item, com.daftari.app.data.Prefs(appContext).arabicDigits),
+                        recordNumber = c.getInt(9)
                     )
                 )
             }
@@ -251,11 +252,14 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
      * بأرقامها، وجوه كل مجلد بترتيب صفحاته، والسجلات اللي على نفس الصفحة بترتيبها الأصلي.
      * ترتيب الملف نفسه مش ترتيب قراءة: في البخاري السجلات بتتبادل بين المقدمة والمتن.
      */
-    fun bookRecords(bookId: String, limit: Int = 0): List<LibraryItem> {
+    fun bookRecords(bookId: String, offset: Int = 0, limit: Int = 0): List<LibraryItem> {
+        // ٢٠ ديسمبر ٢٠٢٦ — القارئ بيقرا نافذة صغيرة (٤٠ سجل) بدل الكتاب كله،
+        // و`src_file`/`src_line` بيتعبّوا عشان النص يتجاب سطر واحد من الملف
+        // (نفس اللي `LibraryBoot.bodyReader` بيعمله في البحث).
         val sql = """SELECT volume, page, page_label, chapter, record_no, src_file, src_line
                      FROM records WHERE book_id = ?
                      ORDER BY volume_order ASC, CAST(page AS INTEGER) ASC, record_no ASC""" +
-            (if (limit > 0) " LIMIT $limit" else "")
+            (if (limit > 0) " LIMIT $limit OFFSET ${if (offset > 0) offset else 0}" else "")
         return readableDatabase.rawQuery(sql, arrayOf(bookId)).use { c ->
             val out = ArrayList<LibraryItem>()
             while (c.moveToNext()) {
@@ -263,12 +267,40 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
                     LibraryItem(
                         bookId = bookId, volume = c.getString(0), page = c.getString(1),
                         chapter = c.getString(3), text = "", recordNumber = c.getInt(4),
-                        pageLabel = c.getString(2)
+                        pageLabel = c.getString(2), srcFile = c.getString(5) ?: "", srcLine = c.getInt(6)
                     )
                 )
             }
             out
         }
+    }
+
+    /** عدد سجلات الكتاب — الرقم اللي القارئ بيعرضه («سجل ٤٠ من ٣١٢٠»). */
+    fun bookRecordCount(bookId: String): Int =
+        readableDatabase.rawQuery("SELECT COUNT(*) FROM records WHERE book_id = ?", arrayOf(bookId)).use { c ->
+            if (c.moveToFirst()) c.getInt(0) else 0
+        }
+
+    /** عدد أبواب الكتاب — استعلام واحد رخيص، بيتعرض في قايمة كتب التصنيف. */
+    fun bookChapterCount(bookId: String): Int =
+        readableDatabase.rawQuery(
+            "SELECT COUNT(*) FROM (SELECT DISTINCT chapter FROM records WHERE book_id = ? AND chapter <> '')",
+            arrayOf(bookId)).use { c -> if (c.moveToFirst()) c.getInt(0) else 0 }
+
+    /**
+     * فهرس أبواب الكتاب: (اسم الباب، ترتيب أول سجل فيه) بترتيب القراءة نفسه.
+     * بيقرا بيانات الموضع بس (بلا نصوص)، فمش بيحمّل متن الكتاب.
+     */
+    fun bookToc(bookId: String): List<Pair<String, Int>> {
+        val out = ArrayList<Pair<String, Int>>()
+        var n = 0
+        for (it in bookRecords(bookId)) {
+            n++
+            val ch = it.chapter.trim()
+            if (ch.isEmpty()) continue
+            if (out.isEmpty() || out[out.size - 1].first != ch) out.add(ch to n)
+        }
+        return out
     }
 
     /** إجمالي نتائج الاستعلام (مش بس المعروض) — الرقم اللي يتقال للمستخدم. */

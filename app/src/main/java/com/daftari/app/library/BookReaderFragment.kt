@@ -1,0 +1,214 @@
+package com.daftari.app.library
+
+import android.app.AlertDialog
+import android.os.Bundle
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import androidx.fragment.app.Fragment
+import com.daftari.app.CrashGuard
+import com.daftari.app.R
+
+/**
+ * ٢٠ ديسمبر ٢٠٢٦ — قارئ كتب المكتبة.
+ *
+ * ليه: ٢١٤ ميجا من الكتب كانت مفهرسة ومبحوث فيها، ومفيش شاشة بتفتح كتاب.
+ * نتيجة البحث كانت بتوعد بمقتطف وما تقدرش تفتحه — وده أسوأ من مفيش بحث.
+ *
+ * القواعد اللي الشاشة مبنية عليها:
+ * - **قراءة تدريجية:** نافذة [PAGE] سجل في المرة من [LibraryStore.bookRecords]، ونص كل سجل
+ *   بيتجاب **سطر واحد** من ملفه عن طريق [LibraryBoot.bodyReader]. الكتاب كله ما بيتحمّلش
+ *   في الذاكرة — ده نفس الدرس اللي طلع من شاشة المكتبة (+١٦١٬٨٧٨KB).
+ * - **فهرس أبواب** من [LibraryStore.bookToc] (بيانات موضع بس)، والضغط بينقّل للموضع.
+ * - **موضع القراءة محفوظ** لكل كتاب في prefs باسم `libPos:<bookId>`، وبيترجع له عند الفتح.
+ * - النص زي ما هو من الكتاب. مفيش نص يتكتب من عندنا.
+ */
+class BookReaderFragment : Fragment() {
+
+    private var bookId = ""
+    private var bookTitle = ""
+    private var startRecord = 1
+    private var offset = 0
+    private var total = 0
+    private var loading = false
+    private var done = false
+    private var lastChapter = ""
+
+    private lateinit var col: LinearLayout
+    private lateinit var sv: ScrollView
+    private var posTv: TextView? = null
+    private var store: LibraryStore? = null
+    private var bodyOf: ((String, Int) -> String?)? = null
+
+    override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
+        val ctx = requireContext()
+        bookId = arguments?.getString("bookId") ?: ""
+        bookTitle = arguments?.getString("title") ?: bookId
+        startRecord = arguments?.getInt("record", 1) ?: 1
+        store = try { LibraryBoot.open(ctx) } catch (e: Throwable) { CrashGuard.log(e); null }
+        bodyOf = try { LibraryBoot.bodyReader(ctx) } catch (e: Throwable) { CrashGuard.log(e); null }
+
+        val root = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        root.setBackgroundColor(resources.getColor(R.color.cream, null))
+
+        // الشريط العلوي: العنوان · فهرس الأبواب · الموضع
+        val bar = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        bar.addView(TextView(ctx).apply {
+            text = bookTitle; textSize = 16f; setTextColor(resources.getColor(R.color.heading, null))
+            try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {}
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        val tocBtn = TextView(ctx).apply {
+            text = "فهرس"; textSize = 13f; isClickable = true
+            setTextColor(resources.getColor(R.color.heading, null))
+            setPadding(dp(10), dp(6), dp(10), dp(6))
+            background = resources.getDrawable(R.drawable.bg_chip, null)
+            setOnClickListener { try { showToc() } catch (e: Throwable) { CrashGuard.log(e) } }
+        }
+        bar.addView(tocBtn)
+        posTv = TextView(ctx).apply {
+            text = ""; textSize = 12f; setTextColor(resources.getColor(R.color.muted, null))
+            setPadding(dp(8), 0, 0, 0)
+        }
+        bar.addView(posTv)
+        root.addView(bar)
+        root.addView(View(ctx).apply { setBackgroundColor(resources.getColor(R.color.gold, null)) },
+            LinearLayout.LayoutParams(-1, dp(1)))
+
+        col = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(8), dp(14), dp(28))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        sv = ScrollView(ctx).apply { isFillViewport = true; addView(col) }
+        root.addView(sv, LinearLayout.LayoutParams(-1, 0, 1f))
+
+        total = try { store?.bookRecordCount(bookId) ?: 0 } catch (e: Throwable) { CrashGuard.log(e); 0 }
+        // الموضع: من الـarguments لو جاي من نتيجة بحث، وإلا المحفوظ.
+        val saved = if (startRecord > 1) startRecord else savedPos()
+        offset = (saved - 1).coerceAtLeast(0)
+
+        // السكرول لتحت = النافذة اللي بعدها. القارئ ما بيحمّلش الكتاب كله.
+        sv.setOnScrollChangeListener { _, _, y, _, _ ->
+            try {
+                val child = sv.getChildAt(0) ?: return@setOnScrollChangeListener
+                if (y >= child.height - sv.height - dp(400)) loadNext()
+            } catch (e: Throwable) { CrashGuard.log(e) }
+        }
+
+        sv.post { try { loadNext() } catch (e: Throwable) { CrashGuard.log(e) } }
+        return root
+    }
+
+    // ------------------------------------------------------------------ التحميل
+
+    private fun loadNext() {
+        if (loading || done) return
+        loading = true
+        try {
+            val st = store ?: return
+            val window = st.bookRecords(bookId, offset, PAGE)
+            if (window.isEmpty()) { done = true; return }
+            for (item in window) {
+                val raw = bodyOf?.invoke(item.srcFile, item.srcLine)
+                val rec = if (raw != null) LibraryJson.recordOf(bookId, raw, item.srcFile, item.srcLine, item.recordNumber) else null
+                val text = (rec?.text ?: "").trim()
+                if (item.chapter.isNotBlank() && item.chapter != lastChapter) {
+                    lastChapter = item.chapter
+                    col.addView(chapterHead(item.chapter))
+                }
+                if (text.isNotBlank()) col.addView(recordView(text))
+            }
+            offset += window.size
+            if (window.size < PAGE) done = true
+            updatePos()
+            savePos(offset)
+        } catch (e: Throwable) { CrashGuard.log(e) } finally { loading = false }
+    }
+
+    private fun chapterHead(t: String): View = TextView(requireContext()).apply {
+        text = t; textSize = 15f
+        setTextColor(resources.getColor(R.color.heading, null))
+        try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {}
+        setPadding(0, dp(14), 0, dp(4))
+        layoutDirection = View.LAYOUT_DIRECTION_RTL
+        textDirection = View.TEXT_DIRECTION_RTL
+    }
+
+    private fun recordView(t: String): View = TextView(requireContext()).apply {
+        text = t; textSize = 17f
+        setTextColor(resources.getColor(R.color.ink, null))
+        try { typeface = resources.getFont(R.font.amiri) } catch (e: Throwable) {}
+        setLineSpacing(dp(4).toFloat(), 1.3f)
+        setPadding(0, dp(4), 0, dp(10))
+        layoutDirection = View.LAYOUT_DIRECTION_RTL
+        textDirection = View.TEXT_DIRECTION_RTL
+    }
+
+    private fun updatePos() {
+        // «سجل ٤٠ من ٣١٢٠» — الرقم من قاعدة البيانات، مش من عدد المعروض.
+        posTv?.text = offset.toString() + " / " + total.toString()
+    }
+
+    // ------------------------------------------------------------------ الفهرس
+
+    private fun showToc() {
+        val toc = try { store?.bookToc(bookId) ?: emptyList() } catch (e: Throwable) { CrashGuard.log(e); emptyList() }
+        if (toc.isEmpty()) {
+            AlertDialog.Builder(requireContext()).setTitle("فهرس الأبواب")
+                .setMessage("الكتاب ده مفيهوش أسماء أبواب في بياناته.")
+                .setPositiveButton("تمام", null).show()
+            return
+        }
+        val names = toc.map { it.first }.toTypedArray()
+        AlertDialog.Builder(requireContext()).setTitle("فهرس الأبواب").setItems(names) { _, idx ->
+            try {
+                val at = toc[idx].second
+                offset = (at - 1).coerceAtLeast(0)
+                done = false
+                lastChapter = ""
+                col.removeAllViews()
+                savePos(offset)
+                loadNext()
+                sv.scrollTo(0, 0)
+            } catch (e: Throwable) { CrashGuard.log(e) }
+        }.setNegativeButton("إغلاق", null).show()
+    }
+
+    // ------------------------------------------------------------------ الموضع
+
+    private fun sp() = requireContext().getSharedPreferences("daftari", android.content.Context.MODE_PRIVATE)
+
+    private fun savePos(off: Int) = try {
+        sp().edit().putInt("libPos:" + bookId, off).apply()
+    } catch (e: Throwable) { CrashGuard.log(e) }
+
+    private fun savedPos(): Int = try {
+        sp().getInt("libPos:" + bookId, 0) + 1
+    } catch (e: Throwable) { 1 }
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    companion object {
+        /** حجم النافذة: ٤٠ سجل في المرة. الكتاب كله ما بيتحمّلش. */
+        const val PAGE = 40
+
+        fun make(bookId: String, title: String = "", record: Int = 1): BookReaderFragment =
+            BookReaderFragment().apply {
+                arguments = Bundle().apply {
+                    putString("bookId", bookId)
+                    putString("title", title)
+                    putInt("record", record)
+                }
+            }
+    }
+}

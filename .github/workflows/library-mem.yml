@@ -121,11 +121,24 @@ jobs:
           disable-animations: true
           script: bash .github/scripts/lib_mem.sh
 
+      # ٢٠ ديسمبر ٢٠٢٦ — رحلة قارئ الكتب: تصنيفات ← قايمة كتب ← نص ظاهر.
+      - name: Reader journey
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash .github/scripts/reader_journey.sh
+
       - name: Upload report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: lib-mem-report
-          path: lib-mem/
+          path: |
+            lib-mem/
+            reader-journey/
           if-no-files-found: warn
           retention-days: 7

@@ -86,7 +86,12 @@ data class LibraryHit(
     val snippet: String,
     val score: Int,
     /** سطر الموضع للعرض: رقم الصفحة المطبوعة إن وُجد، وإلا الجزء ورقم السجل. **ما ينفعش يبقى فاضي أو صفر.** */
-    val location: String = ""
+    val location: String = "",
+    /**
+     * ٢٠ ديسمبر ٢٠٢٦ — ترتيب السجل في الكتاب. الضغط على النتيجة بيفتح القارئ على الموضع
+     * ده بالظبط؛ قبله كانت النتيجة بتوعد بمقتطف ومفيش طريق توصله.
+     */
+    val recordNumber: Int = 0
 )
 
 /**
@@ -119,29 +124,42 @@ object LibraryJson {
                 author = (o["author"] as? Json.Str)?.value ?: ""
                 continue
             }
-            val text = (o["text"] as? Json.Str)?.value ?: ""
-            if (text.isBlank()) continue
-            items.add(
-                LibraryItem(
-                    bookId = id,
-                    volume = (o["volume"] as? Json.Str)?.value ?: "",
-                    // بعض الملفات بتستخدم printed_number بدل page — نفس المعنى: رقم الصفحة في المطبوع.
-                    // الرقم المطبوع اختياري وغير مضمون (المحتوى بيقول إن 81% من السجلات ناقص فيها)،
-                    // وقيمته بتيجي مرة رقم ومرة نص ومرة null ومرة النص "None". كل الحالات بتترجع "".
-                    page = textOf(o["page"]) ?: "",
-                    pageLabel = textOf(o["page_label"]) ?: "",
-                    hadithNumber = textOf(o["hadith_number"]) ?: textOf(o["printed_number"]) ?: "",
-                    chapter = cleanChapter((o["chapter"] as? Json.Str)?.value ?: ""),
-                    text = text,
-                    recordNumber = items.size + 1,
-                    srcFile = file,
-                    srcLine = lineIndex
-                )
-            )
+            val item = itemOf(o, id, file, lineIndex, items.size + 1)
             lineIndex++
+            if (item == null) continue
+            items.add(item)
         }
         return LibraryBook(id, title, author, items)
     }
+
+    /**
+     * ٢٠ ديسمبر ٢٠٢٦ — بند واحد من كائن JSON. نفس رسم الحقول في [parseLines] بالحرف،
+     * مكان واحد للاتنين: القارئ التدريجي بيقرا سجل سجل، والفهرس بيقرا الكتاب كله.
+     */
+    private fun itemOf(o: Json.Obj, id: String, file: String, lineIndex: Int, n: Int): LibraryItem? {
+        val text = (o["text"] as? Json.Str)?.value ?: ""
+        if (text.isBlank()) return null
+        return LibraryItem(
+            bookId = id,
+            volume = (o["volume"] as? Json.Str)?.value ?: "",
+            // بعض الملفات بتستخدم printed_number بدل page — نفس المعنى: رقم الصفحة في المطبوع.
+            // الرقم المطبوع اختياري وغير مضمون (المحتوى بيقول إن 81% من السجلات ناقص فيها)،
+            // وقيمته بتيجي مرة رقم ومرة نص ومرة null ومرة النص "None". كل الحالات بتترجع "".
+            page = textOf(o["page"]) ?: "",
+            pageLabel = textOf(o["page_label"]) ?: "",
+            hadithNumber = textOf(o["hadith_number"]) ?: textOf(o["printed_number"]) ?: "",
+            chapter = cleanChapter((o["chapter"] as? Json.Str)?.value ?: ""),
+            text = text,
+            recordNumber = n,
+            srcFile = file,
+            srcLine = lineIndex
+        )
+    }
+
+    /** سجل واحد من سطر JSONL واحد (بلا ترويسة). للقارئ اللي بيقرا سطر سطر. */
+    fun recordOf(id: String, raw: String, file: String, line: Int, n: Int): LibraryItem? = try {
+        if (raw.isBlank()) null else itemOf(JsonParser.parse(raw).asObj("سطر في $id"), id, file, line, n)
+    } catch (e: Throwable) { null }
 
     /**
      * ترويسة الكتاب: المصدر والشروط والأساس القانوني والطبعة. بتُقرأ من أول سطر في ملف الكتاب،

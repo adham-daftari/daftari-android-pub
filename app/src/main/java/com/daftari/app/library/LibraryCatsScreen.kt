@@ -75,7 +75,10 @@ class LibraryCatsScreen : Fragment() {
             card.contentDescription = c.name
             // مصدر واحد للحقيقة: السهم والضغط بيقروا نفس المتغير، فمستحيل يفترقوا.
             // قبل كده السهم كان بيقرا `c.ready` والضغط بيقرا `c.ready && الاسم == SIGNS_CATEGORY`.
-            val openable = c.ready && c.name == SIGNS_CATEGORY
+            // ٢٠ ديسمبر ٢٠٢٦ — التصنيف بيتفتح لو عنده كتب متنها موجود في الحزمة.
+            // قبل كده كان تصنيف واحد بس (علامات الساعة) قابل للفتح، فمفيش طريق لأي كتاب.
+            val hasBooks = cat.books.any { it.present && c.bookIds.contains(it.id) }
+            val openable = (c.ready && hasBooks) || c.name == SIGNS_CATEGORY
             val head = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
             if (openable) {
                 head.addView(ChevronLeft(ctx, ctx.resources.getColor(R.color.gold, null), 16).apply {
@@ -129,8 +132,11 @@ class LibraryCatsScreen : Fragment() {
                 card.isClickable = true
                 card.setOnClickListener {
                     try {
+                        // تصنيف فيه كتب → قايمة كتبه؛ وإلا (علامات الساعة) الشاشة القديمة.
+                        val next: androidx.fragment.app.Fragment =
+                            if (hasBooks) BooksListScreen.make(c.name) else SignsScreen()
                         parentFragmentManager.beginTransaction()
-                            .replace(com.daftari.app.R.id.container, SignsScreen())
+                            .replace(com.daftari.app.R.id.container, next)
                             .addToBackStack(null).commitAllowingStateLoss()
                     } catch (e: Throwable) { CrashGuard.log(e) }
                 }
