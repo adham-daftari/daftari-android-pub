@@ -27,6 +27,20 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = DaftariApp::class, qualifiers = "ar-w360dp-h760dp-xxhdpi")
 class AdhkarPackTest {
+    // ٢٠ ديسمبر ٢٠٢٦ — **أرقام المحتوى المثبّتة في مكان واحد.** كانت متكررة في تستين،
+    // وكل تعديل محتوى كان بيخلّي واحدة تتحدّث والتانية لأ (فشلت مرتين النهاردة).
+    // كل رقم هنا لازم جنبه سببه، وأي تغيير في `library2/adhkar.json` بيعدّي من المكان ده.
+    private companion object {
+        /** ٣٠٣ − `hisn-225` (موقوف على عمار بن ياسر، اتشال ٢٠ ديسمبر لأنه مش ذكر مرفوع). */
+        const val EXPECTED_TOTAL = 302
+        /** ٢٦٠ − `hisn-225`. */
+        const val EXPECTED_HISN = 259
+        /** ٤٤ − `dhikr-041` المدموج في `dhikr-034`. */
+        const val EXPECTED_DHIKR = 43
+        /** أرقام حصن الغايبة عن الترقيم: ٧ من v25 + ٢٢٥ اللي اتشال بقرار. */
+        val EXPECTED_MISSING = setOf(24, 26, 115, 133, 141, 142, 143, 225)
+    }
+
     private val ctx get() = ApplicationProvider.getApplicationContext<android.content.Context>()
 
     private fun raw(): JSONObject = JSONObject(
@@ -36,10 +50,10 @@ class AdhkarPackTest {
         val all = Adhkar2.groups(ctx).flatMap { it.entries }
         // ٢٠ ديسمبر ٢٠٢٦ — ٣٠٣ ← ٣٠٢: `hisn-225` اتشال من المصدر لأنه موقوف على عمار بن ياسر
         // («البخاري مع الفتح 1/82، موقوفًا معلقًا») وليس ذكرًا مرفوعًا، ومكانه مش الأذكار.
-        assertEquals("إجمالي المداخل (٣٠٤ ناقص dhikr-041 المدموج في 034، ناقص hisn-225 الموقوف)", 302, all.size)
-        assertEquals("الأصلية (v44: ٤٤ ناقص المدموج)", 43, all.count { it.id.startsWith("dhikr-") })
+        assertEquals("إجمالي المداخل (من EXPECTED_TOTAL)", EXPECTED_TOTAL, all.size)
+        assertEquals("الأصلية (v44 ناقص المدموج)", EXPECTED_DHIKR, all.count { it.id.startsWith("dhikr-") })
         val added = all.filter { it.id.startsWith("hisn-") }
-        assertEquals("المضافة (v25 بعد شيل hisn-225)", 259, added.size)
+        assertEquals("المضافة (v25 بعد شيل hisn-225)", EXPECTED_HISN, added.size)
         // v25: السند في `sanad` ورقم المرجع في `source.number`.
         assertTrue("كل مضاف له رقم حصن", added.all { it.number != null && it.number!! > 0 })
         // ٣٣ مدخل حصن في v25 بلا `sanad` — منقولة بسندها من موضع آخر أو حكايات؛
@@ -71,7 +85,7 @@ class AdhkarPackTest {
                 for (j in 0 until mf.length()) mergedIds.add(mf.getString(j))
             }
         }
-        assertEquals("المستقلة (v25 بعد شيل hisn-225 الموقوف)", 259, independent.size)
+        assertEquals("المستقلة (v25 بعد شيل hisn-225 الموقوف)", EXPECTED_HISN, independent.size)
         assertEquals("معرّفات مدمجة (v25)", 5, mergedIds.size)
         assertEquals("عدد المداخل اللي فيها merged_from", 4, merged.size)
         // اللي بيتبني عليه الشحن: مفيش مدخل ظاهر مرتين، ومفيش معرّف مدمج لسه ظاهر مستقل.
@@ -81,7 +95,7 @@ class AdhkarPackTest {
         // ٢٠ ديسمبر ٢٠٢٦ — ٢٢٥ مضاف: `hisn-225` اتشال من المصدر بقرار مدقق المحتوى
         // (موقوف على عمار بن ياسر، مش ذكر مرفوع)، فبقى غايب عن الترقيم عن قصد مش بالسهو.
         assertEquals("غايب من ترقيم حصن: ${(1..267).filter { it !in independent }}",
-            setOf(24, 26, 115, 133, 141, 142, 143, 225), (1..267).filter { it !in independent }.toSet())
+            EXPECTED_MISSING, (1..267).filter { it !in independent }.toSet())
         // الباب الفاضي = بلا مداخل وبلا ملاحظة
         var emptyBabs = 0
         for (g in 0 until groups.length()) {
