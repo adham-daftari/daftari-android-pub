@@ -13,8 +13,7 @@ object Qa446A11y {
     const val TEXT_LIMIT = 80
 
     /** أرقام عربية-هندية ٠١٢٣٤٥٦٧٨٩ — للوصف المسموع جوه المصحف بس. */
-    // digits-ok: وحدة نقية بتتنادى في تست JVM بلا سياق؛ التحويل ٠-٩ مطابق حرفيًا لجدول U.AR
-    fun digits(n: Int): String {
+    fun digits(n: Int): String { // digits-ok: وحدة نقية بتتنادى في تست JVM بلا سياق، والتحويل ٠-٩ مطابق لجدول U.AR
         val sb = StringBuilder()
         for (ch in n.toString()) sb.append(if (ch in '0'..'9') ('٠' + (ch - '0')) else ch)
         return sb.toString()
