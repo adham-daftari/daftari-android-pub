@@ -12,3 +12,4 @@ verifyArabicGuardSelftest
 verifyStreamBQuranGuard
 verifyContentReaderGuard
 verifyAdjacentCountsGuard
+verifyTafsirPacksGuard

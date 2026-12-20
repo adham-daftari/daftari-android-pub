@@ -5,9 +5,15 @@ import com.daftari.app.CrashGuard
 import org.json.JSONObject
 
 /**
- * التفسير: ثلاث كتب مسموح بشحنها (الميسر، المختصر، الجلالين).
+ * التفسير: تسعة كتب مشحونة.
  * نص الآية المستقلة يُقرأ من quran.db فقط، وهنا نصوص التفسير فقط.
- * الكتب الأربعة المؤجلة (الطبري، القرطبي، ابن كثير، البغوي) ليست في الحزمة ولا تُعرض.
+ *
+ * **شكلان للملفات في الحزمة، والاتنين مقروءين هنا:**
+ *  - مسطّح: `tafsir3/<id>.json` = `{card, ayahs:{"2:1":{…}}, missing_label}` — للميسر والمختصر والجلالين.
+ *  - مجلّد: `tafsir3/<id>/card.json` + `tafsir3/<id>/<1..114>.json` كل واحد `{ayahs:{"2:1":{…}}}` —
+ *    للستة اللي جت من QUL (بغوي · قرطبي · ابن كثير · وسيط · سعدي · تنوير).
+ * ٢١ ديسمبر ٢٠٢٦ — قبل كده القارئ كان بيعرف الشكل المسطّح بس، فالستة كانوا في الحزمة
+ * ومش بيتقروا خالص، والشاشة كانت بتقول «هذا الكتاب غير متاح في هذه النسخة».
  */
 object Tafsir3 {
 
@@ -29,29 +35,63 @@ object Tafsir3 {
         val isMissing: Boolean get() = status == "missing" || paragraphs.isEmpty()
     }
 
-    val BOOKS = listOf("muyassar", "mukhtasar", "jalalayn")
+    // المسطّح الأول (اللي بيستعمله قارئ السورة والمصحف)، وبعده الستة.
+    val BOOKS = listOf("muyassar", "mukhtasar", "jalalayn", "baghawy", "qurtubi", "ibnkathir", "waseet", "saddi", "tanweer")
 
     fun label(ctx: Context, id: String): String = when (id) {
         "muyassar" -> "التفسير الميسر"
         "mukhtasar" -> "المختصر في التفسير"
         "jalalayn" -> "تفسير الجلالين"
+        "baghawy" -> "معالم التنزيل — البغوي"
+        "qurtubi" -> "الجامع لأحكام القرآن — القرطبي"
+        "ibnkathir" -> "تفسير ابن كثير"
+        "waseet" -> "التفسير الوسيط — طنطاوي"
+        "saddi" -> "تيسير الكريم الرحمن — السعدي"
+        "tanweer" -> "التحرير والتنوير — ابن عاشور"
         else -> id
     }
 
-    private val cache = HashMap<String, JSONObject>()
-
-    private fun doc(ctx: Context, id: String): JSONObject? {
-        cache[id]?.let { return it }
-        return try {
-            val raw = ctx.assets.open("tafsir3/$id.json").bufferedReader(Charsets.UTF_8).use { it.readText() }
-            val js = JSONObject(raw)
-            cache[id] = js
-            js
-        } catch (e: Throwable) { CrashGuard.log(e); null }
+    private val flatTried = HashSet<String>()
+    private val flatCache = HashMap<String, JSONObject>()
+    private val cardCache = HashMap<String, JSONObject>()
+    /** آخر ٦ سور بس في الذاكرة — السورة الواحدة بتوصل ٨٠ ك.ب، وتصفح كتاب كامل بيفضّي الرام. */
+    private val suraCache = object : LinkedHashMap<String, JSONObject>(8, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, JSONObject>?): Boolean = size > 6
     }
 
+    private fun asset(ctx: Context, path: String): JSONObject? = try {
+        JSONObject(ctx.assets.open(path).bufferedReader(Charsets.UTF_8).use { it.readText() })
+    } catch (e: Throwable) { CrashGuard.log(e); null }
+
+    /** الشكل المسطّح `tafsir3/<id>.json`. null معناه الكتاب مجلّد مش مسطّح. */
+    private fun flat(ctx: Context, id: String): JSONObject? {
+        if (!flatTried.add(id)) return flatCache[id]
+        val js = asset(ctx, "tafsir3/$id.json")
+        if (js != null) flatCache[id] = js
+        return js
+    }
+
+    /** الشكل المجلّد `tafsir3/<id>/card.json`. */
+    private fun dirCard(ctx: Context, id: String): JSONObject? {
+        cardCache[id]?.let { return it }
+        val js = asset(ctx, "tafsir3/$id/card.json") ?: return null
+        cardCache[id] = js
+        return js
+    }
+
+    private fun suraDoc(ctx: Context, id: String, sura: Int): JSONObject? {
+        val k = "$id/$sura"
+        suraCache[k]?.let { return it }
+        val js = asset(ctx, "tafsir3/$id/$sura.json") ?: return null
+        suraCache[k] = js
+        return js
+    }
+
+    /** متاح في الحزمة بأي شكل؟ الشاشة بتسأل قبل ما تقول «غير متاح». */
+    fun packed(ctx: Context, id: String): Boolean = flat(ctx, id) != null || dirCard(ctx, id) != null
+
     fun card(ctx: Context, id: String): Card? {
-        val js = doc(ctx, id) ?: return null
+        val js = flat(ctx, id) ?: dirCard(ctx, id) ?: return null
         return try {
             val c = js.getJSONObject("card")
             val authors = c.optJSONArray("authors")?.let { a ->
@@ -71,9 +111,10 @@ object Tafsir3 {
 
     /** تفسير آية واحدة. null لو الكتاب مش متاح في الحزمة. */
     fun entry(ctx: Context, id: String, sura: Int, ayah: Int): Entry? {
-        val js = doc(ctx, id) ?: return null
+        val ayahs = flat(ctx, id)?.optJSONObject("ayahs")
+            ?: suraDoc(ctx, id, sura)?.optJSONObject("ayahs")
+            ?: return null
         return try {
-            val ayahs = js.optJSONObject("ayahs") ?: return null
             val rec = ayahs.optJSONObject("$sura:$ayah") ?: return null
             val status = rec.optString("status", "")
             val pars = ArrayList<String>()
@@ -86,6 +127,8 @@ object Tafsir3 {
 
     /** نص الحالة عند غياب التفسير في المصدر — من الحزمة نفسها، لا نكتبه من عندنا. */
     fun missingLabel(ctx: Context, id: String): String =
-        try { doc(ctx, id)?.optString("missing_label")?.takeIf { it.isNotBlank() } ?: "لا يوجد تفسير لهذه الآية في هذه النسخة" }
-        catch (e: Throwable) { "لا يوجد تفسير لهذه الآية في هذه النسخة" }
+        try {
+            (flat(ctx, id) ?: dirCard(ctx, id))?.optString("missing_label")?.takeIf { it.isNotBlank() }
+                ?: "لا يوجد تفسير لهذه الآية في هذه النسخة"
+        } catch (e: Throwable) { "لا يوجد تفسير لهذه الآية في هذه النسخة" }
 }

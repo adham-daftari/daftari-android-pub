@@ -361,6 +361,8 @@ apply from: 'routes-placement-guard.gradle'
 apply from: 'digits-guard.gradle'
 // ٢١ ديسمبر ٢٠٢٦ — «رقمين جنب بعض = كلمة بينهم» (قرار صاحب التطبيق).
 apply from: 'adjacent-counts-guard.gradle'
+// ٢١ ديسمبر ٢٠٢٦ — التفاسير الستة في الحزمة: ١١٤ سورة · ٦٢٣٦ آية · صفر فاضي، وإلا البناء يقف.
+apply from: 'tafsir-packs-guard.gradle'
 
 // ٢٠ ديسمبر ٢٠٢٦ — حارس «مفتاح بيتكتب ومفيش حد بيقراه».
 // الأداة من Stream A (`tools/verify/write_only_audit.py`)، و`--selftest` بيشتغل **جوه كل بناء**

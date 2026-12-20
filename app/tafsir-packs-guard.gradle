@@ -1,0 +1,66 @@
+// حارس التفاسير — ٢١ ديسمبر ٢٠٢٦.
+// السبب: ستة تفاسير (بغوي · قرطبي · ابن كثير · وسيط · سعدي · تنوير) اتشحنت في الحزمة
+// بصيغة مجلّد (`tafsir3/<id>/card.json` + `<1..114>.json`)، والقارئ كان بيعرف الصيغة
+// المسطّحة بس — فكانت الشاشة بتقول «هذا الكتاب غير متاح في هذه النسخة» والمحتوى موجود.
+// القاعدة: كل كتاب في `Tafsir3.BOOKS` لازم يطلع **١١٤ سورة** و**٦٢٣٦ آية** و**صفر سورة فاضية**،
+// وإلا البناء يقف. الرقم بيتطبع كل بناء — مش تقدير.
+//
+// Gradle task مش JUnit: البيئة offline، والأصول بتوصل في CI قبل البناء.
+def T_ROOT  = file('src/main/assets/tafsir3')
+// نسخة من `Tafsir3.BOOKS` — الحارس بيقراها من الكود نفسه مش من قايمة تانية، عشان ما يبقاش
+// عندنا مصدرين للحقيقة يختلفوا.
+def T_BOOKS = { ->
+    def src = file('src/main/java/com/daftari/app/library/Tafsir3.kt')
+    if (!src.isFile()) throw new GradleException("حارس التفاسير: مش لاقي Tafsir3.kt — الحارس مش قادر يقرا قايمة الكتب.")
+    def m = (src.getText('UTF-8') =~ /val BOOKS = listOf\(([^)]*)\)/)
+    if (!m.find()) throw new GradleException("حارس التفاسير: قايمة BOOKS مش موجودة في Tafsir3.kt بالشكل المتوقع.")
+    m.group(1).split(',').collect { it.trim().replaceAll('"', '') }.findAll { !it.isEmpty() }
+}
+
+tasks.register('verifyTafsirPacksGuard') {
+    group = 'verification'
+    description = 'كل تفسير في BOOKS لازم ١١٤ سورة · ٦٢٣٦ آية · صفر فاضي.'
+    doLast {
+        if (!T_ROOT.isDirectory()) {
+            throw new GradleException("حارس التفاسير: مفيش ${T_ROOT} — الأصول ما وصلتش، والحارس مش هيعتبر الغياب نجاح.")
+        }
+        List books = T_BOOKS()
+        if (books.isEmpty()) throw new GradleException("حارس التفاسير: قايمة الكتب فاضية.")
+        List bad = []
+        println "حارس التفاسير: ${books.size()} كتاب — " + books.join(' · ')
+        books.each { id ->
+            File flat = new File(T_ROOT, "${id}.json")
+            File dir  = new File(T_ROOT, id)
+            if (flat.isFile()) {
+                def js = new groovy.json.JsonSlurper().parse(flat)
+                int n = (js.ayahs ?: [:]).size()
+                println "حارس التفاسير: ${id} (مسطّح) — ${n} آية"
+                if (n != 6236) bad << "${id}: ${n} آية (المتوقع ٦٢٣٦)"
+            } else if (dir.isDirectory()) {
+                if (!new File(dir, 'card.json').isFile()) { bad << "${id}: مفيش card.json"; return }
+                int suras = 0, ayahs = 0, empty = 0
+                for (int s = 1; s <= 114; s++) {
+                    File f = new File(dir, "${s}.json")
+                    if (!f.isFile()) continue
+                    suras++
+                    def js = new groovy.json.JsonSlurper().parse(f)
+                    def a = js.ayahs ?: [:]
+                    ayahs += a.size()
+                    if (a.isEmpty()) empty++
+                }
+                println "حارس التفاسير: ${id} (مجلّد) — ${suras} سورة · ${ayahs} آية · ${empty} سورة فاضية"
+                if (suras != 114) bad << "${id}: ${suras} سورة (المتوقع ١١٤)"
+                if (ayahs != 6236) bad << "${id}: ${ayahs} آية (المتوقع ٦٢٣٦)"
+                if (empty != 0) bad << "${id}: ${empty} سورة فاضية"
+            } else {
+                bad << "${id}: مش موجود لا مسطّح ولا مجلّد في ${T_ROOT}"
+            }
+        }
+        if (!bad.isEmpty()) {
+            throw new GradleException("حارس التفاسير: ${bad.size()} مشكلة:\n" + bad.join('\n'))
+        }
+        println "حارس التفاسير: سليم — ${books.size()} كتاب، كلهم ١١٤ سورة · ٦٢٣٦ آية · صفر فاضي."
+    }
+}
+
+tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'verifyTafsirPacksGuard' }
