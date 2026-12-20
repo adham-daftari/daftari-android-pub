@@ -83,13 +83,20 @@ shoot DhikrTibb tibb tibb
 shoot PrayTopics topics topics
 
 # حكم نهائي: أي شاشة فاضية أو مفيش ولا عنوان ظاهر = FAIL
-python3 - >> "$OUT/VERDICT.txt" <<'PY'
-lines = open(__import__('os').environ.get('OUT', 'content-readers') + '/VERDICT.txt', encoding='utf-8').read().splitlines()
+# ٢٠ ديسمبر ٢٠٢٦ — النسخة الأولى كانت بتقرا `OUT` من الـenv وهو مش متصدّر، فبتقرا ملف
+# مش موجود وتطبع OK دايمًا — حكم بيمرّ من غير ما يقيس حاجة. المسار بقى بيتنادى صريح.
+python3 - "$OUT/VERDICT.txt" >> "$OUT/VERDICT.txt" <<'PY'
+import re, sys
+path = sys.argv[1]
+lines = open(path, encoding='utf-8').read().splitlines()
+if not any('total=' in l for l in lines):
+    print('CONTENT_READERS=FAIL: مفيش ولا قياس اتسجل — الشاشات ما اتفتحتش')
+    raise SystemExit(0)
 fails = []
 for l in lines:
     if 'empty=YES' in l:
         fails.append(l.split(':')[0] + ' شاشة فاضية والملف فيه محتوى')
-    m = __import__('re').search(r'total=(\d+) visible_titles=(\d+)', l)
+    m = re.search(r'total=(\d+) visible_titles=(\d+)', l)
     if m and int(m.group(2)) == 0:
         fails.append(l.split(':')[0] + ' ولا عنوان ظاهر')
 print('CONTENT_READERS=' + ('FAIL: ' + ' · '.join(fails) if fails else 'OK'))
