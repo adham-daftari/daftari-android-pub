@@ -179,6 +179,11 @@ jobs:
             if [ -n "$J" ] && [ -x "$J/bin/java" ]; then export JAVA_HOME="$J"; echo "SDK_JAVA_HOME=$J"; break; fi
           done
           export SKIP_JDK_VERSION_CHECK=1
+          # ٢٠ ديسمبر ٢٠٢٦ — الـPATH لازم يتورّث للخطوات اللي بعدها كمان. الخطوة اللي
+          # فشلت بـ127 (`sdkmanager: command not found`) كانت بتشوف PATH نضيف.
+          for P in "$SDK/cmdline-tools/latest/bin" "$SDK/cmdline-tools/bin" "$SDK/platform-tools" "$SDK/emulator"; do
+            [ -d "$P" ] && echo "$P" >> "$GITHUB_PATH"
+          done
           command -v sdkmanager >/dev/null || { echo "SYSTEM_IMAGE=no_sdkmanager"; exit 1; }
           sdkmanager --list_installed 2>/dev/null | head -30 || true
           IMG="system-images;android-30;default;x86_64"
@@ -214,8 +219,18 @@ jobs:
       - name: Accept SDK licenses (visible output)
         run: |
           set -o pipefail
-          yes | sdkmanager --licenses 2>&1 | tail -5
-          echo "LICENSES_EXIT=$?"
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          SM=""
+          for C in "$SDK/cmdline-tools/latest/bin/sdkmanager" "$SDK/cmdline-tools/bin/sdkmanager" "$(command -v sdkmanager || true)"; do
+            [ -n "$C" ] && [ -x "$C" ] && SM="$C" && break
+          done
+          [ -n "$SM" ] || { echo "LICENSES_EXIT=no_sdkmanager"; exit 1; }
+          echo "SDKMANAGER=$SM"
+          set +e
+          yes | "$SM" --licenses 2>&1 | tail -5
+          RC=${PIPESTATUS[0]}
+          echo "LICENSES_EXIT=$RC"
+          exit $RC
 
       - name: Emulator
         uses: reactivecircus/android-emulator-runner@v2
