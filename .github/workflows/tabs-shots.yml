@@ -131,6 +131,29 @@ jobs:
           { env | grep -i '^ANDROID' || echo 'ANDROID_ENV=none'; } | sed 's/=.*/=<set>/'
           exit 0
 
+      # ٢٠ ديسمبر ٢٠٢٦ — جولة e40f9f8 فشلت والـemulator ما قامش أصلًا: الـaction عدّى
+      # «Install Android SDK» (بمخرج على /dev/null) وراح على «Terminate Emulator» في ١٨
+      # ثانية، والخطأ الوحيد اللي ظهر كان `could not connect to TCP port 5554`.
+      # السبب الحقيقي (system image ناقص) كان مستخبّي جوه /dev/null. الخطوة دي بتنزّل
+      # الصورة **وتفشل بصوت عالي** لو ما نزلتش، قبل ما الـaction يبدأ.
+      - name: Ensure system image (fail loud, not silent)
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          echo "SDK=$SDK"
+          export PATH="$SDK/cmdline-tools/latest/bin:$SDK/platform-tools:$SDK/emulator:$PATH"
+          command -v sdkmanager >/dev/null || { echo "SYSTEM_IMAGE=no_sdkmanager"; exit 1; }
+          sdkmanager --list_installed 2>/dev/null | head -30 || true
+          IMG="system-images;android-30;default;x86_64"
+          if [ ! -d "$SDK/system-images/android-30/default/x86_64" ]; then
+            echo "SYSTEM_IMAGE=installing $IMG"
+            yes | sdkmanager --licenses >/dev/null 2>&1 || true
+            sdkmanager "$IMG" || { echo "SYSTEM_IMAGE=install_failed $IMG"; exit 1; }
+          fi
+          [ -d "$SDK/system-images/android-30/default/x86_64" ] || { echo "SYSTEM_IMAGE=missing $IMG"; exit 1; }
+          echo "SYSTEM_IMAGE=ok $IMG"
+          ls -la "$SDK/system-images/android-30/default/x86_64" | head -5
+
       - name: Emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
