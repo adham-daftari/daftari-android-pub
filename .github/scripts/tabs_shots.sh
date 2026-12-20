@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# لقطات التابات الخمسة + شاشة محتواها ناقص، من جهاز حقيقي.
+# ٢٠ ديسمبر ٢٠٢٦ — الجولة كانت بتقول «اتفتحت ومش فاضية»، وده مش «شكلها صح».
+# التابات أول حاجة بيشوفها المستخدم، فبتتصوّر لوحدها واحدة واحدة.
+set +e
+W="${GITHUB_WORKSPACE:-$PWD}"
+OUT="$W/tabs-shots"; mkdir -p "$OUT"
+adb shell settings put global window_animation_scale 0
+adb shell settings put global transition_animation_scale 0
+adb shell settings put global animator_duration_scale 0
+adb install -r apk/app-debug.apk
+echo "INSTALL_EXIT=$?"
+
+dump_ui() {
+  adb shell rm -f /sdcard/ui.xml >/dev/null 2>&1
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml "$1" >/dev/null 2>&1
+  [ -s "$1" ] || { echo "DUMP_MISSING $1"; return 1; }
+}
+
+texts_of() { python3 - "$1" <<'PY'
+import re,sys
+s=open(sys.argv[1],encoding='utf-8',errors='replace').read()
+ts=[t.strip() for t in re.findall(r'text="([^"]*)"',s) if t.strip()]
+print(' | '.join(ts[:8]))
+PY
+}
+
+adb shell am start -n com.daftari.app/.MainActivity >/dev/null 2>&1
+sleep 14
+SIZE=$(adb shell wm size | tr -d '\r'); echo "DEVICE=${DEVICE:-phone} SIZE=$SIZE"
+W_PX=$(printf '%s' "$SIZE" | sed -n 's/.*: *\([0-9]*\)x\([0-9]*\).*/\1/p')
+H_PX=$(printf '%s' "$SIZE" | sed -n 's/.*: *\([0-9]*\)x\([0-9]*\).*/\2/p')
+[ -n "$W_PX" ] || { W_PX=1080; H_PX=2400; }
+echo "TAP_GRID w=$W_PX h=$H_PX"
+
+prev_md5=""
+tab_failed=0
+i=0
+for name in day worship quran knowledge more; do
+  x=$(( W_PX * (2*i + 1) / 10 ))
+  y=$(( H_PX - H_PX/40 ))
+  adb shell input tap "$x" "$y" >/dev/null 2>&1
+  sleep 6
+  adb exec-out screencap -p > "$OUT/tab-$name.png"
+  dump_ui "$OUT/tab-$name.xml"
+  md5=$(md5sum "$OUT/tab-$name.png" | cut -d' ' -f1)
+  echo "TAB $name tap=$x,$y md5=$md5 texts=[$(texts_of "$OUT/tab-$name.xml")]"
+  if [ "$md5" = "$prev_md5" ]; then echo "TAB_SAME $name — نفس صورة التاب اللي قبله، الضغط ما غيّرش الشاشة."; tab_failed=1; fi
+  prev_md5=$md5
+  i=$((i+1))
+done
+
+# شاشة محتواها ناقص: اقتصاد الماء (ملفها مش موجود في الحزمة)
+adb shell am force-stop com.daftari.app >/dev/null 2>&1
+sleep 1
+adb shell am start -n com.daftari.app/.MainActivity --es route PrayWater >/dev/null 2>&1
+sleep 10
+adb exec-out screencap -p > "$OUT/exception-praywater.png"
+dump_ui "$OUT/exception-praywater.xml"
+echo "EXCEPTION praywater texts=[$(texts_of "$OUT/exception-praywater.xml")]"
+
+adb logcat -d -t 4000 2>/dev/null | grep -E "MISSING_CONTENT|CONTENT_MISSING|NADA|مفيش محتوى|DAFTARI_" | head -20 > "$OUT/logcat-tabs.txt"
+echo "LOGCAT_LINES=$(wc -l < "$OUT/logcat-tabs.txt")"
+echo "TAB_SHOTS=$(ls "$OUT"/*.png | wc -l) TAB_FAILED=$tab_failed"
+[ "$tab_failed" -eq 0 ] || exit 1
+exit 0
