@@ -8,7 +8,7 @@
 import sys
 import xml.etree.ElementTree as ET
 
-SECTIONS = ["الوقفات التدريبية", "معاني الكلمات", "العمل بالآيات", "التوجيهات"]
+SECTIONS = ["الوقفات التدبرية", "معاني الكلمات", "العمل بالآيات", "التوجيهات"]
 
 
 def texts(path):
