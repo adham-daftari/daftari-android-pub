@@ -10,3 +10,4 @@ TEXTS-01,TextsScreen,TextsScreen,com/daftari/app/library/TextsScreen.kt,عن ا�
 S69-01,S69Goals,S69Goals,com/daftari/app/build/sys/S69Goals.kt,أهدافي,اليوم,S.store:s69_
 S70-01,S70Week,S70Week,com/daftari/app/build/sys/S70Week.kt,أسبوعي الإيماني,العبادة,SA.setI:s70_
 S77-01,S77Zenith,S77Zenith,com/daftari/app/build/sys/S77Zenith.kt,الاستواء,العبادة
+SRC-SHEET,SourceSheet,SourceSheetScreen,com/daftari/app/build/pray/SourceSheetScreen.kt,مصدر النص,العلم

@@ -7,3 +7,4 @@ verifyDigitsGuard
 verifyRoutesPlacement
 verifySyncClassificationGuard
 verifyGuardManifest
+verifyWriteOnly

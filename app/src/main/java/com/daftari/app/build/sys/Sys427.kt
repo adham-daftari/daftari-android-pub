@@ -59,7 +59,10 @@ class Sys427 : Fragment() {
             }
             1 -> {
                 B4.cardHead(c, card, "أشكال الحرف", "أول · وسط · آخر الكلمة", "◇")
-                val forms = com.daftari.app.build.pray.Content.load(c, "letters")
+                // ٢٠ ديسمبر ٢٠٢٦ — كان `load` كشرط عرض، و`load` بيعدّ المداخل غير الموثّقة
+                // محتوى: ملف كله مداخل بلا مصدر كان هيطلع شاشة فاضية **بلا** بطاقة توضيح.
+                // `visible` هو اللي بيطابق اللي بيتعرض فعلًا.
+                val forms = com.daftari.app.build.pray.Content.visible(c, "letters")
                 if (forms.isEmpty()) S2.empty(c, card, "أشكال الحروف", "letters")
                 for (e in forms) {
                     card.addView(B4.text(c, e.title + ": " + e.body, 18f, B4.ink(c), bold = true))

@@ -72,6 +72,64 @@ def check_actions(root, existing_routes, manifest_ids):
     return errs
 
 
+
+def check_source_dot(root):
+    """الدايرة «؟» ما تظهرش على نص بلا مصدر: أي نداء `SourceSheetScreen.dot(` لازم يكون
+    مسبوق بفحص `hasSource(` في نفس الملف."""
+    errs = []
+    p = os.path.join(root, 'app/src/main/java/com/daftari/app/build/pray/ContentEngine.kt')
+    if not os.path.isfile(p):
+        return errs
+    src = read(p)
+    for m in re.finditer(r'SourceSheetScreen\.dot\(', src):
+        window = src[max(0, m.start() - 700):m.start()]
+        if 'hasSource(' not in window:
+            errs.append('source-dot: الدايرة بتتضاف من غير فحص hasSource قبلها')
+            break
+    return errs
+
+
+def _guards(cond):
+    return any(k in cond for k in ('isEmpty()', 'isNotEmpty()', '== null', '!= null', 'isBlank()', 'size <'))
+
+
+def check_empty_guard(root):
+    """بطاقة «المحتوى محتاج مصدر» تظهر بس لو المحتوى فاضي فعلًا.
+
+    `Content.empty(...)` بلا شرط معناها إن الشاشة بتقول «مفيش محتوى» وهي مليانة —
+    نفس عيب الزرار اللي مش بيعمل حاجة، بس في الاتجاه التاني. الشرط المقبول أي
+    `if` بيحيط بالنداء وبيقول فراغ: `isEmpty()` · `isNotEmpty()` · `== null` · `isBlank()`."""
+    errs = []
+    base = os.path.join(root, SRC)
+    for dirpath, _, names in os.walk(base):
+        for n in sorted(names):
+            if not n.endswith('.kt'):
+                continue
+            fp = os.path.join(dirpath, n)
+            text = read(fp)
+            if 'Content.empty(' not in text:
+                continue
+            lines = text.split('\n')
+            stack = []
+            for i, l in enumerate(lines):
+                stripped = l.strip()
+                if stripped.startswith('}') and stack:
+                    stack.pop()
+                if re.search(r'\bif\s*\(', l):
+                    stack.append(l)
+                elif stripped.startswith('} else') or stripped.startswith('else'):
+                    stack.append('else')
+                if 'Content.empty(' in l:
+                    ok = _guards(l) or any(_guards(c) for c in stack[-3:])
+                    if not ok:
+                        rel = os.path.relpath(fp, os.path.join(root, SRC))
+                        errs.append('empty-guard: %s:%d بينادي Content.empty بلا فحص فراغ' % (rel, i + 1))
+                # فتح/غلق بلوك على السطر نفسه
+                if stripped.endswith('{') and not re.search(r'\bif\s*\(', l) and not stripped.startswith('} else'):
+                    stack.append('block')
+    return errs
+
+
 def check_row(root, row, existing_routes, manifest_ids, routes_md):
     errs = []
     path = os.path.join(root, SRC, row['path'])
@@ -167,6 +225,12 @@ def run(root, quiet=False):
     for r in rows:
         errs = check_row(root, r, existing, ids, routes_md)
         out.append({'item': r['item'], 'route': r['route'], 'cls': r['cls'], 'errors': errs})
+    dot_errs = check_source_dot(root)
+    if dot_errs:
+        out.append({'item': 'SOURCE-DOT', 'route': '-', 'cls': 'Content.card', 'errors': dot_errs})
+    guard_errs = check_empty_guard(root)
+    if guard_errs:
+        out.append({'item': 'EMPTY-GUARD', 'route': '-', 'cls': 'Content.empty', 'errors': guard_errs})
     act_errs = check_actions(root, existing, ids)
     if act_errs:
         out.append({'item': 'ACTIONS', 'route': '-', 'cls': 'Content.empty', 'errors': act_errs})
@@ -217,6 +281,22 @@ def selftest():
             '| route | class |\n| --- | --- |\n| Sys901 | Sys901 |\n')
         with io.open(os.path.join(tmp, MANIFEST), 'w', encoding='utf-8') as f:
             f.write('item,route,cls,path,label,where\nSYS-901,Sys901,Sys901,com/daftari/app/build/sys/Sys901.kt,شاشة,النظام\n')
+        # قاعدة EMPTY-GUARD لازم تفشل بنفسها: شاشة بتنده Content.empty بلا شرط.
+        unguarded = os.path.join(tmp, SRC, 'com/daftari/app/build/pray')
+        os.makedirs(unguarded)
+        io.open(os.path.join(unguarded, 'X.kt'), 'w', encoding='utf-8').write(
+            'package com.daftari.app.build.pray\n'
+            'object X {\n'
+            '    fun f(ctx: android.content.Context, col: android.widget.LinearLayout) {\n'
+            '        Content.empty(ctx, col, "شيء", "asset")\n'
+            '    }\n'
+            '}\n')
+        code_guard, res_guard = run(tmp, quiet=True)
+        fired = [o for o in res_guard if o['item'] == 'EMPTY-GUARD']
+        if not fired:
+            print('SELFTEST FAIL: Content.empty بلا شرط عدّى بلا ما القاعدة تنطق')
+            return 1
+        os.remove(os.path.join(unguarded, 'X.kt'))
         code_ok, _ = run(tmp, quiet=True)
         if code_ok != 0:
             print('SELFTEST FAIL: الشاشة السليمة فشلت (كود %d)' % code_ok)

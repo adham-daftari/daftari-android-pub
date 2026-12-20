@@ -1,6 +1,8 @@
 package com.daftari.app.build.pray
 
 import android.content.Context
+import android.view.Gravity
+import android.view.View
 import android.widget.LinearLayout
 import com.daftari.app.CrashGuard
 import com.daftari.app.blk2.B2
@@ -96,7 +98,28 @@ object Content {
     fun card(ctx: Context, col: LinearLayout, e: ContentEntry) {
         val c = B2.card(ctx, 12, 10, 13)
         col.addView(c)
-        if (e.title.isNotBlank()) c.addView(B2.t(ctx, e.title, 14f, B2.INK, bold = true))
+        // الدايرة بتظهر **بس** على نص عنده مصدر أو درجة فعلًا (قرار المالك، ١٠ ديسمبر).
+        // «مصدر: غير معروف» أسوأ من مفيش مصدر، فالنص بلا مصدر ما بيتحطلوش دايرة.
+        val hasSrc = SourceSheetScreen.hasSource(e.source, e.grade)
+        if (e.title.isNotBlank() || hasSrc) {
+            val head = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            if (e.title.isNotBlank()) {
+                head.addView(B2.t(ctx, e.title, 14f, B2.INK, bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            } else {
+                head.addView(View(ctx), LinearLayout.LayoutParams(0, 1, 1f))
+            }
+            if (hasSrc) {
+                val dot = SourceSheetScreen.dot(ctx, e) { openSource(ctx, e) }
+                head.addView(dot, LinearLayout.LayoutParams(B2.dp(ctx, 22), B2.dp(ctx, 22)).apply {
+                    marginStart = B2.dp(ctx, 6)
+                })
+            }
+            c.addView(head)
+        }
         c.addView(B2.t(ctx, e.body, 16f, B2.INK).apply {
             typeface = B2.meem(ctx)
             setLineSpacing(0f, 1.65f)
@@ -105,6 +128,17 @@ object Content {
         c.addView(B2.t(ctx, "المصدر: " + e.source + (if (e.grade.isBlank()) "" else " · " + e.grade), 10.5f, B2.MUTED).apply {
             setPadding(0, B2.dp(ctx, 6), 0, 0)
         })
+    }
+
+    /** يفتح ورقة مصدر النص من أي شاشة بتعرض كارت مدخل. */
+    private fun openSource(ctx: Context, e: ContentEntry) {
+        val act = ctx as? androidx.fragment.app.FragmentActivity ?: return
+        try {
+            act.supportFragmentManager.beginTransaction()
+                .replace(com.daftari.app.R.id.container, SourceSheetScreen.of(e))
+                .addToBackStack("source")
+                .commitAllowingStateLoss()
+        } catch (t: Throwable) { CrashGuard.log(t) }
     }
 
     /**

@@ -25,6 +25,7 @@
 "S69Goals" -> com.daftari.app.build.sys.S69Goals()
 "S70Week" -> com.daftari.app.build.sys.S70Week()
 "S77Zenith" -> com.daftari.app.build.sys.S77Zenith()
+"SourceSheet" -> com.daftari.app.build.pray.SourceSheetScreen()
 ```
 
 وتحتهم في `labels`:
@@ -41,6 +42,7 @@
 "S69Goals" to "أهدافي",
 "S70Week" to "أسبوعي الإيماني",
 "S77Zenith" to "الاستواء",
+"SourceSheet" to "مصدر النص",
 ```
 
 ## الجدول
@@ -58,6 +60,7 @@
 | S69Goals | S69Goals | أهدافي | life | اليوم | **شاشة جديدة مكتوبة من الأول**: هدف بعدد وموعد، بيزيد وينقص بضغطة بتتحفظ في `s69_goals`، و«هدف جديد» بحوار بيكتب فعلًا |
 | S70Week | S70Week | أسبوعي الإيماني | worship | العبادة | **شاشة جديدة مكتوبة من الأول**: آخر ٧ أيام من `SabhaLog` و`FastLog` وسجل الأذكار و`KhatmaStore`، وهدف أسبوع بيحفظه المستخدم في `s70_` |
 | S77Zenith | S77Zenith | الاستواء | worship | العبادة | **شاشة جديدة**: نافذة الاستواء من `Nahy.windows(...)` فوق مواقيت `PrayerEngine`، ومسار الشمس، والصلاة الجاية. مفيش وقت مكتوب في الكود |
+| SourceSheet | SourceSheetScreen | مصدر النص | knowledge | العلم | **شاشة جديدة من المواصفة**: الدايرة «؟» على أي نص عنده مصدر أو درجة، بتفتح مصدره واعتماده وإيه اللي مش متحقق. بلا بيانات جديدة |
 
 ## اللي كان في القايمة وطلع موصول فعلًا
 

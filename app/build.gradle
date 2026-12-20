@@ -343,6 +343,36 @@ apply from: 'routes-placement-guard.gradle'
 // 18 ديسمبر 2026: اتوجّه للقاعدة الجديدة (1234 مش ٠١٢٣) — البيسلاين صفر.
 apply from: 'digits-guard.gradle'
 
+// ٢٠ ديسمبر ٢٠٢٦ — حارس «مفتاح بيتكتب ومفيش حد بيقراه».
+// الأداة من Stream A (`tools/verify/write_only_audit.py`)، و`--selftest` بيشتغل **جوه كل بناء**
+// عشان الحارس اللي ما بيتحققش من نفسه بيموت بصمت (زي checkArabicGuard).
+// الأرقام على الشجرة: ١٨٦ مفتاح بيتكتب · ٣٤٠ بيتقري · ٠ بلا قارئ · ٠ ثابت مش محلول.
+tasks.register('verifyWriteOnly') {
+    group = 'verification'
+    description = 'مفتاح بيتكتب ومفيش حد بيقراه = فشل. والـselftest جوه البناء.'
+    doLast {
+        def run = { List args ->
+            def out = new ByteArrayOutputStream()
+            def r = exec {
+                commandLine(['python3', 'tools/verify/write_only_audit.py'] + args)
+                workingDir rootProject.projectDir
+                standardOutput = out
+                errorOutput = out
+                ignoreExitValue = true
+            }
+            [code: r.exitValue, text: out.toString('UTF-8')]
+        }
+        def st = run(['--selftest'])
+        println "حارس الكتابة بلا قارئ (selftest): ${st.text.trim()}"
+        if (st.code != 0) throw new GradleException("حارس الكتابة بلا قارئ: الـselftest فشل — الأداة نفسها مش موثوقة.\n${st.text}")
+        def res = run([])
+        println "حارس الكتابة بلا قارئ: ${res.text.trim()}"
+        if (res.code != 0) throw new GradleException("حارس الكتابة بلا قارئ: فيه مفتاح بيتكتب ومحدش بيقراه.\n${res.text}")
+    }
+}
+
+tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'verifyWriteOnly' }
+
 // حارس تصنيف التخزين: أي ملف تفضيلات (`getSharedPreferences`) مش مسجّل في `SyncPolicy` = فشل.
 apply from: 'sync-classification-guard.gradle'
 
