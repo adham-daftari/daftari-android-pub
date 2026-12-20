@@ -165,15 +165,25 @@ object BackupZip {
     }
 
     private fun readManifest(bytes: ByteArray): JSONObject? {
-        ZipInputStream(bytes.inputStream()).use { zis ->
-            var e: ZipEntry? = zis.nextEntry
-            while (e != null) {
-                if (e.name == ENTRY_MANIFEST) return try { JSONObject(zis.readBytes().toString(Charsets.UTF_8)) } catch (x: Throwable) { null }
-                zis.closeEntry()
-                e = zis.nextEntry
+        // ٢٠٢٦/١٢/٢٠ — عيب حقيقي اتكشف لما رجّعنا `BackupStagingTest` من الحجر: زيب مقطوع كان
+        // بيرمي `java.io.EOFException` من `closeEntry` **بره** أي معالجة، بدل `ZipFailed`.
+        // يعني المستخدم اللي بيختار ملف ناقص كان بياخد استثناء مش مفهوم بدل
+        // «النسخة مش سليمة، ومحدش اتكتب على جهازك». التست كان بيطلب `ZipFailed` والكود ماكانش بيديه.
+        return try {
+            ZipInputStream(bytes.inputStream()).use { zis ->
+                var e: ZipEntry? = zis.nextEntry
+                while (e != null) {
+                    if (e.name == ENTRY_MANIFEST) {
+                        return try { JSONObject(zis.readBytes().toString(Charsets.UTF_8)) } catch (x: Throwable) { null }
+                    }
+                    zis.closeEntry()
+                    e = zis.nextEntry
+                }
             }
+            null
+        } catch (x: Throwable) {
+            throw ZipFailed("النسخة مقطوعة أو مش زيپ سليم: " + (x.message ?: ""))
         }
-        return null
     }
 
     /** التسجيل بيتكتب في `.part` وبعدين rename — الملف الأصلي ما بيتمسحش وهو بيتقرأ. */
