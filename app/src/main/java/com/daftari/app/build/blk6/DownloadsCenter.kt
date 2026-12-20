@@ -395,7 +395,7 @@ class DownloadsCenter : Fragment() {
             background = B4.rounded(c, B4.line(ScopedPalette.b4(c)), 8)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        val fill = View(c).apply { background = B4.rounded(c, B4.gold(c), 8) }
+        val fill = View(c).apply { background = B4.rounded(c, B4.goldFill(c), 8) }
         bar.addView(fill, LinearLayout.LayoutParams(0, B4.dp(c, 8), p.percent.coerceAtLeast(1) / 100f))
         wrap.addView(bar)
         bars[packId] = ProgressViews(label, bar, fill)

@@ -53,7 +53,7 @@ object SysBTopBar {
         if (primary != null && onPrimary != null) {
             val b = B4.text(c, primary, 12.5f, B4.ink(c), bold = true).apply {
                 setPadding(B4.dp(c, 12), B4.dp(c, 6), B4.dp(c, 12), B4.dp(c, 6))
-                background = B4.rounded(c, B4.gold(c), 14)
+                background = B4.rounded(c, B4.goldFill(c), 14)
                 setOnClickListener { onPrimary() }
             }
             bar.addView(b, LinearLayout.LayoutParams(-2, -2).apply { marginStart = B4.dp(c, 8) })

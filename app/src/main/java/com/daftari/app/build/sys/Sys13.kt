@@ -61,7 +61,7 @@ class Sys13 : Fragment() {
         val row = B4.hrow(c)
         for (i in 0 until total) {
             val v = View(c).apply {
-                background = B4.rounded(c, if (i < done) B4.gold(c) else B4.line(c), 6)
+                background = B4.rounded(c, if (i < done) B4.goldFill(c) else B4.line(c), 6)
             }
             row.addView(v, LinearLayout.LayoutParams(0, B4.dp(c, 10), 1f).apply { marginStart = B4.dp(c, 3) })
         }

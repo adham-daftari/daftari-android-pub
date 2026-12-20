@@ -51,7 +51,7 @@ class Sys124 : Fragment() {
         }
         val card = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
-            background = B4.rounded(c, B4.gold(c), 14)
+            background = B4.rounded(c, B4.goldFill(c), 14)
             setPadding(B4.dp(c, 12), B4.dp(c, 10), B4.dp(c, 12), B4.dp(c, 10))
             isClickable = true
         }

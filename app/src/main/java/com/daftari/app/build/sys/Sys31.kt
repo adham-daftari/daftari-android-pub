@@ -85,7 +85,7 @@ class Sys31 : Fragment() {
             layoutParams = LinearLayout.LayoutParams(-1, B4.dp(c, 64))
             background = B4.rounded(c, B4.soft(c), 14)
         }
-        val box = View(c).apply { background = B4.rounded(c, B4.gold(c), 10) }
+        val box = View(c).apply { background = B4.rounded(c, B4.goldFill(c), 10) }
         frame.addView(box, FrameLayout.LayoutParams(B4.dp(c, 26), B4.dp(c, 26)).apply { gravity = Gravity.CENTER_VERTICAL })
         demo.addView(frame)
         val ms = SysBMotion.dur(c, 250)

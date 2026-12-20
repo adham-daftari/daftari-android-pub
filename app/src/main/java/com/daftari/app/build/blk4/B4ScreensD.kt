@@ -28,14 +28,14 @@ class B4Compass(c: Context, private var deg: Float) : View(c) {
     override fun onDraw(canvas: Canvas) {
         val cx = width / 2f; val cy = height / 2f
         val rad = (minOf(width, height) / 2f) - B4.dp(context, 6)
-        p.style = Paint.Style.STROKE; p.strokeWidth = B4.dp(context, 1).toFloat(); p.color = B4.gold(context)
+        p.style = Paint.Style.STROKE; p.strokeWidth = B4.dp(context, 1).toFloat(); p.color = B4.goldFill(context)
         canvas.drawCircle(cx, cy, rad, p)
         t.textSize = B4.dp(context, 11).toFloat(); t.color = B4.muted(context)
         canvas.drawText("شمال", cx, cy - rad - B4.dp(context, 4), t)
         canvas.drawText("جنوب", cx, cy + rad + B4.dp(context, 14), t)
         canvas.drawText("شرق", cx + rad + B4.dp(context, 14), cy + B4.dp(context, 4), t)
         canvas.drawText("غرب", cx - rad - B4.dp(context, 14), cy + B4.dp(context, 4), t)
-        p.style = Paint.Style.FILL; p.color = B4.gold(context)
+        p.style = Paint.Style.FILL; p.color = B4.goldFill(context)
         for (i in 0 until 24) {
             val a = Math.toRadians(i * 15.0)
             val r1 = rad - B4.dp(context, if (i % 6 == 0) 12 else 6)

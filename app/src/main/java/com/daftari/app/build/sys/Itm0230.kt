@@ -32,7 +32,7 @@ class Itm0230 : Fragment() {
             canvas.drawRect(0f, 0f, w, h, p)
             val pad = B4.dp(context, 10).toFloat()
             p.style = Paint.Style.STROKE; p.strokeWidth = B4.dp(context, 2).toFloat()
-            p.color = B4.gold(context)
+            p.color = B4.goldFill(context)
             when (frame) {
                 0 -> canvas.drawRect(pad, pad, w - pad, h - pad, p)
                 1 -> canvas.drawRoundRect(pad, pad, w - pad, h - pad, B4.dp(context, 18).toFloat(), B4.dp(context, 18).toFloat(), p)

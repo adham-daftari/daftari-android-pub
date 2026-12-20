@@ -28,7 +28,14 @@ object B4 {
     // لحد ما توكنات design_tokens.xml تبقى موجودة، القيم الحالية هي أقرب توكنات c_* متاحة.
     fun navy(c: Context) = c.getColor(R.color.c_0b1b3a)
     fun cream(c: Context) = c.getColor(R.color.c_fbf6e9)
-    fun gold(c: Context) = c.getColor(R.color.c_c9a227)
+    /**
+     * ٢٠٢٦/١٢/٢٠ — `gold` كان `#C9A227` وبيتستخدم **لون نص** في ٢٩٢ موضع.
+     * على الورق `#FBF6E9` ده تباين ٢٫١٣:١ — أقل من AA بكتير (عيب المراجع البصري).
+     * دلوقتي `gold` = لون النص الآمن (`gold_text`: نهاري #0F3D2E ٨٫٦:١ · ليلي #D9B44A)،
+     * و`goldFill` = الذهبي الأصلي للحدود والخلفيات والزينة بس.
+     */
+    fun gold(c: Context) = c.getColor(R.color.gold_text)
+    fun goldFill(c: Context) = c.getColor(R.color.c_c9a227)
     fun blue(c: Context) = c.getColor(R.color.c_24446e)
     fun ink(c: Context) = c.getColor(R.color.c_10253f)
     fun muted(c: Context) = c.getColor(R.color.c_6b7280)

@@ -20,7 +20,7 @@ class Sys08 : Fragment() {
         val box = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            background = B4.rounded(c, B4.cream(c), 20, B4.gold(c))
+            background = B4.rounded(c, B4.cream(c), 20, B4.goldFill(c))
             setPadding(B4.dp(c, 14), B4.dp(c, 12), B4.dp(c, 14), B4.dp(c, 12))
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 10) }
             // النقطة الأساسية: الكاميرا بعيدة، فالميل يبان خفيف وما بيلخبطش النص.

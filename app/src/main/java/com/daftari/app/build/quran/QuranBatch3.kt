@@ -35,7 +35,7 @@ class MakhrajDiagram(c: Context, private val zones: List<String>) : View(c) {
             val top = pad + i * h
             p.style = Paint.Style.FILL; p.color = if (i % 2 == 0) B4.soft(context) else B4.cream(context)
             canvas.drawRoundRect(RectF(pad, top + 4, width - pad, top + h - 4), B4.dp(context, 12).toFloat(), B4.dp(context, 12).toFloat(), p)
-            p.style = Paint.Style.STROKE; p.strokeWidth = B4.dp(context, 1).toFloat(); p.color = B4.gold(context)
+            p.style = Paint.Style.STROKE; p.strokeWidth = B4.dp(context, 1).toFloat(); p.color = B4.goldFill(context)
             canvas.drawRoundRect(RectF(pad, top + 4, width - pad, top + h - 4), B4.dp(context, 12).toFloat(), B4.dp(context, 12).toFloat(), p)
             t.textSize = B4.dp(context, 14).toFloat(); t.color = B4.ink(context)
             canvas.drawText(name, width / 2f, top + h / 2f + B4.dp(context, 5), t)

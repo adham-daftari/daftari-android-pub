@@ -49,7 +49,7 @@ class Sys25 : Fragment() {
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
                 background = GradientDrawable().apply {
                     setColor(fillOf(c, fill)); cornerRadius = B4.dp(c, r).toFloat()
-                    if (border) setStroke(B4.dp(c, 1), B4.gold(c))
+                    if (border) setStroke(B4.dp(c, 1), B4.goldFill(c))
                 }
                 setPadding(B4.dp(c, 16), B4.dp(c, 12), B4.dp(c, 16), B4.dp(c, 12))
                 if (lift) elevation = B4.dp(c, 4).toFloat()

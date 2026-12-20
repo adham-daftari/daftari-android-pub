@@ -36,7 +36,7 @@ class Itm0188 : Fragment() {
             val span = (endH - startH).coerceAtLeast(0.01)
             val lastThirdStart = startH + span * 2.0 / 3.0
             val a0 = 180f + 180f * ((lastThirdStart - startH) / span).toFloat()
-            p.color = B4.gold(context); canvas.drawArc(rect, a0, 180f - (a0 - 180f), false, p)
+            p.color = B4.goldFill(context); canvas.drawArc(rect, a0, 180f - (a0 - 180f), false, p)
             // مؤشر «الآن»
             if (nowH in startH..endH) {
                 val f = ((nowH - startH) / span).toFloat()

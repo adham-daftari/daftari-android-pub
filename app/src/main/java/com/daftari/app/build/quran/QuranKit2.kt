@@ -168,7 +168,7 @@ object Q2 {
             col.addView(B4.text(c, n(c, v), 10f, B4.muted(c)).apply { gravity = Gravity.CENTER })
             val h = (B4.dp(c, 62) * (v.toFloat() / max.toFloat())).toInt().coerceAtLeast(if (v > 0) B4.dp(c, 4) else 0)
             col.addView(View(c).apply {
-                setBackgroundColor(if (v > 0) B4.gold(c) else B4.line(c))
+                setBackgroundColor(if (v > 0) B4.goldFill(c) else B4.line(c))
                 layoutParams = LinearLayout.LayoutParams(B4.dp(c, 18), h)
             })
             if (i < labels.size) col.addView(B4.text(c, labels[i], 9.5f, B4.muted(c)).apply { gravity = Gravity.CENTER })
