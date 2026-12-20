@@ -1,0 +1,98 @@
+// حارس «رقمين جنب بعض» — قرار صاحب التطبيق ٢١ ديسمبر ٢٠٢٦:
+//   «رقمين جنب بعض = كلمة بينهم.»
+// السبب مقاس مش نظري: كارت الكتاب كان بيقول «(٧ · ٢ بابًا)» — الرقمين متلاصقين
+// بفاصل في سياق RTL، فصاحب التطبيق قراها «(٢٠ · ٧ بابًا)» وهو بيبص على اللقطة.
+// الرقم كان صح والقراءة غلط — والشكل اللي بيتقري غلط عيب، لأن المستخدم مش هيسأل،
+// هيقرا غلط ويمشي.
+//
+// القاعدة: أي `" · "` بيفصل بين حاجتين، وواحدة منهم على الأقل رقم من غير كلمة
+// في نفس التعبير = فشل. الكلمة أو الوحدة (٪ · مدى «١-٥») بتعدّي.
+// الاستثناء بيتكتب في السطر نفسه: `// counts-ok: <السبب>` — مفيش استثناء من غير سبب.
+//
+// Gradle task مش JUnit — نفس سبب digits-guard: البيئة offline ومفيش junit/robolectric.
+// ٢١ ديسمبر ٢٠٢٦ — الحارس بيتست نفسه في كل تشغيل: سطر لازم يتفلج وسطر لازم يعدّي،
+// بنفس الكود اللي بيفحص الشجرة. حارس ما اتجرّبش أحمر = حارس مش مضمون.
+def AC_ROOT = file('src/main/java')
+def AC_AR   = java.util.regex.Pattern.compile('[\\u0600-\\u06FF]')
+def AC_UNIT = java.util.regex.Pattern.compile('[\\u0600-\\u06FF]|%|٪')
+// تعبيرات بتطلّع رقم: عدّاد أو رقم منسّق أو خاصية عددية
+def AC_NUM  = java.util.regex.Pattern.compile(
+    'U\\.digits\\(|ArCount\\.count\\(|Ar\\.n\\(|SB\\.n\\(|S2\\.n\\(|B2\\.n\\(|Q2\\.n\\(|\\bn\\(|' +
+    '\\.size\\b|\\.total\\b|\\.count\\(|digits\\(|dayOfMonth|\\.length\\b')
+def AC_OK   = java.util.regex.Pattern.compile('//\\s*counts-ok\\s*:')
+def AC_SEP  = java.util.regex.Pattern.compile('" · "')
+
+// بيرجّع عدد المواضع الملتبسة في سطر واحد.
+def acFlagLine = { String line ->
+    if (!AC_SEP.matcher(line).find()) return 0
+    if (AC_OK.matcher(line).find()) return 0
+    int bad = 0
+    def m = AC_SEP.matcher(line)
+    while (m.find()) {
+        int a = m.start(), b = m.end()
+        String left  = line.substring(Math.max(0, a - 70), a)
+        String right = line.substring(b, Math.min(line.length(), b + 70))
+        if (!AC_NUM.matcher(left).find()) continue
+        if (!AC_NUM.matcher(right).find()) continue
+        if (AC_UNIT.matcher(left).find() && AC_UNIT.matcher(right).find()) continue
+        bad++
+    }
+    bad
+}
+
+tasks.register('verifyAdjacentCounts') {
+    group = 'verification'
+    description = 'حارس العدّ: رقمين بينهم « · » ومن غير كلمة = فشل.'
+    doLast {
+        // (١) سيلف تست: الحالة اللي الحارس اتولد بسببها لازم تفشل، والحالة الصح لازم تعدّي.
+        List probes = [
+            ['n(kb.total, prefs) + " · " + n(kb.babs.size, prefs) + " بابًا"', true,
+             'الحالة الحقيقية: «(٧ · ٢ بابًا)» — رقم عريان جنب رقم'],
+            ['"سبق " + S2.n(a) + " · سبقي " + S2.n(b)', false, 'كل رقم وراه كلمته'],
+            ['catsCount(categories.size) + " · " + booksCount(books.size) + " في الكتالوج"', false,
+             'العدّادين بيرجّعوا الكلمة جوّاهم'],
+            ['" · " + Q2.n(x)', false, 'رقم واحد بس — مفيش عدّين'],
+            ['n(a) + " · " + n(b)  // counts-ok: سبب مكتوب', false, 'الاستثناء المكتوب بعدّي']
+        ]
+        List bad = []
+        probes.each { p ->
+            int got = acFlagLine(p[0])
+            boolean flagged = got > 0
+            if (flagged != (p[1] as boolean)) bad << (p[2] + '  →  متوقع ' + p[1] + ' وطلع ' + flagged)
+        }
+        if (!bad.isEmpty()) {
+            throw new GradleException("حارس العدّ: السيلف تست فشل — الحارس نفسه مش مضمون:\n" + bad.join('\n'))
+        }
+        println "حارس العدّ: السيلف تست سليم — ${probes.size()} حالة (${probes.count { it[1] }} لازم تفشل · ${probes.count { !it[1] }} لازم تعدّي)"
+
+        // (٢) الشجرة.
+        List fs = []
+        AC_ROOT.eachFileRecurse(groovy.io.FileType.FILES) { if (it.name.endsWith('.kt')) fs << it }
+        fs.sort { it.path }
+        if (fs.isEmpty()) {
+            throw new GradleException("حارس العدّ: مفيش مصادر تحت ${AC_ROOT} — الحارس مش قادر يفحص.")
+        }
+        List hits = []
+        int scanned = 0
+        fs.each { f ->
+            String rel = f.path.replace('\\', '/')
+            int cut = rel.indexOf('src/main/java/')
+            if (cut >= 0) rel = rel.substring(cut + 'src/main/java/'.length())
+            f.getText('UTF-8').readLines().eachWithIndex { line, idx ->
+                if (AC_SEP.matcher(line).find()) scanned++
+                if (acFlagLine(line) > 0) hits << (rel + ':' + (idx + 1) + '  ' + line.trim().replaceAll('\\s+', ' '))
+            }
+        }
+        println "حارس العدّ: فحص ${fs.size()} ملف · ${scanned} سطر فيه « · » · مخالفات ${hits.size()}"
+        if (!hits.isEmpty()) {
+            throw new GradleException("حارس العدّ: ${hits.size()} موضع فيهم رقمين بلا كلمة بينهم.\n" +
+                "الحل: الكلمة جنب الرقم («٧ أحاديث · ٢ بابًا») مش فاصل أجرد.\n" +
+                "ولو الموضع سليم فعلًا: // counts-ok: <السبب> في نفس السطر.\n" +
+                hits.take(40).join('\n'))
+        }
+        println "حارس العدّ: سليم — كل عدّ وراه كلمته."
+    }
+}
+
+// assembleDebug كمان: الحارس لازم يشتغل على الـAPK اللي بنسلّمه، مش على check بس.
+tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'verifyAdjacentCounts' }

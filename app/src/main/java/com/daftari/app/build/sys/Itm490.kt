@@ -138,7 +138,7 @@ class Itm490 : Fragment() {
         all.forEach { o ->
             val lvl = SysBHifz.levelNames[o.optInt("level", 0).coerceIn(0, 4)]
             val isDue = o.optLong("due", 0L) <= now
-            SB.kv(c, l, o.optString("sura", "") + " : " + SB.n(c, o.optInt("aya", 0).toLong()), lvl + " · " + (if (isDue) "مستحق" else "بعد " + SB.n(c, ((o.optLong("due", 0L) - now) / 86400000L).toLong()) + " يوم"), if (isDue) B4.gold(c) else B4.muted(c, B4.Pal.NEW))
+            SB.kv(c, l, o.optString("sura", "") + " : " + SB.n(c, o.optInt("aya", 0).toLong()), lvl + " · " + (if (isDue) "مستحق" else "بعد " + SB.n(c, ((o.optLong("due", 0L) - now) / 86400000L).toLong()) + " يوم"), if (isDue) B4.gold(c) else B4.muted(c, B4.Pal.NEW))  // counts-ok: مستوى ثم حالة — الرقم لوحده والكلمة في النص اللي بعده
             SB.action(c, l, "حذف", false) { SysBHifz.remove(c, o.optString("id", "")); reload() }
         }
 

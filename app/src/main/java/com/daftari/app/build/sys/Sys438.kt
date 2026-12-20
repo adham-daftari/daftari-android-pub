@@ -67,7 +67,9 @@ class Sys438 : Fragment() {
         if (rows.isEmpty()) S.empty(c, hist, "مفيش تسجيل بعد")
         for (o in rows.reversed().take(14)) {
             S.kv(c, hist, o.optString("d"),
-                S2.n(o.optInt("sabq", 0)) + " · " + S2.n(o.optInt("sabqi", 0)) + " · " + S2.n(o.optInt("manzil", 0)))
+                // ٢١ ديسمبر ٢٠٢٦ — كان «٣ · ١ · ٢»: تلات أرقام عريانة، مفيش حاجة تقول
+                // أي رقم لأي مرحلة. الكلمة جنب كل رقم بتشيل اللبس في RTL.
+                "سبق " + S2.n(o.optInt("sabq", 0)) + " · سبقي " + S2.n(o.optInt("sabqi", 0)) + " · منزلة " + S2.n(o.optInt("manzil", 0)))
         }
 
         col.addView(B4.button(c, "افتح شاشة الحفظ والمراجعة") {

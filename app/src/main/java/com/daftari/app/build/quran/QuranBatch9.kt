@@ -634,7 +634,7 @@ class Quran084 : Fragment() {
             val card = B4.card(c, col, true)
             card.addView(B4.text(c, o.optString("t", ""), 14f, B4.ink(c, B4.Pal.NEW), bold = true))
             val done = o.optInt("d", 0); val total = o.optInt("s", 1)
-            card.addView(B4.text(c, Q2.n(c, done) + " من " + Q2.n(c, total) + " · " + Q2.n(c, pct9(done, total)) + "%", 12f, B4.gold(c), bold = true))
+            card.addView(B4.text(c, Q2.n(c, done) + " من " + Q2.n(c, total) + " · " + Q2.n(c, pct9(done, total)) + "%", 12f, B4.gold(c), bold = true))  // counts-ok: «٣ من ١٠ · ٣٠٪» — «من» و«٪» وحدتين واضحتين
             card.addView(B4.text(c, "الباقي على سرعتك: " + Q2.n(c, Qa084.daysLeft(o)) + " يوم", 11.5f, B4.muted(c, B4.Pal.NEW)))
             val row = B4.hrow(c)
             row.addView(B4.button(c, "+ خطوة", true) { Qa084.step(c, o.optString("id", ""), 1); reload() })
@@ -1349,7 +1349,7 @@ class Quran442 : Fragment() {
         }
 
         val rg = Qa442.dayRange(p, day)
-        val s = Q.section(c, col, "اليوم " + Q2.n(c, day + 1), Q2.suraName(p.sura) + " · " + Q2.n(c, rg.first) + "-" + Q2.n(c, rg.second), "◎")
+        val s = Q.section(c, col, "اليوم " + Q2.n(c, day + 1), Q2.suraName(p.sura) + " · " + Q2.n(c, rg.first) + "-" + Q2.n(c, rg.second), "◎")  // counts-ok: مدى «١-٥» — الشرطة وحدة، الرقمين مش عدّين متجاورين
         val ayahs = Q2.ayahs(c, p.sura).filter { it.first in rg.first..rg.second }
         if (ayahs.isEmpty()) {
             Q.note(c, s, "محتاج بيانات: نص السورة مش متاح على الجهاز.")

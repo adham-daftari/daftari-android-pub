@@ -359,6 +359,8 @@ apply from: 'routes-placement-guard.gradle'
 // حارس الأرقام: رقم هندي (٠-٩) في سطر عرض = فشل. الرقم اللاتيني المش ملفوف = تحذير NOWRAP.
 // 18 ديسمبر 2026: اتوجّه للقاعدة الجديدة (1234 مش ٠١٢٣) — البيسلاين صفر.
 apply from: 'digits-guard.gradle'
+// ٢١ ديسمبر ٢٠٢٦ — «رقمين جنب بعض = كلمة بينهم» (قرار صاحب التطبيق).
+apply from: 'adjacent-counts-guard.gradle'
 
 // ٢٠ ديسمبر ٢٠٢٦ — حارس «مفتاح بيتكتب ومفيش حد بيقراه».
 // الأداة من Stream A (`tools/verify/write_only_audit.py`)، و`--selftest` بيشتغل **جوه كل بناء**

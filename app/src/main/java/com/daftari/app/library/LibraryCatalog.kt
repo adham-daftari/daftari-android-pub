@@ -62,7 +62,7 @@ data class LibraryCatalog(
      * «٢٤ كتابًا» — رقمين لنفس السؤال. الرقمين بيفضلوا لأنهم بيقيسوا حاجتين،
      * بس كل واحد بقى مسمّى باسمه.
      */
-    fun headerLine(): String = catsCount(categories.size) + " · " + booksCount(books.size) + " في الكتالوج"
+    fun headerLine(): String = catsCount(categories.size) + " · " + booksCount(books.size) + " في الكتالوج"  // counts-ok: catsCount/booksCount بيرجّعوا الكلمة جوّاهم («٩ كتب»)
 
     companion object {
         private val words = arrayOf("", "واحد", "اثنان", "ثلاثة", "أربعة", "خمسة", "ستة", "سبعة", "ثمانية", "تسعة", "عشرة")

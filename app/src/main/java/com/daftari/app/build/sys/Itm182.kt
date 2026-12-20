@@ -90,7 +90,7 @@ class Itm182 : Fragment() {
         if (list.isEmpty()) S.empty(c, s, "الملف مقروء بس فاضي", "شغّل المولّد")
         B4.tableHead(c, s, listOf("السورة", "آيات", "المصدر"))
         for (x in list.take(30)) {
-            B4.tableRow(c, s, listOf(SB.n(c, x.n.toLong()) + " · " + x.name, if (x.ayatSource.isBlank()) "بلا مصدر" else SB.n(c, x.ayat.toLong()), if (x.ayatSource.isBlank()) "—" else "الشجرة"))
+            B4.tableRow(c, s, listOf(SB.n(c, x.n.toLong()) + " · " + x.name, if (x.ayatSource.isBlank()) "بلا مصدر" else SB.n(c, x.ayat.toLong()), if (x.ayatSource.isBlank()) "—" else "الشجرة"))  // counts-ok: رقم ثم اسم الدرس — الرقم عدّاد مش عدّ جنب عدّ
         }
         if (list.size > 30) S.note(c, s, "معروض 30 من " + SB.n(c, list.size.toLong()) + " — القايمة كلها في الملف.")
 
