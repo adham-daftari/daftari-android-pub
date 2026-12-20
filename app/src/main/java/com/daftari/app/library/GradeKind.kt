@@ -33,7 +33,9 @@ object GradeKind {
     fun of(grade: String?): Kind {
         val t = norm(grade ?: "")
         if (t.isEmpty()) return Kind.OTHER
-        for (w in WEAK_ROOTS) if (t.startsWith(w) || t.contains(" " + w)) return Kind.WEAK
+        // «شديد الضعف» و«ضعيف جدًا» و«الضعف شديد» كلهم ضعيف. البحث **جوه** النص مش
+        // بالبداية بس — التست مسك إن «شديد الضعف» كانت بتعدّي OTHER قبل كده.
+        for (w in WEAK_ROOTS) if (t.contains(w)) return Kind.WEAK
         if (t.startsWith("صحيح") || t.startsWith("حسن") || t.startsWith("متفق")) return Kind.SOUND
         return Kind.OTHER
     }

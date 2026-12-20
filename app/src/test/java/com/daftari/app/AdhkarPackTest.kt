@@ -71,7 +71,7 @@ class AdhkarPackTest {
                 for (j in 0 until mf.length()) mergedIds.add(mf.getString(j))
             }
         }
-        assertEquals("المستقلة (v25)", 260, independent.size)
+        assertEquals("المستقلة (v25 بعد شيل hisn-225 الموقوف)", 259, independent.size)
         assertEquals("معرّفات مدمجة (v25)", 5, mergedIds.size)
         assertEquals("عدد المداخل اللي فيها merged_from", 4, merged.size)
         // اللي بيتبني عليه الشحن: مفيش مدخل ظاهر مرتين، ومفيش معرّف مدمج لسه ظاهر مستقل.
