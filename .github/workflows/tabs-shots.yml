@@ -226,11 +226,17 @@ jobs:
           done
           [ -n "$SM" ] || { echo "LICENSES_EXIT=no_sdkmanager"; exit 1; }
           echo "SDKMANAGER=$SM"
+          # ٢٠ ديسمبر ٢٠٢٦ — `yes | sdkmanager --licenses` بيموت بـSIGPIPE لما sdkmanager
+          # يخلص، فالـPIPESTATUS بيطلع 1 والخطوة تفشل **وهي ناجحة**. اللوج نفسه قال
+          # «All SDK package licenses accepted.» والخطوة فشلت. الحكم بقى على النص.
           set +e
-          yes | "$SM" --licenses 2>&1 | tail -5
-          RC=${PIPESTATUS[0]}
-          echo "LICENSES_EXIT=$RC"
-          exit $RC
+          OUT=$(yes | "$SM" --licenses 2>&1 | tail -8)
+          echo "$OUT"
+          if echo "$OUT" | grep -q 'All SDK package licenses accepted'; then
+            echo "LICENSES_EXIT=0"
+          else
+            echo "LICENSES_EXIT=fail"; exit 1
+          fi
 
       - name: Emulator
         uses: reactivecircus/android-emulator-runner@v2
