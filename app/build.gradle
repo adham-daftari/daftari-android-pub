@@ -327,7 +327,10 @@ tasks.register('checkArabicGuard') {
 // ٢٠ ديسمبر ٢٠٢٦ — checkArabicGuard مش ممكن يتشغّل: ملف قواعده assets/arabic-guard-rules.json
 // مش موجود لا في الريبو ولا في ريبو المحتوى، والمهمة بتفشل فورًا على غياب الملف.
 // ربطها بـassembleDebug وقّف كل بناء (إثبات: run 50637609334). فرجعت لـcheck لحد ما القواعد تتكتب.
-tasks.matching { it.name == 'check' }.configureEach { dependsOn 'checkArabicGuard' }
+// ٢٠ ديسمبر ٢٠٢٦ — القواعد وصلت (٣٨ قاعدة)، فالحارس رجع مربوط بـassembleDebug.
+// قبل كده كان بيفشل على غياب assets/arabic-guard-rules.json (إثبات: 50637609334)،
+// والملف بقى بيوصل بجسر الأصول (tools/content-pending/assets/).
+tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'checkArabicGuard' }
 
 // حارس لون التمييز على النص (ITM-1186): يمنع رسم نص بلون accent من غير تسجيل.
 // ١٨ ديسمبر ٢٠٢٦: الملف بقى موجود في الشجرة، فاتفعّل.
@@ -372,6 +375,19 @@ tasks.register('verifyWriteOnly') {
 }
 
 tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'verifyWriteOnly' }
+
+// ٢٠ ديسمبر ٢٠٢٦ — الـselftest بتاع قواعد العربية جوه البناء.
+tasks.register('verifyArabicGuardSelftest') {
+    group = 'verification'
+    description = 'قواعد الحارس العربي متجرّبة على أمثلتها قبل الفحص.'
+    doLast {
+        def out = new ByteArrayOutputStream()
+        def r = exec { commandLine(['python3', 'tools/verify/arabic_guard_selftest.py']); workingDir rootProject.projectDir; standardOutput = out; errorOutput = out; ignoreExitValue = true }
+        println out.toString('UTF-8').trim()
+        if (r.exitValue != 0) throw new GradleException('حارس العربية: الselftest فشل.')
+    }
+}
+tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'verifyArabicGuardSelftest' }
 
 // حارس تصنيف التخزين: أي ملف تفضيلات (`getSharedPreferences`) مش مسجّل في `SyncPolicy` = فشل.
 apply from: 'sync-classification-guard.gradle'

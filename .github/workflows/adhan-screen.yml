@@ -74,6 +74,14 @@ jobs:
 
       - name: Apply placement delta (content lag)
         run: python3 .github/scripts/apply_placement_delta.py
+      # ٢٠ ديسمبر ٢٠٢٦ — جسر الأصول: ١٢ ملف library2 + قواعد حارس العربية، مسجّلة في الريبو
+
+      # لحد ما تدخل ريبو المحتوى. المحتوى بيكسب لو موجود، والعدّاد بيطبع في كل بناء.
+
+      - name: Apply asset bridge (content lag)
+
+        run: python3 .github/scripts/apply_asset_bridge.py
+
       - name: Assemble debug
         run: gradle --no-daemon --stacktrace :app:assembleDebug
 

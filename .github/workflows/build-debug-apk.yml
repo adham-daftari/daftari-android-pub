@@ -74,6 +74,14 @@ jobs:
       # الرقم والاسم اللاتيني بيظهروا دايماً، بس الرسالة هي اللي بتنقذ اللي بيصلّح.
       - name: Apply placement delta (content lag)
         run: python3 .github/scripts/apply_placement_delta.py
+      # ٢٠ ديسمبر ٢٠٢٦ — جسر الأصول: ١٢ ملف library2 + قواعد حارس العربية، مسجّلة في الريبو
+
+      # لحد ما تدخل ريبو المحتوى. المحتوى بيكسب لو موجود، والعدّاد بيطبع في كل بناء.
+
+      - name: Apply asset bridge (content lag)
+
+        run: python3 .github/scripts/apply_asset_bridge.py
+
       - name: Assemble debug
         env:
           LANG: C.UTF-8

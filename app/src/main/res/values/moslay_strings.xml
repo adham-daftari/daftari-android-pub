@@ -353,7 +353,7 @@
     <string name="YearHegryEvents_5">Eid al-Adha</string>
     <string name="Yunus">Yunus</string>
     <string name="Yusuf">Yusuf</string>
-    <string name="__1">ختمة نسعى فيها الى مرضاة الله تعالى ونحث بعضنا على الحفظ و التلاوة.............</string>
+    <string name="__1">ختمة نسعى فيها إلى مرضاة الله تعالى ونحث بعضنا على الحفظ و التلاوة.............</string>
     <string name="_day">Day</string>
     <string name="abc_action_bar_home_description">Navigate home</string>
     <string name="abc_action_bar_up_description">Navigate up</string>
@@ -2514,7 +2514,7 @@ cannot play video"</string>
     <string name="khatma_type">Select the type of Quran completion</string>
     <string name="khatmat">Khatmat</string>
     <string name="khatmatCreated_emptyState1">Create a personal or family Completion</string>
-    <string name="khatmatCreated_emptyState2">او أصدقاءك و شجعهم على قراءة القران</string>
+    <string name="khatmatCreated_emptyState2">أو أصدقاءك وشجّعهم على قراءة القرآن</string>
     <string name="khatmat_created_byMe">Created</string>
     <string name="khatmat_ended">Completed</string>
     <string name="khatmat_joined">Joined Khatmat</string>
@@ -4799,7 +4799,7 @@ Start now and uncover your reward"</string>
     <string name="txt_explore_all_challenges">Discover All Initiatives</string>
     <string name="txt_explore_property">Get the feature now!</string>
     <string name="txt_first_takbeer">"بالتكبير نسطر فرحة 
- العيد الله اكبر ولله الحمد والمنة"</string>
+ العيد الله أكبر ولله الحمد والمنة"</string>
     <string name="txt_follow">Follow</string>
     <string name="txt_follow_user">Follow</string>
     <string name="txt_followers">Followers</string>
@@ -4817,7 +4817,7 @@ Start now and uncover your reward"</string>
     <string name="txt_khatmat">Khatmat</string>
     <string name="txt_lataaef">Snaps</string>
     <string name="txt_lataef">Snaps</string>
-    <string name="txt_listen_takbeerat">"اضغط علي الأيقونة 
+    <string name="txt_listen_takbeerat">"اضغط على الأيقونة 
  للاستماع إلى تكبيرات العيد"</string>
     <string name="txt_login_underline"><u>Sign in</u></string>
     <string name="txt_main_location">My Current Location</string>
