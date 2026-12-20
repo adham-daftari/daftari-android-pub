@@ -111,6 +111,39 @@ jobs:
         run: python3 .github/scripts/apply_adhkar_corrections.py
 
       # بلا حوارس: لو حارس أحمر، الاختبارات لازم تفضل تشتغل — عشان نعرف حاجتين في نفس الوقت.
+      #
+      # ٢٠ ديسمبر ٢٠٢٦ — **الخطوات دي كانت ضايعة.** لما جوب `content-counts` اتضاف،
+      # الخطوات اللي بعده (Compile for tests · Unit tests · Tests gate) اتشالت معاه،
+      # والجوب بقى بيخلص بعد خطوات المحتوى وبيرجع أخضر **من غير ما يشغّل ولا اختبار**.
+      # يعني «Unit tests = success» على e40f9f8 كانت نجاح جوب فاضي — ٨٠٧ اختبار ما اشتغلوش.
+      # رجعتها، ومعاها خطوة تنزيل جرة Robolectric (سحب التبعية كان بيوقع ٤٠٠ اختبار).
+      - name: Warm robolectric runtime jar (3 tries)
+        run: |
+          set -euo pipefail
+          V=13-robolectric-9030017-i4
+          D="$HOME/.m2/repository/org/robolectric/android-all-instrumented/$V"
+          J="$D/android-all-instrumented-$V.jar"
+          U="https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$V/android-all-instrumented-$V.jar"
+          mkdir -p "$D"
+          if [ -s "$J" ]; then echo "ROBOLECTRIC_JAR=cached $(wc -c <"$J")"; exit 0; fi
+          for i in 1 2 3; do
+            if curl -fsSL --retry 3 --retry-delay 5 -o "$J.part" "$U"; then
+              mv "$J.part" "$J"; echo "ROBOLECTRIC_JAR=fetched try=$i bytes=$(wc -c <"$J")"; exit 0
+            fi
+            echo "ROBOLECTRIC_JAR=retry try=$i"; sleep $((i*10))
+          done
+          echo "ROBOLECTRIC_JAR=failed $U"; exit 1
+
+      - name: Compile for tests
+        run: gradle --no-daemon --stacktrace :app:compileDebugUnitTestKotlin -PskipGuards
+
+      # ٢٠٢٦/١٢/٢٠ — الاختبارات هي الحكم، مش التجميع. `--continue` مرفوض عن قصد:
+      # أول اختبار بيفشل لازم يوقّف البوابة.
+      - name: Unit tests
+        run: gradle --no-daemon --stacktrace :app:testDebugUnitTest -PskipGuards
+
+      - name: Tests gate
+        run: echo "TESTS=OK"
 
   # ٢٠ ديسمبر ٢٠٢٦ — جوب سريع للاختبارات اللي بتثبّت أرقام المحتوى، بيشتغل **قبل**
   # الاختبارات الكاملة وبالتوازي معاها. السبب: كل تصليح محتوى كان بيستهلك دورة CI
@@ -215,6 +248,31 @@ jobs:
 
       # بلا حوارس: لو حارس أحمر، الاختبارات لازم تفضل تشتغل — عشان نعرف حاجتين في نفس الوقت.
       # نفس التجميع — التستات محتاجة الكلاسز.
+      # ٢٠ ديسمبر ٢٠٢٦ — الجولة على cfa92a5 طلعت حمر مش عشان الكود: كل اختبارات Robolectric
+      # وقعت بـ`Failed to fetch maven artifact org.robolectric:android-all-instrumented:13-robolectric-9030017-i4`.
+      # يعني **سحب تبعية** فشل، والنتيجة ظهرت كأنها فشل اختبارات. الخطوة دي بتنزّل الجرة
+      # بثلاث محاولات قبل التست، وبتفشل برسالة واضحة لو ما نزلتش — بدل ما ٤٠٠ اختبار يقعوا.
+      - name: Warm robolectric runtime jar (3 tries)
+        run: |
+          set -euo pipefail
+          V=13-robolectric-9030017-i4
+          D="$HOME/.m2/repository/org/robolectric/android-all-instrumented/$V"
+          J="$D/android-all-instrumented-$V.jar"
+          U="https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$V/android-all-instrumented-$V.jar"
+          mkdir -p "$D"
+          if [ -s "$J" ]; then echo "ROBOLECTRIC_JAR=cached $(wc -c <"$J")"; exit 0; fi
+          for i in 1 2 3; do
+            if curl -fsSL --retry 3 --retry-delay 5 -o "$J.part" "$U"; then
+              mv "$J.part" "$J"
+              echo "ROBOLECTRIC_JAR=fetched try=$i bytes=$(wc -c <"$J")"
+              exit 0
+            fi
+            echo "ROBOLECTRIC_JAR=retry try=$i"
+            sleep $((i*10))
+          done
+          echo "ROBOLECTRIC_JAR=failed $U"
+          exit 1
+
       - name: Compile for tests
         run: gradle --no-daemon --stacktrace :app:compileDebugUnitTestKotlin -PskipGuards
 
