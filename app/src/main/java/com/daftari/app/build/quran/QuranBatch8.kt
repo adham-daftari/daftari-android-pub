@@ -491,8 +491,8 @@ class QItm0398 : Fragment() {
             Q2.ask(requireContext(), "ملاحظة على آية", listOf("السورة" to "", "الآية" to "", "الملاحظة" to "", "الوسم" to ""), setOf(0, 1)) { v ->
                 val sura = (U.parseInt(v[0]) ?: 0).coerceIn(0, 114)
                 val ayah = (U.parseInt(v[1]) ?: 0).coerceIn(0, 300)
-                if (sura < 1 || ayah < 1) { Q2.say(requireContext(), "موضع غير صحيح", "السورة من 1 إلى 114، والآية رقم موجب."); return@ask }
-                if (v[2].isBlank()) { Q2.say(requireContext(), "فاضي", "اكتب ملاحظتك."); return@ask }
+                val err = Qa398Notes.validate(sura, ayah, v[2])
+                if (err != null) { Q2.say(requireContext(), "موضع غير صحيح", err); return@ask }
                 Q2.store(requireContext(), "q398").add(
                     Q2.o("sura" to sura, "ayah" to ayah, "note" to v[2], "tag" to v[3], "ts" to Q2.today())
                 )
@@ -503,7 +503,7 @@ class QItm0398 : Fragment() {
             val rows = ArrayList<String>()
             mine.forEach { o ->
                 val sura = o.optInt("sura", 0); val ayah = o.optInt("ayah", 0)
-                rows.add(Q2.ref(requireContext(), sura, ayah) + " — " + o.optString("note") + " [" + o.optString("tag") + "] " + o.optString("ts"))
+                rows.add(Qa398Notes.exportLine(Q2.ref(requireContext(), sura, ayah), o.optString("note"), o.optString("tag"), o.optString("ts")))
             }
             if (rows.isEmpty()) { Q2.say(requireContext(), "فاضي", "مفيش ملاحظات تتصدّر."); return@button }
             Q2.share(requireContext(), "دفتر التدبر", Q2.exportLines("دفتر التدبر", rows))

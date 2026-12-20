@@ -55,9 +55,7 @@ class QItm0171 : Fragment() {
                     B4.hr(c, box, 3, 3)
                     val sid = st.optString("id")
                     val mine = recs.filter { it.optString("sid") == sid }
-                    var avg = 0.0
-                    mine.forEach { avg += Q.num(it.optString("total")) }
-                    val avgTxt = if (mine.isEmpty()) "—" else Q2.n(c, avg / mine.size)
+                    val avgTxt = if (mine.isEmpty()) "—" else Q2.n(c, Qa171Halaqa.average(mine.map { Q.num(it.optString("total")).toInt() }))
                     val r = B4.hrow(c)
                     val b = LinearLayout(c).apply {
                         orientation = LinearLayout.VERTICAL
@@ -451,7 +449,7 @@ class QItm0280 : Fragment() {
         else if (hits.isEmpty()) Q.note(c, res, "مفيش نتائج. لو الحزم مش محمّلة على الجهاز، البحث مش هيلاقي حاجة — نزّل الحزم من المكتبة.")
         hits.take(20).forEach { (where, text) ->
             B4.hr(c, res, 4, 4)
-            res.addView(B4.text(c, text, 13f, B4.ink(c)).apply { setPadding(0, B4.dp(c, 4), 0, B4.dp(c, 4)) })
+            res.addView(B4.text(c, Qa280Search.snippet(text, query), 13f, B4.ink(c)).apply { setPadding(0, B4.dp(c, 4), 0, B4.dp(c, 4)) })
             res.addView(B4.text(c, where, 11f, B4.gold(c), bold = true))
             res.addView(B4.text(c, "اربطه بآية/مسألة", 11.5f, B4.ink(c), bold = true).apply {
                 background = B4.rounded(c, B4.soft(c), 10)
