@@ -1,0 +1,8 @@
+missing-bab (route=AdhkarBab:باب-مش-موجود): missing_screen_shown=1
+missing-bab texts: مش لاقيين القسم ده الباب اللي بتحاول تفتحه مش في فهرس الأذكار. يمكن الاسم اتغيّر أو الرابط قديم. رجوع اليوم العبادة القرآن العلم المزيد 
+missing-route (route=NoSuchRoute-XYZ): missing_screen_shown=1
+missing-route texts: مش لاقيين القسم ده المسار اللي بتحاول تفتحه مش معروف في التطبيق. يمكن الاسم اتغيّر أو الرابط قديم. رجوع اليوم العبادة القرآن العلم المزيد 
+refs: tapped=101 2114 dialog_shown=1
+refs: مصدر الذكر — مقتطع
+refs: صحيح مسلم — 2723.01 — صحيح
+refs: تمام
