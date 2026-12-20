@@ -759,7 +759,13 @@ class MushafFragment : Fragment() {
                 continue
             }
             val lv = MushafLineView(ctx())
+            // ٢٠ ديسمبر ٢٠٢٦ — الافتراش بيمدّد بين الكلمات بس (شوف allowKashida).
+            lv.allowKashida = !isSpread()
             lv.setLine(l, px, face, ink, idx == display.size - 1)
+            if (idx < 2) android.util.Log.e("DAFTARI_LINE_STRETCH",
+                "page=" + page + " line=" + idx + " spread=" + (if (isSpread()) 1 else 0) +
+                " kashida_allowed=" + lv.allowKashida + " words=" + l.size +
+                " first=[" + l.firstOrNull() + "]")
             box.addView(lv, LinearLayout.LayoutParams(-1, -2))
         }
         box.post {

@@ -32,6 +32,14 @@ class MushafLineView(ctx: Context) : View(ctx) {
     var isLastLine = false
         private set
 
+    /**
+     * ٢٠ ديسمبر ٢٠٢٦ — في وضع الصفحتين الشد بالكشيدة **ممنوع**: على عرض العمود الكبير
+     * الكشيدة بتتكرر جوه الكلمة فبتقرا كأن الحروف مفصولة («ا ل ل ه») والتشكيل بيبان
+     * بعيد عن حروفه. القرار: الافتراش يمدّد **بين الكلمات بس**، والباقي يتوسّط.
+     * الطولي زي ما هو (الشد بالكشيدة مسموح هناك لأنه مقاس صفحة كتاب).
+     */
+    var allowKashida = true
+
     fun setLine(newWords: List<String>, sizePx: Float, face: Typeface?, color: Int, lastLine: Boolean = false) {
         words = newWords
         isLastLine = lastLine
@@ -88,7 +96,8 @@ class MushafLineView(ctx: Context) : View(ctx) {
         // بعد حرف بيتوصل باللي بعده بس؛ بعد «ا د ذ ر ز و» بتكسر الشكل، وبعد آخر حرف
         // في الكلمة بتعمل ديل مقطوع. القواعد دي متطبقة في `kashidaSlots`.
         // آخر سطر في الصفحة بيتساب بطوله الطبيعي ومتوسّط، زي المطبوع.
-        val drawn: List<String> = if (isLastLine) words else stretchWithKashida(words, avail - naturalWidth())
+        val drawn: List<String> = if (isLastLine || !allowKashida) words
+                                 else stretchWithKashida(words, avail - naturalWidth())
 
         var sumWords = 0f
         for (x in drawn) sumWords += paint.measureText(x)
@@ -96,7 +105,9 @@ class MushafLineView(ctx: Context) : View(ctx) {
         // ١٩ ديسمبر ٢٠٢٦ — السقف ٢٫٢× كان بيخلّي السطر ما يوصلش العرض لما الكلمات قليلة
         // (شاشة ضيقة · ٣–٤ كلمات)، فيقف في النص ويسيب فراغ على الجنبين — عكس المطبوع.
         // الكشيدة بتشيل أكبر قدر، والباقي بيتوزّع على المسافات لحد ما السطر يمسك العرض.
-        val gapMax = spaceW * 2.2f
+        // ٢٠ ديسمبر ٢٠٢٦ — في الافتراش (بلا كشيدة) الفراغ بين الكلمات بيسقف عند ١٫٦×
+        // عرض المسافة: أكبر من كده السطر بيبان مفرود بالإيد مش مطبوع.
+        val gapMax = spaceW * (if (allowKashida) 2.2f else 1.6f)
         val gap = gapIdeal.coerceIn(spaceW * 0.6f, gapMax)
         val used = sumWords + gap * (n - 1)
         val start = if (used < avail) (avail + used) / 2f else avail
