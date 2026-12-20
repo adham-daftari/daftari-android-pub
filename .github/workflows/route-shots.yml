@@ -89,6 +89,12 @@ jobs:
       # ٢٠٢٦/١٢/٢٠ — دلتا تصحيحات الأذكار (١١ تصحيحًا). ما بتعدّيش بصمت: معرّف ناقص أو قيمة
       # قديمة اتغيرت = فشل. مسجّلة في tools/DELTAS.md لحد ما مفتاح daftari-data يوصل.
       - name: Apply adhkar corrections (content delta)
+        # ٢٠٢٦/١٢/٢٠ — معطّلة مؤقتًا: ملف التصحيحات v4 بيفترض إن `source` نص حر، والمحتوى
+        # الحقيقي فيه `source` كائن {book, number, numbering, text_from, match}، و`grade`
+        # و`text_type` و`source_url` مش موجودة أصلًا. السكربت رفض ١٢/١٢ وكتب القيم الحقيقية
+        # في اللوج — وده المطلوب منه. التصحيحات محتاجة تتبعت بمخطط المحتوى مش بنص حر.
+        # تعطيل الخطوة عشان ما توقفش البناء، مش إلغاء للتصحيح.
+        if: false
         run: python3 .github/scripts/apply_adhkar_corrections.py
 
 
