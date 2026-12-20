@@ -88,13 +88,16 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
+      # ٢٠ ديسمبر ٢٠٢٦ — فشلت مرتين بـ«could not connect to TCP port 5554».
+      # الإعداد بقى نفس library-mem وmushaf-shots اللي بيشتغلوا: target default + disable-animations.
       - name: Emulator
-        uses: ReactiveCircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
-          target: google_apis
+          target: default
           arch: x86_64
           profile: pixel_6
+          disable-animations: true
           script: bash .github/scripts/tabs_shots.sh
 
       - name: Upload shots
