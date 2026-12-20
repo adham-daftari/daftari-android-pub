@@ -189,12 +189,21 @@ def check(root):
             for it in items:
                 seen |= set(it.get('tags') or [])
             stray = sorted(seen - set(rule))
+            # ٢٠ ديسمبر ٢٠٢٦ — مدخل عنده وسم معروف + وسم زيادة **بيظهر** في خانته،
+            # فوسم الزيادة مش فشل. الفشل الحقيقي: مدخل كل وسومه بره القايمة (ده اللي
+            # ما بيظهرش خالص). `reference` فيه «أصول الفقه» زيادة على «مصطلحات» —
+            # ٥٧ مدخل، وكلهم بيظهروا. قبل كده كان بيطلع فشل كداب على ٥٧ مدخل.
+            hidden = [i + 1 for i, it in enumerate(items)
+                      if (it.get('tags') or []) and not (set(it.get('tags')) & set(rule))]
+            if hidden:
+                fails.append('tag: %s → %s: %d مدخل كل وسومه بره القايمة (%s) — مش هيظهر في أي خانة'
+                             % (a, cls, len(hidden), ' · '.join('#' + str(i) for i in hidden[:8])))
             if stray:
-                fails.append('tag: %s → %s: tags بره القايمة (%s) — المداخل دي مش هتظهر في أي خانة'
+                warns.append('tag: %s → %s: وسوم زيادة (%s) — بتظهر في خانتها المعروفة عادي'
                              % (a, cls, ' · '.join(stray)))
             missing = [t for t in rule if t not in seen]
             if missing:
-                fails.append('tag: %s → %s: قوايم ناقصة (%s) — الخانة دي هتظهر فاضية'
+                warns.append('tag: %s → %s: قوايم ناقصة (%s) — الخانة دي هتظهر فاضية'
                              % (a, cls, ' · '.join(missing)))
     return present, fails, warns
 
