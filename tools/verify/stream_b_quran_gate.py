@@ -415,6 +415,79 @@ if n8 < 12:
     b31.append("عدد التستات " + str(n8) + " أقل من ١٢")
 check("B31", not b31, "تست الدفعة السابعة (" + str(n8) + " تست) " + str(b31))
 
+# ── B32 · لف «التحويل والرجوع»: شامير التاني (build/sys) كان بلا تست
+st = read(ROOT / "app/src/test/java/com/daftari/app/ShamirRoundTripTest.kt")
+b32 = []
+if not st:
+    b32.append("ShamirRoundTripTest مش موجود")
+else:
+    for need in ["anyKOfNRebuildsTheSecretByteForByte", "fewerThanKSharesDoNotRebuildTheSecret",
+                 "encodeDecodeIsALosslessRoundTrip", "decodeRefusesBrokenText"]:
+        if need not in st:
+            b32.append("مفيش تست " + need)
+    if len(re.findall(r"@Test\b", st)) < 5:
+        b32.append("عدد التستات أقل من ٥")
+if "object Shamir" not in read(SRC / "build/sys/Shamir.kt"):
+    b32.append("محرك Shamir مش موجود")
+check("B32", not b32, "شامير (build/sys) بتست رجوع " + str(b32))
+
+# ── B33 · جدول أم القرى: العدد والرتابة والتواريخ المعروفة
+import datetime as _dt
+b33 = []
+try:
+    uq = read(SRC / "prayer/UmmAlQura.kt")
+    mm = re.search(r"STARTS = intArrayOf\((.*?)\)", uq, re.S)
+    vals = [int(x) for x in re.findall(r"\d+", mm.group(1))] if mm else []
+    if len(vals) != 300:
+        b33.append("عدد الأشهر " + str(len(vals)) + " مش ٣٠٠ (٢٥ سنة × ١٢)")
+    if vals and not all(vals[i] < vals[i + 1] for i in range(len(vals) - 1)):
+        b33.append("الجدول مش متزايد")
+    lens = sorted(set(vals[i + 1] - vals[i] for i in range(len(vals) - 1))) if len(vals) > 1 else []
+    if any(l not in (29, 30) for l in lens):
+        b33.append("طول شهر برّه ٢٩–٣٠: " + str(lens))
+    base = _dt.date(1970, 1, 1)
+    known = {(1446, 9): _dt.date(2025, 3, 1), (1446, 10): _dt.date(2025, 3, 30),
+             (1446, 12): _dt.date(2025, 5, 28), (1447, 1): _dt.date(2025, 6, 26)}
+    for (y, mo), exp in known.items():
+        idx = (y - 1438) * 12 + (mo - 1)
+        if idx >= len(vals):
+            b33.append("%d-%02d برّه الجدول" % (y, mo))
+            continue
+        got = base + _dt.timedelta(days=vals[idx])
+        if got != exp:
+            b33.append("%d-%02d: الجدول %s والمتوقع %s" % (y, mo, got, exp))
+except Exception as e:
+    b33.append("مش قادر أقرا الجدول: " + str(e))
+check("B33", not b33, "جدول أم القرى (٣٠٠ شهر · رتيب · ٤ تواريخ) " + str(b33))
+
+# ── B34..B35 · ٠٣٨٨ · ٠٤٣٥
+b34 = []
+s388 = read(QURAN / "StreamBQ388Plan.kt")
+for fn in ["fun sabq(", "fun dailyTotal(", "fun indexOf(", "fun weekPercent("]:
+    if fn not in s388:
+        b34.append("StreamBQ388Plan.kt بلا " + fn.strip())
+s435 = read(QURAN / "StreamBQ435Retention.kt")
+for fn in ["fun cutoff(", "fun isExpired(", "fun expiredIndexes("]:
+    if fn not in s435:
+        b34.append("StreamBQ435Retention.kt بلا " + fn.strip())
+s8b = read(QURAN / "QuranBatch8.kt")
+if "Qa388Plan.dailyTotal(" not in s8b:
+    b34.append("٠٣٨٨ الإجمالي مش من الوحدة")
+if "Qa435Retention.isExpired(" not in s082:
+    b34.append("٠٤٣٥ المسح مش من الوحدة")
+check("B34", not b34, "٠٣٨٨ + ٠٤٣٥ " + str(b34))
+
+t9 = read(ROOT / "app/src/test/java/com/daftari/app/StreamBQuranTest9.kt")
+b35 = []
+if not t9:
+    b35.append("ملف تست الدفعة التامنة مش موجود")
+for obj in ["Qa388Plan", "Qa435Retention"]:
+    if obj not in t9:
+        b35.append("مفيش تست لـ" + obj)
+if len(re.findall(r"@Test\b", t9)) < 6:
+    b35.append("عدد التستات أقل من ٦")
+check("B35", not b35, "تست الدفعة التامنة " + str(b35))
+
 # ── B6 · المسارات لسه موجودة
 routes = read(SRC / "ui/doors/Routes.kt")
 body = routes[routes.index("else when (id)"):] if "else when (id)" in routes else routes

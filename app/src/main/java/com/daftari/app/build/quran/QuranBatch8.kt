@@ -302,16 +302,16 @@ class QItm0388 : Fragment() {
 
     private fun reload() {
         val c = requireContext(); col.removeAllViews()
-        val sabq = (W.get(c, "q388_sabq", "1").toIntOrNull() ?: 1).coerceIn(0, 20)
-        val sabqi = (W.get(c, "q388_sabqi", "5").toIntOrNull() ?: 5).coerceIn(0, 40)
-        val manzil = (W.get(c, "q388_manzil", "20").toIntOrNull() ?: 20).coerceIn(0, 200)
+        val sabq = Qa388Plan.sabq(W.get(c, "q388_sabq", "1").toIntOrNull() ?: 1)
+        val sabqi = Qa388Plan.sabqi(W.get(c, "q388_sabqi", "5").toIntOrNull() ?: 5)
+        val manzil = Qa388Plan.manzil(W.get(c, "q388_manzil", "20").toIntOrNull() ?: 20)
         val done = Q2.store(c, "q388").list()
 
         val s = Q.section(c, col, "الخطة اليومية", "سبق · سبقي · منزل", "▦")
         Q.kv(c, s, "السَّبق (الجديد)", Q2.n(c, sabq) + " صفحة", bold = true, color = B4.gold(c))
         Q.kv(c, s, "السَّبَقي (القريب)", Q2.n(c, sabqi) + " صفحة", bold = true)
         Q.kv(c, s, "المَنزل (البعيد)", Q2.n(c, manzil) + " صفحة", bold = true)
-        Q.kv(c, s, "إجمالي اليوم", Q2.n(c, sabq + sabqi + manzil) + " صفحة", bold = true)
+        Q.kv(c, s, "إجمالي اليوم", Q2.n(c, Qa388Plan.dailyTotal(sabq, sabqi, manzil)) + " صفحة", bold = true)
         col.addView(B4.button(c, "تعديل المقادير", filled = false) {
             Q2.ask(requireContext(), "المقادير اليومية", listOf("السَّبق" to sabq.toString(), "السَّبَقي" to sabqi.toString(),
                 "المَنزل" to manzil.toString()), setOf(0, 1, 2)) { v ->

@@ -1667,9 +1667,9 @@ object Qa435 {
 
     /** بيمسح أي تسجيل أقدم من 7 أيام — بيتنادى كل مرة تفتح الشاشة. */
     fun cleanup(c: Context): Int {
-        val limit = System.currentTimeMillis() - MAX_AGE_DAYS * 24L * 60L * 60L * 1000L
+        val now = System.currentTimeMillis()
         var n = 0
-        for (f in files(c)) if (f.lastModified() < limit) { if (f.delete()) n++ }
+        for (f in files(c)) if (Qa435Retention.isExpired(f.lastModified(), now)) { if (f.delete()) n++ }
         return n
     }
 
