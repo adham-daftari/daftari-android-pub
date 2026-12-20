@@ -534,10 +534,14 @@ object Routes {
     fun label(id: String) = labels[id] ?: id
 
     fun open(id: String): Fragment? = try {
+        // ٢٠٢٦/١٢/٢٠ — **كل** فروع البادئة لازم تكون سلسلة واحدة تنتهي بـ `else when`:
+        // `open` جسمها تعبير، فقيمة آخر تعبير هي اللي بترجع. أول ما `if (Books:)` كانت
+        // statement مستقل، نتيجتها كانت بتترمي والـ `when` اللي بعدها بترجّع null،
+        // فالمسار يفتح «مش لاقيين القسم ده» — حصل فعلًا مع `BooksN:1` و`QpcPage:3`.
         if (id.startsWith("Lib:")) com.daftari.app.library.LibScreenFragment.make(id.removePrefix("Lib:"))
         // ٢٠ ديسمبر ٢٠٢٦ — هوكس مسارات لمسار القارئ، عشان الفحص يوصله من غير دوس أعمى:
         // Books:<اسم التصنيف> · LibBook:<bookId>[:<رقم السجل>]
-        if (id.startsWith("Books:")) com.daftari.app.library.BooksListScreen.make(id.removePrefix("Books:"))
+        else if (id.startsWith("Books:")) com.daftari.app.library.BooksListScreen.make(id.removePrefix("Books:"))
         // ٢٠ ديسمبر ٢٠٢٦ — مسار الفحص بالرقم: `BooksN:1`. الاسم العربي في `adb shell` بيتقطّع،
         // والفحص كان بيفتح شاشة «مش لاقيين القسم ده» ويقول القارئ مكسور.
         // ٢٠٢٦/١٢/٢٠ — صفحة مصحف بخط الصفحة (QPC V2): `QpcPage:3`. مسار فحص للرسم الجديد.
@@ -545,7 +549,7 @@ object Routes {
             id.removePrefix("QpcPage:").toIntOrNull() ?: 3)
         else if (id.startsWith("BooksN:")) com.daftari.app.library.BooksListScreen.makeByNumber(
             id.removePrefix("BooksN:").toIntOrNull() ?: 0)
-        if (id.startsWith("LibBook:")) {
+        else if (id.startsWith("LibBook:")) {
             val p = id.removePrefix("LibBook:").split(":", limit = 2)
             com.daftari.app.library.BookReaderFragment.make(p[0], "", p.getOrNull(1)?.toIntOrNull() ?: 1)
         }
