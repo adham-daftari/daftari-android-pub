@@ -100,7 +100,9 @@ class Hadith2Screen : Fragment() {
             col.addView(Ui.muted(ctx, "الأحاديث المعروضة " + com.daftari.app.ArCount.count(all.size.toLong(), "حديث واحد", "حديثان", "أحاديث", "حديثًا", prefs.arabicDigits) + "، " + numbering(all, prefs)))
             // ١٩ ديسمبر ٢٠٢٦ — الكتاب الناقص بيقول إنه ناقص. النص من `book_status.notice`.
             Hadith2.status(ctx, bookId)?.let { st ->
-                if (!st.complete) col.addView(Ui.muted(ctx, st.notice))
+                // ٢٠ ديسمبر ٢٠٢٦ — الإشعار جاي من `flags.json` بأرقام لاتينية («9 من 7589»)
+                // وبيتعرض خام في واجهة عربية. الأرقام تمر على U.digits زي أي رقم مرئي.
+                if (!st.complete) col.addView(Ui.muted(ctx, U.digits(st.notice, prefs.arabicDigits)))
             }
             for ((name, n) in Hadith2.kitabs(ctx, bookId)) {
                 col.addView(Ui.button(ctx, name + "  (" + U.digits("$n", prefs.arabicDigits) + ")") {

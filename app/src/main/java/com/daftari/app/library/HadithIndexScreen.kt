@@ -93,7 +93,10 @@ class HadithIndexScreen : Fragment() {
         }
 
         col.addView(Ui.heading(ctx, Hadith2.bookTitle(b)))
-        Hadith2.status(ctx, b)?.let { st -> if (!st.complete) col.addView(Ui.muted(ctx, st.notice)) }
+        // ٢٠ ديسمبر ٢٠٢٦ — نفس إصلاح Hadith2Screen: الإشعار بأرقام لاتينية من `flags.json`.
+        Hadith2.status(ctx, b)?.let { st ->
+            if (!st.complete) col.addView(Ui.muted(ctx, U.digits(st.notice, Prefs(ctx).arabicDigits)))
+        }
         col.addView(Ui.buttonSecondary(ctx, "رجوع إلى الكتب") { book = null; kitab = null; bab = null; draw() })
 
         val recs = records(ctx, b)

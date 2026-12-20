@@ -83,6 +83,46 @@ collect PrayWater praywater
 # وDuaScreen: عدّاد «٧ آية» ← «٧ آيات» (٣–١٠ جمع).
 collect DuaScreen dua
 
+# ٢٠ ديسمبر ٢٠٢٦ — «البخاري ومسلم ناقصين بصمت»: الكتاب الناقص لازم يقول إنه ناقص،
+# والأرقام جوه الإشعار عربية. الفهرس بيعرض «صحيح البخاري (٧٥٨٠ · ناقص)»،
+# والنقر عليه بيعرض `book_status.notice` من flags.json.
+adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
+adb shell "am start -n com.daftari.app/.MainActivity --es route 'HadithIndexScreen'" >/dev/null 2>&1
+sleep 9
+dump "$OUT/hadith-index-0.xml"
+adb exec-out screencap -p > "$OUT/hadith-index.png"
+python3 - "$OUT/hadith-index-0.xml" > "$OUT/hadith-index-texts.txt" <<'PYTXT'
+import re, sys
+xml = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+for t in re.findall(r'text="([^"]*)"', xml):
+    if t.strip(): print(t.replace('\n', ' '))
+PYTXT
+# النقر من الـdump نفسه — مش بإحداثيات ثابتة ممكن تتزح.
+TAP=$(python3 - "$OUT/hadith-index-0.xml" <<'PYTAP'
+import re, sys
+xml = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
+    if 'البخاري' in m.group(1):
+        x1, y1, x2, y2 = (int(m.group(i)) for i in (2, 3, 4, 5))
+        print('%d %d' % ((x1 + x2) // 2, (y1 + y2) // 2)); break
+PYTAP
+)
+if [ -n "$TAP" ]; then
+  adb shell input tap $TAP >/dev/null 2>&1; sleep 5
+  dump "$OUT/hadith-book-0.xml"
+  adb exec-out screencap -p > "$OUT/hadith-book.png"
+  python3 - "$OUT/hadith-book-0.xml" > "$OUT/hadith-book-texts.txt" <<'PYTXT'
+import re, sys
+xml = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+for t in re.findall(r'text="([^"]*)"', xml):
+    if t.strip(): print(t.replace('\n', ' '))
+PYTXT
+  echo "hadith-book: tap=$TAP lines=$(wc -l < "$OUT/hadith-book-texts.txt")"
+else
+  echo "hadith-book: TAP-NOT-FOUND"
+  : > "$OUT/hadith-book-texts.txt"
+fi
+
 python3 - "$OUT" >> "$OUT/VERDICT.txt" <<'PY'
 import json, os, re, sys
 out = sys.argv[1]
@@ -101,6 +141,8 @@ SCREENS = [
     ('p16', 'pray-16', 'names'),
     ('praywater', 'praywater', 'ui'),
     ('dua', 'dua', 'ui'),
+    ('hadith-index', 'flags', 'ui'),
+    ('hadith-book', 'flags', 'ui'),
 ]
 
 
@@ -210,6 +252,22 @@ for prefix, asset, mode in SCREENS:
         print('dua: plural_bad=%d' % len(bad))
         if bad:
             fails.append('dua «آية» بعد ٣–٩: %s' % ','.join(bad[:3]))
+    if prefix == 'hadith-index':
+        joined = ' '.join(lines)
+        ok = 'ناقص' in joined
+        print('hadith-index: incomplete_mark=%s' % ('YES' if ok else 'NO'))
+        if not ok:
+            fails.append('hadith-index مفيش علامة «ناقص» على الكتاب')
+    if prefix == 'hadith-book':
+        joined = ' '.join(lines)
+        checks = {
+            'notice_visible': 'الكتاب ناقص' in joined,
+            'arabic_digits': ('٧٥٨٩' in joined) or ('٧٥٦٣' in joined),
+            'no_latin_digits': not re.search(r'(?<![0-9])(7589|7563|203)(?![0-9])', joined),
+        }
+        print('hadith-book: ' + ' '.join('%s=%s' % (k, 'YES' if v else 'NO') for k, v in checks.items()))
+        if not all(checks.values()):
+            fails.append('hadith-book ' + ','.join(k for k, v in checks.items() if not v))
     if asset == 'tibb':
         joined = ' '.join(lines)
         warn = 'تنبيه طبي' in joined
