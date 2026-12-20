@@ -85,7 +85,11 @@ class QuranFragment : Fragment() {
         override fun onBindViewHolder(h: VH, pos: Int) {
             val n = pos + 1
             h.ib.tvSuraName.text = U.digits("$n") + ". " + QuranDb.SURA_NAMES[pos]
-            h.ib.tvSuraInfo.text = com.daftari.app.ArCount.count(QuranDb.SURA_AYAH_COUNTS[pos].toLong(), "آية واحدة", "آيتان", "آيات", "آية", false)
+            // ٢١ ديسمبر ٢٠٢٦ — كان `false` مثبّت: عدد الآيات بيفضل لاتيني حتى لو الإعداد
+            // عربي، ورقم السورة فوقه بيمشي على الإعداد — الصف الواحد كان بنظامين.
+            // (الاتنين اللي في MushafFragment مثبّتين **بقرار** موثّق: الدايلوج لاتيني،
+            // وجوّه المصحف هندي — دول مش عيب.)
+            h.ib.tvSuraInfo.text = com.daftari.app.ArCount.count(QuranDb.SURA_AYAH_COUNTS[pos].toLong(), "آية واحدة", "آيتان", "آيات", "آية", prefs.arabicDigits)
             h.ib.root.setOnClickListener { onClick(n) }
             h.ib.btnPlay.setOnClickListener {
                 parentFragmentManager.beginTransaction().replace(R.id.container, PlayerFragment.new(n)).addToBackStack("player").commit()
