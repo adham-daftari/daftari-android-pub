@@ -205,18 +205,45 @@ class TadabburFragment : Fragment() {
         }
         head.addView(circle)
         box.addView(head)
-        o.optJSONArray("ayat")?.let { a ->
-            for (k in 0 until a.length()) {
-                val p = a.optJSONArray(k) ?: continue
-                box.addView(ayahChip(p.optInt(0, 1), p.optInt(1, 1)))
-            }
-        }
+        // ٢٠ ديسمبر ٢٠٢٦ — قاعدة الاستخراج الجديدة: `ayah` ممكن يكون null (رقم الآية
+        // مصدره أرقام الورود المطبوعة أو مطابقة نصية، ومفيش استنتاج بالترتيب).
+        // لو null: الوقفة تتعرض بنصها المطبوع بس — من غير رقم آية، ومن غير أي فراغ.
+        for (ref in ayahRefs(o)) box.addView(ayahChip(ref.first, ref.second))
         box.addView(note(o.optString("text"), cInk, 16f))
-        val src = o.optString("source")
-        if (src.isNotBlank()) box.addView(note(src, cGold, 13f))
+        val (srcText, srcSure) = sourceOf(o)
+        if (srcText.isNotBlank()) box.addView(note(if (srcSure) srcText else srcText + " ؟", cGold, 13f))
         val q = o.optString("question")
         if (q.isNotBlank()) box.addView(note("السؤال: " + q, cHead, 15f))
         return box
+    }
+
+    /** مراجع الآيات في وقفة: `ayat` مصفوفة، أو `ayah` واحدة، أو لا شيء. */
+    private fun ayahRefs(o: JSONObject): List<Pair<Int, Int>> {
+        val out = ArrayList<Pair<Int, Int>>(4)
+        fun add(a: org.json.JSONArray?) {
+            if (a == null) return
+            if (a.length() >= 2 && a.opt(0) is Number) {
+                out.add(a.optInt(0, 1) to a.optInt(1, 1))
+            } else {
+                for (k in 0 until a.length()) {
+                    val p = a.optJSONArray(k) ?: continue
+                    if (p.length() >= 2) out.add(p.optInt(0, 1) to p.optInt(1, 1))
+                }
+            }
+        }
+        add(o.optJSONArray("ayat"))
+        add(o.optJSONArray("ayah"))
+        return out.filter { it.first >= 1 && it.second >= 1 }
+    }
+
+    /** المصدر: نص، أو كائن فيه `text` و`confidence`. والتاني بيقول لو المصدر مش مؤكد. */
+    private fun sourceOf(o: JSONObject): Pair<String, Boolean> {
+        val v = o.opt("source")
+        if (v is JSONObject) {
+            val sure = !v.optString("confidence").equals("uncertain", ignoreCase = true)
+            return (v.optString("text") + v.optString("source")) to sure
+        }
+        return (o.optString("source")) to true
     }
 
     /** جدول معاني الكلمات: ترويسة مميزة وصفوف بخطوط فاصلة. */
