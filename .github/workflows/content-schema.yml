@@ -108,3 +108,44 @@ jobs:
                       short={k:(v if not isinstance(v,str) or len(v)<180 else v[:180]+'…') for k,v in it.items()}
                       print('ADHKAR_SAMPLE %s %s' % (want, json.dumps(short, ensure_ascii=False)))
           PY2
+
+      # ٢٠٢٦/١٢/٢٠ — نسخة كاملة من الحالة الحالية لكل بند، عشان المدقق يبني تصحيحاته عليها
+      # بدل لقطة قديمة. من غير أي تعديل: نفس القيم بالحرف.
+      - name: Dump current adhkar
+        run: |
+          python3 - <<'PY2'
+          import json, hashlib
+          p='app/src/main/assets/library2/adhkar.json'
+          doc=json.load(open(p,encoding='utf-8'))
+          items=[]
+          def collect(n):
+              if isinstance(n, dict):
+                  if isinstance(n.get('id'), str) and n['id'].startswith('hisn'):
+                      items.append(n); return
+                  for v in n.values(): collect(v)
+              elif isinstance(n, list):
+                  for v in n: collect(v)
+          collect(doc)
+          out=[]
+          for it in items:
+              out.append({
+                  'id': it.get('id'),
+                  'text': (it.get('text') or '')[:80],
+                  'sanad': it.get('sanad'),
+                  'grade': it.get('grade'),
+                  'grader': it.get('grader'),
+                  'source': it.get('source'),
+                  'note': it.get('note'),
+              })
+          blob=json.dumps({'count': len(out), 'items': out}, ensure_ascii=False, indent=1)
+          open('adhkar-current.json','w',encoding='utf-8').write(blob)
+          print('ADHKAR_CURRENT items=%d sha256=%s bytes=%d' % (len(out), hashlib.sha256(blob.encode()).hexdigest(), len(blob.encode())))
+          PY2
+          echo "CONTENT_SHA=$(git -C /tmp/daftari-data rev-parse HEAD 2>/dev/null || echo unknown)"
+
+      - name: Upload adhkar current
+        uses: actions/upload-artifact@v4
+        with:
+          name: adhkar-current
+          path: adhkar-current.json
+          retention-days: 7
