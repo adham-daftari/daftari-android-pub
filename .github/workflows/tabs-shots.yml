@@ -180,6 +180,24 @@ jobs:
           echo "SYSTEM_IMAGE=ok $IMG"
           ls -la "$SDK/system-images/android-30/default/x86_64" | head -5
 
+      # ٢٠ ديسمبر ٢٠٢٦ — **الإصلاح الجذري:** الخطوة اللي فاتت خلّت الـsystem image يتنزّل
+      # (`SYSTEM_IMAGE=ok`)، بس الـaction نفسه لسه بيموت في ٠٫١٣ ثانية: بيعمل
+      # `\yes | sdkmanager --licenses > /dev/null` بمخرج على /dev/null، والـJAVA_HOME
+      # راجع لـ11، فـsdkmanager بيرفض (JDK 17) وبيخرج بفشل → الـaction بيقف عند
+      # «Terminate Emulator» → `could not connect to TCP port 5554`.
+      # الحل: نصدّر JDK 17 في GITHUB_ENV **قبل** الـaction عشان الـshell بتاعه يورثه.
+      - name: Use JDK 17 for the emulator toolchain
+        run: |
+          set -euo pipefail
+          J17=""
+          for J in /usr/lib/jvm/temurin-17-jdk-amd64 /usr/lib/jvm/java-17-openjdk-amd64 "${JAVA_HOME_17_X64:-}"; do
+            if [ -n "$J" ] && [ -x "$J/bin/java" ]; then J17="$J"; break; fi
+          done
+          [ -n "$J17" ] || { echo "EMULATOR_JAVA_HOME=none"; exit 1; }
+          echo "JAVA_HOME=$J17" >> "$GITHUB_ENV"
+          echo "SKIP_JDK_VERSION_CHECK=1" >> "$GITHUB_ENV"
+          echo "EMULATOR_JAVA_HOME=$J17"
+
       - name: Emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
