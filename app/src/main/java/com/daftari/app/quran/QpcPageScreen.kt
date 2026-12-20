@@ -22,6 +22,11 @@ import kotlin.random.Random
  *
  * **جدول مواضع الكلمات** بيتحسب **وقت الرسم نفسه** (مش بعده): كل كلمة لها `x0`/`x1`
  * بعد الشد، فنفس الأرقام اللي اترسمت هي اللي بتتحاكم في اللمس والتظليل.
+ *
+ * **السطر القصير** (آخر سطر في الصفحة، عنوان سورة، بسملة) بيتوسّط بمقاس الصفحة نفسه
+ * ومش بيتشد: قياس ٦٠٤ صفحة طلّع ٩٠ سطر قصير في ٢٨ صفحة، وشدّها للمقاس الكامل بيوصل
+ * ٣٥× (ص١٢١) — حروف مبهدلة. السطور الكاملة بس هي اللي بتاخد `inner_w / line_w`،
+ * وأعلى نسبة مقاسة عليها ١٫٠٥٤٧ (تحت العتبة ١٫٠٦).
  */
 class QpcPageScreen : Fragment() {
     companion object {
@@ -68,8 +73,8 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
     }
 
-    private fun fitSize(inner: Int): Float {
-        if (lines.isEmpty() || inner <= 0) return 0f
+    private fun fitSize(inner: Float): Float {
+        if (lines.isEmpty() || inner <= 0f) return 0f
         var lo = 8f; var hi = 200f
         repeat(26) {
             val mid = (lo + hi) / 2f
@@ -84,36 +89,40 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         if (lines.isEmpty()) return
-        val inner = width - 2 * pad
-        if (inner <= 0) return
+        val inner = (width - 2 * pad).toFloat()
+        if (inner <= 0f) return
         size = fitSize(inner)
         paint.textSize = size
         val n = lines.size
-        val lineH = if (n > 0) (height - 2 * pad) / n else height
+        val lineH = if (n > 0) (height - 2 * pad).toFloat() / n else height.toFloat()
         words.clear()
-        var maxScale = 0f; var over = 0; var minScale = 9f
+        var maxScale = 0f; var over = 0; var minScale = 9f; var short = 0
         for ((i, ws) in lines.withIndex()) {
             if (ws.isEmpty()) continue
             val lineStr = ws.joinToString("")
             val w = paint.measureText(lineStr)
             if (w <= 0f) continue
-            val sx = inner / w
-            if (sx > maxScale) maxScale = sx
-            if (sx < minScale) minScale = sx
-            if ((sx - 1f) * w > 1f) over++
+            val isShort = w < 0.94f * inner
+            val sx = if (isShort) 1f else inner / w
+            if (isShort) short++ else {
+                if (sx > maxScale) maxScale = sx
+                if (sx < minScale) minScale = sx
+                if ((sx - 1f) * w > 1f) over++
+            }
             val baseline = pad + i * lineH + lineH * 0.78f
             val y0 = pad + i * lineH
             val y1 = y0 + lineH
+            val startX = if (isShort) (width - w) / 2f else (width - pad) - w * sx
             canvas.save()
-            canvas.translate((width - pad).toFloat(), baseline)
+            canvas.translate(startX, baseline)
             canvas.scale(sx, 1f)
-            canvas.drawText(lineStr, -w, 0f, paint)
+            canvas.drawText(lineStr, 0f, 0f, paint)
             canvas.restore()
             var cursor = w
             for ((j, word) in ws.withIndex()) {
                 val ww = paint.measureText(word)
-                val x0 = (width - pad) + (cursor - ww) * sx
-                val x1 = (width - pad) + cursor * sx
+                val x0 = startX + (cursor - ww) * sx
+                val x1 = startX + cursor * sx
                 words.add(QpcWord(i, j, x0, x1, y0, y1))
                 cursor -= ww
                 if (!logged) android.util.Log.e("QPC_WORD", "page=" + page + " line=" + (i + 1) +
@@ -129,7 +138,7 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                 " inner=" + inner + " max_scale_x=" + String.format("%.4f", maxScale) +
                 " min_scale_x=" + String.format("%.4f", minScale) +
                 " spread=" + String.format("%.4f", maxScale - minScale) +
-                " lines_over_1px=" + over + " words=" + words.size)
+                " lines_over_1px=" + over + " short_lines=" + short + " words=" + words.size)
             tapTest()
         }
     }
