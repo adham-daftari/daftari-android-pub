@@ -36,9 +36,14 @@ class MushafLineView(ctx: Context) : View(ctx) {
      * ٢٠ ديسمبر ٢٠٢٦ — في وضع الصفحتين الشد بالكشيدة **ممنوع**: على عرض العمود الكبير
      * الكشيدة بتتكرر جوه الكلمة فبتقرا كأن الحروف مفصولة («ا ل ل ه») والتشكيل بيبان
      * بعيد عن حروفه. القرار: الافتراش يمدّد **بين الكلمات بس**، والباقي يتوسّط.
-     * الطولي زي ما هو (الشد بالكشيدة مسموح هناك لأنه مقاس صفحة كتاب).
+     * **والطولي كمان اتوقف فيه** بعد قياس ٢٠ ديسمبر: كروب صفحة ٣ الطولية ورّى
+     * كشيدة مفرطة جوه «ٱللَّه» و«يُخَٰدِعُونَ» — نفس العيب اللي اتشاف في العرض.
+     * يعني العيب في الشد نفسه مش في وضع الصفحتين. التمديد بقى **بين الكلمات بس**.
      */
-    var allowKashida = true
+    var allowKashida = false
+
+    /** لوج مرة واحدة لكل View — القيم الفعلية للـpaint (letterSpacing/textScaleX). */
+    private var logged = false
 
     fun setLine(newWords: List<String>, sizePx: Float, face: Typeface?, color: Int, lastLine: Boolean = false) {
         words = newWords
@@ -108,6 +113,13 @@ class MushafLineView(ctx: Context) : View(ctx) {
         // ٢٠ ديسمبر ٢٠٢٦ — في الافتراش (بلا كشيدة) الفراغ بين الكلمات بيسقف عند ١٫٦×
         // عرض المسافة: أكبر من كده السطر بيبان مفرود بالإيد مش مطبوع.
         val gapMax = spaceW * (if (allowKashida) 2.2f else 1.6f)
+        // رقمين بيتطبعوا في اللوج للفحص: القيم الفعلية للـpaint في الوضعين.
+        if (!logged) {
+            logged = true
+            android.util.Log.e("DAFTARI_PAINT", "letterSpacing=" + paint.letterSpacing +
+                " textScaleX=" + paint.textScaleX + " allowKashida=" + allowKashida +
+                " words=" + n + " avail=" + avail)
+        }
         val gap = gapIdeal.coerceIn(spaceW * 0.6f, gapMax)
         val used = sumWords + gap * (n - 1)
         val start = if (used < avail) (avail + used) / 2f else avail

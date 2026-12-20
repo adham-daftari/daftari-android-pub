@@ -759,8 +759,10 @@ class MushafFragment : Fragment() {
                 continue
             }
             val lv = MushafLineView(ctx())
-            // ٢٠ ديسمبر ٢٠٢٦ — الافتراش بيمدّد بين الكلمات بس (شوف allowKashida).
-            lv.allowKashida = !isSpread()
+            // ٢٠ ديسمبر ٢٠٢٦ — التمديد بين الكلمات بس في الوضعين (شوف allowKashida):
+            // الكشيدة جوه الكلمة بتتقري كأن الحروف اتفصلت، والقياس ورّى العيب في
+            // الطولي والعرض الاتنين مش في الافتراش بس.
+            lv.allowKashida = false
             lv.setLine(l, px, face, ink, idx == display.size - 1)
             if (idx < 2) android.util.Log.e("DAFTARI_LINE_STRETCH",
                 "page=" + page + " line=" + idx + " spread=" + (if (isSpread()) 1 else 0) +
