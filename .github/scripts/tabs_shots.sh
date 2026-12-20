@@ -34,18 +34,45 @@ H_PX=$(printf '%s' "$SIZE" | sed -n 's/.*: *\([0-9]*\)x\([0-9]*\).*/\2/p')
 [ -n "$W_PX" ] || { W_PX=1080; H_PX=2400; }
 echo "TAP_GRID w=$W_PX h=$H_PX"
 
+# ٢٠ ديسمبر ٢٠٢٦ — الضغط بقى على مركز نص التاب من شجرة uiautomator نفسها،
+# مش على شبكة محسوبة: الشبكة بتفترض خمس خانات متساوية، والشريط مش متساوي
+# (خانة «السبحة» عرضها محتواها). ولو النص مش موجود، بنرجع للشبكة ونقولها في اللوج.
+# التابات الخمسة بأسمائها الحقيقية من MainActivity: اليوم · العبادة · القرآن · العلم · المزيد.
 prev_md5=""
 tab_failed=0
 i=0
-for name in day worship quran knowledge more; do
-  x=$(( W_PX * (2*i + 1) / 10 ))
-  y=$(( H_PX - H_PX/40 ))
+for pair in day:اليوم worship:العبادة quran:القرآن knowledge:العلم more:المزيد; do
+  name="${pair%%:*}"; label="${pair#*:}"
+  dump_ui "$OUT/before-$name.xml"
+  coords=$(python3 - "$OUT/before-$name.xml" "$label" <<'PYP'
+import re, sys
+try:
+    s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+except Exception:
+    print(''); raise SystemExit
+lab = sys.argv[2]
+best = None
+for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+    t = m.group(1).strip()
+    if t == lab or (lab in t and len(t) <= len(lab) + 3):
+        x1, y1, x2, y2 = (int(m.group(k)) for k in (2, 3, 4, 5))
+        cy = (y1 + y2) // 2
+        if best is None or cy > best[1]:
+            best = ((x1 + x2) // 2, cy)
+print(f"{best[0]} {best[1]}" if best else '')
+PYP
+)
+  if [ -n "$coords" ]; then
+    x="${coords% *}"; y="${coords#* }"; src=label
+  else
+    x=$(( W_PX * (2*i + 1) / 10 )); y=$(( H_PX - H_PX/40 )); src=grid
+  fi
   adb shell input tap "$x" "$y" >/dev/null 2>&1
   sleep 6
   adb exec-out screencap -p > "$OUT/tab-$name.png"
   dump_ui "$OUT/tab-$name.xml"
   md5=$(md5sum "$OUT/tab-$name.png" | cut -d' ' -f1)
-  echo "TAB $name tap=$x,$y md5=$md5 texts=[$(texts_of "$OUT/tab-$name.xml")]"
+  echo "TAB $name label=$label tap=$x,$y source=$src md5=$md5 texts=[$(texts_of "$OUT/tab-$name.xml")]"
   if [ "$md5" = "$prev_md5" ]; then echo "TAB_SAME $name — نفس صورة التاب اللي قبله، الضغط ما غيّرش الشاشة."; tab_failed=1; fi
   prev_md5=$md5
   i=$((i+1))

@@ -92,8 +92,18 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      # ٢٠ ديسمبر ٢٠٢٦ — فشلت مرتين بـ«could not connect to TCP port 5554».
-      # الإعداد بقى نفس library-mem وmushaf-shots اللي بيشتغلوا: target default + disable-animations.
+      # ٢٠ ديسمبر ٢٠٢٦ — فشلت أربع مرات، والرابعة اتقتلت في ٠.٤ ثانية قبل ما الإموليتور يبدأ:
+      # خطوة «Terminate Emulator» جوّه الـaction نادت `adb -s emulator-5554 emu kill` وadb
+      # لقى جهاز في القايمة مش موجود، فرجّع «could not connect to TCP port 5554» ووقف الجوب.
+      # الحل: نبدأ خادم adb بنفسنا في الخطوة اللي قبلها، فيبقى `adb devices` فاضي والـaction
+      # مايحاولش يقتل حاجة. وبنطبع حالة adb عشان لو رجعت تبان من غير تخمين.
+      - name: Reset adb
+        run: |
+          adb kill-server || true
+          adb start-server || true
+          adb devices
+          env | grep -i '^ANDROID' | sed 's/=.*/=<set>/' || true
+
       - name: Emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -102,6 +112,8 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash .github/scripts/tabs_shots.sh
 
       - name: Upload shots
