@@ -134,6 +134,7 @@ shoot phone-fit-night-baqara 1.0 1 2 2
 # ٥٠ = بداية آل عمران جوه الصفحة (شريط عنوان + بسملة + حزب + إطار)
 # ١٨٧ = التوبة (سورة بلا بسملة: شريط بلا سطر تحته)
 # ١٧٦ = فيها ۩ (موضع سجدة)
+shoot phone-fit-page3      1.0 1 0 3
 shoot phone-fit-imran      1.0 1 0 50
 shoot phone-fit-tawbah     1.0 1 0 187
 shoot phone-fit-sajdah     1.0 1 0 176
