@@ -160,9 +160,22 @@ route_shot tadabbur-p1 TadabburFragment
 # اللي على الشاشة بس، والأقسام (معاني الكلمات · العمل بالآيات · التوجيهات) تحت الطية.
 # بنمرّر ونجمع الشجر في ملف واحد، والحكم في الآخر على المجموع — والترتيب محفوظ.
 : > "$OUT/tadabbur-all.xml"
+# ٢٠ ديسمبر ٢٠٢٦ — الجمع لازم يفضل XML سليم: لزق الشجر ورا بعضها بيدّي
+# «junk after document element»، وده كان هيخلي الفحص يطلع UNKNOWN مش FAIL.
+# فبناخد محتوى كل شجرة (بلا رأس وبلا <hierarchy>) ونلفّه في <hierarchy> واحد.
+tad_build() {
+  { echo '<hierarchy rotation="0">'
+    for f in "$OUT"/tadabbur-part*.xml; do
+      [ -s "$f" ] || continue
+      sed -e 's#^<?xml[^>]*>##' -e 's#<hierarchy[^>]*>##' -e 's#</hierarchy>##' "$f"
+    done
+    echo '</hierarchy>'
+  } > "$OUT/tadabbur-all.xml"
+}
 tad_ok=0
 for i in $(seq 1 12); do
-  if dump_ui "$OUT/tadabbur-part$i.xml"; then cat "$OUT/tadabbur-part$i.xml" >> "$OUT/tadabbur-all.xml"; fi
+  dump_ui "$OUT/tadabbur-part$i.xml" || true
+  tad_build
   if python3 "$W/.github/scripts/check_tadabbur.py" "$OUT/tadabbur-all.xml" >/dev/null 2>&1; then tad_ok=1; echo "TADABBUR_SCROLL pages=$i"; break; fi
   adb shell input swipe 540 1600 540 700 250 >/dev/null 2>&1
   sleep 1
