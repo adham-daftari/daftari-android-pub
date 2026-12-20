@@ -98,8 +98,10 @@ class BookReaderFragment : Fragment() {
         // `BooksListScreen` بتبعت معرّف الكتالوج (`usd`، `0630IbnAthir…`)، والفهرس
         // مفهرس برقم الشاملة (`2348`، `1681`). فـ`bookRecords` بيرجّع صفر سجل، والشاشة
         // تفتح بلانكو ومفتاح الألوان تحت — بدون أي رسالة.
-        // الحل: نحوّل معرّف الكتالوج لرقم الشاملة من `digitization_url` بتاعه، ولو
-        // الكتاب مش مفهرس خالص نقولها للمستخدم بدل ما نعرض شاشة فاضية.
+        // ٢٠٢٦/١٢/٢٠ — الحقيقة المقيسة: الفهرس الحقيقي (`library-fts.db`) معرّفاته **slug**
+        // (`2348_riyad-salihin`) مش رقم الشاملة، والبناء بيلتقط كل ملفات `.jsonl` في الحزمة.
+        // فالعطل كان في **تحويل المعرّف** مش في المحتوى: `LibBook:2348` ما كانش بيتحول.
+        // الحل: حل المعرّف الرقمي لـslug، ولو الكتاب مش مفهرس خالص نقولها بدل شاشة فاضية.
         total = try { store?.bookRecordCount(bookId) ?: 0 } catch (e: Throwable) { CrashGuard.log(e); 0 }
         if (total == 0) {
             val alt = try {
@@ -109,8 +111,9 @@ class BookReaderFragment : Fragment() {
                     t = LibraryCatalogLoader.load(requireContext())?.books
                         ?.firstOrNull { it.id == bookId }?.title ?: bookTitle
                 }
-                // ١) الجدول المتحقَّق، ٢) مطابقة عنوان كاملة في الفهرس، وإلا مفيش تحويل.
-                LibraryIndexMap.idFor(t) ?: store?.indexIdForTitle(t) ?: ""
+                // ١) المعرّف الرقمي → معرّف الفهرس (`2348` → `2348_riyad-salihin`)،
+                // ٢) وإلا مطابقة عنوان **كاملة**، وإلا مفيش تحويل.
+                store?.bookIdByNumericPrefix(bookId) ?: store?.indexIdForTitle(t) ?: ""
             } catch (e: Throwable) { CrashGuard.log(e); "" }
             if (alt.isNotBlank() && alt != bookId) {
                 val n2 = try { store?.bookRecordCount(alt) ?: 0 } catch (e: Throwable) { 0 }

@@ -111,6 +111,21 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
     fun buildResumableRefs(books: List<BookSource>, onProgress: (Int, Int) -> Unit = { _, _ -> }): BuildResult {
         val db = writableDatabase
         db.execSQL("CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+        // ٢٠٢٦/١٢/٢٠ — إصلاح جوهري: مفتاح «خلصت» كان بمعرّف الكتاب، والمعرّف = اسم الملف قبل
+        // أول نقطة، فكل أجزاء الكتاب بتاخد نفس المعرّف (1673_fath-al-bari.001/.002/.003/.004).
+        // النتيجة: الجزء الأول بس اللي بيتفهرس. المقيس بعدّ أسطر فعلي: فتح الباري ٢١١٦ من ٧٥٠٨
+        // (٥٣٩٢ سجل ضايع)، المغني ٢١٩٩، المجموع ٨٦٦، البداية والنهاية ٥٢٥ = ٨٩٨٢ سجل في أربع كتب.
+        // دلوقتي المفتاح **اسم الملف** (b.file)، والكتب بتتعدّ من مفاتيح `bid:` مش من عدد الملفات.
+        // الترقية بتمسح الفهرس القديم مرة واحدة: بدون المسح، فهرسة الأجزاء الباقية بتكرّر السجلات.
+        val version = db.rawQuery("SELECT value FROM meta WHERE key='index_version'", null).use {
+            if (it.moveToFirst()) it.getInt(0) else 0
+        }
+        if (version < 2) {
+            db.execSQL("DELETE FROM records")
+            db.execSQL("DELETE FROM search")
+            db.execSQL("DELETE FROM meta")
+            db.execSQL("INSERT OR REPLACE INTO meta(key,value) VALUES('index_version','2')")
+        }
         val done = doneBooks()
         var indexed = countRecords()
         // chars_indexed بيتقرأ من الفهرس ويتزاد عليه: البناء قابل للاستئناف، ولو بدأنا من
@@ -118,9 +133,9 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
         var chars = existingChars()
         // seen = الكتب المحسوبة كلها (المكتملة قبل كده + اللي بتخلص دلوقتي). بيبدأ بعدد
         // اللي في meta عشان books_indexed ما يعدّش الكتاب مرتين.
-        var seen = done.size
+        var seen = doneBookIds()
         for (b in books) {
-            if (done.contains(b.id)) continue
+            if (done.contains(b.file)) continue
             var parsed: LibraryBook? = null
             b.forEachLine { lines -> parsed = LibraryJson.parseLines(b.id, lines, b.file) }
             val book = parsed ?: continue
@@ -147,8 +162,9 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
                     indexed++
                     chars += it.text.length
                 }
-                db.execSQL("INSERT OR IGNORE INTO meta(key,value) VALUES('done:'||?, '1')", arrayOf(b.id))
-                seen++
+                db.execSQL("INSERT OR IGNORE INTO meta(key,value) VALUES('done:'||?, '1')", arrayOf(b.file))
+                db.execSQL("INSERT OR IGNORE INTO meta(key,value) VALUES('bid:'||?, '1')", arrayOf(b.id))
+                seen = doneBookIds()
                 db.execSQL("INSERT OR REPLACE INTO meta(key,value) VALUES('records_indexed', ?)", arrayOf(indexed.toString()))
                 db.execSQL("INSERT OR REPLACE INTO meta(key,value) VALUES('books_indexed', ?)", arrayOf(seen.toString()))
                 db.execSQL("INSERT OR REPLACE INTO meta(key,value) VALUES('chars_indexed', ?)", arrayOf(chars.toString()))
@@ -174,6 +190,13 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
             out
         }
     } catch (e: Throwable) { emptySet() }
+
+    /** عدد الكتب المفهرسة فعلًا — مفاتيح `bid:` مش عدد الملفات (كتاب بأربع أجزاء = كتاب). */
+    private fun doneBookIds(): Int = try {
+        readableDatabase.rawQuery("SELECT count(*) FROM meta WHERE key LIKE 'bid:%'", null).use {
+            if (it.moveToFirst()) it.getInt(0) else 0
+        }
+    } catch (e: Throwable) { 0 }
 
     private fun existingChars(): Long = try {
         readableDatabase.rawQuery("SELECT value FROM meta WHERE key='chars_indexed'", null).use {
@@ -313,6 +336,27 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
             }
         }
         return sb.toString()
+    }
+
+    /**
+     * ٢٠٢٦/١٢/٢٠ — **المعرّف الرقمي مقابل معرّف الفهرس.**
+     * الفهرس بيعرّف الكتب بـ`<رقم الشاملة>_<slug>` (مثلًا `2348_riyad-salihin`)، والهارنس
+     * ومسارات التنقل بتبعث الرقم لوحده (`2348`). `bookRecordCount("2348")` = صفر، فالقارئ
+     * كان بيفتح فاضي ويقول «مش مفهرس» — وده اللي خلّى العطل يبان كأنه محتوى ناقص.
+     * المطابقة هنا **واحدة بالظبط**: رقم + شرطة سفلية + أي حاجة. لو أكتر من كتاب طابق → null.
+     */
+    fun bookIdByNumericPrefix(num: String): String? {
+        if (num.isEmpty() || num.any { !it.isDigit() }) return null
+        return try {
+            readableDatabase.rawQuery(
+                "SELECT DISTINCT book_id FROM records WHERE book_id GLOB ? LIMIT 3",
+                arrayOf(num + "[!_]*")
+            ).use { c ->
+                val out = ArrayList<String>(3)
+                while (c.moveToNext()) out.add(c.getString(0))
+                if (out.size == 1) out[0] else null
+            }
+        } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); null }
     }
 
     /** عدد سجلات الكتاب — الرقم اللي القارئ بيعرضه («سجل ٤٠ من ٣١٢٠»). */
