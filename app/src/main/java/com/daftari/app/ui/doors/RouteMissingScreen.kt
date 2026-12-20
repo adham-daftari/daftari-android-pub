@@ -76,8 +76,14 @@ class RouteMissingScreen : Fragment() {
                 setTextColor(ctx.resources.getColor(R.color.gold_text, null))
                 gravity = Gravity.CENTER
                 isClickable = true
-                setPadding(dp(24), dp(12), dp(24), dp(12))
-                setBackgroundColor(ctx.resources.getColor(R.color.paper, null))
+                // ٢٠ ديسمبر ٢٠٢٦: «رجوع» كانت نص عادي بنفس لون العنوان — تبان كلام مش زر.
+                // حدود دائرية رفيعة بتخليها تتدّي على إنها زر من غير زخرفة.
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = dp(22).toFloat()
+                    setStroke(dp(1), ctx.resources.getColor(R.color.gold_text, null))
+                    setColor(ctx.resources.getColor(R.color.paper, null))
+                }
+                setPadding(dp(28), dp(12), dp(28), dp(12))
                 setOnClickListener {
                     try {
                         onBack()

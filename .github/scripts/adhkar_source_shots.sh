@@ -110,28 +110,38 @@ PY
   cp "$OUT/bab$i.xml" "$OUT/bab$i-all.xml"
   # ٢٠ ديسمبر ٢٠٢٦ — السقف الثابت (٦ سكرولات) كان بيقف قبل آخر الباب في الأبواب الطويلة:
   # bab37 فيه ٢٤ ذكر والسقف وصّل لـ١٣ بس، فـ١١ سطر مصدر اتحسبوا «مش ظاهرين» وهما موجودين.
-  # القاعدة الجديدة: اسكرول لحد ما الشاشة تبطّل تتغيّر (مرتين ورا بعض) — يعني وصلنا آخر الباب.
-  # سقف ٣٠ عشان باب مفتوح على حاجة بتتحرك باستمرار ما يعلّقش الرن.
-  prev_sig=""
+  # وبعد ما بقى «اسكرول لحد ما الشاشة تبطّل تتغيّر» ظهر عيب تاني: الآية الطويلة (hisn-004،
+  # آل عمران ١٩٠-٢٠٠) عقدة واحدة قدّ الشاشة، فحدودها بعد القصّ ما بتتغيّرش مع السكرول،
+  # فالحلقة افتكرت إن الباب خلص عند سكرول ٤ وسطر المصدر كان لسه تحت.
+  # القاعدة التالتة: ميزانية من عدد الأذكار (٣ + ٢ × العدد، بسقف ٤٠) — مش تخمين على حركة الشاشة.
+  ents_n=$(python3 - "$i" "$gname" <<'PY'
+import json, sys
+d=json.load(open('/tmp/adhkar.json',encoding='utf-8'))
+src=json.load(open('/tmp/adhkar_sources.json',encoding='utf-8'))['items']
+for g in d['groups']:
+    if g['name'].replace('\n',' ') == sys.argv[2]:
+        print(len([e for e in g.get('entries',[]) if e.get('id') in src])); break
+else:
+    print(1)
+PY
+)
+  [ -z "$ents_n" ] && ents_n=1
+  budget=$((3 + 2 * ents_n)); [ "$budget" -gt 40 ] && budget=40
   _k=0
-  while [ "$_k" -lt 30 ]; do
+  while [ "$_k" -lt "$budget" ]; do
     _k=$((_k+1))
     adb shell input swipe 360 1200 360 400 250 >/dev/null 2>&1
     sleep 1
     dump "bab$i-scroll$_k"
-    sig=$(python3 - "$OUT/bab$i-all.xml" "$OUT/bab$i-scroll$_k.xml" <<'MERGE'
-import re, sys, hashlib
+    python3 - "$OUT/bab$i-all.xml" "$OUT/bab$i-scroll$_k.xml" <<'MERGE'
+import re, sys
 a=open(sys.argv[1],encoding='utf-8',errors='replace').read()
 b=open(sys.argv[2],encoding='utf-8',errors='replace').read()
 extra=''.join(re.findall(r'<node[^>]*/?>', b))
 open(sys.argv[1],'w',encoding='utf-8').write(a.replace('</hierarchy>', extra+'</hierarchy>') if '</hierarchy>' in a else a+extra)
-print(hashlib.sha1(extra.encode('utf-8','replace')).hexdigest())
 MERGE
-)
-    if [ "$sig" = "$prev_sig" ]; then break; fi
-    prev_sig="$sig"
   done
-  echo "bab$i scrolls=$_k"
+  echo "bab$i scrolls=$_k budget=$budget entries=$ents_n"
   adb logcat -d -t 600 2>/dev/null | grep "DAFTARI_ADHKAR" | tail -120 > "$OUT/bab$i-cards.txt"
   # لقطة لكل باب غالية؛ بنصوّر أول باب بس وبنعدّ الشجرة في الكل
   [ "$i" = "1" ] && adb exec-out screencap -p > "$OUT/bab1.png"
@@ -159,6 +169,9 @@ for e in ents:
     else: missing.append(e['id'])
 print('bab%s (%s): source_lines_shown=%d of %d%s' % (idx, gname, shown, len(ents),
       ('  missing=' + ','.join(missing[:6])) if missing else ''))
+# ٢٠ ديسمبر ٢٠٢٦: لو آخر كارت في الباب نفسه سطره مش ظاهر، يبقى السكرول غالبًا وقف قبله.
+if ents and ents[-1]['id'] in missing:
+    print('bab%s: SCROLL-MAYBE-INCOMPLETE last=%s' % (idx, ents[-1]['id']))
 PY
   # ١٩ ديسمبر ٢٠٢٦: أول باب بس — نضغط «؟» ونصوّر حوار المصدر (الـrefs).
   if [ "$i" = "1" ]; then

@@ -50,7 +50,10 @@ object AdhkarSources {
                     else -> {
                         parts.add(r.optString("book"))
                         parts.add(r.optString("number"))
-                        parts.add(r.optString("edition"))
+                        // ٢٠ ديسمبر ٢٠٢٦ (قرار صاحبه): السطر اللي قدام المستخدم = الكتاب · الرقم · الدرجة.
+                        // `edition` («ترقيم سنّة.كوم (الترقيم المتعارف عليه للطبعات المطبوعة)») ملاحظة
+                        // داخلية عن نظام الترقيم، ووجودها في الحوار بيبان كتحفّظ على المصدر بدل ما يطمّن.
+                        // الأثر بيقعد في الملف (`edition` + `numbering_note`) وفي شاشة التفاصيل، مش هنا.
                         parts.add(r.optString("grade"))
                     }
                 }
