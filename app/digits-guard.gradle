@@ -247,8 +247,11 @@ tasks.register('verifyGuardManifest') {
     group = 'verification'
     description = 'كل حارس مسجّل ومربوط — وإلا البناء يفشل.'
     doLast {
-        def pattern = ~/^(verify|check)[A-Za-z]*(Guard|Leak|Text|Placement|Manifest)$/
-        List registered = project.tasks.names.findAll { it ==~ pattern }.sort()
+        // ٢٠ ديسمبر ٢٠٢٦ — النمط الأول كان بيمسك checkDebugManifest وcheckReleaseManifest
+        // (tasks بتاعة أندرويد مش حوارس)، والـsort على Set بيرجّع Set فالكاست لـList فشل.
+        def pattern = ~/^(verify[A-Za-z]*(Guard|Leak|Text|Placement|Manifest|Selftest|WriteOnly)|checkArabicGuard)$/
+        List registered = project.tasks.names.findAll { it ==~ pattern }.toList()
+        registered.sort()
         if (!G_MANIFEST.isFile()) throw new GradleException("حارس الحوارس: مفيش ${G_MANIFEST} — الملف ده هو سجل الحوارس.")
         List listed = G_MANIFEST.getText('UTF-8').readLines()
             .collect { it.trim() }.findAll { !it.isEmpty() && !it.startsWith('#') }.sort()
