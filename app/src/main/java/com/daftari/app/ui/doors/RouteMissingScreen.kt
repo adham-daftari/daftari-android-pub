@@ -96,6 +96,10 @@ class RouteMissingScreen : Fragment() {
                     } catch (e: Throwable) { CrashGuard.log(e) }
                 }
             })
+            // RED-TEST مؤقت: رقم هندي في سطر عرض — لازم حارس الأرقام يمسكه ويفشل البناء.
+            col.addView(TextView(ctx).apply {
+                text = "اختبار الحارس ١"
+            })
             return col
         }
     }

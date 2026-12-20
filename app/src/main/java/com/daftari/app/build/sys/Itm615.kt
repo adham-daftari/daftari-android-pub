@@ -106,12 +106,15 @@ class Itm615 : Fragment() {
         }
 
         val f = S.section(c, col, "رسائل الأخطاء", "بلا كود ولا إنجليزي", "⌘")
+        // ٢٠ ديسمبر ٢٠٢٦: كان عنوان الصف **اسم كلاس جافا** (FileNotFoundException…)
+        // — اسم كود إنجليزي قدام المستخدم، والقسم نفسه عنوانه «بلا كود ولا إنجليزي».
+        // العنوان بقى الحالة بالعربي، والقيمة هي الرسالة الودّية.
         val samples = listOf(
-            java.io.FileNotFoundException("No such file or directory"),
-            SecurityException("Permission denied"),
-            java.io.IOException("No space left on device")
+            "الملف مش موجود" to java.io.FileNotFoundException("No such file or directory"),
+            "مفيش صلاحية للقراءة" to SecurityException("Permission denied"),
+            "مساحة الجهاز خلصت" to java.io.IOException("No space left on device")
         )
-        for (ex in samples) SB.kv(c, f, ex.javaClass.simpleName, SysBStates.friendly(ex), B4.gold(c))
+        for ((label, ex) in samples) SB.kv(c, f, label, SysBStates.friendly(ex), B4.gold(c))
 
         val t = S.section(c, col, "العقد", "اللي كل شاشة جديدة لازم تعمله", "▤")
         S.note(c, t, "1. فارغة: تقول إيه اللي المفروض يبقى هنا، وإيه الخطوة الجاية — مش «لا يوجد بيانات».")

@@ -37,7 +37,7 @@ class PrayLevels : Fragment() {
         val card = B2.card(ctx, 12, 12, 14)
         col.addView(card)
         card.addView(B2.t(ctx, "التنفيذ", 14f, B2.INK, bold = true))
-        card.addView(B2.t(ctx, "التجميع حسب المستوى + سقف 7 لكل مستوى + زر تجميع للباقي. الكود موجود؛ الشاشة دي بتدقّق البيانات.", 11.5f, B2.MUTED).apply {
+        card.addView(B2.t(ctx, "التجميع حسب المستوى، وبحد أقصى سبعة في كل مستوى، والباقي في زر تجميع.", 11.5f, B2.MUTED).apply {
             setPadding(0, B2.dp(ctx, 4), 0, 0)
         })
 
