@@ -12,6 +12,8 @@ import android.view.ViewGroup
 import android.widget.*
 import androidx.fragment.app.Fragment
 import com.daftari.app.R
+import com.daftari.app.build.quran.Qa482
+import com.daftari.app.build.quran.Qa482Timing
 import java.io.File
 import java.net.URL
 
@@ -147,8 +149,23 @@ class PlayerFragment : Fragment() {
         val local = File(requireContext().filesDir, "quran_audio/${r.dirName}/" + String.format(java.util.Locale.ROOT, "%03d", sura) + ".mp3")
         val url = if (local.exists()) local.absolutePath else r.url(sura)
         var startMs = 0; var endMs = -1
+        // ٢٠٢٦/١٢/٢٠ (ITM-0482) — توقيت المستخدم **قبل** توقيت mp3quran: العلامات اللي
+        // ضبطها في محرر التوقيت بتتحوّل مدد لكل آية، والمدى بيتاخد منها.
+        // الحساب في `Qa482Timing.spans` (نقي ومتست)؛ الشاشة بتنفّذ بس.
+        val fileName = String.format(java.util.Locale.ROOT, "%03d", sura) + ".mp3"
+        val marks = try { Qa482.marksOf(requireContext(), fileName) } catch (e: Throwable) { emptyList() }
+        val spans = if (marks.size >= 2) {
+            try {
+                val total = AyahTiming.range(timing, 1, QuranDb.SURA_AYAH_COUNTS[sura - 1])?.second ?: 0
+                Qa482Timing.spans(marks, total)
+            } catch (e: Throwable) { emptyList() }
+        } else emptyList()
         val whole = from == 1 && to == QuranDb.SURA_AYAH_COUNTS[sura - 1]
-        if (!whole) {
+        val sp0 = spans.firstOrNull { it.aya == from }
+        if (sp0 != null) {
+            startMs = sp0.fromMs
+            endMs = spans.firstOrNull { it.aya == to }?.toMs ?: -1
+        } else if (!whole) {
             val rg = AyahTiming.range(timing, from, to)
             if (rg == null) { toast("تحديد مدى الآيات غير متاح لهذا القارئ الآن؛ سيُشغَّل ملف السورة كاملًا"); }
             else { startMs = rg.first; endMs = rg.second }
