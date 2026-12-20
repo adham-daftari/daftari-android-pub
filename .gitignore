@@ -4,3 +4,10 @@
 # يدخل الريبو العام بالغلط — وأي حد ينسخ assets هنا git هيتجاهله.
 app/src/main/assets/*
 !app/src/main/assets/.gitkeep
+
+# ٢٠ ديسمبر ٢٠٢٦ — مفتاح التوقيع مايتعقّبش. كان في ريبو عام (4dd0255) ومعاه باسورده.
+keystore/
+*.jks
+*.keystore
+signing.properties
+local.properties

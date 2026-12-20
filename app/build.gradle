@@ -26,47 +26,57 @@ android {
         buildConfigField "String", "OAUTH_CLIENT_ID", "\"${oauthClientId}\""
     }
     signingConfigs {
-        // مفتاح إصدار واحد ثابت للتطبيق: keystore/daftari.jks، alias `daftari`، متعقّب في git.
-        // بصمته SHA-1 هي `A0:25:0B:65:…:87:59` المسجّلة في عميل أندرويد على جوجل — تغييرها
-        // بيكسر تسجيل الدخول.
+        // ٢٠ ديسمبر ٢٠٢٦ — **المفتاح خرج من الشجرة.**
+        // `keystore/daftari.jks` و`keystore/signing.properties` كانوا متعقّبين في ريبو
+        // **عام** (كوميت 4dd0255)، ومعاهم باسورد المفتاح. الريبو بقى private والملفات
+        // اتشالت من التتبّع، والمفتاح بقى بيتقرا **من البيئة بس** — مفيش fallback على
+        // ملف في الريبو ولا على local.properties.
         //
-        // **الـrelease بس هو اللي بيتوقّع بالمفتاح ده. الـdebug بيفضل على مفتاح الـdebug
-        // الافتراضي** (قرار ١٤ ديسمبر ٢٠٢٦) عشان البناء العادي ما يحتاجش باسوردات.
-        // القاعدة اللي بتحكم التسليم: **أي نسخة بتتسلّم للمستخدم لازم تكون موقّعة release**،
-        // لأن مفتاح الـdebug بيتولّد من جديد على كل جهاز ببصمة مختلفة.
-        // أثر جانبي معروف: نسخة debug مش بتتركب فوق نسخة موقّعة بالمفتاح ده، والعكس.
-        //
-        // الباسوردات: البيئة، ثم local.properties، ثم keystore/signing.properties
-        // (الأخير متعقّب في git بقرار صاحبه — التطبيق شخصي والاستمرارية أهم من السرية هنا).
+        // لو المتغيّرات مش موجودة: الـrelease **مش بيتوقّع** (وده مقصود — بناء إصدار
+        // بلا مفتاح لازم يفشل، مش يوقّع بمفتاح تاني). الـdebug بيمشي على مفتاح الـdebug
+        // الافتراضي زي قرار ١٤ ديسمبر، عشان البناء العادي ما يحتاجش أسرار.
         release {
-            def localProps = new Properties()
-            def lp = rootProject.file('local.properties')
-            if (lp.exists()) localProps.load(new FileInputStream(lp))
-            def repoProps = new Properties()
-            def rp = rootProject.file('keystore/signing.properties')
-            if (rp.exists()) repoProps.load(new FileInputStream(rp))
-            def envOrProp = { String k, String d ->
-                System.getenv(k) ?: localProps.getProperty(k) ?: repoProps.getProperty(k) ?: (project.findProperty(k) ?: d)
+            def storePath = System.getenv("DAFTARI_STORE_FILE")
+            def storePass = System.getenv("DAFTARI_STORE_PASSWORD")
+            def keyPass = System.getenv("DAFTARI_KEY_PASSWORD")
+            def alias = System.getenv("DAFTARI_KEY_ALIAS") ?: "daftari"
+            if (storePath && storePass && keyPass) {
+                storeFile rootProject.file(storePath)
+                storePassword storePass
+                keyAlias alias
+                keyPassword keyPass
+                enableV1Signing true
+                enableV2Signing true
+                enableV3Signing true
             }
-            storeFile rootProject.file(envOrProp("DAFTARI_STORE_FILE", "keystore/daftari.jks"))
-            storePassword envOrProp("DAFTARI_STORE_PASSWORD", "")
-            keyAlias envOrProp("DAFTARI_KEY_ALIAS", "daftari")
-            keyPassword envOrProp("DAFTARI_KEY_PASSWORD", "")
-            enableV1Signing true
-            enableV2Signing true
-            enableV3Signing true
+        }
+    }
+    // ٢٠ ديسمبر ٢٠٢٦ — الفشل الصريح بيتأجّل لحد ما مهمة release تدخل الـtask graph،
+    // عشان بناء الـdebug اليومي ما يحتاجش أسرار وما يتكسرش بسبب غيابها.
+    gradle.taskGraph.whenReady { graph ->
+        def wantsRelease = graph.allTasks.any { t -> t.name.toLowerCase().contains("release") }
+        def hasKey = System.getenv("DAFTARI_STORE_FILE") && System.getenv("DAFTARI_STORE_PASSWORD") && System.getenv("DAFTARI_KEY_PASSWORD")
+        if (wantsRelease && !hasKey) {
+            throw new GradleException("SIGNING_MISSING: بناء release محتاج DAFTARI_STORE_FILE · DAFTARI_STORE_PASSWORD · DAFTARI_KEY_PASSWORD في البيئة. المفتاح مش في الريبو (٢٠ ديسمبر ٢٠٢٦).")
         }
     }
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.release
+            if (System.getenv("DAFTARI_STORE_FILE") && System.getenv("DAFTARI_STORE_PASSWORD") && System.getenv("DAFTARI_KEY_PASSWORD")) {
+                signingConfig signingConfigs.release
+            } else {
+                // **مش بنرمي هنا**: الرمي وقت الإعداد بيكسر أي بناء (حتى debug) لأن جرادل
+                // بيهيّئ كل الأنواع. الفشل بيتأجّل لحد ما حد يطلب مهمة release فعلًا.
+                logger.lifecycle("SIGNING=absent — بناء release محتاج المفتاح من البيئة (مش في الريبو).")
+            }
         }
-        // ٢٠ ديسمبر ٢٠٢٦ — قرار صاحبه: **مفتاح واحد للـdebug والـrelease**.
-        // ليه: الـdebug keystore الافتراضي بيتولّد جديد على كل runner، فبصمته بتتغير كل
-        // بناء — وعميل OAuth من نوع Android مقيّد ببصمة واحدة، يعني المزامنة مستحيل تشتغل.
-        // المفتاح دلوقتي ثابت ومتعقّب (keystore/daftari.jks) وبصمته في EXPECTED_SHA1.
-        debug { signingConfig signingConfigs.release }
+        // ٢٠ ديسمبر ٢٠٢٦ — **فصل الـdebug عن الـrelease.** كان النهاردة
+        // `debug { signingConfig signingConfigs.release }`، وده كان بيخلي أي بناء debug
+        // محتاج باسورد المفتاح، وهو اللي دفع لتخزين المفتاح في الريبو من الأصل.
+        // رجعنا لقرار ١٤ ديسمبر: الـdebug بمفتاح الـdebug الافتراضي.
+        // النتيجة المعروفة: نسخة debug مش بتركب فوق نسخة موقّعة بالمفتاح الرسمي.
+        debug { }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
     kotlinOptions { jvmTarget = '1.8' }

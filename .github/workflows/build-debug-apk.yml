@@ -268,6 +268,14 @@ jobs:
           echo "SIGNER_SHA256=$SHA256"
           EXPECTED=$(grep -m1 '^EXPECTED_SHA1=' gradle.properties | cut -d= -f2- | tr -d ' \r' | tr 'a-f' 'A-F')
           echo "EXPECTED_SHA1=$EXPECTED"
+          # ٢٠ ديسمبر ٢٠٢٦ — المفتاح خرج من الريبو، فبناء الـCI بقى على مفتاح الـdebug
+          # الافتراضي. المقارنة بالبصمة الرسمية بتحصل بس لما مفتاح الإصدار يكون في البيئة؛
+          # غير كده بنقولها بالاسم بدل ما نفشل بلا سبب.
+          if [ -z "${DAFTARI_STORE_FILE:-}" ]; then
+            echo "SIGNER=debug-fallback (مفيش مفتاح إصدار في البيئة — ده بناء debug مش نسخة تسليم)"
+            echo "### SIGNER=debug-fallback" >> $GITHUB_STEP_SUMMARY
+            exit 0
+          fi
           if [ "$SHA" != "$EXPECTED" ]; then
             echo "SIGNER_MISMATCH: الـAPK متوقّع ببصمة غير اللي عميل OAuth مسجّل عليها."
             echo "لو المفتاح اتغيّر عن قصد: حدّث EXPECTED_SHA1 في gradle.properties وسجّل البصمة الجديدة على جوجل."
