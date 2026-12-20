@@ -813,6 +813,13 @@ class LibScreenFragment : Fragment() {
                 val rows = mutableListOf(LibRow(1, SHELF_TAFSIR_NOTE))
                 rows.add(LibRow(3, "تفسير كامل لكل آيات القرآن", "المتاح في التطبيق الآن"))
                 rows.add(LibRow(2, "التفسير الميسر", "6236 آية · مجمع الملك فهد · QuranEnc") { open(make("mu_list")) })
+                // ٢٠٢٦/١٢/٢٠ — المختصر والجلالين **متشحنين وموصولين** في `Tafsir3.BOOKS`
+                // (muyassar · mukhtasar · jalalayn) وكانوا غايبين عن الرفّ: واحد مش مذكور
+                // والتاني متسجّل «ما لم يُضف بعد». المستخدم كان بيشوف ناقص وهو موجود.
+                rows.add(LibRow(2, "المختصر في تفسير القرآن الكريم", "6236 آية · مركز تفسير للدراسات القرآنية") {
+                    open(com.daftari.app.tools.Tafsir3Screen.of(1, 1)) })
+                rows.add(LibRow(2, "تفسير الجلالين", "جلال الدين المحلي (ت 864هـ) وجلال الدين السيوطي (ت 911هـ)") {
+                    open(com.daftari.app.tools.Tafsir3Screen.of(1, 1)) })
                 rows.add(LibRow(2, "تفسير القرآن العظيم لابن كثير", "تفسير كامل · 114 سورة · بلا ترقيم آيات") { open(make("tafsir_list")) })
                 rows.add(LibRow(3, "طريقة القراءة", "من فريق دفتري"))
                 rows.add(LibRow(1, SHELF_TAFSIR_READ_HINT))
@@ -821,8 +828,7 @@ class LibScreenFragment : Fragment() {
                     "تفسير السعدي (تيسير الكريم الرحمن)",
                     "جامع البيان للطبري",
                     "الجامع لأحكام القرآن للقرطبي",
-                    "معالم التنزيل للبغوي",
-                    "تفسير الجلالين"
+                    "معالم التنزيل للبغوي"
                 )) rows.add(LibRow(2, t, SHELF_TAFSIR_MISSING))
                 rows.add(LibRow(3, "الرخصة والمصدر", "بالتفصيل"))
                 rows.add(LibRow(1, SHELF_TAFSIR_LICENCES))

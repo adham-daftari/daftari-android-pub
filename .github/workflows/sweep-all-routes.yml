@@ -90,6 +90,10 @@ jobs:
         with:
           gradle-version: '7.6.4'
 
+      # حارس التغطية قبل الجولة: جولة على قايمة ناقصة = أرقام كاذبة.
+      - name: Route coverage guard
+        run: python3 tools/verify/check_route_coverage.py
+
       - name: Assemble debug
         run: gradle --no-daemon --stacktrace :app:assembleDebug
 

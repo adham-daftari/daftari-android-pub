@@ -161,3 +161,30 @@ F23Neighbors
 F24Charter
 F25MemoryBox
 F26Scheduled
+# ٢٠٢٦/١٢/٢٠ — ٢٥ مسار كانوا في `Routes.open` ومش في قايمة الدخان، فالجولة كانت
+# بتقول «كله تمام» والتسميع والتدبر و٢٣ بند قرآن مكانوش بيتقاسوا خالص.
+QItm0042
+QItm0084
+QItm0115
+QItm0401
+QItm0433
+QItm0435
+QItm0436
+QItm0437
+QItm0441
+QItm0444
+QItm0446
+QItm0449
+QItm0456
+QItm0461
+QItm0466
+QItm0482
+QItm0488
+QItm0489
+QItm0519
+QItm0521
+QItm0531
+QItm0532
+QItm0580
+TadabburFragment
+TilawaFragment

@@ -75,6 +75,11 @@ jobs:
         with:
           gradle-version: '7.6.4'
 
+      # ٢٠٢٦/١٢/٢٠ — حارس تغطية المسارات: أي مسار جديد في `Routes.open` من غير سطر
+      # في `tools/verify/routes-all-*.txt` بيوقف البناء.
+      - name: Route coverage guard
+        run: python3 tools/verify/check_route_coverage.py
+
       - name: Assemble debug
         run: gradle --no-daemon --stacktrace :app:assembleDebug
 
