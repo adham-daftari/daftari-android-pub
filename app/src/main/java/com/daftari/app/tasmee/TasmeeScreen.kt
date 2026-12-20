@@ -182,31 +182,12 @@ class TasmeeScreen : Fragment() {
             textDirection = View.TEXT_DIRECTION_RTL
         }
         val ws = words()
-        // ٢٠ ديسمبر ٢٠٢٦ — **وضع الإخفاء بيوري المكان، مش بيخفي كل حاجة.**
-        // قبل كده الإخفاء كان بيحوّل كل كلمة لـ«•»، فالمستخدم ما يعرفش هو فين ولا
-        // إيه الغلطة اللي اتقبضت عليها. المطلوب: النص مخفي، ومكانك الحالي ظاهر،
-        // والكلمة اللي عليها غلط ظاهرة، وزرار «إظهار النص» في أي لحظة.
-        val posIdx = if (store.position.first == sura && store.position.second == ayah) store.position.third else -1
-        if (hideText) {
-            val at = if (posIdx in ws.indices) "مكانك: الكلمة " + U.digits("${posIdx + 1}", ar()) + " من " + U.digits("${ws.size}", ar()) else "مكانك: لسه ما بدأتش"
-            column.addView(Sys.text(ctx, at, 11f, Sys.SUB, gravity = Gravity.CENTER).apply {
-                setPadding(0, 0, 0, dp(6))
-            })
-            if (doubt in ws.indices) {
-                column.addView(Sys.text(ctx, "الغلط اللي اتقبض عليه: «" + ws[doubt] + "»", 11f, Sys.GOLD_TXT, gravity = Gravity.CENTER).apply {
-                    setPadding(0, 0, 0, dp(6))
-                })
-            }
-        }
         val spans = android.text.SpannableStringBuilder()
         for ((i, w) in ws.withIndex()) {
-            // في الإخفاء: الكلمة بتظهر لو هي مكانك الحالي، أو عليها غلط/شك، أو النص ظاهر.
-            val label = when {
-                !hideText -> w
-                i == posIdx -> w
-                i == doubt || store.shade(sura, ayah, i) > 0f -> w
-                else -> "•"
-            }
+            // ٢٠ ديسمبر ٢٠٢٦ — قرار المالك: الإخفاء في الشاشة اليدوية = إخفاء النص بس
+            // وزرار الإظهار. مفيش مايك هنا، فسطور «مكانك» و«الغلط» مالهاش معنى من غير صوت.
+            // (المكان والغلط بيدخلوا في شاشة التلاوة الحيّة `TilawaScreen` اللي فيها المايك.)
+            val label = if (hideText) "•" else w
             val start = spans.length
             spans.append(label)
             val end = spans.length
