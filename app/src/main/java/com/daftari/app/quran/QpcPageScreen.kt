@@ -7,7 +7,6 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import android.os.Bundle
 import android.view.View
-import android.widget.ScrollView
 import androidx.fragment.app.Fragment
 import org.json.JSONObject
 import kotlin.random.Random
@@ -43,8 +42,10 @@ class QpcPageScreen : Fragment() {
     override fun onCreateView(i: android.view.LayoutInflater, c: android.view.ViewGroup?, s: Bundle?): View {
         val ctx = requireContext()
         val page = arguments?.getInt("page") ?: 3
-        return ScrollView(ctx).apply {
-            addView(QpcPageView(ctx, page))
+        // ٢٠٢٦/١٢/٢٠ — الصفحة بتملا المساحة المتاحة كلها (مش العرض بس). قبل كده كانت
+        // جوه ScrollView فبتاخد ارتفاع من عدد السطور ويفضل فراغ ورق تحتها.
+        return android.widget.FrameLayout(ctx).apply {
+            addView(QpcPageView(ctx, page), android.widget.FrameLayout.LayoutParams(-1, -1))
             setBackgroundColor(Color.rgb(253, 250, 240))
         }
     }
@@ -95,17 +96,22 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
     }
 
     /**
-     * ٢٠٢٦/١٢/٢٠ — `QpcPageView` جوه `ScrollView`، و`ScrollView` بيقيس الابن بارتفاع
-     * UNSPECIFIED، فـ `View` الافتراضي بيرجّع ارتفاع ٠ → `lineH` سالب → الصفحة بتترسم
-     * فاضية. الارتفاع هنا من البيانات: عدد السطور × ارتفاع السطر من الخط + الهوامش.
+     * ٢٠٢٦/١٢/٢٠ — الصفحة بتاخد المساحة المتاحة كلها. المقاس في [onDraw] هو الأصغر بين
+     * قيد العرض وقيد الارتفاع، والباقي بيتوزّع فراغات، فمفيش فراغ ورق تحت الصفحة.
      */
     override fun onMeasure(wSpec: Int, hSpec: Int) {
         val w = if (MeasureSpec.getMode(wSpec) == MeasureSpec.UNSPECIFIED) 1080 else MeasureSpec.getSize(wSpec)
-        val inner = (w - 2 * pad).toFloat()
-        val s = if (inner > 0f && lines.isNotEmpty()) fitSize(inner) else 0f
-        paint.textSize = s
-        val h = if (s > 0f && lines.isNotEmpty()) (2 * pad + lines.size * lineHeight()).toInt() else 2 * pad
+        val h = if (MeasureSpec.getMode(hSpec) == MeasureSpec.UNSPECIFIED) 1920 else MeasureSpec.getSize(hSpec)
         setMeasuredDimension(w, h)
+    }
+
+    /** ارتفاع السطر لكل وحدة من مقاس الحرف — من مقاييس الخط نفسه. */
+    private fun lineHeightPerEm(): Float {
+        val keep = paint.textSize
+        paint.textSize = 100f
+        val r = lineHeight() / 100f
+        paint.textSize = keep
+        return if (r > 0f) r else 1.2f
     }
 
     private fun fitSize(inner: Float): Float {
@@ -126,10 +132,18 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         if (lines.isEmpty()) return
         val inner = (width - 2 * pad).toFloat()
         if (inner <= 0f) return
-        size = fitSize(inner)
-        paint.textSize = size
         val n = lines.size
-        val lineH = if (n > 0) lineHeight() else 0f
+        if (n == 0) return
+        // المقاس = الأصغر بين «أعرض سطر يدخل في العرض» و«عدد السطور يدخل في الارتفاع».
+        val byWidth = fitSize(inner)
+        val availH = (height - 2 * pad).toFloat()
+        val byHeight = if (availH > 0f) availH / (n * lineHeightPerEm()) else byWidth
+        size = if (byHeight in 1f..byWidth) byHeight else byWidth
+        paint.textSize = size
+        val lineH = lineHeight()
+        // توسيط رأسى للبلوك في المساحة المتاحة (لو قيد العرض هو الأصغر).
+        val blockH = n * lineH
+        val topPad = pad + ((availH - blockH) / 2f).coerceAtLeast(0f)
         words.clear()
         var maxGapEm = 0f; var centered = 0; var deficit = 0; var over = 0
         for ((i, ws) in lines.withIndex()) {
@@ -150,8 +164,8 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
             val lineW = gw + gap * (cnt - 1).coerceAtLeast(0)
             val startX = if (isCentered) (width - lineW) / 2f else (width - pad) - lineW
             if (isCentered) centered++
-            val baseline = pad + i * lineH - paint.fontMetrics.ascent
-            val y0 = pad + i * lineH
+            val baseline = topPad + i * lineH - paint.fontMetrics.ascent
+            val y0 = topPad + i * lineH
             val y1 = y0 + lineH
             var right = startX + lineW
             for ((j, word) in ws.withIndex()) {
