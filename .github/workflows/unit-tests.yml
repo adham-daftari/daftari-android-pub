@@ -114,7 +114,6 @@ jobs:
   content-counts:
     runs-on: ubuntu-latest
     steps:
-    steps:
       - uses: actions/checkout@v4
 
       # ١٩ ديسمبر ٢٠٢٦ — المحتوى (كتب · تفاسير · نص المصحف · صور الصفحات) **مش في الريبو ده**.
