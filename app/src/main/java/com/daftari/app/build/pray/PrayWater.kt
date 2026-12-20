@@ -83,8 +83,10 @@ class PrayWater : Fragment() {
                 topMargin = B2.dp(ctx, 10)
             }
         }
+        // ٢٠ ديسمبر ٢٠٢٦ — الوزن 0.5f كان بيقصّ زرار الناقص عند الحد في RTL (باين في لقطة
+        // الإموليتور). الوزنين اتساووا والعلامة بقت «− وضوء» عشان تتنقر من غير تخمين.
         PK.addW(row, B2.button(ctx, "+ وضوء", primary = true) { setTodayCount(n + 1); build() }, 1f, 0)
-        PK.addW(row, B2.button(ctx, "−", primary = false) { setTodayCount(n - 1); build() }, 0.5f, 8)
+        PK.addW(row, B2.button(ctx, "− وضوء", primary = false) { setTodayCount(n - 1); build() }, 1f, 8)
         card.addView(row)
 
         col.addView(B2.section(ctx, "تقدير الاستهلاك"))
@@ -113,10 +115,13 @@ class PrayWater : Fragment() {
         col.addView(B2.section(ctx, "المصدر"))
         val sCard = B2.card(ctx, 12, 12, 14)
         col.addView(sCard)
-        sCard.addView(B2.t(ctx, "هدي النبي ﷺ في الاقتصاد في ماء الوضوء: «كان يتوضأ بالمد ويغتسل بالصاع».", 12.5f, B2.INK).apply {
+        // ٢٠ ديسمبر ٢٠٢٦ — النص بقى **بالحرف** من صحيح البخاري ٢٠١ (كتاب الوضوء)، مأخوذ من
+        // بيانات الحديث في ريبو المحتوى (`hadith/bukhari_04.json` → items[201]).
+        // قبل كده كان paraphrase + سطر «نص الحديث مش موثّق بالحرف» — وده ممنوع في تطبيق بيتوزّع.
+        sCard.addView(B2.t(ctx, "قال أنس رضي الله عنه: «كَانَ النَّبِيُّ ﷺ يَغْسِلُ — أَوْ كَانَ يَغْتَسِلُ — بِالصَّاعِ إِلَى خَمْسَةِ أَمْدَادٍ، وَيَتَوَضَّأُ بِالْمُدِّ».", 12.5f, B2.INK).apply {
             typeface = B2.meem(ctx); setLineSpacing(0f, 1.5f)
         })
-        sCard.addView(B2.t(ctx, "المصدر: صحيح البخاري — كتاب الوضوء. (نص الحديث لسه مش موثّق بالحرف)", 10.5f, B2.MUTED).apply {
+        sCard.addView(B2.t(ctx, "المصدر: صحيح البخاري ٢٠١ — كتاب الوضوء.", 11f, B2.INK).apply {
             setPadding(0, B2.dp(ctx, 6), 0, 0)
         })
         sCard.addView(B2.t(ctx, "المد والصاع مقياسان شرعيان، والتحويل للترات مختلف فيه — عشان كده الشاشة بتاخد اللترات منك مش بتحسبها.", 11f, B2.INK).apply {

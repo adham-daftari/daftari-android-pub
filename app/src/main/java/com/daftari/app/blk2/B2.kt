@@ -435,7 +435,9 @@ object B2 {
         val shown = value.trim().let { if (it == "0" || it == "٠") "لا شيء" else value }
         line.addView(t(ctx, shown, if (big) 15f else 12.5f, INK, bold = true))
         line.addView(View(ctx).apply { layoutParams = LinearLayout.LayoutParams(0, 1, 1f) })
-        line.addView(t(ctx, label, if (big) 11f else 10.5f, MUTED))
+        // ٢٠ ديسمبر ٢٠٢٦ — MUTED (#6B7280) على CARD_IN (#D9D1C1) = تباين ٣٫٢:١، تحت ٤٫٥ لخط
+        // صغير، فالسطور كانت بتبان «معطّلة» وهي إعدادات المستخدم بيعدّلها. بقت INK + حجم أكبر.
+        line.addView(t(ctx, label, if (big) 12f else 11.5f, INK))
         return line
     }
 

@@ -161,7 +161,12 @@ class AstrolabePrayerPanel : Fragment() {
             fun effective(name:String,d:Date)= if(name=="الشروق")d else PrayerEngine.dateWithOffset(prefs,name,d)
             fun time(d:Date)=U.digits(fmt.format(d.toInstant().atZone(zone)))
             val nc=(listOf(t,tomorrow).flatMap { m -> PrayerEngine.FIVE.mapNotNull { n -> m[n]?.let{n to effective(n,it)} } }).firstOrNull{it.second.toInstant().isAfter(now.toInstant())}
-            next.text=nc?.let { val mins=(it.second.time-now.toInstant().toEpochMilli()).coerceAtLeast(0)/60_000; "${it.first} · ${time(it.second)}\n" + "بعد " + U.digits("${mins/60}") + " س " + U.digits("${mins%60}") + " د" } ?: "الموعد غير متاح" // digits-ok: الوقت على U.digits جوه time() والعدّاد على U.digits
+            next.text=nc?.let { val mins=(it.second.time-now.toInstant().toEpochMilli()).coerceAtLeast(0)/60_000
+                // ٢٠ ديسمبر ٢٠٢٦ — الكارت بيجيب الصلاة القادمة من النهاردة **أو بكرة**، والسطر
+                // تحت بيعرض مواقيت النهاردة. فوقت الفجر كان بيبان ٠٥:١٤ فوق و٠٥:١٣ تحت (فرق
+                // دقيقة بين فجر بكرة وفجر النهاردة) — رقمين لنفس الاسم في شاشة واحدة.
+                val tomorrow = it.second.toInstant().atZone(zone).toLocalDate() != date
+                "${it.first}" + (if (tomorrow) " (بكرة)" else "") + " · ${time(it.second)}\n" + "بعد " + U.digits("${mins/60}") + " س " + U.digits("${mins%60}") + " د" } ?: "الموعد غير متاح" // digits-ok: الوقت على U.digits جوه time() والعدّاد على U.digits
             // ١٥ ديسمبر ٢٠٢٦: السطر ده كان بيطول (اسم المدينة + «بتوقيت جهازك») فيتقصّ بنقاط.
             // بقى قصير وثابت الطول: العدّاد بس، والمدينة مكانها سطر العنوان فوق. ومفيش «…»:
             // قبل ما السجل يوصل بنكتب شرطة، مش صفر ومش نقاط.
