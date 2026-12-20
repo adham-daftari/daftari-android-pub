@@ -62,7 +62,10 @@ class Sys427 : Fragment() {
                 // ٢٠ ديسمبر ٢٠٢٦ — كان `load` كشرط عرض، و`load` بيعدّ المداخل غير الموثّقة
                 // محتوى: ملف كله مداخل بلا مصدر كان هيطلع شاشة فاضية **بلا** بطاقة توضيح.
                 // `visible` هو اللي بيطابق اللي بيتعرض فعلًا.
-                val forms = com.daftari.app.build.pray.Content.visible(c, "letters")
+                // ٢٠ ديسمبر ٢٠٢٦ — كان `visible` بلا فلتر تاج، فالـ٤٣ مدخل (٢٨ شكل + ١٥ آية)
+                // بيظهروا كلهم تحت «أشكال الحرف». التاجين متاخدين **من الملف نفسه**:
+                // «أشكال الحروف» = ٢٨، «آيات قصيرة» = ١٥.
+                val forms = com.daftari.app.build.pray.Content.ofTag(c, "letters", "أشكال الحروف")
                 if (forms.isEmpty()) S2.empty(c, card, "أشكال الحروف", "letters")
                 for (e in forms) {
                     card.addView(B4.text(c, e.title + ": " + e.body, 18f, B4.ink(c), bold = true))
@@ -112,7 +115,14 @@ class Sys427 : Fragment() {
             }
             else -> {
                 B4.cardHead(c, card, "قراءة آيات قصيرة", "لما المستوى ده يفتح", "◇")
-                S2.empty(c, card, "نصوص الآيات القصيرة", "letters")
+                // ٢٠ ديسمبر ٢٠٢٦ — المرحلة كانت `S2.empty` ثابت ومش بتقرا الملف، والآيات
+                // (١٥ مدخل) موجودة في `library2/letters.json` ومش بتظهر. بقت بتقراهم.
+                val ayat = com.daftari.app.build.pray.Content.ofTag(c, "letters", "آيات قصيرة")
+                if (ayat.isEmpty()) S2.empty(c, card, "نصوص الآيات القصيرة", "letters")
+                for (e in ayat) {
+                    card.addView(B4.text(c, e.title + ": " + e.body, 18f, B4.ink(c), bold = true))
+                    card.addView(B4.text(c, "المصدر: " + e.source, 10.5f, B4.muted(c)))
+                }
                 S.note(c, card, "الآيات بتيجي من مصحف التطبيق نفسه بمصدرها، مش مكتوبة هنا.")
             }
         }
