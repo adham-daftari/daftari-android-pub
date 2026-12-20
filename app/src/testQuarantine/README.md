@@ -16,8 +16,6 @@
 | `AdhkarStoreTest.kt` | `Unresolved reference: repeatOf` (سطر 58) |
 | `AlarmGuardTest.kt` | `Unresolved reference: setCanScheduleExactAlarms` (سطر 39) |
 | `ArabicGuardTest.kt` | `Unresolved reference: text` (سطر 3) · `Unresolved reference: ArabicGuard` (سطر 22) |
-| `BackupStagingTest.kt` | `Unresolved reference: verifyStaged` (سطر 44) |
-| `BackupZipTest.kt` | `Unresolved reference: recordingsDir` (سطر 51) · `Overload resolution ambiguity:` (سطر 53) |
 | `BundledSoundsTest.kt` | `Unresolved reference: OPENDUA` (سطر 41) |
 | `CardsShotTest.kt` | `Unresolved reference: nav_more` (سطر 23) |
 | `ColorsShot331Test.kt` | `Unresolved reference: nav_more` (سطر 27) |
@@ -160,3 +158,9 @@
 ## إجمالي الدين
 
 ٢٢ ملف مابيترجم + ١١١ صنف بيفشل = مجموعة الاختبارات كانت ميتة بالكامل قبل ١٩ ديسمبر ٢٠٢٦. اللي شغال دلوقتي هو اللي رجعناه.
+
+## خرجوا من الحجر (٢٠ ديسمبر ٢٠٢٦)
+
+- `BackupStagingTest.kt` — كان بينده `verifyStaged` وهي **مش موجودة في الإنتاج** (API اتكتب في التست بس). اتكتب على `BackupZip.read` وهو المسار الحقيقي: قايمة تحقق ← حجم ← بصمة ← كتابة.
+- `BackupZipTest.kt` — `TasmeeStore.recordingsDir(app)` كانت بتتنادى كأنها static؛ الصح `TasmeeStore(app).recordingsDir(app)`. خطأ الغموض كان أثر ليها.
+- سبب الحجر كان **أخطاء ترجمة** مش فشل تأكيدات. الاتنين بقوا في `app/src/test/java/com/daftari/app/` وبيتشغّلوا في CI.

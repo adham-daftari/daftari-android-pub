@@ -48,7 +48,7 @@ class BackupZipTest {
     @Test
     fun zipRoundTripsJsonAndRecordings() {
         val app = ctx()
-        val dir = com.daftari.app.tasmee.TasmeeStore.recordingsDir(app)
+        val dir = com.daftari.app.tasmee.TasmeeStore(app).recordingsDir(app)
         dir.mkdirs()
         File(dir, "rec_1.m4a").writeBytes(byteArrayOf(1, 2, 3, 4))
 

@@ -38,10 +38,12 @@ class BackupStagingTest {
     }
 
     @Test
-    fun acceptsACompleteZipAndCountsItsEntries() {
+    fun acceptsACompleteZipAndReturnsItsJson() {
         val f = goodZip()
-        // backup.json + manifest.json — مفيش قاعدة مراجعة ولا تسجيلات في بيئة الاختبار.
-        assertTrue(BackupZip.verifyStaged(f) >= 2)
+        // ٢٠٢٦/١٢/٢٠ — `verifyStaged` مكانش موجود في الإنتاج خالص (API اتكتب في التست بس).
+        // المسار الحقيقي `read`: قايمة تحقق ← حجم ← بصمة ← وبعدين JSON.
+        val json = BackupZip.read(app(), f.readBytes())
+        assertEquals("{\"days\":[]}", json)
     }
 
     @Test
@@ -52,7 +54,7 @@ class BackupStagingTest {
         java.io.RandomAccessFile(f, "rw").use { it.setLength(keep) }
         assertTrue(f.length() < full)
         try {
-            BackupZip.verifyStaged(f)
+            BackupZip.read(app(), f.readBytes())
             fail("الزيب المقطوع اتقبل — ده بالظبط العيب اللي بنمنعه.")
         } catch (e: BackupZip.ZipFailed) {
             assertTrue(e.message!!.isNotBlank())
