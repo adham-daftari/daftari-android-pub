@@ -110,7 +110,7 @@ if [ "${BODY:-0}" -ge 1 ]; then log "HOP_READER=OK"; else log "HOP_READER=MISSIN
 # ---------- ٢٠٢٦/١٢/٢٠) ألوان أنواع النص في القارئ ----------
 # كتاب فيه آيات وأحاديث ومتن مع بعض: التفسير (tafsir). اللقطة + عدّ الأنواع من
 # سطر `READER_KIND` اللي القارئ بيطبعه لكل سجل — العدد من اللوج مش من الصورة.
-shot 4-reader-colors "LibBook:tafsir"
+shot 4-reader-colors "LibBook:2348"
 adb logcat -d -t 4000 2>/dev/null | grep -o "READER_KIND kind=[A-Z]*" | sort | uniq -c > "$OUT/reader-kinds.txt" 2>/dev/null
 log "READER_KINDS: $(tr '\n' ' ' < "$OUT/reader-kinds.txt" 2>/dev/null)"
 KEY_N=$(grep -c "مفتاح الألوان" "$OUT/4-reader-colors.xml" 2>/dev/null)

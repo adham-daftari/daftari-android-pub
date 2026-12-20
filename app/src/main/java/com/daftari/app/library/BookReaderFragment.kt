@@ -94,7 +94,29 @@ class BookReaderFragment : Fragment() {
         // ٢٠٢٦/١٢/٢٠ — مفتاح الألوان تحت الصفحة: كل نوع نص ولونه، بنفس الألوان المستخدمة.
         root.addView(colorKey())
 
+        // ٢٠٢٦/١٢/٢٠ — **عطل: القارئ كان بيفتح فاضي لكل كتاب من شاشة التصنيف.**
+        // `BooksListScreen` بتبعت معرّف الكتالوج (`usd`، `0630IbnAthir…`)، والفهرس
+        // مفهرس برقم الشاملة (`2348`، `1681`). فـ`bookRecords` بيرجّع صفر سجل، والشاشة
+        // تفتح بلانكو ومفتاح الألوان تحت — بدون أي رسالة.
+        // الحل: نحوّل معرّف الكتالوج لرقم الشاملة من `digitization_url` بتاعه، ولو
+        // الكتاب مش مفهرس خالص نقولها للمستخدم بدل ما نعرض شاشة فاضية.
         total = try { store?.bookRecordCount(bookId) ?: 0 } catch (e: Throwable) { CrashGuard.log(e); 0 }
+        if (total == 0) {
+            val alt = try {
+                // العنوان ممكن يكون فاضي (مسار الفحص `LibBook:<id>`)، فبنجيبه من الكتالوج بالمعرّف.
+                var t = bookTitle
+                if (t.isBlank() || t == bookId) {
+                    t = LibraryCatalogLoader.load(requireContext())?.books
+                        ?.firstOrNull { it.id == bookId }?.title ?: bookTitle
+                }
+                store?.indexIdForTitle(t) ?: ""
+            } catch (e: Throwable) { CrashGuard.log(e); "" }
+            if (alt.isNotBlank() && alt != bookId) {
+                val n2 = try { store?.bookRecordCount(alt) ?: 0 } catch (e: Throwable) { 0 }
+                if (n2 > 0) { android.util.Log.e("READER_ID", "mapped " + bookId + " -> " + alt + " records=" + n2); bookId = alt; total = n2 }
+            }
+        }
+        if (total == 0) android.util.Log.e("READER_ID", "not_indexed bookId=" + bookId)
         // الموضع: من الـarguments لو جاي من نتيجة بحث، وإلا المحفوظ.
         val saved = if (startRecord > 1) startRecord else savedPos()
         offset = (saved - 1).coerceAtLeast(0)
@@ -107,6 +129,15 @@ class BookReaderFragment : Fragment() {
             } catch (e: Throwable) { CrashGuard.log(e) }
         }
 
+        if (total == 0) {
+            col.addView(TextView(ctx).apply {
+                text = "الكتاب ده متاح نصه، بس الفهرس اللي بيقرا منه لسه مش مبني — مش هيظهر فاضي من غير سبب."
+                textSize = 14f
+                setTextColor(resources.getColor(R.color.muted, null))
+                setPadding(0, dp(24), 0, 0)
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+            })
+        }
         sv.post { try { loadNext() } catch (e: Throwable) { CrashGuard.log(e) } }
         return root
     }

@@ -275,6 +275,46 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
         }
     }
 
+    /**
+     * ٢٠٢٦/١٢/٢٠ — معرّف الفهرس من عنوان الكتالوج.
+     *
+     * الكتالوج بيعرّف الكتب بمعرّفات سلَج (`usd`)، والفهرس مفهرس برقم الشاملة (`2348`).
+     * القارئ كان بيبعت معرّف الكتالوج لجدول `records` فيرجّع صفر سجل → كل كتاب من
+     * شاشة التصنيف بيفتح بلانكو. المطابقة بالعنوان، وأطول بادئة مشتركة ≥ ٨ حروف.
+     */
+    fun indexIdForTitle(catalogTitle: String): String {
+        val want = normTitle(catalogTitle)
+        if (want.length < 4) return ""
+        var best = ""; var bestLen = 0
+        try {
+            readableDatabase.rawQuery("SELECT book_id, book_title FROM records GROUP BY book_id", null).use { c ->
+                while (c.moveToNext()) {
+                    val id = c.getString(0) ?: continue
+                    val t = normTitle(c.getString(1) ?: continue)
+                    var i = 0
+                    while (i < want.length && i < t.length && want[i] == t[i]) i++
+                    if (i >= 8 && i > bestLen) { bestLen = i; best = id }
+                }
+            }
+        } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+        return best
+    }
+
+    private fun normTitle(s: String): String {
+        val sb = StringBuilder(s.length)
+        for (ch in s) {
+            val c = ch.code
+            if ((c in 0x0610..0x061A) || (c in 0x064B..0x065F) || c == 0x0670 || c == 0x0640) continue
+            when (ch) {
+                'أ', 'إ', 'آ', 'ٱ' -> sb.append('ا')
+                'ى' -> sb.append('ي')
+                'ة' -> sb.append('ه')
+                else -> if (!ch.isWhitespace()) sb.append(ch)
+            }
+        }
+        return sb.toString()
+    }
+
     /** عدد سجلات الكتاب — الرقم اللي القارئ بيعرضه («سجل ٤٠ من ٣١٢٠»). */
     fun bookRecordCount(bookId: String): Int =
         readableDatabase.rawQuery("SELECT COUNT(*) FROM records WHERE book_id = ?", arrayOf(bookId)).use { c ->
