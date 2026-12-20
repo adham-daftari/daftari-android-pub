@@ -218,9 +218,10 @@ class MushafFragment : Fragment() {
         // الشاشة. لو الـLayoutManager فاكر إنه ظاهر أصلًا، مفيش سكرول خالص والزرّ يبان ميت.
         // `scrollToPositionWithOffset(pos, 0)` بتجبر الإزاحة، والسلوك القديم فاضل كخطة ب.
         fun move(step: Int) {
-            val p = (prefs.mushafPage + step).coerceIn(1, 604)
+            // في الافتراش التقلب بيتحرك مجموعة (صفحتين) مش صفحة — وإلا الاتنين بيبقوا نفس العنصر.
+            val p = (prefs.mushafPage + step * perItem()).coerceIn(1, PAGES_TOTAL)
             val lm = list.layoutManager as? LinearLayoutManager
-            if (lm != null) lm.scrollToPositionWithOffset(p - 1, 0) else list.scrollToPosition(p - 1)
+            if (lm != null) lm.scrollToPositionWithOffset(idxOf(p), 0) else list.scrollToPosition(idxOf(p))
             show(p)
         }
         pages.addView(btn("السابق", "الصفحة السابقة") { move(-1) })
@@ -314,7 +315,7 @@ class MushafFragment : Fragment() {
             if (!ok) { t.text = "تعذّر تحميل فهرس الصفحات"; return@launch }
             list.adapter = PageAdapter()
             val p = (arguments?.getInt("page", 0) ?: 0).let { if (it > 0) it else prefs.mushafPage }.coerceIn(1, 604)
-            list.scrollToPosition(p - 1); show(p)
+            list.scrollToPosition(idxOf(p)); show(p)
             list.addOnScrollListener(object : RecyclerView.OnScrollListener() {
                 override fun onScrollStateChanged(r: RecyclerView, st: Int) {
                     if (st == RecyclerView.SCROLL_STATE_IDLE) {
@@ -392,7 +393,15 @@ class MushafFragment : Fragment() {
         val s = starts.getOrNull(page - 1)?.first ?: 1
         titleTv?.text = "سورة ${QuranDb.SURA_NAMES[s - 1]} · الجزء " + com.daftari.app.U.digits("${juzOf(page)}")
         val totalPages = Images.availablePages(requireContext()).let { if (it > 0) it else com.daftari.app.library.Khatma.TOTAL_PAGES }
-        pageNav?.text = if (totalPages >= com.daftari.app.library.Khatma.TOTAL_PAGES) "صفحة " + com.daftari.app.U.digits("$page") + " من " + com.daftari.app.U.digits("${com.daftari.app.library.Khatma.TOTAL_PAGES}") else "صفحة " + com.daftari.app.U.digits("$page") + " من " + com.daftari.app.U.digits("$totalPages") + " · نسخة مختصرة"
+        // ٢٠ ديسمبر ٢٠٢٦ — في الافتراش المؤشر بيقول مدى المجموعة اللي على الشاشة،
+        // من العنصر نفسه (يمين = الفردي) مش من صفحة الصفحة اللي اتنقلت لها.
+        pageNav?.text = if (isSpread()) {
+            val r = idxOf(page) * perItem() + 1
+            val l = Math.min(r + perItem() - 1, PAGES_TOTAL)
+            "صفحة " + com.daftari.app.U.digits("$r") + "–" + com.daftari.app.U.digits("$l") +
+                " من " + com.daftari.app.U.digits("$PAGES_TOTAL")
+        }
+        else if (totalPages >= com.daftari.app.library.Khatma.TOTAL_PAGES) "صفحة " + com.daftari.app.U.digits("$page") + " من " + com.daftari.app.U.digits("${com.daftari.app.library.Khatma.TOTAL_PAGES}") else "صفحة " + com.daftari.app.U.digits("$page") + " من " + com.daftari.app.U.digits("$totalPages") + " · نسخة مختصرة"
     }
 
     private fun pageOf(sura: Int, ayah: Int): Int {
@@ -405,7 +414,7 @@ class MushafFragment : Fragment() {
         if (l.isEmpty()) { android.widget.Toast.makeText(requireContext(), "لا توجد علامات بعد. اضغط أي آية ثم «علّم هذه الآية للمراجعة».", android.widget.Toast.LENGTH_LONG).show(); return }
         val names = l.map { "سورة " + QuranDb.SURA_NAMES[it.first - 1] + " • آية " + it.second }.toTypedArray()
         AlertDialog.Builder(requireContext()).setTitle("علامات المراجعة").setItems(names) { _, i ->
-            val n = pageOf(l[i].first, l[i].second); rv?.scrollToPosition(n - 1); show(n) }.setNegativeButton("إغلاق", null).show()
+            val n = pageOf(l[i].first, l[i].second); rv?.scrollToPosition(idxOf(n)); show(n) }.setNegativeButton("إغلاق", null).show()
     }
 
     /** الوضع الليلي من التطبيق نفسه (`values-night` + DaftariApp.applyTheme)، مش مفتاح خاص بالمصحف. */
@@ -452,7 +461,7 @@ class MushafFragment : Fragment() {
                         try {
                             val (s, a, _) = shown[i]
                             val pg = pageOf(s, a)
-                            rv?.scrollToPosition(pg - 1); show(pg)
+                            rv?.scrollToPosition(idxOf(pg)); show(pg)
                         } catch (e: Throwable) { CrashGuard.log(e) }
                     }.setNegativeButton("إلغاء", null).show()
             } catch (e: Throwable) { CrashGuard.log(e) }
@@ -464,7 +473,7 @@ class MushafFragment : Fragment() {
         AlertDialog.Builder(requireContext()).setTitle("اذهب لصفحة").setView(et).setPositiveButton("اذهب") { _, _ ->
             val n = com.daftari.app.U.parseInt(et.text.toString())
             if (n == null || n !in 1..com.daftari.app.library.Khatma.TOTAL_PAGES) android.widget.Toast.makeText(requireContext(), "اكتب رقمًا من " + com.daftari.app.U.digits("1") + " إلى " + com.daftari.app.U.digits("${com.daftari.app.library.Khatma.TOTAL_PAGES}"), android.widget.Toast.LENGTH_SHORT).show()
-            else { rv?.scrollToPosition(n - 1); show(n) }
+            else { rv?.scrollToPosition(idxOf(n)); show(n) }
         }.setNegativeButton("إلغاء", null).show()
     }
 
@@ -564,7 +573,7 @@ class MushafFragment : Fragment() {
      * والتكبير اليدوي (`mushafZoom`) بيتضرب في المقاس الناتج — فوقه مش بدله.
      */
     private fun renderLines(inner: LinearLayout, sv: ScrollView, lines: List<List<String>>,
-                            shrink: Float = 1f, depth: Int = 0) {
+                            shrink: Float = 1f, depth: Int = 0, page: Int = 0) {
         val box = inner.findViewWithTag<LinearLayout>("lines") ?: return
         val wFull = sv.width - sv.paddingLeft - sv.paddingRight
         val h = sv.height
@@ -776,7 +785,8 @@ class MushafFragment : Fragment() {
                         " colW=" + colW + " fits=" + (tv.paint.measureText(tv.text?.toString() ?: "") <= headHalf))
                 }
                 android.util.Log.e("DAFTARI_VFILL", "spare_before=" + (colH - drawn) + " per_gap=" + per +
-                    " cap=" + cap + " lines=" + nLines + " spare_after=" + spare + " left_at_top=0")
+                    " cap=" + cap + " lines=" + nLines + " spare_after=" + spare + " left_at_top=0" +
+                    " page=" + page + " spread=" + (if (isSpread()) 1 else 0))
                 // «فيت» = الشرطين مع بعض. قياس الارتفاع لوحده كان بيقول true على
                 // صفحة سطرها طالع بره الشاشة.
                 val fits = drawn <= colH && fitLineW <= w
@@ -806,7 +816,7 @@ class MushafFragment : Fragment() {
                         val next = shrink * r * 0.985f
                         android.util.Log.e("DAFTARI_REFIT", "pass=" + depth + " r=" + r +
                             " shrink=" + next + " drawn_h=" + drawn + " avail_h=" + colH)
-                        box.post { try { renderLines(inner, sv, lines, next, depth + 1) } catch (e: Throwable) { CrashGuard.log(e) } }
+                        box.post { try { renderLines(inner, sv, lines, next, depth + 1, page) } catch (e: Throwable) { CrashGuard.log(e) } }
                     }
                 }
                 // الحكم النهائي — سطر واحد لكل ربط بعد آخر لفة. البوابة (FIT_CHECK) بتحكم
@@ -815,7 +825,8 @@ class MushafFragment : Fragment() {
                     android.util.Log.e("DAFTARI_FITFINAL", "drawn_h=" + drawn + " avail_h=" + colH +
                         " max_line_w=" + Math.round(fitLineW) + " avail_w=" + w + " colW=" + colW +
                         " colH=" + colH + " fits=" + fits + " lines=" + display.size +
-                        " size=" + eff + " pass=" + depth + " zoom=" + prefs.mushafZoom)
+                        " size=" + eff + " pass=" + depth + " zoom=" + prefs.mushafZoom +
+                        " page=" + page + " spread=" + (if (isSpread()) 1 else 0))
                 }
             } catch (e: Throwable) { CrashGuard.log(e) }
         }
@@ -885,7 +896,7 @@ class MushafFragment : Fragment() {
         // الحجم اتحدد بعد ما النص اتبنى، فلو درجة ألوان التجويد اتغيّرت بنعيد بناء الصفحة مرة.
         if (tajBucket(before) != tajBucket(eff) && repainted.add(page)) {
             textCache.clear()
-            rv?.adapter?.notifyItemChanged(page - 1)
+            rv?.adapter?.notifyItemChanged(idxOf(page))
         }
     }
 
@@ -1003,92 +1014,121 @@ class MushafFragment : Fragment() {
             .setPositiveButton("تمام", null).show()
     }
 
+    /**
+     * ٢٠ ديسمبر ٢٠٢٦ — باني صفحة واحدة. كان جوه `onCreateViewHolder`، واتفصل عشان
+     * الافتراش يبني صفحتين بنفس الكود بالظبط — أي فرق بينهم كان هيبقى صفحتين بشكلين.
+     */
+    private fun buildPageInner(ctx: android.content.Context): LinearLayout {
+        val dp = resources.displayMetrics.density
+        val inner = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = resources.getDrawable(R.drawable.bg_page, null); setPadding((14 * dp).toInt(), (12 * dp).toInt(), (14 * dp).toInt(), (10 * dp).toInt()); elevation = 6 * dp }
+        val head = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; tag = "head" }
+        val hSura = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); setTextColor(resources.getColor(R.color.accent_text, null)); tag = "hs"; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
+        val hJuz = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); setTextColor(resources.getColor(R.color.accent_text, null)); tag = "hj"; gravity = Gravity.RIGHT; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
+        head.addView(hSura, LinearLayout.LayoutParams(0, -2, 1f)); head.addView(hJuz, LinearLayout.LayoutParams(0, -2, 1f))
+        inner.addView(head)
+        inner.addView(View(ctx).apply { setBackgroundColor(resources.getColor(R.color.gold, null)) }, LinearLayout.LayoutParams(-1, (1.2f * dp).toInt()).apply { topMargin = (4 * dp).toInt(); bottomMargin = (4 * dp).toInt() })
+        // ١٥ ديسمبر ٢٠٢٦: سكرولر رأسي جوه پيجر أفقي بياكل السحب الأفقي على أجهزة كتير.
+        // (أ) إلغاء الـnested scrolling بيمنعه ينضم لسلسلة اللمس،
+        // (ب) الليسنر بيفكّ منع الاعتراض بمجرد ما الحركة تطلع أفقية، فالپيجر ياخدها.
+        var svDownX = 0f
+        var svDownY = 0f
+        val sv = ScrollView(ctx).apply {
+            // شريط رفيع + ارتداد عند الطرف: إشارة إن فيه باقي صفحة تحت.
+            // صفحة المصحف بتتعرض بنسبتها الكاملة (٥٢٤×٧٤٩) والـviewport أقصر
+            // منها (٥٦٣)، فمن غير إشارة المستخدم يحسب الصفحة خلصت.
+            isVerticalScrollBarEnabled = true
+            scrollBarStyle = View.SCROLLBARS_INSIDE_INSET
+            overScrollMode = View.OVER_SCROLL_ALWAYS
+            tag = "sv"
+            isNestedScrollingEnabled = false
+            setOnTouchListener { v, e ->
+                when (e.actionMasked) {
+                    android.view.MotionEvent.ACTION_DOWN -> { svDownX = e.x; svDownY = e.y }
+                    android.view.MotionEvent.ACTION_MOVE ->
+                        if (kotlin.math.abs(e.x - svDownX) > kotlin.math.abs(e.y - svDownY)) {
+                            try { v.parent?.requestDisallowInterceptTouchEvent(false) } catch (x: Throwable) { CrashGuard.log(x) }
+                        }
+                    else -> {}
+                }
+                false
+            }
+        }
+        val tv = TextView(ctx).apply { setTextColor(resources.getColor(R.color.ink, null)); layoutDirection = View.LAYOUT_DIRECTION_RTL
+            textDirection = View.TEXT_DIRECTION_RTL; justificationMode = Layout.JUSTIFICATION_MODE_INTER_WORD; highlightColor = 0x00000000; tag = "tv" }
+            // التحديد (طلب المستخدم ١٩ ديسمبر): `setTextIsSelectable` بيستبدل الـmovement
+            // method بـArrowKey، فبنرجّع LinkMovementMethod بعده عشان أرقام الآيات تفضل
+            // قابلة للضغط (بتفتح AyahSheet).
+            try { tv.setTextIsSelectable(true); tv.movementMethod = LinkMovementMethod.getInstance() } catch (e: Throwable) { CrashGuard.log(e) }
+        val img = ImageView(ctx).apply {
+            tag = "img"; visibility = View.GONE
+            contentDescription = "صفحة المصحف"
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            adjustViewBounds = true
+            layoutParams = LinearLayout.LayoutParams(-1, -2)
+        }
+        // سطر ورا سطر: كل سطر TextView مستقل عشان الحجم والضبط يتحكموا فيه لوحده.
+        val linesBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; tag = "lines"; visibility = View.GONE }
+        val pageContent = FrameLayout(ctx).apply {
+            addView(tv,FrameLayout.LayoutParams(-1,-2))
+            addView(linesBox,FrameLayout.LayoutParams(-1,-2))
+            addView(img,FrameLayout.LayoutParams(-1,-2))
+        }
+        sv.addView(pageContent); inner.addView(sv, LinearLayout.LayoutParams(-1, 0, 1f))
+        val key = FrameLayout(ctx).apply { tag = "key" }
+        inner.addView(key, LinearLayout.LayoutParams(-1, -2).apply { topMargin = (4 * dp).toInt() })
+        val foot = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); gravity = Gravity.CENTER; setTextColor(resources.getColor(R.color.accent_text, null)); tag = "foot"; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
+        // رقم الصفحة والشيب في سطر واحد: الشيب على الطرف جنب الرقم بدل ما ياخد سطر
+        // كامل تحت كل صفحة (قرار: الفيتشر ظاهر، ومش بيطوّل كل صفحة في القائمة).
+        // رقم الصفحة في نص عرض الصفحة بالظبط، والشيب يطفو فوقه على الشمال:
+        // في المصحف المطبوع رقم الصفحة دايمًا في نص الهامش، وأي انزياح بيفضح إنها
+        // مش مطبوعة. FrameLayout بيدي الاتنين نفس المساحة.
+        val footRow = FrameLayout(ctx)
+        val doneBtn = TextView(ctx).apply {
+            tag = "done"; textSize = resources.getDimension(R.dimen.text_px_13); gravity = Gravity.CENTER
+            isClickable = true
+            // مساحة لمس 40dp على الأقل حتى لو الشكل صغير — الشيب اللي مش بيتلمس بسهولة
+            // أسوأ من زر كبير.
+            val min = (40 * dp).toInt()
+            minWidth = min; minHeight = min
+            setPadding((10 * dp).toInt(), (10 * dp).toInt(), (10 * dp).toInt(), (10 * dp).toInt())
+            background = resources.getDrawable(R.drawable.bg_chip, null)
+            // ١٩ ديسمبر ٢٠٢٦: «بدون اي اخطار بدون اي شيء» — زرار عايم على نص المصحف
+            // ممنوع. اتنقل للشريط السفلي.
+            visibility = View.GONE
+        }
+        footRow.addView(foot, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
+        footRow.addView(doneBtn, FrameLayout.LayoutParams(-2, -2, Gravity.RIGHT or Gravity.CENTER_VERTICAL).apply { marginEnd = (4 * dp).toInt() })
+        inner.addView(footRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = (2 * dp).toInt() })
+        return inner
+    }
+
     private inner class PageAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-        override fun getItemCount() = 604
+        override fun getItemCount() = itemCount()
         override fun onCreateViewHolder(p: ViewGroup, t: Int): RecyclerView.ViewHolder {
             val ctx = p.context
             val dp = resources.displayMetrics.density
             val frame = FrameLayout(ctx).apply { layoutParams = RecyclerView.LayoutParams(-1, -1); setPadding((8 * dp).toInt(), (6 * dp).toInt(), (8 * dp).toInt(), (6 * dp).toInt()) }
-            val inner = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = resources.getDrawable(R.drawable.bg_page, null); setPadding((14 * dp).toInt(), (12 * dp).toInt(), (14 * dp).toInt(), (10 * dp).toInt()); elevation = 6 * dp }
-            val head = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; tag = "head" }
-            val hSura = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); setTextColor(resources.getColor(R.color.accent_text, null)); tag = "hs"; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
-            val hJuz = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); setTextColor(resources.getColor(R.color.accent_text, null)); tag = "hj"; gravity = Gravity.RIGHT; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
-            head.addView(hSura, LinearLayout.LayoutParams(0, -2, 1f)); head.addView(hJuz, LinearLayout.LayoutParams(0, -2, 1f))
-            inner.addView(head)
-            inner.addView(View(ctx).apply { setBackgroundColor(resources.getColor(R.color.gold, null)) }, LinearLayout.LayoutParams(-1, (1.2f * dp).toInt()).apply { topMargin = (4 * dp).toInt(); bottomMargin = (4 * dp).toInt() })
-            // ١٥ ديسمبر ٢٠٢٦: سكرولر رأسي جوه پيجر أفقي بياكل السحب الأفقي على أجهزة كتير.
-            // (أ) إلغاء الـnested scrolling بيمنعه ينضم لسلسلة اللمس،
-            // (ب) الليسنر بيفكّ منع الاعتراض بمجرد ما الحركة تطلع أفقية، فالپيجر ياخدها.
-            var svDownX = 0f
-            var svDownY = 0f
-            val sv = ScrollView(ctx).apply {
-                // شريط رفيع + ارتداد عند الطرف: إشارة إن فيه باقي صفحة تحت.
-                // صفحة المصحف بتتعرض بنسبتها الكاملة (٥٢٤×٧٤٩) والـviewport أقصر
-                // منها (٥٦٣)، فمن غير إشارة المستخدم يحسب الصفحة خلصت.
-                isVerticalScrollBarEnabled = true
-                scrollBarStyle = View.SCROLLBARS_INSIDE_INSET
-                overScrollMode = View.OVER_SCROLL_ALWAYS
-                tag = "sv"
-                isNestedScrollingEnabled = false
-                setOnTouchListener { v, e ->
-                    when (e.actionMasked) {
-                        android.view.MotionEvent.ACTION_DOWN -> { svDownX = e.x; svDownY = e.y }
-                        android.view.MotionEvent.ACTION_MOVE ->
-                            if (kotlin.math.abs(e.x - svDownX) > kotlin.math.abs(e.y - svDownY)) {
-                                try { v.parent?.requestDisallowInterceptTouchEvent(false) } catch (x: Throwable) { CrashGuard.log(x) }
-                            }
-                        else -> {}
-                    }
-                    false
+            // ٢٠ ديسمبر ٢٠٢٦ — الافتراش (قرار صاحبه): في الوضع الأفقي الصفحتين بيتعرضوا
+            // جنب بعض في نفس الإطار زي المصحف المفتوح — اليمين الصفحة الأقدم والشمال
+            // اللي بعدها. كل صفحة بتحتفظ برسمها المستقل: لكل واحدة ScrollView وعمود
+            // وحساب FITFINAL/VFILL لوحدها، ومفيش دمج سطور بينهم.
+            if (isSpread()) {
+                val row = LinearLayout(ctx).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    // RTL: العنصر الأول بيتحط على اليمين — فالأقدم يمين.
+                    layoutDirection = View.LAYOUT_DIRECTION_RTL
+                    tag = "spread"
                 }
+                row.addView(buildPageInner(ctx), LinearLayout.LayoutParams(0, -1, 1f))
+                row.addView(View(ctx).apply {
+                    tag = "spreadDivider"
+                    setBackgroundColor(resources.getColor(R.color.gold, null))
+                }, LinearLayout.LayoutParams(Math.max(1, (1.2f * dp).toInt()), -1))
+                row.addView(buildPageInner(ctx), LinearLayout.LayoutParams(0, -1, 1f))
+                frame.addView(row, FrameLayout.LayoutParams(-1, -1))
+            } else {
+                frame.addView(buildPageInner(ctx), FrameLayout.LayoutParams(-1, -1))
             }
-            val tv = TextView(ctx).apply { setTextColor(resources.getColor(R.color.ink, null)); layoutDirection = View.LAYOUT_DIRECTION_RTL
-                textDirection = View.TEXT_DIRECTION_RTL; justificationMode = Layout.JUSTIFICATION_MODE_INTER_WORD; highlightColor = 0x00000000; tag = "tv" }
-                // التحديد (طلب المستخدم ١٩ ديسمبر): `setTextIsSelectable` بيستبدل الـmovement
-                // method بـArrowKey، فبنرجّع LinkMovementMethod بعده عشان أرقام الآيات تفضل
-                // قابلة للضغط (بتفتح AyahSheet).
-                try { tv.setTextIsSelectable(true); tv.movementMethod = LinkMovementMethod.getInstance() } catch (e: Throwable) { CrashGuard.log(e) }
-            val img = ImageView(ctx).apply {
-                tag = "img"; visibility = View.GONE
-                contentDescription = "صفحة المصحف"
-                scaleType = ImageView.ScaleType.FIT_CENTER
-                adjustViewBounds = true
-                layoutParams = LinearLayout.LayoutParams(-1, -2)
-            }
-            // سطر ورا سطر: كل سطر TextView مستقل عشان الحجم والضبط يتحكموا فيه لوحده.
-            val linesBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; tag = "lines"; visibility = View.GONE }
-            val pageContent = FrameLayout(ctx).apply {
-                addView(tv,FrameLayout.LayoutParams(-1,-2))
-                addView(linesBox,FrameLayout.LayoutParams(-1,-2))
-                addView(img,FrameLayout.LayoutParams(-1,-2))
-            }
-            sv.addView(pageContent); inner.addView(sv, LinearLayout.LayoutParams(-1, 0, 1f))
-            val key = FrameLayout(ctx).apply { tag = "key" }
-            inner.addView(key, LinearLayout.LayoutParams(-1, -2).apply { topMargin = (4 * dp).toInt() })
-            val foot = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); gravity = Gravity.CENTER; setTextColor(resources.getColor(R.color.accent_text, null)); tag = "foot"; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
-            // رقم الصفحة والشيب في سطر واحد: الشيب على الطرف جنب الرقم بدل ما ياخد سطر
-            // كامل تحت كل صفحة (قرار: الفيتشر ظاهر، ومش بيطوّل كل صفحة في القائمة).
-            // رقم الصفحة في نص عرض الصفحة بالظبط، والشيب يطفو فوقه على الشمال:
-            // في المصحف المطبوع رقم الصفحة دايمًا في نص الهامش، وأي انزياح بيفضح إنها
-            // مش مطبوعة. FrameLayout بيدي الاتنين نفس المساحة.
-            val footRow = FrameLayout(ctx)
-            val doneBtn = TextView(ctx).apply {
-                tag = "done"; textSize = resources.getDimension(R.dimen.text_px_13); gravity = Gravity.CENTER
-                isClickable = true
-                // مساحة لمس 40dp على الأقل حتى لو الشكل صغير — الشيب اللي مش بيتلمس بسهولة
-                // أسوأ من زر كبير.
-                val min = (40 * dp).toInt()
-                minWidth = min; minHeight = min
-                setPadding((10 * dp).toInt(), (10 * dp).toInt(), (10 * dp).toInt(), (10 * dp).toInt())
-                background = resources.getDrawable(R.drawable.bg_chip, null)
-                // ١٩ ديسمبر ٢٠٢٦: «بدون اي اخطار بدون اي شيء» — زرار عايم على نص المصحف
-                // ممنوع. اتنقل للشريط السفلي.
-                visibility = View.GONE
-            }
-            footRow.addView(foot, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
-            footRow.addView(doneBtn, FrameLayout.LayoutParams(-2, -2, Gravity.RIGHT or Gravity.CENTER_VERTICAL).apply { marginEnd = (4 * dp).toInt() })
-            inner.addView(footRow, LinearLayout.LayoutParams(-1, -2).apply { topMargin = (2 * dp).toInt() })
-            frame.addView(inner, FrameLayout.LayoutParams(-1, -1))
             // ١٩ ديسمبر ٢٠٢٦ — إطار رفيع دهبي (قرار صاحبه): خط واحد ١–١٫٥dp بلا زخرفة ولا أركان،
             // **جوه الهامش الموجود** فمش بياخد مساحة من النص. اللون بيتحط في `renderLines`
             // لأن الليلي بيتحدد من خلفية الصفحة نفسها.
@@ -1100,9 +1140,25 @@ class MushafFragment : Fragment() {
             return object : RecyclerView.ViewHolder(frame) {}
         }
         override fun onBindViewHolder(h: RecyclerView.ViewHolder, pos: Int) {
-            val inner = (h.itemView as FrameLayout).getChildAt(0) as LinearLayout
+            val frame = h.itemView as FrameLayout
+            val first = frame.getChildAt(0) as LinearLayout
+            // ٢٠ ديسمبر ٢٠٢٦ — في الافتراش كل عنصر في الپيجر بيحمل صفحتين: يمين = الأقدم.
+            if (isSpread()) {
+                val p1 = pos * 2 + 1
+                val p2 = pos * 2 + 2
+                bindPage(first.getChildAt(0) as LinearLayout, p1, pos, frame)
+                val second = first.getChildAt(2) as LinearLayout
+                if (p2 <= PAGES_TOTAL) {
+                    second.visibility = View.VISIBLE
+                    bindPage(second, p2, pos, frame)
+                } else second.visibility = View.GONE
+                android.util.Log.e("DAFTARI_SPREAD", "right=" + p1 + " left=" + (if (p2 <= PAGES_TOTAL) p2 else 0))
+            } else bindPage(first, pos + 1, pos, frame)
+        }
+
+        /** يرسم صفحة واحدة جوه إطارها: النص أو الصورة، الرأس، الرقم، والقياس. */
+        private fun bindPage(inner: LinearLayout, page: Int, pos: Int, frame: FrameLayout) {
             val sv = inner.findViewWithTag<ScrollView>("sv"); val tv = inner.findViewWithTag<TextView>("tv")
-            val page = pos + 1
             (if (prefs.mushafFont == 1) hafs else amiri)?.let { tv.typeface = it }
             val imgView = (inner.findViewWithTag<ImageView?>("img"))
             var pageText: CharSequence? = null
@@ -1118,7 +1174,7 @@ class MushafFragment : Fragment() {
                     inner.background = resources.getDrawable(R.drawable.bg_page, null)
                     inner.elevation = 6 * d
                     inner.setPadding((14 * d).toInt(), (12 * d).toInt(), (14 * d).toInt(), (10 * d).toInt())
-                    (h.itemView as? FrameLayout)?.setPadding((8 * d).toInt(), (6 * d).toInt(), (8 * d).toInt(), (6 * d).toInt())
+                    frame.setPadding((8 * d).toInt(), (6 * d).toInt(), (8 * d).toInt(), (6 * d).toInt())
                 } catch (e: Throwable) { CrashGuard.log(e) }
                 svBox?.layoutParams = LinearLayout.LayoutParams(-1, -2)
                 tv.visibility = View.GONE
@@ -1169,7 +1225,7 @@ class MushafFragment : Fragment() {
                     inner.background = null
                     inner.elevation = 0f
                     inner.setPadding((8 * d).toInt(), (6 * d).toInt(), (8 * d).toInt(), (6 * d).toInt())
-                    (h.itemView as? FrameLayout)?.setPadding((2 * d).toInt(), 0, (2 * d).toInt(), 0)
+                    frame.setPadding((2 * d).toInt(), 0, (2 * d).toInt(), 0)
                 } catch (e: Throwable) { CrashGuard.log(e) }
                 svBox?.layoutParams = LinearLayout.LayoutParams(-1, 0, 1f)
                 imgView?.visibility = View.GONE
@@ -1240,11 +1296,23 @@ class MushafFragment : Fragment() {
             sv.scrollTo(0, 0)
             val pend = pageLines
             if (pend != null) {
-                sv.post { try { renderLines(inner, sv, pend) } catch (e: Throwable) { CrashGuard.log(e) } }
+                sv.post { try { renderLines(inner, sv, pend, page = page) } catch (e: Throwable) { CrashGuard.log(e) } }
             } else pageText?.let { pt -> sv.post { try { autoFit(tv, sv, pt, page) } catch (e: Throwable) { CrashGuard.log(e) } } }
         }
     }
     private fun ctx() = requireContext()
+
+    /**
+     * ٢٠ ديسمبر ٢٠٢٦ — الافتراش: الوضع الأفقي بيحط صفحتين في كل عنصر پيجر.
+     * كل حسبة صفحة ↔ عنصر بتعدي من هنا، عشان مفيش مكان يحسبها لوحده ويغلط.
+     */
+    private val PAGES_TOTAL = 604
+    private fun isSpread(): Boolean = try {
+        resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+    } catch (e: Throwable) { false }
+    private fun perItem(): Int = if (isSpread()) 2 else 1
+    private fun idxOf(page: Int): Int = (page - 1) / perItem()
+    private fun itemCount(): Int = (PAGES_TOTAL + perItem() - 1) / perItem()
 
     /**
      * ١٩ ديسمبر ٢٠٢٦ — الشاشة بتلف والتطبيق مش بيتعاد إنشاؤه
@@ -1254,7 +1322,14 @@ class MushafFragment : Fragment() {
      */
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
-        try { rv?.post { try { rv?.adapter?.notifyDataSetChanged() } catch (e: Throwable) { CrashGuard.log(e) } } }
+        try { rv?.post { try {
+            rv?.adapter?.notifyDataSetChanged()
+            // عدد العناصر بيتغيّر مع الافتراش (٦٠٤ ↔ ٣٠٢)، فالعنصر اللي كان ظاهر بيبقى
+            // صفحة تانية خالص. بنرجع نوقف على نفس الصفحة اللي المستخدم كان فيها.
+            val p = prefs.mushafPage
+            (rv?.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(idxOf(p), 0)
+            show(p)
+        } catch (e: Throwable) { CrashGuard.log(e) } } }
         catch (e: Throwable) { CrashGuard.log(e) }
     }
 

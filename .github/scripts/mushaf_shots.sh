@@ -184,8 +184,32 @@ check_landscape() { # $1 name · $2 wh
     landscape_failed=1
   fi
 }
-shot_landscape landscape-fit-fatiha 1; check_landscape landscape-fit-fatiha "$SHOT_WH"
-shot_landscape landscape-fit-baqara 2; check_landscape landscape-fit-baqara "$SHOT_WH"
+# ٢٠ ديسمبر ٢٠٢٦ — الافتراش: كل لقطة عرض لازم تبان فيها صفحتين **مختلفتين** ورا
+# بعض (مش نفس الصفحة متكررة). الفحص من الـdump نفسه (uiautomator هو الحكم) ومن
+# قياس FITFINAL لكل صفحة على حدة (page= · spread=1)، ومش من اللقطة.
+spread_check() { # $1 name · $2 رقم الصفحة اليمين عربي · $3 الشمال عربي · $4 يمين · $5 شمال
+  local x="$OUT/$1.xml" hr hl fr fl sp
+  hr=$(grep -oE "﴿[[:space:]]*$2[[:space:]]*﴾" "$x" 2>/dev/null | wc -l | tr -d ' ')
+  hl=$(grep -oE "﴿[[:space:]]*$3[[:space:]]*﴾" "$x" 2>/dev/null | wc -l | tr -d ' ')
+  fr=$(grep -h DAFTARI_FITFINAL "$OUT/logcat-mushaf.txt" 2>/dev/null | grep -c "page=$4 spread=1")
+  fl=$(grep -h DAFTARI_FITFINAL "$OUT/logcat-mushaf.txt" 2>/dev/null | grep -c "page=$5 spread=1")
+  sp=$(grep -h DAFTARI_SPREAD "$OUT/logcat-mushaf.txt" 2>/dev/null | grep -c "right=$4 left=$5")
+  echo "SPREAD $1 dump_foot_right=$hr dump_foot_left=$hl fit_right=$fr fit_left=$fl spread_line=$sp"
+  if [ "${hr:-0}" -lt 1 ] || [ "${hl:-0}" -lt 1 ] || [ "${fr:-0}" -lt 1 ] || [ "${fl:-0}" -lt 1 ]; then
+    echo "SPREAD_FAILED $1 — الصفحتين مش ظاهرين مع بعض، أو صفحة منهم مش مقاسة."
+    landscape_failed=1
+  fi
+}
+
+# الصفحة ٣ + ٤ (اللي طلبها بالاسم)، و١+٢ أول مجموعة، و٥٠+٥١ (بداية آل عمران).
+shot_landscape landscape-spread-p1 1;  check_landscape landscape-spread-p1 "$SHOT_WH"
+shot_landscape landscape-spread-p3 3;  check_landscape landscape-spread-p3 "$SHOT_WH"
+shot_landscape landscape-spread-p50 50; check_landscape landscape-spread-p50 "$SHOT_WH"
+dump_logs >/dev/null 2>&1
+spread_check landscape-spread-p1  "١" "٢" 1 2
+spread_check landscape-spread-p3  "٣" "٤" 3 4
+# ٥٠ هي الصفحة الشمال في مجموعة ٤٩+٥٠ (يمين = الفردي).
+spread_check landscape-spread-p50 "٤٩" "٥٠" 49 50
 rot 0
 adb shell settings put system accelerometer_rotation 1 >/dev/null 2>&1
 sleep 2
@@ -199,7 +223,7 @@ adb shell am force-stop com.daftari.app >/dev/null 2>&1
 echo "MUSHAF_SHOTS=$(ls "$OUT"/*.png 2>/dev/null | wc -l)"
 # لقطة ناقصة أو مسمّاة غلط أو قياس مقطوع = الجولة بتفشل بدل ما تعدّي بصمت.
 if [ "${landscape_failed:-0}" = "1" ]; then
-  echo "LANDSCAPE=FAILED — لقطات العرض ما اتاخدتش أو طلعت طولية."
+  echo "LANDSCAPE=FAILED — لقطات العرض ما اتاخدتش، أو طلعت طولية، أو الافتراش مش صفحتين."
   exit 1
 fi
 echo "LANDSCAPE=OK"
