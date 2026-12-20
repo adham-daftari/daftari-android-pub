@@ -1,3 +1,14 @@
+/*
+ * UNUSED — image-page engine, superseded by QPC text page. Kept for possible printed-page
+ * replicas; revisit after editions ship.
+ *
+ * ٢٠ ديسمبر ٢٠٢٦ — القرار: **مش كود منسي، ده محرك راسم اتغيّر.** بيرسم صفحة مصحف كصورة
+ * (bitmap) بسحب وتكبير ولف وكاش وحدود صفحة ما تخرجش، وفوقه `mushaf/core/` (١١ ملف:
+ * MushafGeometry · PageTransform · PageTurn · WordHit · PageCache · MemoryBudget · IntegrityCheck).
+ * التطبيق مشى على صفحة QPC النصية، فالمحرك ده مش موصول. **ما يتحذفش**: بند «مصاحف متعددة»
+ * لسه مفتوح، ولو احتجنا صفحة مطبوعة كصورة (مصحف ممسوح) ده اللي بيرسمها. الحذف قرار بعد
+ * ما تنزل الطبعات.
+ */
 package com.daftari.app.mushaf
 
 import android.animation.ValueAnimator
