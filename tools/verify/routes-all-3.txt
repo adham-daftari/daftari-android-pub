@@ -169,3 +169,5 @@ Lib:mu_sura?a=2
 Sura:1
 Sura:2
 Sura:9
+Tafsir:2:255
+Tafsir:1:1

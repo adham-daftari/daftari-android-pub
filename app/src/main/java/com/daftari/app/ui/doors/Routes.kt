@@ -557,6 +557,12 @@ object Routes {
         // ٢٠٢٦/١٢/٢٠ — صفحة مصحف بخط الصفحة (QPC V2): `QpcPage:3`. مسار فحص للرسم الجديد.
         // ٢١ ديسمبر ٢٠٢٦ — مسار فحص لقارئ سورة برقمها: `Sura:2`. ليه: التحقق من البسملة
         // محتاج لقطات لسورة فيها بسملة (٢)، وسورة بلا بسملة (٩)، والفاتحة (بسملتها آية).
+        // ٢١ ديسمبر ٢٠٢٦ — مسار فحص لشاشة التفسير برقم السورة والآية: `Tafsir:2:255`.
+        // ليه: التحقق من إن الستة الجداد بيتقروا محتاج لقطة لآية ليها تفسير في كل الكتب.
+        else if (id.startsWith("Tafsir:")) {
+            val q = id.removePrefix("Tafsir:").split(":")
+            com.daftari.app.tools.Tafsir3Screen.of(q.getOrNull(0)?.toIntOrNull() ?: 1, q.getOrNull(1)?.toIntOrNull() ?: 1)
+        }
         else if (id.startsWith("Sura:")) com.daftari.app.quran.SuraReaderFragment.new(
             id.removePrefix("Sura:").toIntOrNull() ?: 1, 1)
         else if (id.startsWith("QpcPage:")) com.daftari.app.quran.QpcPageScreen.make(
