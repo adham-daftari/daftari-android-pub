@@ -10,6 +10,10 @@ on:
         required: false
         default: "30"
 
+concurrency:
+  group: emulator-5554
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest

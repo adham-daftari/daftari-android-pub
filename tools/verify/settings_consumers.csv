@@ -1,0 +1,95 @@
+key,class,consumer,note
+# قاعدة التصنيف — مكتوبة قبل القراءة. كل مفتاح sNN_* لازم يكون له سطر هنا، وإلا الفحص يفشل.
+# data    = بيانات المستخدم (سجل · مسودة · هدف · نتيجة). الشاشة اللي بتعرضها هي المستهلك. سليم.
+# preview = شاشة معاينة: الشاشة نفسها هي النتيجة (شكل بطاقة · مسافات · خط · نمط). سليم.
+# real    = في مستهلك حقيقي بره شاشة الإعداد (شاشة/خدمة بتعمل الفرق فعلًا). سليم.
+# display = قارئه الوحيد شاشة عرض/مقارنة، مش مستهلك. **عيب** — أخطر من «بلا قارئ».
+# none    = كنترول بيوعد بتغيير ومفيش مستهلك. **عيب** — يتشال أو يتوصل.
+# readonly = مفيش كنترول خالص: الشاشة بتعرض قيمة بس. سليم.
+# partial  = شغال جوه شاشته بس، والوعد بيقول حاجة في الخلفية. تحذير مش عيب.
+# unknown = لسه ما اتقراش. **فشل** لحد ما يتصنّف.
+s103_level,real,MainActivity,مستوى طبقة القراءة
+s24_font,real,SysAFont,نوع الخط بيتطبق على الرسم
+s32_order,real,SysAHome,ترتيب وحدات الرئيسية
+s32_hidden,real,SysAHome,إخفاء وحدات الرئيسية
+s34_title,real,NotifTemplates,عنوان الإشعار
+s34_body,real,NotifTemplates,نص الإشعار
+s426_lvl_,real,Sys426,تقدم مسار الحروف
+s76_offline,real,tools/Screens2.kt,حارس الشبكة عبر SysBOffline.allowed
+s139_on,real,GuestGate,وضع الضيف
+s351_locale,real,SysBLang,محرك اللغة
+s68_entries,data,Itm0068,محاسبة شخصية
+s180_log,data,Itm0180,سجل القراءة
+s209_days,data,Itm0208,أيام الحديقة
+s175_drafts,data,Itm0175,مسودات الخطبة
+s216_will,data,Itm0216,مسودة الوصية
+s217_debts,data,Itm0217,خطة الديون
+s217_monthly,data,Itm0217,التزام شهري
+s238_musallas,data,Itm0238,مصليات مضافة
+s519_blob,data,Quran51Trust,بيانات الثقة
+s519_shares,data,Quran51Trust,مشاركات
+s69_goals,data,S69Goals,أهداف
+s70_target_fast,data,S70Week,هدف الصيام
+s70_target_sabha,data,S70Week,هدف التسبيح
+s301_days_,data,Sys301,أيام الأخلاق
+s301_ex_,data,Sys301,تمرين الأخلاق
+s317_q,data,Sys317,أسئلة محفوظة
+s334_ib,data,Sys334,حاسبة الوقت
+s350_log,data,Sys350,سجل المزامنة
+s428_score,data,Sys428,نتيجة الدرس
+s428_tries,data,Sys428,محاولات
+s429_cert_date,data,Sys429,تاريخ الشهادة
+s429_known,data,Sys429,الحروف المعروفة
+s493_tap,data,Sys493,قلب الصفحات باللمس
+s493_vol,data,Sys493,قلب الصفحات بأزرار الصوت
+s517_log,data,Sys517,سجل التوزيع
+s541_target,data,Sys541,هدف الماء
+s543_kept,data,Sys543,أيام الحمية
+s588_,data,Sys588,الاختصارات المختارة
+s620_,data,Sys334,لقطة المقارنة
+s50_,data,Sys334,مؤشر
+s139_hash,data,SysBatch5,بصمة وضع الضيف
+s139_tries,data,SysBatch5,محاولات
+s43_files,data,SysBatch3,ملفات الجودة
+s467_level,data,Itm467,مستوى التأمل
+s467_timer,data,Itm467,مؤقت التأمل
+s467_sound,preview,Itm467,صوت التنبيه داخل نفس الشاشة
+s08_deg,preview,Sys08,معاينة ميل البطاقة
+s08_depth,preview,Sys08,معاينة العمق
+s08_on,preview,Sys08,تشغيل المعاينة
+s25_r,preview,Sys25,معاينة نصف القطر
+s25_border,preview,Sys25,معاينة الحد
+s25_fill,preview,Sys25,معاينة التعبئة
+s25_lift,preview,Sys25,معاينة الرفع
+s29_gap,preview,Sys29,معاينة المسافة
+s29_inner,preview,Sys29,معاينة الحشو
+s134_hinge,preview,Sys134,معاينة المفصلة
+s134_two,preview,Sys134,معاينة الوضعين
+s230_text,preview,Itm0230,معاينة نص
+s230_ink,preview,Itm0230,معاينة لون
+s230_frame,preview,Itm0230,معاينة إطار
+s230_amiri,preview,Itm0230,معاينة خط
+s232_depth,preview,Itm0232,معاينة عمق النمط
+s232_gold,preview,Itm0232,معاينة ذهبي
+s232_sym,preview,Itm0232,معاينة تماثل
+s92_contrast,preview,SysBatch3,معاينة تباين
+s92_night,preview,SysBatch3,معاينة ليل
+s92_pattern,preview,SysBatch3,معاينة نمط
+s354_fonts,preview,Sys354,قايمة الخطوط المحمّلة
+s102_home,none,,اختيار تخطيط الرئيسية — الرئيسية مش بتقراه
+s27_short,none,,اختصارات الرئيسية — الرئيسية مش بتقراها
+s28_mode,real,ui/design/Density.kt,كثافة الواجهة عبر Density.KEY
+s31_degree,none,,درجة الحركة — مفيش قارئ بره الشاشة
+s354_active,none,,تفعيل خط — النص مش بيقراه
+s543_on,none,,حمية الشاشة — مفيش قارئ بره الشاشة
+s26_sections,readonly,,الكنترول اتشال — الشاشة بتعرض الترتيب الثابت
+s581_simple,readonly,,الكنترول اتشال — المفتاح باقي في التخزين وبيقراه Sys620
+s197_pick,data,Itm0197,اختيار وضع السيارة
+s139_lock_until,data,GuestGate,وقت فتح القفل
+s139_stage,data,GuestGate,مرحلة القفل
+s33_on,real,DhikrNotifTypes,SysBQuiet.allowed بيمنع إشعار الذكر
+s33_off,real,DhikrNotifTypes,أبواب موقوفة
+s33_from,real,DhikrNotifTypes,بداية الهدوء
+s33_to,real,DhikrNotifTypes,نهاية الهدوء
+s37_every,partial,Sys37,الجدولة بتتنفذ بس لما الشاشة تتفتح — مش في الخلفية
+s37_last,partial,Sys37,آخر نسخة

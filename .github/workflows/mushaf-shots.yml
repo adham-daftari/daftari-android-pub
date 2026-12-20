@@ -8,6 +8,10 @@ permissions:
 on:
   workflow_dispatch:
 
+concurrency:
+  group: emulator-5554
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest

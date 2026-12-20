@@ -9,10 +9,12 @@ import androidx.fragment.app.Fragment
 import com.daftari.app.build.blk4.B4
 
 /**
- * ITM-0581 — وضعان: «مبسّط» و«كامل».
+ * ITM-0581 — الوضع المبسّط: **مخفي لحد ما يتوصل**.
  *
- * المفتاح بيتحفظ في التفضيلات، والشاشات اللي بتقراه (شاشات المسار ده) بتخفي الزيادة في
- * الوضع المبسّط. **التبديل ما بيحذفش بيانات** — بيغيّر العرض بس، وده مكتوب على الشاشة.
+ * ٢٠ ديسمبر ٢٠٢٦ — الكنترول اتشال من الشاشة: المفتاح `s581_simple` بيتحفظ ومفيش شاشة في
+ * التطبيق بتقراه غير شاشة المقارنة `Sys620`، يعني التبديل كان بيوعد بتغيير مش موجود.
+ * الوضع المبسّط مطلب حقيقي (أزرار كبيرة لكبار السن)، فالكنترول **يرجع لما يتوصل فعلًا**
+ * بالشاشات اللي بيأثر فيها. المفتاح سايبه في التخزين زي ما هو.
  */
 class Sys581 : Fragment() {
     private lateinit var col: LinearLayout
@@ -20,27 +22,16 @@ class Sys581 : Fragment() {
     private fun reload() {
         val c = requireContext()
         col.removeAllViews()
-        val p = S.prefs(c)
-        val simple = p.getBool("s581_simple", false)
-        val s = S.section(c, col, "وضع العرض", "مبسّط أو كامل", "◈")
-        S.kv(c, s, "الوضع الحالي", if (simple) "مبسّط" else "كامل", bold = true, color = B4.gold(c))
+        val s = S.section(c, col, "وضع العرض", "مش متاح دلوقتي", "◈")
+        S.kv(c, s, "الوضع الحالي", "كامل", bold = true, color = B4.gold(c))
         S.kv(c, s, "البيانات", "زي ما هي — التبديل ما بيمسحش حاجة", bold = true, color = B4.ok(c))
-        S.note(c, s, "الوضع المبسّط بيخفي التفاصيل الزيادة من العرض. الشاشات اللي لسه ما بتقراش المفتاح بتفضل زي ما هي.")
+        S.note(c, s, "الوضع المبسّط مطلب حقيقي، بس لسه مش موصول: الشاشات ما بتقراش المفتاح، " +
+            "فالتبديل ما كانش بيغيّر حاجة. الكنترول اتشال لحد ما يتوصل — مش هيظهر وهو مش شغال.")
 
         val card = B4.card(c, col)
-        B4.cardHead(c, card, "اختر", "بيتحفظ على الجهاز", "◇")
-        val row = B4.hrow(c)
-        for ((i, label) in listOf("مبسّط", "كامل").withIndex()) {
-            val on = (i == 0) == simple
-            val t = B4.chip(c, label, on)
-            t.isClickable = true
-            t.setOnClickListener {
-                p.putBool("s581_simple", i == 0)
-                reload()
-            }
-            row.addView(t, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = B4.dp(c, 4) })
-        }
-        card.addView(row)
+        B4.cardHead(c, card, "ليه مخفي", "الوعد من غير تنفيذ مرفوض", "◇")
+        card.addView(B4.text(c, "الوضع المبسّط بيخفي التفاصيل الزيادة ويكبّر الأزرار. " +
+            "لما الشاشات تقرا المفتاح، الكنترول يرجع هنا — وبيفضل محفوظ زي ما هو.", 12f, B4.ink(c)))
 
         val diff = B4.card(c, col)
         B4.cardHead(c, diff, "الفرق", "إيه اللي بيتخفي", "◇")
@@ -50,7 +41,7 @@ class Sys581 : Fragment() {
         B4.tableRow(c, diff, listOf("السجلات والتفاصيل", "مخفي", "ظاهر"))
         B4.tableRow(c, diff, listOf("البيانات", "محفوظة", "محفوظة"))
 
-        B4.footer(c, col, "تبديل عرض · بلا حذف")
+        B4.footer(c, col, "وضع العرض · مش متاح دلوقتي")
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
