@@ -71,15 +71,32 @@ sleep 10
 dump adhkar-index
 
 i=0
+want_total=$(wc -l < /tmp/groups.txt 2>/dev/null || echo 0)
 # ١٩ ديسمبر ٢٠٢٦: الباب بيتفتح بمساره (`AdhkarBab:<الاسم>`) بدل السكرول في الفهرس.
 exec 3< /tmp/groups.txt
 while IFS= read -r gname <&3; do
   i=$((i+1))
   [ -z "$gname" ] && continue
   adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
-  adb shell am start -n com.daftari.app/.MainActivity --es route "AdhkarBab:$gname" >/dev/null 2>&1
+  # ٢٠ ديسمبر ٢٠٢٦ — الباج: `adb shell` بيلزق الأرجومنتس ويبعتهم لشِل الجهاز، فالتنصيص
+  # بيتشال والاسم اللي فيه مسافة بيتقسم لكلمتين والـroute يوصل مقطوع. النتيجة: ١٣٠ باب
+  # من ١٣٣ (كل اللي اسمه أكتر من كلمة) مافتحوش أصلًا، والقياس سجّل 0 من غير ما يقول.
+  # الحل: التنصيص **جوه** شِل الجهاز. مفيش فاصلة عليا في أي اسم باب (اتأكدنا من groups.txt).
+  adb shell "am start -n com.daftari.app/.MainActivity --es route 'AdhkarBab:$gname'" >/dev/null 2>&1
   sleep 7
   dump "bab$i"
+  # الباب فتح ولا لأ — الحكم من الشجرة: الباجر «1 من N» أو عنوان الباب نفسه.
+  opened=0
+  if grep -qF "text=\"1 من" "$OUT/bab$i.xml" || grep -qF "text=\"$gname\"" "$OUT/bab$i.xml"; then opened=1; fi
+  echo "group $i/$want_total opened=$opened name=$gname"
+  if [ "$opened" = "0" ]; then
+    # باب مفتحش: مفيش فايدة من ٦ سكرولات، وهنقولها صريحة بدل ما نسجّل صفر كدليل.
+    python3 - "$i" "$gname" "$opened" <<'PY' >> "$OUT/VERDICT.txt"
+import sys
+print('bab%s (%s): DID-NOT-OPEN' % (sys.argv[1], sys.argv[2]))
+PY
+    continue
+  fi
   # ١٩ ديسمبر ٢٠٢٦: uiautomator بيسجّل **الظاهر على الشاشة بس**. سطر المصدر تحت الكارت
   # الطويل (أو في كارت تحت الشاشة) مش في الـdump، فكان بيتحسب «مش ظاهر» وهو موجود.
   cp "$OUT/bab$i.xml" "$OUT/bab$i-all.xml"
@@ -99,7 +116,7 @@ MERGE
   # لقطة لكل باب غالية؛ بنصوّر أول باب بس وبنعدّ الشجرة في الكل
   [ "$i" = "1" ] && adb exec-out screencap -p > "$OUT/bab1.png"
   # عدّ السطور المتوقعة لهذا الباب مقابل اللي ظهر في الشجرة
-  python3 - "$i" "$gname" <<'PY' >> "$OUT/VERDICT.txt"
+  python3 - "$i" "$gname" "$opened" <<'PY' >> "$OUT/VERDICT.txt"
 import json, re, sys
 idx, gname = sys.argv[1], sys.argv[2]
 d=json.load(open('/tmp/adhkar.json',encoding='utf-8'))
@@ -150,9 +167,12 @@ lines = []
 if os.path.exists(verdict):
     lines = [l for l in open(verdict, encoding='utf-8').read().split('\n') if l.strip()]
 
-shown = total = groups = 0
+shown = total = groups = not_opened = 0
 missing = []
 for l in lines:
+    if 'DID-NOT-OPEN' in l:
+        not_opened += 1
+        continue
     m = re.search(r'source_lines_shown=(\d+) of (\d+)', l)
     if m:
         groups += 1
@@ -166,7 +186,7 @@ want = 0
 if os.path.exists('/tmp/groups.txt'):
     want = sum(1 for _ in open('/tmp/groups.txt', encoding='utf-8'))
 
-print('groups_expected=%d groups_measured=%d' % (want, groups))
+print('groups_expected=%d groups_measured=%d groups_not_opened=%d' % (want, groups, not_opened))
 print('source_lines_shown=%d of %d' % (shown, total))
 print('missing_count=%d' % len(missing))
 print('missing=' + ','.join(missing[:100]))
