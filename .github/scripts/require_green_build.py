@@ -144,7 +144,9 @@ def main():
     if not selftest():
         return 1
 
-    sha = os.environ.get('GITHUB_SHA', '')
+    # ٢٠ ديسمبر ٢٠٢٦ — مع `workflow_run` الـGITHUB_SHA بيبقى رأس الفرع مش بصمة اللي فتح
+    # الجولة. `GATE_SHA` بيقول البوابة تفحص البصمة الصح.
+    sha = os.environ.get('GATE_SHA') or os.environ.get('GITHUB_SHA', '')
     repo = os.environ.get('GITHUB_REPOSITORY', '')
     tok = os.environ.get('GITHUB_TOKEN', '')
     if not sha or not repo:

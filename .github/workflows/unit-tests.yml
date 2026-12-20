@@ -4,7 +4,11 @@ name: Unit tests
 # السبب: `compile-only` كان بيقول أخضر والاختبارات حمرا (٩ اختبارات مكتبة بتموت على
 # `SQLiteException`)، و`require_green_build.py` كان بيفحص compile-only بس — يعني بوابة
 # بتوهم مش بتفحص. البوابة دي هي اللي بقت شرط اللقطات والقياسات.
+# ٢٠ ديسمبر ٢٠٢٦ — البوابة كانت بتستنى حد يعمل dispatch يدوي، فبصمات زي 22ccf95
+# وd3ec33b قعدت حمر محدش عارف ليه. الدورة بقت: push على main → حوارس + اختبارات أوتوماتيك.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 jobs:
