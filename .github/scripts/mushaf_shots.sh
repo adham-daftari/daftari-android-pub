@@ -44,9 +44,9 @@ shoot() { # $1 name · $2 zoom · $3 taj · $4 theme · $5 page
   # واللقطة عند ٩ كانت بتاخد الشاشة قبل ما الأسطر ترسم.
   sleep 14
   adb exec-out screencap -p > "$OUT/$1.png"
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-  adb pull /sdcard/ui.xml "$OUT/$1.xml" >/dev/null 2>&1
+  dump_ui "$OUT/$1.xml"
   echo "SHOT $1 size=$(adb shell wm size | tr -d '\r') density=$(adb shell wm density | tr -d '\r') png=$(stat -c%s "$OUT/$1.png" 2>/dev/null)"
+  check_nav "$1" "$5" "$OUT/$1.png" "$OUT/$1.xml"
 }
 
 # مقاس الشاشة: `wm size` بيفشل بصمت لو الإموليتور لسه مش جاهز، وده اللي حصل —
@@ -86,6 +86,68 @@ route_shot() { # $1 name · $2 route
   adb exec-out screencap -p > "$OUT/$1.png"
   dump_ui "$OUT/$1.xml"
   echo "SHOT $1 route=$2 png=$(stat -c%s "$OUT/$1.png" 2>/dev/null)"
+  case "$2" in
+    QpcPage:*) check_nav "$1" "${2#QpcPage:}" "$OUT/$1.png" "$OUT/$1.xml" ;;
+  esac
+}
+
+
+# ---------- ٢٠ ديسمبر ٢٠٢٦ — إثبات التنقل ----------
+# الجولة اللي فاتت: tablet-fit-fatiha.png و tablet-fit-baqara.png طلعوا **نفس البايتات**
+# (md5 واحد) والـ٣ XML كمان، والهارنس قال «نجح» — يعني الفحص صوّر فريم واحد تلات مرات
+# وما اتنقلش، والحكم كان على صورة واحدة. القاعدة الجديدة:
+#   ١) رقم الصفحة بيتقري من **الشجرة** بعد كل تنقل ويتقارن بالمتوقع (الشجرة هي الحكم).
+#   ٢) لقطة بنفس md5 لقطة سابقة **لصفحة تانية** = FAIL، مش نجاح.
+#   ٣) رقم مش موجود في الشجرة = UNKNOWN = FAIL (مش «تمام»).
+nav_failed=0
+SHOT_MD5=()
+
+ar2num() {
+  printf '%s' "$1" | sed -e 's/٠/0/g' -e 's/١/1/g' -e 's/٢/2/g' -e 's/٣/3/g' \
+    -e 's/٤/4/g' -e 's/٥/5/g' -e 's/٦/6/g' -e 's/٧/7/g' -e 's/٨/8/g' -e 's/٩/9/g'
+}
+
+page_in_tree() { # $1 = ملف الشجرة · بيطبع رقم صفحة التذييل أو فراغ
+  python3 - "$1" <<'PYEOF'
+import re, sys
+try:
+    s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+except Exception:
+    print(''); raise SystemExit
+for t in re.findall(r'text="([^"]*)"', s):
+    m = re.fullmatch(r'\s*\uFD3F\s*([\u0660-\u0669\u06F0-\u06F9]+)\s*\uFD3E\s*', t)
+    if m:
+        print(m.group(1)); raise SystemExit
+print('')
+PYEOF
+}
+
+check_nav() { # $1 name · $2 expected page · $3 png · $4 xml
+  local got md5 e p
+  got=$(ar2num "$(page_in_tree "$4")")
+  if [ -z "$got" ]; then
+    echo "PAGE_UNKNOWN $1 want=$2 — مفيش رقم صفحة في الشجرة، والتنقل مش مُثبت."
+    nav_failed=1
+  elif [ "$got" != "$2" ]; then
+    echo "PAGE_MISMATCH $1 want=$2 got=$got — الشجرة بتقول صفحة تانية."
+    nav_failed=1
+  else
+    echo "PAGE_OK $1 page=$got"
+  fi
+  md5=$(md5sum "$3" 2>/dev/null | cut -d' ' -f1)
+  for e in "${SHOT_MD5[@]:-}"; do
+    [ -z "$e" ] && continue
+    local rest=${e#*|}; p=${rest%%|*}
+    case "$e" in
+      *"|$md5")
+        if [ "$p" != "$2" ]; then
+          echo "DUPLICATE_SHOT $1 same_bytes_as=${e%%|*} (صفحة $p) — نفس الصورة لصفحة مختلفة = التنقل ما حصلش."
+          nav_failed=1
+        fi
+        ;;
+    esac
+  done
+  SHOT_MD5+=("$1|$2|$md5")
 }
 
 echo "DEVICE=${DEVICE:-phone} SIZE=$(adb shell wm size | tr -d '\r') DENSITY=$(adb shell wm density | tr -d '\r')"
@@ -128,6 +190,8 @@ if [ "${DEVICE:-phone}" = "tablet" ]; then
   dump_logs || exit 1
   adb shell am force-stop com.daftari.app >/dev/null 2>&1
   echo "MUSHAF_SHOTS=$(ls "$OUT"/*.png 2>/dev/null | wc -l)"
+  if [ "$nav_failed" -ne 0 ]; then echo "NAV=FAILED — التنقل بين الصفحات مش مُثبت، والأرقام فوق مش تغطية."; exit 1; fi
+  echo "NAV=OK — كل صفحة اترسمت برقمها من الشجرة، ومفيش لقطة مكرّرة لصفحة مختلفة."
   exit 0
 fi
 

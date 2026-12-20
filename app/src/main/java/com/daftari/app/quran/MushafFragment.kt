@@ -743,15 +743,15 @@ class MushafFragment : Fragment() {
             // سطر البسملة: نص قرآني من نفس الملف، بلون ذهبي عشان يتميز عن الآيات،
             // وبيتحسب في الـfit بنفس نسبة الشريط فمش بياخد سطر كامل.
             if (AyahMarkers.isBasmalah(l)) {
-                val bt = TextView(ctx()).apply {
-                    text = l[0].substring(1)
-                    setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px * 0.72f)
-                    setTextColor(if (night) 0xFFD8B23A.toInt() else 0xFF8A6B1F.toInt())
-                    gravity = Gravity.CENTER
-                    layoutDirection = View.LAYOUT_DIRECTION_RTL
-                    textDirection = View.TEXT_DIRECTION_RTL
-                    try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {}
-                }
+                // ٢٠ ديسمبر ٢٠٢٦ — كان TextView بمسافة الخط الطبيعية (٠٫١٦em) مقابل ٠٫٠٥em
+                // في سطور الآيات. BasmalahView بيرسم الكلمات بفراغ معلن، والتوسيط بعرض طبيعي.
+                val bt = BasmalahView(
+                    ctx(),
+                    l[0].substring(1).split(' ').filter { it.isNotBlank() },
+                    px,
+                    if (night) 0xFFD8B23A.toInt() else 0xFF8A6B1F.toInt(),
+                    try { resources.getFont(R.font.amiri_bold) } catch (e: Throwable) { null }
+                )
                 box.addView(bt, LinearLayout.LayoutParams(-1, -2).apply {
                     val m = (px * 0.06f).toInt()
                     setMargins(0, m, 0, m)
@@ -980,11 +980,14 @@ class MushafFragment : Fragment() {
             val n = o.optString("name_ar")
             val q = o.optString("qiraah_ar")
             val c = o.optInt("ayah_count", 0)
-            n + (if (q.isNotBlank()) " — " + q else "") + " · " + com.daftari.app.U.digits(c.toString()) + " آية"
+            // ٢٠ ديسمبر ٢٠٢٦ — «آية» كانت بتقع لوحدها في سطر. المسافة غير الفاصلة
+            // بتخلّي «٦٢١٧ آية» وحدة واحدة ما تتكسرش.
+            n + (if (q.isNotBlank()) "\u00A0— " + q else "") + "\u00A0·\u00A0" +
+                com.daftari.app.U.digits(c.toString()) + "\u00A0آية"
         }.toTypedArray()
         val keys = list.map { it.optString("key") }
         val cur = keys.indexOf(prefs.mushafRiwayah)
-        AlertDialog.Builder(ctx).setTitle("الرواية").setSingleChoiceItems(names, cur) { d, w ->
+        com.daftari.app.ui.design.Dlg.build(ctx).setTitle("الرواية").setSingleChoiceItems(names, cur) { d, w ->
             try {
                 prefs.mushafRiwayah = keys[w]
                 d.dismiss()
@@ -1032,15 +1035,18 @@ class MushafFragment : Fragment() {
             if (cs.isNotBlank()) sb.append("\nنظام العدّ: ").append(cs)
             sb.append("\nعدد الآيات: ").append(com.daftari.app.U.digits(e.optInt("ayah_count", 0).toString()))
             sb.append("\nعدد الصفحات: ").append(com.daftari.app.U.digits(e.optInt("page_count", 0).toString()))
-            val src = e.optString("edition_source"); if (src.isNotBlank()) sb.append("\nالطبعة: ").append(src)
-            val pub = e.optString("source"); if (pub.isNotBlank()) sb.append("\nالمصدر: ").append(pub)
+            // ٢٠ ديسمبر ٢٠٢٦ — «المصدر: UthmanicWarsh-v3.0.zip» اسم ملف مش مصدر،
+            // و«في riwayat/LICENSE.txt» مش معلومة للمستخدم. اللي مش معروف يتقال «غير محدد».
+            sb.append("\nالطبعة: غير محدد (نص رقمي، مش طبعة مطبوعة مسماة)")
+            val url = e.optString("source_url")
+            sb.append("\nمصدر النص: ").append(if (url.isNotBlank()) url else "غير محدد")
+            sb.append("\nالترخيص: غير محدد")
             if (e.optBoolean("has_printed_lines", false)) sb.append("\nالأسطر: مطبوعة (من الطبعة نفسها)")
             else sb.append("\nالأسطر: محسوبة — مش أسطر طبعة مطبوعة")
             if (e.optBoolean("boundary_adjusted", false)) sb.append("\nتعديل حدود معلن: ").append(e.optString("boundary_note"))
             val en = e.optString("edition_note"); if (en.isNotBlank()) sb.append("\nملاحظة الناشر: ").append(en)
-            sb.append("\nالترخيص: في riwayat/LICENSE.txt داخل الحزمة")
         }
-        AlertDialog.Builder(ctx).setTitle("عن الطبعة").setMessage(sb.toString())
+        com.daftari.app.ui.design.Dlg.build(ctx).setTitle("عن الطبعة").setMessage(sb.toString())
             .setPositiveButton("تمام", null).show()
     }
 
