@@ -36,7 +36,11 @@ object SearchAll {
         val page: Int?,
         val text: String,
         val number: Int?,
-        val duaOnly: Boolean
+        val duaOnly: Boolean,
+        /** رقم سنّة.كوم الجاهز للعرض (مش رقم الملف) — من `HadithMap`. */
+        val numberLabel: String? = null,
+        /** الرقم مش موجود في المصدر: بيتقال بالنص، وما بيتطبعش رقم. */
+        val unmapped: Boolean = false
     )
 
     /**
@@ -138,6 +142,11 @@ object SearchAll {
                 while (c.moveToNext()) {
                     if (out.size >= 100) { more = true; break }
                     val kind = c.getString(1)
+                    val num = if (c.isNull(7)) null else c.getInt(7)
+                    // ٢٠ ديسمبر ٢٠٢٦ — الرقم المعروض في نتيجة البحث كان رقم الملف الخام،
+                    // ورقم الملف في مسلم متسلسل (٢٠٠٠ عندنا = ٨٦٣ في سنّة.كوم). بقة من الجدول.
+                    val mapEntry = if ((kind == "bukhari" || kind == "muslim") && num != null) HadithMap.entry(ctx, kind, num) else null
+                    val mapped = mapEntry != null && mapEntry.mapped && mapEntry.number != null
                     out.add(
                         Hit(
                             kind = kind,
@@ -146,8 +155,10 @@ object SearchAll {
                             suraName = c.getString(4),
                             page = if (c.isNull(5)) null else c.getInt(5),
                             text = c.getString(6) ?: "",
-                            number = if (c.isNull(7)) null else c.getInt(7),
-                            duaOnly = kind == "adhkar"
+                            number = num,
+                            duaOnly = kind == "adhkar",
+                            numberLabel = if (mapped) mapEntry!!.number else null,
+                            unmapped = !mapped && num != null && (kind == "bukhari" || kind == "muslim") && HadithMap.available(ctx, kind)
                         )
                     )
                 }
@@ -186,7 +197,11 @@ object SearchAll {
         h.suraName?.takeIf { it.isNotBlank() }?.let { out.add(it) }
         if (kitab.isNotBlank()) out.add(kitab)
         h.page?.let { out.add("صفحة " + digits("$it")) }
-        h.number?.let { out.add("رقم " + digits("$it")) }
+        when {
+            h.unmapped -> out.add("الرقم ده مش موجود في المصدر")
+            h.numberLabel != null -> out.add("حديث " + digits(h.numberLabel))
+            h.number != null -> out.add("رقم " + digits("${h.number}"))
+        }
         return out.joinToString(" • ")
     }
 }
