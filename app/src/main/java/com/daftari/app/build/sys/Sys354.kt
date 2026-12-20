@@ -85,12 +85,12 @@ class Sys354 : Fragment() {
             list.addView(sample, LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 4) })
             val row = B4.hrow(c)
             row.addView(B4.button(c, if (active() == name) "مفعّل" else "فعّل", filled = false) {
-                S.prefs(requireContext()).put("s354_active", name); reload()
+                // ٢٠ ديسمبر ٢٠٢٦ — ما بنكتبش المفتاح: النص مش بيقرا الخط، فالاختيار كان وعد بلا مستهلك.
             }, LinearLayout.LayoutParams(0, -2, 1f))
             row.addView(B4.button(c, "مسح", filled = false) {
                 try { File(path).delete() } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
                 S.store(requireContext(), "s354_fonts").remove(o.optString("id"))
-                if (active() == name) S.prefs(requireContext()).put("s354_active", "")
+                // الاختيار اتشال.
                 reload()
             }, LinearLayout.LayoutParams(0, -2, 1f))
             list.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 4) })

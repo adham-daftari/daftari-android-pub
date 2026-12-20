@@ -15,8 +15,9 @@ class Sys27 : Fragment() {
 
     private fun reload() {
         val c = requireContext(); col.removeAllViews()
-        val chosen = SA.list(c, "s27_short")
+        // ٢٠ ديسمبر ٢٠٢٦ — الكنترول اتشال: الرئيسية ثابتة (قرار صاحب التطبيق).
         val labels = SysAHome.allLabels()
+        val chosen = labels.take(max)
 
         val s = S.section(c, col, "شريط الاختصارات", "حتى " + SA.d(c, max.toString()) + " اختصارات", "◈")
         S.kv(c, s, "المختار", SA.d(c, chosen.size.toString()) + " من " + SA.d(c, max.toString()),
@@ -25,28 +26,19 @@ class Sys27 : Fragment() {
             val row = B4.hrow(c).apply { setPadding(0, B4.dp(c, 5), 0, B4.dp(c, 5)) }
             row.addView(B4.text(c, SA.d(c, (idx + 1).toString()) + ". " + l, 13f, B4.ink(c), bold = true),
                 LinearLayout.LayoutParams(0, -2, 1f))
-            row.addView(B4.text(c, "✕", 14f, B4.bad(c), bold = true).apply {
-                gravity = Gravity.CENTER; setPadding(B4.dp(c, 8), 0, B4.dp(c, 8), 0); isClickable = true
-                setOnClickListener { val l2 = SA.list(c, "s27_short"); l2.remove(l); SA.setList(c, "s27_short", l2); reload() }
-            })
+            // ما فيش ✕: الشريط ثابت، والاختيار اتشال.
+
             s.addView(row)
         }
         if (chosen.isEmpty()) S.empty(c, s, "مفيش اختصار مختار — الشريط مش هيظهر")
 
-        val pick = S.section(c, col, "الوحدات المتاحة", "دوس عشان تضيف أو تشيل", "▦")
+        val pick = S.section(c, col, "الوحدات المتاحة", "الترتيب ثابت — بلا إضافة أو حذف", "▦")
         labels.forEach { l ->
             val on = l in chosen
-            val row = B4.hrow(c).apply {
-                setPadding(0, B4.dp(c, 7), 0, B4.dp(c, 7)); isClickable = true
-                setOnClickListener {
-                    val cur = SA.list(c, "s27_short")
-                    if (on) cur.remove(l) else if (cur.size < max) cur.add(l)
-                    SA.setList(c, "s27_short", cur); reload()
-                }
-            }
+            val row = B4.hrow(c).apply { setPadding(0, B4.dp(c, 7), 0, B4.dp(c, 7)) }
             row.addView(B4.text(c, l, 13f, if (on) B4.ink(c) else B4.muted(c), bold = on),
                 LinearLayout.LayoutParams(0, -2, 1f))
-            row.addView(B4.pill(c, if (on) "مضاف" else "إضافة", on = on, small = true))
+            row.addView(B4.pill(c, if (on) "في الشريط" else "متاح", on = on, small = true))
             pick.addView(row)
             B4.hr(c, pick, 0, 0)
         }

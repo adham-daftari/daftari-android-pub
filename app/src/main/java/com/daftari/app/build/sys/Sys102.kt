@@ -62,15 +62,13 @@ class Sys102 : Fragment() {
 
     private fun reload() {
         val c = requireContext(); col.removeAllViews()
-        val cur = SA.i(c, "s102_home", 0).coerceIn(0, 2)
+        val cur = 0
 
-        val s = S.section(c, col, "شكل الرئيسية", "اختار واحد من التلاتة", "▦")
+        // ٢٠ ديسمبر ٢٠٢٦ — الكنترول اتشال: الرئيسية ثابتة (قرار صاحب التطبيق: التابات زي ما هي).
+        val s = S.section(c, col, "أشكال الرئيسية", "معاينة — الشكل الحالي ثابت", "▦")
         modes.forEachIndexed { idx, name ->
-            val v = mock(c, idx, idx == cur)
-            v.setOnClickListener { SA.setI(c, "s102_home", idx); reload() }
-            s.addView(v)
+            s.addView(mock(c, idx, idx == cur))
         }
-        S.kv(c, s, "المختار", modes[cur], bold = true, color = B4.gold(c))
 
         val d = S.section(c, col, "الفرق بينهم", "الاختيار بيغيّر كثافة المحتوى بس", "◉")
         S.kv(c, d, "هادئ", "مواقيت وسطور قصيرة — أقل محتوى في الشاشة")

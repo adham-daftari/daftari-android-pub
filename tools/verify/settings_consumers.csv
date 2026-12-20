@@ -79,7 +79,7 @@ s354_fonts,preview,Sys354,قايمة الخطوط المحمّلة
 s102_home,none,,اختيار تخطيط الرئيسية — الرئيسية مش بتقراه
 s27_short,none,,اختصارات الرئيسية — الرئيسية مش بتقراها
 s28_mode,real,ui/design/Density.kt,كثافة الواجهة عبر Density.KEY
-s31_degree,none,,درجة الحركة — مفيش قارئ بره الشاشة
+s31_degree,real,SysBMotion.dur/still,درجة الحركة — Sys124 بيستخدم dur() وstill() بيقرا الدرجة وreduceMotion مع بعض
 s354_active,none,,تفعيل خط — النص مش بيقراه
 s543_on,none,,حمية الشاشة — مفيش قارئ بره الشاشة
 s26_sections,readonly,,الكنترول اتشال — الشاشة بتعرض الترتيب الثابت
