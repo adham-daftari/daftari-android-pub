@@ -510,11 +510,9 @@ object Qa082 {
     /** آخر أيام من السجل: (التاريخ، المجموع). مفيش لقطة = يوم صفر، مش رقم مخترع. */
     fun lastDays(c: Context, days: Int, field: String): List<Pair<String, Int>> {
         val map = ledger(c).associateBy { it.optString("d") }
-        val today = LocalDate.now()
-        return (days - 1 downTo 0).map { back ->
-            val d = today.minusDays(back.toLong()).toString()
-            d to (map[d]?.optInt(field, 0) ?: 0)
-        }
+        val values = HashMap<String, Int>(map.size)
+        for ((d, o) in map) values[d] = o.optInt(field, 0)
+        return Qa082Series.series(values, days, LocalDate.now())
     }
 
     fun sum(list: List<Pair<String, Int>>): Int = list.sumOf { it.second }
@@ -986,6 +984,10 @@ class Quran436 : Fragment() {
                 val reps = cfg.optInt("rep", 1).coerceAtLeast(1)
                 val factor = cfg.optInt("silence", 1).coerceAtLeast(1)
                 kv9(c, e, "التكرار", Q2.n(c, reps) + " مرة · صمت ×" + Q2.n(c, factor))
+                val sel = t.filter { it.ayah in from..to }.map { Qa436Plan.Ayah(it.ayah, it.start, it.end) }
+                val plan = Qa436Plan.steps(sel, reps, factor)
+                kv9(c, e, "خطوات الجلسة", Q2.n(c, plan.size) + " · طولها " + Qa436Plan.clock(Qa436Plan.totalMs(plan)))
+                Q.note(c, e, "الترتيب: كل آية × التكرار، وبعدها صمت بمقدارها. الآية اللي طولها مش في الجدول بتتخطى.")
                 val row = B4.hrow(c)
                 row.addView(B4.button(c, if (playing) "وقف" else "شغّل", true) {
                     if (playing) stopAll() else begin(r.id, r.name, rg.first, rg.second, len.toLong(), reps, factor)
