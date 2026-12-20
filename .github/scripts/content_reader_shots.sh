@@ -31,7 +31,7 @@ adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
 adb shell "run-as com.daftari.app sh -c 'cat /data/local/tmp/daftari.xml > shared_prefs/daftari.xml'" >/dev/null 2>&1
 
 # الحزمة اللي على الجهاز بالحرف: بنقرا الـJSON من الـAPK نفسه
-for f in new-muslim tibb topics; do
+for f in new-muslim tibb topics pray-05 pray-16; do
   unzip -p apk/*.apk "assets/library2/$f.json" > "/tmp/$f.json" 2>/dev/null
   echo "$f: $(stat -c%s /tmp/$f.json 2>/dev/null || echo 0) bytes" >> "$OUT/assets-check.txt"
 done
@@ -81,6 +81,10 @@ shoot() { # $1 route · $2 file name · $3 asset
 shoot PrayNewMuslim new-muslim new-muslim
 shoot DhikrTibb tibb tibb
 shoot PrayTopics topics topics
+# ٢٠ ديسمبر ٢٠٢٦ — نفس الفحص على شاشتين اتوصل قارئهم النهاردة: نص الأذان من pray-05.json
+# (١٨) والاستخارة من pray-16.json (٧ — وp16-b3 مستبعد عن قصد فلو ظهر ٨ يبقى فيه حاجة غلط).
+shoot P05AdhanTrainer p05 pray-05
+shoot P16Istikhara p16 pray-16
 
 # حكم نهائي: أي شاشة فاضية أو مفيش ولا عنوان ظاهر = FAIL
 # ٢٠ ديسمبر ٢٠٢٦ — النسخة الأولى كانت بتقرا `OUT` من الـenv وهو مش متصدّر، فبتقرا ملف
@@ -99,6 +103,8 @@ for l in lines:
     m = re.search(r'total=(\d+) visible_titles=(\d+)', l)
     if m and int(m.group(2)) == 0:
         fails.append(l.split(':')[0] + ' ولا عنوان ظاهر')
+    if m and int(m.group(2)) > int(m.group(1)):
+        fails.append(l.split(':')[0] + ' ظاهر أكتر من المداخل (مستبعد رجع؟)')
 print('CONTENT_READERS=' + ('FAIL: ' + ' · '.join(fails) if fails else 'OK'))
 PY
 
