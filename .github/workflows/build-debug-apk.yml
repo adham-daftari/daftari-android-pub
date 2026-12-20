@@ -86,8 +86,9 @@ jobs:
       # وقع مرتين النهاردة، وكل مرة كنا هنكتشفه بعد التسليم. السيلف تست بيتشغّل قبله.
       - name: Content guard (asset ↔ screen)
         run: |
-          python3 tools/verify/content_guard.py --report-only --selftest
-          python3 tools/verify/content_guard.py --report-only
+          python3 tools/verify/content_guard.py --selftest
+          python3 tools/verify/content_guard.py --scope pending
+          python3 tools/verify/content_guard.py --scope package --report-only || true
 
       - name: Assemble debug
         env:

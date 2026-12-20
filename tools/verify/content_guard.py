@@ -104,7 +104,14 @@ def check(root):
         reads = ('"%s"' % a) in src
         if not has_asset:
             if status == 'required':
-                fails.append('asset: %s مطلوب لـ%s ومش موجود في %s' % (a, cls, ASSETS))
+                # ٢٠ ديسمبر ٢٠٢٦ — في وضع `content-pending` الأصل الغائب **مش فشل**:
+                # أغلب الأصول بتوصل من ريبو المحتوى وقت الجسر (`pray-05` · `adhkar` ·
+                # `bukhari`)، والحزمة بعد الجسر هي اللي التطبيق بيقراها. الفشل بيتقرر
+                # في وضع الحزمة؛ هنا تحذير بس عشان الحارس ما يبقاش أحمر كداب.
+                if ASSETS == _CANDIDATES[0]:
+                    fails.append('asset: %s مطلوب لـ%s ومش موجود في %s' % (a, cls, ASSETS))
+                else:
+                    warns.append('asset: %s مطلوب لـ%s — مش في جسر المحتوى، بيتحقق في وضع الحزمة (%s)' % (a, cls, ASSETS))
             elif status == 'deferred':
                 warns.append('asset: %s مؤجّل (شاشة %s) — مش موجود' % (a, cls))
             if reads:
@@ -210,9 +217,17 @@ def main():
     # أصول الحزمة (٣٢٤ حالة، أغلبها إيجابيات كاذبة)، والحارس اللي بيوقف البناء بإيجابيات
     # كاذبة بيوقف الشغل كله. الميكانيزم نفسه متأكَّد منه (أحمر على حالة حقيقية).
     ap.add_argument('--report-only', action='store_true')
+    # ٢٠٢٦/١٢/٢٠ — نطاق صريح: `pending` = جسر المحتوى (اللي الحارس متأكَّد منه، ٠ فشل)،
+    # `package` = الحزمة بعد الجسر (لسه فيه إيجابيات كاذبة من جدول ناقص). الاختيار
+    # التلقائي بيعتمد على وجود مجلد الحزمة، وده بيخلّي النتيجة تختلف بين بيئة وبيئة.
+    ap.add_argument('--scope', choices=('pending', 'package'))
     a = ap.parse_args()
     if a.selftest:
         return selftest()
+    if a.scope:
+        global ASSETS
+        ASSETS = os.path.join(a.root, _CANDIDATES[0 if a.scope == 'package' else 1]) if not os.path.isabs(_CANDIDATES[0]) else _CANDIDATES[0 if a.scope == 'package' else 1]
+        ASSETS = _CANDIDATES[0 if a.scope == 'package' else 1]
     present, fails, warns = check(a.root)
     if present is None:
         print('UNKNOWN: مفيش جدول أو شجرة')

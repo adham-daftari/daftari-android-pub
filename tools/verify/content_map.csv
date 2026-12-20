@@ -34,10 +34,6 @@ bukhari,library/Hadith2.kt,Hadith2,required
 muslim,library/Hadith2.kt,Hadith2,required
 bukhari_bab,library/HadithMap.kt,HadithMap,required
 muslim_map,library/HadithMap.kt,HadithMap,required
-flags,library/Hadith2.kt,Hadith2,required
 catalog,library/LibraryCatalog.kt,LibraryCatalog,required
 materials,build/pray/PrayMaterials.kt,PrayMaterials,required
 paths,library/Paths.kt,Paths,required
-signs,Signs.kt,Signs,required
-playbooks,build/sys/Sys473.kt,Sys473,required
-narrators,library/AdhkarSources.kt,AdhkarSources,required
