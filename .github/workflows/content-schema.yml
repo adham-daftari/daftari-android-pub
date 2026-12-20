@@ -1,0 +1,110 @@
+name: Content schema
+
+# ٢٠ ديسمبر ٢٠٢٦ — بوابة كومپايل سريعة (بدون إيموليتور ولا لقطات).
+# السبب: ٣ رنّات على التوالي فشلت كومپايل (getItemCount→itemCount، fillViewport→isFillViewport)،
+# وكل واحد ضيّع ١٠–١٥ دقيقة من وقت المستخدم. الرن هو أول كومپايلر بيشوف الكود،
+# والبوابة دي بتخلي أول إشارة تيجي في ~٤ دقايق بدل ما نستنى جولة لقطات كاملة.
+# القاعدة: بعد أي push، شغّل دي واقعد عليها — مش تبعت تقرير على كود ما اتبناش.
+on:
+  workflow_dispatch:
+
+jobs:
+  schema:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # ١٩ ديسمبر ٢٠٢٦ — المحتوى (كتب · تفاسير · نص المصحف · صور الصفحات) **مش في الريبو ده**.
+      # مصدره ريبو خاص (`daftari-data`) وبيتسحب هنا بمفتاح قراءة فقط مخزّن كـsecret.
+      # المفتاح عمره ما بيطبع: مفيش `set -x` ولا `echo` على المتغيّر.
+      - name: Resolve content revision
+        id: content
+        env:
+          DATA_KEY: ${{ secrets.DATA_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          [ -n "${DATA_KEY:-}" ] || { echo "سر DATA_DEPLOY_KEY مش موجود"; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$DATA_KEY" > ~/.ssh/data_key && chmod 600 ~/.ssh/data_key
+          ssh-keyscan -H github.com >> ~/.ssh/known_hosts 2>/dev/null
+          SHA=$(GIT_SSH_COMMAND="ssh -i ~/.ssh/data_key" \
+                git ls-remote git@github.com:adham-daftari/daftari-data.git HEAD | cut -f1)
+          [ -n "$SHA" ] || { echo "تعذّر قراءة بصمة ريبو المحتوى"; exit 1; }
+          echo "CONTENT_SHA=$SHA"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Restore content cache
+        id: cc
+        uses: actions/cache/restore@v4
+        with:
+          path: app/src/main/assets
+          key: assets-${{ steps.content.outputs.sha }}
+
+      - name: Fetch content (private daftari-data)
+        if: steps.cc.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          GIT_SSH_COMMAND="ssh -i ~/.ssh/data_key" \
+            git clone --depth 1 --quiet git@github.com:adham-daftari/daftari-data.git /tmp/daftari-data
+          find app/src/main/assets -mindepth 1 ! -name .gitkeep -delete
+          cp -a /tmp/daftari-data/. app/src/main/assets/
+          rm -rf app/src/main/assets/.git
+          # القياس هو الحكم: محتوى ناقص = البناء يقف هنا، مش APK بأصول ناقصة.
+          N=$(find app/src/main/assets -type f | wc -l)
+          B=$(find app/src/main/assets -type f -printf '%s\n' | awk '{s+=$1} END {print s+0}')
+          echo "CONTENT_FILES=$N"
+          echo "CONTENT_BYTES=$B"
+          [ "$N" -ge 1300 ] || { echo "محتوى ناقص: $N ملف (المتوقع ١٣٠٦)"; exit 1; }
+          [ "$B" -ge 380000000 ] || { echo "محتوى ناقص: $B بايت (المتوقع ٣٨٣٣٦٥٠٥٢)"; exit 1; }
+
+      - name: Save content cache
+        if: steps.cc.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: app/src/main/assets
+          key: assets-${{ steps.content.outputs.sha }}
+
+
+      # ٢٠٢٦/١٢/٢٠ — بيسأل المحتوى نفسه عن مخططه بدل ما نخمّنه. المدقق بعت تصحيحات
+      # بافتراض `source` نص حر، والمحتوى فيه كائن. المخطط الحقيقي لازم يطلع من الملف.
+      - name: Print adhkar schema
+        run: |
+          python3 - <<'PY2'
+          import json, collections
+          p='app/src/main/assets/library2/adhkar.json'
+          try:
+              doc=json.load(open(p,encoding='utf-8'))
+          except Exception as e:
+              print('ADHKAR_SCHEMA=UNREADABLE', e); raise SystemExit(0)
+          def walk(node, path=''):
+              if isinstance(node, dict):
+                  for k,v in node.items():
+                      yield from walk(v, path+'.'+k if path else k)
+              elif isinstance(node, list):
+                  if node:
+                      yield from walk(node[0], path+'[]')
+          items=[]
+          def collect(n):
+              if isinstance(n, dict):
+                  if 'id' in n and isinstance(n.get('id'), str) and n['id'].startswith('hisn'):
+                      items.append(n); return
+                  for v in n.values(): collect(v)
+              elif isinstance(n, list):
+                  for v in n: collect(v)
+          collect(doc)
+          print('ADHKAR_ITEMS=%d' % len(items))
+          types=collections.OrderedDict()
+          for it in items:
+              for k,v in it.items():
+                  t=type(v).__name__
+                  types.setdefault(k,set()).add(t)
+                  if isinstance(v, dict):
+                      for k2,v2 in v.items():
+                          types.setdefault(k+'.'+k2,set()).add(type(v2).__name__)
+          print('ADHKAR_FIELDS=' + json.dumps({k:sorted(v) for k,v in types.items()}, ensure_ascii=False))
+          for want in ('hisn-004','hisn-022','hisn-039','hisn-041','hisn-097'):
+              for it in items:
+                  if it.get('id')==want:
+                      short={k:(v if not isinstance(v,str) or len(v)<180 else v[:180]+'…') for k,v in it.items()}
+                      print('ADHKAR_SAMPLE %s %s' % (want, json.dumps(short, ensure_ascii=False)))
+          PY2
