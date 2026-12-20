@@ -76,12 +76,12 @@ s92_contrast,preview,SysBatch3,معاينة تباين
 s92_night,preview,SysBatch3,معاينة ليل
 s92_pattern,preview,SysBatch3,معاينة نمط
 s354_fonts,preview,Sys354,قايمة الخطوط المحمّلة
-s102_home,none,,اختيار تخطيط الرئيسية — الرئيسية مش بتقراه
-s27_short,none,,اختصارات الرئيسية — الرئيسية مش بتقراها
+s102_home,readonly,,٢٠ ديسمبر: الكنترول اتشال — الشاشة بتعرض التخطيط الثابت بس
+s27_short,readonly,,٢٠ ديسمبر: الكنترول اتشال — الشريط الثابت بيتعرض بس، مفيش إضافة أو حذف
 s28_mode,real,ui/design/Density.kt,كثافة الواجهة عبر Density.KEY
 s31_degree,real,SysBMotion.dur/still,درجة الحركة — Sys124 بيستخدم dur() وstill() بيقرا الدرجة وreduceMotion مع بعض
-s354_active,none,,تفعيل خط — النص مش بيقراه
-s543_on,none,,حمية الشاشة — مفيش قارئ بره الشاشة
+s354_active,readonly,,٢٠ ديسمبر: الاختيار اتشال — النص مش بيقرا الخط، فما بقاش فيه مفتاح بيتكتب
+s543_on,readonly,,٢٠ ديسمبر: التوجل اتخفي — الإشعار المجدول قبل الصلاة لسه ما اتبناش
 s26_sections,readonly,,الكنترول اتشال — الشاشة بتعرض الترتيب الثابت
 s581_simple,readonly,,الكنترول اتشال — المفتاح باقي في التخزين وبيقراه Sys620
 s197_pick,data,Itm0197,اختيار وضع السيارة
