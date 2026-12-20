@@ -10,6 +10,7 @@ import android.view.View
 import android.widget.ScrollView
 import androidx.fragment.app.Fragment
 import org.json.JSONObject
+import kotlin.random.Random
 
 /**
  * ٢٠ ديسمبر ٢٠٢٦ — رسم صفحة مصحف بخط الصفحة نفسه (QPC V2).
@@ -19,8 +20,8 @@ import org.json.JSONObject
  * صفحتها، والسطر كله سلسلة رموز واحدة بمقاس واحد، والتمديد أفقياً بنسبة
  * `inner_w / line_w` (بلا سقف) عشان كل سطر يقف على الإطارين.
  *
- * **الحساب على الجهاز مش على الديسكتوب:** `Paint.measureText` في أندرويد بيقرّب
- * العروض بطريقته، فكل رقم بيتطبع في اللوج (`QPC_LINE`) والهارنس بيقارنه.
+ * **جدول مواضع الكلمات** بيتحسب **وقت الرسم نفسه** (مش بعده): كل كلمة لها `x0`/`x1`
+ * بعد الشد، فنفس الأرقام اللي اترسمت هي اللي بتتحاكم في اللمس والتظليل.
  */
 class QpcPageScreen : Fragment() {
     companion object {
@@ -32,37 +33,41 @@ class QpcPageScreen : Fragment() {
     override fun onCreateView(i: android.view.LayoutInflater, c: android.view.ViewGroup?, s: Bundle?): View {
         val ctx = requireContext()
         val page = arguments?.getInt("page") ?: 3
-        val v = QpcPageView(ctx, page)
         return ScrollView(ctx).apply {
-            addView(v)
+            addView(QpcPageView(ctx, page))
             setBackgroundColor(Color.rgb(253, 250, 240))
         }
     }
 }
 
-/** صفحة واحدة: خط الصفحة + رموز أسطرها، والقياس كله على الجهاز. */
+/** كلمة على الصفحة: سطرها وترتيبها وحدودها بعد الشد. */
+data class QpcWord(val line: Int, val index: Int, val x0: Float, val x1: Float, val y0: Float, val y1: Float)
+
 class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(20, 30, 50) }
-    private var lines: List<String> = emptyList()
+    private var lines: List<List<String>> = emptyList()
+    private val words = ArrayList<QpcWord>()
     private var size = 0f
     private val pad = (24 * resources.displayMetrics.density).toInt()
     private var logged = false
 
     init {
+        try { paint.typeface = Typeface.createFromAsset(ctx.assets, "qpc/p" + page + ".ttf") }
+        catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
         try {
-            paint.typeface = Typeface.createFromAsset(ctx.assets, "qpc/p" + page + ".ttf")
-        } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
-        try {
-            val txt = ctx.assets.open("qpc/p" + page + ".json").bufferedReader().use { it.readText() }
-            val o = JSONObject(txt)
+            val o = JSONObject(ctx.assets.open("qpc/p" + page + ".json").bufferedReader().use { it.readText() })
             val arr = o.optJSONArray("lines") ?: org.json.JSONArray()
-            val out = ArrayList<String>(arr.length())
-            for (k in 0 until arr.length()) out.add(arr.optJSONObject(k)?.optString("codes") ?: "")
+            val out = ArrayList<List<String>>(arr.length())
+            for (k in 0 until arr.length()) {
+                val wa = arr.optJSONObject(k)?.optJSONArray("words") ?: org.json.JSONArray()
+                val l = ArrayList<String>(wa.length())
+                for (j in 0 until wa.length()) { val s = wa.optString(j); if (s.isNotEmpty()) l.add(s) }
+                out.add(l)
+            }
             lines = out
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
     }
 
-    /** أوسع مقاس يجعل أوسع سطر = العرض الداخلي (بحث ثنائي على مقاس الخط). */
     private fun fitSize(inner: Int): Float {
         if (lines.isEmpty() || inner <= 0) return 0f
         var lo = 8f; var hi = 200f
@@ -70,7 +75,7 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
             val mid = (lo + hi) / 2f
             paint.textSize = mid
             var m = 0f
-            for (l in lines) { val w = paint.measureText(l); if (w > m) m = w }
+            for (l in lines) { val w = paint.measureText(l.joinToString("")); if (w > m) m = w }
             if (m < inner) lo = mid else hi = mid
         }
         return (lo + hi) / 2f
@@ -85,28 +90,74 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         paint.textSize = size
         val n = lines.size
         val lineH = if (n > 0) (height - 2 * pad) / n else height
-        var maxScale = 0f
-        var over = 0
-        for ((i, s) in lines.withIndex()) {
-            val w = paint.measureText(s)
+        words.clear()
+        var maxScale = 0f; var over = 0; var minScale = 9f
+        for ((i, ws) in lines.withIndex()) {
+            if (ws.isEmpty()) continue
+            val lineStr = ws.joinToString("")
+            val w = paint.measureText(lineStr)
             if (w <= 0f) continue
             val sx = inner / w
             if (sx > maxScale) maxScale = sx
+            if (sx < minScale) minScale = sx
             if ((sx - 1f) * w > 1f) over++
             val baseline = pad + i * lineH + lineH * 0.78f
+            val y0 = pad + i * lineH
+            val y1 = y0 + lineH
             canvas.save()
-            // RTL: نقطة الأصل على اليمين، والشد الأفقي حوالين نفس النقطة.
             canvas.translate((width - pad).toFloat(), baseline)
             canvas.scale(sx, 1f)
-            canvas.drawText(s, -w, 0f, paint)
+            canvas.drawText(lineStr, -w, 0f, paint)
             canvas.restore()
+            var cursor = w
+            for ((j, word) in ws.withIndex()) {
+                val ww = paint.measureText(word)
+                val x0 = (width - pad) + (cursor - ww) * sx
+                val x1 = (width - pad) + cursor * sx
+                words.add(QpcWord(i, j, x0, x1, y0, y1))
+                cursor -= ww
+                if (!logged) android.util.Log.e("QPC_WORD", "page=" + page + " line=" + (i + 1) +
+                    " word=" + (j + 1) + " x0=" + Math.round(x0) + " x1=" + Math.round(x1) +
+                    " y0=" + Math.round(y0) + " y1=" + Math.round(y1))
+            }
             if (!logged) android.util.Log.e("QPC_LINE", "page=" + page + " line=" + (i + 1) +
                 " line_w=" + Math.round(w) + " inner=" + inner + " scale_x=" + String.format("%.4f", sx))
         }
         if (!logged) {
             logged = true
             android.util.Log.e("QPC_PAGE", "page=" + page + " lines=" + n + " size=" + String.format("%.2f", size) +
-                " inner=" + inner + " max_scale_x=" + String.format("%.4f", maxScale) + " lines_over_1px=" + over)
+                " inner=" + inner + " max_scale_x=" + String.format("%.4f", maxScale) +
+                " min_scale_x=" + String.format("%.4f", minScale) +
+                " spread=" + String.format("%.4f", maxScale - minScale) +
+                " lines_over_1px=" + over + " words=" + words.size)
+            tapTest()
         }
+    }
+
+    /** الكلمة اللي تحت نقطة، أو null. */
+    fun wordAt(x: Float, y: Float): QpcWord? =
+        words.firstOrNull { x >= it.x0 && x <= it.x1 && y >= it.y0 && y <= it.y1 }
+
+    /**
+     * ١٠ لمسات في مواضع عشوائية **جوه** حدود كلمات معروفة، والتحقق إن `wordAt` بترجّع
+     * نفس الكلمة اللي النقطة اتاخدت منها. ١٠/١٠ = الجدول مطابق للرسم.
+     */
+    private fun tapTest() {
+        if (words.isEmpty()) return
+        val rnd = Random(20261220)
+        var ok = 0
+        repeat(10) { k ->
+            val w = words[rnd.nextInt(words.size)]
+            val x = w.x0 + (w.x1 - w.x0) * (0.2f + 0.6f * rnd.nextFloat())
+            val y = w.y0 + (w.y1 - w.y0) * (0.3f + 0.4f * rnd.nextFloat())
+            val got = wordAt(x, y)
+            val same = got != null && got.line == w.line && got.index == w.index
+            if (same) ok++
+            android.util.Log.e("QPC_TAP", "i=" + (k + 1) + " x=" + Math.round(x) + " y=" + Math.round(y) +
+                " expect=line" + (w.line + 1) + "/w" + (w.index + 1) +
+                " got=" + (got?.let { "line" + (it.line + 1) + "/w" + (it.index + 1) } ?: "none") +
+                " ok=" + (if (same) 1 else 0))
+        }
+        android.util.Log.e("QPC_TAPS_OK", ok.toString() + "/10")
     }
 }
