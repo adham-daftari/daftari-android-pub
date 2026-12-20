@@ -193,13 +193,34 @@ jobs:
       # ١٩ ديسمبر ٢٠٢٦: السؤال «هل الـclient ID جوه الـAPK فعلًا؟» بيتقرا من البناء
       # الناتج نفسه، مش من build.gradle. وبنطبع SHA-1 الموقّع — لأن الـclient من نوع
       # Android مقيّد بالبصمة، وdebug keystore على الـrunner بيتولّد جديد كل مرة.
-      - name: OAuth client in the APK
+      - name: OAuth client and signer in the APK
         run: |
+          set -u
           APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+          echo "APK=$APK"
           unzip -o -q "$APK" 'classes*.dex' -d /tmp/dex
-          CID=$(grep -a -o '[0-9a-z-]*\.apps\.googleusercontent\.com' /tmp/dex/*.dex 2>/dev/null | head -1)
+          # ٢٠ ديسمبر ٢٠٢٦: `-h` عشان اسم الملف ما يتلزقش في القيمة.
+          CID=$(grep -ah -o '[0-9a-z-]*\.apps\.googleusercontent\.com' /tmp/dex/*.dex 2>/dev/null | head -1)
           echo "OAUTH_IN_APK=${CID:-EMPTY}"
-          echo "SIGNER_SHA1=$(keytool -printcert -jarfile "$APK" 2>/dev/null | grep -m1 'SHA1:' || echo unknown)"
+          echo "BUILD_TYPE=debug"
+          # ٢٠ ديسمبر ٢٠٢٦: البصمة تتقرا بـapksigner مش بـkeytool -printcert -jarfile.
+          # keytool بيقرا توقيع v1 (JAR) بس، وAGP بيوقّع v2/v3 — فكان بيقول unknown دايمًا.
+          APKSIGNER=$(ls -1 "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)
+          if [ -z "$APKSIGNER" ]; then echo "SIGNER_SHA1=NO_APKSIGNER"; exit 1; fi
+          RAW=$("$APKSIGNER" verify --print-certs "$APK" 2>/dev/null | grep -m1 'certificate SHA-1 digest' | sed 's/.*digest: *//' | tr -d '\r')
+          if [ -z "$RAW" ]; then echo "SIGNER_SHA1=UNREADABLE"; exit 1; fi
+          SHA=$(echo "$RAW" | tr 'a-f' 'A-F' | sed 's/../&:/g; s/:$//')
+          SHA256=$("$APKSIGNER" verify --print-certs "$APK" 2>/dev/null | grep -m1 'certificate SHA-256 digest' | sed 's/.*digest: *//' | tr 'a-f' 'A-F' | sed 's/../&:/g; s/:$//')
+          echo "SIGNER_SHA1=$SHA"
+          echo "SIGNER_SHA256=$SHA256"
+          EXPECTED=$(grep -m1 '^EXPECTED_SHA1=' gradle.properties | cut -d= -f2- | tr -d ' \r' | tr 'a-f' 'A-F')
+          echo "EXPECTED_SHA1=$EXPECTED"
+          if [ "$SHA" != "$EXPECTED" ]; then
+            echo "SIGNER_MISMATCH: الـAPK متوقّع ببصمة غير اللي عميل OAuth مسجّل عليها."
+            echo "لو المفتاح اتغيّر عن قصد: حدّث EXPECTED_SHA1 في gradle.properties وسجّل البصمة الجديدة على جوجل."
+            exit 1
+          fi
+          echo "SIGNER_OK=1"
 
       - name: Asset inventory (referenced but missing)
         run: |

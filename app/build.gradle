@@ -62,9 +62,11 @@ android {
             minifyEnabled false
             signingConfig signingConfigs.release
         }
-        // debug بمفتاح debug الافتراضي بقرار ١٤ ديسمبر ٢٠٢٦: البناء العادي ما يحتاجش باسوردات.
-        // اللي بيتسلّم للمستخدم بيتوقّع release — راجع الكومنت فوق signingConfigs.
-        debug { }
+        // ٢٠ ديسمبر ٢٠٢٦ — قرار صاحبه: **مفتاح واحد للـdebug والـrelease**.
+        // ليه: الـdebug keystore الافتراضي بيتولّد جديد على كل runner، فبصمته بتتغير كل
+        // بناء — وعميل OAuth من نوع Android مقيّد ببصمة واحدة، يعني المزامنة مستحيل تشتغل.
+        // المفتاح دلوقتي ثابت ومتعقّب (keystore/daftari.jks) وبصمته في EXPECTED_SHA1.
+        debug { signingConfig signingConfigs.release }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
     kotlinOptions { jvmTarget = '1.8' }
