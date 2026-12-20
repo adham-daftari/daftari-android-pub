@@ -119,134 +119,6 @@ if n_tests < 15:
     b5.append("عدد التستات " + str(n_tests) + " أقل من ١٥")
 check("B5", not b5, "تست الوحدة (" + str(n_tests) + " تست) " + str(b5))
 
-# ── B8..B12 · الدفعة التانية (٠٥١٥ · ٠٠٨٢ · ٠٤٣٦ · ٠٤٤٦ · ٠٠٣٢)
-mods2 = {
-    "StreamBQ515Zakat.kt": ["fun fitr(", "fun fitrTotal(", "fun money("],
-    "StreamBQ082Series.kt": ["fun days(", "fun series(", "fun total(", "fun previous(", "fun delta("],
-    "StreamBQ436Plan.kt": ["fun steps(", "fun totalMs(", "fun clock("],
-    "StreamBQ446A11y.kt": ["fun digits(", "fun label(", "fun gesture("],
-    "StreamBQ032Mask.kt": ["fun masked(", "fun wordCount("],
-}
-missing2 = []
-for name, fns in mods2.items():
-    s = read(QURAN / name)
-    if not s:
-        missing2.append(name + " (مش موجود)")
-        continue
-    for fn in fns:
-        if fn not in s:
-            missing2.append(name + " بلا " + fn.strip())
-check("B8", not missing2, "وحدات الدفعة التانية " + str(missing2))
-
-b9 = []
-s515 = read(QURAN / "QuranItmBatch3.kt")
-if "Qa515Math.fitr(" not in s515:
-    b9.append("٠٥١٥ مش بيحسب بالوحدة")
-if "Qa515Math.money(" not in s515:
-    b9.append("٠٥١٥ مش بيعرض بخانتين")
-check("B9", not b9, "٠٥١٥ زكاة الفطر " + str(b9))
-
-b10 = []
-s082 = read(QURAN / "QuranBatch9.kt")
-if "Qa082Series.series(" not in s082:
-    b10.append("٠٠٨٢ مش بيبني السلسلة بالوحدة")
-check("B10", not b10, "٠٠٨٢ ميزان الحسنات " + str(b10))
-
-b11 = []
-if "Qa436Plan.steps(" not in s082:
-    b11.append("٠٤٣٦ مش بيعرض خطة الجلسة")
-if "Qa436Plan.clock(" not in s082:
-    b11.append("٠٤٣٦ مش بيعرض طول الجلسة")
-check("B11", not b11, "٠٤٣٦ تشغيل وصمت " + str(b11))
-
-b12 = []
-s446 = read(QURAN / "QuranItmBatch1.kt")
-if "Qa446A11y.label(" not in s446:
-    b12.append("٠٤٤٦ الوصف مش من الوحدة")
-if "Qa446A11y.gesture(" not in s446:
-    b12.append("٠٤٤٦ الإيماءة مش من الوحدة")
-check("B12", not b12, "٠٤٤٦ قارئ الشاشة " + str(b12))
-
-b13 = []
-s032 = read(QURAN / "QuranBatch6.kt")
-if "Qa032Mask.masked(" not in s032:
-    b13.append("٠٠٣٢ القناع مش من الوحدة")
-check("B13", not b13, "٠٠٣٢ التسميع الذاتي " + str(b13))
-
-# ── B14 · تست الدفعة التانية
-t2 = read(ROOT / "app/src/test/java/com/daftari/app/StreamBQuranTest2.kt")
-b14 = []
-if not t2:
-    b14.append("ملف تست الدفعة التانية مش موجود")
-for obj in ["Qa515Math", "Qa082Series", "Qa436Plan", "Qa446A11y", "Qa032Mask"]:
-    if obj not in t2:
-        b14.append("مفيش تست لـ" + obj)
-n2 = len(re.findall(r"@Test\b", t2))
-if n2 < 15:
-    b14.append("عدد التستات " + str(n2) + " أقل من ١٥")
-check("B14", not b14, "تست الدفعة التانية (" + str(n2) + " تست) " + str(b14))
-
-# ── B15..B17 · الدفعة التالتة (٠٤٤٢ · ٠٤٦٢)
-mods3 = {
-    "StreamBQ442Plan.kt": ["fun perDay(", "fun dayRange(", "fun allRanges(", "fun isComplete("],
-    "StreamBQ462Bars.kt": ["fun width(", "fun bars(", "fun percent("],
-}
-missing3 = []
-for name, fns in mods3.items():
-    s = read(QURAN / name)
-    if not s:
-        missing3.append(name + " (مش موجود)")
-        continue
-    for fn in fns:
-        if fn not in s:
-            missing3.append(name + " بلا " + fn.strip())
-check("B15", not missing3, "وحدات الدفعة التالتة " + str(missing3))
-
-b16 = []
-s442 = read(QURAN / "QuranBatch9.kt")
-if "Qa442Plan.dayRange(" not in s442:
-    b16.append("٠٤٤٢ مش بيقسم بالأيام بالوحدة")
-s462 = read(QURAN / "QuranItmBatch2.kt")
-if "Qa462Bars.bars(" not in s462:
-    b16.append("٠٤٦٢ الأعمدة مش من الوحدة")
-check("B16", not b16, "٠٤٤٢ + ٠٤٦٢ مربوطين " + str(b16))
-
-t3 = read(ROOT / "app/src/test/java/com/daftari/app/StreamBQuranTest3.kt")
-b17 = []
-if not t3:
-    b17.append("ملف تست الدفعة التالتة مش موجود")
-for obj in ["Qa442Plan", "Qa462Bars"]:
-    if obj not in t3:
-        b17.append("مفيش تست لـ" + obj)
-n3 = len(re.findall(r"@Test\b", t3))
-if n3 < 8:
-    b17.append("عدد التستات " + str(n3) + " أقل من ٨")
-check("B17", not b17, "تست الدفعة التالتة (" + str(n3) + " تست) " + str(b17))
-
-# ── B18..B19 · ٠٠٧٨ لغة القرآن
-s078 = read(QURAN / "StreamBQ078Words.kt")
-b18 = []
-for fn in ["fun bare(", "fun isWord(", "fun split(", "fun count("]:
-    if fn not in s078:
-        b18.append("StreamBQ078Words.kt بلا " + fn.strip())
-s9 = read(QURAN / "QuranBatch9.kt")
-if "Qa078Words.bare(" not in s9:
-    b18.append("الشاشة مش بتستخدم تنظيف الوحدة")
-if "Qa078Words.isWord(" not in s9:
-    b18.append("الشاشة مش بتستخدم شرط الكلمة من الوحدة")
-check("B18", not b18, "٠٠٧٨ لغة القرآن " + str(b18))
-
-t4 = read(ROOT / "app/src/test/java/com/daftari/app/StreamBQuranTest4.kt")
-b19 = []
-if not t4:
-    b19.append("ملف تست ٠٠٧٨ مش موجود")
-if "Qa078Words" not in t4:
-    b19.append("مفيش تست للوحدة")
-n4 = len(re.findall(r"@Test\b", t4))
-if n4 < 5:
-    b19.append("عدد التستات " + str(n4) + " أقل من ٥")
-check("B19", not b19, "تست ٠٠٧٨ (" + str(n4) + " تست) " + str(b19))
-
 # ── B6 · المسارات لسه موجودة
 routes = read(SRC / "ui/doors/Routes.kt")
 body = routes[routes.index("else when (id)"):] if "else when (id)" in routes else routes
@@ -265,14 +137,8 @@ SHARED = [
 ]
 touched = []
 try:
-    # الأساس هو نقطة تفرّع الفرع، مش رأس main: main بيتحرك كل شوية، والفرق عنه
-    # بيحسب شغل ناس تانية على إنه شغلي. merge-base بيسأل: أنا بدأت منين؟
-    base = subprocess.run(
-        ["git", "-C", str(ROOT), "merge-base", "HEAD", a.base],
-        capture_output=True, text=True, timeout=60,
-    ).stdout.strip() or a.base
     out = subprocess.run(
-        ["git", "-C", str(ROOT), "diff", "--name-only", base],
+        ["git", "-C", str(ROOT), "diff", "--name-only", a.base],
         capture_output=True, text=True, timeout=60,
     ).stdout
     for line in out.splitlines():

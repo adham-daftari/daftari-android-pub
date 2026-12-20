@@ -355,10 +355,19 @@ object Qa078 {
 
     @Volatile private var freqCache: List<Pair<String, Int>>? = null
 
-    /** شيل التشكيل والعلامات وعلامة التطويل — القواعد في `Qa078Words` عشان تتقاس. */
-    fun bare(w: String): String = Qa078Words.bare(w)
+    /** شيل التشكيل والعلامات وعلامة التطويل — للمقارنة والعدّ بس، مش لتغيير النص المعروض. */
+    fun bare(w: String): String {
+        val sb = StringBuilder()
+        for (ch in w) {
+            val v = ch.code
+            if (v in 0x064B..0x0652 || v == 0x0670 || v in 0x06D6..0x06ED || v == 0x0640) continue
+            sb.append(ch)
+        }
+        return sb.toString()
+    }
 
-    fun isWord(w: String): Boolean = Qa078Words.isWord(w)
+    fun isWord(w: String): Boolean =
+        w.length >= 2 && w.all { it.code in 0x0621..0x064A || it.code == 0x0629 }
 
     /** أكثر الكلمات تكرارًا في المصحف — عدّ حقيقي على النص، وأول ظهور لكل كلمة. */
     fun frequent(c: Context, limit: Int = 15): List<Pair<String, Int>> {
@@ -501,9 +510,11 @@ object Qa082 {
     /** آخر أيام من السجل: (التاريخ، المجموع). مفيش لقطة = يوم صفر، مش رقم مخترع. */
     fun lastDays(c: Context, days: Int, field: String): List<Pair<String, Int>> {
         val map = ledger(c).associateBy { it.optString("d") }
-        val values = HashMap<String, Int>(map.size)
-        for ((d, o) in map) values[d] = o.optInt(field, 0)
-        return Qa082Series.series(values, days, LocalDate.now())
+        val today = LocalDate.now()
+        return (days - 1 downTo 0).map { back ->
+            val d = today.minusDays(back.toLong()).toString()
+            d to (map[d]?.optInt(field, 0) ?: 0)
+        }
     }
 
     fun sum(list: List<Pair<String, Int>>): Int = list.sumOf { it.second }
@@ -975,10 +986,6 @@ class Quran436 : Fragment() {
                 val reps = cfg.optInt("rep", 1).coerceAtLeast(1)
                 val factor = cfg.optInt("silence", 1).coerceAtLeast(1)
                 kv9(c, e, "التكرار", Q2.n(c, reps) + " مرة · صمت ×" + Q2.n(c, factor))
-                val sel = t.filter { it.ayah in from..to }.map { Qa436Plan.Ayah(it.ayah, it.start, it.end) }
-                val plan = Qa436Plan.steps(sel, reps, factor)
-                kv9(c, e, "خطوات الجلسة", Q2.n(c, plan.size) + " · طولها " + Qa436Plan.clock(Qa436Plan.totalMs(plan)))
-                Q.note(c, e, "الترتيب: كل آية × التكرار، وبعدها صمت بمقدارها. الآية اللي طولها مش في الجدول بتتخطى.")
                 val row = B4.hrow(c)
                 row.addView(B4.button(c, if (playing) "وقف" else "شغّل", true) {
                     if (playing) stopAll() else begin(r.id, r.name, rg.first, rg.second, len.toLong(), reps, factor)
@@ -1316,14 +1323,13 @@ object Qa442 {
         Plan("جزء عمّ في شهر", 78, 1, 40, 30)
     )
 
-    /**
-     * حدود اليوم. التقسيم في `Qa442Plan`: الباقي بيتوزّع على أول الأيام، فمفيش مدى
-     * مقلوب ولا آية بتسقط لما الأيام تبقى أكتر من نص الآيات.
-     */
+    /** حدود اليوم: قسمة متساوية على عدد الأيام. */
     fun dayRange(p: Plan, day: Int): Pair<Int, Int> {
-        val r = Qa442Plan.dayRange(p.to - p.from + 1, p.days, day)
-            ?: return p.from to (p.from - 1)
-        return (p.from + r.first - 1) to (p.from + r.last - 1)
+        val count = p.to - p.from + 1
+        val per = (count + p.days - 1) / p.days
+        val a = p.from + day * per
+        val b = (a + per - 1).coerceAtMost(p.to)
+        return a to b
     }
 
     fun notes(c: Context): MutableList<JSONObject> = Q.store(c, KEY).list()

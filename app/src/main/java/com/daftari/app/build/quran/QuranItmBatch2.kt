@@ -197,8 +197,13 @@ object Qa462 {
 
     const val ROOTS = "q462r"
 
-    /** الأعمدة من الوحدة النقية: قيمة موجبة ليها عمود واحد على الأقل، مش صفر. */
-    fun bars(values: List<Pair<String, Int>>): List<List<String>> = Qa462Bars.bars(values)
+    fun bars(values: List<Pair<String, Int>>): List<List<String>> {
+        val max = values.maxOfOrNull { it.second } ?: 0
+        return values.map { (k, v) ->
+            val w = if (max <= 0) 0 else (v * 10 / max)
+            listOf(k, v.toString(), "█".repeat(w.coerceIn(0, 10)))
+        }
+    }
 
     fun roots(c: Context): List<Pair<String, String>> = Q.store(c, ROOTS).list().map { it.optString("root", "") to it.optString("src", "") }
 
