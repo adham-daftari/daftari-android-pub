@@ -21,12 +21,22 @@ object Hadith2 {
         val displayNote: String?
     )
 
-    val BOOKS = listOf("bukhari", "muslim")
+    // ٢٠ ديسمبر ٢٠٢٦ — الخمسة الباقيين اتوصلوا: كانوا في `hadith/` ومفيش `library2/<id>.json`
+    // ولا معرّف في القايمة دي، فالقارئ ما كانش بيشوفهم خالص (٢١٬٠٤٢ حديث بلا قارئ).
+    val BOOKS = listOf("bukhari", "muslim", "abudawud", "tirmidhi", "nasai", "ibnmajah", "malik")
 
     // خريطة صريحة: المعرّف غير المعروف بيرجّع نص صريح، مش اسم كتاب تاني.
     // قبل كده `else` كان بيرجّع «صحيح مسلم» لأي معرّف مش bukhari — يعني أول كتاب جديد
     // كان هيظهر باسم كتاب تاني. مصدر الحديث ميتخمّنش.
-    private val TITLES = mapOf("bukhari" to "صحيح البخاري", "muslim" to "صحيح مسلم")
+    private val TITLES = mapOf(
+        "bukhari" to "صحيح البخاري",
+        "muslim" to "صحيح مسلم",
+        "abudawud" to "سنن أبي داود",
+        "tirmidhi" to "جامع الترمذي",
+        "nasai" to "سنن النسائي",
+        "ibnmajah" to "سنن ابن ماجه",
+        "malik" to "موطأ مالك"
+    )
     // 19 ديسمبر 2026: `Rec.book` بقى المعرّف (`bukhari`) مش الاسم. قبل كده كان بيتحوّل هنا
     // لاسم، وبعدين الشاشات بتنادي `bookTitle` عليه تاني → «كتاب غير معروف». التحويل مرة واحدة.
     // الاختبارات كانت أصلًا بتبني `Rec("bukhari", …)` بالمعرّف، فالكود هو اللي كان شاذ.
