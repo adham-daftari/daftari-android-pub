@@ -254,18 +254,13 @@ class QItm0177 : Fragment() {
     private var clock: android.widget.TextView? = null
     private var startedAt = 0L
 
-    private fun minutes(c: Context): Int = (W.get(c, "q177_min", "15").toIntOrNull() ?: 15).coerceIn(1, 180)
+    private fun minutes(c: Context): Int = Qa177Timer.minutes(W.get(c, "q177_min", "15"))
 
-    private fun fmt(ms: Long): String {
-        val s = (ms / 1000L).coerceAtLeast(0L)
-        val mm = s / 60
-        val ss = s % 60
-        return (if (mm < 10) "0" else "") + mm + ":" + (if (ss < 10) "0" else "") + ss
-    }
+    private fun fmt(ms: Long): String = Qa177Timer.clock(ms)
 
     private fun tick() {
         val tv = clock ?: return
-        val remain = if (running) (leftMs - (System.currentTimeMillis() - startedAt)).coerceAtLeast(0L) else leftMs
+        val remain = if (running) Qa177Timer.remaining(leftMs, System.currentTimeMillis() - startedAt) else leftMs
         tv.text = Q2.t(tv.context, fmt(remain))
         if (running && remain <= 0L) { running = false; tv.setTextColor(B4.bad(tv.context)) }
     }

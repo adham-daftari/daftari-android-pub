@@ -63,21 +63,8 @@ object Qa531 {
         return out
     }
 
-    /** خلية برايل من النقاط (1..6) — التحويل رياضة Unicode، والنقاط من الجدول. */
-    fun cell(dots: String): String {
-        var bits = 0
-        for (ch in dots) {
-            when (ch) {
-                '1' -> bits = bits or 0x01
-                '2' -> bits = bits or 0x02
-                '3' -> bits = bits or 0x04
-                '4' -> bits = bits or 0x08
-                '5' -> bits = bits or 0x10
-                '6' -> bits = bits or 0x20
-            }
-        }
-        return if (bits == 0) "" else String(Character.toChars(0x2800 + bits))
-    }
+    /** خلية برايل من النقاط (1..6) — التحويل في `Qa531Braille` عشان يتقاس. */
+    fun cell(dots: String): String = Qa531Braille.cell(dots)
 
     /** حرف → خلية، من الجدول المحمّل فقط. لو الحرف مش في الجدول بيرجع null. */
     fun of(c: Context, ch: String): String? {
@@ -183,10 +170,9 @@ object Qa532 {
         st.clear(); st.add(o)
     }
 
-    /** وصف جاهز للقارئ — بيتحط في contentDescription. */
-    fun describe(step: Int, total: Int, sura: String, aya: Int, playing: Boolean): String {
-        return "الخطوة " + step + " من " + total + " · سورة " + sura + " · آية " + aya + " · " + (if (playing) "التلاوة شغالة" else "التلاوة واقفة")
-    }
+    /** وصف جاهز للقارئ — بيتحط في contentDescription (النص في `Qa532Nav`). */
+    fun describe(step: Int, total: Int, sura: String, aya: Int, playing: Boolean): String =
+        Qa532Nav.describe(step, total, sura, aya, playing)
 }
 
 class Quran532 : Fragment() {

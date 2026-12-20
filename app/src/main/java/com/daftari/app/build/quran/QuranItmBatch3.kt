@@ -380,87 +380,26 @@ class Quran519 : Fragment() {
  */
 object Qa521 {
 
-    private val EXP = IntArray(512)
-    private val LOG = IntArray(256)
+    /**
+     * الرياضيات في `Qa521Shamir` (وحدتها مقيسة بتست). **دي كانت فيها عيب:**
+     * الجدول كان مبني على المولّد 2 اللي مداره ٥١ عنصر بس في سياسة 0x11b، فالضرب
+     * كان غلط و`combine` ما كانش بيرجّع السرّ — القفل ما بيتفتحش. اتصلح واتقاس.
+     */
+    fun mul(a: Int, b: Int): Int = Qa521Shamir.mul(a, b)
 
-    init {
-        var x = 1
-        for (i in 0 until 255) {
-            EXP[i] = x
-            LOG[x] = i
-            x = x shl 1
-            if (x and 0x100 != 0) x = x xor 0x11b
-        }
-        for (i in 255 until 512) EXP[i] = EXP[i - 255]
-    }
+    fun div(a: Int, b: Int): Int = Qa521Shamir.div(a, b)
 
-    fun mul(a: Int, b: Int): Int = if (a == 0 || b == 0) 0 else EXP[LOG[a] + LOG[b]]
-
-    fun div(a: Int, b: Int): Int = if (a == 0) 0 else EXP[(LOG[a] - LOG[b] + 255) % 255]
-
-    /** سرّ → n جزء، أي k منهم بيرجّعوه. كل جزء: (x, بايتات). */
+    /** سرّ → n جزء، أي k منهم بيرجّعوه. */
     fun split(secret: ByteArray, n: Int, k: Int): List<Pair<Int, ByteArray>> {
-        require(n in 1..255 && k in 1..n)
         val rnd = SecureRandom()
-        val shares = ArrayList<Pair<Int, ByteArray>>()
-        for (i in 1..n) shares.add(i to ByteArray(secret.size))
-        for (b in secret.indices) {
-            val coeff = IntArray(k)
-            coeff[0] = secret[b].toInt() and 0xff
-            for (j in 1 until k) coeff[j] = rnd.nextInt(256)
-            for (i in 1..n) {
-                var acc = 0
-                var pow = 1
-                for (j in 0 until k) {
-                    acc = acc xor mul(coeff[j], pow)
-                    pow = mul(pow, i)
-                }
-                shares[i - 1].second[b] = acc.toByte()
-            }
-        }
-        return shares
+        return Qa521Shamir.split(secret, n, k) { rnd.nextInt(256) }
     }
 
-    /** أجزاء (x, بايتات) → السرّ، بضرب لاجرانج عند ٠. */
-    fun combine(shares: List<Pair<Int, ByteArray>>): ByteArray? {
-        if (shares.isEmpty()) return null
-        val len = shares[0].second.size
-        val out = ByteArray(len)
-        for (b in 0 until len) {
-            var acc = 0
-            for (i in shares.indices) {
-                val xi = shares[i].first
-                var num = 1
-                var den = 1
-                for (j in shares.indices) {
-                    if (i == j) continue
-                    val xj = shares[j].first
-                    num = mul(num, xj)
-                    den = mul(den, xi xor xj)
-                }
-                val li = div(num, den)
-                acc = acc xor mul(shares[i].second[b].toInt() and 0xff, li)
-            }
-            out[b] = acc.toByte()
-        }
-        return out
-    }
+    fun combine(shares: List<Pair<Int, ByteArray>>): ByteArray? = Qa521Shamir.combine(shares)
 
-    fun hex(b: ByteArray): String {
-        val sb = StringBuilder()
-        for (x in b) { val h = x.toInt() and 0xff; if (h < 16) sb.append('0'); sb.append(Integer.toHexString(h)) }
-        return sb.toString()
-    }
+    fun hex(b: ByteArray): String = Qa521Shamir.hex(b)
 
-    fun unhex(s: String): ByteArray? {
-        val t = s.trim()
-        if (t.length % 2 != 0 || t.isEmpty()) return null
-        return try {
-            val out = ByteArray(t.length / 2)
-            for (i in out.indices) out[i] = t.substring(i * 2, i * 2 + 2).toInt(16).toByte()
-            out
-        } catch (e: Throwable) { null }
-    }
+    fun unhex(s: String): ByteArray? = Qa521Shamir.unhex(s)
 }
 
 class Quran521 : Fragment() {

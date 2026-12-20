@@ -365,6 +365,56 @@ if n7 < 14:
     b28.append("عدد التستات " + str(n7) + " أقل من ١٤")
 check("B28", not b28, "تست الدفعة السادسة (" + str(n7) + " تست) " + str(b28))
 
+# ── B29..B31 · ٠٥٢١ · ٠٥٣١ · ٠٥٣٢ · ٠١٧٧
+mods6 = {
+    "StreamBQ521Shamir.kt": ["fun mul(", "fun div(", "fun split(", "fun combine(", "fun xtime("],
+    "StreamBQ531Braille.kt": ["fun cell(", "fun cellOrNull(", "fun of("],
+    "StreamBQ532Nav.kt": ["fun describe(", "fun state("],
+    "StreamBQ177Timer.kt": ["fun clock(", "fun remaining(", "fun finished(", "fun minutes("],
+}
+missing6 = []
+for name, fns in mods6.items():
+    s = read(QURAN / name)
+    if not s:
+        missing6.append(name + " (مش موجود)")
+        continue
+    for fn in fns:
+        if fn not in s:
+            missing6.append(name + " بلا " + fn.strip())
+check("B29", not missing6, "وحدات الدفعة السابعة " + str(missing6))
+
+b30 = []
+s3 = read(QURAN / "QuranItmBatch3.kt")
+if "Qa521Shamir.combine(" not in s3:
+    b30.append("٠٥٢١ القفل مش على الحقل المصحَّح")
+if "Qa521Shamir.split(" not in s3:
+    b30.append("٠٥٢١ التقسيم مش من الوحدة")
+s4 = read(QURAN / "QuranItmBatch4.kt")
+if "Qa531Braille.cell(" not in s4:
+    b30.append("٠٥٣١ الخلية مش من الوحدة")
+if "Qa532Nav.describe(" not in s4:
+    b30.append("٠٥٣٢ الوصف مش من الوحدة")
+s7b = read(QURAN / "QuranBatch7.kt")
+if "Qa177Timer.clock(" not in s7b:
+    b30.append("٠١٧٧ العرض مش من الوحدة")
+if "Qa177Timer.remaining(" not in s7b:
+    b30.append("٠١٧٧ المتبقي مش من الوحدة")
+check("B30", not b30, "٠٥٢١ + ٠٥٣١ + ٠٥٣٢ + ٠١٧٧ مربوطين " + str(b30))
+
+t8 = read(ROOT / "app/src/test/java/com/daftari/app/StreamBQuranTest8.kt")
+b31 = []
+if not t8:
+    b31.append("ملف تست الدفعة السابعة مش موجود")
+for obj in ["Qa521Shamir", "Qa531Braille", "Qa532Nav", "Qa177Timer"]:
+    if obj not in t8:
+        b31.append("مفيش تست لـ" + obj)
+if "anyKOfNSharesRebuildTheSecret" not in t8:
+    b31.append("مفيش تست لدورة k-من-n")
+n8 = len(re.findall(r"@Test\b", t8))
+if n8 < 12:
+    b31.append("عدد التستات " + str(n8) + " أقل من ١٢")
+check("B31", not b31, "تست الدفعة السابعة (" + str(n8) + " تست) " + str(b31))
+
 # ── B6 · المسارات لسه موجودة
 routes = read(SRC / "ui/doors/Routes.kt")
 body = routes[routes.index("else when (id)"):] if "else when (id)" in routes else routes
