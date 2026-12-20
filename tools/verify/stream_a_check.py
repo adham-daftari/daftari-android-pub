@@ -102,6 +102,36 @@ def check_row(root, row, existing_routes, manifest_ids, routes_md):
     elif not re.search(r'^\|\s*`?%s`?\s*\|[^\n]*%s' % (re.escape(rid), re.escape(row['cls'])), routes_md, re.M):
         errs.append('route: %s مش في Routes.kt ولا مسجّل في %s بنفس الكلاس' % (rid, ROUTES_MD))
 
+    # 7 · «بتحفظ» لازم تبقى حقيقة: قراءة من مخزن وكتابة فيه. زرار بيغيّر View بس مش شاشة.
+    store_decl = (row.get('store') or '').strip()
+    if store_decl:
+        # الكتابة المقصودة: كتابة على المخزن نفسه، مش أي `.put(` على JSONObject عابر.
+        WRITE = (r'(?:store\([^)]*\)\.(?:update|add|remove|save|setRaw)\(|'
+                 r'S\.store\([^)]*\)\.(?:update|add|remove|save|setRaw)\(|'
+                 r'SA\.set[ISB]\(|S\.prefs\([^)]*\)\.put|'
+                 r'\.bump\(\)|FastLog\.toggle\()')
+        READ = r'\.(?:get|getInt|getB|getBool|getString|list|raw|days|today|week|donePages|i|s|b)\s*\('
+        if not re.search(WRITE, src):
+            errs.append('store: المانيفست بيقول بتحفظ، ومفيش أي كتابة في مخزن')
+        if not re.search(READ, src):
+            errs.append('store: مفيش أي قراءة من مخزن')
+        # «بتحفظ» معناها إن **ضغطة** بتكتب. موك-أب فيه أزرار ومفيش كتابة جواها هو العيب اللي بنمنعه.
+        # نقاط التفاعل في الشجرة دي: setOnClickListener · B4.button · SB.action · S.ask · S.confirm.
+        click_write = False
+        for m in re.finditer(r'(?:setOnClickListener|B4\.button\(|SB\.action\(|S\.ask\(|S\.confirm\(|S\.seg\()', src):
+            window = src[m.start():m.start() + 900]
+            if re.search(WRITE, window):
+                click_write = True
+                break
+        if not click_write:
+            errs.append('store: مفيش زرار بيكتب في المخزن (الكتابة مش جوه أي ضغطة)')
+        # المفتاح المعلَن لازم يبان في الملف: «بتحفظ في X» لازم يكون X مكتوب فعلًا.
+        mech, _, prefix = store_decl.partition(':')
+        if mech and mech not in src:
+            errs.append('store: الآلية المعلَنة «%s» مش مستخدمة في الملف' % mech)
+        if prefix and prefix not in src:
+            errs.append('store: بادئة المفاتيح «%s» مش موجودة في الملف' % prefix)
+
     lits = arabic_literals(src)
     if len(lits) < 6:
         errs.append('content: %d نص عربي بس (المطلوب ٦)' % len(lits))

@@ -80,6 +80,12 @@ jobs:
       - name: Route coverage guard
         run: python3 tools/verify/check_route_coverage.py
 
+      # ٢٠٢٦/١٢/٢٠ — بوابة Stream A: أي شاشة «بتحفظ» على كائن عابر بدل المخزن، أو
+      # مالهاش كتابة جوّه نقطة تفاعل، بتوقف البناء. ده اللي كان بيخلي ١٩ شاشة
+      # شكلها شغالة ومفيش زرار فيها بيعمل حاجة.
+      - name: Stream A screens gate
+        run: python3 tools/verify/stream_a_check.py
+
       - name: Assemble debug
         run: gradle --no-daemon --stacktrace :app:assembleDebug
 

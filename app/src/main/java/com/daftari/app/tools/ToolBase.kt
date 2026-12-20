@@ -82,7 +82,9 @@ object T {
     // ⚠ متضيفش مفتاح هنا قبل ما يكون فيه **كاتب وقارئ** في الشجرة. مفتاح محمي في النسخة
     // الاحتياطية ومفيش شاشة بتكتبه = تعليق بيدّعي حماية بيانات مفيش بيانات.
     // (`"meeting_list"` كان هنا لحد ١٦ ديسمبر ٢٠٢٦ — شاشته `MeetingListScreen` مش في الشجرة.)
-    val STORE_KEYS = listOf("ledger", "journal_dua", "journal_note", "journal_goal", "family", "qada", "fastlog", "cards")
+    // ٢٠٢٦/١٢/٢٠ — `s69_goals` (S69 أهدافي): من غيره الأهداف بتفضل بعد قفل التطبيق
+    // وبتضيع مع استرجاع نسخة احتياطية.
+    val STORE_KEYS = listOf("ledger", "journal_dua", "journal_note", "journal_goal", "family", "qada", "fastlog", "cards", "s69_goals")
 
     // ---- سجل أفعال الإشعارات والعدّادات اليومية ----
     fun logAction(ctx: Context, kind: String, n: Int = 1, date: String = today()) {

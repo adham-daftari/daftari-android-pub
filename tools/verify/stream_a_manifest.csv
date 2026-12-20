@@ -1,4 +1,4 @@
-item,route,cls,path,label,where
+item,route,cls,path,label,where,store
 ADHKAR-SECTIONS,AdhkarSections,AdhkarSectionsScreen,com/daftari/app/library/AdhkarSectionsScreen.kt,أبواب الأذكار,العبادة
 KNOW-07,K07Rulings,K07Rulings,com/daftari/app/blk2/know/K07Rulings.kt,الأقوال الفقهية,العلم
 QURAN-049,Quran049,Quran049,com/daftari/app/build/quran/QuranBatch9.kt,القاموس,القرآن
@@ -7,3 +7,5 @@ QURAN-078,Quran078,Quran078,com/daftari/app/build/quran/QuranBatch9.kt,لغة ا
 QURAN-082,Quran082,Quran082,com/daftari/app/build/quran/QuranBatch9.kt,ميزان الحسنات,العبادة
 QURAN-442,Quran442,Quran442,com/daftari/app/build/quran/QuranBatch9.kt,خطط التدبر,القرآن
 TEXTS-01,TextsScreen,TextsScreen,com/daftari/app/library/TextsScreen.kt,عن النصوص,العلم
+S69-01,S69Goals,S69Goals,com/daftari/app/build/sys/S69Goals.kt,أهدافي,اليوم,S.store:s69_
+S70-01,S70Week,S70Week,com/daftari/app/build/sys/S70Week.kt,أسبوعي الإيماني,العبادة,SA.setI:s70_
