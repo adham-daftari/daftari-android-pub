@@ -93,7 +93,7 @@ object M {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 .apply { topMargin = com.daftari.app.build.blk4.B4.dp(c, 14) }
         }
-        box.addView(com.daftari.app.build.blk4.B4.text(c, LIMITS_TEXT, 11f, com.daftari.app.build.blk4.B4.muted(c)))
+        box.addView(com.daftari.app.build.blk4.B4.text(c, LIMITS_TEXT, 11f, com.daftari.app.build.blk4.B4.muted(c, B4.Pal.NEW)))
         parent.addView(box)
     }
 
@@ -198,24 +198,24 @@ object M {
 
     /** كارت بعنوان فرعي وأيقونة */
     fun section(c: Context, col: LinearLayout, title: String, sub: String = "", glyph: String = ""): LinearLayout {
-        val card = B4.card(c, col)
-        if (title.isNotBlank()) B4.cardHead(c, card, title, sub, glyph)
+        val card = B4.card(c, col, p = B4.Pal.NEW)
+        if (title.isNotBlank()) B4.cardHead(c, card, title, sub, glyph, B4.Pal.NEW)
         return card
     }
 
     /** صف قيمة: عنوان على اليمين ومبلغ على الشمال */
     fun kv(c: Context, card: LinearLayout, label: String, value: String, bold: Boolean = false, color: Int? = null) {
         B4.hr(c, card, 4, 4)
-        B4.row(c, card, label, "", B4.text(c, value, if (bold) 15f else 13f, color ?: B4.ink(c), bold = bold))
+        B4.row(c, card, label, "", B4.text(c, value, if (bold) 15f else 13f, color ?: B4.ink(c, B4.Pal.NEW), bold = bold), p = B4.Pal.NEW)
     }
 
     /** سطر شرح صغير جوه الكارت */
     fun note(c: Context, card: LinearLayout, s: String) {
-        card.addView(B4.text(c, s, 10.5f, B4.muted(c)).apply { setPadding(0, B4.dp(c, 6), 0, 0) })
+        card.addView(B4.text(c, s, 10.5f, B4.muted(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 6), 0, 0) })
     }
 
     fun emptyState(c: Context, card: LinearLayout, s: String) {
-        card.addView(B4.text(c, s, 12f, B4.muted(c)).apply {
+        card.addView(B4.text(c, s, 12f, B4.muted(c, B4.Pal.NEW)).apply {
             gravity = Gravity.CENTER
             setPadding(0, B4.dp(c, 16), 0, B4.dp(c, 16))
         })

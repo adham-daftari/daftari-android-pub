@@ -26,8 +26,22 @@ object B4 {
     // المطلوب عند الدمج: navy → R.color.c_bg (#0A1224) · cream → R.color.c_card (#F8F1E0)
     // · gold → R.color.c_gold (#C9A227) · blue → R.color.c_lapis (#1E3A6E).
     // لحد ما توكنات design_tokens.xml تبقى موجودة، القيم الحالية هي أقرب توكنات c_* متاحة.
-    fun navy(c: Context) = c.getColor(R.color.c_0b1b3a)
-    fun cream(c: Context) = c.getColor(R.color.c_fbf6e9)
+    /**
+     * ٢٠ ديسمبر ٢٠٢٦ — **لوحة مزدوجة**: الشاشات اللي بتستدعي `B4` مباشرة (منها ١٠ مصمّمة)
+     * بتفضل على [Pal.OLD] بالحرف، والـkits بتاعة العائلات الكبيرة (`M` · `S` · `Q`) بتنادي
+     * بـ[Pal.NEW] اللي بيقرا توكنات التصميم (`design_tokens.xml` · نفس قيم `DesignTokens`).
+     * الافتراضي `OLD` مش تفصيلة: أي موضع قديم بلا بارامتر سلوكه ما بيتغيّرش.
+     *
+     * **اللي مش محوّل وليه (مقيس):** `gold` = `gold_text` نهاري #0F3D2E على الورق ١١٫٣:١ —
+     * أقرب توكن ذهبي #C9A227 بيدي ٢٫١٥:١ و#8D6A18 بيدي ٤٫٤٣:١، يعني التحويل بيوحّش النص.
+     * و`line` فاصل مش لون نص، و`ok`/`bad` ألوان حالة، فالتلاتة بيفضلوا زي ما هما.
+     */
+    enum class Pal { OLD, NEW }
+
+    private fun pick(p: Pal, old: Int, nu: Int) = if (p == Pal.NEW) nu else old
+
+    fun navy(c: Context, p: Pal = Pal.OLD) = pick(p, c.getColor(R.color.c_0b1b3a), c.getColor(R.color.c_bg))
+    fun cream(c: Context, p: Pal = Pal.OLD) = pick(p, c.getColor(R.color.c_fbf6e9), c.getColor(R.color.c_card))
     /**
      * ٢٠٢٦/١٢/٢٠ — `gold` كان `#C9A227` وبيتستخدم **لون نص** في ٢٩٢ موضع.
      * على الورق `#FBF6E9` ده تباين ٢٫١٣:١ — أقل من AA بكتير (عيب المراجع البصري).
@@ -36,11 +50,12 @@ object B4 {
      */
     fun gold(c: Context) = c.getColor(R.color.gold_text)
     fun goldFill(c: Context) = c.getColor(R.color.c_c9a227)
-    fun blue(c: Context) = c.getColor(R.color.c_24446e)
-    fun ink(c: Context) = c.getColor(R.color.c_10253f)
-    fun muted(c: Context) = c.getColor(R.color.c_6b7280)
+    fun blue(c: Context, p: Pal = Pal.OLD) = pick(p, c.getColor(R.color.c_24446e), c.getColor(R.color.c_lapis))
+    fun ink(c: Context, p: Pal = Pal.OLD) = pick(p, c.getColor(R.color.c_10253f), c.getColor(R.color.c_ink))
+    // muted على الكارت: القديم ٤٫٤٨:١ (تحت AA) → `c_ink2` بيدي ٦٫٦٠:١.
+    fun muted(c: Context, p: Pal = Pal.OLD) = pick(p, c.getColor(R.color.c_6b7280), c.getColor(R.color.c_ink2))
     fun line(c: Context) = c.getColor(R.color.c_e8e1d4)
-    fun soft(c: Context) = c.getColor(R.color.c_f2ede3)
+    fun soft(c: Context, p: Pal = Pal.OLD) = pick(p, c.getColor(R.color.c_f2ede3), c.getColor(R.color.c_cream2))
     fun ok(c: Context) = c.getColor(R.color.c_2e7d4f)
     fun bad(c: Context) = c.getColor(R.color.c_9b2c2c)
     fun onNavySoft(c: Context) = c.getColor(R.color.c_9fcbe4)
@@ -67,7 +82,7 @@ object B4 {
     /** «الأحد 4 رجب 1448 هـ · القاهرة» — محسوبة من تاريخ الجهاز وإعداد المدينة، مش مكتوبة. */
     fun dateLine(c: Context): String = com.daftari.app.blk2.B2.dateLine(c)
 
-    fun page(c: Context): Pair<ScrollView, LinearLayout> {
+    fun page(c: Context, p: Pal = Pal.OLD): Pair<ScrollView, LinearLayout> {
         val col = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
@@ -79,7 +94,7 @@ object B4 {
             // النمط مرسوم بالكود (مفيش صورة)، وشدّته من إعداد المستخدم، ومقصوصة عند السقف.
             // ترتيب الطبقات: تدرّج → نمط → محتوى → فينييت.
             background = try { com.daftari.app.build.sys.SysBPatterns.pageBackground(c) }
-                         catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); android.graphics.drawable.ColorDrawable(navy(c)) }
+                         catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); android.graphics.drawable.ColorDrawable(navy(c, p)) }
             // الفينييت فوق المحتوى: `foreground` بيترسم بعد الأبناء وما بياخدش لمس.
             foreground = try { com.daftari.app.build.sys.SysBPatterns.vignette(c) }
                          catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); null }
@@ -136,34 +151,34 @@ object B4 {
         val (sv, col) = page(c); header(c, col, title, sub, date); return sv to col
     }
 
-    fun card(c: Context, col: LinearLayout, goldBorder: Boolean = false): LinearLayout {
+    fun card(c: Context, col: LinearLayout, goldBorder: Boolean = false, p: Pal = Pal.OLD): LinearLayout {
         val box = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            background = rounded(c, cream(c), 22, if (goldBorder) gold(c) else null, 1)
+            background = rounded(c, cream(c, p), 22, if (goldBorder) gold(c) else null, 1)
             setPadding(dp(c, 16), dp(c, 14), dp(c, 16), dp(c, 14))
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(c, 12) }
         }
         col.addView(box); return box
     }
 
-    fun circle(c: Context, glyph: String, size: Int = 44, fill: Int = blue(c), glyphColor: Int = gold(c)): TextView =
+    fun circle(c: Context, glyph: String, size: Int = 44, fill: Int = blue(c), glyphColor: Int = gold(c), p: Pal = Pal.OLD): TextView =
         TextView(c).apply {
             text = glyph; textSize = 17f; gravity = Gravity.CENTER; setTextColor(glyphColor)
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(fill) }
             layoutParams = LinearLayout.LayoutParams(dp(c, size), dp(c, size))
         }
 
-    fun cardHead(c: Context, card: LinearLayout, title: String, sub: String = "", glyph: String = "") {
+    fun cardHead(c: Context, card: LinearLayout, title: String, sub: String = "", glyph: String = "", p: Pal = Pal.OLD) {
         val row = LinearLayout(c).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         val colT = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
-        colT.addView(text(c, title, 17f, ink(c), bold = true))
-        if (sub.isNotBlank()) colT.addView(text(c, sub, 12f, muted(c)).apply { setPadding(0, dp(c, 2), 0, 0) })
+        colT.addView(text(c, title, 17f, ink(c, p), bold = true))
+        if (sub.isNotBlank()) colT.addView(text(c, sub, 12f, muted(c, p)).apply { setPadding(0, dp(c, 2), 0, 0) })
         row.addView(colT, LinearLayout.LayoutParams(0, -2, 1f))
-        if (glyph.isNotBlank()) row.addView(circle(c, glyph), LinearLayout.LayoutParams(dp(c, 44), dp(c, 44)).apply { marginStart = dp(c, 12) })
+        if (glyph.isNotBlank()) row.addView(circle(c, glyph, 44, blue(c, p), gold(c), p), LinearLayout.LayoutParams(dp(c, 44), dp(c, 44)).apply { marginStart = dp(c, 12) })
         card.addView(row)
     }
 
@@ -183,15 +198,15 @@ object B4 {
         parent.addView(v, LinearLayout.LayoutParams(0, -2, weight).apply { marginStart = B4.dp(v.context, gap) })
     }
 
-    fun row(c: Context, card: LinearLayout, title: String, sub: String = "", end: View? = null, titleColor: Int? = null) {
+    fun row(c: Context, card: LinearLayout, title: String, sub: String = "", end: View? = null, titleColor: Int? = null, p: Pal = Pal.OLD) {
         val r = LinearLayout(c).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding(0, dp(c, com.daftari.app.ui.design.Density.padV(c) + 7), 0, dp(c, com.daftari.app.ui.design.Density.padV(c) + 7))
         }
         val colT = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
-        colT.addView(text(c, title, com.daftari.app.ui.design.Density.textSp(c), titleColor ?: ink(c), bold = true))
-        if (sub.isNotBlank()) colT.addView(text(c, sub, 11.5f, muted(c)).apply { setPadding(0, dp(c, 2), 0, 0) })
+        colT.addView(text(c, title, com.daftari.app.ui.design.Density.textSp(c), titleColor ?: ink(c, p), bold = true))
+        if (sub.isNotBlank()) colT.addView(text(c, sub, 11.5f, muted(c, p)).apply { setPadding(0, dp(c, 2), 0, 0) })
         r.addView(colT, LinearLayout.LayoutParams(0, -2, 1f))
         if (end != null) r.addView(end, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(c, 10) })
         card.addView(r)
