@@ -174,7 +174,7 @@ object Qa515 {
     }
 
     /** زكاة الفطر = قيمة الصاع × عدد الأفراد. */
-    fun fitr(saa: Double, people: Int): Double = saa * people
+    fun fitr(saa: Double, people: Int): Double = Qa515Math.fitr(saa, people)
 
     /** نص شرح الصاع — من مصدر محفوظ، وإلا فاضي. */
     fun saaNote(c: Context): String = Q.store(c, NOTE).list().firstOrNull()?.optString("t", "") ?: ""
@@ -226,7 +226,7 @@ class Quran515 : Fragment() {
             B4.button(c, "احسب", false) {
                 Q.ask(c, "زكاة الفطر", listOf("عدد الأفراد" to ""), setOf(0)) { v ->
                     val n = v.firstOrNull()?.toIntOrNull() ?: 0
-                    note = "زكاة الفطر: " + Q.money(c, Qa515.fitr(first.optDouble("saa", 0.0), n)) + " " + first.optString("cur", "")
+                    note = "زكاة الفطر: " + Qa515Math.money(Qa515.fitr(first.optDouble("saa", 0.0), n)) + " " + first.optString("cur", "")
                     reload()
                 }
             }.let { f.addView(it) }

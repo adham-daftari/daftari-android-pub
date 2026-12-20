@@ -561,16 +561,7 @@ class QItm0032 : Fragment() {
     private var step = 0
     private val modes = listOf("إخفاء الآية", "إخفاء الكلمات", "كشف تدريجي")
 
-    private fun masked(text: String): String {
-        if (revealed || mode == 2) {
-            val words = text.split(" ")
-            val n = if (mode == 2) (step).coerceIn(0, words.size) else words.size
-            return words.take(n).joinToString(" ")
-        }
-        if (mode == 0) return "▬▬▬▬▬▬▬▬▬▬"
-        val words = text.split(" ")
-        return words.mapIndexed { i, w -> if (i % 3 == 1) "▬▬▬" else w }.joinToString(" ")
-    }
+    private fun masked(text: String): String = Qa032Mask.masked(text, mode, revealed, step)
 
     private fun card(c: Context, sura: Int, ayah: Int): JSONObject? =
         Q2.store(c, "q32h").list().firstOrNull { it.optInt("sura") == sura && it.optInt("ayah") == ayah }
