@@ -50,11 +50,8 @@ object Qa446 {
 
     /** وصف آية: الرقم بالعربي جوّه الوصف. */
     fun ayahLabel(c: Context, sura: String, n: Int, text: String): String {
-        val num = try {
-            com.daftari.app.U.digits(n.toString(), com.daftari.app.data.Prefs(c).arabicDigits)
-        } catch (e: Throwable) { n.toString() }
-        val body = if (text.length > 80) text.substring(0, 80) + "…" else text
-        return "آية " + num + " من سورة " + sura + ". " + body
+        val ar = try { com.daftari.app.data.Prefs(c).arabicDigits } catch (e: Throwable) { true }
+        return Qa446A11y.label(sura, n, text, ar)
     }
 
     fun gesturesOn(c: Context): Boolean = try {
@@ -69,11 +66,7 @@ object Qa446 {
     }
 
     /** إيماءة → إجراء. */
-    fun gesture(dx: Float): String = when {
-        dx > 60f -> "السابق"
-        dx < -60f -> "التالي"
-        else -> ""
-    }
+    fun gesture(dx: Float): String = Qa446A11y.gesture(dx)
 }
 
 class Quran446 : Fragment() {
