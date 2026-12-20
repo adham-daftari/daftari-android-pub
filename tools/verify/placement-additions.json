@@ -1,0 +1,41 @@
+{
+ "note": "٧ مسارات أضافها Stream A ومكانها في design/placement.json (ريبو المحتوى) لسه مش موجود. الحارس بيفشل عليها في CI. الملف ده هو الباتش اللي لازم يتطبّق على المحتوى.",
+ "why": "placement.json مش في الريبو ده (assets من ريبو daftari-data)، فالإصلاح مش ممكن من هنا.",
+ "screens": [
+  {
+   "id": "AdhkarSections",
+   "door": "dhikr",
+   "order": 930
+  },
+  {
+   "id": "K07Rulings",
+   "door": "knowledge",
+   "order": 1050
+  },
+  {
+   "id": "Quran049",
+   "door": "quran",
+   "order": 1200
+  },
+  {
+   "id": "Quran074",
+   "door": "quran",
+   "order": 1210
+  },
+  {
+   "id": "Quran078",
+   "door": "quran",
+   "order": 1220
+  },
+  {
+   "id": "Quran082",
+   "door": "quran",
+   "order": 1230
+  },
+  {
+   "id": "Quran442",
+   "door": "quran",
+   "order": 1240
+  }
+ ]
+}
