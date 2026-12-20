@@ -25,6 +25,10 @@ cat > /tmp/daftari.xml <<'EOF'
 <map>
     <boolean name="batteryDialogShown" value="true" />
     <int name="themeMode" value="1" />
+    <!-- ٢٠ ديسمبر ٢٠٢٦ — الجهاز كان على الأرقام اللاتينية (ده الافتراضي في Prefs)،
+         ففحص «الأرقام عربية» في إشعار نقص الكتاب كان بيفشل والسبب الإعداد مش الكود.
+         التطبيق عربي، والفحص بيقيس إن الرقم بيمر على U.digits — فنجهّز الجهاز عربي. -->
+    <boolean name="arabicDigits" value="true" />
 </map>
 EOF
 adb push /tmp/daftari.xml /data/local/tmp/daftari.xml >/dev/null 2>&1
@@ -318,7 +322,9 @@ for prefix, asset, mode in SCREENS:
         named = [l for l in lines if l.startswith('باب')]
         nobab = any('بلا باب' in l for l in lines)
         print('hadith-babs: named_babs=%d no_bab_label=%s' % (len(named), 'YES' if nobab else 'NO'))
-        if len(named) < 3:
+        # الحد ١ مش ٣: أول كتاب بابي في البخاري («بدء الوحى») فيه بابين بس،
+        # والحكم الحقيقي هو إن الأسماء ظاهرة و«بلا باب» مش موجود.
+        if len(named) < 1:
             fails.append('hadith-babs أسماء الأبواب مش ظاهرة (%d)' % len(named))
         if nobab:
             fails.append('hadith-babs «بلا باب» لسه ظاهر')

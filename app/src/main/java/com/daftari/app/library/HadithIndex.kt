@@ -22,8 +22,12 @@ object HadithIndex {
 
     /** يبني الفهرس مرتّبًا: كتاب ← كتاب بابي ← باب، والأعداد محسوبة من السجلات. */
     fun build(recs: List<Hadith2.Rec>): List<Book> =
+        // ٢٠ ديسمبر ٢٠٢٦ — الترتيب بترتيب `Hadith2.BOOKS` مش بأبجدية المعرّف الإنجليزي.
+        // كان `toSortedMap()` على `id`، فالفهرس كان بيعرض: abudawud · bukhari · ibnmajah ·
+        // malik · muslim · nasai — يعني البخاري مش الأول. ده ترتيب داخلي بان للمستخدم.
         recs.groupBy { it.book }
-            .toSortedMap()
+            .toList()
+            .sortedBy { (id, _) -> Hadith2.BOOKS.indexOf(id).let { if (it < 0) Int.MAX_VALUE else it } }
             .map { (book, bookRecs) ->
                 // ٢٠ ديسمبر ٢٠٢٦ — الترتيب بترتيب المصدر مش أبجديًا.
                 // كان: الكتب البابية بـ`toSortedMap()` والأبواب بـ`compareBy { it.name }` —
