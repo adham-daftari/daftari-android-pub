@@ -106,7 +106,11 @@ class HadithIndexScreen : Fragment() {
         val k = kitab
         if (k == null) {
             for (kb in index.kitabs) {
-                col.addView(Ui.button(ctx, kb.name + "  (" + n(kb.total, prefs) + " · " + n(kb.babs.size, prefs) + " بابًا)") {
+                // ٢١ ديسمبر ٢٠٢٦ — «(٧ · ٢ بابًا)» كان ملتبس: الرقمين جنب بعض بفاصل في سياق RTL
+                // بيتقروا مقلوبين (صاحب التطبيق قراها «٢٠ · ٧»). الكلمات بتشيل الالتباس.
+                val hCount = com.daftari.app.ArCount.count(kb.total.toLong(), "حديث واحد", "حديثان", "أحاديث", "حديثًا", prefs.arabicDigits)
+                val bCount = com.daftari.app.ArCount.count(kb.babs.size.toLong(), "باب واحد", "بابان", "أبواب", "بابًا", prefs.arabicDigits)
+                col.addView(Ui.button(ctx, kb.name + "  (" + hCount + " · " + bCount + ")") {
                     kitab = kb.name; bab = null; draw()
                 })
             }

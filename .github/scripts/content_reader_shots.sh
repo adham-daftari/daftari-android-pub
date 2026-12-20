@@ -317,6 +317,14 @@ for prefix, asset, mode in SCREENS:
         print('hadith-book: ' + ' '.join('%s=%s' % (k, 'YES' if v else 'NO') for k, v in checks.items()))
         if not all(checks.values()):
             fails.append('hadith-book ' + ','.join(k for k, v in checks.items() if not v))
+    if prefix in ('hadith-babs', 'hadith-book'):
+        # ٢١ ديسمبر ٢٠٢٦ — الحكم كان بيقول arabic_digits=YES على إشعار واحد بس، والباقي
+        # مش مفحوص. الشاشة كلها لازم تكون بأرقام عربية: أي رقم لاتيني = FAIL.
+        joined = ' '.join(lines)
+        latin = re.findall(r'[0-9]', joined)
+        print('%s: latin_digits=%d' % (prefix, len(latin)))
+        if latin:
+            fails.append('%s أرقام لاتينية على الشاشة (%d)' % (prefix, len(latin)))
     if prefix == 'hadith-babs':
         # الدليل: أسماء أبواب حقيقية بترتيبها، مش «بلا باب».
         named = [l for l in lines if l.startswith('باب')]
