@@ -29,7 +29,10 @@ jobs:
     # والتراخيص والمحاكي شايفين 17 من غير أي تصدير أو ترتيب خطوات. وGradle بياخد 11
     # من `env` بتاع خطواته هو (تحت). الـrunner بيوفّر JAVA_HOME_17_X64 جاهز.
     env:
-      JAVA_HOME: ${{ env.JAVA_HOME_17_X64 }}
+      # مسار ثابت مش متغيّر: `JAVA_HOME_17_X64` مش مضمون إنه موجود على الرانر
+      # (اللوج بيوري JAVA_HOME وJAVA_HOME_11_X64 بس). المسار ده **متأكد** لأنه طلع
+      # في تشغيل فعلي: SDK_JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64
+      JAVA_HOME: /usr/lib/jvm/temurin-17-jdk-amd64
       SKIP_JDK_VERSION_CHECK: '1'
     steps:
       # مع `workflow_run` الـcheckout لازم يكون على بصمة اللي فتح الجولة، مش على رأس الفرع.
