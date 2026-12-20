@@ -292,6 +292,26 @@ class AdhkarBabScreen : Fragment() {
                 }
                 card.addView(srcRow)
             }
+            // ٢٠ ديسمبر ٢٠٢٦ — سطر الدرجة (قاعدة صاحب التطبيق):
+            // البخاري ومسلم: مفيش سطر خالص — الكتاب نفسه هو الحكم، وكتابة «صحيح» بتوهم
+            //   إن ده حكم حد.
+            // غيرهم: الدرجة **وقائلها** لما تكون في البيانات؛ وإلا «الدرجة تحت المراجعة»
+            //   بخط واضح مش باهت، لأنها معلومة المستخدم بيبني عليها.
+            val gradeLine = when {
+                e.source.contains("البخاري") || e.source.contains("مسلم") -> ""
+                e.grade.isNotBlank() && e.grader.isNotBlank() -> e.grade + " — " + e.grader
+                e.grade.isNotBlank() -> e.grade + " — القائل مش متحقق"
+                else -> "الدرجة تحت المراجعة"
+            }
+            if (gradeLine.isNotBlank()) {
+                card.addView(TextView(ctx).apply {
+                    text = gradeLine
+                    textSize = 11f
+                    gravity = Gravity.RIGHT
+                    setTextColor(ctx.resources.getColor(R.color.heading, null))
+                    setPadding(0, dp(2), 0, 0)
+                })
+            }
             col.addView(card)
 
             // عدّ الذكر بالضغط (١٧ ديسمبر ٢٠٢٦): العدّ كان ضايع — مفيش كاتب للمفتاح.

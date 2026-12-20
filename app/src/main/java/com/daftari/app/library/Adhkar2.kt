@@ -50,7 +50,14 @@ object Adhkar2 {
          * وv27 بتحطّه للـ١٦ اللي عدّهم ضايع. الشاشة **مابتضيفش سطر وهو فاضي**،
          * وبتعرضه أول ما يوصل — من غير أي تعديل كود تاني.
          */
-        val countNote: String = ""
+        val countNote: String = "",
+        /**
+         * ٢٠ ديسمبر ٢٠٢٦ — الدرجة وقائلها. قاعدة صاحب التطبيق: البخاري ومسلم الصحة عندهم
+         * ضمنية وما بيتكتبش «صحيح»؛ وغيرهم لازم درجة **وقائلها**؛ واللي مش متحقق
+         * بيتعرض «الدرجة تحت المراجعة» ومش بيتحسب صحيح بالتقادم.
+         */
+        val grade: String = "",
+        val grader: String = ""
     ) {
         /** النص اللي بيتعرض فعلًا: المتن، وإلا الحكاية. */
         val displayText: String get() = if (text.isNotBlank()) text else context
@@ -191,7 +198,9 @@ object Adhkar2 {
                             context = cleanText(e.optString("context")),
                             displayNote = cleanText(e.optString("display_note_ar")),
                             instruction = cleanText(e.optString("chapter_instruction")),
-                            countNote = cleanText(e.optString("count_note"))
+                            countNote = cleanText(e.optString("count_note")),
+                            grade = cleanText(e.optString("grade")),
+                            grader = cleanText(e.optString("grader"))
                         )
                     )
                 }
