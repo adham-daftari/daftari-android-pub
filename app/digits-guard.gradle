@@ -215,4 +215,7 @@ tasks.register('verifyCodeLeak') {
     }
 }
 
-tasks.matching { it.name == 'check' }.configureEach { dependsOn 'verifyCodeLeak' }
+// ٢٠ ديسمبر ٢٠٢٦ — الربط على assembleDebug كمان، مش check بس.
+// الدليل: حقنت Doors.kt:DoorFragment في سطر عرض والبناء طلع أخضر — الحارس ما اشتغلش.
+// الحارس اللي مش بيتشغّل هو كود مش حارس.
+tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'verifyCodeLeak' }
