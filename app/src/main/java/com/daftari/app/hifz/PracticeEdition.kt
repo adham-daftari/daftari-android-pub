@@ -8,7 +8,10 @@ import java.util.Locale
 internal data class PracticeEdition(val id: String, val pages: Int) {
     companion object {
         fun load(context: Context): PracticeEdition {
-            val bytes = context.assets.open("ship_1080/manifest.json").use { it.readBytes() }
+            // ٢٠ ديسمبر ٢٠٢٦ — قراءة المانيفست بلا catch = كراش عند فتح المصحف.
+            // الفشل بيرجّع نسخة افتراضية (٦٠٤ صفحة) وبيتسجل، مش بيوقّع الشاشة.
+            val bytes = try { context.assets.open("ship_1080/manifest.json").use { it.readBytes() } }
+                        catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); return PracticeEdition("default", com.daftari.app.library.Khatma.TOTAL_PAGES) }
             val rows = JSONArray(bytes.toString(Charsets.UTF_8))
             check(rows.length() == com.daftari.app.library.Khatma.TOTAL_PAGES)
             val actual = context.assets.list("ship_1080").orEmpty().toSet()

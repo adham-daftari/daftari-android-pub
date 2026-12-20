@@ -63,7 +63,11 @@ object TajweedStore {
     private val suraCache = HashMap<Int, List<TajAyah>>()
 
     private fun allLines(ctx: Context): Array<String> = lines ?: synchronized(this) {
-        lines ?: ctx.assets.open("tajweed_hafs.txt").bufferedReader(Charsets.UTF_8).use { it.readLines() }.toTypedArray().also { lines = it }
+        // ٢٠ ديسمبر ٢٠٢٦ — assets.open بلا catch = كراش لو الملف مش في النسخة دي.
+        // الفشل بيرجع مصفوفة فاضية وبيتسجل، فالتجويد بيختفي بدل ما الشاشة تقع.
+        lines ?: (try {
+            ctx.assets.open("tajweed_hafs.txt").bufferedReader(Charsets.UTF_8).use { it.readLines() }.toTypedArray()
+        } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); emptyArray<String>() }).also { lines = it }
     }
 
     fun sura(ctx: Context, suraNum: Int): List<TajAyah> = synchronized(this) {
