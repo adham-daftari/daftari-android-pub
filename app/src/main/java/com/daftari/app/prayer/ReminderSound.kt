@@ -130,16 +130,23 @@ object ReminderSound {
 
     /** مكتبة الأصوات المضمّنة: تُقرأ من assets/sounds/sounds.json. 2026-12-13: المكتبة خرجت من الحزمة، فالقراءة بترجع فاضية بهدوء بدل ما ترمي استثناء كل مرة. */
     data class Snd(val id: String, val name: String, val file: String)
+    // ٢٠ ديسمبر ٢٠٢٦ — السطر واحد والسبب بيتغيّر: `no_file` (الملف مش في الحزمة) ·
+    // `zero_entries` (الملف موجود وفاضي) · `parse:<Exception>` (الملف تالف).
+    // قبل كده كان بيتسجل في حالة `no_file` بس، وحالتين تانيين كانوا بيرجعوا فاضيين بالسكوت.
+    private fun logEmpty(reason: String) {
+        android.util.Log.i("DAFTARI_SOUND", "reminder_sound_library=empty reason=" + reason)
+    }
+
     fun library(ctx: Context): List<Snd> = try {
         val raw = try { ctx.assets.open("sounds/sounds.json").bufferedReader(Charsets.UTF_8).use { it.readText() } }
                   catch (e: java.io.FileNotFoundException) { null }
-        // ١٩ ديسمبر ٢٠٢٦: المكتبة بتترجع فاضية بهدوء لو الملف مش موجود، فكل تنبيهات
-        // الأذكار بتبقى بلا صوت ومحدش عارف ليه. سطر واحد في اللوج بدل الصمت التام.
-        if (raw == null) { android.util.Log.i("DAFTARI_SOUND", "reminder_sound_library=empty"); emptyList() } else {
+        if (raw == null) { logEmpty("no_file"); emptyList() } else {
             val a = JSONObject(raw).getJSONArray("sounds")
-            (0 until a.length()).map { val o = a.getJSONObject(it); Snd(o.getString("id"), o.getString("name"), o.getString("file")) }
+            val out = (0 until a.length()).map { val o = a.getJSONObject(it); Snd(o.getString("id"), o.getString("name"), o.getString("file")) }
+            if (out.isEmpty()) logEmpty("zero_entries")
+            out
         }
-    } catch (e: Throwable) { CrashGuard.log(e); emptyList() }
+    } catch (e: Throwable) { CrashGuard.log(e); logEmpty("parse:" + e.javaClass.simpleName); emptyList() }
     /** الصوت المضمّن المختار لهذا التنبيه (إن اختار المستخدم واحدًا من المكتبة) */
     fun chosenBundled(ctx: Context, kind: String): File? = Prefs(ctx).getS("rs_bid_" + key(kind))?.let { id ->
         try { val out = File(File(ctx.filesDir, "rsound"), "snd_" + id + "." + id.substringAfterLast(".")) ; library(ctx).firstOrNull { it.id == id }?.let { snd ->
