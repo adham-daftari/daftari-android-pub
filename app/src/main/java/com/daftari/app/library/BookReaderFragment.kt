@@ -109,14 +109,17 @@ class BookReaderFragment : Fragment() {
                     t = LibraryCatalogLoader.load(requireContext())?.books
                         ?.firstOrNull { it.id == bookId }?.title ?: bookTitle
                 }
-                store?.indexIdForTitle(t) ?: ""
+                // ١) الجدول المتحقَّق، ٢) مطابقة عنوان كاملة في الفهرس، وإلا مفيش تحويل.
+                LibraryIndexMap.idFor(t) ?: store?.indexIdForTitle(t) ?: ""
             } catch (e: Throwable) { CrashGuard.log(e); "" }
             if (alt.isNotBlank() && alt != bookId) {
                 val n2 = try { store?.bookRecordCount(alt) ?: 0 } catch (e: Throwable) { 0 }
                 if (n2 > 0) { android.util.Log.e("READER_ID", "mapped " + bookId + " -> " + alt + " records=" + n2); bookId = alt; total = n2 }
             }
         }
-        if (total == 0) android.util.Log.e("READER_ID", "not_indexed bookId=" + bookId)
+        if (total == 0) android.util.Log.e("READER_ID", "not_indexed bookId=" + bookId + " title=" + bookTitle)
+        // ٢٠٢٦/١٢/٢٠ — اللوج بيقول **اسم الكتاب اللي اتفتح فعلًا** مش المعرّف بس.
+        android.util.Log.e("READER_TITLE", "bookId=" + bookId + " title=" + bookTitle + " total=" + total)
         // الموضع: من الـarguments لو جاي من نتيجة بحث، وإلا المحفوظ.
         val saved = if (startRecord > 1) startRecord else savedPos()
         offset = (saved - 1).coerceAtLeast(0)

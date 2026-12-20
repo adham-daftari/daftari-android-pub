@@ -285,15 +285,15 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
     fun indexIdForTitle(catalogTitle: String): String {
         val want = normTitle(catalogTitle)
         if (want.length < 4) return ""
-        var best = ""; var bestLen = 0
+        var best = ""
         try {
             readableDatabase.rawQuery("SELECT book_id, book_title FROM records GROUP BY book_id", null).use { c ->
                 while (c.moveToNext()) {
                     val id = c.getString(0) ?: continue
                     val t = normTitle(c.getString(1) ?: continue)
-                    var i = 0
-                    while (i < want.length && i < t.length && want[i] == t[i]) i++
-                    if (i >= 8 && i > bestLen) { bestLen = i; best = id }
+                    // ٢٠٢٦/١٢/٢٠ — **مطابقة كاملة فقط**: البادئة المشتركة كانت ممكن تفتح
+                    // كتاب بمتن كتاب تاني تحت عنوان صح. لو أكتر من مطابق → مفيش تحويل.
+                    if (t == want) { if (best.isEmpty()) best = id else return "" }
                 }
             }
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
