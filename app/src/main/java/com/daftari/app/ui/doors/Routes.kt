@@ -538,6 +538,10 @@ object Routes {
         // ٢٠ ديسمبر ٢٠٢٦ — هوكس مسارات لمسار القارئ، عشان الفحص يوصله من غير دوس أعمى:
         // Books:<اسم التصنيف> · LibBook:<bookId>[:<رقم السجل>]
         if (id.startsWith("Books:")) com.daftari.app.library.BooksListScreen.make(id.removePrefix("Books:"))
+        // ٢٠ ديسمبر ٢٠٢٦ — مسار الفحص بالرقم: `BooksN:1`. الاسم العربي في `adb shell` بيتقطّع،
+        // والفحص كان بيفتح شاشة «مش لاقيين القسم ده» ويقول القارئ مكسور.
+        else if (id.startsWith("BooksN:")) com.daftari.app.library.BooksListScreen.makeByNumber(
+            id.removePrefix("BooksN:").toIntOrNull() ?: 0)
         if (id.startsWith("LibBook:")) {
             val p = id.removePrefix("LibBook:").split(":", limit = 2)
             com.daftari.app.library.BookReaderFragment.make(p[0], "", p.getOrNull(1)?.toIntOrNull() ?: 1)

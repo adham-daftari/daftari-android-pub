@@ -29,22 +29,29 @@ class BooksListScreen : Fragment() {
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
         val ctx = requireContext()
         category = arguments?.getString("category") ?: ""
+        // ٢٠ ديسمبر ٢٠٢٦ — الفحص بيوصل بالرقم (`BooksN:1`) مش بالاسم العربي: الاسم
+        // بيتقطّع في `adb shell`، والشاشة كانت بتطلع «مش لاقيين القسم ده» فالفحص يقول
+        // إن القارئ مكسور وهو بيقيس شاشة خطأ. الرقم ASCII ومقروء من الكتالوج نفسه.
+        val categoryN = arguments?.getInt("category_n") ?: 0
         val col = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(resources.getColor(R.color.cream, null))
             setPadding(dp(12), dp(10), dp(12), dp(28))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
+
+        val cat = try { LibraryCatalogLoader.load(ctx) } catch (e: Throwable) { CrashGuard.log(e); null }
+        val mine = if (categoryN > 0) cat?.categories?.firstOrNull { it.n == categoryN }
+                   else cat?.categories?.firstOrNull { it.name == category }
+        if (category.isBlank() && mine != null) category = mine.name
         col.addView(TextView(ctx).apply {
-            text = category; textSize = 18f
+            text = if (category.isNotBlank()) category else "تصنيف " + categoryN
+            textSize = 18f
             setTextColor(resources.getColor(R.color.heading, null))
             try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {}
             setPadding(0, 0, 0, dp(10))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         })
-
-        val cat = try { LibraryCatalogLoader.load(ctx) } catch (e: Throwable) { CrashGuard.log(e); null }
-        val mine = cat?.categories?.firstOrNull { it.name == category }
         val books = cat?.books?.filter { mine?.bookIds?.contains(it.id) == true }.orEmpty()
         val store = try { LibraryBoot.open(ctx) } catch (e: Throwable) { CrashGuard.log(e); null }
 
@@ -117,6 +124,10 @@ class BooksListScreen : Fragment() {
     companion object {
         fun make(category: String): BooksListScreen = BooksListScreen().apply {
             arguments = Bundle().apply { putString("category", category) }
+        }
+        /** نفس الشاشة برقم التصنيف من الكتالوج (`BooksN:1`) — مسار الفحص، ASCII. */
+        fun makeByNumber(n: Int): BooksListScreen = BooksListScreen().apply {
+            arguments = Bundle().apply { putInt("category_n", n) }
         }
     }
 }

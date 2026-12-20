@@ -28,19 +28,36 @@ present = {k: v for k, v in books.items() if (v.get("_file") or "").strip()}
 for cat in c.get("categories") or []:
     for bid in cat.get("books") or []:
         if bid in present:
-            print("%s\t%s\t%s" % (cat.get("name", ""), bid, present[bid].get("title", "")))
+            print("%s\t%s\t%s\t%s" % (cat.get("n", 0), bid, present[bid].get("title", ""), cat.get("name", "")))
             raise SystemExit
 print("")
 PY
 )
-CAT=$(printf '%s' "$PICK" | cut -f1)
+CATN=$(printf '%s' "$PICK" | cut -f1)
 BID=$(printf '%s' "$PICK" | cut -f2)
 BTITLE=$(printf '%s' "$PICK" | cut -f3)
-log "PICK_CATEGORY=${CAT:-NONE} PICK_BOOK=${BID:-NONE}"
+CAT=$(printf '%s' "$PICK" | cut -f4)
+log "PICK_CATEGORY_N=${CATN:-NONE} PICK_BOOK=${BID:-NONE} PICK_CATEGORY=${CAT:-NONE}"
 if [ -z "$BID" ]; then
   log "READER_JOURNEY=FAIL — الكتالوج مفيهوش كتاب متنه موجود في الحزمة."
   exit 1
 fi
+
+# أول نص ظاهر في الشجرة — للمقارنة: اللي اتبعت ضد اللي اتفتح.
+first_text() {
+  python3 - "$1" <<'PYEOF' 2>/dev/null
+import sys, xml.etree.ElementTree as ET
+try:
+    r = ET.parse(sys.argv[1]).getroot()
+except Exception:
+    print("NO_TREE"); raise SystemExit
+for x in r.iter("node"):
+    t = (x.get("text") or "").strip()
+    if len(t) > 2:
+        print(t[:40]); raise SystemExit
+print("EMPTY")
+PYEOF
+}
 
 shot() { # $1 name · $2 route
   adb shell am force-stop "$PKG" >/dev/null 2>&1
@@ -54,11 +71,22 @@ shot() { # $1 name · $2 route
 }
 
 # ١) شاشة التصنيفات
-shot 1-cats LibraryCatsScreen
-# ٢) قايمة كتب التصنيف
-shot 2-books "Books:$CAT"
-# ٣) القارئ على الكتاب
-shot 3-reader "LibBook:$BID"
+# ٢٠ ديسمبر ٢٠٢٦ — المسارات بالمعرّف/الرقم مش بالاسم العربي: الاسم بيتقطّع في
+# `adb shell`، والرن اللي فات فتح «مش لاقيين القسم ده» في أول تخطيتين والقارئ فاضي
+# في التالتة — والفحص قال «القارئ مكسور» وهو بيقيس شاشة خطأ. وبنطبع اللي اتبعت
+# واللي اتفتح جنب بعض، فلو اختلفوا المشكلة في النقل مش في الشاشة.
+R1="LibraryFragment"
+R2="BooksN:${CATN:-1}"
+R3="LibBook:$BID"
+log "ROUTE_SENT=$R1"
+shot 1-cats "$R1"
+log "ROUTE_OPENED_1=$(first_text "$OUT/1-cats.xml")"
+log "ROUTE_SENT=$R2"
+shot 2-books "$R2"
+log "ROUTE_OPENED_2=$(first_text "$OUT/2-books.xml")"
+log "ROUTE_SENT=$R3"
+shot 3-reader "$R3"
+log "ROUTE_OPENED_3=$(first_text "$OUT/3-reader.xml")"
 
 chk() { # $1 file · $2 needle · $3 tag
   if grep -q -- "$2" "$1" 2>/dev/null; then log "HOP_$3=OK"; else log "HOP_$3=MISSING ($2)"; fi
