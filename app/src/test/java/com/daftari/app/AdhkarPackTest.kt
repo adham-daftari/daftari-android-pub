@@ -78,8 +78,10 @@ class AdhkarPackTest {
         assertEquals("معرّف مدمج ظاهر كمان مستقل", 0, mergedIds.count { it in allIds })
         // الأرقام دي من ترقيم حصن مش موجودة في v25 (قرار مدقق المحتوى ٢٠٢٦-١٢-١٢).
         // الباب ٤٥ بقى باب ملاحظة وروابط: `hisn-ch-045`.
+        // ٢٠ ديسمبر ٢٠٢٦ — ٢٢٥ مضاف: `hisn-225` اتشال من المصدر بقرار مدقق المحتوى
+        // (موقوف على عمار بن ياسر، مش ذكر مرفوع)، فبقى غايب عن الترقيم عن قصد مش بالسهو.
         assertEquals("غايب من ترقيم حصن: ${(1..267).filter { it !in independent }}",
-            setOf(24, 26, 115, 133, 141, 142, 143), (1..267).filter { it !in independent }.toSet())
+            setOf(24, 26, 115, 133, 141, 142, 143, 225), (1..267).filter { it !in independent }.toSet())
         // الباب الفاضي = بلا مداخل وبلا ملاحظة
         var emptyBabs = 0
         for (g in 0 until groups.length()) {
