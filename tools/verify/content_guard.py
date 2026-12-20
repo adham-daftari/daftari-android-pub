@@ -101,7 +101,10 @@ def check(root):
             fails.append('screen: %s (%s) — الملف مش موجود، والأصل %s' % (cls, rel, a))
             continue
         src = read(kt)
-        reads = ('"%s"' % a) in src
+        # ٢٠ ديسمبر ٢٠٢٦ — القارئ مش دايمًا بيكتب `"<a>"` لوحده: كتير بيبني المسار
+        # (`"library2/adhkar.json"` · `Content.visible(ctx, "adhkar")` عبر دالة مساعدة).
+        # المطابقة الضيقة كانت بتطلع «محتوى بلا قارئ» لأصول مقروءة فعلًا.
+        reads = any(p in src for p in ('"%s"' % a, '"%s.json"' % a, 'library2/%s' % a, "'%s'" % a))
         if not has_asset:
             if status == 'required':
                 # ٢٠ ديسمبر ٢٠٢٦ — في وضع `content-pending` الأصل الغائب **مش فشل**:
@@ -136,7 +139,29 @@ def check(root):
             warns.append('asset: %s مش قايمة محتوى (مفيش items) — متخطّى (%s)' % (a, cls))
             continue
         if not items:
-            fails.append('asset: %s فيه صفر مدخل (%s)' % (a, cls))
+            # ٢٠ ديسمبر ٢٠٢٦ — الأصل المؤجّل وفاضي = تحذير مش فشل (fiqh-easy ·
+            # women-minorities · seerah-365). الفشل لما يكون الأصل مطلوب وفاضي.
+            if status == 'deferred':
+                warns.append('asset: %s مؤجّل وفاضي — صفر مدخل (%s)' % (a, cls))
+            else:
+                fails.append('asset: %s فيه صفر مدخل (%s)' % (a, cls))
+            continue
+        # ٢٠ ديسمبر ٢٠٢٦ — `adhkar_sources` عناصره خريطة `id → نص`، مش ليستة كائنات.
+        # الحارس كان بيعدّي على المفاتيح (نصوص) ويطلع ٣٠٣ فشل وهمي. الخريطة بنية
+        # شرعية: اللي بيتقاس إن كل قيمة فيها نص مش فاضي.
+        if isinstance(items, dict):
+            def _filled(v):
+                if isinstance(v, str):
+                    return bool(v.strip())
+                if isinstance(v, dict):
+                    # `adhkar_sources`: id → {source_line, type, refs[]}. المطلوب إن
+                    # سطر المصدر موجود؛ المرجع نفسه اختياري لكن لو موجود لازم يبقى مش فاضي.
+                    return bool((v.get('source_line') or v.get('text') or v.get('body') or '').strip())
+                return False
+            empty = [k for k, v in items.items() if not _filled(v)]
+            if empty:
+                fails.append('entry: %s → %s: %d مفتاح بقيمة فاضية (%s)'
+                             % (a, cls, len(empty), ' · '.join(empty[:5])))
             continue
         for i, it in enumerate(items):
             # ٢٠ ديسمبر ٢٠٢٦ — ملف فيه مدخل مش كائن (نص/رقم) كان بيوقّع الحارس بـ
@@ -150,7 +175,9 @@ def check(root):
                 why.append('verified مش true')
             if not (it.get('source') or '').strip():
                 why.append('source فاضي')
-            if not (it.get('body') or '').strip():
+            # ٢٠ ديسمبر ٢٠٢٦ — بعض الأصول بتحط النص في `text` مش `body` (PrayMaterials).
+            # الحارس كان بيعدّها فاضية. النص المطلوب: أي واحد فيهم مش فاضي.
+            if not ((it.get('body') or it.get('text') or it.get('content') or '') or '').strip():
                 why.append('body فاضي')
             if why:
                 fails.append('entry: %s → %s: مدخل %d (%s) — %s'

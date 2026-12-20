@@ -109,7 +109,7 @@ jobs:
         run: |
           python3 tools/verify/content_guard.py --selftest
           python3 tools/verify/content_guard.py --scope pending
-          python3 tools/verify/content_guard.py --scope package --report-only || true
+          python3 tools/verify/content_guard.py --scope package
 
       - name: Apply adhkar corrections (content delta)
         # ٢٠٢٦/١٢/٢٠ — معطّلة مؤقتًا: ملف التصحيحات v4 بيفترض إن `source` نص حر، والمحتوى
