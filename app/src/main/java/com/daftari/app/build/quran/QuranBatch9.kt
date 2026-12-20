@@ -1349,7 +1349,7 @@ class Quran442 : Fragment() {
         }
 
         val rg = Qa442.dayRange(p, day)
-        val s = Q.section(c, col, "اليوم " + Q2.n(c, day + 1), Q2.suraName(p.sura) + " · " + Q2.n(c, rg.first) + "-" + Q2.n(c, rg.second), "◎")  // counts-ok: مدى «١-٥» — الشرطة وحدة، الرقمين مش عدّين متجاورين
+        val s = Q.section(c, col, "اليوم " + Q2.n(c, day + 1), Q2.suraName(p.sura) + " · " + Q2.n(c, rg.first) + "-" + Q2.n(c, rg.second), "◎")  // digits-ok: نفس السبب — مدى «١-٥» مش عدّين متجاورين · counts-ok: مدى «١-٥» — الشرطة وحدة، الرقمين مش عدّين متجاورين
         val ayahs = Q2.ayahs(c, p.sura).filter { it.first in rg.first..rg.second }
         if (ayahs.isEmpty()) {
             Q.note(c, s, "محتاج بيانات: نص السورة مش متاح على الجهاز.")

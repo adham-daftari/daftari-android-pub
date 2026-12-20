@@ -16,9 +16,13 @@ def AC_ROOT = file('src/main/java')
 def AC_AR   = java.util.regex.Pattern.compile('[\\u0600-\\u06FF]')
 def AC_UNIT = java.util.regex.Pattern.compile('[\\u0600-\\u06FF]|%|٪')
 // تعبيرات بتطلّع رقم: عدّاد أو رقم منسّق أو خاصية عددية
+// ٢١ ديسمبر ٢٠٢٦ — الإصدار الأول كان بيعدّ `.size` و`.total` كأرقام، فكان بيفلج
+// `catsCount(categories.size) + " · " + booksCount(books.size)` — والدوال دي بتحمل
+// الكلمة جوّاها («٩ كتب»). اللي بيتفلج بقى **صيغ التنسيق** (اللي بتطلّع رقم للعرض)
+// و`${...size}` في النص — ودي الشكل اللي بيتقري غلط فعلًا.
 def AC_NUM  = java.util.regex.Pattern.compile(
-    'U\\.digits\\(|ArCount\\.count\\(|Ar\\.n\\(|SB\\.n\\(|S2\\.n\\(|B2\\.n\\(|Q2\\.n\\(|\\bn\\(|' +
-    '\\.size\\b|\\.total\\b|\\.count\\(|digits\\(|dayOfMonth|\\.length\\b')
+    'U\\.digits\\(|ArCount\\.count\\(|Ar\\.n\\(|SB\\.n\\(|S2\\.n\\(|B2\\.n\\(|Q2\\.n\\(|\\bn\\(|digits\\(' +
+    '|\\$\\{[^}]*\\b(size|count|total)\\b')
 def AC_OK   = java.util.regex.Pattern.compile('//\\s*counts-ok\\s*:')
 def AC_SEP  = java.util.regex.Pattern.compile('" · "')
 
@@ -40,7 +44,7 @@ def acFlagLine = { String line ->
     bad
 }
 
-tasks.register('verifyAdjacentCounts') {
+tasks.register('verifyAdjacentCountsGuard') {
     group = 'verification'
     description = 'حارس العدّ: رقمين بينهم « · » ومن غير كلمة = فشل.'
     doLast {
@@ -95,4 +99,4 @@ tasks.register('verifyAdjacentCounts') {
 }
 
 // assembleDebug كمان: الحارس لازم يشتغل على الـAPK اللي بنسلّمه، مش على check بس.
-tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'verifyAdjacentCounts' }
+tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'verifyAdjacentCountsGuard' }

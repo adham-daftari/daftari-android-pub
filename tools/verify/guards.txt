@@ -11,4 +11,4 @@ verifyWriteOnly
 verifyArabicGuardSelftest
 verifyStreamBQuranGuard
 verifyContentReaderGuard
-verifyAdjacentCounts
+verifyAdjacentCountsGuard
