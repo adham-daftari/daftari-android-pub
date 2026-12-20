@@ -72,6 +72,8 @@ jobs:
 
       # LANG=C.UTF-8: رسايل بوابات التحقق عربية، وبدون UTF-8 بتطلع ????? في اللوج.
       # الرقم والاسم اللاتيني بيظهروا دايماً، بس الرسالة هي اللي بتنقذ اللي بيصلّح.
+      - name: Apply placement delta (content lag)
+        run: python3 .github/scripts/apply_placement_delta.py
       - name: Assemble debug
         env:
           LANG: C.UTF-8

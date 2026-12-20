@@ -73,6 +73,8 @@ jobs:
         with:
           gradle-version: '7.6.4'
 
+      - name: Apply placement delta (content lag)
+        run: python3 .github/scripts/apply_placement_delta.py
       - name: Assemble debug
         run: gradle --no-daemon --stacktrace :app:assembleDebug
 

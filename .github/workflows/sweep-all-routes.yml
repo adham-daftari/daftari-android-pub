@@ -94,6 +94,8 @@ jobs:
       - name: Route coverage guard
         run: python3 tools/verify/check_route_coverage.py
 
+      - name: Apply placement delta (content lag)
+        run: python3 .github/scripts/apply_placement_delta.py
       - name: Assemble debug
         run: gradle --no-daemon --stacktrace :app:assembleDebug
 
