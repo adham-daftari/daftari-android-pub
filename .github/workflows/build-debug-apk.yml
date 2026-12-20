@@ -82,6 +82,13 @@ jobs:
 
         run: python3 .github/scripts/apply_asset_bridge.py
 
+      # ٢٠ ديسمبر ٢٠٢٦ — حارس المحتوى (أصل ↔ شاشة، في الاتجاهين). عيب «محتوى بلا قارئ»
+      # وقع مرتين النهاردة، وكل مرة كنا هنكتشفه بعد التسليم. السيلف تست بيتشغّل قبله.
+      - name: Content guard (asset ↔ screen)
+        run: |
+          python3 tools/verify/content_guard.py --report-only --selftest
+          python3 tools/verify/content_guard.py --report-only
+
       - name: Assemble debug
         env:
           LANG: C.UTF-8

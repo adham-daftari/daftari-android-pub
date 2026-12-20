@@ -1,0 +1,43 @@
+# جدول الأصل ↔ الشاشة — مصدر واحد للحقيقة. الجارد بيقارن الاتجاهين:
+# أصل مفيش شاشة بتقراه = عيب · شاشة بتقرا أصل مش موجود = عيب (أو مؤجّل).
+# asset,screen_file,screen_class,status
+shubuhat,build/sys/Sys284.kt,Sys284,required
+qna,build/sys/Sys317.kt,Sys317,required
+reference,build/sys/Sys318.kt,Sys318,required
+akhlaq,build/sys/Sys301.kt,Sys301,required
+atheism,build/sys/Sys320.kt,Sys320,required
+roots,build/sys/Sys455.kt,Sys455,required
+letters,build/sys/Sys427.kt,Sys427,required
+masarif,build/sys/Sys517.kt,Sys517,required
+manzil,build/sys/Sys438.kt,Sys438,required
+water,build/sys/Sys541.kt,Sys541,required
+fiqh-bab,build/pray/PrayFiqhBab.kt,PrayFiqhBab,required
+prayer-rulings,build/pray/PrayRulings.kt,PrayRulings,required
+new-muslim,build/pray/PrayNewMuslim.kt,PrayNewMuslim,required
+tibb,build/dhikr/DhikrTibb.kt,DhikrTibb,required
+topics,build/pray/PrayTopics.kt,PrayTopics,required
+fiqh-easy,build/pray/PrayFiqhEasy.kt,PrayFiqhEasy,deferred
+women-minorities,build/pray/PrayWomenFiqh.kt,PrayWomenFiqh,deferred
+seerah-365,build/pray/PraySeerah.kt,PraySeerah,deferred
+narrators,build/sys/Sys460.kt,Sys460,deferred
+signs,library/Signs.kt,Signs,deferred
+playbooks,build/sys/Sys473.kt,Sys473,deferred
+flags,library/Hadith2.kt,Hadith2,optional
+# ٢٠ ديسمبر ٢٠٢٦ — الوحدتين دول كانوا بيقروا صفر ملفات (P05 كان مكتوب فيها «محتاج مصدر معتمد»).
+pray-05,blk2/pray/P05AdhanTrainer.kt,P05AdhanTrainer,required
+pray-16,blk2/pray/P16Istikhara.kt,P16Istikhara,required
+# ٢٠ ديسمبر ٢٠٢٦ — صفوف أصول كانت موجودة ومقروءة بس مش في الجدول، فالحارس
+# شافها «محتوى بلا قارئ». المصدر: قراءة دالة التحميل في الكود، مش تخمين.
+adhkar,library/Adhkar2.kt,Adhkar2,required
+adhkar_sources,library/AdhkarSources.kt,AdhkarSources,required
+bukhari,library/Hadith2.kt,Hadith2,required
+muslim,library/Hadith2.kt,Hadith2,required
+bukhari_bab,library/HadithMap.kt,HadithMap,required
+muslim_map,library/HadithMap.kt,HadithMap,required
+flags,library/Hadith2.kt,Hadith2,required
+catalog,library/LibraryCatalog.kt,LibraryCatalog,required
+materials,build/pray/PrayMaterials.kt,PrayMaterials,required
+paths,library/Paths.kt,Paths,required
+signs,Signs.kt,Signs,required
+playbooks,build/sys/Sys473.kt,Sys473,required
+narrators,library/AdhkarSources.kt,AdhkarSources,required
