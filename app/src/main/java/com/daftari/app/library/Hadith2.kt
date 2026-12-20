@@ -62,7 +62,9 @@ object Hadith2 {
         return m[id]
     }
 
-    private val cache = HashMap<String, List<Rec>>()
+    // ٢٠ ديسمبر ٢٠٢٦ — كان `HashMap` بلا حد: كل كتاب حديث بيفتح بيتحجز ١٠–١٤ ميجا
+    // في الجلسة للأبد (حتى ٣٨٤ كتاب). نفس نمط `HadithStore.kt:13`: LruCache محدود.
+    private val cache = android.util.LruCache<String, List<Rec>>(3)
     private val excluded = HashMap<String, Set<String>>()
     // ٢٠ ديسمبر ٢٠٢٦ — الفشل كان بيتحوّل لقايمة فاضية، والشاشة كانت بتقول
     // «لا توجد أحاديث معروضة في هذا الكتاب» — يعني بتلوم المحتوى على ملف ناقص.
@@ -90,7 +92,7 @@ object Hadith2 {
     }
 
     fun records(ctx: Context, id: String): List<Rec> {
-        cache[id]?.let { return it }
+        cache.get(id)?.let { return it }
         val skip = exclusions(ctx)
         val out = ArrayList<Rec>()
         try {
@@ -117,7 +119,7 @@ object Hadith2 {
             }
         } catch (e: Throwable) { CrashGuard.log(e); failed.add(id) }
         // تحميل فاشل ما بيتخزّنش: لو الملف اتصلّح أو الحزمة نزلت، إعادة الفتح بتقرا تاني.
-        if (!failed.contains(id)) cache[id] = out
+        if (!failed.contains(id)) cache.put(id, out)
         return out
     }
 
