@@ -144,6 +144,11 @@ object ReciteAlign {
                 for (k in op.refFrom until op.refTo) out[k] = Verdict(k, Kind.PRESENT, 0.0)
                 continue
             }
+            // ٢٠ ديسمبر ٢٠٢٦ — بلوك **حذف خالص** (مفيش كلمة في الفرض) = «ناقصة»، مش «غلط».
+            // المحاذاة بتدمج الحذف والإضافة المتجاورين في بلوك واحد، فلازم نفرّق هنا:
+            // بلوك بلا كلمات فرض = حذف، وبلوك بلا كلمات مرجع = زيادة (بتتجاهل).
+            if (op.hypTo == op.hypFrom) continue
+            if (op.refTo == op.refFrom) continue
             // استبدال بعدد كلمات متساوي: مقارنة واحد-بواحد.
             if (op.refTo - op.refFrom == op.hypTo - op.hypFrom) {
                 for (k in 0 until op.refTo - op.refFrom) {
