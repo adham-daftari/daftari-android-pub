@@ -96,7 +96,8 @@ object ContrastTest {
             val r = ratio(t, "c_bg")
             check("نص على كحلي: $t على c_bg = ${"%.2f".format(r)} (>= 4.5)", r >= ColorStudio.AA_NORMAL)
         }
-        for (t in listOf("gold_text", "ink", "muted")) {
+        // ٢١ ديسمبر ٢٠٢٦ — `heading` اتضاف بعد ما اسم الكتاب طلع أخضر غامق على الكحلي في لقطة.
+        for (t in listOf("gold_text", "ink", "muted", "heading")) {
             val r = ratio(t, "c_bg")
             check("ممنوع كنص على كحلي: $t على c_bg = ${"%.2f".format(r)} (< 4.5)", r < ColorStudio.AA_NORMAL)
         }

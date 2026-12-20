@@ -56,6 +56,16 @@ object Ui {
         try { typeface = ctx.resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {}
     }
 
+    /** عنوان فرعي (اسم الكتاب) على سطح كحلي — `heading` بيستخدم `R.color.heading` الغامق. */
+    fun headingOnDark(ctx: Context, t: String) = KashidaTitleView(ctx).apply {
+        val (sz, lf) = typed(ctx, 17f)
+        setTitle(com.daftari.app.U.bidi(t)); textSize = sz
+        setTextColor(ctx.resources.getColor(R.color.cream, null))
+        setPadding(0, dp(ctx, 4), 0, dp(ctx, 6))
+        setLineSpacing(Typography.titleExtraSpacingSp(sz) * ctx.resources.displayMetrics.density, lf)
+        try { typeface = ctx.resources.getFont(R.font.cairo_bold) } catch (e: Throwable) {}
+    }
+
     fun mutedOnDark(ctx: Context, t: String) = TextView(ctx).apply {
         text = t; textSize = 12.5f
         setTextColor(ctx.resources.getColor(R.color.c_muted, null))

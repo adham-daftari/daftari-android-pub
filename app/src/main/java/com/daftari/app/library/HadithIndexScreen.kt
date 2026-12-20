@@ -92,7 +92,7 @@ class HadithIndexScreen : Fragment() {
             return
         }
 
-        col.addView(Ui.heading(ctx, Hadith2.bookTitle(b)))
+        col.addView(Ui.headingOnDark(ctx, Hadith2.bookTitle(b)))
         // ٢٠ ديسمبر ٢٠٢٦ — نفس إصلاح Hadith2Screen: الإشعار بأرقام لاتينية من `flags.json`.
         Hadith2.status(ctx, b)?.let { st ->
             if (!st.complete) col.addView(Ui.mutedOnDark(ctx, U.digits(st.notice, Prefs(ctx).arabicDigits)))
