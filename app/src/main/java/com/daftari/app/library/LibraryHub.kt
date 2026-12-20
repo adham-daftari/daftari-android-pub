@@ -914,7 +914,12 @@ class LibScreenFragment : Fragment() {
     } catch (e: Throwable) { CrashGuard.log(e); null }
     private fun hadithHead(book: String, n: String): LibRow {
         var rr: LibRow? = null
-        val r = LibRow(3, "حديث " + com.daftari.app.U.digits(n), if (isBm(book, n)) "★ محفوظ" else "☆ اضغط للحفظ") {
+        // ٢٠ ديسمبر ٢٠٢٦ — البخاري ومسلم في `hadith/index.json` بترقيم تالت (مصدر fawazahmed0)،
+        // مش ترقيم سنّة.كوم ولا ترقيم `library2`. رقم مش متحقَّق على الشاشة = إسناد غلط،
+        // فالصف بيتعرض بلا رقم لحد ما يبقى عندنا جدول ربط مقارن. صف بلا رقم أأمن من رقم غلط.
+        val title = if (book == "bukhari" || book == "muslim") "حديث — الترقيم مش موثّق"
+        else "حديث " + com.daftari.app.U.digits(n)
+        val r = LibRow(3, title, if (isBm(book, n)) "★ محفوظ" else "☆ اضغط للحفظ") {
             val on = toggleBm(book, n); rr?.sub = if (on) "★ محفوظ" else "☆ اضغط للحفظ"; rv?.adapter?.notifyDataSetChanged()
         }
         rr = r; return r

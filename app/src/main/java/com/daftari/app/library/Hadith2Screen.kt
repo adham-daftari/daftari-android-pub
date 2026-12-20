@@ -67,17 +67,20 @@ class Hadith2Screen : Fragment() {
      */
     private fun numbering(all: List<Hadith2.Rec>, prefs: Prefs): String = try {
         val nums = all.map { it.number }.filter { it > 0 }
-        if (nums.isEmpty()) "والترقيم متصل داخل الصحيح كله"
+        if (nums.isEmpty()) "والترتيب الداخلي للملف متصل"
         else {
             val lo = nums.min(); val hi = nums.max()
             val uniq = nums.toSet().size
             val shared = nums.size - uniq
             val missing = (hi - lo + 1) - uniq
-            "والترقيم متصل داخل الصحيح كله من " + U.digits("$lo", prefs.arabicDigits) + " إلى " + U.digits("$hi", prefs.arabicDigits) +
+            // ٢٠ ديسمبر ٢٠٢٦ — الجملة كانت بتقول «الترقيم متصل داخل الصحيح» وتوهم إنه ترقيم
+            // الكتاب المطبوع. ده **ترتيب الملف** مش ترقيم الكتاب؛ ترقيم سنّة.كوم بيظهر في
+            // كارت الحديث نفسه من `HadithMap`.
+            "والترتيب الداخلي للملف متصل من " + U.digits("$lo", prefs.arabicDigits) + " إلى " + U.digits("$hi", prefs.arabicDigits) +
                 (if (shared > 0) "، و" + com.daftari.app.ArCount.count(shared.toLong(), "حديث واحد", "حديثان", "أحاديث", "حديثًا", prefs.arabicDigits) + " بأكثر من نصّ لنفس الرقم" else "") +
                 (if (missing > 0) "، و" + com.daftari.app.ArCount.count(missing.toLong(), "رقم واحد", "رقمان", "أرقام", "رقمًا", prefs.arabicDigits) + " غير موجود" else "")
         }
-    } catch (e: Throwable) { "والترقيم متصل داخل الصحيح كله" }
+    } catch (e: Throwable) { "والترتيب الداخلي للملف متصل" }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
