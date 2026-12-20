@@ -99,8 +99,28 @@ class KanzScreen : ToolScreen() {
         val root = try {
             JSONObject(ctx.assets.open("kanz.json").bufferedReader(Charsets.UTF_8).use { it.readText() })
         } catch (e: Throwable) { CrashGuard.log(e); null }
-        val items = root?.optJSONArray("items")
-        if (items == null) { col.addView(Ui.muted(ctx, "لم يُضف بعد — يحتاج مراجع")); return }
+        // ٢٠ ديسمبر ٢٠٢٦ — الجملة كانت واحدة لحالتين مختلفتين: «لم يُضف بعد — يحتاج مراجع».
+        // الفشل مش زي الفراغ: الأول معناه إن الملف مش مقروء (نقص في النسخة)، والتاني معناه
+        // إن الملف موجود ومفيش فيه أذكار لسه. المستخدم لازم يعرف هو في أنهي حالة.
+        if (root == null) {
+            col.addView(Ui.muted(ctx, "تعذّر قراءة محتوى الكنز من ملف النسخة. ده نقص في النسخة نفسها مش في استخدامك — جرّب تقفل التطبيق وتفتحه تاني، ولو فضلت المشكلة قول لنا."))
+            return
+        }
+        val items = root.optJSONArray("items")
+        if (items == null || items.length() == 0) {
+            col.addView(Ui.muted(ctx, "الملف موجود لكن مفيهوش أذكار لسه — المحتوى ده بيتضاف في نسخة جاية."))
+            return
+        }
+        // وفي حالة تالتة: الملف فيه أذكار لكن مفيش ولا واحدة مصنّفة تحت القسمين اللي بنعرضهم.
+        // لو سيبتها تعدي، الشاشة بتطلع فاضية تحت التذكير من غير كلمة.
+        val anyKnownSection = (0 until items.length()).any {
+            val s = items.optJSONObject(it)?.optString("section") ?: ""
+            s == "sahihayn" || s == "sunan"
+        }
+        if (!anyKnownSection) {
+            col.addView(Ui.muted(ctx, "فيه أذكار في الملف لكنها مش مصنّفة تحت الصحيحين ولا السنن — ده نقص في البيانات مش في استخدامك."))
+            return
+        }
 
         for (sec in listOf("sahihayn" to "من الصحيحين", "sunan" to "من السنن")) {
             val secItems = (0 until items.length()).map { items.getJSONObject(it) }.filter { it.optString("section") == sec.first }
