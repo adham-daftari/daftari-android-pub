@@ -60,6 +60,38 @@ adb exec-out screencap -p > "$OUT/exception-praywater.png"
 dump_ui "$OUT/exception-praywater.xml"
 echo "EXCEPTION praywater texts=[$(texts_of "$OUT/exception-praywater.xml")]"
 
+# ٢٠ ديسمبر ٢٠٢٦ — «القرآن تدبر وعمل»: الترتيب اللي الشاشة بترسمه فعلًا، بالاسم، من فوق لتحت.
+# المرجع: الترتيب المقروء من الطبعة (الوقفات التدبرية ← معاني الكلمات ← العمل بالآيات ← التوجيهات).
+adb shell am force-stop com.daftari.app >/dev/null 2>&1
+sleep 1
+adb shell am start -n com.daftari.app/.MainActivity --es route TadabburFragment >/dev/null 2>&1
+sleep 12
+adb exec-out screencap -p > "$OUT/tadabbur-p1.png"
+dump_ui "$OUT/tadabbur-p1.xml"
+python3 - "$OUT/tadabbur-p1.xml" <<'PYX'
+import re, sys
+try:
+    s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+except Exception:
+    print('TADABBUR_ORDER=UNKNOWN — مفيش شجرة'); raise SystemExit
+# ترتيب الظهور = ترتيب الـbounds من فوق لتحت (y0 ثم x0)
+nodes = []
+for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+    t = m.group(1).strip()
+    if t:
+        nodes.append((int(m.group(3)), int(m.group(2)), t))
+nodes.sort()
+seen, order = set(), []
+for y, x, t in nodes:
+    if t not in seen:
+        seen.add(t); order.append(t)
+known = ["الوقفات التدبرية", "معاني الكلمات", "العمل بالآيات", "التوجيهات"]
+found = [k for k in known if any(k in t for t in order)]
+print('TADABBUR_ORDER=' + ' ← '.join(found) if found else 'TADABBUR_ORDER=NONE')
+print('TADABBUR_MATCHES_EDITION=' + ('1' if found == known else '0'))
+print('TADABBUR_TEXTS=' + ' | '.join(order[:12]))
+PYX
+
 adb logcat -d -t 4000 2>/dev/null | grep -E "MISSING_CONTENT|CONTENT_MISSING|NADA|مفيش محتوى|DAFTARI_" | head -20 > "$OUT/logcat-tabs.txt"
 echo "LOGCAT_LINES=$(wc -l < "$OUT/logcat-tabs.txt")"
 echo "TAB_SHOTS=$(ls "$OUT"/*.png | wc -l) TAB_FAILED=$tab_failed"
