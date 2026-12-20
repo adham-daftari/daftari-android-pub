@@ -20,7 +20,7 @@ class PrivacyScreen : ToolScreen() {
         // **الفاصل مش السطر** (من `batch47`). كل عطل = سطر تاريخ + stack trace + `----`،
         // فعدّ الأسطر كان بيعدّ الـstack كأنه أعطال — عطل واحد بيتقري ٣٠–٦٠.
         val crashes = try { File(ctx.filesDir, "crash.log").readLines().count { it.trim() == "----" } } catch (e: Throwable) { 0 }
-        s.addView(Ui.body(ctx, "وضع الأمان: " + (if (CrashGuard.safeMode(ctx)) "مفعّل (إقفالات متكررة سابقة، سيُرفع بعد دقيقة استقرار)" else "غير مفعّل"), 14f))
+        s.addView(Ui.body(ctx, "وضع الأمان: " + (if (CrashGuard.safeMode(ctx)) "مفعّل (إقفالات متكررة سابقة، سيُرفع بعد دقيقة استقرار)" else "غير مفعّل") + " PROBE Doors.kt:DoorFragment", 14f))
         s.addView(Ui.body(ctx, if (crashes == 0) "سجل الأعطال: لا سطور محفوظة على جهازك."
             else "سجل الأعطال: " + com.daftari.app.ArCount.count(crashes.toLong(), "سطر واحد محفوظ", "سطران محفوظان", "أسطر محفوظة", "سطرًا محفوظًا", com.daftari.app.data.Prefs(ctx).arabicDigits) + " على جهازك.", 14f))
         col.addView(s)

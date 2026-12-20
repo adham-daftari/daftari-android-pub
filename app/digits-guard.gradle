@@ -128,3 +128,91 @@ tasks.register('verifyDigitsGuard') {
 
 // 18 ديسمبر 2026: مش بوابة على البناء لحد ما يتظبط — بيدخل مع check.
 tasks.matching { it.name == 'check' }.configureEach { dependsOn 'verifyDigitsGuard' }
+
+// =====================================================================
+
+// =====================================================================
+// ٢٠ ديسمبر ٢٠٢٦ — حارس تسريب الكود: اسم ملف أو كلاس أو معرّف اختبار ظاهر
+// للمستخدم في سطر عرض.
+//
+// السبب: ٤ صفوف بتعرض `Doors.kt:DoorFragment` و`SysBStatesTest.kt` و`ShotTest.kt`
+// ومعرّف اختبار. حارس الأرقام ما شافهم لأنهم مش أرقام. **الصنف واحد**: حاجة داخلية
+// ظاهرة على الشاشة.
+//
+// **الحكم على النصوص بس**: بنستخرج الـliterals من سطر العرض ونفحصها هي، مش السطر.
+// أول نسخة فحصت السطر كله فطلعت ٢٢٦ نتيجة — كلها `CrashGuard.log(e)` و`LocalDate.parse`
+// وكود عادي. الأداة اللي بتقول ٢٢٦ على ٤ هي أداة غلط.
+//
+// النطاق **مضيّق عن قصد**:
+//   .kt · .java · .json · .db  ·  Class:NN  ·  ClassName.method(  ·
+//   Fragment · Screen · Doors. ·  كلمة تنتهي بـKt  ·  Test (بس `Test.kt` أو بحرف كبير قبلها)
+// الاستثناء: `// code-leak-ok: <سبب>` بشرط **سبب مكتوب ١٠ حروف على الأقل**.
+// =====================================================================
+def C_BASELINE = file('src/test/resources/code-leak-baseline.txt')
+def C_LITERAL  = java.util.regex.Pattern.compile('"((?:[^"\\\\]|\\\\.)*)"')
+def C_FILEEXT  = java.util.regex.Pattern.compile('[A-Za-z0-9_]+\\.(kt|java|json|db)\\b')
+def C_CLASSNN  = java.util.regex.Pattern.compile('\\b[A-Z][A-Za-z0-9_]{2,}:[0-9]+\\b')
+// استثناء مكتبة جافا القياسية: `Math.round(` و`String.format(` مش أسماء كود المشروع.
+def C_STDLIB    = java.util.regex.Pattern.compile('\\b(Math|String|Integer|Long|Double|Float|Boolean|Character|System|LocalDate|LocalDateTime|Instant|Duration|Collections|Arrays|Objects|TimeUnit|StandardCharsets)\\.')
+def C_METHOD    = java.util.regex.Pattern.compile('\\b[A-Z][A-Za-z0-9_]{2,}\\.[a-z][A-Za-z0-9_]*\\(')
+def C_IDENT     = java.util.regex.Pattern.compile('\\b(Fragment|Screen)\\b|\\bDoors\\.|[A-Za-z0-9_]Kt\\b')
+def C_TEST      = java.util.regex.Pattern.compile('\\b[A-Z][A-Za-z0-9_]*Test\\b|Test\\.kt')
+def C_OKMARK    = java.util.regex.Pattern.compile('//\\s*code-leak-ok\\s*:\\s*(.*)$')
+
+def cLeakIn = { String lit ->
+    boolean method = C_METHOD.matcher(lit).find() && !C_STDLIB.matcher(lit).find()
+    return C_FILEEXT.matcher(lit).find() || C_CLASSNN.matcher(lit).find() ||
+        method || C_IDENT.matcher(lit).find() || C_TEST.matcher(lit).find()
+}
+
+def cScan = {
+    List out = []
+    if (!D_ROOT.isDirectory()) throw new GradleException("حارس تسريب الكود: مش لاقي src/main/java")
+    D_ROOT.eachFileRecurse { File f ->
+        if (f.isFile() && f.name.endsWith('.kt')) {
+            String rel = D_ROOT.toPath().relativize(f.toPath()).toString().replace('\\', '/')
+            Map seen = [:]
+            f.getText('UTF-8').readLines().eachWithIndex { String s, int i ->
+                String st = s.trim()
+                if (st.startsWith('*') || st.startsWith('/*') || st.startsWith('//') || st.startsWith('*/')) return
+                if (!D_SINKS.matcher(s).find()) return
+                boolean leak = false
+                def lm = C_LITERAL.matcher(s)
+                while (lm.find()) { if (cLeakIn(lm.group(1))) { leak = true; break } }
+                if (!leak) return
+                def okm = C_OKMARK.matcher(s)
+                if (okm.find() && okm.group(1).trim().length() >= 10) return
+                String base = "${rel}|${s.trim()}".toString()
+                int nth = (seen[base] ?: 0) + 1
+                seen[base] = nth
+                out << (base + "|#" + nth)
+            }
+        }
+    }
+    return out.sort()
+}
+
+tasks.register('verifyCodeLeak') {
+    group = 'verification'
+    description = 'حارس تسريب الكود: اسم ملف/كلاس/معرّف اختبار في نص عرض = فشل.'
+    doLast {
+        List found = cScan()
+        if (project.hasProperty('codeLeakWrite')) {
+            C_BASELINE.parentFile.mkdirs()
+            C_BASELINE.setText(found.join('\n') + '\n', 'UTF-8')
+            println "حارس تسريب الكود: كتب البيسلاين — ${found.size()} موضع"
+            return
+        }
+        Set baseline = C_BASELINE.isFile()
+            ? C_BASELINE.getText('UTF-8').readLines().collect { it.trim() }.findAll { !it.isEmpty() } as Set
+            : ([] as Set)
+        List fresh = found.findAll { !baseline.contains(it) }
+        List gone  = baseline.findAll { !found.contains(it) }.sort()
+        println "حارس تسريب الكود: ${found.size()} موضع · البيسلاين ${baseline.size()} · جديد ${fresh.size()} · اتصلح ${gone.size()}"
+        if (!fresh.isEmpty()) throw new GradleException("حارس تسريب الكود: ${fresh.size()} نص بيعرض اسم كود للمستخدم:\n" + fresh.take(40).join('\n') + "\nحوّله لنص عربي مفهوم، أو احذف الصف، أو // code-leak-ok: <سبب مكتوب>.")
+        if (!gone.isEmpty()) println "حارس تسريب الكود (تحذير): ${gone.size()} موضع اتصلح ولسه في البيسلاين — أعد توليده بـ -PcodeLeakWrite."
+        println "حارس تسريب الكود: سليم — صفر جديد، ${gone.size()} تحذير نقص."
+    }
+}
+
+tasks.matching { it.name == 'check' }.configureEach { dependsOn 'verifyCodeLeak' }
