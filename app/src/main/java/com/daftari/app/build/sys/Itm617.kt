@@ -101,12 +101,12 @@ class Itm617 : Fragment() {
 
         val m = S.section(c, col, "المكوّنات", "الموجودة فعلاً", "▤")
         for (x in SysBTokens.components) {
-            m.addView(B4.text(c, "•  " + x, 12f, B4.ink(c)).apply { setPadding(0, B4.dp(c, 2), 0, 0) })
+            m.addView(B4.text(c, "•  " + x, 12f, B4.ink(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 2), 0, 0) })
         }
 
         val r = S.section(c, col, "قواعد الاستخدام", "8 قواعد", "⌘")
         for (x in SysBTokens.rules) {
-            r.addView(B4.text(c, "•  " + x, 12f, B4.ink(c)).apply { setPadding(0, B4.dp(c, 3), 0, 0) })
+            r.addView(B4.text(c, "•  " + x, 12f, B4.ink(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 3), 0, 0) })
         }
 
         val d = SysBTokens.doc(c)
@@ -115,7 +115,7 @@ class Itm617 : Fragment() {
         else {
             val heads = d.lines().filter { it.startsWith("## ") }.map { it.removePrefix("## ").trim() }
             SB.kv(c, t, "أقسام", SB.n(c, heads.size.toLong()))
-            for (h in heads) t.addView(B4.text(c, "•  " + h, 12f, B4.ink(c)).apply { setPadding(0, B4.dp(c, 2), 0, 0) })
+            for (h in heads) t.addView(B4.text(c, "•  " + h, 12f, B4.ink(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 2), 0, 0) })
         }
         B4.footer(c, col, "رموز · مكوّنات · قواعد")
     }

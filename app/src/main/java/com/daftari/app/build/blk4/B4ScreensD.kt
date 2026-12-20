@@ -30,7 +30,7 @@ class B4Compass(c: Context, private var deg: Float) : View(c) {
         val rad = (minOf(width, height) / 2f) - B4.dp(context, 6)
         p.style = Paint.Style.STROKE; p.strokeWidth = B4.dp(context, 1).toFloat(); p.color = B4.goldFill(context)
         canvas.drawCircle(cx, cy, rad, p)
-        t.textSize = B4.dp(context, 11).toFloat(); t.color = B4.muted(context)
+        t.textSize = B4.dp(context, 11).toFloat(); t.color = B4.muted(context, B4.Pal.NEW)
         canvas.drawText("شمال", cx, cy - rad - B4.dp(context, 4), t)
         canvas.drawText("جنوب", cx, cy + rad + B4.dp(context, 14), t)
         canvas.drawText("شرق", cx + rad + B4.dp(context, 14), cy + B4.dp(context, 4), t)
@@ -54,7 +54,7 @@ class B4Compass(c: Context, private var deg: Float) : View(c) {
             close()
         }
         canvas.drawPath(needle, p)
-        p.color = B4.ink(context); canvas.drawCircle(cx, cy, B4.dp(context, 4).toFloat(), p)
+        p.color = B4.ink(context, B4.Pal.NEW); canvas.drawCircle(cx, cy, B4.dp(context, 4).toFloat(), p)
     }
 }
 

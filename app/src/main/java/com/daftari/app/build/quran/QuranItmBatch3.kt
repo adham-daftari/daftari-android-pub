@@ -27,7 +27,7 @@ import javax.crypto.spec.GCMParameterSpec
 private fun banner3(c: Context, col: LinearLayout, text: String, color: Int) {
     col.addView(B4.text(c, text, 12f, color).apply {
         setPadding(B4.dp(c, 12), B4.dp(c, 10), B4.dp(c, 12), B4.dp(c, 10))
-        background = B4.rounded(c, B4.soft(c), 12)
+        background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 12)
         layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = B4.dp(c, 6) }
     })
 }
@@ -99,7 +99,7 @@ class Quran489 : Fragment() {
         if (ask != null) {
             if (ask.reversed) {
                 kv3(c, s, "الصفحة", ask.page.toString(), B4.gold(c))
-                s.addView(B4.text(c, "إيه الآية اللي على الصفحة دي في الموضع «" + ask.spot + "»؟", 13f, B4.ink(c)))
+                s.addView(B4.text(c, "إيه الآية اللي على الصفحة دي في الموضع «" + ask.spot + "»؟", 13f, B4.ink(c, B4.Pal.NEW)))
                 B4.button(c, "اعرض الجواب", true) { revealed = true; reload() }.let { s.addView(it) }
                 if (revealed) {
                     kv3(c, s, "الجواب", ask.sura + " · آية " + ask.aya, B4.ok(c))
@@ -109,8 +109,8 @@ class Quran489 : Fragment() {
                     s.addView(row)
                 }
             } else {
-                s.addView(B4.text(c, ask.sura + " · آية " + ask.aya, 14f, B4.ink(c), bold = true))
-                s.addView(B4.text(c, "رقم الصفحة كام، والآية في أي موضع؟", 12f, B4.muted(c)))
+                s.addView(B4.text(c, ask.sura + " · آية " + ask.aya, 14f, B4.ink(c, B4.Pal.NEW), bold = true))
+                s.addView(B4.text(c, "رقم الصفحة كام، والآية في أي موضع؟", 12f, B4.muted(c, B4.Pal.NEW)))
                 B4.button(c, "اكتب الجواب", true) {
                     Q.ask(c, "الجواب", listOf("رقم الصفحة" to "", "الموضع" to "")) { v ->
                         val page = v.getOrNull(0)?.toIntOrNull() ?: -1
@@ -128,7 +128,7 @@ class Quran489 : Fragment() {
         val r = Q.section(c, col, "التوزيع", "فين ضعفك", "◈")
         val bySpot = pool.groupingBy { it.optString("spot", "") }.eachCount()
         for (x in bySpot.entries.sortedByDescending { it.value }.take(9)) {
-            r.addView(B4.text(c, x.key + "  " + x.value, 12f, B4.ink(c)))
+            r.addView(B4.text(c, x.key + "  " + x.value, 12f, B4.ink(c, B4.Pal.NEW)))
         }
 
         val t = Q.section(c, col, "الحد", "بصراحة", "⚑")
@@ -211,7 +211,7 @@ class Quran515 : Fragment() {
         for (o in rows) {
             val card = B4.card(c, s, false)
             val head = B4.hrow(c)
-            head.addView(B4.text(c, o.optString("country", ""), 13f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            head.addView(B4.text(c, o.optString("country", ""), 13f, B4.ink(c, B4.Pal.NEW), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             head.addView(B4.pill(c, Q.money(c, o.optDouble("saa", 0.0)) + " " + o.optString("cur", ""), true))
             card.addView(head)
             val src = o.optString("src", "")
@@ -242,7 +242,7 @@ class Quran515 : Fragment() {
                 }
             }.let { n.addView(it) }
         } else {
-            n.addView(B4.text(c, txt, 12.5f, B4.ink(c)))
+            n.addView(B4.text(c, txt, 12.5f, B4.ink(c, B4.Pal.NEW)))
         }
 
         val t = Q.section(c, col, "الحد", "بصراحة", "⚑")
@@ -346,10 +346,10 @@ class Quran519 : Fragment() {
         if (all.isEmpty()) Q.emptyState(c, l, "الصندوق فاضي", "أي بند تكتبه بيتخزن مشفّر، وما بيتقراش على جهاز تاني")
         for (o in all) {
             val card = B4.card(c, l, false)
-            card.addView(B4.text(c, o.optString("title", ""), 13f, B4.ink(c), bold = true))
+            card.addView(B4.text(c, o.optString("title", ""), 13f, B4.ink(c, B4.Pal.NEW), bold = true))
             val id = o.optString("id", "")
             if (openId == id) {
-                card.addView(B4.text(c, Qa519.plainOf(o), 12.5f, B4.ink(c)))
+                card.addView(B4.text(c, Qa519.plainOf(o), 12.5f, B4.ink(c, B4.Pal.NEW)))
                 B4.button(c, "اقفل", false) { openId = ""; reload() }.let { card.addView(it) }
             } else {
                 B4.button(c, "افتح", false) { openId = id; reload() }.let { card.addView(it) }
@@ -412,7 +412,7 @@ class Quran521 : Fragment() {
     private fun reload() {
         val c = requireContext(); col.removeAllViews()
         if (note.isNotBlank()) banner3(c, col, note, B4.ok(c))
-        banner3(c, col, "الأجزاء: " + shares.size + " · الحد الأدنى للفتح: " + k, if (shares.isEmpty()) B4.muted(c) else B4.ok(c))
+        banner3(c, col, "الأجزاء: " + shares.size + " · الحد الأدنى للفتح: " + k, if (shares.isEmpty()) B4.muted(c, B4.Pal.NEW) else B4.ok(c))
 
         val s = Q.section(c, col, "قسّم السرّ", "السرّ = عبارة فتح الصندوق", "🔑")
         B4.button(c, "اقسم", true) {
@@ -436,8 +436,8 @@ class Quran521 : Fragment() {
         if (shares.isEmpty()) Q.emptyState(c, l, "مفيش أجزاء", "اقسم السرّ الأول")
         for (sh in shares) {
             val card = B4.card(c, l, false)
-            card.addView(B4.text(c, "الجزء رقم " + sh.first, 12.5f, B4.ink(c), bold = true))
-            card.addView(B4.text(c, Qa521.hex(sh.second).chunked(48).joinToString("\n"), 9f, B4.muted(c)))
+            card.addView(B4.text(c, "الجزء رقم " + sh.first, 12.5f, B4.ink(c, B4.Pal.NEW), bold = true))
+            card.addView(B4.text(c, Qa521.hex(sh.second).chunked(48).joinToString("\n"), 9f, B4.muted(c, B4.Pal.NEW)))
         }
 
         val u = Q.section(c, col, "افتح", "لصق أجزاء كفاية", "🔓")

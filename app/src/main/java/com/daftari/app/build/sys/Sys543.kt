@@ -39,7 +39,7 @@ class Sys543 : Fragment() {
         val on = p.getBool("s543_on", false)
         val kept = p.getInt("s543_kept", 0)
         val s = S.section(c, col, "حمية الشاشة وقت العبادة", "اختياري · إشعار وتسجيل", "◈")
-        S.kv(c, s, "الحالة", if (on) "مفعّلة" else "مقفولة", bold = true, color = if (on) B4.ok(c) else B4.muted(c))
+        S.kv(c, s, "الحالة", if (on) "مفعّلة" else "مقفولة", bold = true, color = if (on) B4.ok(c) else B4.muted(c, B4.Pal.NEW))
         S.kv(c, s, "الصلاة القريبة", windowNow(Prefs(c)), bold = true)
         S.kv(c, s, "مرات التزمت", S2.n(kept), bold = true)
         S.note(c, s, "التطبيق ما بيقفلش شاشتك ولا بيمنع تطبيقات. الإشعار بيقول لك «وقت الصلاة» ويسجّل إنك التزمت — القرار بيدك.")
@@ -48,7 +48,7 @@ class Sys543 : Fragment() {
         B4.cardHead(c, card, "الإعداد", "قبل كل صلاة", "◇")
         // ٢٠ ديسمبر ٢٠٢٦ — التوجل اتخفي: المفتاح مكانش بيقراه حد، والوعد «إشعار قبل الصلاة»
         // مش متحقق. كنترول مخفي أهون من كنترول كذاب — لحد ما يتوصل.
-        B4.text(c, "الحمية مش مفعّلة في النسخة دي: الإشعار المجدول قبل الصلاة لسه ما اتبناش.", 12.5f, B4.muted(c))
+        B4.text(c, "الحمية مش مفعّلة في النسخة دي: الإشعار المجدول قبل الصلاة لسه ما اتبناش.", 12.5f, B4.muted(c, B4.Pal.NEW))
         card.addView(B4.button(c, "سجّل التزام اليوم") {
             p.putInt("s543_kept", kept + 1)
             S.info(requireContext(), "تم", "التزام النهارده اتسجّل.")
@@ -60,8 +60,8 @@ class Sys543 : Fragment() {
 
         val why = B4.card(c, col)
         B4.cardHead(c, why, "ليه ما بنقفلش الشاشة", "حدّ تقني حقيقي", "◇")
-        why.addView(B4.text(c, "قفل الشاشة أو منع تطبيقات تانية محتاج إذن «الوصول» (Accessibility) أو مدير الجهاز.", 12.5f, B4.ink(c)))
-        why.addView(B4.text(c, "الأذونات دي بتفتح قراءة كل حاجة على الشاشة، ومش هطلبها لبند اختياري.", 12.5f, B4.ink(c)))
+        why.addView(B4.text(c, "قفل الشاشة أو منع تطبيقات تانية محتاج إذن «الوصول» (Accessibility) أو مدير الجهاز.", 12.5f, B4.ink(c, B4.Pal.NEW)))
+        why.addView(B4.text(c, "الأذونات دي بتفتح قراءة كل حاجة على الشاشة، ومش هطلبها لبند اختياري.", 12.5f, B4.ink(c, B4.Pal.NEW)))
         why.addView(B4.text(c, "البديل: إشعار محلي + تسجيل التزام. ده اللي اتعمل.", 12.5f, B4.gold(c), bold = true))
 
         B4.footer(c, col, "إشعار وتسجيل · بلا أذونات خطرة")

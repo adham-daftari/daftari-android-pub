@@ -116,13 +116,13 @@ class Itm145 : Fragment() {
         for (x in all.take(40)) {
             val card = B4.card(c, q, false)
             val head = B4.hrow(c)
-            head.addView(B4.text(c, x.cat + " · " + x.id, 12f, B4.muted(c)), LinearLayout.LayoutParams(0, -2, 1f))
+            head.addView(B4.text(c, x.cat + " · " + x.id, 12f, B4.muted(c, B4.Pal.NEW)), LinearLayout.LayoutParams(0, -2, 1f))
             head.addView(B4.pill(c, if (x.usable) "مقبول" else "مرفوض", x.usable))
             card.addView(head)
-            card.addView(B4.text(c, x.q, 13f, B4.ink(c), bold = true))
+            card.addView(B4.text(c, x.q, 13f, B4.ink(c, B4.Pal.NEW), bold = true))
             if (x.usable) {
                 card.addView(B4.text(c, x.a, 12f, B4.ok(c)))
-                card.addView(B4.text(c, x.explanation, 11.5f, B4.muted(c)))
+                card.addView(B4.text(c, x.explanation, 11.5f, B4.muted(c, B4.Pal.NEW)))
                 SB.kv(c, card, "المصدر", x.source, B4.gold(c))
             } else {
                 card.addView(B4.text(c, "بلا مصدر · " + x.why, 11.5f, B4.bad(c)))

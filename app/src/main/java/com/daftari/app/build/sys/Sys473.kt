@@ -66,7 +66,7 @@ class Sys473 : Fragment() {
                 val done = it.optBoolean("done", false)
                 val row = B4.hrow(c)
                 row.addView(B4.text(c, (if (done) "✓ " else "· ") + it.optString("t"), 12.5f,
-                    if (done) B4.ok(c) else B4.ink(c)), LinearLayout.LayoutParams(0, -2, 1f))
+                    if (done) B4.ok(c) else B4.ink(c, B4.Pal.NEW)), LinearLayout.LayoutParams(0, -2, 1f))
                 row.addView(B4.button(c, if (done) "رجّع" else "خلصت", filled = false) {
                     val a = items(o)
                     val obj = a.optJSONObject(i) ?: return@button

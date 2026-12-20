@@ -38,10 +38,10 @@ class Sys55 : Fragment() {
 
         val m = S.section(c, col, "النصوص المختلطة", "عربي + لاتيني + أرقام في سطر واحد", "◧")
         val raw = "النسخة 3.65.0 صدرت 2026-12-17 الساعة 09:41 (build 155)"
-        m.addView(B4.text(c, "بدون عزل:", 11f, B4.muted(c)))
-        m.addView(B4.text(c, raw, 12.5f, B4.ink(c)))
-        m.addView(B4.text(c, "بعزل الاتجاه (U.bidi):", 11f, B4.muted(c)).apply { setPadding(0, B4.dp(c, 8), 0, 0) })
-        m.addView(B4.text(c, com.daftari.app.U.bidi(raw), 12.5f, B4.ink(c)))
+        m.addView(B4.text(c, "بدون عزل:", 11f, B4.muted(c, B4.Pal.NEW)))
+        m.addView(B4.text(c, raw, 12.5f, B4.ink(c, B4.Pal.NEW)))
+        m.addView(B4.text(c, "بعزل الاتجاه (U.bidi):", 11f, B4.muted(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 8), 0, 0) })
+        m.addView(B4.text(c, com.daftari.app.U.bidi(raw), 12.5f, B4.ink(c, B4.Pal.NEW)))
         S.note(c, m, "العزل بيحط علامات اتجاه حول المقطع اللاتيني، فالرقم والكلمة ما يتفصلوش ولا يتقلبوا. الفرق بيبان أوضح لما الرقم يلتصق بعلامة ترقيم أو قوس.")
 
         val d = S.section(c, col, "الأرقام في النص المختلط", "نفس الرقم بالنظامين", "▦")

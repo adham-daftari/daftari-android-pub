@@ -24,10 +24,10 @@ class Sys131 : Fragment() {
     private fun reload() {
         val c = requireContext(); col.removeAllViews()
 
-        SB.banner(c, col, "العرض قبل وبعد المحاذاة مقيس بالخط نفسه — والكشيدة بتتوزّع على الفراغات", B4.blue(c))
+        SB.banner(c, col, "العرض قبل وبعد المحاذاة مقيس بالخط نفسه — والكشيدة بتتوزّع على الفراغات", B4.blue(c, B4.Pal.NEW))
 
         val title = "سورة الفاتحة"
-        val tv = B4.text(c, title, 20f, B4.ink(c), bold = true)
+        val tv = B4.text(c, title, 20f, B4.ink(c, B4.Pal.NEW), bold = true)
         val p = tv.paint
         val target = B4.dp(c, 280).toFloat()
         val before = p.measureText(title)
@@ -43,14 +43,14 @@ class Sys131 : Fragment() {
 
         val box = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
-            background = B4.rounded(c, B4.soft(c), 12)
+            background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 12)
             setPadding(B4.dp(c, 8), B4.dp(c, 8), B4.dp(c, 8), B4.dp(c, 8))
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 8) }
         }
-        box.addView(B4.text(c, "قبل:", 10.5f, B4.muted(c)))
-        box.addView(B4.text(c, title, 20f, B4.ink(c), bold = true))
-        box.addView(B4.text(c, "بعد:", 10.5f, B4.muted(c)).apply { setPadding(0, B4.dp(c, 8), 0, 0) })
-        box.addView(B4.text(c, justified, 20f, B4.ink(c), bold = true))
+        box.addView(B4.text(c, "قبل:", 10.5f, B4.muted(c, B4.Pal.NEW)))
+        box.addView(B4.text(c, title, 20f, B4.ink(c, B4.Pal.NEW), bold = true))
+        box.addView(B4.text(c, "بعد:", 10.5f, B4.muted(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 8), 0, 0) })
+        box.addView(B4.text(c, justified, 20f, B4.ink(c, B4.Pal.NEW), bold = true))
         s.addView(box)
 
         val k = S.section(c, col, "الكشيدة على فراغات", "بحد أقصى لكل فراغ", "▤")
@@ -58,21 +58,21 @@ class Sys131 : Fragment() {
         val k2 = com.daftari.app.ui.design.Kashida.justify(title, { str -> p.measureText(str) }, target, 2)
         SB.kv(c, k, "كشيدة واحدة لكل فراغ", SB.f(c, "%.0f px", p.measureText(k1)))
         SB.kv(c, k, "كشيدتان لكل فراغ", SB.f(c, "%.0f px", p.measureText(k2)))
-        k.addView(B4.text(c, k2, 20f, B4.ink(c), bold = true).apply { setPadding(0, B4.dp(c, 8), 0, 0) })
+        k.addView(B4.text(c, k2, 20f, B4.ink(c, B4.Pal.NEW), bold = true).apply { setPadding(0, B4.dp(c, 8), 0, 0) })
 
         val sh = S.section(c, col, "الشدة المركبة والتشكيل", "السطر بياخد مسافة زيادة عشان ما يتقصّش", "◉")
         val shadda = "مُحَمَّدٌ الله"
-        val tv2 = B4.text(c, shadda, 22f, B4.ink(c), bold = true)
+        val tv2 = B4.text(c, shadda, 22f, B4.ink(c, B4.Pal.NEW), bold = true)
         val extra = com.daftari.app.ui.design.Typography.titleExtraSpacingSp(22f)
         SB.kv(c, sh, "عرض النص المشكّل", SB.f(c, "%.0f px", tv2.paint.measureText(shadda)))
         SB.kv(c, sh, "مسافة إضافية تحت السطر", SB.f(c, "%.1f sp", extra), B4.gold(c))
         val shBox = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
-            background = B4.rounded(c, B4.cream(c), 12)
+            background = B4.rounded(c, B4.cream(c, B4.Pal.NEW), 12)
             setPadding(B4.dp(c, 10), B4.dp(c, 6), B4.dp(c, 10), B4.dp(c, 6))
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 8) }
         }
-        shBox.addView(B4.text(c, shadda, 22f, B4.ink(c), bold = true, amiri = true).apply { gravity = Gravity.CENTER })
+        shBox.addView(B4.text(c, shadda, 22f, B4.ink(c, B4.Pal.NEW), bold = true, amiri = true).apply { gravity = Gravity.CENTER })
         sh.addView(shBox)
         S.note(c, sh, "الشدة والحركات بترسم فوق الحرف، فلو ارتفاع السطر مساوي لحجم الخط بالظبط بتتقصّ من فوق. المسافة الإضافية دي بتغطيها.")
 

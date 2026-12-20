@@ -20,7 +20,7 @@ class Sys08 : Fragment() {
         val box = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            background = B4.rounded(c, B4.cream(c), 20, B4.goldFill(c))
+            background = B4.rounded(c, B4.cream(c, B4.Pal.NEW), 20, B4.goldFill(c))
             setPadding(B4.dp(c, 14), B4.dp(c, 12), B4.dp(c, 14), B4.dp(c, 12))
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 10) }
             // النقطة الأساسية: الكاميرا بعيدة، فالميل يبان خفيف وما بيلخبطش النص.
@@ -29,8 +29,8 @@ class Sys08 : Fragment() {
             rotationY = (deg / 2).toFloat()
             elevation = B4.dp(c, 3).toFloat()
         }
-        box.addView(B4.text(c, title, 15f, B4.ink(c), bold = true))
-        box.addView(B4.text(c, body, 11.5f, B4.muted(c)).apply { setPadding(0, B4.dp(c, 4), 0, 0) })
+        box.addView(B4.text(c, title, 15f, B4.ink(c, B4.Pal.NEW), bold = true))
+        box.addView(B4.text(c, body, 11.5f, B4.muted(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 4), 0, 0) })
         return box
     }
 
@@ -46,7 +46,7 @@ class Sys08 : Fragment() {
         }
         s.addView(SA.slider(c, "زاوية الميل", 0, 12, deg) { v -> SA.setI(c, "s08_deg", v) })
         s.addView(SA.slider(c, "بُعد الكاميرا (dp)", 400, 2400, depth) { v -> SA.setI(c, "s08_depth", v) })
-        S.kv(c, s, "الميل المطبَّق", if (on) SA.d(c, "−$deg° حول X · ${deg / 2}° حول Y") else "لا شيء", bold = true, color = if (on) B4.ok(c) else B4.muted(c))
+        S.kv(c, s, "الميل المطبَّق", if (on) SA.d(c, "−$deg° حول X · ${deg / 2}° حول Y") else "لا شيء", bold = true, color = if (on) B4.ok(c) else B4.muted(c, B4.Pal.NEW))
         S.kv(c, s, "بُعد الكاميرا بالبكسل", SA.d(c, B4.dp(c, depth).toString()) + " بكسل", bold = true)
 
         val p = S.section(c, col, "معاينة حية", "الكروت دي بترسم بنفس القيم", "◉")
@@ -55,7 +55,7 @@ class Sys08 : Fragment() {
             p.addView(card(c, "ورد اليوم", SA.d(c, "الجزء الأول · 4 صفحات"), deg, depth))
             p.addView(card(c, "أذكار الصباح", SA.d(c, "7 أذكار متبقية"), deg, depth))
         } else {
-            p.addView(B4.text(c, "العمق مقفول — الكروت مستوية زي باقي الشاشات.", 12f, B4.muted(c)))
+            p.addView(B4.text(c, "العمق مقفول — الكروت مستوية زي باقي الشاشات.", 12f, B4.muted(c, B4.Pal.NEW)))
         }
         S.note(c, p, "القيم دي محفوظة على جهازك. الميل بيفضل خفيف عن قصد، عشان النص ما يبقاش مايل للقراية.")
         B4.footer(c, col, "العمق بيتطبق على كروت الشاشة، ومش بيلمس مقاسات الخط")

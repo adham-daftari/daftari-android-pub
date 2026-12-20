@@ -44,7 +44,7 @@ class Quran44A11y : Fragment() {
         val c = requireContext(); col.removeAllViews()
 
         val s0 = S.section(c, col, "الآية الحالية", "قارئ الشاشة بيقرا اللي تحت", "◉")
-        val tv = B4.text(c, text(sura, ayah).ifBlank { "—" }, 19f, B4.ink(c), false, true)
+        val tv = B4.text(c, text(sura, ayah).ifBlank { "—" }, 19f, B4.ink(c, B4.Pal.NEW), false, true)
         tv.contentDescription = label()
         s0.addView(tv)
         S.kv(c, s0, "الموضع", "آية " + SA.d(c, ayah.toString()) + " من " + SA.d(c, count(sura).toString()) +

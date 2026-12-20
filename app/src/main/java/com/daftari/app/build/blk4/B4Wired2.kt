@@ -52,9 +52,9 @@ class B4TimersLive : Fragment() {
         ring = B4Ring(c, 1f, B4.line(c), B4.gold(c), 9)
         stage.addView(ring, android.widget.FrameLayout.LayoutParams(-1, -1))
         val inner = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
-        countdownTv = B4.text(c, "05:00", 34f, B4.ink(c), bold = true).apply { gravity = Gravity.CENTER }
+        countdownTv = B4.text(c, "05:00", 34f, B4.ink(c, B4.Pal.NEW), bold = true).apply { gravity = Gravity.CENTER }
         inner.addView(countdownTv)
-        inner.addView(B4.text(c, "دقائق : ثواني", 10.5f, B4.muted(c)).apply { gravity = Gravity.CENTER })
+        inner.addView(B4.text(c, "دقائق : ثواني", 10.5f, B4.muted(c, B4.Pal.NEW)).apply { gravity = Gravity.CENTER })
         stage.addView(inner, android.widget.FrameLayout.LayoutParams(-1, -1))
         a.addView(stage)
         val r1 = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 10) } }
@@ -71,7 +71,7 @@ class B4TimersLive : Fragment() {
         a.addView(r1)
 
         val b = B4.card(c, col); B4.cardHead(c, b, "عدّاد", "بيعد لحد ما توقفه", "◔")
-        stopwatchTv = B4.text(c, "00:00:00", 30f, B4.ink(c), bold = true).apply {
+        stopwatchTv = B4.text(c, "00:00:00", 30f, B4.ink(c, B4.Pal.NEW), bold = true).apply {
             gravity = Gravity.CENTER; setPadding(0, B4.dp(c, 14), 0, 0)
         }
         b.addView(stopwatchTv)
@@ -91,8 +91,8 @@ class B4TimersLive : Fragment() {
         val d = B4.card(c, col); B4.cardHead(c, d, "مؤقتات سريعة", "دوسة تبدأ العد", "▤")
         listOf(5, 10, 25, 45).forEach { m ->
             B4.hr(c, d, 5, 5)
-            B4.row(c, d, "$m دقائق", "تشغيل سريع", B4.text(c, "تشغيل", 11f, B4.cream(c), bold = true).apply {
-                background = B4.rounded(c, B4.blue(c), 12); setPadding(B4.dp(c, 12), B4.dp(c, 6), B4.dp(c, 12), B4.dp(c, 6)); isClickable = true
+            B4.row(c, d, "$m دقائق", "تشغيل سريع", B4.text(c, "تشغيل", 11f, B4.cream(c, B4.Pal.NEW), bold = true).apply {
+                background = B4.rounded(c, B4.blue(c, B4.Pal.NEW), 12); setPadding(B4.dp(c, 12), B4.dp(c, 6), B4.dp(c, 12), B4.dp(c, 6)); isClickable = true
                 setOnClickListener {
                     totalMs = m * 60_000L; endAt = System.currentTimeMillis() + totalMs; running = true
                     // **الحلقة ترجع لأولها.** بدون السطر ده كانت بتنط من موضع المؤقت القديم،
@@ -149,10 +149,10 @@ class B4HijriLive : Fragment() {
         listOf("هجري" to "$hd ${months[hm]} $hy هـ", "ميلادي" to "$today م").forEach {
             val box = LinearLayout(c).apply {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-                background = B4.rounded(c, B4.cream(c), 14, B4.line(c)); setPadding(B4.dp(c, 8), B4.dp(c, 14), B4.dp(c, 8), B4.dp(c, 14))
+                background = B4.rounded(c, B4.cream(c, B4.Pal.NEW), 14, B4.line(c)); setPadding(B4.dp(c, 8), B4.dp(c, 14), B4.dp(c, 8), B4.dp(c, 14))
             }
-            box.addView(B4.text(c, it.first, 10.5f, B4.muted(c)).apply { gravity = Gravity.CENTER })
-            box.addView(B4.text(c, it.second, 15f, B4.ink(c), bold = true).apply { gravity = Gravity.CENTER; setPadding(0, B4.dp(c, 4), 0, 0) })
+            box.addView(B4.text(c, it.first, 10.5f, B4.muted(c, B4.Pal.NEW)).apply { gravity = Gravity.CENTER })
+            box.addView(B4.text(c, it.second, 15f, B4.ink(c, B4.Pal.NEW), bold = true).apply { gravity = Gravity.CENTER; setPadding(0, B4.dp(c, 4), 0, 0) })
             B4.addW(two, box, 1f, 8)
         }
         a.addView(two)
@@ -165,7 +165,7 @@ class B4HijriLive : Fragment() {
         g.addView(nav)
         val head = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 8) } }
         listOf("سبت", "أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة").forEach {
-            head.addView(B4.text(c, it, 10f, B4.muted(c), bold = true).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(0, -2, 1f))
+            head.addView(B4.text(c, it, 10f, B4.muted(c, B4.Pal.NEW), bold = true).apply { gravity = Gravity.CENTER }, LinearLayout.LayoutParams(0, -2, 1f))
         }
         g.addView(head)
         val startDow = (first.dayOfWeek.value + 1) % 7 // سبت = 0
@@ -179,15 +179,15 @@ class B4HijriLive : Fragment() {
                 if (day > daysInMonth) { row.addView(View(c), LinearLayout.LayoutParams(0, B4.dp(c, 30), 1f)); cell++; continue }
                 val cur = day
                 val isToday = cur == hd
-                row.addView(B4.text(c, "$cur", 12.5f, if (isToday) B4.cream(c) else B4.ink(c), bold = isToday).apply {
+                row.addView(B4.text(c, "$cur", 12.5f, if (isToday) B4.cream(c, B4.Pal.NEW) else B4.ink(c, B4.Pal.NEW), bold = isToday).apply {
                     gravity = Gravity.CENTER
-                    if (isToday) background = B4.rounded(c, B4.blue(c), 8)
+                    if (isToday) background = B4.rounded(c, B4.blue(c, B4.Pal.NEW), 8)
                 }, LinearLayout.LayoutParams(0, B4.dp(c, 30), 1f))
                 day++; cell++
             }
             g.addView(row)
         }
-        g.addView(B4.text(c, "التحويل محسوب بـIslamicCalendar على الجهاز، وطول الشهر من نفس الحساب — وبيختلف عن الرؤية في بلدك.", 10.5f, B4.muted(c)).apply { setPadding(0, B4.dp(c, 8), 0, 0) })
+        g.addView(B4.text(c, "التحويل محسوب بـIslamicCalendar على الجهاز، وطول الشهر من نفس الحساب — وبيختلف عن الرؤية في بلدك.", 10.5f, B4.muted(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 8), 0, 0) })
         B4.footer(c, col, "تحويل محلي بلا إنترنت")
     }
     override fun onCreateView(i: LayoutInflater, p: ViewGroup?, s: android.os.Bundle?): View {
@@ -225,7 +225,7 @@ class B4NotifLive : Fragment() {
         val enabled = all.count { on(c, it.first, true) }
         val s = B4.card(c, col)
         B4.row(c, s, "مفعّل", com.daftari.app.U.digits(enabled.toString()) + " من " + com.daftari.app.U.digits(all.size.toString()), B4.text(c, if (enabled > 0) "شغّال" else "مقفول", 12f, if (enabled > 0) B4.ok(c) else B4.bad(c), bold = true))
-        s.addView(B4.text(c, "المفاتيح محفوظة على الجهاز. ربطها بنظام الإشعارات نفسه عند الدمج.", 10.5f, B4.muted(c)).apply { setPadding(0, B4.dp(c, 8), 0, 0) })
+        s.addView(B4.text(c, "المفاتيح محفوظة على الجهاز. ربطها بنظام الإشعارات نفسه عند الدمج.", 10.5f, B4.muted(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 8), 0, 0) })
         B4.footer(c, col, com.daftari.app.U.digits(enabled.toString()) + " تنبيه مفعّل من " + com.daftari.app.U.digits(all.size.toString()))
     }
     override fun onCreateView(i: LayoutInflater, p: ViewGroup?, s: android.os.Bundle?): View {
@@ -255,10 +255,10 @@ class B4ToolsSettingsLive : Fragment() {
         fun seg(label: String, key: String, items: List<String>) {
             val cur = W.get(c, key, "0").toIntOrNull() ?: 0
             val row = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 8) } }
-            row.addView(B4.text(c, label, 13f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            row.addView(B4.text(c, label, 13f, B4.ink(c, B4.Pal.NEW), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             items.forEachIndexed { i, s ->
-                row.addView(B4.text(c, s, 11f, if (i == cur) B4.cream(c) else B4.muted(c), bold = i == cur).apply {
-                    background = if (i == cur) B4.rounded(c, B4.blue(c), 10) else B4.rounded(c, B4.soft(c), 10)
+                row.addView(B4.text(c, s, 11f, if (i == cur) B4.cream(c, B4.Pal.NEW) else B4.muted(c, B4.Pal.NEW), bold = i == cur).apply {
+                    background = if (i == cur) B4.rounded(c, B4.blue(c, B4.Pal.NEW), 10) else B4.rounded(c, B4.soft(c, B4.Pal.NEW), 10)
                     setPadding(B4.dp(c, 10), B4.dp(c, 6), B4.dp(c, 10), B4.dp(c, 6)); isClickable = true
                     setOnClickListener { W.put(c, key, "$i"); draw() }
                 }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = B4.dp(c, 4) })
@@ -268,7 +268,7 @@ class B4ToolsSettingsLive : Fragment() {
         seg("وحدة المسافة", "set_unit", listOf("كم", "ميل"))
         seg("العملة", "set_cur", listOf("ج.م", "رس", "د.ل"))
         seg("بداية الأسبوع", "set_week", listOf("السبت", "الأحد"))
-        g.addView(B4.text(c, "الإعدادات محفوظة: وحدة المسافة والعملة وبداية الأسبوع و" + com.daftari.app.U.digits("$shown") + " أداة ظاهرة.", 10.5f, B4.muted(c)).apply { setPadding(0, B4.dp(c, 10), 0, 0) })
+        g.addView(B4.text(c, "الإعدادات محفوظة: وحدة المسافة والعملة وبداية الأسبوع و" + com.daftari.app.U.digits("$shown") + " أداة ظاهرة.", 10.5f, B4.muted(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 10), 0, 0) })
         B4.footer(c, col, "كل الاختيارات محفوظة على الجهاز")
     }
     override fun onCreateView(i: LayoutInflater, p: ViewGroup?, s: android.os.Bundle?): View {
@@ -286,13 +286,13 @@ class B4FamilyLive : Fragment() {
         val hero = B4.card(c, col)
         val top = B4.hrow(c)
         top.addView(B4.pill(c, "الأسرة", on = true, small = true))
-        top.addView(B4.text(c, "متابعة محلية على الجهاز", 11.5f, B4.muted(c)).apply { setPadding(B4.dp(c, 10), 0, 0, 0) })
+        top.addView(B4.text(c, "متابعة محلية على الجهاز", 11.5f, B4.muted(c, B4.Pal.NEW)).apply { setPadding(B4.dp(c, 10), 0, 0, 0) })
         hero.addView(top)
-        hero.addView(B4.text(c, "أفراد الأسرة", 22f, B4.ink(c), bold = true).apply { setPadding(0, B4.dp(c, 10), 0, 0) })
-        hero.addView(B4.text(c, com.daftari.app.ArCount.count(all.size.toLong(), "فرد واحد", "فردان", "أفراد", "فردًا", com.daftari.app.U.arabicMode), 12f, B4.muted(c)))
+        hero.addView(B4.text(c, "أفراد الأسرة", 22f, B4.ink(c, B4.Pal.NEW), bold = true).apply { setPadding(0, B4.dp(c, 10), 0, 0) })
+        hero.addView(B4.text(c, com.daftari.app.ArCount.count(all.size.toLong(), "فرد واحد", "فردان", "أفراد", "فردًا", com.daftari.app.U.arabicMode), 12f, B4.muted(c, B4.Pal.NEW)))
         val list = B4.card(c, col)
         B4.cardHead(c, list, "أفراد الأسرة", com.daftari.app.ArCount.count(all.size.toLong(), "فرد واحد", "فردان", "أفراد", "فردًا", com.daftari.app.U.arabicMode), "◉")
-        if (all.isEmpty()) list.addView(B4.text(c, "مفيش أفراد. اضغط «فرد جديد».", 12f, B4.muted(c)).apply {
+        if (all.isEmpty()) list.addView(B4.text(c, "مفيش أفراد. اضغط «فرد جديد».", 12f, B4.muted(c, B4.Pal.NEW)).apply {
             gravity = Gravity.CENTER; setPadding(0, B4.dp(c, 14), 0, B4.dp(c, 14))
         })
         all.forEach { o ->

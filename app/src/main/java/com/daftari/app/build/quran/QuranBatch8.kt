@@ -82,10 +82,10 @@ class QItm0324 : Fragment() {
             val q = round[qIdx]
             val totalQ = round.size
             val card = Q.section(c, col, "سؤال", Q2.n(c, qIdx + 1) + " من " + Q2.n(c, totalQ), "؟")
-            card.addView(B4.text(c, q.first, 16f, B4.ink(c), bold = true).apply { setPadding(0, B4.dp(c, 8), 0, B4.dp(c, 8)) })
+            card.addView(B4.text(c, q.first, 16f, B4.ink(c, B4.Pal.NEW), bold = true).apply { setPadding(0, B4.dp(c, 8), 0, B4.dp(c, 8)) })
             q.second.forEachIndexed { i, opt ->
-                card.addView(B4.text(c, opt, 14f, if (picked < 0) B4.ink(c) else if (i == q.third) B4.ok(c) else if (i == picked) B4.bad(c) else B4.muted(c)).apply {
-                    background = B4.rounded(c, B4.soft(c), 12)
+                card.addView(B4.text(c, opt, 14f, if (picked < 0) B4.ink(c, B4.Pal.NEW) else if (i == q.third) B4.ok(c) else if (i == picked) B4.bad(c) else B4.muted(c, B4.Pal.NEW)).apply {
+                    background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 12)
                     setPadding(B4.dp(c, 12), B4.dp(c, 9), B4.dp(c, 12), B4.dp(c, 9))
                     isClickable = true
                     setOnClickListener {
@@ -156,15 +156,15 @@ class QItm0332 : Fragment() {
         if (all.isEmpty()) Q.emptyState(c, list, "مفيش دروس. اكتب أول درس.")
         all.forEach { o ->
             B4.hr(c, list, 4, 4)
-            list.addView(B4.text(c, o.optString("title"), 13.5f, B4.ink(c), bold = true))
+            list.addView(B4.text(c, o.optString("title"), 13.5f, B4.ink(c, B4.Pal.NEW), bold = true))
             val ref = o.optString("ref")
             if (ref.isNotBlank()) list.addView(B4.text(c, ref, 11f, B4.gold(c), bold = true))
-            list.addView(B4.text(c, U.clipAtWord(o.optString("body"), 160), 12f, B4.muted(c)).apply {
+            list.addView(B4.text(c, U.clipAtWord(o.optString("body"), 160), 12f, B4.muted(c, B4.Pal.NEW)).apply {
                 setPadding(0, B4.dp(c, 3), 0, B4.dp(c, 3))
             })
             val acts = B4.hrow(c)
-            B4.addW(acts, B4.text(c, "راجع", 11.5f, B4.ink(c), bold = true).apply {
-                background = B4.rounded(c, B4.soft(c), 10)
+            B4.addW(acts, B4.text(c, "راجع", 11.5f, B4.ink(c, B4.Pal.NEW), bold = true).apply {
+                background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 10)
                 setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5))
                 isClickable = true
                 setOnClickListener {
@@ -181,7 +181,7 @@ class QItm0332 : Fragment() {
                 }
             }, 1f)
             B4.addW(acts, B4.text(c, "حذف", 11.5f, B4.bad(c), bold = true).apply {
-                background = B4.rounded(c, B4.soft(c), 10)
+                background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 10)
                 setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5))
                 isClickable = true
                 setOnClickListener {
@@ -191,7 +191,7 @@ class QItm0332 : Fragment() {
                 }
             }, 1f)
             list.addView(acts)
-            if (o.optString("due").isNotBlank()) list.addView(B4.text(c, "المراجعة الجاية: " + o.optString("due"), 10.5f, B4.muted(c)))
+            if (o.optString("due").isNotBlank()) list.addView(B4.text(c, "المراجعة الجاية: " + o.optString("due"), 10.5f, B4.muted(c, B4.Pal.NEW)))
         }
         col.addView(B4.button(c, "درس جديد") {
             Q2.ask(requireContext(), "درس جديد", listOf("العنوان" to "", "النص" to "",
@@ -338,10 +338,10 @@ class QItm0388 : Fragment() {
                     reload()
                 }
             }
-            r.addView(B4.text(c, name + (if (i == todayIdx) " ·" else ""), 13f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1.4f))
-            r.addView(B4.text(c, if (isDone) "✓" else Q2.n(c, sabq), 12.5f, if (isDone) B4.ok(c) else B4.muted(c)), LinearLayout.LayoutParams(0, -2, 1f))
-            r.addView(B4.text(c, if (isDone) "✓" else Q2.n(c, sabqi), 12.5f, if (isDone) B4.ok(c) else B4.muted(c)), LinearLayout.LayoutParams(0, -2, 1f))
-            r.addView(B4.text(c, if (isDone) "✓" else Q2.n(c, manzil), 12.5f, if (isDone) B4.ok(c) else B4.muted(c)), LinearLayout.LayoutParams(0, -2, 1f))
+            r.addView(B4.text(c, name + (if (i == todayIdx) " ·" else ""), 13f, B4.ink(c, B4.Pal.NEW), bold = true), LinearLayout.LayoutParams(0, -2, 1.4f))
+            r.addView(B4.text(c, if (isDone) "✓" else Q2.n(c, sabq), 12.5f, if (isDone) B4.ok(c) else B4.muted(c, B4.Pal.NEW)), LinearLayout.LayoutParams(0, -2, 1f))
+            r.addView(B4.text(c, if (isDone) "✓" else Q2.n(c, sabqi), 12.5f, if (isDone) B4.ok(c) else B4.muted(c, B4.Pal.NEW)), LinearLayout.LayoutParams(0, -2, 1f))
+            r.addView(B4.text(c, if (isDone) "✓" else Q2.n(c, manzil), 12.5f, if (isDone) B4.ok(c) else B4.muted(c, B4.Pal.NEW)), LinearLayout.LayoutParams(0, -2, 1f))
             t.addView(r)
             B4.hr(c, t, 0, 0)
         }
@@ -386,9 +386,9 @@ class QItm0397 : Fragment() {
         if (ta.isBlank() && tb.isBlank()) {
             Q.note(c, side, "نص الآيات مش متاح في البناء ده (قاعدة نص المصحف مش موجودة). المقارنة بتشتغل أول ما القاعدة تتحط.")
         } else {
-            side.addView(B4.text(c, ta, 16f, B4.ink(c), amiri = true).apply { setLineSpacing(0f, 1.7f); setPadding(0, B4.dp(c, 6), 0, B4.dp(c, 10)) })
+            side.addView(B4.text(c, ta, 16f, B4.ink(c, B4.Pal.NEW), amiri = true).apply { setLineSpacing(0f, 1.7f); setPadding(0, B4.dp(c, 6), 0, B4.dp(c, 10)) })
             B4.hr(c, side, 2, 6)
-            side.addView(B4.text(c, tb, 16f, B4.ink(c), amiri = true).apply { setLineSpacing(0f, 1.7f); setPadding(0, B4.dp(c, 6), 0, B4.dp(c, 10)) })
+            side.addView(B4.text(c, tb, 16f, B4.ink(c, B4.Pal.NEW), amiri = true).apply { setLineSpacing(0f, 1.7f); setPadding(0, B4.dp(c, 6), 0, B4.dp(c, 10)) })
             val wa = ta.split(" ").filter { it.isNotBlank() }.toSet()
             val wb = tb.split(" ").filter { it.isNotBlank() }.toSet()
             Q.kv(c, side, "كلمات في أ مش في ب", Q2.c(c, wa - wb), bold = true)
@@ -399,7 +399,7 @@ class QItm0397 : Fragment() {
         if (pairs.isEmpty()) Q.note(c, db, "محتاج مصدر — قاعدة المتشابه اللفظي لسه ما وصلتش. الشكل: item_id,key,text,source,grade,note وفيه موضعا الزوج.")
         pairs.take(15).forEach { r ->
             B4.hr(c, db, 4, 4)
-            db.addView(B4.text(c, r.text, 13f, B4.ink(c), amiri = true))
+            db.addView(B4.text(c, r.text, 13f, B4.ink(c, B4.Pal.NEW), amiri = true))
             db.addView(B4.text(c, "المصدر: " + r.source, 10.5f, B4.gold(c), bold = true))
         }
 
@@ -459,11 +459,11 @@ class QItm0398 : Fragment() {
                     try { com.daftari.app.quran.AyahSheet.show(requireContext(), sura, ayah) } catch (e: Throwable) { }
                 })
             }
-            list.addView(B4.text(c, o.optString("note"), 13f, B4.ink(c)).apply { setPadding(0, B4.dp(c, 4), 0, B4.dp(c, 4)) })
-            list.addView(B4.text(c, o.optString("ts"), 10.5f, B4.muted(c)))
+            list.addView(B4.text(c, o.optString("note"), 13f, B4.ink(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 4), 0, B4.dp(c, 4)) })
+            list.addView(B4.text(c, o.optString("ts"), 10.5f, B4.muted(c, B4.Pal.NEW)))
             val acts = B4.hrow(c)
-            B4.addW(acts, B4.text(c, "تعديل", 11.5f, B4.ink(c), bold = true).apply {
-                background = B4.rounded(c, B4.soft(c), 10)
+            B4.addW(acts, B4.text(c, "تعديل", 11.5f, B4.ink(c, B4.Pal.NEW), bold = true).apply {
+                background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 10)
                 setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5))
                 isClickable = true
                 setOnClickListener {
@@ -476,7 +476,7 @@ class QItm0398 : Fragment() {
                 }
             }, 1f)
             B4.addW(acts, B4.text(c, "حذف", 11.5f, B4.bad(c), bold = true).apply {
-                background = B4.rounded(c, B4.soft(c), 10)
+                background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 10)
                 setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5))
                 isClickable = true
                 setOnClickListener {

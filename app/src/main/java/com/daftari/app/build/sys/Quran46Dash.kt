@@ -38,7 +38,7 @@ class Quran46Dash : Fragment() {
         val s = S.section(c, col, "أكثر 15 كلمة", "بعد تجريد التشكيل", "▦")
         freq.entries.sortedByDescending { it.value }.take(15).forEach { (w, n) ->
             val row = B4.hrow(c).apply { setPadding(0, B4.dp(c, 4), 0, B4.dp(c, 4)) }
-            row.addView(B4.text(c, w, 14f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            row.addView(B4.text(c, w, 14f, B4.ink(c, B4.Pal.NEW), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             row.addView(B4.goldPill(c, SA.d(c, n.toString())))
             s.addView(row)
         }
@@ -52,7 +52,7 @@ class Quran46Dash : Fragment() {
         val max = counts.maxOfOrNull { it.second } ?: 1
         counts.forEach { (name, n) ->
             val row = B4.hrow(c).apply { setPadding(0, B4.dp(c, 4), 0, B4.dp(c, 4)) }
-            row.addView(B4.text(c, name, 13f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            row.addView(B4.text(c, name, 13f, B4.ink(c, B4.Pal.NEW), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             row.addView(B4.goldPill(c, SA.d(c, n.toString())))
             p.addView(row)
             p.addView(B4.bar(c, n.toFloat() / max.coerceAtLeast(1), 3).apply {

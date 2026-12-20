@@ -51,12 +51,12 @@ class Sys28 : Fragment() {
             val row = LinearLayout(c).apply {
                 orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
-                background = if (mode == 2) B4.rounded(c, B4.soft(c), 14) else null
+                background = if (mode == 2) B4.rounded(c, B4.soft(c, B4.Pal.NEW), 14) else null
                 setPadding(B4.dp(c, 10), B4.dp(c, padV), B4.dp(c, 10), B4.dp(c, padV))
                 layoutParams = LinearLayout.LayoutParams(-1, B4.dp(c, rowH)).apply { topMargin = B4.dp(c, if (mode == 1) 0 else 6) }
             }
-            row.addView(B4.text(c, name, textSp, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
-            row.addView(B4.text(c, "5:09 ص", textSp - 2, B4.muted(c)))
+            row.addView(B4.text(c, name, textSp, B4.ink(c, B4.Pal.NEW), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            row.addView(B4.text(c, "5:09 ص", textSp - 2, B4.muted(c, B4.Pal.NEW)))
             prev.addView(row)
             if (mode != 2) B4.hr(c, prev, 0, 0)
         }
@@ -85,13 +85,13 @@ class Sys54 : Fragment() {
             s.getChildAt(s.childCount - 1).
                 setOnClickListener { com.daftari.app.data.Prefs(c).reduceMotion = !reduce; reload() }
         }
-        S.kv(c, s, "معامل المدة", if (reduce) "0× (فوري)" else "1× (عادي)", bold = true, color = if (reduce) B4.ok(c) else B4.muted(c))
+        S.kv(c, s, "معامل المدة", if (reduce) "0× (فوري)" else "1× (عادي)", bold = true, color = if (reduce) B4.ok(c) else B4.muted(c, B4.Pal.NEW))
 
         val t = S.section(c, col, "المدد المحسوبة", "قبل وبعد", "▤")
         val base = listOf("انتقال الشاشة" to 350, "فتح البطاقة (بوابة)" to 280, "تمرير سلس" to 200, "نبض الزر" to 90)
         base.forEach { (name, ms) ->
             val now = (ms * scale).roundToInt()
-            S.kv(c, t, name, "$ms ms → $now ms", bold = true, color = if (reduce) B4.ok(c) else B4.ink(c))
+            S.kv(c, t, name, "$ms ms → $now ms", bold = true, color = if (reduce) B4.ok(c) else B4.ink(c, B4.Pal.NEW))
         }
         S.note(c, t, "لما يبقى مفعّل: كل المدد بتبقى صفر، فالمحتوى بيظهر فورًا بدل ما يتحرك. الإعداد ده بيحترم كمان «تقليل الحركة» في إعدادات النظام.")
         B4.footer(c, col, "اختيار المستخدم بيتقدّم على الافتراضي")
@@ -123,9 +123,9 @@ class Sys103 : Fragment() {
         S.kv(c, s, "لون الطبقة", "RGB($r, $g, $b)", bold = true)
         val steps = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 10) } }
         listOf(0, 25, 50, 75, 100).forEach { v ->
-            steps.addView(B4.text(c, "$v%", 11f, if (v == level) B4.cream(c) else B4.muted(c), bold = true).apply {
+            steps.addView(B4.text(c, "$v%", 11f, if (v == level) B4.cream(c, B4.Pal.NEW) else B4.muted(c, B4.Pal.NEW), bold = true).apply {
                 gravity = Gravity.CENTER
-                background = if (v == level) B4.rounded(c, B4.blue(c), 10) else B4.rounded(c, B4.soft(c), 10)
+                background = if (v == level) B4.rounded(c, B4.blue(c, B4.Pal.NEW), 10) else B4.rounded(c, B4.soft(c, B4.Pal.NEW), 10)
                 setPadding(B4.dp(c, 8), B4.dp(c, 6), B4.dp(c, 8), B4.dp(c, 6))
                 isClickable = true
                 setOnClickListener {
@@ -140,12 +140,12 @@ class Sys103 : Fragment() {
         val prev = S.section(c, col, "معاينة", "الطبقة فوق نص", "▦")
         val box = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
-            background = B4.rounded(c, B4.cream(c), 14)
+            background = B4.rounded(c, B4.cream(c, B4.Pal.NEW), 14)
             setPadding(B4.dp(c, 14), B4.dp(c, 14), B4.dp(c, 14), B4.dp(c, 14))
             layoutParams = LinearLayout.LayoutParams(-1, -2)
         }
-        box.addView(B4.text(c, "﴿ وَقُل رَّبِّ زِدْنِي عِلْمًا ﴾", 18f, B4.ink(c), amiri = true))
-        box.addView(B4.text(c, "نص تجريبي للمعاينة بس — الطبقة الدافئة بتتغطّى فوق الشاشة كلها في الوضع الليلي.", 11.5f, B4.ink(c)).apply { setPadding(0, B4.dp(c, 8), 0, 0) })
+        box.addView(B4.text(c, "﴿ وَقُل رَّبِّ زِدْنِي عِلْمًا ﴾", 18f, B4.ink(c, B4.Pal.NEW), amiri = true))
+        box.addView(B4.text(c, "نص تجريبي للمعاينة بس — الطبقة الدافئة بتتغطّى فوق الشاشة كلها في الوضع الليلي.", 11.5f, B4.ink(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 8), 0, 0) })
         val overlay = View(c).apply { setBackgroundColor(tint) }
         val frame = android.widget.FrameLayout(c)
         frame.addView(box, android.widget.FrameLayout.LayoutParams(-1, -2))
@@ -178,16 +178,16 @@ class Sys136 : Fragment() {
         val s = S.section(c, col, "ميزان الشاشة", "خمسة أسئلة قبل التسليم", "⚖")
         S.kv(c, s, "شاشات مرّت على الميزان", com.daftari.app.U.digits(all.size.toString()), bold = true)
         S.kv(c, s, "مقبولة (5/5)", accepted.toString(), bold = true, color = B4.ok(c))
-        S.kv(c, s, "مرفوضة", (all.size - accepted).toString(), bold = true, color = if (all.size > accepted) B4.bad(c) else B4.muted(c))
+        S.kv(c, s, "مرفوضة", (all.size - accepted).toString(), bold = true, color = if (all.size > accepted) B4.bad(c) else B4.muted(c, B4.Pal.NEW))
         S.kv(c, s, "نسبة القبول", if (all.isEmpty()) "—" else S.pct(c, accepted * 100.0 / all.size), bold = true, color = B4.gold(c))
 
         val q = S.section(c, col, "الأسئلة", "أكتر سؤال بيوقّع الشاشات", "☰")
         questions.forEachIndexed { i, text ->
             val fails = all.count { o -> !o.optBoolean("q$i", false) }
             B4.hr(c, q, 4, 4)
-            q.addView(B4.text(c, "${i + 1}. $text", 11.5f, B4.ink(c)))
+            q.addView(B4.text(c, "${i + 1}. $text", 11.5f, B4.ink(c, B4.Pal.NEW)))
             // «فشل في ٠ من ٠» مش جملة: مفيش قياس أصلًا. الفاضي ليه كلامه.
-            q.addView(B4.text(c, if (all.isEmpty()) "لسه ما اتقاسش حاجة" else "فشل في " + com.daftari.app.U.digits("$fails") + " من " + com.daftari.app.U.digits("${all.size}"), 10.5f, if (fails > 0) B4.bad(c) else B4.muted(c), bold = true))
+            q.addView(B4.text(c, if (all.isEmpty()) "لسه ما اتقاسش حاجة" else "فشل في " + com.daftari.app.U.digits("$fails") + " من " + com.daftari.app.U.digits("${all.size}"), 10.5f, if (fails > 0) B4.bad(c) else B4.muted(c, B4.Pal.NEW), bold = true))
         }
 
         val list = S.section(c, col, "الشاشات", com.daftari.app.ArCount.count(all.size.toLong(), "سجل واحد", "سجلان", "سجلات", "سجلًا", com.daftari.app.U.arabicMode), "▤")
@@ -195,11 +195,11 @@ class Sys136 : Fragment() {
         all.forEach { o ->
             B4.hr(c, list, 5, 4)
             val h = B4.hrow(c)
-            h.addView(B4.text(c, o.optString("name"), 14f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            h.addView(B4.text(c, o.optString("name"), 14f, B4.ink(c, B4.Pal.NEW), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             val score = o.optInt("score", 0)
             h.addView(B4.text(c, "$score / 5", 13f, if (score == 5) B4.ok(c) else B4.bad(c), bold = true))
             list.addView(h)
-            list.addView(B4.text(c, o.optString("date") + (if (o.optString("note").isNotBlank()) " · " + o.optString("note") else ""), 10.5f, B4.muted(c)))
+            list.addView(B4.text(c, o.optString("date") + (if (o.optString("note").isNotBlank()) " · " + o.optString("note") else ""), 10.5f, B4.muted(c, B4.Pal.NEW)))
             h.setOnLongClickListener { S.confirm(requireContext(), "تحذف السجل؟") { st.remove(o.optString("id")); reload() }; true }
         }
         col.addView(B4.button(c, "وزن شاشة") { weigh() })

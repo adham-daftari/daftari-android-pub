@@ -61,8 +61,8 @@ class QItm0171 : Fragment() {
                         orientation = LinearLayout.VERTICAL
                         layoutDirection = View.LAYOUT_DIRECTION_RTL
                     }
-                    b.addView(B4.text(c, st.optString("name"), 13.5f, B4.ink(c), bold = true))
-                    b.addView(B4.text(c, "سجلات: " + Q2.c(c, mine) + " · متوسط: " + avgTxt, 11f, B4.muted(c)))
+                    b.addView(B4.text(c, st.optString("name"), 13.5f, B4.ink(c, B4.Pal.NEW), bold = true))
+                    b.addView(B4.text(c, "سجلات: " + Q2.c(c, mine) + " · متوسط: " + avgTxt, 11f, B4.muted(c, B4.Pal.NEW)))
                     r.addView(b, LinearLayout.LayoutParams(0, -2, 1f))
                     r.addView(B4.text(c, "حذف", 11.5f, B4.bad(c), bold = true).apply {
                         isClickable = true
@@ -178,8 +178,8 @@ class QItm0173 : Fragment() {
                 editing = o; askForm(o)
             })
             val acts = B4.hrow(c)
-            B4.addW(acts, B4.text(c, "تصدير", 11.5f, B4.ink(c), bold = true).apply {
-                background = B4.rounded(c, B4.soft(c), 10)
+            B4.addW(acts, B4.text(c, "تصدير", 11.5f, B4.ink(c, B4.Pal.NEW), bold = true).apply {
+                background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 10)
                 setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5))
                 isClickable = true
                 setOnClickListener {
@@ -187,7 +187,7 @@ class QItm0173 : Fragment() {
                 }
             }, 1f)
             B4.addW(acts, B4.text(c, "حذف", 11.5f, B4.bad(c), bold = true).apply {
-                background = B4.rounded(c, B4.soft(c), 10)
+                background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 10)
                 setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5))
                 isClickable = true
                 setOnClickListener {
@@ -308,25 +308,25 @@ class QItm0177 : Fragment() {
         if (drafts.isEmpty()) Q.emptyState(c, d, "مفيش مسودات. احفظ خطبة أو قالب.")
         drafts.forEach { o ->
             B4.hr(c, d, 4, 4)
-            d.addView(B4.text(c, o.optString("title"), 13.5f, B4.ink(c), bold = true))
-            d.addView(B4.text(c, U.clipAtWord(o.optString("body"), 120), 12f, B4.muted(c)).apply {
+            d.addView(B4.text(c, o.optString("title"), 13.5f, B4.ink(c, B4.Pal.NEW), bold = true))
+            d.addView(B4.text(c, U.clipAtWord(o.optString("body"), 120), 12f, B4.muted(c, B4.Pal.NEW)).apply {
                 setPadding(0, B4.dp(c, 3), 0, B4.dp(c, 3))
             })
             val acts = B4.hrow(c)
-            B4.addW(acts, B4.text(c, "عرض كبير", 11.5f, B4.ink(c), bold = true).apply {
-                background = B4.rounded(c, B4.soft(c), 10)
+            B4.addW(acts, B4.text(c, "عرض كبير", 11.5f, B4.ink(c, B4.Pal.NEW), bold = true).apply {
+                background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 10)
                 setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5))
                 isClickable = true
                 setOnClickListener { Q2.say(requireContext(), o.optString("title"), o.optString("body")) }
             }, 1f)
-            B4.addW(acts, B4.text(c, "تصدير", 11.5f, B4.ink(c), bold = true).apply {
-                background = B4.rounded(c, B4.soft(c), 10)
+            B4.addW(acts, B4.text(c, "تصدير", 11.5f, B4.ink(c, B4.Pal.NEW), bold = true).apply {
+                background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 10)
                 setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5))
                 isClickable = true
                 setOnClickListener { Q2.share(requireContext(), o.optString("title"), o.optString("body")) }
             }, 1f)
             B4.addW(acts, B4.text(c, "حذف", 11.5f, B4.bad(c), bold = true).apply {
-                background = B4.rounded(c, B4.soft(c), 10)
+                background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 10)
                 setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5))
                 isClickable = true
                 setOnClickListener {
@@ -444,10 +444,10 @@ class QItm0280 : Fragment() {
         else if (hits.isEmpty()) Q.note(c, res, "مفيش نتائج. لو الحزم مش محمّلة على الجهاز، البحث مش هيلاقي حاجة — نزّل الحزم من المكتبة.")
         hits.take(20).forEach { (where, text) ->
             B4.hr(c, res, 4, 4)
-            res.addView(B4.text(c, Qa280Search.snippet(text, query), 13f, B4.ink(c)).apply { setPadding(0, B4.dp(c, 4), 0, B4.dp(c, 4)) })
+            res.addView(B4.text(c, Qa280Search.snippet(text, query), 13f, B4.ink(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 4), 0, B4.dp(c, 4)) })
             res.addView(B4.text(c, where, 11f, B4.gold(c), bold = true))
-            res.addView(B4.text(c, "اربطه بآية/مسألة", 11.5f, B4.ink(c), bold = true).apply {
-                background = B4.rounded(c, B4.soft(c), 10)
+            res.addView(B4.text(c, "اربطه بآية/مسألة", 11.5f, B4.ink(c, B4.Pal.NEW), bold = true).apply {
+                background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 10)
                 setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5))
                 isClickable = true
                 setOnClickListener {
@@ -468,8 +468,8 @@ class QItm0280 : Fragment() {
             val l = Q.section(c, col, "الروابط", "حديث ↔ آية ↔ مسألة", "◈")
             links.reversed().forEach { o ->
                 B4.hr(c, l, 4, 4)
-                l.addView(B4.text(c, o.optString("hadith"), 12.5f, B4.ink(c)))
-                l.addView(B4.text(c, o.optString("where"), 10.5f, B4.muted(c)))
+                l.addView(B4.text(c, o.optString("hadith"), 12.5f, B4.ink(c, B4.Pal.NEW)))
+                l.addView(B4.text(c, o.optString("where"), 10.5f, B4.muted(c, B4.Pal.NEW)))
                 val sura = com.daftari.app.U.parseInt(o.optString("sura")) ?: 0
                 val ayah = com.daftari.app.U.parseInt(o.optString("ayah")) ?: 0
                 if (sura in 1..114 && ayah > 0) {
@@ -477,7 +477,7 @@ class QItm0280 : Fragment() {
                         try { com.daftari.app.quran.AyahSheet.show(requireContext(), sura, ayah) } catch (e: Throwable) { }
                     })
                 }
-                if (o.optString("masala").isNotBlank()) l.addView(B4.text(c, o.optString("masala"), 11.5f, B4.muted(c)))
+                if (o.optString("masala").isNotBlank()) l.addView(B4.text(c, o.optString("masala"), 11.5f, B4.muted(c, B4.Pal.NEW)))
             }
         }
 
@@ -549,7 +549,7 @@ class QItm0309 : Fragment() {
             } else {
                 rows.take(10).forEachIndexed { i, r ->
                     B4.hr(c, d, 5, 5)
-                    d.addView(B4.text(c, Q2.n(c, i + 1) + ". " + r[2], 13.5f, B4.ink(c), bold = true))
+                    d.addView(B4.text(c, Q2.n(c, i + 1) + ". " + r[2], 13.5f, B4.ink(c, B4.Pal.NEW), bold = true))
                     val row = B4.hrow(c).apply { setPadding(0, B4.dp(c, 6), 0, 0) }
                     B4.addW(row, B4.button(c, "جاوب") {
                         Q2.ask(requireContext(), "إجابتك", listOf("الإجابة" to "")) { v ->
@@ -558,7 +558,7 @@ class QItm0309 : Fragment() {
                         }
                     }, 1f)
                     d.addView(row)
-                    if (r[4].isNotBlank()) d.addView(B4.text(c, "المصدر: " + r[4], 10.5f, B4.muted(c)))
+                    if (r[4].isNotBlank()) d.addView(B4.text(c, "المصدر: " + r[4], 10.5f, B4.muted(c, B4.Pal.NEW)))
                 }
             }
         }

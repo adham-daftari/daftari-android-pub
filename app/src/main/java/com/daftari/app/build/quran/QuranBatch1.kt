@@ -130,24 +130,24 @@ class Quran01 : Fragment() {
                 val a = JSONArray(o.optString("items", "[]")); (0 until a.length()).map { a.getString(it) }
             } catch (e: Throwable) { emptyList<String>() }
             val h = B4.hrow(c)
-            h.addView(B4.text(c, o.optString("name"), 14f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            h.addView(B4.text(c, o.optString("name"), 14f, B4.ink(c, B4.Pal.NEW), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             if (o.optBoolean("active")) h.addView(B4.text(c, "مفعّل", 10.5f, B4.gold(c), bold = true))
             s.addView(h)
-            s.addView(B4.text(c, items.joinToString(" ← "), 11f, B4.muted(c)))
+            s.addView(B4.text(c, items.joinToString(" ← "), 11f, B4.muted(c, B4.Pal.NEW)))
             val acts = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 6) } }
             B4.addW(acts, B4.text(c, "تفعيل", 11.5f, B4.gold(c), bold = true).apply {
-                background = B4.rounded(c, B4.soft(c), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5)); isClickable = true
+                background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5)); isClickable = true
                 setOnClickListener {
                     st.list().forEach { x -> st.update(x.optString("id")) { it.put("active", x.optString("id") == o.optString("id")) } }
                     reload()
                 }
             }, 1f, 0)
-            B4.addW(acts, B4.text(c, "ترتيب", 11.5f, B4.ink(c), bold = true).apply {
-                background = B4.rounded(c, B4.soft(c), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5)); isClickable = true
+            B4.addW(acts, B4.text(c, "ترتيب", 11.5f, B4.ink(c, B4.Pal.NEW), bold = true).apply {
+                background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5)); isClickable = true
                 setOnClickListener { edit(o.optString("id")) }
             }, 1f, 8)
             B4.addW(acts, B4.text(c, "حذف", 11.5f, B4.bad(c), bold = true).apply {
-                background = B4.rounded(c, B4.soft(c), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5)); isClickable = true
+                background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5)); isClickable = true
                 setOnClickListener { Q.confirm(requireContext(), "تحذف «" + o.optString("name") + "»؟") { st.remove(o.optString("id")); reload() } }
             }, 1f, 8)
             s.addView(acts)
@@ -242,11 +242,11 @@ class Quran26 : Fragment() {
         all.take(40).forEach { o ->
             B4.hr(c, l, 5, 4)
             val h = B4.hrow(c)
-            h.addView(B4.text(c, o.optString("kind") + " · " + o.optString("ref"), 13.5f, B4.ink(c), bold = true),
+            h.addView(B4.text(c, o.optString("kind") + " · " + o.optString("ref"), 13.5f, B4.ink(c, B4.Pal.NEW), bold = true),
                 LinearLayout.LayoutParams(0, -2, 1f))
-            h.addView(B4.text(c, o.optString("date"), 11f, B4.muted(c)))
+            h.addView(B4.text(c, o.optString("date"), 11f, B4.muted(c, B4.Pal.NEW)))
             l.addView(h)
-            if (o.optString("note").isNotBlank()) l.addView(B4.text(c, o.optString("note"), 11f, B4.muted(c)))
+            if (o.optString("note").isNotBlank()) l.addView(B4.text(c, o.optString("note"), 11f, B4.muted(c, B4.Pal.NEW)))
             h.setOnLongClickListener {
                 Q.confirm(requireContext(), "تحذف القيد؟") { st.remove(o.optString("id")); reload() }; true
             }

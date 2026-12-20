@@ -17,7 +17,7 @@ import kotlin.math.round
 
 private fun M.Store.rowOf(c: Context, card: LinearLayout, title: String, sub: String, value: String, onLong: () -> Unit) {
     B4.hr(c, card, 4, 4)
-    val v = B4.text(c, value, 14f, B4.ink(c), bold = true)
+    val v = B4.text(c, value, 14f, B4.ink(c, B4.Pal.NEW), bold = true)
     B4.row(c, card, title, sub, v)
     card.getChildAt(card.childCount - 1).setOnLongClickListener { onLong(); true }
 }
@@ -38,12 +38,12 @@ class Money04 : Fragment() {
             val ratio = if (target > 0) (saved / target).toFloat() else 0f
             B4.hr(c, g, 6, 4)
             val head = B4.hrow(c)
-            head.addView(B4.text(c, o.optString("name"), 14f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
-            head.addView(B4.text(c, M.money(c, saved) + " من " + M.money(c, target), 11.5f, B4.muted(c)))
+            head.addView(B4.text(c, o.optString("name"), 14f, B4.ink(c, B4.Pal.NEW), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            head.addView(B4.text(c, M.money(c, saved) + " من " + M.money(c, target), 11.5f, B4.muted(c, B4.Pal.NEW)))
             g.addView(head)
             g.addView(B4.bar(c, ratio), LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 6) })
             val foot = B4.hrow(c)
-            foot.addView(B4.text(c, "المتبقي " + M.money(c, target - saved), 11f, B4.muted(c)), LinearLayout.LayoutParams(0, -2, 1f))
+            foot.addView(B4.text(c, "المتبقي " + M.money(c, target - saved), 11f, B4.muted(c, B4.Pal.NEW)), LinearLayout.LayoutParams(0, -2, 1f))
             foot.addView(B4.text(c, M.pct(c, ratio * 100.0), 11f, B4.gold(c), bold = true))
             g.addView(foot)
             head.setOnLongClickListener {
@@ -205,7 +205,7 @@ class Money17 : Fragment() {
             }
         }
         val ex = M.section(c, col, "هيكلة التمويل", "من وين بييجي الرقم", "☰")
-        ex.addView(B4.text(c, "قيمة الشيء = دفعة أولى + مبلغ مموّل. المبلغ المموّل بيتقسم على الأقساط، وكل قسط فيه جزء من الأصل وجزء ربح على المتبقي. الإجمالي اللي بتدفعه = الأقساط + الدفعة الأولى.", 11.5f, B4.ink(c)))
+        ex.addView(B4.text(c, "قيمة الشيء = دفعة أولى + مبلغ مموّل. المبلغ المموّل بيتقسم على الأقساط، وكل قسط فيه جزء من الأصل وجزء ربح على المتبقي. الإجمالي اللي بتدفعه = الأقساط + الدفعة الأولى.", 11.5f, B4.ink(c, B4.Pal.NEW)))
         // سطر الحدود بقى مركزي في `M.page` (تذييل كل شاشة مال) — مش نسخة هنا كمان.
         B4.footer(c, col, "الحساب محلي بالكامل، مفيش بيانات بتطلع من الجهاز")
     }
@@ -293,12 +293,12 @@ class Money21 : Fragment() {
             val days = ChronoUnit.DAYS.between(LocalDate.now(), due)
             B4.hr(c, card, 6, 4)
             val head = B4.hrow(c)
-            head.addView(B4.text(c, o.optString("name"), 14f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
-            head.addView(B4.text(c, M.money(c, M.num(o.optString("amount"))), 14f, B4.ink(c), bold = true))
+            head.addView(B4.text(c, o.optString("name"), 14f, B4.ink(c, B4.Pal.NEW), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            head.addView(B4.text(c, M.money(c, M.num(o.optString("amount"))), 14f, B4.ink(c, B4.Pal.NEW), bold = true))
             card.addView(head)
             val sub = B4.hrow(c)
-            sub.addView(B4.text(c, "يوم " + day + " من الشهر", 11f, B4.muted(c)), LinearLayout.LayoutParams(0, -2, 1f))
-            sub.addView(B4.text(c, "بعد $days يوم · " + due.toString(), 11f, if (days <= 3) B4.bad(c) else B4.muted(c)))
+            sub.addView(B4.text(c, "يوم " + day + " من الشهر", 11f, B4.muted(c, B4.Pal.NEW)), LinearLayout.LayoutParams(0, -2, 1f))
+            sub.addView(B4.text(c, "بعد $days يوم · " + due.toString(), 11f, if (days <= 3) B4.bad(c) else B4.muted(c, B4.Pal.NEW)))
             card.addView(sub)
             head.setOnLongClickListener {
                 M.confirm(requireContext(), "تحذف «" + o.optString("name") + "»؟") { st.remove(o.optString("id")); reload() }; true

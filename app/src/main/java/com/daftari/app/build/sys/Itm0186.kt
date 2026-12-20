@@ -60,10 +60,10 @@ class Itm0186 : Fragment() {
         val elong = (age / syn) * 360.0
         val yallopOk = age >= 1.0 && elong >= 8.0
         S.kv(c, v, "معيار يالوب (تقريبي)", if (yallopOk) "احتمال رؤية" else "غير مرجّح", bold = true,
-            color = if (yallopOk) B4.ok(c) else B4.muted(c))
+            color = if (yallopOk) B4.ok(c) else B4.muted(c, B4.Pal.NEW))
         val odehOk = age >= 0.8
         S.kv(c, v, "معيار عودة (تقريبي)", if (odehOk) "احتمال رؤية" else "غير مرجّح", bold = true,
-            color = if (odehOk) B4.ok(c) else B4.muted(c))
+            color = if (odehOk) B4.ok(c) else B4.muted(c, B4.Pal.NEW))
         S.kv(c, v, "زاوية البعد عن الشمس", S.fmt(c, "%.1f", elong) + "°")
         S.note(c, v, "المعايير دي بتحسب احتمال الرؤية بالبصريات وحدود الهلال، مش حكم شرعي. الحكم الشرعي بيرجع لجهة الرؤية الرسمية في بلدك، وده اللي بيفرق بين البلدان.")
         S.note(c, v, "المعايير مطبّقة بشكل مبسّط (عمر + بُعد زاوي). النسخة الكاملة بتحتاج ارتفاع الهلال واختلاف المنظر لموقع المستخدم.")

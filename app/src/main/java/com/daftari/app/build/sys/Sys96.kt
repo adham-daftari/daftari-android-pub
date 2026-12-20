@@ -36,7 +36,7 @@ class Sys96 : Fragment() {
 
         val sbom = SB.jsonAsset(c, "sbom.json")
         if (sbom == null) {
-            SB.banner(c, col, "قائمة المواد مش مرفقة في الشجرة دي — القايمة مش مقروءة هنا.", B4.muted(c))
+            SB.banner(c, col, "قائمة المواد مش مرفقة في الشجرة دي — القايمة مش مقروءة هنا.", B4.muted(c, B4.Pal.NEW))
         } else {
             val comps = sbom.optJSONArray("components") ?: sbom.optJSONArray("dependencies")
             val n = if (comps == null) 0 else comps.length()
@@ -63,8 +63,8 @@ class Sys96 : Fragment() {
         val t = S.section(c, col, "نموذج التهديد", "6 تهديدات وحالة كل واحد", "⚠")
         threats.forEach { tr ->
             B4.hr(c, t, 5, 4)
-            t.addView(B4.text(c, tr.first, 12.5f, B4.ink(c), bold = true))
-            t.addView(B4.text(c, "الأثر: " + tr.second, 11f, B4.muted(c)))
+            t.addView(B4.text(c, tr.first, 12.5f, B4.ink(c, B4.Pal.NEW), bold = true))
+            t.addView(B4.text(c, "الأثر: " + tr.second, 11f, B4.muted(c, B4.Pal.NEW)))
             val bad = tr.third.startsWith("غير")
             t.addView(B4.pill(c, if (bad) "غير محقّق" else "جزئي", bad))
             t.addView(B4.text(c, tr.third, 11f, if (bad) B4.bad(c) else B4.gold(c)).apply { setPadding(0, B4.dp(c, 2), 0, 0) })

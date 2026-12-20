@@ -66,13 +66,13 @@ class Sys76 : Fragment() {
             c, col,
             if (on) "وضع «بلا شبكة» مفعّل — أي مسار شبكي مسموح له يرجع فاضي بدل ما يحاول"
             else "الشبكة مسموحة للحاجات الاختيارية بس (بث التلاوة · أقرب المساجد)",
-            if (on) B4.blue(c) else B4.ok(c)
+            if (on) B4.blue(c, B4.Pal.NEW) else B4.ok(c)
         )
 
         val s = S.section(c, col, "الوضع", "قرار واحد بيغطي كل المسارات", "◉")
         B4.row(c, s, "بلا شبكة", if (on) "مفعّل" else "مقفول", B4.toggle(c, on))
         s.getChildAt(s.childCount - 1).setOnClickListener { SysBOffline.set(c, !on); reload() }
-        SB.kv(c, s, "قرار السياسة الآن", if (SysBOffline.allowed(c)) "الشبكة مسموحة" else "ممنوعة", if (on) B4.blue(c) else B4.ok(c))
+        SB.kv(c, s, "قرار السياسة الآن", if (SysBOffline.allowed(c)) "الشبكة مسموحة" else "ممنوعة", if (on) B4.blue(c, B4.Pal.NEW) else B4.ok(c))
         S.note(c, s, "أي شاشة بتفتح اتصال بتسأل الحارس قبل ما تحاول. الحراس موصولين في مواضع الشبكة السبعة.")
 
         val conf = S.section(c, col, "محتاج شبكة — مؤكد", "من البند ومن الكود", "☁")
@@ -82,13 +82,13 @@ class Sys76 : Fragment() {
 
         val oth = S.section(c, col, "روابط تانية في الكود", "لازم تتفحص موضع بموضع قبل ما تتقفل", "?")
         SysBOffline.other.forEach { p ->
-            SB.kv(c, oth, p.first, p.second, B4.muted(c))
+            SB.kv(c, oth, p.first, p.second, B4.muted(c, B4.Pal.NEW))
         }
         S.note(c, oth, "الروابط دي موجودة في نص الكود؛ مش كلها بتتنادى وقت التشغيل. اللي بيتأكد يتنقل للقايمة اللي فوق.")
 
         val ok = S.section(c, col, "بيشتغل من غير شبكة", "من غير أي اتصال", "✓")
         SysBOffline.offlineOk.forEach { t ->
-            ok.addView(B4.text(c, "• " + t, 12f, B4.ink(c)).apply { setPadding(0, B4.dp(c, 3), 0, B4.dp(c, 3)) })
+            ok.addView(B4.text(c, "• " + t, 12f, B4.ink(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 3), 0, B4.dp(c, 3)) })
         }
         S.note(c, ok, "الحاجات دي بتقرا من ملفات على الجهاز. البند بيطلب «دعم العمل دون إنترنت» — الوضع ده هو الضمانة إن مفيش محاولة اتصال مخفية.")
         B4.footer(c, col, "وضع بلا شبكة + قايمة صريحة")

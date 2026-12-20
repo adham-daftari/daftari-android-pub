@@ -22,7 +22,7 @@ import org.json.JSONObject
 private fun banner(c: Context, col: LinearLayout, text: String, color: Int) {
     col.addView(B4.text(c, text, 12f, color).apply {
         setPadding(B4.dp(c, 12), B4.dp(c, 10), B4.dp(c, 12), B4.dp(c, 10))
-        background = B4.rounded(c, B4.soft(c), 12)
+        background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 12)
         layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = B4.dp(c, 6) }
     })
 }
@@ -86,7 +86,7 @@ class Quran446 : Fragment() {
 
         val a = Q.section(c, col, "تسمية الآية", "الرقم بالعربي جوّه الوصف", "❖")
         val label = Qa446.ayahLabel(c, "الطلاق", 2, "وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا")
-        a.addView(B4.text(c, label, 12.5f, B4.ink(c)))
+        a.addView(B4.text(c, label, 12.5f, B4.ink(c, B4.Pal.NEW)))
         SB_kv(c, a, "وصف الزر التالي", "الآية اللي بعدها — آية 3", B4.gold(c))
 
         val g = Q.section(c, col, "الإيماغات", "يمين = السابق · شمال = التالي", "⇄")
@@ -136,7 +136,7 @@ object Qa449 {
 
     fun colorOf(c: Context, id: String): Int = when (id) {
         "green" -> B4.ok(c)
-        "blue" -> B4.blue(c)
+        "blue" -> B4.blue(c, B4.Pal.NEW)
         "rose" -> B4.bad(c)
         else -> B4.gold(c)
     }
@@ -205,7 +205,7 @@ class Quran449 : Fragment() {
             head.addView(B4.text(c, row[1], 13f, Qa449.colorOf(c, id), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             head.addView(B4.pill(c, (byColor[id] ?: 0).toString(), true))
             card.addView(head)
-            card.addView(B4.text(c, row[2], 11.5f, B4.muted(c)))
+            card.addView(B4.text(c, row[2], 11.5f, B4.muted(c, B4.Pal.NEW)))
             colourButton(c, card, "ظلّل بلون " + row[1], id)
         }
 
@@ -216,7 +216,7 @@ class Quran449 : Fragment() {
             val head = B4.hrow(c)
             head.addView(B4.text(c, h.optString("sura", "") + " · " + h.optInt("aya", 0), 12f, Qa449.colorOf(c, h.optString("color", "gold")), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             card.addView(head)
-            card.addView(B4.text(c, h.optString("text", "").take(140), 12.5f, B4.ink(c)))
+            card.addView(B4.text(c, h.optString("text", "").take(140), 12.5f, B4.ink(c, B4.Pal.NEW)))
             if (h.optString("note", "").isNotBlank()) SB_kv(c, card, "ملاحظة", h.optString("note", ""))
             val tags = h.optJSONArray("tags")
             if (tags != null && tags.length() > 0) {
@@ -333,7 +333,7 @@ class Quran456 : Fragment() {
         for (o in all.sortedByDescending { it.optInt("hits", 1) }.take(30)) {
             val card = B4.card(c, l, false)
             val head = B4.hrow(c)
-            head.addView(B4.text(c, o.optString("w", ""), 15f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            head.addView(B4.text(c, o.optString("w", ""), 15f, B4.ink(c, B4.Pal.NEW), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             head.addView(B4.pill(c, "×" + o.optInt("hits", 1), true))
             card.addView(head)
             SB_kv(c, card, "المكان", o.optString("sura", "") + " · آية " + o.optInt("aya", 0))
@@ -443,7 +443,7 @@ class Quran466 : Fragment() {
         if (gr != null) {
             for (row in gr) {
                 val r = B4.hrow(c)
-                for (ch in row) r.addView(B4.text(c, ch.toString(), 14f, B4.ink(c)).apply {
+                for (ch in row) r.addView(B4.text(c, ch.toString(), 14f, B4.ink(c, B4.Pal.NEW)).apply {
                     gravity = Gravity.CENTER
                     setPadding(B4.dp(c, 2), B4.dp(c, 4), B4.dp(c, 2), B4.dp(c, 4))
                 })

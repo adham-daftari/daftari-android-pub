@@ -40,12 +40,12 @@ class Itm0217 : Fragment() {
             val pay = left.coerceAtMost(amount)
             left -= pay
             val row = B4.hrow(c).apply { setPadding(0, B4.dp(c, 6), 0, B4.dp(c, 6)) }
-            row.addView(B4.text(c, SA.d(c, (idx + 1).toString()) + ". " + o.optString("name"), 13f, B4.ink(c), bold = true),
+            row.addView(B4.text(c, SA.d(c, (idx + 1).toString()) + ". " + o.optString("name"), 13f, B4.ink(c, B4.Pal.NEW), bold = true),
                 LinearLayout.LayoutParams(0, -2, 1f))
             row.addView(B4.goldPill(c, S.fmt(c, "%.0f", amount)))
             add.addView(row)
             S.kv(c, add, "الدفعة الشهرية", if (pay <= 0.0) "لسه — بعد اللي قبله" else S.fmt(c, "%.2f", pay), bold = true,
-                color = if (pay > 0) B4.ok(c) else B4.muted(c))
+                color = if (pay > 0) B4.ok(c) else B4.muted(c, B4.Pal.NEW))
             val bar = B4.hrow(c).apply { setPadding(0, 0, 0, B4.dp(c, 6)) }
             bar.addView(B4.button(c, "▲ أعلى", false) {
                 val l = st.list().sortedBy { it.optInt("rank", 99) }

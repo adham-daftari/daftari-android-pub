@@ -79,7 +79,7 @@ class Itm75 : Fragment() {
         val q = qs[idx]
         SB.kv(c, g, "الدور", "لاعب " + SB.n(c, (player + 1).toLong()) + " · سؤال " + SB.n(c, (idx + 1).toLong()) + " من " + SB.n(c, qs.size.toLong()))
         val card = B4.card(c, g, true)
-        card.addView(B4.text(c, q.q, 15f, B4.ink(c), bold = true))
+        card.addView(B4.text(c, q.q, 15f, B4.ink(c, B4.Pal.NEW), bold = true))
         if (!revealed) {
             SB.action(c, card, "اعرض الجواب", true) { revealed = true; reload() }
             SB.action(c, card, "مش عارف", false) {
@@ -88,7 +88,7 @@ class Itm75 : Fragment() {
             }
         } else {
             card.addView(B4.text(c, q.a, 14f, B4.ok(c), bold = true))
-            card.addView(B4.text(c, q.explanation, 12f, B4.ink(c)))
+            card.addView(B4.text(c, q.explanation, 12f, B4.ink(c, B4.Pal.NEW)))
             SB.kv(c, card, "المصدر", q.source, B4.gold(c))
             SB.action(c, card, "عرفها", true) {
                 turns.add(SysBQuiz.Turn(player, q, true))

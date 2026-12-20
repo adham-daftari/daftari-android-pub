@@ -44,9 +44,9 @@ class Sys317 : Fragment() {
         }
         for (e in list) {
             val card = B4.card(c, listHost)
-            card.addView(B4.text(c, "س: " + e.title, 14f, B4.ink(c), bold = true))
-            card.addView(B4.text(c, e.body, 13f, B4.ink(c)).apply { setPadding(0, B4.dp(c, 5), 0, 0) })
-            card.addView(B4.text(c, "المصدر: " + e.source + (if (e.grade.isBlank()) "" else " · " + e.grade), 10.5f, B4.muted(c)).apply {
+            card.addView(B4.text(c, "س: " + e.title, 14f, B4.ink(c, B4.Pal.NEW), bold = true))
+            card.addView(B4.text(c, e.body, 13f, B4.ink(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 5), 0, 0) })
+            card.addView(B4.text(c, "المصدر: " + e.source + (if (e.grade.isBlank()) "" else " · " + e.grade), 10.5f, B4.muted(c, B4.Pal.NEW)).apply {
                 setPadding(0, B4.dp(c, 5), 0, 0)
             })
         }
@@ -79,7 +79,7 @@ class Sys317 : Fragment() {
         if (mine.isEmpty()) S.empty(c, card, "مفيش أسئلة محفوظة")
         for (o in mine) {
             val row = B4.hrow(c)
-            row.addView(B4.text(c, o.optString("q"), 12.5f, B4.ink(c)), LinearLayout.LayoutParams(0, -2, 1f))
+            row.addView(B4.text(c, o.optString("q"), 12.5f, B4.ink(c, B4.Pal.NEW)), LinearLayout.LayoutParams(0, -2, 1f))
             val del = B4.button(c, "مسح", filled = false) {
                 S.store(requireContext(), "s317_q").remove(o.optString("id")); reload()
             }

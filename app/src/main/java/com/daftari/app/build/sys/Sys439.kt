@@ -60,7 +60,7 @@ class Sys439 : Fragment() {
         B4.cardHead(c, st, "الخطوات", "كل خطوة دقيقة", "◇")
         for (p in steps) {
             val active = left <= 300 - p.first && (steps.indexOf(p) == steps.size - 1 || left > 300 - steps[steps.indexOf(p) + 1].first)
-            st.addView(B4.text(c, (if (active) "▶ " else "· ") + p.second, 13f, if (active) B4.ink(c) else B4.muted(c), bold = active))
+            st.addView(B4.text(c, (if (active) "▶ " else "· ") + p.second, 13f, if (active) B4.ink(c, B4.Pal.NEW) else B4.muted(c, B4.Pal.NEW), bold = active))
         }
 
         val row = B4.hrow(c)

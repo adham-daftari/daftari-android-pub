@@ -64,7 +64,7 @@ class Sys545 : Fragment() {
         for (o in list) if (o.optBoolean("accepted", false)) ok++
         val s = S.section(c, col, "نظام الإضافات", "بيانات فقط · بلا تنفيذ كود", "◈")
         S.kv(c, s, "إضافات مستوردة", S2.n(list.size), bold = true)
-        S.kv(c, s, "مقبولة (بيانات)", S2.n(ok), bold = true, color = if (ok > 0) B4.ok(c) else B4.muted(c))
+        S.kv(c, s, "مقبولة (بيانات)", S2.n(ok), bold = true, color = if (ok > 0) B4.ok(c) else B4.muted(c, B4.Pal.NEW))
         if (msg.isNotBlank()) S.kv(c, s, "آخر محاولة", msg, bold = true)
         S.note(c, s, "مافيش تحميل ولا تنفيذ كود. الإضافة ملف JSON بيتقرا ويتعرض — عشان ما نفتحش سطح هجوم في تطبيق ديني.")
 

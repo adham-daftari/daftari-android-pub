@@ -188,13 +188,13 @@ class Quran31 : Fragment() {
                 orientation = LinearLayout.VERTICAL
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
             }
-            box.addView(B4.text(c, o.optString("title"), 13.5f, B4.ink(c), bold = true))
+            box.addView(B4.text(c, o.optString("title"), 13.5f, B4.ink(c, B4.Pal.NEW), bold = true))
             val sub = ArrayList<String>()
             if (o.optString("nazim").isNotBlank()) sub.add(o.optString("nazim"))
             if (o.optString("topic").isNotBlank()) sub.add(o.optString("topic"))
             if (o.optString("verses").isNotBlank()) sub.add(Q2.n(c, Q2.num(o.optString("verses")).toInt()) + " بيت")
             if (o.optString("source").isNotBlank()) sub.add(o.optString("source"))
-            box.addView(B4.text(c, sub.joinToString(" · "), 11f, B4.muted(c)))
+            box.addView(B4.text(c, sub.joinToString(" · "), 11f, B4.muted(c, B4.Pal.NEW)))
             r.addView(box, LinearLayout.LayoutParams(0, -2, 1f))
             r.addView(B4.text(c, "حذف", 11.5f, B4.bad(c), bold = true).apply {
                 isClickable = true
@@ -288,8 +288,8 @@ class Quran32 : Fragment() {
                 orientation = LinearLayout.VERTICAL
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
             }
-            box.addView(B4.text(c, Q2.n(c, i + 1) + ". " + Q2.suraName(sura), 13.5f, B4.ink(c), bold = true))
-            box.addView(B4.text(c, Q2.n(c, Q2.ayahCount(sura)) + " آية", 11f, B4.muted(c)))
+            box.addView(B4.text(c, Q2.n(c, i + 1) + ". " + Q2.suraName(sura), 13.5f, B4.ink(c, B4.Pal.NEW), bold = true))
+            box.addView(B4.text(c, Q2.n(c, Q2.ayahCount(sura)) + " آية", 11f, B4.muted(c, B4.Pal.NEW)))
             r.addView(box, LinearLayout.LayoutParams(0, -2, 1f))
             r.addView(B4.text(c, "▶", 16f, B4.gold(c), bold = true).apply {
                 isClickable = true
@@ -435,12 +435,12 @@ class QItm0014 : Fragment() {
 
         val s = Q.section(c, col, "التباين", "محسوب على ألوان التطبيق", "◐")
         val pairs = listOf(
-            Triple("نص على كارت", B4.cream(c), B4.ink(c)),
-            Triple("نص على خلفية", B4.navy(c), B4.cream(c)),
-            Triple("نص ثانوي على خلفية", B4.navy(c), B4.onNavySoft(c)),
-            Triple("نص ثانوي على كارت", B4.cream(c), B4.muted(c)),
-            Triple("ذهبي على خلفية", B4.navy(c), B4.gold(c)),
-            Triple("ذهبي على كارت", B4.cream(c), B4.gold(c))
+            Triple("نص على كارت", B4.cream(c, B4.Pal.NEW), B4.ink(c, B4.Pal.NEW)),
+            Triple("نص على خلفية", B4.navy(c, B4.Pal.NEW), B4.cream(c, B4.Pal.NEW)),
+            Triple("نص ثانوي على خلفية", B4.navy(c, B4.Pal.NEW), B4.onNavySoft(c)),
+            Triple("نص ثانوي على كارت", B4.cream(c, B4.Pal.NEW), B4.muted(c, B4.Pal.NEW)),
+            Triple("ذهبي على خلفية", B4.navy(c, B4.Pal.NEW), B4.gold(c)),
+            Triple("ذهبي على كارت", B4.cream(c, B4.Pal.NEW), B4.gold(c))
         )
         pairs.forEach { (label, bg, fg) ->
             val r = ratio(bg, fg)
@@ -458,14 +458,14 @@ class QItm0014 : Fragment() {
             W.put(requireContext(), "a11y_size", listOf(14, 16, 18, 22, 26)[it].toString()); reload()
         })
         // نص معاينة محايد — مفيش نص قرآني مكتوب بيدي في التطبيق؛ الآيات بتتقرا من quran.db.
-        t.addView(B4.text(c, "هذا نموذج لعرض السطر العربي بحجم الخط المختار", size.toFloat(), B4.ink(c)).apply {
+        t.addView(B4.text(c, "هذا نموذج لعرض السطر العربي بحجم الخط المختار", size.toFloat(), B4.ink(c, B4.Pal.NEW)).apply {
             setPadding(0, B4.dp(c, 10), 0, B4.dp(c, 6))
         })
-        t.addView(B4.text(c, "نص تجريبي بحجم " + Q2.n(c, size) + " لعرض السطر العربي كامل", (size - 3).coerceAtLeast(10).toFloat(), B4.muted(c)))
+        t.addView(B4.text(c, "نص تجريبي بحجم " + Q2.n(c, size) + " لعرض السطر العربي كامل", (size - 3).coerceAtLeast(10).toFloat(), B4.muted(c, B4.Pal.NEW)))
 
         val b = Q.section(c, col, "الأزرار", "مساحة اللمس", "▭")
         B4.row(c, b, "أزرار كبيرة", "56 نقطة على الأقل، مناسبة لكبار السن",
-            B4.text(c, if (big) "شغّال" else "مقفول", 12f, if (big) B4.ok(c) else B4.muted(c), bold = true).apply {
+            B4.text(c, if (big) "شغّال" else "مقفول", 12f, if (big) B4.ok(c) else B4.muted(c, B4.Pal.NEW), bold = true).apply {
                 isClickable = true
                 setOnClickListener { W.put(requireContext(), "a11y_big", if (big) "0" else "1"); reload() }
             })
@@ -475,7 +475,7 @@ class QItm0014 : Fragment() {
 
         val d = Q.section(c, col, "قارئ الشاشة", "TalkBack", "◉")
         B4.row(c, d, "أوصاف مفصّلة", "كل زر بيوصف وظيفته مش شكله",
-            B4.text(c, if (desc) "شغّال" else "مقفول", 12f, if (desc) B4.ok(c) else B4.muted(c), bold = true).apply {
+            B4.text(c, if (desc) "شغّال" else "مقفول", 12f, if (desc) B4.ok(c) else B4.muted(c, B4.Pal.NEW), bold = true).apply {
                 isClickable = true
                 setOnClickListener { W.put(requireContext(), "a11y_desc", if (desc) "0" else "1"); reload() }
             })
@@ -625,7 +625,7 @@ class QItm0032 : Fragment() {
             Q.note(c, show, "نص الآية مش متاح في البناء ده (قاعدة نص المصحف مش موجودة). الموضع والجدول شغالين، والنص بيظهر أول ما القاعدة تتحط.")
         } else {
             val words = text.split(" ").size
-            show.addView(B4.text(c, masked(text), 20f, B4.ink(c), amiri = true).apply {
+            show.addView(B4.text(c, masked(text), 20f, B4.ink(c, B4.Pal.NEW), amiri = true).apply {
                 setLineSpacing(0f, 1.8f)
                 setPadding(0, B4.dp(c, 8), 0, B4.dp(c, 8))
                 isClickable = true
@@ -759,7 +759,7 @@ class QItm0036 : Fragment() {
             val card = Q.section(c, col, title, Q2.ref(c, sura, ayah), "◈")
             val ayahText = Q2.ayahs(c, sura).firstOrNull { it.first == ayah }?.second ?: ""
             if (ayahText.isNotBlank()) {
-                card.addView(B4.text(c, U.clipAtWord(ayahText, 220), 15f, B4.ink(c), amiri = true).apply {
+                card.addView(B4.text(c, U.clipAtWord(ayahText, 220), 15f, B4.ink(c, B4.Pal.NEW), amiri = true).apply {
                     setPadding(0, B4.dp(c, 6), 0, B4.dp(c, 6))
                 })
             } else {
@@ -771,9 +771,9 @@ class QItm0036 : Fragment() {
             if (rows.isEmpty()) Q.note(c, card, "الفضل: محتاج مصدر — مفيش حديث مدقَّق لهذا الموضع لسه.")
             else rows.forEach { r ->
                 B4.hr(c, card, 5, 5)
-                card.addView(B4.text(c, r.text, 13.5f, B4.ink(c)).apply { setPadding(0, B4.dp(c, 4), 0, B4.dp(c, 4)) })
+                card.addView(B4.text(c, r.text, 13.5f, B4.ink(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 4), 0, B4.dp(c, 4)) })
                 card.addView(B4.text(c, "المصدر: " + r.source + (if (r.grade.isNotBlank()) " · " + r.grade else ""), 11f, B4.gold(c), bold = true))
-                if (r.note.isNotBlank()) card.addView(B4.text(c, r.note, 11f, B4.muted(c)))
+                if (r.note.isNotBlank()) card.addView(B4.text(c, r.note, 11f, B4.muted(c, B4.Pal.NEW)))
             }
         }
         B4.footer(c, col, "المواضع مقروءة من بيانات المصحف · الفضل من مصدره")

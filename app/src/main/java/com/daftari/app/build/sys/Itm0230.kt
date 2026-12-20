@@ -28,7 +28,7 @@ class Itm0230 : Fragment() {
         override fun onMeasure(w: Int, h: Int) { setMeasuredDimension(w, B4.dp(context, 190)) }
         override fun onDraw(canvas: Canvas) {
             val w = width.toFloat(); val h = height.toFloat()
-            p.style = Paint.Style.FILL; p.color = B4.cream(context)
+            p.style = Paint.Style.FILL; p.color = B4.cream(context, B4.Pal.NEW)
             canvas.drawRect(0f, 0f, w, h, p)
             val pad = B4.dp(context, 10).toFloat()
             p.style = Paint.Style.STROKE; p.strokeWidth = B4.dp(context, 2).toFloat()
@@ -56,7 +56,7 @@ class Itm0230 : Fragment() {
         val amiri = SA.b(c, "s230_amiri", true)
         val frame = SA.i(c, "s230_frame", 1)
         val inkKey = SA.i(c, "s230_ink", 0)
-        val ink = if (inkKey == 0) B4.ink(c) else if (inkKey == 1) B4.blue(c) else B4.gold(c)
+        val ink = if (inkKey == 0) B4.ink(c, B4.Pal.NEW) else if (inkKey == 1) B4.blue(c, B4.Pal.NEW) else B4.gold(c)
 
         val s = S.section(c, col, "اللوحة", "معاينة حية", "✒")
         val preview = Plate(c, text, amiri, frame, ink)

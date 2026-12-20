@@ -155,7 +155,7 @@ class Sys44 : Fragment() {
                 bad == 0 -> "كل الملفات سليمة ومطابقة للختم"
                 else -> "في " + SB.n(c, bad.toLong()) + " ملاحظة محتاجة نظرة"
             },
-            if (!sealed) B4.muted(c) else if (bad == 0) B4.ok(c) else B4.bad(c)
+            if (!sealed) B4.muted(c, B4.Pal.NEW) else if (bad == 0) B4.ok(c) else B4.bad(c)
         )
 
         val s = S.section(c, col, "النتيجة", "مقروءة من مجلد ملفات التطبيق", "▤")
@@ -193,7 +193,7 @@ class Sys44 : Fragment() {
             val card = S.section(c, col, "ملفات جديدة", "اتضافت بعد الختم", "＋")
             val lim = if (added.length() > 15) 15 else added.length()
             for (i in 0 until lim) {
-                card.addView(B4.text(c, "• " + added.optString(i, ""), 11f, B4.muted(c)).apply { setPadding(0, B4.dp(c, 2), 0, 0) })
+                card.addView(B4.text(c, "• " + added.optString(i, ""), 11f, B4.muted(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 2), 0, 0) })
             }
             if (added.length() > lim) S.note(c, card, "و" + SB.n(c, (added.length() - lim).toLong()) + " ملف تاني")
         }

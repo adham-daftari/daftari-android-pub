@@ -63,9 +63,9 @@ class Sys429 : Fragment() {
         val row = B4.hrow(c)
         for (t in S2.LETTERS) {
             val on = set.contains(t.first)
-            val cell = B4.text(c, t.first, 22f, if (on) B4.cream(c) else B4.ink(c), bold = true)
+            val cell = B4.text(c, t.first, 22f, if (on) B4.cream(c, B4.Pal.NEW) else B4.ink(c, B4.Pal.NEW), bold = true)
             cell.gravity = android.view.Gravity.CENTER
-            cell.background = if (on) B4.rounded(c, B4.ok(c), 10) else B4.rounded(c, B4.soft(c), 10)
+            cell.background = if (on) B4.rounded(c, B4.ok(c), 10) else B4.rounded(c, B4.soft(c, B4.Pal.NEW), 10)
             cell.isClickable = true
             cell.setPadding(B4.dp(c, 6), B4.dp(c, 6), B4.dp(c, 6), B4.dp(c, 6))
             cell.setOnClickListener {
@@ -84,7 +84,7 @@ class Sys429 : Fragment() {
         val got = p.getBool(levelKey, false)
         S.kv(c, cert, "مستواك الحالي", "المستوى " + S2.n(lvl), bold = true)
         S.kv(c, cert, "الشهادة", if (got) "صادرة " + p.get("s429_cert_date", "") else "لسه", bold = true,
-            color = if (got) B4.ok(c) else B4.muted(c))
+            color = if (got) B4.ok(c) else B4.muted(c, B4.Pal.NEW))
         if (!got) {
             cert.addView(B4.button(c, "أصدر شهادة المستوى " + S2.n(lvl)) {
                 p.putBool(levelKey, true)
@@ -93,7 +93,7 @@ class Sys429 : Fragment() {
             }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 6) })
         } else {
             cert.addView(B4.text(c, "شهادة إتمام — المستوى " + S2.n(lvl) + " · مدرسة القراءة · " + p.get("s429_cert_date", ""),
-                14f, B4.ink(c), bold = true).apply { setPadding(0, B4.dp(c, 6), 0, 0) })
+                14f, B4.ink(c, B4.Pal.NEW), bold = true).apply { setPadding(0, B4.dp(c, 6), 0, 0) })
             cert.addView(B4.button(c, "شارك الشهادة", filled = false) {
                 try {
                     val i = android.content.Intent(android.content.Intent.ACTION_SEND)

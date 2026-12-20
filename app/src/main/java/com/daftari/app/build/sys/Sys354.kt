@@ -78,7 +78,7 @@ class Sys354 : Fragment() {
             val path = o.optString("path")
             val name = o.optString("name")
             S.kv(c, list, name, com.daftari.app.U.size(o.optLong("bytes", 0L)), bold = true)
-            val sample = B4.text(c, "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ · 123", 20f, B4.ink(c))
+            val sample = B4.text(c, "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ · 123", 20f, B4.ink(c, B4.Pal.NEW))
             try {
                 if (File(path).exists()) sample.typeface = Typeface.createFromFile(path)
             } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }

@@ -44,12 +44,12 @@ class Quran06 : Fragment() {
             list.forEach { o ->
                 B4.hr(c, card, 5, 4)
                 val h = B4.hrow(c)
-                h.addView(B4.text(c, o.optString("term"), 14f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+                h.addView(B4.text(c, o.optString("term"), 14f, B4.ink(c, B4.Pal.NEW), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
                 h.addView(B4.text(c, if (o.optString("source").isNotBlank()) "موثّق" else "محتاج مصدر", 10.5f,
                     if (o.optString("source").isNotBlank()) B4.ok(c) else B4.bad(c), bold = true))
                 card.addView(h)
-                if (o.optString("def").isNotBlank()) card.addView(B4.text(c, o.optString("def"), 12f, B4.ink(c)))
-                if (o.optString("source").isNotBlank()) card.addView(B4.text(c, "المصدر: " + o.optString("source"), 10.5f, B4.muted(c)))
+                if (o.optString("def").isNotBlank()) card.addView(B4.text(c, o.optString("def"), 12f, B4.ink(c, B4.Pal.NEW)))
+                if (o.optString("source").isNotBlank()) card.addView(B4.text(c, "المصدر: " + o.optString("source"), 10.5f, B4.muted(c, B4.Pal.NEW)))
                 h.setOnClickListener {
                     Q.ask(requireContext(), "تعديل المصطلح", listOf("المصطلح" to o.optString("term"), "التعريف" to o.optString("def"),
                         "المصدر" to o.optString("source"))) { v ->
@@ -171,17 +171,17 @@ class Quran24 : Fragment() {
         if (all.isEmpty()) Q.emptyState(c, list, "مفيش مدخلات. ابدأ بصفحة من المصحف.")
         byPage.forEach { (page, items) ->
             B4.hr(c, list, 6, 4)
-            list.addView(B4.text(c, "صفحة " + com.daftari.app.U.digits("$page"), 14f, B4.ink(c), bold = true))
+            list.addView(B4.text(c, "صفحة " + com.daftari.app.U.digits("$page"), 14f, B4.ink(c, B4.Pal.NEW), bold = true))
             items.forEach { o ->
                 val r = B4.hrow(c).apply { setPadding(0, B4.dp(c, 4), 0, B4.dp(c, 4)) }
-                r.addView(B4.text(c, o.optString("meaning"), 12.5f, B4.ink(c)), LinearLayout.LayoutParams(0, -2, 1f))
+                r.addView(B4.text(c, o.optString("meaning"), 12.5f, B4.ink(c, B4.Pal.NEW)), LinearLayout.LayoutParams(0, -2, 1f))
                 r.addView(B4.text(c, if (o.optString("source").isNotBlank()) "موثّق" else "محتاج مصدر", 10f,
                     if (o.optString("source").isNotBlank()) B4.ok(c) else B4.bad(c), bold = true))
                 r.setOnLongClickListener {
                     Q.confirm(requireContext(), "تحذف المدخل؟") { st.remove(o.optString("id")); reload() }; true
                 }
                 list.addView(r)
-                if (o.optString("source").isNotBlank()) list.addView(B4.text(c, "المصدر: " + o.optString("source"), 10f, B4.muted(c)))
+                if (o.optString("source").isNotBlank()) list.addView(B4.text(c, "المصدر: " + o.optString("source"), 10f, B4.muted(c, B4.Pal.NEW)))
             }
         }
         col.addView(B4.button(c, "مدخل جديد") {
@@ -221,9 +221,9 @@ class Quran25 : Fragment() {
         card.addView(edit, LinearLayout.LayoutParams(-1, -2))
         val bar = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 10) } }
         marks.forEach { (ch, name) ->
-            bar.addView(B4.text(c, ch, 20f, B4.ink(c), bold = true).apply {
+            bar.addView(B4.text(c, ch, 20f, B4.ink(c, B4.Pal.NEW), bold = true).apply {
                 gravity = Gravity.CENTER
-                background = B4.rounded(c, B4.soft(c), 10)
+                background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 10)
                 setPadding(B4.dp(c, 8), B4.dp(c, 6), B4.dp(c, 8), B4.dp(c, 6))
                 contentDescription = name
                 isClickable = true
@@ -248,7 +248,7 @@ class Quran25 : Fragment() {
         }, 1f, 8)
         card.addView(acts)
         val info = Q.section(c, col, "إزاي بيشتغل", "", "☰")
-        info.addView(B4.text(c, "العلامة بتتحط عند مكان المؤشر جوّه النص. «إزالة التشكيل» بتشيل علامات التشكيل (U+064B–U+0652 و U+0670) وبتحافظ على الحروف. الشريط ده مجرد إدخال رموز — مفيش تصحيح تلقائي ولا حكم على النص.", 11.5f, B4.ink(c)))
+        info.addView(B4.text(c, "العلامة بتتحط عند مكان المؤشر جوّه النص. «إزالة التشكيل» بتشيل علامات التشكيل (U+064B–U+0652 و U+0670) وبتحافظ على الحروف. الشريط ده مجرد إدخال رموز — مفيش تصحيح تلقائي ولا حكم على النص.", 11.5f, B4.ink(c, B4.Pal.NEW)))
         B4.footer(c, col, "إدخال رموز فقط — مفيش تحليل ولا تصحيح آلي")
         return sv
     }

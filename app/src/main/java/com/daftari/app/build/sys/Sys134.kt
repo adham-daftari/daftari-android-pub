@@ -48,7 +48,7 @@ class Sys134 : Fragment() {
         S.kv(c, s, "نسبة العرض للارتفاع", SA.d(c, String.format(java.util.Locale.US, "%.2f", wDp.toDouble() / hDp.coerceAtLeast(1))), bold = true)
         val wide = wDp >= 600
         S.kv(c, s, "التصنيف", if (wide) "شاشة كبيرة — تنفع عمودين" else "شاشة هاتف — عمود واحد",
-            bold = true, color = if (wide) B4.ok(c) else B4.muted(c))
+            bold = true, color = if (wide) B4.ok(c) else B4.muted(c, B4.Pal.NEW))
 
         val h = S.section(c, col, "المفصلة", "المسافة اللي بتتقسّم عليها الشاشة", "◫")
         B4.row(c, h, "تخطيط بعمودين", "المصحف والتفسير جنب بعض", B4.toggle(c, twoPane)).also {
@@ -60,29 +60,29 @@ class Sys134 : Fragment() {
 
         val p = S.section(c, col, "معاينة", "الشكل على الشاشة دي", "◉")
         val frame = B4.hrow(c).apply {
-            background = B4.rounded(c, B4.soft(c), 14)
+            background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 14)
             setPadding(B4.dp(c, 6), B4.dp(c, 6), B4.dp(c, 6), B4.dp(c, 6))
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 6) }
         }
         if (twoPane) {
-            val left = B4.text(c, "المصحف", 12f, B4.ink(c), bold = true).apply {
+            val left = B4.text(c, "المصحف", 12f, B4.ink(c, B4.Pal.NEW), bold = true).apply {
                 gravity = Gravity.CENTER
-                background = B4.rounded(c, B4.cream(c), 10)
+                background = B4.rounded(c, B4.cream(c, B4.Pal.NEW), 10)
                 setPadding(0, B4.dp(c, 22), 0, B4.dp(c, 22))
             }
-            val right = B4.text(c, "التفسير", 12f, B4.ink(c), bold = true).apply {
+            val right = B4.text(c, "التفسير", 12f, B4.ink(c, B4.Pal.NEW), bold = true).apply {
                 gravity = Gravity.CENTER
-                background = B4.rounded(c, B4.cream(c), 10)
+                background = B4.rounded(c, B4.cream(c, B4.Pal.NEW), 10)
                 setPadding(0, B4.dp(c, 22), 0, B4.dp(c, 22))
             }
             frame.addView(left, LinearLayout.LayoutParams(0, -2, 1f))
             if (hinge > 0) frame.addView(View(c).apply {
-                setBackgroundColor(B4.navy(c))
+                setBackgroundColor(B4.navy(c, B4.Pal.NEW))
                 layoutParams = LinearLayout.LayoutParams(B4.dp(c, hinge), B4.dp(c, 60))
             })
             frame.addView(right, LinearLayout.LayoutParams(0, -2, 1f))
         } else {
-            frame.addView(B4.text(c, "عمود واحد — المصحف فوق والتفسير تحته", 12f, B4.ink(c)).apply {
+            frame.addView(B4.text(c, "عمود واحد — المصحف فوق والتفسير تحته", 12f, B4.ink(c, B4.Pal.NEW)).apply {
                 gravity = Gravity.CENTER; setPadding(0, B4.dp(c, 26), 0, B4.dp(c, 26))
             }, LinearLayout.LayoutParams(-1, -2))
         }

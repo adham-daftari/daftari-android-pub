@@ -80,13 +80,13 @@ class Itm472 : Fragment() {
         all.forEach { st ->
             B4.hr(c, s, 6, 4)
             val head = B4.hrow(c)
-            head.addView(B4.text(c, st.title, 13f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            head.addView(B4.text(c, st.title, 13f, B4.ink(c, B4.Pal.NEW), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             if (st.demo) head.addView(B4.pill(c, "تجريبي", false))
             s.addView(head)
             val pagesCount = SB.n(c, st.pages.size.toLong())
-            s.addView(B4.text(c, st.file + " · " + st.level + " · " + pagesCount + " صفحة", 10.5f, B4.muted(c)))
+            s.addView(B4.text(c, st.file + " · " + st.level + " · " + pagesCount + " صفحة", 10.5f, B4.muted(c, B4.Pal.NEW)))
             if (st.source.isBlank()) s.addView(B4.text(c, "القصة بلا مصدر", 11f, B4.bad(c)))
-            else s.addView(B4.text(c, st.source, 10.5f, B4.muted(c)))
+            else s.addView(B4.text(c, st.source, 10.5f, B4.muted(c, B4.Pal.NEW)))
             SB.action(c, s, if (opened == st.id) "اقفل" else "اقرا", false) {
                 opened = if (opened == st.id) "" else st.id
                 reload()
@@ -95,13 +95,13 @@ class Itm472 : Fragment() {
                 st.pages.forEachIndexed { i, p ->
                     val card = LinearLayout(c).apply {
                         orientation = LinearLayout.VERTICAL
-                        background = B4.rounded(c, B4.soft(c), 12)
+                        background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 12)
                         setPadding(B4.dp(c, 10), B4.dp(c, 8), B4.dp(c, 10), B4.dp(c, 8))
                         layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 6) }
                     }
-                    card.addView(B4.text(c, SB.n(c, (i + 1).toLong()) + ". " + p.first, 13f, B4.ink(c)))
+                    card.addView(B4.text(c, SB.n(c, (i + 1).toLong()) + ". " + p.first, 13f, B4.ink(c, B4.Pal.NEW)))
                     if (p.second.isNotBlank()) {
-                        card.addView(B4.text(c, p.second, 10.5f, B4.muted(c)).apply { setPadding(0, B4.dp(c, 3), 0, 0) })
+                        card.addView(B4.text(c, p.second, 10.5f, B4.muted(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 3), 0, 0) })
                     }
                     s.addView(card)
                 }

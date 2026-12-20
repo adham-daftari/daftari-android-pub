@@ -21,15 +21,15 @@ class Sys102 : Fragment() {
         val box = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            background = B4.rounded(c, if (mode == 2) B4.navy(c) else B4.cream(c), 18,
+            background = B4.rounded(c, if (mode == 2) B4.navy(c, B4.Pal.NEW) else B4.cream(c, B4.Pal.NEW), 18,
                 if (on) B4.gold(c) else B4.line(c), if (on) 2 else 1)
             setPadding(B4.dp(c, 12), B4.dp(c, 10), B4.dp(c, 12), B4.dp(c, 10))
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 8) }
             isClickable = true
         }
-        val titleColor = if (mode == 2) B4.cream(c) else B4.ink(c)
-        val subColor = if (mode == 2) B4.onNavySoft(c) else B4.muted(c)
-        box.addView(B4.text(c, modes[mode], 13f, if (mode == 2) B4.gold(c) else B4.blue(c), bold = true))
+        val titleColor = if (mode == 2) B4.cream(c, B4.Pal.NEW) else B4.ink(c, B4.Pal.NEW)
+        val subColor = if (mode == 2) B4.onNavySoft(c) else B4.muted(c, B4.Pal.NEW)
+        box.addView(B4.text(c, modes[mode], 13f, if (mode == 2) B4.gold(c) else B4.blue(c, B4.Pal.NEW), bold = true))
         when (mode) {
             0 -> {
                 box.addView(B4.text(c, SA.d(c, "5:09 الفجر"), 20f, titleColor, bold = true).apply { setPadding(0, B4.dp(c, 6), 0, 0) })
@@ -44,7 +44,7 @@ class Sys102 : Fragment() {
                 listOf("ورد", "مهام", "سبحة").forEach {
                     row.addView(B4.text(c, it, 11f, titleColor, bold = true).apply {
                         gravity = Gravity.CENTER
-                        background = B4.rounded(c, B4.soft(c), 10)
+                        background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 10)
                         setPadding(B4.dp(c, 8), B4.dp(c, 4), B4.dp(c, 8), B4.dp(c, 4))
                     }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = B4.dp(c, 4) })
                 }
@@ -52,7 +52,7 @@ class Sys102 : Fragment() {
             }
             else -> {
                 box.addView(B4.text(c, "﴿ إِنَّ الصَّلَاةَ كَانَتْ عَلَى الْمُؤْمِنِينَ كِتَابًا مَّوْقُوتًا ﴾",
-                    14f, B4.cream(c), amiri = true).apply { setPadding(0, B4.dp(c, 8), 0, 0) })
+                    14f, B4.cream(c, B4.Pal.NEW), amiri = true).apply { setPadding(0, B4.dp(c, 8), 0, 0) })
                 box.addView(B4.text(c, SA.d(c, "النساء: 103"), 10f, B4.gold(c)).apply { setPadding(0, B4.dp(c, 2), 0, 0) })
                 box.addView(B4.text(c, SA.d(c, "5:09 الفجر · 6:21 الشروق"), 12f, subColor).apply { setPadding(0, B4.dp(c, 6), 0, 0) })
             }

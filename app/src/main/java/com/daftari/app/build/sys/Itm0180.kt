@@ -61,7 +61,7 @@ class Itm0180 : Fragment() {
             val cell = View(c).apply {
                 background = GradientDrawable().apply {
                     cornerRadius = B4.dp(c, 2).toFloat()
-                    setColor(if (pages == 0) B4.soft(c) else blend(c, ratio))
+                    setColor(if (pages == 0) B4.soft(c, B4.Pal.NEW) else blend(c, ratio))
                 }
                 layoutParams = LinearLayout.LayoutParams(-1, B4.dp(c, 12)).apply { topMargin = B4.dp(c, 2); marginStart = B4.dp(c, 2) }
             }
@@ -87,7 +87,7 @@ class Itm0180 : Fragment() {
 
     /** تدرّج من الرملي للذهبي حسب نسبة اليوم من أعلى يوم. */
     private fun blend(c: android.content.Context, ratio: Double): Int {
-        val a = B4.soft(c); val b = B4.gold(c)
+        val a = B4.soft(c, B4.Pal.NEW); val b = B4.gold(c)
         val t = ratio.coerceIn(0.0, 1.0)
         fun mix(x: Int, y: Int) = ((x * (1 - t)) + (y * t)).toInt().coerceIn(0, 255)
         return android.graphics.Color.argb(

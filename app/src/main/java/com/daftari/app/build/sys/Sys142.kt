@@ -30,7 +30,7 @@ class Sys142 : Fragment() {
         S.kv(c, s, "baseline.prof", if (prof) "موجود" else "غائب", bold = true,
             color = if (prof) B4.ok(c) else B4.bad(c))
         S.kv(c, s, "baseline.profm", if (profm) "موجود" else "غائب", bold = true,
-            color = if (profm) B4.ok(c) else B4.muted(c))
+            color = if (profm) B4.ok(c) else B4.muted(c, B4.Pal.NEW))
         S.kv(c, s, "الحكم", if (prof) "التطبيق شايل ملف تعريف" else "مفيش ملف تعريف في الحزمة دي",
             bold = true, color = if (prof) B4.ok(c) else B4.bad(c))
         s.addView(B4.button(c, "افحص تاني", filled = false) { reload() }

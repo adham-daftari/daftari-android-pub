@@ -19,19 +19,19 @@ class B4Adhkar : Fragment() {
         B4.spacer(c, col, 90)
         val box = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-            background = B4.dashed(c, B4.navy(c))
+            background = B4.dashed(c, B4.navy(c, B4.Pal.NEW))
             setPadding(B4.dp(c, 16), B4.dp(c, 26), B4.dp(c, 16), B4.dp(c, 26))
             layoutParams = LinearLayout.LayoutParams(-1, -2)
         }
         box.addView(B4.circle(c, "≋", 54), LinearLayout.LayoutParams(B4.dp(c, 54), B4.dp(c, 54)))
-        box.addView(B4.text(c, "لا يوجد اتصال بالإنترنت", 18f, B4.cream(c), bold = true).apply { gravity = Gravity.CENTER; setPadding(0, B4.dp(c, 12), 0, 0) })
+        box.addView(B4.text(c, "لا يوجد اتصال بالإنترنت", 18f, B4.cream(c, B4.Pal.NEW), bold = true).apply { gravity = Gravity.CENTER; setPadding(0, B4.dp(c, 12), 0, 0) })
         box.addView(B4.text(c, "قسم الأذكار غير محقّل على الجهاز. يحتاج اتصالًا في أول مرة، وبعدها يعمل بلا إنترنت.", 12f, B4.onNavySoft(c)).apply {
             gravity = Gravity.CENTER; setPadding(0, B4.dp(c, 6), 0, 0)
         })
         box.addView(B4.button(c, "إعادة المحاولة").apply {
             layoutParams = LinearLayout.LayoutParams(B4.dp(c, 170), -2).apply { topMargin = B4.dp(c, 14) }
         })
-        box.addView(B4.text(c, "تأكد من تشغيل الواي فاي أو بيانات الموبايل", 10.5f, B4.muted(c)).apply { gravity = Gravity.CENTER; setPadding(0, B4.dp(c, 10), 0, 0) })
+        box.addView(B4.text(c, "تأكد من تشغيل الواي فاي أو بيانات الموبايل", 10.5f, B4.muted(c, B4.Pal.NEW)).apply { gravity = Gravity.CENTER; setPadding(0, B4.dp(c, 10), 0, 0) })
         col.addView(box)
         col.addView(B4.text(c, "يعمل بلا إنترنت", 12f, B4.gold(c), bold = true).apply { gravity = Gravity.START; setPadding(0, B4.dp(c, 14), 0, 0) })
         val card = B4.card(c, col)

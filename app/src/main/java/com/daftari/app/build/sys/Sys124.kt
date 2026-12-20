@@ -42,12 +42,12 @@ class Sys124 : Fragment() {
     private fun reload() {
         val c = requireContext(); col.removeAllViews()
 
-        SB.banner(c, col, "نفس العنصر بيتنقل ويتغيّر حجمه — مش عنصر بيختفي وعنصر بيظهر", B4.blue(c))
+        SB.banner(c, col, "نفس العنصر بيتنقل ويتغيّر حجمه — مش عنصر بيختفي وعنصر بيظهر", B4.blue(c, B4.Pal.NEW))
 
         val s = S.section(c, col, "تجربة", "اضغط البطاقة", "▦")
         val stage = FrameLayout(c).apply {
             layoutParams = LinearLayout.LayoutParams(-1, B4.dp(c, 240))
-            background = B4.rounded(c, B4.soft(c), 16)
+            background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 16)
         }
         val card = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
@@ -55,8 +55,8 @@ class Sys124 : Fragment() {
             setPadding(B4.dp(c, 12), B4.dp(c, 10), B4.dp(c, 12), B4.dp(c, 10))
             isClickable = true
         }
-        card.addView(B4.text(c, "بطاقة الباب", 13f, B4.ink(c), bold = true))
-        val sub = B4.text(c, if (big) "كبيرة — اضغط ترجع" else "صغيرة — اضغط تكبر", 10.5f, B4.ink(c))
+        card.addView(B4.text(c, "بطاقة الباب", 13f, B4.ink(c, B4.Pal.NEW), bold = true))
+        val sub = B4.text(c, if (big) "كبيرة — اضغط ترجع" else "صغيرة — اضغط تكبر", 10.5f, B4.ink(c, B4.Pal.NEW))
         card.addView(sub)
         fun place(b: Boolean) {
             card.layoutParams = FrameLayout.LayoutParams(

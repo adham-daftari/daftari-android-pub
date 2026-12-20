@@ -88,7 +88,7 @@ class S69Goals : Fragment() {
             val card = B4.card(c, s, goldBorder = done >= target && target > 0)
 
             val row = B4.hrow(c)
-            row.addView(B4.text(c, title, 14f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            row.addView(B4.text(c, title, 14f, B4.ink(c, B4.Pal.NEW), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             if (done >= target && target > 0) row.addView(B4.pill(c, "مكتمل", true))
             card.addView(row)
 
@@ -96,7 +96,7 @@ class S69Goals : Fragment() {
             sub.add(n(c, done) + " من " + n(c, target) + " " + unit)
             val due = dueText(g.optString("due"))
             if (due.isNotBlank()) sub.add(due)
-            card.addView(B4.text(c, sub.joinToString(" · "), 11.5f, B4.muted(c)))
+            card.addView(B4.text(c, sub.joinToString(" · "), 11.5f, B4.muted(c, B4.Pal.NEW)))
             card.addView(B4.bar(c, ratio(done, target), 6), LinearLayout.LayoutParams(-1, B4.dp(c, 6)).apply { topMargin = B4.dp(c, 6) })
 
             val actions = B4.hrow(c)

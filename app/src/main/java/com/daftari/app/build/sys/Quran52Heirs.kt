@@ -49,9 +49,9 @@ class Quran52Heirs : Fragment() {
         } else {
             shares.forEachIndexed { i, sh ->
                 val row = B4.hrow(c).apply { setPadding(0, B4.dp(c, 6), 0, B4.dp(c, 6)) }
-                row.addView(B4.text(c, "جزء " + SA.d(c, (i + 1).toString()), 13f, B4.ink(c), bold = true),
+                row.addView(B4.text(c, "جزء " + SA.d(c, (i + 1).toString()), 13f, B4.ink(c, B4.Pal.NEW), bold = true),
                     LinearLayout.LayoutParams(0, -2, 1f))
-                row.addView(B4.text(c, "نسخ", 12f, B4.blue(c), bold = true).apply {
+                row.addView(B4.text(c, "نسخ", 12f, B4.blue(c, B4.Pal.NEW), bold = true).apply {
                     setPadding(B4.dp(c, 8), 0, B4.dp(c, 8), 0); isClickable = true
                     setOnClickListener {
                         try {
@@ -62,7 +62,7 @@ class Quran52Heirs : Fragment() {
                     }
                 })
                 l.addView(row)
-                l.addView(B4.text(c, sh, 10f, B4.muted(c)))
+                l.addView(B4.text(c, sh, 10f, B4.muted(c, B4.Pal.NEW)))
                 B4.hr(c, l, 0, 0)
             }
             S.note(c, l, "كل جزء لوحده مش بيفتح حاجة. أي " + SA.d(c, k.toString()) + " أجزاء بيعيدوا بناء الكلمة.")

@@ -89,7 +89,7 @@ class Sys64 : Fragment() {
         val a = SysBChangelog.read(c)
 
         if (a == null) {
-            SB.banner(c, col, "ملف السجل (سجل التغييرات) مش في الأصول — مفيش إصدارات تتقري.", B4.muted(c))
+            SB.banner(c, col, "ملف السجل (سجل التغييرات) مش في الأصول — مفيش إصدارات تتقري.", B4.muted(c, B4.Pal.NEW))
         } else {
             var full = 0
             for (i in 0 until a.length()) {
@@ -113,7 +113,7 @@ class Sys64 : Fragment() {
                 card.addView(B4.pill(c, if (n == 8) "كامل" else "ناقص " + SB.n(c, (8 - n).toLong()) + " حقل", n == 8))
                 SysBChangelog.fields.forEach { f ->
                     val got = SysBChangelog.value(o, f)
-                    SB.kv(c, card, f.label, if (got.isBlank()) "ناقص" else got, if (got.isBlank()) B4.bad(c) else B4.ink(c))
+                    SB.kv(c, card, f.label, if (got.isBlank()) "ناقص" else got, if (got.isBlank()) B4.bad(c) else B4.ink(c, B4.Pal.NEW))
                 }
             }
         }

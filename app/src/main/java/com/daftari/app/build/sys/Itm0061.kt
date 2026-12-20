@@ -36,10 +36,10 @@ class Itm0061 : Fragment() {
         bySection.forEach { (sec, list) ->
             val card = S.section(c, col, sec, SA.d(c, list.size.toString()) + " بند", "◉")
             list.forEach { o ->
-                card.addView(B4.text(c, o.optString("title"), 13.5f, B4.ink(c), bold = true).apply {
+                card.addView(B4.text(c, o.optString("title"), 13.5f, B4.ink(c, B4.Pal.NEW), bold = true).apply {
                     setPadding(0, B4.dp(c, 6), 0, 0)
                 })
-                card.addView(B4.text(c, o.optString("text"), 12f, B4.muted(c)))
+                card.addView(B4.text(c, o.optString("text"), 12f, B4.muted(c, B4.Pal.NEW)))
                 val src = o.optString("source")
                 card.addView(B4.text(c, if (src.isBlank()) "البند ده بلا مصدر في الملف" else "المصدر: " + src,
                     10.5f, if (src.isBlank()) B4.bad(c) else B4.gold(c)))

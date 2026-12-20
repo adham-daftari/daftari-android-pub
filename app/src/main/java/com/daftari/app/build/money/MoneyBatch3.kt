@@ -37,7 +37,7 @@ class Money22 : Fragment() {
         val head = M.section(c, col, "الماسح", if (NoCameraBarcode.available) "الكاميرا جاهزة" else "الكاميرا مش مربوطة", "▤")
         head.addView(B4.text(c, if (NoCameraBarcode.available) "وجّه الكاميرا على الباركود."
         else "قراءة الباركود بالكاميرا محتاجة إذن الكاميرا وربطها في المانيفست — مش من نطاق الوحدة دي. الإدخال اليدوي والبحث في دفترك شغالين دلوقتي.",
-            11.5f, B4.ink(c)))
+            11.5f, B4.ink(c, B4.Pal.NEW)))
         val r = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 8) } }
         B4.addW(r, B4.button(c, "أدخل الباركود يدويًا") {
             M.ask(requireContext(), "باركود", listOf("رقم الباركود" to ""), setOf(0)) { v ->
@@ -57,10 +57,10 @@ class Money22 : Fragment() {
         all.sortedBy { it.optString("name") }.forEach { o ->
             B4.hr(c, list, 5, 4)
             val h = B4.hrow(c)
-            h.addView(B4.text(c, o.optString("name"), 14f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
-            h.addView(B4.text(c, M.money(c, M.num(o.optString("price"))), 14f, B4.ink(c), bold = true))
+            h.addView(B4.text(c, o.optString("name"), 14f, B4.ink(c, B4.Pal.NEW), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            h.addView(B4.text(c, M.money(c, M.num(o.optString("price"))), 14f, B4.ink(c, B4.Pal.NEW), bold = true))
             list.addView(h)
-            list.addView(B4.text(c, "باركود " + o.optString("code") + " · " + o.optString("store"), 11f, B4.muted(c)))
+            list.addView(B4.text(c, "باركود " + o.optString("code") + " · " + o.optString("store"), 11f, B4.muted(c, B4.Pal.NEW)))
             h.setOnLongClickListener {
                 M.confirm(requireContext(), "تحذف «" + o.optString("name") + "»؟") { st.remove(o.optString("id")); reload() }; true
             }
@@ -135,7 +135,7 @@ class Money23 : Fragment() {
         val plan = M.section(c, col, "خطوات التنفيذ", "بالترتيب", "☰")
         val steps = listOf("تحديد النوع والعدد والسعر", "حساب التكلفة الكلية", "تقسيم الأثلاث",
             "تحديد المستفيدين من الصدقة", "تنفيذ الذبح والتوزيع", "تسجيل ما تم فعليًا")
-        steps.forEachIndexed { n, s -> plan.addView(B4.text(c, "${n + 1} · $s", 12f, B4.ink(c)).apply { setPadding(0, B4.dp(c, 5), 0, 0) }) }
+        steps.forEachIndexed { n, s -> plan.addView(B4.text(c, "${n + 1} · $s", 12f, B4.ink(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 5), 0, 0) }) }
         B4.footer(c, col, "مخطط حسابي — التنفيذ الشرعي محتاج مصدر ومراجعة")
     }
     override fun onCreateView(i: LayoutInflater, p: ViewGroup?, s: android.os.Bundle?): View {
@@ -170,11 +170,11 @@ class Money26 : Fragment() {
         all.take(30).forEach { o ->
             B4.hr(c, list, 5, 4)
             val h = B4.hrow(c)
-            h.addView(B4.text(c, o.optString("kind"), 13.5f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            h.addView(B4.text(c, o.optString("kind"), 13.5f, B4.ink(c, B4.Pal.NEW), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             val amt = M.num(o.optString("amount"))
-            if (amt > 0) h.addView(B4.text(c, M.money(c, amt), 13.5f, B4.ink(c), bold = true))
+            if (amt > 0) h.addView(B4.text(c, M.money(c, amt), 13.5f, B4.ink(c, B4.Pal.NEW), bold = true))
             list.addView(h)
-            list.addView(B4.text(c, o.optString("date") + (if (o.optString("note").isNotBlank()) " · " + o.optString("note") else ""), 11f, B4.muted(c)))
+            list.addView(B4.text(c, o.optString("date") + (if (o.optString("note").isNotBlank()) " · " + o.optString("note") else ""), 11f, B4.muted(c, B4.Pal.NEW)))
             h.setOnLongClickListener {
                 M.confirm(requireContext(), "تحذف القيد؟") { st.remove(o.optString("id")); reload() }; true
             }
@@ -223,21 +223,21 @@ class Money27 : Fragment() {
             val due = nextDue(o.optString("last"), o.optString("freq", "شهري"))
             B4.hr(c, list, 6, 4)
             val h = B4.hrow(c)
-            h.addView(B4.text(c, o.optString("name"), 14f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
-            h.addView(B4.text(c, M.money(c, M.num(o.optString("amount"))), 14f, B4.ink(c), bold = true))
+            h.addView(B4.text(c, o.optString("name"), 14f, B4.ink(c, B4.Pal.NEW), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            h.addView(B4.text(c, M.money(c, M.num(o.optString("amount"))), 14f, B4.ink(c, B4.Pal.NEW), bold = true))
             list.addView(h)
             val sub = B4.hrow(c)
-            sub.addView(B4.text(c, o.optString("freq", "شهري") + " · مدفوع: " + M.money(c, M.num(o.optString("paid"))), 11f, B4.muted(c)),
+            sub.addView(B4.text(c, o.optString("freq", "شهري") + " · مدفوع: " + M.money(c, M.num(o.optString("paid"))), 11f, B4.muted(c, B4.Pal.NEW)),
                 LinearLayout.LayoutParams(0, -2, 1f))
             if (due != null) {
                 val days = ChronoUnit.DAYS.between(LocalDate.now(), due)
                 sub.addView(B4.text(c, if (days < 0) "متأخر " + com.daftari.app.ArCount.count(-days, "يوم", "يومين", "أيام", "يومًا") else "بعد " + com.daftari.app.ArCount.count(days, "يوم", "يومين", "أيام", "يومًا"),
-                    11f, if (days < 0) B4.bad(c) else B4.muted(c)))
+                    11f, if (days < 0) B4.bad(c) else B4.muted(c, B4.Pal.NEW)))
             }
             list.addView(sub)
             val actions = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 4) } }
             B4.addW(actions, B4.text(c, "سجّل دفعة", 11.5f, B4.gold(c), bold = true).apply {
-                background = B4.rounded(c, B4.soft(c), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5))
+                background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5))
                 isClickable = true
                 setOnClickListener {
                     M.ask(requireContext(), "دفعة", listOf("المبلغ" to o.optString("amount"), "تاريخ الدفع" to LocalDate.now().toString()), setOf(0)) { v ->
@@ -250,7 +250,7 @@ class Money27 : Fragment() {
                 }
             }, 1f, 0)
             B4.addW(actions, B4.text(c, "حذف", 11.5f, B4.bad(c), bold = true).apply {
-                background = B4.rounded(c, B4.soft(c), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5))
+                background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5))
                 isClickable = true
                 setOnClickListener { M.confirm(requireContext(), "تحذف «" + o.optString("name") + "»؟") { st.remove(o.optString("id")); reload() } }
             }, 1f, 8)
