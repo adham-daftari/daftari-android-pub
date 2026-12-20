@@ -74,6 +74,11 @@ jobs:
 
         run: python3 .github/scripts/apply_asset_bridge.py
 
+      # ٢٠٢٦/١٢/٢٠ — دلتا تصحيحات الأذكار (١١ تصحيحًا). ما بتعدّيش بصمت: معرّف ناقص أو قيمة
+      # قديمة اتغيرت = فشل. مسجّلة في tools/DELTAS.md لحد ما مفتاح daftari-data يوصل.
+      - name: Apply adhkar corrections (content delta)
+        run: python3 .github/scripts/apply_adhkar_corrections.py
+
 
       - name: Assemble debug
         run: gradle --no-daemon --stacktrace :app:assembleDebug

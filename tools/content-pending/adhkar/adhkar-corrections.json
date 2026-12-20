@@ -1,0 +1,101 @@
+{
+ "schema": "daftari.adhkar.corrections.v1",
+ "generated_at_utc": "2026-12-20T15:03:00Z",
+ "note_ar": "تصحيحات جاهزة للتطبيق على adhkar.json. كل سطر: المعرّف، الحقل، القيمة الحالية، الصحيحة، الدليل، الحالة.",
+ "counts": {
+  "corrections": 11
+ },
+ "corrections": [
+  {
+   "id": "hisn-041",
+   "field": "source",
+   "current": "أبو داود 870 (ضعيف عند الألباني)",
+   "correct": "صحيح مسلم 772",
+   "secondary": "أبو داود 870",
+   "evidence": "https://sunnah.com/muslim:772 — نصّ الصفحة: «ثُمَّ سَجَدَ فَقَالَ: سُبْحَانَ رَبِّيَ الأَعْلَى»",
+   "status": "مؤكد باللفظ"
+  },
+  {
+   "id": "hisn-033",
+   "field": "source",
+   "current": "أبو داود 870 (ضعيف عند الألباني)",
+   "correct": "صحيح ابن خزيمة (حذيفة: كان يقول في ركوعه سبحان ربي العظيم ثلاثًا)",
+   "secondary": "أبو داود 870",
+   "evidence": "https://dorar.net/h/dyR2vwfq — «خلاصة حكم المحدث: أخرجه في صحيحه — ابن خزيمة»",
+   "status": "مؤكد من الدرر السنية، يحتاج رقم الصفحة من صحيح ابن خزيمة"
+  },
+  {
+   "id": "hisn-005",
+   "field": "grade",
+   "current": "بلا حكم على صفحة أبي داود 4023",
+   "correct": "صحيح عند الألباني — صحيح الترغيب",
+   "evidence": "https://dorar.net/h/vY5oEeIN",
+   "status": "مؤكد من الدرر السنية، يحتاج الجزء والصفحة"
+  },
+  {
+   "id": "hisn-039",
+   "field": "source",
+   "current": "البخاري 796",
+   "correct": "البخاري 799",
+   "evidence": "https://sunnah.com/bukhari:799 — اللفظ «ربنا ولك الحمد حمدًا كثيرًا طيبًا مباركًا فيه»",
+   "status": "إحالة غلط مصححة"
+  },
+  {
+   "id": "hisn-022",
+   "field": "source",
+   "current": "البخاري 611",
+   "correct": "البخاري 613",
+   "evidence": "صفحة 611 باب «ما يقول إذا سمع المنادي» بلا لفظ «لا حول ولا قوة إلا بالله»",
+   "status": "إحالة ناقصة مصححة"
+  },
+  {
+   "id": "hisn-004",
+   "field": "text_type",
+   "current": "متن آية بإحالة حديث البخاري 4569",
+   "correct": "متن قرآني (آل عمران 190) يُقرأ من quran.db، وإحالة البخاري 4569 تبقى تفسيرًا",
+   "evidence": "https://sunnah.com/bukhari:4569",
+   "status": "خطأ تصنيف"
+  },
+  {
+   "id": "hisn-087",
+   "field": "source",
+   "current": "أحمد 18967 (بلا صفحة)",
+   "correct": "أبو داود 5072 — والألباني: ضعيف",
+   "evidence": "https://dorar.net/h/DzWOHu41",
+   "status": "إحالة قياسية + درجة ضعيف"
+  },
+  {
+   "id": "hisn-013",
+   "field": "source.url",
+   "current": "muslim:234",
+   "correct": "muslim:234a",
+   "evidence": "https://sunnah.com/muslim:234a",
+   "status": "تصحيح رابط لا رقم"
+  },
+  {
+   "id": "hisn-086",
+   "field": "grade",
+   "current": "بلا حكم على صفحة ابن ماجه 3869",
+   "correct": "صحيح عند الألباني — أبو داود 5088",
+   "secondary": "الترمذي 3388: حسن (دار السلام)",
+   "evidence": "https://sunnah.com/abudawud:5088 — نفس الحديث من طريق آخر",
+   "status": "مؤكد"
+  },
+  {
+   "id": "hisn-113",
+   "field": "grade",
+   "current": "بلا حكم على صفحة أبي داود 3893",
+   "correct": "«رجاله ثقات ولكن فيه انقطاع» — شعيب الأرناؤوط، تخريج زاد المعاد",
+   "evidence": "https://dorar.net/h/r7YhnhiD",
+   "status": "مؤكد (حكم منقول بلفظه)"
+  },
+  {
+   "id": "hisn-033",
+   "field": "grade_note",
+   "current": "أبو داود 870 ضعيف عند الألباني",
+   "correct": "صحيح ابن خزيمة بلا رقم صفحة (حذيفة: سبحان ربي العظيم ثلاثًا)",
+   "evidence": "https://dorar.net/h/dyR2vwfq",
+   "status": "مقبول — المرجع بالكتاب، والرقم تحسين لاحق"
+  }
+ ]
+}
