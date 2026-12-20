@@ -43,6 +43,28 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
+      # ٢١ ديسمبر ٢٠٢٦ — **حارس البصمة.** جولة طلعت بلقطات من سكربت أقدم من اللي في main
+      # والـ`head_sha` مكتوب عليه الكوميت الجديد، فضيّعنا وقت في مقارنة مش على الكود الصح.
+      # الحارس ده بيطبع اللي اتشيكأوت فعلًا، ويقارنه بالمتوقع، **ويفشل** لو مختلفين.
+      # وبيطبع كمان `MAIN_SHA` و`STALE` عشان «جولة على كود قديم» تبان في اللوج مش تتخمّن.
+      - name: Checkout must match the expected commit
+        env:
+          EXPECTED: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          set -euo pipefail
+          ACTUAL=$(git rev-parse HEAD)
+          echo "HEAD_SHA=$ACTUAL"
+          echo "EXPECTED_SHA=$EXPECTED"
+          MAIN=$(git ls-remote origin refs/heads/main | cut -f1)
+          echo "MAIN_SHA=$MAIN"
+          if [ "$ACTUAL" = "$MAIN" ]; then echo "STALE=no"; else echo "STALE=yes (الجولة على كوميت غير رأس main)"; fi
+          mkdir -p content-readers
+          printf 'HEAD_SHA=%s\nEXPECTED_SHA=%s\nMAIN_SHA=%s\n' "$ACTUAL" "$EXPECTED" "$MAIN" > content-readers/SHAS.txt
+          if [ "$ACTUAL" != "$EXPECTED" ]; then
+            echo "CHECKOUT_MISMATCH: الجولة اشتغلت على $ACTUAL والمتوقع $EXPECTED"
+            exit 1
+          fi
+
       - name: Build must be green
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
