@@ -23,10 +23,10 @@ import kotlin.random.Random
  * **جدول مواضع الكلمات** بيتحسب **وقت الرسم نفسه** (مش بعده): كل كلمة لها `x0`/`x1`
  * بعد الشد، فنفس الأرقام اللي اترسمت هي اللي بتتحاكم في اللمس والتظليل.
  *
- * **السطر القصير** (آخر سطر في الصفحة، عنوان سورة، بسملة) بيتوسّط بمقاس الصفحة نفسه
- * ومش بيتشد: قياس ٦٠٤ صفحة طلّع ٩٠ سطر قصير في ٢٨ صفحة، وشدّها للمقاس الكامل بيوصل
- * ٣٥× (ص١٢١) — حروف مبهدلة. السطور الكاملة بس هي اللي بتاخد `inner_w / line_w`،
- * وأعلى نسبة مقاسة عليها ١٫٠٥٤٧ (تحت العتبة ١٫٠٦).
+ * **القاعدة بالنوع مش بالعرض** (٢٠٢٦/١٢/٢٠): اللي بيتوسّط هو عنوان السورة والبسملة بس،
+ * ونوعهم جاي من البيانات (`t` = `surah_name`/`basmala`). أي سطر فيه كلام قرآن بيتشد
+ * للمقاس الكامل مهما كان قصير — زي المطبوع. مفيش «قصير أوي فبيتوسّط»: لو سطر قرآن طلع
+ * قصير ده عيب بيانات بيتصلّح في المصدر، مش يتخفي بقاعدة عرض.
  */
 class QpcPageScreen : Fragment() {
     companion object {
@@ -45,12 +45,15 @@ class QpcPageScreen : Fragment() {
     }
 }
 
+/** رمز على السطر: الرموز نفسها ونوعها من البيانات (`word`/`end`/`surah_name`/`basmala`). */
+data class QpcTok(val c: String, val t: String)
+
 /** كلمة على الصفحة: سطرها وترتيبها وحدودها بعد الشد. */
 data class QpcWord(val line: Int, val index: Int, val x0: Float, val x1: Float, val y0: Float, val y1: Float)
 
 class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(20, 30, 50) }
-    private var lines: List<List<String>> = emptyList()
+    private var lines: List<List<QpcTok>> = emptyList()
     private val words = ArrayList<QpcWord>()
     private var size = 0f
     private val pad = (24 * resources.displayMetrics.density).toInt()
@@ -62,15 +65,40 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         try {
             val o = JSONObject(ctx.assets.open("qpc/p" + page + ".json").bufferedReader().use { it.readText() })
             val arr = o.optJSONArray("lines") ?: org.json.JSONArray()
-            val out = ArrayList<List<String>>(arr.length())
+            val out = ArrayList<List<QpcTok>>(arr.length())
             for (k in 0 until arr.length()) {
                 val wa = arr.optJSONObject(k)?.optJSONArray("words") ?: org.json.JSONArray()
-                val l = ArrayList<String>(wa.length())
-                for (j in 0 until wa.length()) { val s = wa.optString(j); if (s.isNotEmpty()) l.add(s) }
+                val l = ArrayList<QpcTok>(wa.length())
+                for (j in 0 until wa.length()) {
+                    val e = wa.opt(j)
+                    val tok = if (e is JSONObject) QpcTok(e.optString("c"), e.optString("t", "word"))
+                              else QpcTok(e?.toString() ?: "", "word")
+                    if (tok.c.isNotEmpty()) l.add(tok)
+                }
                 out.add(l)
             }
             lines = out
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+    }
+
+    /** ارتفاع السطر من مقاييس الخط نفسه — مفيش رقم مكتوب بالإيد. */
+    private fun lineHeight(): Float {
+        val fm = paint.fontMetrics
+        return fm.descent - fm.ascent
+    }
+
+    /**
+     * ٢٠٢٦/١٢/٢٠ — `QpcPageView` جوه `ScrollView`، و`ScrollView` بيقيس الابن بارتفاع
+     * UNSPECIFIED، فـ `View` الافتراضي بيرجّع ارتفاع ٠ → `lineH` سالب → الصفحة بتترسم
+     * فاضية. الارتفاع هنا من البيانات: عدد السطور × ارتفاع السطر من الخط + الهوامش.
+     */
+    override fun onMeasure(wSpec: Int, hSpec: Int) {
+        val w = if (MeasureSpec.getMode(wSpec) == MeasureSpec.UNSPECIFIED) 1080 else MeasureSpec.getSize(wSpec)
+        val inner = (w - 2 * pad).toFloat()
+        val s = if (inner > 0f && lines.isNotEmpty()) fitSize(inner) else 0f
+        paint.textSize = s
+        val h = if (s > 0f && lines.isNotEmpty()) (2 * pad + lines.size * lineHeight()).toInt() else 2 * pad
+        setMeasuredDimension(w, h)
     }
 
     private fun fitSize(inner: Float): Float {
@@ -80,7 +108,7 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
             val mid = (lo + hi) / 2f
             paint.textSize = mid
             var m = 0f
-            for (l in lines) { val w = paint.measureText(l.joinToString("")); if (w > m) m = w }
+            for (l in lines) { val w = paint.measureText(l.joinToString("") { it.c }); if (w > m) m = w }
             if (m < inner) lo = mid else hi = mid
         }
         return (lo + hi) / 2f
@@ -94,25 +122,27 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         size = fitSize(inner)
         paint.textSize = size
         val n = lines.size
-        val lineH = if (n > 0) (height - 2 * pad).toFloat() / n else height.toFloat()
+        val lineH = if (n > 0) lineHeight() else 0f
         words.clear()
-        var maxScale = 0f; var over = 0; var minScale = 9f; var short = 0
+        var maxScale = 0f; var over = 0; var minScale = 9f; var head = 0; var qOver = 0
         for ((i, ws) in lines.withIndex()) {
             if (ws.isEmpty()) continue
-            val lineStr = ws.joinToString("")
+            val lineStr = ws.joinToString("") { it.c }
             val w = paint.measureText(lineStr)
             if (w <= 0f) continue
-            val isShort = w < 0.94f * inner
-            val sx = if (isShort) 1f else inner / w
-            if (isShort) short++ else {
+            // النوع من البيانات: عنوان سورة أو بسملة → توسيط. أي كلام تاني → شد كامل.
+            val isHeader = ws.all { it.t == "surah_name" || it.t == "basmala" || it.t == "header" }
+            val sx = if (isHeader) 1f else inner / w
+            if (isHeader) head++ else {
                 if (sx > maxScale) maxScale = sx
                 if (sx < minScale) minScale = sx
                 if ((sx - 1f) * w > 1f) over++
+                if (sx > 1.06f) qOver++
             }
-            val baseline = pad + i * lineH + lineH * 0.78f
+            val baseline = pad + i * lineH - paint.fontMetrics.ascent
             val y0 = pad + i * lineH
             val y1 = y0 + lineH
-            val startX = if (isShort) (width - w) / 2f else (width - pad) - w * sx
+            val startX = if (isHeader) (width - w) / 2f else (width - pad) - w * sx
             canvas.save()
             canvas.translate(startX, baseline)
             canvas.scale(sx, 1f)
@@ -120,7 +150,7 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
             canvas.restore()
             var cursor = w
             for ((j, word) in ws.withIndex()) {
-                val ww = paint.measureText(word)
+                val ww = paint.measureText(word.c)
                 val x0 = startX + (cursor - ww) * sx
                 val x1 = startX + cursor * sx
                 words.add(QpcWord(i, j, x0, x1, y0, y1))
@@ -138,7 +168,8 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                 " inner=" + inner + " max_scale_x=" + String.format("%.4f", maxScale) +
                 " min_scale_x=" + String.format("%.4f", minScale) +
                 " spread=" + String.format("%.4f", maxScale - minScale) +
-                " lines_over_1px=" + over + " short_lines=" + short + " words=" + words.size)
+                " lines_over_1px=" + over + " header_lines=" + head + " quran_lines_over_106=" + qOver +
+                " words=" + words.size)
             tapTest()
         }
     }
