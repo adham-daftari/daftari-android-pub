@@ -643,10 +643,13 @@ class MushafFragment : Fragment() {
             return if (stream != null) wrapWords(stream, paint, w.toFloat()) else lines
         }
 
-        var base = 12f
+        // ٢٠ ديسمبر ٢٠٢٦ (قرار صاحب التطبيق): أرضية الخط ١٨ مش ١٢. مصحف بخط ١٢ على
+        // تليفون مش مصحف — ده تمرين عين. ولو الصفحة ما دخلتش عند ١٨ بنعرض صفحة واحدة
+        // (شوف spreadOff تحت) بدل ما نصغّر لحد ما تدخل مقطوعة.
+        var base = MIN_READABLE_SP
         var display = layoutAt(base)
         var size = 160f
-        while (size >= 12f) {
+        while (size >= MIN_READABLE_SP) {
             paint.textSize = size * dm.scaledDensity
             val fm = paint.fontMetrics
             // ١٫٠٤: سطور المصحف متلاصقة — التكبير بيكبّر الحرف مش المسافة.
@@ -670,7 +673,7 @@ class MushafFragment : Fragment() {
         // ١٩ ديسمبر ٢٠٢٦ — معامل التصغير من لفة القياس الحقيقية (تحت): الموديل بيقرّب
         // ارتفاع السطر وارتفاع شريط السورة، فبيفضل فرق صغير بيطلّع الصفحة مقطوعة.
         // اللفة اللي بعدها بتقيس اللي اترسم فعلًا وتصغّر بنسبته.
-        val eff = (base * shrink * prefs.mushafZoom).coerceIn(12f, 200f)
+        val eff = (base * shrink * prefs.mushafZoom).coerceIn(MIN_READABLE_SP, 200f)
         lastSize = eff
         paint.textSize = eff * dm.scaledDensity
         // مكبّر فوق المقاس؟ الأسطر المطبوعة مش هتدخل العرض، فبنعيد التقطيع على كلماتها
@@ -831,6 +834,15 @@ class MushafFragment : Fragment() {
                 }
                 // الحكم النهائي — سطر واحد لكل ربط بعد آخر لفة. البوابة (FIT_CHECK) بتحكم
                 // على ده مش على لفات المحاولة: اللفة اللي قبل التصغير خطوة مش نتيجة.
+                // ٢٠ ديسمبر ٢٠٢٦ — لا صفحة مقطوعة: لو عند أرضية الخط ١٨ لسه مش داخل
+                // (وهو افتراش)، بنفكّ الافتراش ونعرض صفحة واحدة بالمساحة كلها.
+                if (!retried && !fits && isSpread() && eff <= MIN_READABLE_SP + 0.01f) {
+                    spreadOff = true
+                    android.util.Log.e("DAFTARI_SPREAD_OFF",
+                        "reason=floor drawn_h=" + drawn + " avail_h=" + colH + " size=" + eff +
+                        " page=" + page + " — صفحة واحدة بدل صفحتين، الخط مقروء")
+                    try { rv?.post { rv?.adapter?.notifyDataSetChanged() } } catch (e: Throwable) { CrashGuard.log(e) }
+                }
                 if (!retried) {
                     android.util.Log.e("DAFTARI_FITFINAL", "drawn_h=" + drawn + " avail_h=" + colH +
                         " max_line_w=" + Math.round(fitLineW) + " avail_w=" + w + " colW=" + colW +
@@ -1322,8 +1334,18 @@ class MushafFragment : Fragment() {
      * كل حسبة صفحة ↔ عنصر بتعدي من هنا، عشان مفيش مكان يحسبها لوحده ويغلط.
      */
     private val PAGES_TOTAL = 604
+    /** أقل حجم خط مقروء للمصحف (sp). تحته الصفحة مش مقروءة، فبنعرض صفحة واحدة. */
+    private val MIN_READABLE_SP = 18f
+    /**
+     * ٢٠ ديسمبر ٢٠٢٦ (قرار صاحب التطبيق): **الصفحتين ميزة مش قاعدة.** أي جهاز ما
+     * يقدرش يعرضهم بخط مقروء (≥ ١٨) يشوف صفحة واحدة، ومحدش يشوف صفحة مقطوعة.
+     * القياس اللي خلّى القرار ده: موبايل ٢٤٠٠×١٠٨٠ بالعرض — المساحة لكل صفحة ٥٠٨ بكسل
+     * والنص محتاج ٨٧٠، فالخط نزل لأرضية ١٢ وفضل `fits=false`.
+     * `spreadOff` بيتحط من قياس الرسم الحقيقي (renderLines) لا من تخمين المقاس.
+     */
+    private var spreadOff = false
     private fun isSpread(): Boolean = try {
-        resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
+        !spreadOff && resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
     } catch (e: Throwable) { false }
     private fun perItem(): Int = if (isSpread()) 2 else 1
     private fun idxOf(page: Int): Int = (page - 1) / perItem()

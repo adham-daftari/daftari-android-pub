@@ -237,9 +237,19 @@ spread_check() { # $1 name · $2 رقم الصفحة اليمين عربي · $3
   fr=$(grep -h DAFTARI_FITFINAL "$OUT/logcat-mushaf.txt" 2>/dev/null | grep -c "page=$4 spread=1")
   fl=$(grep -h DAFTARI_FITFINAL "$OUT/logcat-mushaf.txt" 2>/dev/null | grep -c "page=$5 spread=1")
   sp=$(grep -h DAFTARI_SPREAD "$OUT/logcat-mushaf.txt" 2>/dev/null | grep -c "right=$4 left=$5")
-  echo "SPREAD $1 dump_foot_right=$hr dump_foot_left=$hl fit_right=$fr fit_left=$fl spread_line=$sp"
-  if [ "${hr:-0}" -lt 1 ] || [ "${hl:-0}" -lt 1 ] || [ "${fr:-0}" -lt 1 ] || [ "${fl:-0}" -lt 1 ]; then
-    echo "SPREAD_FAILED $1 — الصفحتين مش ظاهرين مع بعض، أو صفحة منهم مش مقاسة."
+  # ٢٠ ديسمبر ٢٠٢٦ (قرار صاحب التطبيق): **الصفحتين ميزة مش قاعدة.** الجهاز اللي
+  # ما يقدرش يعرضهم بخط ≥ ١٨ لازم يعرض صفحة واحدة **داخلة**، ومحدش يشوف صفحة مقطوعة.
+  # فالحالتين مقبولتين، واللي بيتكتب هو اللي حصل فعلًا.
+  local fb off
+  fb=$(grep -h DAFTARI_FITFINAL "$OUT/logcat-mushaf.txt" 2>/dev/null | grep "page=$4" | grep "spread=0" | grep -c "fits=true")
+  off=$(grep -h DAFTARI_SPREAD_OFF "$OUT/logcat-mushaf.txt" 2>/dev/null | grep -c "page=$4")
+  echo "SPREAD $1 dump_foot_right=$hr dump_foot_left=$hl fit_right=$fr fit_left=$fl spread_line=$sp single_fits=$fb spread_off=$off"
+  if [ "${hr:-0}" -ge 1 ] && [ "${hl:-0}" -ge 1 ] && [ "${fr:-0}" -ge 1 ] && [ "${fl:-0}" -ge 1 ] && [ "${sp:-0}" -ge 1 ]; then
+    echo "SPREAD_OK $1 two_pages_readable"
+  elif [ "${fb:-0}" -ge 1 ]; then
+    echo "SPREAD_OK $1 fallback_single_page fits=true spread_off=$off"
+  else
+    echo "SPREAD_FAILED $1 — لا صفحتين مقاسين ولا صفحة واحدة داخلة."
     landscape_failed=1
   fi
 }
