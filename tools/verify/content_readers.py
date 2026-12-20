@@ -102,13 +102,15 @@ def scan(root, assets_rel=ASSETS):
     generic = {}
     for ext in _EXT:
         generic[ext] = any('assets.open(' in t and ('"' + ext + '"') in t for t in texts)
-    known = {}
+    known, build_inputs = {}, {}
     kp = os.path.join(root, KNOWN)
     if os.path.isfile(kp):
         with io.open(kp, encoding='utf-8') as fh:
-            known = json.load(fh).get('entries', {})
+            doc = json.load(fh)
+        known = doc.get('entries', {})
+        build_inputs = doc.get('build_inputs', {})
 
-    read, deferred, missing = [], [], []
+    read, deferred, missing, build = [], [], [], []
     for e in entries:
         hit = None
         for rel, text in src:
@@ -129,6 +131,11 @@ def scan(root, assets_rel=ASSETS):
                         break
         if hit:
             read.append((e, hit))
+        elif e in build_inputs and str(build_inputs[e].get('reason', '')).strip():
+            # ٢٠ ديسمبر ٢٠٢٦ — مدخل **بناء** مش محتوى تطبيق: بيقراه سكربت في
+            # `.github/scripts/` أو `build.gradle` (تصحيحات بتتطبق على المحتوى قبل
+            # الشحن، أو ملف قواعد الحارس). مش دَين ومش محتوى بلا قارئ، وعدده منفصل.
+            build.append((e, build_inputs[e]))
         elif e in known and str(known[e].get('reason', '')).strip():
             deferred.append((e, known[e]))
         else:
@@ -136,7 +143,7 @@ def scan(root, assets_rel=ASSETS):
     stale = sorted(k for k in known if k not in entries)
     return {
         'entries': entries, 'read': read, 'deferred': deferred,
-        'missing': missing, 'stale_known': stale, 'skipped': skipped,
+        'missing': missing, 'stale_known': stale, 'skipped': skipped, 'build': build,
     }
 
 
@@ -147,6 +154,8 @@ def report(res, quiet=False):
     if not quiet:
         for e, rel in res['read']:
             print('  مقروء   %-24s ← %s' % (e, rel))
+        for e, k in res['build']:
+            print('  مدخل بناء %-24s ← %s' % (e, k.get('reason', '')[:90]))
         for e, k in res['deferred']:
             print('  مؤجّل   %-24s ← %s' % (e, k.get('reason', '')[:90]))
     for e in res['missing']:
@@ -155,8 +164,9 @@ def report(res, quiet=False):
         print('  سطر زايد في %s لمدخل مش موجود: %s' % (KNOWN, e))
     if res.get('skipped'):
         print('  مستثنى (توثيق/نقطة): ' + ' · '.join(res['skipped']))
-    print('مداخل: %d · مقروء: %d · مؤجّل بمصدر: %d · بلا قارئ: %d'
-          % (len(res['entries']), len(res['read']), len(res['deferred']), len(res['missing'])))
+    print('مداخل: %d · مقروء: %d · مدخل بناء: %d · مؤجّل بمصدر: %d · بلا قارئ: %d'
+          % (len(res['entries']), len(res['read']), len(res['build']),
+             len(res['deferred']), len(res['missing'])))
     if res['missing']:
         return 1
     return 0
