@@ -159,3 +159,10 @@ Lib:ruqya
 Lib:routine
 Lib:taj_legend
 Lib:user_entry
+Lib:hd_secs?q=bukhari
+Lib:hd_secs?q=muslim
+Lib:hd_sec?q=bukhari&a=0
+Lib:wb_book?q=wabil
+Lib:wb_sec?q=wabil&a=0
+Lib:tafsir_sura?a=2
+Lib:mu_sura?a=2

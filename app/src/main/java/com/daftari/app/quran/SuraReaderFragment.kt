@@ -30,6 +30,13 @@ class SuraReaderFragment : Fragment() {
     private var ayahs: List<Pair<Int, String>> = emptyList()
     private var fontSize = 24f
     private var tajList: List<TajweedStore.TajAyah>? = null
+    /**
+     * ٢١ ديسمبر ٢٠٢٦ — البسملة بتتقرا من **صف ١:١ في القاعدة نفسه**، مفيش نص مكتوب بالإيد.
+     * السبب: `quran.db` بيخزّن ٢:١ = «الٓمٓ» بلا بسملة، فقارئ السورة كان بيفتح البقرة على
+     * «الٓمٓ» وبلا بسملة خالص. الفصل في البيانات صح، والعرض هو اللي كان ناقص.
+     * بتتعرض **سطر غير مرقّم فوق الآيات**، ومش بتتحسب آية: العدّ بيفضل `ayahs.size`.
+     */
+    private var basmalaText: String? = null
     private fun updateTajweedBtn() { b.btnTajweed.text = if (prefs.tajweedColors) "تجويد: ملوّن" else "تجويد: عادي" }
     private val bookmarks = mutableSetOf<String>()
 
@@ -64,9 +71,13 @@ class SuraReaderFragment : Fragment() {
         lifecycleScope.launch {
             ayahs = withContext(Dispatchers.IO) { QuranDb.ayahs(requireContext(), sura) }
             tajList = withContext(Dispatchers.IO) { TajweedStore.sura(requireContext(), sura) }
+            // البسملة من صف ١:١ — مش نص ثابت في الكود.
+            if (sura != 1 && sura != 9) basmalaText = withContext(Dispatchers.IO) {
+                QuranDb.ayahs(requireContext(), 1).firstOrNull()?.second
+            }
             if (!isAdded || _b == null) return@launch
             b.rvAyahs.adapter = AyahAdapter(sura)
-            if (startAyah > 1) lm.scrollToPositionWithOffset(startAyah - 1, 0)
+            if (startAyah > 1) lm.scrollToPositionWithOffset(startAyah - 1 + headOffset(sura), 0)
         }
         // وضع التركيز (ضياء، البند ٩) على قارئ السورة — نفس سلوك المصحف
         val bar = b.tvSuraTitle.parent as? View
@@ -82,11 +93,16 @@ class SuraReaderFragment : Fragment() {
         )
         b.rvAyahs.setOnScrollChangeListener { _, _, _, _, _ ->
             val first = lm.findFirstVisibleItemPosition()
-            if (first >= 0 && ayahs.isNotEmpty()) {
-                prefs.lastReadSura = sura; prefs.lastReadAyah = ayahs[first].first
+            // `first` بيتحوّل لرقم آية بعد شيل سطر البسملة، وإلا آخر موضع محفوظ يزحف آية.
+            val i = first - headOffset(sura)
+            if (i in ayahs.indices) {
+                prefs.lastReadSura = sura; prefs.lastReadAyah = ayahs[i].first
             }
         }
     }
+    /** ١ = فيه سطر بسملة فوق الآيات. الفاتحة بسملتها آية مرقّمة، والتوبة بلا بسملة. */
+    private fun headOffset(sura: Int): Int = if (sura != 1 && sura != 9) 1 else 0
+
     /** تقليب السورة (سحب من الحافة في وضع التركيز، أو من زر): السابقة ‎-١‎ والتالية +١. */
     private fun openSura(n: Int) {
         if (n < 1 || n > com.daftari.app.quran.QuranDb.SURA_NAMES.size) { return }
@@ -100,16 +116,34 @@ class SuraReaderFragment : Fragment() {
 
     inner class AyahAdapter(val sura: Int) : RecyclerView.Adapter<AyahAdapter.VH>() {
         inner class VH(val ib: ItemAyahBinding) : RecyclerView.ViewHolder(ib.root)
-        override fun onCreateViewHolder(p: ViewGroup, v: Int) = VH(ItemAyahBinding.inflate(LayoutInflater.from(p.context), p, false))
-        override fun getItemCount() = ayahs.size
+        // سطر البسملة بيزوّد عنصر واحد في **العرض**، والعدّ (`ayahs.size`) ما بيتغيّرش.
+        private val offset = headOffset(sura)
+        override fun onCreateViewHolder(p: ViewGroup, v: Int): VH {
+            val vh = VH(ItemAyahBinding.inflate(LayoutInflater.from(p.context), p, false))
+            // بنسجّل محاذاة الأصل عشان العنصر المعاد تدويره يرجعلها بعد سطر البسملة.
+            vh.ib.tvAyah.tag = vh.ib.tvAyah.gravity
+            return vh
+        }
+        override fun getItemCount() = ayahs.size + offset
         override fun onBindViewHolder(h: VH, pos: Int) {
-            val (n, text) = ayahs[pos]
+            if (offset == 1 && pos == 0) {
+                h.ib.tvAyah.textSize = fontSize
+                h.ib.tvAyah.gravity = android.view.Gravity.CENTER
+                h.ib.tvAyah.text = basmalaText ?: ""
+                h.ib.tvBookmark.visibility = View.GONE
+                h.ib.tvBookmark.setOnClickListener(null)
+                return
+            }
+            val i = pos - offset
+            val (n, text) = ayahs[i]
+            h.ib.tvAyah.gravity = (h.ib.tvAyah.tag as? Int) ?: h.ib.tvAyah.gravity
+            h.ib.tvBookmark.visibility = View.VISIBLE
             h.ib.tvAyah.textSize = fontSize
             val num = U.digits("$n")
             val basmala = (pos == 0 && sura != 1 && sura != 9)
             val suffix = " ﴿" + num + "﴾"
             if (prefs.tajweedColors) {
-                val taj = tajList?.getOrNull(pos)
+                val taj = tajList?.getOrNull(i)
                 if (taj != null) {
                     val ss = SpannableString(taj.text + suffix)
                     for (sp in taj.spans) {

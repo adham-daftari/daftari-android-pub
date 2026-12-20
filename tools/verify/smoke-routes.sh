@@ -66,17 +66,22 @@ home_title=""
 # رجّع ٠ بايت ٣ مرات، والبوابة اللي بتمنع «صفر كاذب» عملت `exit 1` **قبل** الحلقة.
 # الحكم الصح: الأساس المجهول يخلي عمود `same_as_home` مجهول **في كل صف**، مش يوقف
 # القياس كله — الصفوف لازم تتكتب، والمجهول يتعدّ في سطله.
+# ٢١ ديسمبر ٢٠٢٦ — الجولة 50688634829 طلعت `same_as_home` **مجهول في ٥١٩ صف**، والسبب
+# إن `stat -c%s` على الجهاز رجّع صفر، والباب ده كان بيمنع الـpull نفسه — فالملف
+# `_baseline_home.xml` عمره ما اتنسخ، والـpng لوحده موجود. الحكم كان بيقول
+# «٥١٩ صف بلا عنوان شاشة» وهو غلط: العنوان موجود، اللي ناقص هو الأساس.
+# الإصلاح: **نسحب دايمًا**، والحكم على الملف المحلي مش على stat الجهاز.
 for attempt in 1 2 3 4 5 6; do
   adb shell rm -f /sdcard/ui-home.xml </dev/null >/dev/null 2>&1
   adb shell uiautomator dump /sdcard/ui-home.xml </dev/null >/dev/null 2>&1
-  dev_bytes=$(adb shell stat -c%s /sdcard/ui-home.xml </dev/null 2>/dev/null | tr -d '\r')
-  case "$dev_bytes" in ''|*[!0-9]*) dev_bytes=0 ;; esac
-  if [ "$dev_bytes" -gt 0 ]; then
-    adb pull /sdcard/ui-home.xml "$SHOTS/_baseline_home.xml" >/dev/null 2>&1
+  adb pull /sdcard/ui-home.xml "$SHOTS/_baseline_home.xml" </dev/null >/dev/null 2>&1
+  local_bytes=$(stat -c%s "$SHOTS/_baseline_home.xml" 2>/dev/null || echo 0)
+  case "$local_bytes" in ''|*[!0-9]*) local_bytes=0 ;; esac
+  if [ "$local_bytes" -gt 0 ]; then
     home_title=$(ui_texts "$SHOTS/_baseline_home.xml" | cut -d'|' -f1)
   fi
   [ -n "$home_title" ] && break
-  echo "BASELINE_RETRY attempt=$attempt device_bytes=$dev_bytes local_bytes=$(stat -c%s "$SHOTS/_baseline_home.xml" 2>/dev/null || echo 0)"
+  echo "BASELINE_RETRY attempt=$attempt local_bytes=$local_bytes"
   sleep 3
 done
 echo "BASELINE_SHA=$base_sha"

@@ -42,7 +42,11 @@ def main() -> int:
             print("  %-24s %s" % (r["route"], r["error_text"][:90]))
 
     if same_unmeasured:
-        print("SAME_AS_HOME=UNKNOWN — %d صف بلا عنوان شاشة، فالمقارنة ما اشتغلتش." % same_unmeasured)
+        # ٢١ ديسمبر ٢٠٢٦ — الرسالة كانت بتقول «بلا عنوان شاشة» وده كان **غلط**: العنوان
+        # موجود في عمود `title`، اللي ناقص هو عمود المقارنة نفسه (الأساس ما اتقاسش).
+        # الرسالة بتقول اللي حصل بالظبط: العمود مجهول، والسبب في لوج الجولة.
+        print("SAME_AS_HOME=UNKNOWN — %d صف عمود same_as_home فيه فاضي (الأساس مش مقاس). "
+              "شوف BASELINE_* في لوج الجولة." % same_unmeasured)
         return 1
     return 0
 

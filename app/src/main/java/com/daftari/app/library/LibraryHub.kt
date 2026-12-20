@@ -138,8 +138,24 @@ object LibNote {
 
 class LibScreenFragment : Fragment() {
     companion object {
-        fun make(mode: String, a: Int = 0, q: String = ""): LibScreenFragment = LibScreenFragment().apply {
-            arguments = Bundle().apply { putString("mode", mode); putInt("a", a); putString("q", q) }
+        /**
+         * ٢١ ديسمبر ٢٠٢٦ — مسار الفحص بقى يقدر يبعت معاملات: `Lib:hd_secs?q=bukhari&a=2`.
+         * ليه: الجولة كانت بتفتح الشاشات اللي محتاجة معامل **عريانة**، فتقع على رسالة
+         * «تعذّر الفتح» — وده مش اختبار للحالة الطبيعية. دلوقتي الحالتين بيتقاسوا:
+         * بـ`q` ومن غيرها.
+         */
+        fun make(mode: String, a: Int = 0, q: String = ""): LibScreenFragment {
+            var base = mode; var aa = a; var qq = q
+            if (mode.contains("?")) {
+                base = mode.substringBefore("?")
+                for (kv in mode.substringAfter("?").split("&")) {
+                    val k = kv.substringBefore("=").trim(); val v = kv.substringAfter("=", "").trim()
+                    when (k) { "q" -> qq = v; "a" -> aa = v.toIntOrNull() ?: aa }
+                }
+            }
+            return LibScreenFragment().apply {
+                arguments = Bundle().apply { putString("mode", base); putInt("a", aa); putString("q", qq) }
+            }
         }
     }
     private var rv: RecyclerView? = null
@@ -193,7 +209,10 @@ class LibScreenFragment : Fragment() {
         colRef = col; barRef = null; sizeBtnsAdded = false; legendAdded = false; lastRows = emptyList()
         val title = when (mode) {
             "tafsir_list" -> "تفسير ابن كثير"
-            "tafsir_sura" -> "تفسير سورة " + QuranDb.SURA_NAMES.getOrElse((arguments?.getInt("a") ?: 1) - 1) { "" }
+            // ٢١ ديسمبر ٢٠٢٦ — `Bundle.getInt` بيرجّع **٠** لما المفتاح مش موجود، فـ`?: 1` عمره ما اشتغل:
+            // الشاشة كانت بتقرا `ik_000.json` (مش موجود) وتقول «تعذّر فتح تفسير هذه السورة»،
+            // والعنوان يطلع «تفسير سورة » بلا اسم. القيمة الافتراضية بتتحدد بالمدى مش بالـelvis.
+            "tafsir_sura" -> "تفسير سورة " + QuranDb.SURA_NAMES.getOrElse(suraArg() - 1) { "" }
             "adab", "adab_ch" -> "الأدب المفرد"
             "usul" -> "الأصول الثلاثة"
             "qawaid" -> "القواعد الأربع"
@@ -204,7 +223,7 @@ class LibScreenFragment : Fragment() {
             "mu_list" -> "التفسير الميسر"
             // ١٥ ديسمبر ٢٠٢٦: قارئ السورة كان بيوري «التفسير الميسر» بس، من غير اسم السورة،
             // في قارئ فيه ١١٤ سورة. الاسم موجود أصلًا في `setLast` (:404) — هنا بس ما كانش بيتعرض.
-            "mu_sura" -> "التفسير الميسر: سورة " + QuranDb.SURA_NAMES.getOrElse((arguments?.getInt("a") ?: 1) - 1) { "" }
+            "mu_sura" -> "التفسير الميسر: سورة " + QuranDb.SURA_NAMES.getOrElse(suraArg() - 1) { "" }
             "qisas_list", "qisas_sec" -> "قصص الأنبياء"
             "people_hub", "people_sec" -> "التراجم"
             "people_one" -> run { try { peopleJson().getJSONArray("sections").getJSONObject(arguments?.getInt("a") ?: 0).getJSONArray("items").getJSONObject((arguments?.getString("q") ?: "0").toIntOrNull() ?: 0).getString("n") } catch (e: Throwable) { "التراجم" } }
@@ -282,6 +301,19 @@ class LibScreenFragment : Fragment() {
     } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); JSONObject() }
     private var peopleCache: JSONObject? = null
     private fun peopleJson(): JSONObject = peopleCache ?: assetJson("people.json").also { peopleCache = it }
+    /**
+     * ٢١ ديسمبر ٢٠٢٦ — `Lib:hd_secs` من غير `q` كان بيعرض «تعذّر تحميل الكتاب.»، و`Lib:wb_book`
+     * و`Lib:wb_sec` كانوا بيعرضوا «تعذّر فتح الكتاب: الملف غير موجود». المستخدم اللي بيدخل
+     * من لينك مباشر (أو من اختصار) كان بيقع على رسالة خطأ بدل ما يختار كتاب.
+     * القاعدة: معامل ناقص = **اختيار**، مش خطأ.
+     */
+    private fun hadithBookChooser(): List<LibRow> {
+        val rows = mutableListOf(LibRow(3, "اختر الكتاب"), LibRow(1, "أقسام الحديث في كل كتاب، ومعاها بحث بالرقم أو بالكلمة."))
+        for (k in listOf("bukhari", "muslim", "abudawud", "tirmidhi", "nasai", "ibnmajah", "malik"))
+            rows.add(LibRow(2, HadithStore.label(k), "أقسام الكتاب وأبوابه") { open(make("hd_secs", 0, k)) })
+        return rows
+    }
+
     private fun paras(t: String, out: MutableList<LibRow>) { t.split("\n").filter { it.isNotBlank() }.forEach { out.add(LibRow(4, it.trim())) } }
     private fun setLast(mode: String, a: Int, q: String, title: String) { prefs.libLast = "$mode|$a|$q|$title" }
     private fun fastNorm(s: String): String {
@@ -384,6 +416,7 @@ class LibScreenFragment : Fragment() {
                 set(rows)
             }
             "hd_secs" -> {
+                if (q.isBlank()) { set(hadithBookChooser()); return true }
                 val b = HadithStore.book(ctx, q) ?: run { msg?.text = "تعذّر تحميل الكتاب."; return true }
                 val rows = mutableListOf(LibRow(1, LibNote.HADITH)); if (HadithStore.mixed(q)) rows.add(LibRow(1, LibNote.MIXED))
                 b.secs.forEachIndexed { i, s -> rows.add(LibRow(2, "${i + 1}. ${s.name}", com.daftari.app.ArCount.count(s.count.toLong(), "حديث واحد", "حديثان", "أحاديث", "حديثًا") + "، من ${HadithStore.fmt(s.first)} إلى ${HadithStore.fmt(s.last)}") { open(make("hd_sec", i, q)) }) }
@@ -403,6 +436,7 @@ class LibScreenFragment : Fragment() {
                 }
             }
             "hd_sec" -> {
+                if (q.isBlank()) { set(hadithBookChooser()); return true }
                 val b = HadithStore.book(ctx, q); val sec = b?.secs?.getOrNull(a)
                 if (b == null || sec == null) { msg?.text = "تعذّر فتح الباب."; return true }
                 setLast(mode, a, q, b.label + ": " + sec.name)
@@ -420,6 +454,7 @@ class LibScreenFragment : Fragment() {
                 }
             }
             "hd_one" -> {
+                if (q.isBlank()) { set(hadithBookChooser()); return true }
                 val parts = q.split("#"); val book = parts[0]; val n = parts.getOrElse(1) { "" }
                 val r = HadithStore.find(ctx, book, n)
                 if (r == null) { set(listOf(LibRow(1, "لا يوجد حديث بهذا الرقم في هذه البيانات (قد يكون من المستبعد لخلوّه أو تلفه)."), LibRow(1, LibNote.HADITH))); return true }
@@ -537,7 +572,16 @@ class LibScreenFragment : Fragment() {
                 LibRow(2, "تمارين بسيطة", "بلا أجهزة") { open(make("health_cat", 0, "exercises")) },
                 LibRow(2, "وصفات بسيطة", "كتبناها بأنفسنا") { open(make("health_cat", 0, "recipes")) }))
             "health_cat" -> {
-                val js = assetJson("health.json"); val cats = js.getJSONArray("cats"); val rows = mutableListOf(LibRow(1, LibNote.HEALTH))
+                // ٢١ ديسمبر ٢٠٢٦ — `health.json` **مش موجود في `daftari-data` ولا في الريبو**،
+                // فـ`assetJson` بيرجّع كائن فاضي و`getJSONArray("cats")` بيرمي، والاستثناء كان
+                // بيتقري «تعذّر فتح هذا القسم» — رسالة تقول «حصل خطأ» مش «المحتوى مش موجود».
+                val js = assetJson("health.json")
+                if (!js.has("cats")) {
+                    set(listOf(LibRow(1, "المحتوى مش متاح في النسخة دي — باب الصحة والعادات لسه بلا مصدر معتمد."),
+                        LibRow(2, "إضافة أو تعديل من لوحة الإدارة", "") { open(com.daftari.app.ui.misc.AdminFragment()) }))
+                    return true
+                }
+                val cats = js.getJSONArray("cats"); val rows = mutableListOf(LibRow(1, LibNote.HEALTH))
                 for (k in 0 until cats.length()) { val c = cats.getJSONObject(k); if (c.getString("k") != q) continue
                     msg?.text = c.getString("t")
                     val it = c.getJSONArray("items")
@@ -885,19 +929,26 @@ class LibScreenFragment : Fragment() {
                 } catch (e: Throwable) { rows.add(LibRow(1, "لا كتب مضافة هنا بعد.")) }
                 set(rows)
             }
-            "wb_book" -> openBookAsync(q, { load(mode) }) { js ->
+            "wb_book" -> if (q.isBlank()) { load("wb_list"); return true } else openBookAsync(q, { load(mode) }) { js ->
                 val s = js.getJSONArray("sections")
                 val rows = mutableListOf(LibRow(1, "المؤلف: " + js.optString("author") + " | المصدر: " + js.optString("source") + " | الرخصة: " + js.optString("licence")))
                 for (k in 0 until s.length()) rows.add(LibRow(2, s.getJSONObject(k).optString("h").ifBlank { "(بلا عنوان)" }) { open(make("wb_sec", k, q)) })
                 rows
             }
-            "wb_sec" -> openBookAsync(q, { load(mode) }) { js ->
+            "wb_sec" -> if (q.isBlank()) { load("wb_list"); return true } else openBookAsync(q, { load(mode) }) { js ->
                 val o = js.getJSONArray("sections").getJSONObject(a)
                 setLast(mode, a, q, js.optString("title") + ": " + o.optString("h"))
                 val rows = mutableListOf(LibRow(3, o.optString("h"), js.optString("title") + " | " + js.optString("author"))); paras(o.optString("b"), rows)
                 rows.add(LibRow(5, "")); rows.add(LibRow(1, "المصدر: " + js.optString("source") + " | الرخصة: " + js.optString("licence"))); rows
             }
             "user_entry" -> {
+                if (q.isBlank()) {
+                    val mine = AdminStore.all(requireContext())
+                    set(if (mine.isEmpty()) listOf(LibRow(1, "لسه مفيش حاجة من إضافتك — بتضيف من لوحة الإدارة."),
+                        LibRow(2, "لوحة الإدارة", "") { open(com.daftari.app.ui.misc.AdminFragment()) })
+                    else mine.map { e -> LibRow(2, e.title, AdminStore.catName(e.cat)) { open(make("user_entry", 0, e.id)) } })
+                    return true
+                }
                 val e = AdminStore.get(ctx, q)
                 if (e == null) { set(listOf(LibRow(1, "لم يعد هذا العنصر موجودًا."))); return true }
                 val rows = mutableListOf(LibRow(3, e.title, AdminStore.catName(e.cat) + (if (e.author.isNotBlank()) " | المؤلف: " + e.author else "") + (if (e.source.isNotBlank()) " | المصدر: " + e.source else "")))
@@ -1043,6 +1094,9 @@ class LibScreenFragment : Fragment() {
         ))
     }
 
+    /** رقم السورة من الوسائط: ٠ = المفتاح مش موجود، والقيمة الافتراضية ١ (مش ٠). */
+    private fun suraArg(): Int = (arguments?.getInt("a") ?: 0).let { if (it in 1..114) it else 1 }
+
     private fun load(mode: String) {
         val a = arguments?.getInt("a") ?: 0
         when (mode) {
@@ -1073,7 +1127,7 @@ class LibScreenFragment : Fragment() {
                         try {
                             // الملف مش موجود = رسالة صريحة وطريق رجوع، مش صفحة ترخيص فاضية
                             val text = try {
-                                requireContext().assets.open(java.lang.String.format(java.util.Locale.ROOT, "tafsir/ik_%03d.json", a)).bufferedReader(Charsets.UTF_8).use { it.readText() }
+                                requireContext().assets.open(java.lang.String.format(java.util.Locale.ROOT, "tafsir/ik_%03d.json", suraArg())).bufferedReader(Charsets.UTF_8).use { it.readText() }
                             } catch (e: Throwable) {
                                 return@withContext TafsirPages.missing { open(make("tafsir_list")) }
                             }
