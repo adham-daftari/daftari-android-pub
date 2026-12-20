@@ -160,26 +160,7 @@ class AdhkarBabScreen : Fragment() {
                     setPadding(0, dp(2), 0, 0)
                 })
             }
-            card.addView(TextView(ctx).apply {
-                text = run {
-                    // الآية تبدأ على سطر جديد — تغيير عرض بس، والنص في الحزمة ما بيلمسش.
-                    val body = if (quranText.isNotBlank()) quranText else e.displayText
-                    val (shown, ranges) = AyahBreaks.apply(body, ReaderMark.marks(body))
-                    val ss = android.text.SpannableString(shown)
-                    val mark = ctx.resources.getColor(R.color.accent, null)
-                    for (r in ranges) {
-                        if (r.last < shown.length) ss.setSpan(
-                            android.text.style.ForegroundColorSpan(mark), r.first, r.last + 1,
-                            android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-                    }
-                    ss
-                }
-                textSize = 18f
-                try { typeface = resources.getFont(R.font.daftari_meem) } catch (x: Throwable) {}
-                setLineSpacing(0f, 1.6f); gravity = Gravity.RIGHT
-                setTextColor(ctx.resources.getColor(R.color.ink, null))
-                setPadding(0, dp(4), 0, dp(6))
-            })
+            addMatn(card, ctx, e, quranText)
             // ٢٠ ديسمبر ٢٠٢٦ — الآية مصدرها القرآن؛ الإحالة الحديثية مرجع تفسير تحتها.
             if (e.tafsirRef.isNotBlank()) card.addView(TextView(ctx).apply {
                 text = e.tafsirRef
@@ -467,4 +448,68 @@ class AdhkarBabScreen : Fragment() {
             clipToPadding = false
             setPadding(paddingLeft, paddingTop, paddingRight, (26 * resources.displayMetrics.density + 0.5f).toInt()); addView(col) }
     }
+
+    /**
+     * ٢٠ ديسمبر ٢٠٢٦ (قاعدة صاحب التطبيق) — **كلام الله يبان كلام الله** حتى جوه ذكر:
+     * لو المتن فيه مقطع قرآني (`quran_spans`)، المقطع بيتعرض من `quran.db` بتشكيله وبرقم
+     * سورته وآياته في ترويسة، والباقي نص ذكر عادي. النص المخزّن مش بيتعرض مكان الآية.
+     */
+    private fun addMatn(card: LinearLayout, ctx: android.content.Context, e: com.daftari.app.library.Adhkar2.Entry, quranText: String) {
+        if (e.quranSpans.isEmpty()) {
+            card.addView(matnView(ctx, if (quranText.isNotBlank()) quranText else e.displayText, true))
+            return
+        }
+        val full = e.displayText
+        var pos = 0
+        for (sp in e.quranSpans.sortedBy { it.start }) {
+            val a = sp.start.coerceIn(0, full.length)
+            val b = sp.end.coerceIn(a, full.length)
+            if (a > pos) {
+                val pre = full.substring(pos, a)
+                if (pre.isNotBlank()) card.addView(matnView(ctx, pre, true))
+            }
+            val to = if (sp.ayahTo >= sp.ayahFrom) sp.ayahTo else sp.ayahFrom
+            val label = if (to > sp.ayahFrom)
+                com.daftari.app.build.sys.QKit.suraName(sp.surah) + " · الآيات " + sp.ayahFrom + "–" + to
+            else com.daftari.app.build.sys.QKit.suraName(sp.surah) + " · الآية " + sp.ayahFrom
+            card.addView(TextView(ctx).apply {
+                text = label
+                textSize = 12f
+                gravity = Gravity.RIGHT
+                setTextColor(ctx.resources.getColor(R.color.heading, null))
+                setPadding(0, dp(3), 0, 0)
+            })
+            var txt = ""
+            for (n in sp.ayahFrom..to) {
+                val ay = try { com.daftari.app.build.sys.QKit.ayah(ctx, sp.surah, n) } catch (x: Throwable) { null }
+                if (ay != null) txt = (if (txt.isEmpty()) "" else txt + " ") + ay.text.trim() + " \u06DD" + AyahMarkers.arabicNumber(n)
+            }
+            val body = if (txt.isNotBlank()) txt else full.substring(a, b)
+            card.addView(matnView(ctx, body, false))
+            pos = b
+        }
+        if (pos < full.length) {
+            val post = full.substring(pos)
+            if (post.isNotBlank()) card.addView(matnView(ctx, post, true))
+        }
+    }
+
+    private fun matnView(ctx: android.content.Context, body: String, dhikr: Boolean): TextView = TextView(ctx).apply {
+        text = if (dhikr) run {
+            val (shown, ranges) = AyahBreaks.apply(body, ReaderMark.marks(body))
+            val ss = android.text.SpannableString(shown)
+            val mark = ctx.resources.getColor(R.color.accent, null)
+            for (r in ranges) if (r.last < shown.length) ss.setSpan(
+                android.text.style.ForegroundColorSpan(mark), r.first, r.last + 1,
+                android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            ss
+        } else body
+        textSize = 18f
+        try { typeface = resources.getFont(R.font.daftari_meem) } catch (x: Throwable) {}
+        setLineSpacing(0f, 1.6f)
+        gravity = Gravity.RIGHT
+        setTextColor(ctx.resources.getColor(R.color.ink, null))
+        setPadding(0, dp(4), 0, dp(6))
+    }
+
 }

@@ -26,6 +26,9 @@ object Adhkar2 {
     /** حكم واحد على الذكر بقائله ومصدره، زي ما وصل من المدقق. */
     data class Ruling(val grade: String, val by: String, val source: String, val url: String)
 
+    /** مقطع قرآني جوه المتن: [start,end) على `text`، وسورة/آياته. */
+    data class QSpan(val start: Int, val end: Int, val surah: Int, val ayahFrom: Int, val ayahTo: Int)
+
     data class Entry(
         val id: String,
         val section: String,
@@ -73,6 +76,11 @@ object Adhkar2 {
          * النص من `quran.db` بتشكيله، وسورة/آية في ترويسة، والإحالة الحديثية تبقى
          * «مرجع التفسير» تحتها مش مصدر المتن. `hisn-004` = آل عمران ١٩٠–٢٠٠.
          */
+        /**
+         * ٢٠ ديسمبر ٢٠٢٦ — مقاطع قرآنية **جوه** ذكر أطول (`quran_spans`): كل مقطع بموضعه
+         * في النص وبسورته وآياته. الشاشة بتعرض المقطع من `quran.db`، والباقي ذكر عادي.
+         */
+        val quranSpans: List<QSpan> = emptyList(),
         val quranSurah: Int = 0,
         val quranFrom: Int = 0,
         val quranTo: Int = 0,
@@ -220,6 +228,16 @@ object Adhkar2 {
                             countNote = cleanText(e.optString("count_note")),
                             grade = cleanText(e.optString("grade")),
                             grader = cleanText(e.optString("grader")),
+                            quranSpans = buildList {
+                                val sa = e.optJSONArray("quran_spans") ?: return@buildList
+                                for (k in 0 until sa.length()) {
+                                    val o = sa.optJSONObject(k) ?: continue
+                                    val su = o.optInt("surah"); val f = o.optInt("ayah_from")
+                                    if (su <= 0 || f <= 0) continue
+                                    add(QSpan(o.optInt("start"), o.optInt("end"), su, f,
+                                        o.optInt("ayah_to").takeIf { it >= f } ?: f))
+                                }
+                            },
                             quranSurah = e.optJSONObject("quran")?.optInt("surah") ?: 0,
                             quranFrom = e.optJSONObject("quran")?.optInt("ayah_from") ?: 0,
                             quranTo = e.optJSONObject("quran")?.optInt("ayah_to") ?: 0,
