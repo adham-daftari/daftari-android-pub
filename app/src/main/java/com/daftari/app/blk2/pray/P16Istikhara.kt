@@ -69,6 +69,20 @@ class P16Istikhara : Fragment() {
         col.addView(B2.t(ctx, "•  بتسجّل السؤال والخيارات والقرار بتاريخه.\n•  بتخليه عندك تراجعه بعدين.\n•  ما بتقلّدش استخارة ولا بتفسّر إشارات ولا بتقول «الخير في كذا».", 11f, B2.SUB).apply {
             setLineSpacing(0f, 1.5f)
         })
+
+        // ٢٠ ديسمبر ٢٠٢٦ — نصوص الاستخارة بمصادرها (`library2/pray-16.json`، ٧ مداخل).
+        // الآيات مش مكتوبة هنا: المواضع بس، والنص بيتعرض من `quran.db` بتشكيله ورقمه.
+        col.addView(B2.section(ctx, "نصوص الاستخارة بمصادرها"))
+        val istEntries = com.daftari.app.build.pray.Content.visible(ctx, "pray-16")
+        if (istEntries.isEmpty()) {
+            col.addView(B2.note(ctx, "نصوص الاستخارة لسه مش متاحة في النسخة دي — ما بنكتبش نص ديني من غير مصدر."))
+        } else {
+            for (e in istEntries) {
+                col.addView(B2.t(ctx, e.title, 13f, B2.INK, bold = true))
+                col.addView(B2.t(ctx, e.body, 12f, B2.INK))
+                col.addView(B2.t(ctx, "المصدر: " + e.source + (if (e.grade.isNotBlank()) " — " + e.grade else ""), 10.5f, B2.SUB))
+            }
+        }
         return sc.root
     }
 

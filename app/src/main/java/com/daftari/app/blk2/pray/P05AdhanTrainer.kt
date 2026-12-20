@@ -96,13 +96,25 @@ class P05AdhanTrainer : Fragment() {
         })
         col.addView(buttons)
 
-        col.addView(B2.section(ctx, "نص الأذان والإقامة"))
-        col.addView(B2.t(ctx, "محتاج مصدر معتمد", 12f, B2.INK, bold = true).apply {
-            background = B2.round(ctx, B2.CARD_IN, 8)
-            setPadding(B2.dp(ctx, 10), B2.dp(ctx, 10), B2.dp(ctx, 10), B2.dp(ctx, 10))
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        })
-        col.addView(B2.note(ctx, "الوحدة ما بتعرضش نص الأذان ولا الإقامة: مفيش في الشجرة نص موثّق بمرجعه، والقاعدة إن مفيش نص ديني يتكتب من غير مصدر."))
+        // ٢٠ ديسمبر ٢٠٢٦ — النص الموثّق وصل (`library2/pray-05.json`، ١٨ مدخل بمصادرها)،
+        // فالشاشة بقت بتقراه بدل رسالة «محتاج مصدر معتمد». وكل مدخل بيتعرض **بمصدره**،
+        // ودرجته لو موجودة — قاعدة «مفيش نص ديني بلا مصدر» متطبّقة في العرض نفسه.
+        col.addView(B2.section(ctx, "نص الأذان والإقامة بمصادره"))
+        val adhanEntries = com.daftari.app.build.pray.Content.visible(ctx, "pray-05")
+        if (adhanEntries.isEmpty()) {
+            col.addView(B2.t(ctx, "محتاج مصدر معتمد", 12f, B2.INK, bold = true).apply {
+                background = B2.round(ctx, B2.CARD_IN, 8)
+                setPadding(B2.dp(ctx, 10), B2.dp(ctx, 10), B2.dp(ctx, 10), B2.dp(ctx, 10))
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            })
+            col.addView(B2.note(ctx, "الوحدة ما بتعرضش نص الأذان ولا الإقامة: مفيش في الشجرة نص موثّق بمرجعه، والقاعدة إن مفيش نص ديني يتكتب من غير مصدر."))
+        } else {
+            for (e in adhanEntries) {
+                col.addView(B2.t(ctx, e.title, 13f, B2.INK, bold = true))
+                col.addView(B2.t(ctx, e.body, 12f, B2.INK))
+                col.addView(B2.t(ctx, "المصدر: " + e.source + (if (e.grade.isNotBlank()) " — " + e.grade else ""), 10.5f, B2.SUB))
+            }
+        }
         return sc.root
     }
 
