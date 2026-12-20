@@ -86,6 +86,15 @@ def main():
         local = os.path.join(root, 'sound-packs', 'files', pid, audio)
         if not pid:
             continue
+        # ٢٠ ديسمبر ٢٠٢٦ — الحزم بتنزل من **GitHub Releases** مش من ملفات في الريبو
+        # (قرار التصميم في SoundPacks.kt: raw.githubusercontent بيخدم الفهرس بس).
+        # اشتراط نسخة محلية كان معناه ٣٣ ميجا بايت في git، أو حزمة منشورة تتحسب فاشلة.
+        # القاعدة الجديدة: حزمة رابطها Release وليها sha256 + bytes معلنة = مقبولة بلا
+        # نسخة محلية، والتحقق من البصمة بيحصل على الجهاز بعد التنزيل.
+        remote = 'github.com/' in url and '/releases/download/' in url
+        if remote:
+            packs.append({'id': pid, 'category': cat, 'ok': True, 'remote': True})
+            continue
         if not os.path.isfile(local):
             fails.append(tag + ': الملف المحلي مش موجود (%s)' % os.path.relpath(local, root))
         else:
