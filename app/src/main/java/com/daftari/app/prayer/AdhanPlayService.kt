@@ -75,6 +75,7 @@ class AdhanPlayService : Service() {
                 start()
             }
             playing = true
+            startMs = SystemClock.elapsedRealtime()
             // PRAY-17: إيماءة قلب الهاتف بتسكت الأذان — المستشعر مسجّل طول ما الصوت شغال بس.
             startFlipWatch()
         } catch (e: Throwable) { CrashGuard.log(e); release(); try { stopForeground(true) } catch (x: Throwable) {}; stopSelf() }
@@ -127,6 +128,18 @@ class AdhanPlayService : Service() {
         return d
     }
 
-    private fun release() { stopFlipWatch(); try { mp?.release() } catch (e: Throwable) {}; mp = null; playing = false; com.daftari.app.build.sys.SysBAudio.release() }
+    /**
+     * ٢٠ ديسمبر ٢٠٢٦ — الثواني اللي الصوت رنّ فيها **بالرقم**، مش «التراك كان active».
+     * `played_ms` = من `start()` لحد `release()` بالساعة الأحادية، و`pos_ms` = موضع
+     * المشغّل نفسه وقت الإيقاف. الاتنين في اللوج عشان الهارنس يقراهم بدل ما يستنتج.
+     */
+    private var startMs = 0L
+    private fun release() {
+        val played = if (startMs > 0L) SystemClock.elapsedRealtime() - startMs else -1L
+        val pos = try { mp?.currentPosition?.toLong() ?: -1L } catch (e: Throwable) { -1L }
+        if (startMs > 0L) android.util.Log.i("DAFTARI_ADHAN", "played_ms=" + played + " pos_ms=" + pos)
+        startMs = 0L
+        stopFlipWatch(); try { mp?.release() } catch (e: Throwable) {}; mp = null; playing = false; com.daftari.app.build.sys.SysBAudio.release()
+    }
     override fun onDestroy() { release(); super.onDestroy() }
 }

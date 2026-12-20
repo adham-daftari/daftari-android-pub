@@ -67,7 +67,7 @@ snap() { # $1 = tag
   adb shell dumpsys audio 2>/dev/null | grep -E 'STREAM_ALARM|AudioFocus|Audio Focus|usage=USAGE_|streamVolume|zen mode|Ringer mode' | head -30 > "$OUT/$1-audio.txt"
   adb shell dumpsys media.audio_flinger 2>/dev/null | grep -E 'Tracks of which|active' | head -6 > "$OUT/$1-flinger.txt"
   adb logcat -d -t 900 2>/dev/null | grep -E 'DAFTARI_ADHAN' | tail -14 > "$OUT/$1-log.txt"
-  adb logcat -d -t 600 2>/dev/null | grep -E 'ForegroundServiceStartNotAllowed|ForegroundServiceDidNotStart|AndroidRuntime.*daftari|AdhanPlayService|SecurityException' | tail -6 > "$OUT/$1-crash.txt"
+  adb logcat -d -t 600 2>/dev/null | grep -E 'ForegroundServiceStartNotAllowed|ForegroundServiceDidNotStart|AndroidRuntime.*(FATAL|daftari)|SecurityException' | grep -v 'Background started FGS: Allowed' | tail -6 > "$OUT/$1-crash.txt"
   adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null
   echo "--- $1 ---"; cat "$OUT/$1-activity.txt" "$OUT/$1-log.txt" "$OUT/$1-crash.txt"
 }
@@ -118,7 +118,13 @@ for t in deny-fsi allow-fsi silent dnd dnd-override; do
     if grep -q "com.daftari.app" "$OUT/$t-activity.txt" 2>/dev/null; then echo "$t: screen=APP"; else echo "$t: screen=not-app"; fi
     if grep -q "mayRing=" "$OUT/$t-log.txt" 2>/dev/null; then echo "$t: $(grep 'decide' "$OUT/$t-log.txt" | tail -1 | sed 's/.*DAFTARI_ADHAN: //')"; else echo "$t: NO-DECISION-LOG"; fi
     if grep -q "file=" "$OUT/$t-log.txt" 2>/dev/null; then echo "$t: $(grep 'file=' "$OUT/$t-log.txt" | tail -1 | sed 's/.*DAFTARI_ADHAN: //')"; else echo "$t: NO-FILE-LOG"; fi
+    # ٢٠ ديسمبر ٢٠٢٦ — `AdhanPlayService` كان في فلتر الأعطال، فسطر
+    # «Background started FGS: Allowed … AdhanPlayService» كان بيتقرا **عطل**.
+    # خمس حالات اتصنّفت «مرفوضة» وهي مرفوضة في الأداة بس. الفلتر بقى على الأعطال
+    # الحقيقية، و«Allowed» مستثنى بالنص.
     if [ -s "$OUT/$t-crash.txt" ]; then echo "$t: CRASH $(head -2 "$OUT/$t-crash.txt" | tr -s ' ')"; else echo "$t: no-crash"; fi
+    # الثواني اللي الصوت رنّ فيها فعلًا (مكتوبة من التطبيق وقت الإيقاف) — مش استنتاج.
+    echo "$t: $(grep -o 'played_ms=[0-9-]* pos_ms=[0-9-]*' "$OUT/$t-log.txt" 2>/dev/null | tail -1 | sed 's/^/played /')"
     echo "$t: $(grep -c 'schedtest at=' "$OUT/$t-log.txt") alarm-lines"
     cat "$OUT/$t-channels.txt" 2>/dev/null | sed "s/^/$t: chan /"
     echo "$t: flinger=$(head -1 "$OUT/$t-flinger.txt" | tr -s ' ')"
