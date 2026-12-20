@@ -540,6 +540,9 @@ object Routes {
         if (id.startsWith("Books:")) com.daftari.app.library.BooksListScreen.make(id.removePrefix("Books:"))
         // ٢٠ ديسمبر ٢٠٢٦ — مسار الفحص بالرقم: `BooksN:1`. الاسم العربي في `adb shell` بيتقطّع،
         // والفحص كان بيفتح شاشة «مش لاقيين القسم ده» ويقول القارئ مكسور.
+        // ٢٠٢٦/١٢/٢٠ — صفحة مصحف بخط الصفحة (QPC V2): `QpcPage:3`. مسار فحص للرسم الجديد.
+        else if (id.startsWith("QpcPage:")) com.daftari.app.quran.QpcPageScreen.make(
+            id.removePrefix("QpcPage:").toIntOrNull() ?: 3)
         else if (id.startsWith("BooksN:")) com.daftari.app.library.BooksListScreen.makeByNumber(
             id.removePrefix("BooksN:").toIntOrNull() ?: 0)
         if (id.startsWith("LibBook:")) {

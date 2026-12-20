@@ -150,6 +150,14 @@ shoot phone-fit-tawbah     1.0 1 0 187
 shoot phone-fit-sajdah     1.0 1 0 176
 shoot phone-fit-night-imran 1.0 1 2 50
 
+# ---------- ٢٠ ديسمبر ٢٠٢٦) صفحة مصحف بخط الصفحة (QPC V2): صفحة ٣ ----------
+# الحكم من لوج التطبيق نفسه: كل سطر بيطبع line_w و scale_x من Paint.measureText
+# على الجهاز، والصفحة بتطبع max_scale_x. الأرقام دي هي اللي بتتقارن بالديسكتوب.
+route_shot qpc-p3 "QpcPage:3"
+adb logcat -d -t 4000 2>/dev/null | grep -E "QPC_LINE|QPC_PAGE" > "$OUT/qpc-p3.txt" 2>/dev/null
+grep -E "QPC_PAGE" "$OUT/qpc-p3.txt" | tail -2
+grep -c "QPC_LINE" "$OUT/qpc-p3.txt" | sed 's/^/QPC_LINES_LOGGED=/'
+
 # ---------- السبحة: آخر سطر كامل ولا مقصوص تحت شريط التابات ----------
 route_shot sabha-fit SabhaFragment
 
