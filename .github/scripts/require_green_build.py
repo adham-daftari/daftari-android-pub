@@ -17,8 +17,10 @@ import sys
 import urllib.request
 
 # الوركفلوات اللي لازم تكون خضر على نفس الـSHA. الترتيب مش مهم؛ الاتنين شرط.
+# ٢٠٢٦/١٢/٢٠ — الحوارس والاختبارات في جوبين منفصلين بيتشغلوا مع بعض. البوابة بتطلب الاتنين:
+# قبل كده جوب واحد كان بيموت في أول حارس، والاختبارات ما بتوصلش أبدًا، وأهم سؤال فضل بلا جواب ساعات.
 REQUIRED = (
-    ('compile-only.yml', 'compile-only'),
+    ('guards-sweep.yml', 'guards'),
     ('unit-tests.yml', 'unit-tests'),
 )
 
@@ -43,7 +45,7 @@ def decide(runs_by_workflow, sha):
     if red:
         return False, 'BUILD_RED sha=%s — %s' % (short, ' · '.join(red))
     if missing:
-        return False, 'BUILD_RED sha=%s — ناقص: %s. البوابة بتحتاج تجميع + اختبارات على نفس الكوميت.' % (
+        return False, 'BUILD_RED sha=%s — ناقص: %s. البوابة بتحتاج حوارس + اختبارات على نفس الكوميت.' % (
             short, ' · '.join(missing))
     return True, 'BUILD=GREEN sha=%s (تجميع + اختبارات)' % short
 
@@ -54,16 +56,16 @@ def _r(run_id, conclusion):
 
 SELFTEST_CASES = (
     # (اسم الحالة، runs، المتوقع)
-    ('كومبايل أخضر لوحده = أحمر',
-     {'compile-only': [_r(1, 'success')], 'unit-tests': []}, False),
-    ('اختبارات فاشلة = أحمر',
-     {'compile-only': [_r(1, 'success')], 'unit-tests': [_r(2, 'failure')]}, False),
-    ('الاتنين أخضر = أخضر',
-     {'compile-only': [_r(1, 'success')], 'unit-tests': [_r(2, 'success')]}, True),
+    ('حوارس خضرا والاختبارات ما اشتغلتش = أحمر',
+     {'guards': [_r(1, 'success')], 'unit-tests': []}, False),
+    ('حوارس خضرا واختبارات حمرا = أحمر',
+     {'guards': [_r(1, 'success')], 'unit-tests': [_r(2, 'failure')]}, False),
+    ('حوارس واختبارات خضرا = أخضر',
+     {'guards': [_r(1, 'success')], 'unit-tests': [_r(2, 'success')]}, True),
     ('مفيش ولا run = أحمر',
-     {'compile-only': [], 'unit-tests': []}, False),
+     {'guards': [], 'unit-tests': []}, False),
     ('اختبارات لسه شغالة = أحمر',
-     {'compile-only': [_r(1, 'success')], 'unit-tests': [_r(2, None)]}, False),
+     {'guards': [_r(1, 'success')], 'unit-tests': [_r(2, None)]}, False),
 )
 
 
@@ -78,7 +80,7 @@ def selftest():
     if bad:
         print('GATE_SELFTEST FAILED: %d حالة من %d' % (bad, len(SELFTEST_CASES)))
         return False
-    print('GATE_SELFTEST OK: %d حالة، الأخضر مش بيتقبل غير بتجميع واختبارات.' % len(SELFTEST_CASES))
+    print('GATE_SELFTEST OK: %d حالة، الأخضر مش بيتقبل غير بحوارس واختبارات.' % len(SELFTEST_CASES))
     return True
 
 

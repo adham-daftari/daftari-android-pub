@@ -1,13 +1,15 @@
 name: Guards sweep
 
-# ٢٠٢٦/١٢/٢٠ — جولة حوارس بـ`--continue`: كل حارس بيفشل لوحده بيخلي البناء أحمر مرة واحدة
-# في كل دورة، وكل دورة بتكلّف ٥ دقايق. الجولة دي بتشغّل كل الحوارس وبتطلع قايمة الفشل كاملة
-# في تشغيل واحد، بدل ما نكشف حارس ورا حارس.
+# ٢٠ ديسمبر ٢٠٢٦ — بوابة كومپايل سريعة (بدون إيموليتور ولا لقطات).
+# السبب: ٣ رنّات على التوالي فشلت كومپايل (getItemCount→itemCount، fillViewport→isFillViewport)،
+# وكل واحد ضيّع ١٠–١٥ دقيقة من وقت المستخدم. الرن هو أول كومپايلر بيشوف الكود،
+# والبوابة دي بتخلي أول إشارة تيجي في ~٤ دقايق بدل ما نستنى جولة لقطات كاملة.
+# القاعدة: بعد أي push، شغّل دي واقعد عليها — مش تبعت تقرير على كود ما اتبناش.
 on:
   workflow_dispatch:
 
 jobs:
-  sweep:
+  guards:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -94,15 +96,17 @@ jobs:
 
         run: python3 .github/scripts/apply_asset_bridge.py
 
-      - name: All guards, keep going
-        run: gradle --no-daemon --stacktrace :app:assembleDebug --continue || true
-
-      - name: Guard failure list
+      # ٢٠٢٦/١٢/٢٠ — كل الحوارس بـ--continue في تشغيل واحد: كل حارس كان بيوقف البناء لوحده،
+      # وكل دورة بتكلّف ٥ دقايق ونكشف حارس واحد بس. جوب الاختبارات منفصل (unit-tests.yml).
+      - name: All guards (keep going)
         run: |
-          echo "=== قايمة الحوارس اللي فشلت في الجولة دي"
-          gradle --no-daemon :app:assembleDebug --continue 2>&1 | tee /tmp/sweep.log | grep -E "> Task .* FAILED|حارس|بوابة" | grep -E "FAILED" | sort -u
-          echo "SWEEP_DONE"
+          set +e
+          gradle --no-daemon --stacktrace :app:assembleDebug --continue 2>&1 | tee /tmp/guards.log
+          rc=${PIPESTATUS[0]}
+          echo "=== قايمة الحوارس اللي فشلت"
+          grep -E "> Task :app:(verify|check)[^ ]* FAILED" /tmp/guards.log | sort -u
+          echo "GUARDS_RC=$rc"
+          exit $rc
 
-      # ٢٠٢٦/١٢/٢٠ — الاختبارات هي الحكم، مش التجميع. `--continue` مرفوض عن قصد:
-      # أول اختبار بيفشل لازم يوقّف البوابة.
-
+      - name: Guards gate
+        run: echo "GUARDS=OK"

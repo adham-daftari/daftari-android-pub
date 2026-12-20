@@ -95,13 +95,14 @@ jobs:
 
         run: python3 .github/scripts/apply_asset_bridge.py
 
-      - name: Assemble debug
-        run: gradle --no-daemon --stacktrace :app:assembleDebug
+      # بلا حوارس: لو حارس أحمر، الاختبارات لازم تفضل تشتغل — عشان نعرف حاجتين في نفس الوقت.
+      - name: Compile for tests
+        run: gradle --no-daemon --stacktrace :app:compileDebugUnitTestKotlin -PskipGuards
 
       # ٢٠٢٦/١٢/٢٠ — الاختبارات هي الحكم، مش التجميع. `--continue` مرفوض عن قصد:
       # أول اختبار بيفشل لازم يوقّف البوابة.
       - name: Unit tests
-        run: gradle --no-daemon --stacktrace :app:testDebugUnitTest
+        run: gradle --no-daemon --stacktrace :app:testDebugUnitTest -PskipGuards
 
       - name: Tests gate
         run: echo "TESTS=OK"

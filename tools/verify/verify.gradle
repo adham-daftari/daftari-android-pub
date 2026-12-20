@@ -149,6 +149,11 @@ tasks.register('verifyStreamBQuran') {
     }
 }
 
-tasks.matching { it.name == 'assembleDebug' || it.name == 'assembleRelease' }.configureEach { t ->
-    t.dependsOn 'verifyStreamBQuran'
+// ٢٠٢٦/١٢/٢٠ — الحوارس بتتنطّى بـ`-PskipGuards` عن قصد: جوب الاختبارات لازم يشوف الاختبارات
+// حتى لو حارس أحمر. قبل كده جوب واحد كان بيموت في أول حارس، وأهم سؤال (هل الاختبارات شغالة؟)
+// فضل من غير جواب ٦ ساعات. الحوارس ليها جوبها، والبوابة بتطلب الاتنين.
+if (!project.hasProperty('skipGuards')) {
+    tasks.matching { it.name == 'assembleDebug' || it.name == 'assembleRelease' }.configureEach { t ->
+        t.dependsOn 'verifyStreamBQuran'
+    }
 }
