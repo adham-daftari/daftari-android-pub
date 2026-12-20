@@ -263,16 +263,28 @@ object Qa580 {
             val p = com.daftari.app.data.Prefs(c)
             if (p.lastReadSura > 0 && p.lastReadAyah > 0) {
                 val name = com.daftari.app.quran.QuranDb.SURA_NAMES.getOrNull(p.lastReadSura - 1) ?: ("سورة " + p.lastReadSura)
-                return JSONObject().put("id", "prefs").put("sura", name).put("aya", p.lastReadAyah).put("at", 0L)
+                return JSONObject().put("id", "prefs").put("sura", name).put("suraNo", p.lastReadSura)
+                    .put("aya", p.lastReadAyah).put("at", 0L)
             }
         } catch (e: Throwable) { }
         return Q.store(c, LAST).list().firstOrNull()
     }
 
-    fun setLast(c: Context, sura: String, aya: Int) {
+    fun setLast(c: Context, sura: String, aya: Int, suraNo: Int = 0) {
         val st = Q.store(c, LAST)
         st.clear()
-        st.add(JSONObject().put("id", "l").put("sura", sura).put("aya", aya).put("at", System.currentTimeMillis()))
+        st.add(
+            JSONObject().put("id", "l").put("sura", sura).put("suraNo", suraNo)
+                .put("aya", aya).put("at", System.currentTimeMillis())
+        )
+    }
+
+    /** رقم السورة لموضع محفوظ: من الرقم المخزّن، وإلا من اسم السورة في بيانات المصحف. */
+    fun suraNo(o: JSONObject): Int {
+        val n = o.optInt("suraNo", 0)
+        if (n in 1..Qa580Nav.SURAS) return n
+        val i = com.daftari.app.quran.QuranDb.SURA_NAMES.indexOf(o.optString("sura", ""))
+        return if (i >= 0) i + 1 else 0
     }
 
     fun pins(c: Context): MutableList<JSONObject> = Q.store(c, PINS).list()
@@ -306,21 +318,39 @@ class Quran580 : Fragment() {
             Q.emptyState(c, s, "مفيش موضع محفوظ", "أول ما تقرا، الصف ده بيظهر لوحده")
             B4.button(c, "سجّل موضع دلوقتي", false) {
                 Q.ask(c, "الموضع", listOf("السورة" to "", "رقم الآية" to "")) { v ->
-                    if (v.size >= 2) { Qa580.setLast(c, v[0], v[1].toIntOrNull() ?: 0); note = "اتسجل الموضع"; reload() }
+                    if (v.size >= 2) {
+                        val no = com.daftari.app.quran.QuranDb.SURA_NAMES.indexOf(v[0].trim()) + 1
+                        Qa580.setLast(c, v[0].trim(), v[1].toIntOrNull() ?: 0, no)
+                        note = if (no > 0) "اتسجل الموضع" else "اسم السورة مش معروف — اتسجل بالاسم بس"
+                        reload()
+                    }
                 }
             }.let { s.addView(it) }
         } else {
             val card = B4.card(c, s, true)
             card.addView(B4.text(c, "تابع: " + last.optString("sura", "") + " · آية " + last.optInt("aya", 0), 14f, B4.ink(c), bold = true))
             card.addView(B4.text(c, "اضغط لترجع لنفس الموضع", 11.5f, B4.muted(c)))
-            B4.button(c, "افتح الموضع", true) { note = "الانتقال لشاشة القراءة لسه مش موصول — الموضع: " + last.optString("sura", "") + " " + last.optInt("aya", 0); reload() }.let { card.addView(it) }
+            B4.button(c, "افتح الموضع", true) {
+                val t = Qa580Nav.target(Qa580.suraNo(last), last.optInt("aya", 0)) { s ->
+                    com.daftari.app.quran.QuranDb.SURA_AYAH_COUNTS.getOrNull(s - 1) ?: 0
+                }
+                if (t == null) { note = "الموضع المحفوظ مش صالح للفتح"; reload() }
+                else {
+                    note = if (t.clamped) "الآية اتقصّت لآخر السورة (" + t.lastAyah + ")" else ""
+                    openSura(t.sura, t.ayah)
+                }
+            }.let { card.addView(it) }
         }
 
         val p = Q.section(c, col, "الاختصارات المثبّتة", "أنت اللي تحددها", "★")
         B4.button(c, "ثبّت اختصار", false) {
             Q.ask(c, "اختصار", listOf("الاسم" to "", "المسار (معرّف الشاشة)" to "")) { v ->
-                if (v.size >= 2 && v[0].isNotBlank() && v[1].isNotBlank()) {
-                    Qa580.pin(c, v[0], v[1]); note = "اتثبّت: " + v[0]; reload()
+                val route = Qa580Nav.pinRoute(v.getOrElse(1) { "" })
+                if (v.isNotEmpty() && v[0].isNotBlank() && route != null) {
+                    Qa580.pin(c, v[0], route); note = "اتثبّت: " + v[0]; reload()
+                } else if (v.isNotEmpty() && v[0].isNotBlank()) {
+                    note = "المسار فاضي — الاختصار ماتثبتش"
+                    reload()
                 }
             }
         }.let { p.addView(it) }
@@ -331,13 +361,37 @@ class Quran580 : Fragment() {
             head.addView(B4.text(c, o.optString("label", ""), 13f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             head.addView(B4.pill(c, o.optString("route", ""), false, true))
             card.addView(head)
-            B4.button(c, "شيل", false) { Qa580.unpin(c, o.optString("id", "")); note = "اتشال"; reload() }.let { card.addView(it) }
+            val row = B4.hrow(c)
+            row.addView(B4.button(c, "افتح", true) {
+                val f = com.daftari.app.ui.doors.Routes.open(o.optString("route", ""))
+                if (f == null) { note = "المسار مش معروف: " + o.optString("route", ""); reload() } else openFragment(f, "pin")
+            })
+            row.addView(B4.button(c, "شيل", false) { Qa580.unpin(c, o.optString("id", "")); note = "اتشال"; reload() })
+            card.addView(row)
         }
 
         val t = Q.section(c, col, "الحد", "بصراحة", "⚑")
         Q.note(c, t, "الصفوف دي بتعرض اللي أنت حددته — مفيش ترتيب آلي ولا «مقترحات» بتتغيّر لوحدها.")
-        Q.note(c, t, "الفتح الفعلي للموضع محتاج ربط في شاشة القراءة — الصف بيسجّل الموضع وبيوصفه.")
+        Q.note(c, t, "«افتح الموضع» بيفتح قارئ السورة على نفس الآية. الموضع اللي برّه حدود السورة ما بيفتحش — بيقول إنه مش صالح.")
         B4.footer(c, col, "تابع من حيث توقفت · اختصاراتك")
+    }
+
+    /** فتح قارئ السورة على آية محددة — نفس المسار اللي بيستخدمه التطبيق (R.id.container). */
+    private fun openSura(sura: Int, ayah: Int) {
+        openFragment(com.daftari.app.quran.SuraReaderFragment.new(sura, ayah), "sura" + sura)
+    }
+
+    private fun openFragment(f: Fragment, tag: String) {
+        try {
+            parentFragmentManager.beginTransaction()
+                .replace(com.daftari.app.R.id.container, f)
+                .addToBackStack(tag)
+                .commitAllowingStateLoss()
+        } catch (e: Throwable) {
+            com.daftari.app.CrashGuard.log(e)
+            note = "مش قادر أفتح الشاشة"
+            reload()
+        }
     }
 
     override fun onCreateView(i: LayoutInflater, p: ViewGroup?, s: android.os.Bundle?): View {

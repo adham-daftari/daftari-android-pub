@@ -302,10 +302,41 @@ object Qa482 {
         return o
     }
 
+    /** علامات ملف واحد بصيغة الحساب النقي. */
+    fun marksOf(c: Context, file: String): List<Qa482Timing.Mark> =
+        marks(c).filter { it.optString("file", "") == file }
+            .map { Qa482Timing.Mark(it.optInt("aya", 0), it.optInt("ms", 0)) }
+
     fun save(c: Context, file: String): File {
         val f = File(dir(c), file.substringBeforeLast('.') + ".timing.json")
-        try { f.writeText(export(c, file).toString(2)) } catch (e: Throwable) { }
+        try { f.writeText(Qa482Timing.export(file, marksOf(c, file))) } catch (e: Throwable) { }
         return f
+    }
+
+    /** ملفات التوقيت اللي على الجهاز، الأحدث الأول. */
+    fun timingFiles(c: Context): List<File> = try {
+        dir(c).listFiles()?.filter { it.isFile && it.name.endsWith(".timing.json") }
+            ?.sortedByDescending { it.lastModified() } ?: emptyList()
+    } catch (e: Throwable) { emptyList() }
+
+    /** علامة لملف/آية: لو موجودة بتتحدّث، وإلا بتتضاف — عشان الاستيراد مايكرّرش. */
+    fun setMark(c: Context, file: String, aya: Int, ms: Int) {
+        val st = Q.store(c, KEY)
+        val l = st.list()
+        val hit = l.firstOrNull { it.optString("file", "") == file && it.optInt("aya", 0) == aya }
+        if (hit != null) { hit.put("ms", ms); st.save(l) } else addMark(c, file, aya, ms)
+    }
+
+    /**
+     * استيراد ملف توقيت. بيرجع عدد العلامات، أو -1 لو الملف مش بصيغة التطبيق.
+     * اسم الملف الصوتي هو اسم ملف التوقيت من غير اللاحقة.
+     */
+    fun importFile(c: Context, f: File): Int {
+        val text = try { f.readText() } catch (e: Throwable) { return -1 }
+        val parsed = Qa482Timing.parse(text) ?: return -1
+        val audio = f.name.removeSuffix(".timing.json")
+        for (m in parsed) setMark(c, audio, m.aya, m.ms)
+        return parsed.size
     }
 }
 
@@ -374,11 +405,45 @@ class Quran482 : Fragment() {
             B4.tableRow(c, m, listOf(x.optString("file", "").take(12), x.optInt("aya", 0).toString(), x.optInt("ms", 0).toString()))
         }
 
+        val d = Q.section(c, col, "المدد المحسوبة", "من العلامات", "◷")
+        val f0 = files.firstOrNull()
+        if (f0 == null) {
+            Q.emptyState(c, d, "مفيش ملف", "الملف الصوتي هو اللي بيدّي طول التوقيت")
+        } else {
+            val total = if (playing == f0.name) (try { player?.duration ?: 0 } catch (e: Throwable) { 0 }) else 0
+            val marksList = Qa482.marksOf(c, f0.name)
+            val spans = Qa482Timing.spans(marksList, total)
+            if (marksList.isEmpty()) {
+                Q.emptyState(c, d, "مفيش مدد", "علّم آيتين على الأقل عشان المدة تتحسب")
+            } else {
+                B4.tableHead(c, d, listOf("آية", "من (ث)", "المدة (ث)"))
+                for (sp in spans.take(30)) {
+                    B4.tableRow(c, d, listOf(sp.aya.toString(), Qa482Timing.seconds(sp.fromMs), Qa482Timing.seconds(sp.durationMs)))
+                }
+                if (total <= 0) {
+                    val lastMark = Qa482Timing.normalize(marksList).lastOrNull()
+                    if (lastMark != null) B4.tableRow(c, d, listOf(lastMark.aya.toString(), Qa482Timing.seconds(lastMark.ms), "—"))
+                    Q.note(c, d, "شغّل الملف عشان التطبيق يعرف طوله — آخر آية بتفضل «—» لحد ساعتها.")
+                } else {
+                    Q.note(c, d, "طول الملف: " + Qa482Timing.seconds(total) + " ث. آخر آية بتمتد لآخر الملف.")
+                }
+            }
+        }
+
         val e = Q.section(c, col, "التصدير", "ملف توقيت JSON", "▦")
         B4.button(c, "صدّر", true) {
             val f = files.firstOrNull()
             if (f == null) note = "مفيش ملف"
             else { val out = Qa482.save(c, f.name); note = "اتكتب " + out.name }
+            reload()
+        }.let { e.addView(it) }
+        B4.button(c, "استيراد ملف توقيت", false) {
+            val tf = Qa482.timingFiles(c).firstOrNull()
+            if (tf == null) note = "مفيش ملف توقيت على الجهاز"
+            else {
+                val n = Qa482.importFile(c, tf)
+                note = if (n < 0) "الملف مش بصيغة التطبيق: " + tf.name else "اتقرا " + tf.name + " — " + n + " علامة"
+            }
             reload()
         }.let { e.addView(it) }
         Q.note(c, e, "الصيغة: format · file · ayahs[{aya, ms}] · count. أي مشغّل يقدر يقراها.")

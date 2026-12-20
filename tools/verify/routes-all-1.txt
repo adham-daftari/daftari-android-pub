@@ -188,3 +188,11 @@ QItm0532
 QItm0580
 TadabburFragment
 TilawaFragment
+# مسار A · ٢٠٢٦/١٢/٢٠ — ٧ شاشات اتوصلت بمسارات (منها Quran442 اللي تصنيف «خطط التدبر» بيفتحه)
+AdhkarSections
+K07Rulings
+Quran049
+Quran074
+Quran078
+Quran082
+Quran442

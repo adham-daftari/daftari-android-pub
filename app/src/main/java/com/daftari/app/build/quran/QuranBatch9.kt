@@ -1099,19 +1099,13 @@ object Qa437 {
      * الحلقات: [من, إلى] لكل حلقة. لو التدريج مفعّل، الحلقة الأولى آية، والتانية آيتين،
      * وهكذا لحد حجم المقطع، وبعدها بيفضل على حجم المقطع.
      */
-    fun ladder(from: Int, to: Int, seg: Int, graded: Boolean): List<Pair<Int, Int>> {
-        val out = ArrayList<Pair<Int, Int>>()
-        val size = seg.coerceAtLeast(1)
-        var a = from
-        var step = if (graded) 1 else size
-        while (a <= to) {
-            val b = (a + step - 1).coerceAtMost(to)
-            out.add(a to b)
-            a = b + 1
-            if (graded && step < size) step++
-        }
-        return out
-    }
+    fun ladder(from: Int, to: Int, seg: Int, graded: Boolean): List<Pair<Int, Int>> =
+        Qa437Plan.loops(from, to, seg, graded)
+
+    /** إعداد الشاشة زي ما هي، مقصوص على الحدود المسموحة. */
+    fun cfgOf(o: JSONObject): Qa437Plan.Cfg = Qa437Plan.clamp(
+        Qa437Plan.Cfg(o.optInt("rep", 3), o.optInt("silence", 1), o.optInt("seg", 1), o.optBoolean("ladder", true))
+    )
 }
 
 class Quran437 : Fragment() {
@@ -1161,7 +1155,25 @@ class Quran437 : Fragment() {
         plan.forEachIndexed { i, p ->
             B4.tableRow(c, l, listOf(Q2.n(c, i + 1), Q2.n(c, p.first) + "-" + Q2.n(c, p.second), Q2.n(c, p.second - p.first + 1)))
         }
-        Q.note(c, l, "الإعداد ده بيستخدمه محرّك التشغيل: التكرار والصمت والتقسيم. الشاشة بتحسب الجدول، والمحرّك بينفّذ.")
+        val cfg = Qa437.cfgOf(o)
+        val steps = Qa437Plan.plan(from, to, cfg)
+        val k = Q.section(c, col, "خطة التشغيل", "الترتيب اللي المحرّك هيمشي عليه", "▸")
+        kv9(c, k, "خطوات التشغيل", Q2.n(c, Qa437Plan.playCount(from, to, cfg)))
+        kv9(c, k, "إجمالي الخطوات", Q2.n(c, steps.size) + " (تشغيل + صمت)")
+        B4.tableHead(c, k, listOf("الخطوة", "النوع", "الآيات", "التكرار"))
+        steps.take(12).forEachIndexed { i, st ->
+            B4.tableRow(
+                c, k,
+                listOf(
+                    Q2.n(c, i + 1),
+                    if (st.kind == Qa437Plan.Kind.PLAY) "تشغيل" else "صمت ×" + Q2.n(c, st.silenceFactor),
+                    Q2.n(c, st.from) + "-" + Q2.n(c, st.to),
+                    if (st.kind == Qa437Plan.Kind.PLAY) Q2.n(c, st.round) else "—"
+                )
+            )
+        }
+        if (steps.size > 12) Q.note(c, k, "معروض أول ١٢ خطوة من " + Q2.n(c, steps.size) + ".")
+        Q.note(c, l, "التكرار والصمت داخلين في الحساب فعلًا: كل حلقة تتكرر، وبعدها صمت بمقدارها. الربط بمحرّك الصوت في مشغّل التلاوة محتاج سطر في ملفه — مكتوب في STREAM_B_ROUTES.md.")
         B4.footer(c, col, "تكرار · صمت · تقسيم · تدريج")
     }
 

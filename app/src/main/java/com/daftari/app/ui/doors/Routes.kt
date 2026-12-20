@@ -531,7 +531,17 @@ object Routes {
         "Sys620" to "قبل وبعد",
     )
 
-    fun label(id: String) = labels[id] ?: id
+    // مسار A · أسماء الشاشات السبعة (بتستخدمها شاشات الفهرسة والعنوان).
+    private val streamALabels = mapOf(
+        "AdhkarSections" to "أبواب الأذكار",
+        "K07Rulings" to "الأقوال الفقهية",
+        "Quran049" to "القاموس",
+        "Quran074" to "مسارات التعلّم",
+        "Quran078" to "لغة القرآن",
+        "Quran082" to "ميزان الحسنات",
+        "Quran442" to "خطط التدبر")
+
+    fun label(id: String) = labels[id] ?: streamALabels[id] ?: id
 
     fun open(id: String): Fragment? = try {
         // ٢٠٢٦/١٢/٢٠ — **كل** فروع البادئة لازم تكون سلسلة واحدة تنتهي بـ `else when`:
@@ -567,6 +577,15 @@ object Routes {
         else if (id.startsWith("AyahTopic:")) com.daftari.app.tools.AyahTopicScreen(
             id.removePrefix("AyahTopic:").toIntOrNull() ?: 0)
         else when (id) {
+            // مسار A · ٢٠ ديسمبر ٢٠٢٦ — ٧ شاشات كانت مكتوبة ومش موصولة بأي مسار،
+            // منهم `Quran442` اللي تصنيف «خطط التدبر» بيفتحه للمستخدم فيلاقي «القسم مش موجود».
+            "AdhkarSections" -> com.daftari.app.library.AdhkarSectionsScreen()
+            "K07Rulings" -> com.daftari.app.blk2.know.K07Rulings()
+            "Quran049" -> com.daftari.app.build.quran.Quran049()
+            "Quran074" -> com.daftari.app.build.quran.Quran074()
+            "Quran078" -> com.daftari.app.build.quran.Quran078()
+            "Quran082" -> com.daftari.app.build.quran.Quran082()
+            "Quran442" -> com.daftari.app.build.quran.Quran442()
             "PrayerFragment" -> com.daftari.app.prayer.PrayerFragment()
             "PrayerPlusFragment" -> com.daftari.app.prayer.PrayerPlusFragment()
             "AdhanSettingsFragment" -> com.daftari.app.prayer.AdhanSettingsFragment()

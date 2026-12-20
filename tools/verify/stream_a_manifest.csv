@@ -1,0 +1,8 @@
+item,route,cls,path,label,where
+ADHKAR-SECTIONS,AdhkarSections,AdhkarSectionsScreen,com/daftari/app/library/AdhkarSectionsScreen.kt,أبواب الأذكار,العبادة
+KNOW-07,K07Rulings,K07Rulings,com/daftari/app/blk2/know/K07Rulings.kt,الأقوال الفقهية,العلم
+QURAN-049,Quran049,Quran049,com/daftari/app/build/quran/QuranBatch9.kt,القاموس,القرآن
+QURAN-074,Quran074,Quran074,com/daftari/app/build/quran/QuranBatch9.kt,مسارات التعلّم,القرآن
+QURAN-078,Quran078,Quran078,com/daftari/app/build/quran/QuranBatch9.kt,لغة القرآن,القرآن
+QURAN-082,Quran082,Quran082,com/daftari/app/build/quran/QuranBatch9.kt,ميزان الحسنات,العبادة
+QURAN-442,Quran442,Quran442,com/daftari/app/build/quran/QuranBatch9.kt,خطط التدبر,القرآن
