@@ -2,6 +2,9 @@ name: Mushaf shots
 
 # لقطات المصحف النصي على إموليتور: أحجام الخط، الوضع الليلي، التجويد.
 # يدوي — مش على كل push، لأن الجولة الكاملة (~٢٥ دقيقة) بتغطي الباقي.
+permissions:
+  contents: write
+
 on:
   workflow_dispatch:
 
@@ -134,3 +137,11 @@ jobs:
             mushaf-shots/logcat-mushaf.txt
           if-no-files-found: warn
           retention-days: 7
+
+      # ٢٠٢٦/١٢/٢٠ — نشر اللقطات في فرع `shots` (الريبو عام) عشان المراجع ينزّلها
+      # بـcurl من غير توكن. المسار: shots/<sha-٧>/mushaf-shots-<device>/
+      - name: Publish shots to public branch
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/publish_shots.sh mushaf-shots "mushaf-shots-${{ matrix.device }}"

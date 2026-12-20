@@ -7,6 +7,9 @@ name: Sweep all routes
 # ليه مش على كل push: الجولة بتاخد ~٢٥ دقيقة جداري، والبناء العادي بيكفي
 # للتغييرات اليومية. شغّلها لما تحب تتأكد إن كل شاشة بتفتح.
 
+permissions:
+  contents: write
+
 on:
   workflow_dispatch:
     inputs:
@@ -185,3 +188,10 @@ jobs:
             routes-shots/*.xml
           if-no-files-found: warn
           retention-days: 3
+
+      # ٢٠٢٦/١٢/٢٠ — نفس قاعدة mushaf-shots: اللقطات في فرع `shots` في الريبو العام.
+      - name: Publish shots to public branch
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/publish_shots.sh routes-shots "sweep-all-routes"
