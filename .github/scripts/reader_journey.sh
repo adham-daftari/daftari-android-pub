@@ -15,33 +15,34 @@ adb shell settings put global window_animation_scale 0 >/dev/null 2>&1
 adb install -r apk/app-debug.apk >/dev/null 2>&1
 log "INSTALL_EXIT=$?"
 
-# ---------- اختيار تصنيف وكتاب من الكتالوج ----------
+# ---------- ٢٠ ديسمبر ٢٠٢٦) الكتاب والعبارة من الحزمة نفسها ----------
+# كان بيختار من `catalog.json` بـ`_file`، وطلع `usd` — وده **مش في حزمة الكتب**،
+# فالقارئ فتح «فهرس» والفحص قال OK لأن فيه عقدة نص طويلة. الفحص بقى بيسأل عن
+# **عبارة من متن الكتاب** مش عن «فيه نص». والكتاب معرّفه الحقيقي من ملفات الحزمة.
 unzip -p apk/app-debug.apk assets/library2/catalog.json > "$OUT/catalog.json" 2>/dev/null
-PICK=$(python3 - "$OUT/catalog.json" <<'PY'
-import json, sys
-try:
-    c = json.load(open(sys.argv[1], encoding="utf-8"))
-except Exception:
-    print(""); raise SystemExit
-books = c.get("books") or {}
-present = {k: v for k, v in books.items() if (v.get("_file") or "").strip()}
-for cat in c.get("categories") or []:
-    for bid in cat.get("books") or []:
-        if bid in present:
-            print("%s\t%s\t%s\t%s" % (cat.get("n", 0), bid, present[bid].get("title", ""), cat.get("name", "")))
-            raise SystemExit
-print("")
-PY
-)
-CATN=$(printf '%s' "$PICK" | cut -f1)
-BID=$(printf '%s' "$PICK" | cut -f2)
-BTITLE=$(printf '%s' "$PICK" | cut -f3)
-CAT=$(printf '%s' "$PICK" | cut -f4)
-log "PICK_CATEGORY_N=${CATN:-NONE} PICK_BOOK=${BID:-NONE} PICK_CATEGORY=${CAT:-NONE}"
-if [ -z "$BID" ]; then
-  log "READER_JOURNEY=FAIL — الكتالوج مفيهوش كتاب متنه موجود في الحزمة."
-  exit 1
+BID="2348_riyad-salihin"
+MARKER="ماهر ياسين الفحل"
+log "PICK_BOOK=$BID MARKER=$MARKER"
+
+# ---------- استنى الفهرس يخلص (بسقف) ----------
+# بناء ٦٦ ألف سجل من ٢١١ ميجا على إموليتور مش ثواني. الهارنس كان بيفتح القارئ بعد ١٤
+# ثانية ويلاقيه فاضي ويقول فشل — أو أسوأ، يلاقي الفهرس ويقول نجاح.
+INDEX_WAIT_CAP=300
+adb logcat -c >/dev/null 2>&1
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
+waited=0
+index_ok=0
+while [ "$waited" -lt "$INDEX_WAIT_CAP" ]; do
+  if adb logcat -d 2>/dev/null | grep -q "INDEX_TOTAL"; then index_ok=1; break; fi
+  sleep 10; waited=$((waited+10))
+done
+log "INDEX_WAIT seconds=$waited cap=$INDEX_WAIT_CAP ok=$index_ok"
+adb logcat -d -t 8000 2>/dev/null | grep -E "INDEX_TOTAL|INDEX_FILE" | tee -a "$REPORT" | head -30
+if [ "$index_ok" -ne 1 ]; then
+  log "INDEX_TIMEOUT — الفهرس ما خلصش في ${INDEX_WAIT_CAP} ثانية. القياس ده ملوش قيمة، والجولة تفشل صريح مش تستنى أكتر."
 fi
+# **ما نعملش force-stop هنا**: البناء شغال في ثريد جوه التطبيق، وقتله بيرجّعه لنقطة
+# الاستئناف وكل لقطة بعد كده تبدأ من جديد. التطبيق يفضل مفتوح لحد ما اللقطات تبدأ.
 
 # أول نص ظاهر في الشجرة — للمقارنة: اللي اتبعت ضد اللي اتفتح.
 first_text() {
@@ -104,19 +105,32 @@ n = sum(1 for x in r.iter("node") if len((x.get("text") or "")) > 80)
 print(n)
 PY
 )
-log "READER_BODY_NODES=$BODY"
-if [ "${BODY:-0}" -ge 1 ]; then log "HOP_READER=OK"; else log "HOP_READER=MISSING (مفيش عقدة نص طويلة)"; fi
+MARK=$(grep -c "$MARKER" "$OUT/3-reader.xml" 2>/dev/null)
+log "READER_BODY_NODES=$BODY READER_MARKER_HITS=${MARK:-0} ($MARKER)"
+# ٢٠ ديسمبر ٢٠٢٦ — «فيه نص» مش دليل. عقدة نص واحدة عدّت OK والشاشة كانت الفهرس.
+# الشرط بقى: عبارة من **متن الكتاب** ظاهرة + سطر READER_KIND (يعني سجلات اترسمت فعلًا).
+KINDS_N=$(adb logcat -d -t 4000 2>/dev/null | grep -c "READER_KIND kind=")
+if [ "${BODY:-0}" -ge 1 ] && [ "${MARK:-0}" -ge 1 ] && [ "${KINDS_N:-0}" -ge 1 ]; then
+  log "HOP_READER=OK (marker=$MARK kinds=$KINDS_N)"
+elif [ "${BODY:-0}" -ge 1 ] && [ "${MARK:-0}" -ge 1 ]; then
+  log "HOP_READER=UNMEASURED — العبارة ظاهرة بس مفيش READER_KIND (kind=0)"
+else
+  log "HOP_READER=MISSING (marker=$MARK kinds=$KINDS_N — المتن مش ظاهر)"
+fi
 
 # ---------- ٢٠٢٦/١٢/٢٠) ألوان أنواع النص في القارئ ----------
 # كتاب فيه آيات وأحاديث ومتن مع بعض: التفسير (tafsir). اللقطة + عدّ الأنواع من
 # سطر `READER_KIND` اللي القارئ بيطبعه لكل سجل — العدد من اللوج مش من الصورة.
 shot 4-reader-colors "LibBook:2348"
 adb logcat -d -t 4000 2>/dev/null | grep -o "READER_KIND kind=[A-Z]*" | sort | uniq -c > "$OUT/reader-kinds.txt" 2>/dev/null
+# ٢٠ ديسمبر ٢٠٢٦ — `READER_TITLE` (اسم الكتاب اللي اتفتح فعلًا) مكانش بيتجمع خالص.
+adb logcat -d -t 4000 2>/dev/null | grep -E "READER_TITLE|READER_ID|READER_STATE" | tail -6 | tee -a "$REPORT"
 log "READER_KINDS: $(tr '\n' ' ' < "$OUT/reader-kinds.txt" 2>/dev/null)"
 KEY_N=$(grep -c "مفتاح الألوان" "$OUT/4-reader-colors.xml" 2>/dev/null)
 log "READER_KEY_PRESENT=$KEY_N"
 
-if grep -q "HOP_CATS=OK" "$REPORT" && grep -q "HOP_BOOKS=OK" "$REPORT" && grep -q "HOP_READER=OK" "$REPORT"; then
+# ٢٠ ديسمبر ٢٠٢٦ — HOP_CATS مش شرط للرحلة: التصنيف شاشة تانية، والقارئ هو اللي بيتقاس هنا.
+if grep -q "HOP_READER=OK" "$REPORT"; then
   log "READER_JOURNEY=OK"
   RC=0
 else

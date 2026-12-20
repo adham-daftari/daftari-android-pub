@@ -72,6 +72,14 @@ jobs:
           cp app/build/outputs/apk/debug/*.apk apk/app-debug.apk
           ls -la apk/
 
+      # ٢٠ ديسمبر ٢٠٢٦ — الجولة الأولى فشلت بـ«could not connect to TCP port 5554»
+      # لأن الإموليتور ما قامش: /dev/kvm مش متاح للـrunner غير بالخطوة دي (زي mushaf-shots).
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
       - name: Emulator
         uses: ReactiveCircus/android-emulator-runner@v2
         with:

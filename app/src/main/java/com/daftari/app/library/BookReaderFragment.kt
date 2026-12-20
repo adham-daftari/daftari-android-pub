@@ -136,13 +136,39 @@ class BookReaderFragment : Fragment() {
         }
 
         if (total == 0) {
+            // ٢٠ ديسمبر ٢٠٢٦ — الشاشة الفاضية بقت تقول السبب **بالحالة الفعلية** مش بنص عام.
+            // بناء ٦٦ ألف سجل على جهاز بطيء ممكن ياخد دقيقة، والمستخدم لازم يشوف شغل بيحصل.
+            val st = LibraryBoot.state
+            val (line1, line2) = when (st) {
+                is LibraryBoot.State.Building -> Pair(
+                    "الفهرس بيتبني — " + st.books + " كتاب · " + st.records + " سجل لحد دلوقتي.",
+                    "الكتاب هيفتح لوحده أول ما الفهرس يخلص. مفيش حاجة محتاجة منك."
+                )
+                is LibraryBoot.State.Ready -> Pair(
+                    "الكتاب ده مش في فهرس المكتبة (" + st.books + " كتاب · " + st.records + " سجل).",
+                    "الفهرس مبني ومفيهوش مدخل للمعرّف: " + bookId
+                )
+                is LibraryBoot.State.Failed -> Pair(
+                    "تعذّر بناء فهرس المكتبة.",
+                    st.message
+                )
+                else -> Pair("الفهرس لسه ما بدأش.", "استنى لحظة وأعد فتح الكتاب.")
+            }
             col.addView(TextView(ctx).apply {
-                text = "الكتاب ده متاح نصه، بس الفهرس اللي بيقرا منه لسه مش مبني — مش هيظهر فاضي من غير سبب."
-                textSize = 14f
-                setTextColor(resources.getColor(R.color.muted, null))
+                text = line1
+                textSize = 15f
+                setTextColor(resources.getColor(R.color.ink, null))
                 setPadding(0, dp(24), 0, 0)
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
             })
+            col.addView(TextView(ctx).apply {
+                text = line2
+                textSize = 13f
+                setTextColor(resources.getColor(R.color.muted, null))
+                setPadding(0, dp(6), 0, 0)
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+            })
+            android.util.Log.e("READER_STATE", "bookId=" + bookId + " state=" + st.javaClass.simpleName)
         }
         sv.post { try { loadNext() } catch (e: Throwable) { CrashGuard.log(e) } }
         return root
