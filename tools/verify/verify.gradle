@@ -125,3 +125,30 @@ tasks.register('verifyApk') {
 tasks.matching { it.name == 'assembleDebug' || it.name == 'assembleRelease' }.configureEach { t ->
     t.finalizedBy 'verifyApk'
 }
+
+// ٢٠٢٦/١٢/٢٠ — بوابة مسار القرآن (Stream B) بقت حارس مش سكربت بالإيد.
+// كانت ٩٤ تست في ملف python محدش بينده، يعني البنود تقدر ترجع تعبانة والبناء يفضل أخضر.
+// مربوطة بـassembleDebug (dependsOn) ومسجّلة في tools/verify/guards.txt.
+tasks.register('verifyStreamBQuran') {
+    outputs.upToDateWhen { false }
+    doLast {
+        def script = new File(verifyDir, 'stream_b_quran_gate.py')
+        if (!script.exists()) {
+            throw new GradleException("بوابة Stream B: السكربت مش موجود — tools/verify/stream_b_quran_gate.py")
+        }
+        def pb = new ProcessBuilder(['python3', script.absolutePath, '--root', rootDir.absolutePath])
+        pb.redirectErrorStream(true)
+        pb.directory(rootDir)
+        def proc = pb.start()
+        def text = proc.inputStream.getText('UTF-8')
+        int rc = proc.waitFor()
+        text.eachLine { l -> say("    " + l) }
+        if (rc == 2) verifyStop('stream_b_quran_gate.py', "الفحص الغائب — مفيش شجرة (exit 2)")
+        if (rc != 0) verifyStop('stream_b_quran_gate.py', "بند قرآن اتكسر أو الرابط اتفك (exit ${rc})")
+        say("بوابة Stream B: البنود مربوطة وصفر فشل")
+    }
+}
+
+tasks.matching { it.name == 'assembleDebug' || it.name == 'assembleRelease' }.configureEach { t ->
+    t.dependsOn 'verifyStreamBQuran'
+}
