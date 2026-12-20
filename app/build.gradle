@@ -396,3 +396,14 @@ apply from: 'sync-classification-guard.gradle'
 // دلوقتي بتتنفّذ في آخر assembleDebug/assembleRelease وبتوقّف البناء لو العدد > ٠.
 // المجهول (مفيش APK · مفيش dexdump · مفيش نواتج) بيوقّف البناء كمان — مش صفر.
 apply from: "$rootDir/tools/verify/verify.gradle"
+
+// ٢٠٢٦/١٢/٢٠ — الفشل كان بيطبع نوع الاستثناء واسم سطر الاختبار بس، فتشخيص ٩ اختبارات
+// احتاج تنزيل لوج CI كامل وتخمين. من دلوقتي الرسالة والـstack كاملين في اللوج.
+tasks.withType(Test).configureEach {
+    testLogging {
+        events "failed"
+        exceptionFormat "full"
+        showStackTraces true
+        showCauses true
+    }
+}

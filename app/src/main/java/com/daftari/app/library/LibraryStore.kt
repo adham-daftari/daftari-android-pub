@@ -121,8 +121,15 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
             if (it.moveToFirst()) it.getInt(0) else 0
         }
         if (version < 2) {
+            // ٢٠٢٦/١٢/٢٠ — العيب اللي كان بيمنع بناء الفهرس من أصله: `search` جدول fts4 بـ
+            // content='' (contentless)، وSQLite بيرفض `DELETE FROM` عليه: «SQL logic error».
+            // يعني أول بناء على أي جهاز كان بيرمي استثناء هنا، والفهرس ما كانش بيتبني أبدًا
+            // والقراءة تفضل فاضية. اتقاس على sqlite 3.37: DELETE على contentless بيفشل،
+            // وDROP + CREATE + INSERT + MATCH + 'optimize' كلهم شغالين.
+            // المسح الصح لجدول contentless = يتشال ويتعمل من جديد.
             db.execSQL("DELETE FROM records")
-            db.execSQL("DELETE FROM search")
+            db.execSQL("DROP TABLE IF EXISTS search")
+            db.execSQL("CREATE VIRTUAL TABLE search USING fts4(body_norm, content='', tokenize=unicode61)")
             db.execSQL("DELETE FROM meta")
             db.execSQL("INSERT OR REPLACE INTO meta(key,value) VALUES('index_version','2')")
         }
