@@ -329,7 +329,11 @@ tasks.register('checkArabicGuard') {
 // ربطها بـassembleDebug وقّف كل بناء (إثبات: run 50637609334). فرجعت لـcheck لحد ما القواعد تتكتب.
 // ٢٠ ديسمبر ٢٠٢٦ — القواعد وصلت (٣٨ قاعدة)، فالحارس رجع مربوط بـassembleDebug.
 // قبل كده كان بيفشل على غياب assets/arabic-guard-rules.json (إثبات: 50637609334)،
-// والملف بقى بيوصل بجسر الأصول (tools/content-pending/assets/).
+// والملف بقى بيوصل بجسر الأصول من `tools/content-pending/arabic-guard-rules.json`
+// ← `app/src/main/assets/arabic-guard-rules.json` (جسر `apply_asset_bridge.py` بيحافظ على المسار النسبي).
+// ٢٠ ديسمبر ٢٠٢٦ — التعليق القديم كان بيقول `tools/content-pending/assets/` وهو مسار غلط، وخلّى
+// مراجع يظن إن الملف مش موجود. الملف موجود (٣٨ قاعدة) وبيوصل بالجسر؛ أي بناء محلي من غير
+// ما يشغّل الجسر هيفشل **بصراحة** برسالة «مفيش ملف قواعد» — وده مقصود.
 tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'checkArabicGuard' }
 
 // حارس لون التمييز على النص (ITM-1186): يمنع رسم نص بلون accent من غير تسجيل.

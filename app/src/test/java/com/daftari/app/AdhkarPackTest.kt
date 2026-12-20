@@ -34,10 +34,12 @@ class AdhkarPackTest {
 
     @Test fun countsAndSanad() {
         val all = Adhkar2.groups(ctx).flatMap { it.entries }
-        assertEquals("إجمالي المداخل (v44: ٣٠٤ ناقص dhikr-041 المدموج في 034)", 303, all.size)
+        // ٢٠ ديسمبر ٢٠٢٦ — ٣٠٣ ← ٣٠٢: `hisn-225` اتشال من المصدر لأنه موقوف على عمار بن ياسر
+        // («البخاري مع الفتح 1/82، موقوفًا معلقًا») وليس ذكرًا مرفوعًا، ومكانه مش الأذكار.
+        assertEquals("إجمالي المداخل (٣٠٤ ناقص dhikr-041 المدموج في 034، ناقص hisn-225 الموقوف)", 302, all.size)
         assertEquals("الأصلية (v44: ٤٤ ناقص المدموج)", 43, all.count { it.id.startsWith("dhikr-") })
         val added = all.filter { it.id.startsWith("hisn-") }
-        assertEquals("المضافة (v25)", 260, added.size)
+        assertEquals("المضافة (v25 بعد شيل hisn-225)", 259, added.size)
         // v25: السند في `sanad` ورقم المرجع في `source.number`.
         assertTrue("كل مضاف له رقم حصن", added.all { it.number != null && it.number!! > 0 })
         // ٣٣ مدخل حصن في v25 بلا `sanad` — منقولة بسندها من موضع آخر أو حكايات؛

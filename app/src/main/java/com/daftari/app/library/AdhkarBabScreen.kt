@@ -333,11 +333,16 @@ class AdhkarBabScreen : Fragment() {
                 else -> "الدرجة تحت المراجعة"
             }
             if (gradeLine.isNotBlank()) {
+                // ٢٠ ديسمبر ٢٠٢٦ — «ضعيف» كانت بتتقرا زي «صحيح» بالظبط (نفس اللون ونفس الحجم).
+                // التصنيف على نوع الدرجة (`GradeKind`)، والتمييز بتوكن `error` الموجود في اللوحة
+                // **وبعلامة نصية** معاه — اللون لوحده مش كفاية. مفيش لون جديد ومفيش تكبير خط.
+                val weak = e.rulings.any { GradeKind.of(it.grade) == GradeKind.Kind.WEAK } ||
+                    GradeKind.of(e.grade) == GradeKind.Kind.WEAK
                 card.addView(TextView(ctx).apply {
-                    text = gradeLine
+                    text = GradeKind.marker(if (weak) GradeKind.Kind.WEAK else GradeKind.Kind.OTHER) + gradeLine
                     textSize = 11f
                     gravity = Gravity.RIGHT
-                    setTextColor(ctx.resources.getColor(R.color.heading, null))
+                    setTextColor(ctx.resources.getColor(if (weak) R.color.error else R.color.heading, null))
                     setPadding(0, dp(2), 0, 0)
                 })
             }

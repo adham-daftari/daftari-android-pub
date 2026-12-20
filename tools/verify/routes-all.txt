@@ -508,3 +508,12 @@ QItm0521
 QItm0531
 QItm0532
 QItm0580
+AdhkarSections
+K07Rulings
+Quran049
+Quran074
+Quran078
+Quran082
+Quran442
+TadabburFragment
+TilawaFragment

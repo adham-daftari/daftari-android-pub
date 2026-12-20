@@ -216,9 +216,11 @@ class TasmeeScreen : Fragment() {
         val tools = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(8), 0, 0) }
         tools.addView(pill(ctx, if (hideText) "إظهار النص" else "إخفاء النص", false) { hideText = !hideText; draw() })
         column.addView(tools)
-        // التسجيل الصوتي اتشال بالكامل (قرار المالك ١٥ ديسمبر ٢٠٢٦): الصلاحية مش في المانيفست،
-        // والزرار كان بيرمي SecurityException ورسالته بتطلب إذنًا مستحيل. التسميع اليدوي هو
-        // الميزة — المستخدم بيسمّع لنفسه ويعلّم الكلمة الغلط بضغطة.
+        // التسجيل الصوتي متشال من **الشاشة دي** بقرار المالك ١٥ ديسمبر ٢٠٢٦: التسميع اليدوي
+        // هو الميزة — المستخدم بيسمّع لنفسه ويعلّم الكلمة الغلط بضغطة.
+        // ٢٠ ديسمبر ٢٠٢٦ — تصحيح تعليق كان مضلّل: كان مكتوب «الصلاحية مش في المانيفست»،
+        // وده **غلط** — `RECORD_AUDIO` موجود في `AndroidManifest.xml:18`. اللي مش موجود
+        // هو صفحة المحرك الصوتي (`assets/tilawa/page.html`) نفسها.
 
         // ---- تقدم الآية ----
         val done = ws.indices.count { store.shade(sura, ayah, it) == 0f && store.cleanRuns(sura, ayah, it) > 0 }
