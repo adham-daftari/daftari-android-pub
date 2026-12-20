@@ -58,7 +58,7 @@ class TadabburFragment : Fragment() {
             setBackgroundColor(cCream)
             setPadding(dp(10), dp(8), dp(10), dp(24))
         }
-        val sv = ScrollView(ctx).apply { fillViewport = true; addView(col) }
+        val sv = ScrollView(ctx).apply { isFillViewport = true; addView(col) }
 
         val data = load()
         // ١) شريط الترويسة فوق إطار المصحف: «سورة (…) الجزء (…) صفحة (…)».
