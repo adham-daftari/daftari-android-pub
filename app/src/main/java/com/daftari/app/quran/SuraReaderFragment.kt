@@ -54,7 +54,7 @@ class SuraReaderFragment : Fragment() {
         b.btnTajweed.setOnLongClickListener {
             val sb = StringBuilder("مفتاح ألوان التجويد:\n\n")
             for ((_, p) in TajweedStore.RULES) sb.append("■ ").append(p.first).append("\n")
-            android.app.AlertDialog.Builder(requireContext())
+            com.daftari.app.ui.design.Dlg.build(requireContext())
                 .setTitle("ألوان أحكام التجويد").setMessage(sb.toString().trim())
                 .setPositiveButton("تم", null).show()
             true

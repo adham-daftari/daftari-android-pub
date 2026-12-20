@@ -143,7 +143,7 @@ class SabhaFragment : Fragment() {
         col.addView(HorizontalScrollView(ctx).apply { isFillViewport = true; addView(chips) })
         col.addView(chip("اختر ذكرًا من الحزمة الموثقة", false) {
             val entries = Adhkar2.groups(ctx).flatMap { it.entries }
-            if (entries.isNotEmpty()) android.app.AlertDialog.Builder(ctx).setTitle("اختر الذكر")
+            if (entries.isNotEmpty()) com.daftari.app.ui.design.Dlg.build(ctx).setTitle("اختر الذكر")
                 .setItems(entries.map { "${it.section} · ${it.duaText}" }.toTypedArray()) { _, n ->
                     prefs.putS("sabha_entry_id",entries[n].id); refresh()
                 }.setNegativeButton("إغلاق",null).show()
@@ -183,7 +183,7 @@ class SabhaFragment : Fragment() {
         col.addView(hint)
 
         col.addView(chip("تصفير عدّاد اليوم", false) {
-            android.app.AlertDialog.Builder(ctx).setMessage("تصفير عدّاد اليوم؟")
+            com.daftari.app.ui.design.Dlg.build(ctx).setMessage("تصفير عدّاد اليوم؟")
                 .setPositiveButton("تصفير") { _, _ -> log.resetToday(); prefs.sabhaCount = 0; refresh() }
                 .setNegativeButton("إلغاء",null).show()
         })

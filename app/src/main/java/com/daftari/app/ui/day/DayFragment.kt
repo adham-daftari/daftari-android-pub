@@ -100,7 +100,7 @@ class DayFragment : Fragment() {
     /** اختيار شكل البطاقة: المحراب، أو بدون. «سماء اليوم» (v12) مش مبنية بعد وبتظهر بحالتها. */
     private fun heroChooser() {
         val items = arrayOf("المحراب", "بدون بطاقة", "سماء اليوم — لم تُبنَ بعد")
-        android.app.AlertDialog.Builder(requireContext())
+        com.daftari.app.ui.design.Dlg.build(requireContext())
             .setTitle("بطاقة أعلى الرئيسية")
             .setItems(items) { _, which ->
                 when (which) {

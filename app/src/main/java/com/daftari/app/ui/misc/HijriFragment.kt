@@ -145,7 +145,7 @@ class HijriFragment : Fragment() {
         val day = field("اليوم الهجري (" + com.daftari.app.U.digits("1") + "–" + com.daftari.app.U.digits("30") + ")", true)
         val month = field("الشهر الهجري (" + com.daftari.app.U.digits("1") + "–" + com.daftari.app.U.digits("12") + ")", true)
         col.addView(name); col.addView(day); col.addView(month)
-        android.app.AlertDialog.Builder(ctx)
+        com.daftari.app.ui.design.Dlg.build(ctx)
             .setTitle("مناسبة جديدة")
             .setView(col)
             .setPositiveButton("أضف") { _, _ ->

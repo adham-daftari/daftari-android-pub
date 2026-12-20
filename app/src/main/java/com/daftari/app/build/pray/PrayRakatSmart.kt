@@ -128,7 +128,7 @@ class PrayRakatSmart : Fragment(), SensorEventListener {
         val pRow = B2.row(ctx, GlyphKind.CLOCK, "الصلاة", "", value = prayer)
         pRow.setOnClickListener {
             val items = PK.FIVE.toTypedArray()
-            android.app.AlertDialog.Builder(ctx).setTitle("الصلاة").setItems(items) { _, w ->
+            com.daftari.app.ui.design.Dlg.build(ctx).setTitle("الصلاة").setItems(items) { _, w ->
                 prayer = items[w]; build()
             }.show()
         }
@@ -141,7 +141,7 @@ class PrayRakatSmart : Fragment(), SensorEventListener {
         val tRow = B2.row(ctx, GlyphKind.TARGET, "المستهدف", "عدد الركعات في الصلاة", value = PK.n(ctx, target))
         tRow.setOnClickListener {
             val opts = intArrayOf(2, 3, 4, 5, 8, 11, 13)
-            android.app.AlertDialog.Builder(ctx).setTitle("المستهدف")
+            com.daftari.app.ui.design.Dlg.build(ctx).setTitle("المستهدف")
                 .setItems(opts.map { PK.n(ctx, it) + " ركعة" }.toTypedArray()) { _, w ->
                     target = opts[w]; prefs.rakatTarget = target; build()
                 }.show()

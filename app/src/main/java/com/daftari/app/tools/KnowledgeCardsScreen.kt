@@ -74,7 +74,7 @@ class KnowledgeCardsScreen : ToolScreen() {
                     setPadding(0, T.dp(ctx, 10), 0, T.dp(ctx, 4))
                     isClickable = true
                     setOnClickListener {
-                        android.app.AlertDialog.Builder(ctx).setTitle("كيف حُسب؟")
+                        com.daftari.app.ui.design.Dlg.build(ctx).setTitle("كيف حُسب؟")
                             .setMessage(c.numberHow ?: "الرقم مالوش شرح مسجّل، فما ينفعش يتعرض.")
                             .setPositiveButton("تم", null).show()
                     }

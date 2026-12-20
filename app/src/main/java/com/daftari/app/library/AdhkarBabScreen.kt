@@ -307,7 +307,7 @@ class AdhkarBabScreen : Fragment() {
                         setOnClickListener {
                             val msg = refsList.joinToString("\n\n")
                             try {
-                                android.app.AlertDialog.Builder(ctx)
+                                com.daftari.app.ui.design.Dlg.build(ctx)
                                     .setTitle("مصدر الذكر" + if (mappedType.isNotBlank()) " — " + mappedType else "")
                                     .setMessage(msg)
                                     .setPositiveButton("تمام", null).show()

@@ -261,7 +261,7 @@ class MainActivity : AppCompatActivity() {
                 mins >= 1L -> "مقفول مؤقتًا. جرّب بعد " + (mins + 1) + " دقيقة."
                 else -> "مقفول مؤقتًا. جرّب بعد " + ((left + 999L) / 1000L) + " ثانية."
             }
-            android.app.AlertDialog.Builder(this).setTitle("وضع الضيف").setMessage(txt)
+            com.daftari.app.ui.design.Dlg.build(this).setTitle("وضع الضيف").setMessage(txt)
                 .setPositiveButton("تمام", null).show()
             return
         }
@@ -269,7 +269,7 @@ class MainActivity : AppCompatActivity() {
             inputType = android.text.InputType.TYPE_CLASS_NUMBER
             hint = "رمز الخروج"
         }
-        android.app.AlertDialog.Builder(this)
+        com.daftari.app.ui.design.Dlg.build(this)
             .setTitle("وضع الضيف مفعّل")
             .setMessage("الشاشة دي مش متاحة في وضع الضيف. الخروج برمزك بس.")
             .setView(box)

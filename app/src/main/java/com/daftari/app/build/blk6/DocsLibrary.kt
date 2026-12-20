@@ -211,7 +211,7 @@ class DocsLibrary : Fragment() {
 
     private fun confirm(msg: String, ok: () -> Unit) {
         try {
-            android.app.AlertDialog.Builder(requireContext()).setMessage(msg)
+            com.daftari.app.ui.design.Dlg.build(requireContext()).setMessage(msg)
                 .setPositiveButton("نعم") { _, _ -> ok() }
                 .setNegativeButton("لا", null).show()
         } catch (e: Throwable) { CrashGuard.log(e) }

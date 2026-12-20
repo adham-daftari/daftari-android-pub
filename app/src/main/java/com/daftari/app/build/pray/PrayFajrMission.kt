@@ -186,7 +186,7 @@ class PrayFajrMission : Fragment(), SensorEventListener {
         }, 1f, 0)
         PK.addW(sRow, B2.button(ctx, "الهدف", primary = false) {
             val opts = intArrayOf(10, 20, 30, 50, 100)
-            android.app.AlertDialog.Builder(ctx).setTitle("هدف الخطوات")
+            com.daftari.app.ui.design.Dlg.build(ctx).setTitle("هدف الخطوات")
                 .setItems(opts.map { PK.n(ctx, it) + " خطوة" }.toTypedArray()) { _, w ->
                     stepTarget = opts[w]; steps = 0; build()
                 }.show()

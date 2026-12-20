@@ -228,7 +228,7 @@ class Sys136 : Fragment() {
             }
             return
         }
-        android.app.AlertDialog.Builder(c)
+        com.daftari.app.ui.design.Dlg.build(c)
             .setTitle("سؤال ${i + 1} من 5 · $screen")
             .setMessage(questions[i])
             .setPositiveButton("نعم") { _, _ -> answers[i] = true; askQ(i + 1, answers, screen) }

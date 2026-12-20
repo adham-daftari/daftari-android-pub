@@ -301,7 +301,7 @@ class B4FamilyLive : Fragment() {
             // (المخزن فيه الاسم والملاحظة بس). الشيب اتشال بدل ما يبقى زينة بتكدب.
             B4.row(c, list, o.optString("name"), o.optString("note").ifBlank { "متابعة على الجهاز" }).also {
                 list.getChildAt(list.childCount - 1).setOnLongClickListener {
-                    android.app.AlertDialog.Builder(requireContext()).setMessage("تحذف «" + o.optString("name") + "»؟")
+                    com.daftari.app.ui.design.Dlg.build(requireContext()).setMessage("تحذف «" + o.optString("name") + "»؟")
                         .setPositiveButton("نعم") { _, _ -> st.remove(o.optString("id")); draw() }
                         .setNegativeButton("لا", null).show()
                     true

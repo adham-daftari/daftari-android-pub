@@ -508,7 +508,7 @@ class ToolsSettingsScreen : ToolScreen() {
         val minutes = listOf(3, 5, 10, 15, 20)
         j.addView(Ui.buttonSecondary(ctx, "التنبيه قبل الإقامة بـ" + U.digits(Prefs(ctx).jamaahBeforeMin.toString()) + " دقيقة") {
             val curMin = Prefs(ctx).jamaahBeforeMin
-            android.app.AlertDialog.Builder(ctx).setTitle("قبل الإقامة بكام دقيقة؟")
+            com.daftari.app.ui.design.Dlg.build(ctx).setTitle("قبل الإقامة بكام دقيقة؟")
                 .setSingleChoiceItems(minutes.map { U.digits(it.toString()) + " دقيقة" }.toTypedArray(), minutes.indexOf(curMin)) { d, w ->
                     val p = Prefs(ctx); p.jamaahBeforeMin = minutes[w]
                     com.daftari.app.prayer.AdhanScheduler.reschedule(ctx)

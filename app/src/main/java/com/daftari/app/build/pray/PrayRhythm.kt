@@ -137,7 +137,7 @@ class PrayRhythm : Fragment() {
             }, 1.2f, 0)
             PK.addW(row, B2.button(ctx, "المدة", primary = false) {
                 val opts = intArrayOf(10, 15, 25, 40, 50)
-                android.app.AlertDialog.Builder(ctx).setTitle("مدة الجلسة")
+                com.daftari.app.ui.design.Dlg.build(ctx).setTitle("مدة الجلسة")
                     .setItems(opts.map { PK.n(ctx, it) + " دقيقة" }.toTypedArray()) { _, w ->
                         sessionMin = opts[w]; running = false; leftSec = 0; build()
                     }.show()

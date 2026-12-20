@@ -227,7 +227,7 @@ class GreetScreen : ToolScreen() {
     }
     override fun render(ctx: Context, col: LinearLayout) {
         col.addView(Ui.muted(ctx, "بطاقة بزخرفة هندسية بلا صور ذوات أرواح. اختر عبارة أو اكتب عبارتك، ثم احفظها كصورة وشاركها."))
-        col.addView(Ui.button(ctx, "اختر عبارة: $phrase") { val l = arrayOf("جمعة مباركة", "عيد مبارك", "كل عام وأنتم بخير", "رمضان كريم", "تقبّل الله طاعاتكم", "أسبوع مبارك"); android.app.AlertDialog.Builder(ctx).setItems(l) { _, w -> phrase = l[w]; draw() }.show() })
+        col.addView(Ui.button(ctx, "اختر عبارة: $phrase") { val l = arrayOf("جمعة مباركة", "عيد مبارك", "كل عام وأنتم بخير", "رمضان كريم", "تقبّل الله طاعاتكم", "أسبوع مبارك"); com.daftari.app.ui.design.Dlg.build(ctx).setItems(l) { _, w -> phrase = l[w]; draw() }.show() })
         col.addView(Ui.button(ctx, "اكتب عبارتك أو اسمك") { form("العبارة", listOf("العبارة", "سطر صغير (اختياري)"), listOf(phrase, sub)) { v -> if (v[0].isNotBlank()) phrase = v[0]; sub = v[1]; draw() } })
         val img = ReportImage.card(ctx, phrase, sub); bmp = img
         col.addView(ImageView(ctx).apply { setImageBitmap(img); adjustViewBounds = true; contentDescription = "معاينة الصورة" }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = T.dp(ctx, 10) })

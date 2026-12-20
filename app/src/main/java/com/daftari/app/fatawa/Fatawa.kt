@@ -221,7 +221,7 @@ fun fatawaDocs(ctx: Context) {
 
     """.trimIndent()
     box.addView(Ui.body(ctx, text, 13f))
-    android.app.AlertDialog.Builder(ctx)
+    com.daftari.app.ui.design.Dlg.build(ctx)
         .setTitle("توثيق الفتاوى")
         .setView(android.widget.ScrollView(ctx).apply {
             // مساحة سفلية: من غير clipToPadding=false الحشو بيتقص مع الـclip وآخر سطر بيغرق تحت شريط التابات.

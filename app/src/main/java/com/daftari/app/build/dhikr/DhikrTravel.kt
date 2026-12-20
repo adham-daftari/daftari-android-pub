@@ -124,7 +124,7 @@ class DhikrTravel : Fragment() {
         }
         val f = EditText(ctx).apply { hint = "حاجة في التجهيز"; textSize = 15f }
         box.addView(f)
-        android.app.AlertDialog.Builder(ctx).setTitle("تجهيز").setView(box)
+        com.daftari.app.ui.design.Dlg.build(ctx).setTitle("تجهيز").setView(box)
             .setPositiveButton("حفظ") { _, _ ->
                 val v = f.text.toString().trim()
                 if (v.isBlank()) { Toast.makeText(ctx, "اكتب حاجة", Toast.LENGTH_SHORT).show(); return@setPositiveButton }

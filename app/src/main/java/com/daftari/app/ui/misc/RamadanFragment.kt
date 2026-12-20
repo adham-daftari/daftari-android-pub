@@ -36,11 +36,11 @@ class RamadanFragment : Fragment() {
         // وده ماكانش محمي بحاجة — نفس الزوج، حماية على ناحية واحدة.
         b.btnQadaAdd.setOnClickListener {
             if (prefs.qadaFasts >= 30) {
-                android.app.AlertDialog.Builder(requireContext())
+                com.daftari.app.ui.design.Dlg.build(requireContext())
                     .setTitle("الحد الأقصى 30 يومًا").setMessage("لو عندك أيام أكتر، سجّلها على دفعات.")
                     .setPositiveButton("تمام", null).show()
             } else {
-                android.app.AlertDialog.Builder(requireContext())
+                com.daftari.app.ui.design.Dlg.build(requireContext())
                     .setTitle("تضيف يوم قضاء؟")
                     .setPositiveButton("نعم، أضف") { _, _ -> prefs.qadaFasts = (prefs.qadaFasts + 1).coerceAtMost(30); refresh() }
                     .setNegativeButton("إلغاء", null)

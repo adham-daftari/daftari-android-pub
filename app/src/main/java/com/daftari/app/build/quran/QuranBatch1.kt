@@ -172,12 +172,12 @@ class Quran01 : Fragment() {
         val options = ArrayList<String>()
         options.add("+ إضافة قسم")
         items.forEachIndexed { n, s -> options.add("↑ $s") ; if (n < items.size - 1) options.add("↓ $s") ; options.add("✕ $s") }
-        android.app.AlertDialog.Builder(c).setTitle("ترتيب: " + o.optString("name"))
+        com.daftari.app.ui.design.Dlg.build(c).setTitle("ترتيب: " + o.optString("name"))
             .setItems(options.toTypedArray()) { _, which ->
                 if (which == 0) {
                     val missing = catalogue.filter { it !in items }
                     if (missing.isEmpty()) { Q.info(c, "كل الأقسام مضافة", "مفيش قسم ناقص في التخطيط ده."); return@setItems }
-                    android.app.AlertDialog.Builder(c).setTitle("أضف قسم")
+                    com.daftari.app.ui.design.Dlg.build(c).setTitle("أضف قسم")
                         .setItems(missing.toTypedArray()) { _, w ->
                             items.add(missing[w])
                             st.update(id) { it.put("items", JSONArray(items)) }; edit(id)

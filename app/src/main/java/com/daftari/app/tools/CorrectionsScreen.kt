@@ -53,7 +53,7 @@ class CorrectionsScreen : ToolScreen() {
         rc.addView(count)
         rc.addView(Ui.buttonSecondary(ctx, "امسح بلاغاتي") {
             // ما بيمسحش على طول: بيسأل الأول، والإلغاء هو الخيار الافتراضي
-            android.app.AlertDialog.Builder(ctx)
+            com.daftari.app.ui.design.Dlg.build(ctx)
                 .setTitle("متأكد؟")
                 .setMessage("ستُمسح البلاغات من جهازك، ولن تتمكن من استرجاعها.")
                 .setNegativeButton("إلغاء", null)

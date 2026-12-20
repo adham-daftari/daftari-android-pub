@@ -254,7 +254,7 @@ class Sys147 : Fragment() {
             }
             B4.row(c, ps, pr, curName, null)
             ps.getChildAt(ps.childCount - 1).setOnClickListener {
-                android.app.AlertDialog.Builder(c).setTitle("صوت أذان " + pr)
+                com.daftari.app.ui.design.Dlg.build(c).setTitle("صوت أذان " + pr)
                     .setItems(soundNames.toTypedArray()) { _, w ->
                         try { prefs.setAdhanChoice(pr, soundIds[w]) } catch (e: Throwable) { }
                         reload()

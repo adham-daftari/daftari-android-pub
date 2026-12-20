@@ -33,7 +33,7 @@ class PrivacyScreen : ToolScreen() {
         // **بيسأل الأول.** كان بيمسح بضغطة واحدة، و`CorrectionsScreen` بيسأل قبل نفس نوع
         // المسح — نمط واحد للتطبيق، والإلغاء هو الافتراضي.
         l.addView(Ui.button(ctx, "مسح السجل") {
-            android.app.AlertDialog.Builder(ctx)
+            com.daftari.app.ui.design.Dlg.build(ctx)
                 .setTitle("متأكد؟")
                 .setMessage("سيُمسح سجل الأحداث من جهازك، ولن تتمكن من استرجاعه.")
                 .setNegativeButton("إلغاء", null)

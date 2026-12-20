@@ -142,7 +142,7 @@ class DhikrBreathing : Fragment() {
     private fun ask() {
         val ctx = ctx0
         val opts = arrayOf("شهيق 4 / زفير 6", "شهيق 4 / زفير 4", "شهيق 5 / زفير 5", "شهيق 3 / زفير 7")
-        android.app.AlertDialog.Builder(ctx).setTitle("إيقاع التنفس").setItems(opts) { _, w ->
+        com.daftari.app.ui.design.Dlg.build(ctx).setTitle("إيقاع التنفس").setItems(opts) { _, w ->
             when (w) {
                 0 -> { inhale = 4; exhale = 6 }
                 1 -> { inhale = 4; exhale = 4 }
@@ -153,7 +153,7 @@ class DhikrBreathing : Fragment() {
             build()
         }.setNeutralButton("المدة") { _, _ ->
             val ms = arrayOf("1 دقيقة", "3 دقايق", "5 دقايق", "10 دقايق")
-            android.app.AlertDialog.Builder(ctx).setTitle("المدة").setItems(ms) { _, k ->
+            com.daftari.app.ui.design.Dlg.build(ctx).setTitle("المدة").setItems(ms) { _, k ->
                 minutes = intArrayOf(1, 3, 5, 10)[k]
                 running = false
                 build()

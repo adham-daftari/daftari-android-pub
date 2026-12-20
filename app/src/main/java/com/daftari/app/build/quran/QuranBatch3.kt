@@ -157,7 +157,7 @@ class Quran29 : Fragment() {
             val target = all[Random.nextInt(all.size)]
             val options = (all.shuffled().map { it.optString("imlai") }.distinct().take(4)).toMutableList()
             if (target.optString("imlai") !in options) options[options.size - 1] = target.optString("imlai")
-            android.app.AlertDialog.Builder(c)
+            com.daftari.app.ui.design.Dlg.build(c)
                 .setTitle("إيه الإملائي لـ: " + target.optString("uthmani") + "؟")
                 .setItems(options.toTypedArray()) { _, which ->
                     asked++
@@ -199,7 +199,7 @@ class Quran35 : Fragment() {
         col.addView(B4.button(ScopedPalette.b4(c), "لزق أسماء السور (سطر لكل سورة)") {
             val c2 = requireContext()
             val e = android.widget.EditText(c2).apply { hint = "اسم السورة في كل سطر…"; minLines = 8; textSize = 13f }
-            android.app.AlertDialog.Builder(c2).setTitle("أسماء السور").setView(e)
+            com.daftari.app.ui.design.Dlg.build(c2).setTitle("أسماء السور").setView(e)
                 .setPositiveButton("حفظ") { _, _ ->
                     val lines = e.text.toString().split("\n").map { it.trim() }.filter { it.isNotBlank() }
                     if (lines.size == 114) {
@@ -231,7 +231,7 @@ class Quran35 : Fragment() {
             val idx = Random.nextInt(0, 113)
             val answer = names[idx + 1]
             val opts = (listOf(answer) + names.filter { it != answer }.shuffled().take(3)).shuffled()
-            android.app.AlertDialog.Builder(c).setTitle("إيه السورة اللي بعد «" + names[idx] + "»؟")
+            com.daftari.app.ui.design.Dlg.build(c).setTitle("إيه السورة اللي بعد «" + names[idx] + "»؟")
                 .setItems(opts.toTypedArray()) { _, which ->
                     asked++; if (opts[which] == answer) right++
                     q()
@@ -290,7 +290,7 @@ class Quran37 : Fragment() {
                 Q.info(c, "خلصت", "صح: $right من $asked"); return
             }
             val o = items[asked]
-            android.app.AlertDialog.Builder(c).setTitle(o.optString("ref") + "\n" + o.optString("q"))
+            com.daftari.app.ui.design.Dlg.build(c).setTitle(o.optString("ref") + "\n" + o.optString("q"))
                 .setMessage("الإجابة: " + o.optString("a") + "\n\nالمصدر: " + o.optString("source"))
                 .setPositiveButton("عرفت") { _, _ -> asked++; right++; q() }
                 .setNegativeButton("لأ") { _, _ -> asked++; q() }
