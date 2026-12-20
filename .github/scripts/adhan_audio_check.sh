@@ -66,7 +66,9 @@ snap() { # $1 = tag
   grep -oE "mId='adhan[^']*'[^}]*mImportance=[0-9]+[^}]*mSound=[^,]*" "$OUT/$1-notif-full.txt" | head -4 > "$OUT/$1-channels.txt"
   adb shell dumpsys audio 2>/dev/null | grep -E 'STREAM_ALARM|AudioFocus|Audio Focus|usage=USAGE_|streamVolume|zen mode|Ringer mode' | head -30 > "$OUT/$1-audio.txt"
   adb shell dumpsys media.audio_flinger 2>/dev/null | grep -E 'Tracks of which|active' | head -6 > "$OUT/$1-flinger.txt"
-  adb logcat -d -t 900 2>/dev/null | grep -E 'DAFTARI_ADHAN' | tail -14 > "$OUT/$1-log.txt"
+  # ٢٠ ديسمبر ٢٠٢٦ — `ADHAN_PLAY` هو **الدليل الوحيد على الصوت**: `service_start accepted=true`
+  # معناها الخدمة قبلت الطلب بس. لازم السطر ده معاه `state=started` و`dur=` موجب.
+  adb logcat -d -t 900 2>/dev/null | grep -E 'DAFTARI_ADHAN|ADHAN_PLAY' | tail -20 > "$OUT/$1-log.txt"
   adb logcat -d -t 600 2>/dev/null | grep -E 'ForegroundServiceStartNotAllowed|ForegroundServiceDidNotStart|AndroidRuntime.*(FATAL|daftari)|SecurityException' | grep -v 'Background started FGS: Allowed' | tail -6 > "$OUT/$1-crash.txt"
   adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null
   echo "--- $1 ---"; cat "$OUT/$1-activity.txt" "$OUT/$1-log.txt" "$OUT/$1-crash.txt"
@@ -112,10 +114,31 @@ write_prefs on
 state dnd-override
 adb shell cmd notification set_dnd off >/dev/null 2>&1 || adb shell settings put global zen_mode 0 >/dev/null 2>&1
 
+# ٦) بعد إعادة تشغيل الموبايل — هل الإذان لسه بيرن؟ (البث المسجل لازم يفضل بعد الريبوت)
+# ٢٠ ديسمبر ٢٠٢٦ — الحالة دي ما كانتش موجودة، وهي اللي بتكشف لو الـreceiver ضاع بعد الريبوت.
+adb reboot >/dev/null 2>&1
+adb wait-for-device >/dev/null 2>&1
+# استنى البوت يكتمل (sys.boot_completed=1) — بحد أقصى ~٩٠ ثانية
+for i in $(seq 1 45); do
+  bc=$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+  [ "$bc" = "1" ] && break
+  sleep 2
+done
+sleep 6
+write_prefs on
+adb shell appops set com.daftari.app USE_FULL_SCREEN_INTENT allow >/dev/null 2>&1
+state restart
+
 # الحكم: لكل حالة — الشاشة، سطر القرار، الـcrash، والصوت الحي
-for t in deny-fsi allow-fsi silent dnd dnd-override; do
+for t in deny-fsi allow-fsi silent dnd dnd-override restart; do
   {
     if grep -q "com.daftari.app" "$OUT/$t-activity.txt" 2>/dev/null; then echo "$t: screen=APP"; else echo "$t: screen=not-app"; fi
+    # ٢٠ ديسمبر ٢٠٢٦ — دليل الصوت: `ADHAN_PLAY state=started dur=<موجب>`. أي حالة بلا السطر ده = UNMEASURED.
+    if grep -qE 'ADHAN_PLAY.*state=started' "$OUT/$t-log.txt" 2>/dev/null; then
+      echo "$t: play=$(grep -E 'ADHAN_PLAY.*state=started' "$OUT/$t-log.txt" | tail -1 | sed 's/.*ADHAN_PLAY: //')"
+    else
+      echo "$t: play=NO-STARTED-LINE — الصوت مش مقيس"
+    fi
     if grep -q "mayRing=" "$OUT/$t-log.txt" 2>/dev/null; then echo "$t: $(grep 'decide' "$OUT/$t-log.txt" | tail -1 | sed 's/.*DAFTARI_ADHAN: //')"; else echo "$t: NO-DECISION-LOG"; fi
     if grep -q "file=" "$OUT/$t-log.txt" 2>/dev/null; then echo "$t: $(grep 'file=' "$OUT/$t-log.txt" | tail -1 | sed 's/.*DAFTARI_ADHAN: //')"; else echo "$t: NO-FILE-LOG"; fi
     # ٢٠ ديسمبر ٢٠٢٦ — `AdhanPlayService` كان في فلتر الأعطال، فسطر

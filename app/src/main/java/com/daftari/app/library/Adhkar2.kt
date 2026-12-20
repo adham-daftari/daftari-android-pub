@@ -65,6 +65,14 @@ object Adhkar2 {
         val grade: String = "",
         val grader: String = "",
         /**
+         * ٢٠ ديسمبر ٢٠٢٦ — نوع المدخل من البيانات (`entry_type`): `hadith` · `narration` · `ruling`
+         * · `athar`. **الأثر مش حديث ضعيف** — الأثر الموقوف على صحابي أو قول تابعي نوع تاني
+         * خالص، وعرضه بدرجة حديث غلط في التصنيف مش نقص في الدرجة.
+         */
+        val entryType: String = "",
+        /** قائل الأثر (`athar_by`) — «الحسن البصري» · «عبد الله بن الزبير». */
+        val atharBy: String = "",
+        /**
          * ٢٠ ديسمبر ٢٠٢٦ — **كل** الأحكام على الذكر لما يكون فيه خلاف. `hisn-209` عليه
          * تلاتة (حسن — الألباني · ضعيف — دار السلام · لم يصح — ابن العربي)، ولو الشاشة
          * كتبت واحد بس يبقى اختارت نيابة عن المستخدم. الترتيب زي ما وصل بالحرف —
@@ -230,6 +238,8 @@ object Adhkar2 {
                             countNote = cleanText(e.optString("count_note")),
                             grade = cleanText(e.optString("grade")),
                             grader = cleanText(e.optString("grader")),
+                            entryType = cleanText(e.optString("entry_type")),
+                            atharBy = cleanText(e.optString("athar_by")),
                             quranSpans = buildList {
                                 val sa = e.optJSONArray("quran_spans") ?: return@buildList
                                 for (k in 0 until sa.length()) {

@@ -324,7 +324,12 @@ class AdhkarBabScreen : Fragment() {
             //   بخط واضح مش باهت، لأنها معلومة المستخدم بيبني عليها.
             // ٢٠ ديسمبر ٢٠٢٦ — الخلاف على الذكر: كل حكم بقائله، والترتيب زي ما وصل.
             // «حسن — الألباني · ضعيف — دار السلام» كفاية، ومفيش سطر شرح ولا ترجيح.
-            val gradeLine = when {
+            // ٢٠ ديسمبر ٢٠٢٦ — الأثر نوع مستقل، مش درجة. الموقوف على صحابي أو قول تابعي
+            // ما يتعرضش كحديث بدرجة، ولا كحديث ضعيف: «أثر — قائله» بلون محايد.
+            val isAthar = e.entryType.equals("athar", ignoreCase = true)
+            val gradeLine = if (isAthar) {
+                "أثر — " + e.atharBy.ifBlank { "القائل مش مذكور في المصدر" }
+            } else when {
                 e.rulings.size > 1 -> e.rulings.joinToString(" · ") { it.grade + " — " + it.by }
                 e.source.contains("البخاري") || e.source.contains("مسلم") -> ""
                 e.rulings.size == 1 -> e.rulings[0].grade + " — " + e.rulings[0].by
@@ -336,13 +341,21 @@ class AdhkarBabScreen : Fragment() {
                 // ٢٠ ديسمبر ٢٠٢٦ — «ضعيف» كانت بتتقرا زي «صحيح» بالظبط (نفس اللون ونفس الحجم).
                 // التصنيف على نوع الدرجة (`GradeKind`)، والتمييز بتوكن `error` الموجود في اللوحة
                 // **وبعلامة نصية** معاه — اللون لوحده مش كفاية. مفيش لون جديد ومفيش تكبير خط.
-                val weak = e.rulings.any { GradeKind.of(it.grade) == GradeKind.Kind.WEAK } ||
-                    GradeKind.of(e.grade) == GradeKind.Kind.WEAK
+                val weak = !isAthar && (e.rulings.any { GradeKind.of(it.grade) == GradeKind.Kind.WEAK } ||
+                    GradeKind.of(e.grade) == GradeKind.Kind.WEAK)
                 card.addView(TextView(ctx).apply {
                     text = GradeKind.marker(if (weak) GradeKind.Kind.WEAK else GradeKind.Kind.OTHER) + gradeLine
                     textSize = 11f
                     gravity = Gravity.RIGHT
-                    setTextColor(ctx.resources.getColor(if (weak) R.color.error else R.color.heading, null))
+                    setTextColor(
+                        ctx.resources.getColor(
+                            when {
+                                isAthar -> R.color.muted
+                                weak -> R.color.error
+                                else -> R.color.heading
+                            }, null
+                        )
+                    )
                     setPadding(0, dp(2), 0, 0)
                 })
             }
