@@ -92,6 +92,11 @@ jobs:
 
       # لحد ما تدخل ريبو المحتوى. المحتوى بيكسب لو موجود، والعدّاد بيطبع في كل بناء.
 
+      # ٢٠٢٦/١٢/٢٠ — سيلف تست للجسر قبل تشغيله: «الفاضي ما يكسبش». أربع حالات
+      # (صفر بايت · items فاضية · محتوى حقيقي · dict بلا items) — قاعدة بلا تست = قاعدة مش مضمونة.
+      - name: Asset bridge selftest
+        run: python3 .github/scripts/apply_asset_bridge.py --selftest
+
       - name: Apply asset bridge (content lag)
 
         run: python3 .github/scripts/apply_asset_bridge.py
