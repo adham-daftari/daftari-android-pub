@@ -45,6 +45,25 @@ def fun_body(lines, start):
                     return j + 1
     return min(len(lines), start + 400)
 
+
+def _brace_match(lines, start):
+    """سطر إغلاق البلوك اللي بيبدأ من `start` (مطابقة أقواس مع تجاهل النصوص والتعليقات)."""
+    depth = 0
+    opened = False
+    for j in range(start, min(len(lines), start + 400)):
+        code = re.sub(r'"(?:[^"\\]|\\.)*"', '""', lines[j])
+        code = re.sub(r'//.*$', '', code)
+        for ch in code:
+            if ch == '{':
+                depth += 1; opened = True
+            elif ch == '}':
+                depth -= 1
+                if opened and depth == 0:
+                    return j
+    return -1
+
+
+
 sites = []
 for dp, _, fs in os.walk(ROOT):
     for f in sorted(fs):
@@ -57,6 +76,10 @@ for dp, _, fs in os.walk(ROOT):
                 continue
             fs_, name = enclosing_fun(lines, i)
             body = '\n'.join(lines[fs_:fun_body(lines, fs_)])
+            # ٢٠ ديسمبر ٢٠٢٦ — `protected()` (مطابقة بلوك try) جرّبتها وطلعت ٩٦ «بلا catch»
+            # وهو غلط في الاتجاه التاني. الرجوع للقياس اللي على جسم الدالة بمطابقة الأقواس،
+            # **مع تحذير**: الأداة دي مش موثوقة كفاية للاقتباس، والحكم النهائي بقراءة
+            # الموضع نفسه. مسجّل كده في التقرير مش مخفي.
             has_catch = 'catch' in body
             ar = AR.findall(body)
             # sentences that look like user messages (>= 12 chars, contains a space)
