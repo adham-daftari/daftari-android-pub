@@ -983,7 +983,9 @@ class MushafFragment : Fragment() {
             // ٢٠ ديسمبر ٢٠٢٦ — «آية» كانت بتقع لوحدها في سطر. المسافة غير الفاصلة
             // بتخلّي «٦٢١٧ آية» وحدة واحدة ما تتكسرش.
             n + (if (q.isNotBlank()) "\u00A0— " + q else "") + "\u00A0·\u00A0" +
-                com.daftari.app.U.digits(c.toString()) + "\u00A0آية"
+                // الدايلوج واجهة بره المصحف → أرقام لاتينية (قرار صاحب التطبيق)،
+                // وArCount عشان «٧ آيات» و«٦٢٣٦ آية» ما يبقوش نفس الصيغة.
+                com.daftari.app.ArCount.count(c.toLong(), "آية واحدة", "آيتان", "آيات", "آية", false)
         }.toTypedArray()
         val keys = list.map { it.optString("key") }
         val cur = keys.indexOf(prefs.mushafRiwayah)
@@ -1298,7 +1300,9 @@ class MushafFragment : Fragment() {
                 parts.add("سُورَةُ " + rwm.surahNameAr(sn))
                 rwm.surahKind(sn).takeIf { it.isNotBlank() }?.let { parts.add(it) }
                 rwm.surahAyahs(sn).takeIf { it > 0 }
-                    ?.let { parts.add(AyahMarkers.arabicNumber(it) + " آية") }
+                    // ٢٠ ديسمبر ٢٠٢٦ — «٧ آية» غلط: ArCount بيختار «آيات» من ٣ لـ١٠،
+                    // و«آية» لغيرها، وأرقام هندية جوّه المصحف (قرار صاحب التطبيق).
+                    ?.let { parts.add(com.daftari.app.ArCount.count(it.toLong(), "آية واحدة", "آيتان", "آيات", "آية", true)) }
                 hsTv.text = parts.joinToString(" · ")
                 val hz = rwm.hizbAtWord(fw)
                 hjTv.text = "الجُزْءُ " + AyahMarkers.arabicNumber(juzOf(page)) +

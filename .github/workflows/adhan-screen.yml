@@ -16,6 +16,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # ٢٠ ديسمبر ٢٠٢٦ — بوابة BUILD_RED: مفيش لقطات ولا قياس على كوميت البناء فيه أحمر.
+      - name: Build must be green
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 .github/scripts/require_green_build.py
       - name: Resolve content revision
         id: content
         env:

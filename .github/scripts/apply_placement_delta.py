@@ -29,6 +29,8 @@ for s in delta.get('screens', []):
 if added:
     with open(TARGET, 'w', encoding='utf-8') as f:
         json.dump(js, f, ensure_ascii=False, indent=1)
+    print('PLACEMENT_BRIDGE added=%d source=repo — %s' % (len(added), ', '.join(added)))
     print('PLACEMENT_DELTA=ADDED %d: %s' % (len(added), ', '.join(added)))
 else:
+    print('PLACEMENT_BRIDGE added=0 source=content — المحتوى فيه السطور، الجسر مش مستخدم.')
     print('PLACEMENT_DELTA=ALREADY_PRESENT — المحتوى فيه السطور، مفيش تعديل.')

@@ -23,6 +23,11 @@ jobs:
       # ١٩ ديسمبر ٢٠٢٦ — المحتوى (كتب · تفاسير · نص المصحف · صور الصفحات) **مش في الريبو ده**.
       # مصدره ريبو خاص (`daftari-data`) وبيتسحب هنا بمفتاح قراءة فقط مخزّن كـsecret.
       # المفتاح عمره ما بيطبع: مفيش `set -x` ولا `echo` على المتغيّر.
+      # ٢٠ ديسمبر ٢٠٢٦ — بوابة BUILD_RED: مفيش لقطات ولا قياس على كوميت البناء فيه أحمر.
+      - name: Build must be green
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 .github/scripts/require_green_build.py
       - name: Resolve content revision
         id: content
         env:
