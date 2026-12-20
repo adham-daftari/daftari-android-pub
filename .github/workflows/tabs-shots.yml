@@ -5,7 +5,14 @@ name: Tabs shots
 permissions:
   contents: write
 
+# ٢٠ ديسمبر ٢٠٢٦ — اللقطات بقت تيجي لوحدها: أول ما «Unit tests» تخلص بنجاح على main،
+# البوابة (`require_green_build.py`) بتتأكد إن الحوارس خضرا على نفس البصمة، والجولة بتبدأ.
+# مفيش خطوة بشرية في الدورة: push → حوارس+اختبارات → لقطات.
 on:
+  workflow_run:
+    workflows: ["Unit tests"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -14,13 +21,22 @@ concurrency:
 
 jobs:
   build:
+    # مع `workflow_run` بنشتغل بس لو اللي فتحنا خلّص بنجاح. أي فشل في الاختبارات
+    # معناه مفيش لقطات — مش لقطات على كود أحمر.
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
+      # مع `workflow_run` الـcheckout لازم يكون على بصمة اللي فتح الجولة، مش على رأس الفرع.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
       - name: Build must be green
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # البوابة بتقرا GATE_SHA الأول — مع workflow_run الـGITHUB_SHA بيبقى رأس الفرع
+          # مش البصمة اللي فتحت الجولة، وساعتها البوابة بتفحص كوميت تاني.
+          GATE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         run: python3 .github/scripts/require_green_build.py
 
       - name: Resolve content revision
