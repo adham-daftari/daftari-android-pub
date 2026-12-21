@@ -1424,9 +1424,12 @@ class MushafFragment : Fragment() {
      * `spreadOff` بيتحط من قياس الرسم الحقيقي (renderLines) لا من تخمين المقاس.
      */
     private var spreadOff = false
-    private fun isSpread(): Boolean = try {
-        !spreadOff && resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE
-    } catch (e: Throwable) { false }
+    // ٢١ ديسمبر ٢٠٢٦ — قرار المدير النهائي: **الافتراش الأفقي اتشال**. صفحتين جنب بعض
+    // على طول ١٠٨٠ بكسل معناها خط أصغر من المقروء — ومش هندفّع القراية تمن للشكل.
+    // الأفقي بقى **صفحة واحدة** تاخد أكبر مقاس بيدخل كامل (أرضية ١٤sp)، ولو ١٥ سطر
+    // مش داخلين على ١٤ بتتمرّر رأسيًا كاملة — مفيش قطع ومفيش تشكيل مسحوق.
+    // الرأسي زي ما هو: ١٨sp وصفحة كاملة.
+    private fun isSpread(): Boolean = false
     private fun perItem(): Int = if (isSpread()) 2 else 1
     private fun idxOf(page: Int): Int = (page - 1) / perItem()
     private fun pagerItems(): Int = (PAGES_TOTAL + perItem() - 1) / perItem()
