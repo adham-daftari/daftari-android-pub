@@ -178,10 +178,30 @@ object B4 {
         return (hi + 0.05) / (lo + 0.05)
     }
 
-    /** اللون اللي يبان على [bg]: المفضّل لو تباينه ≥ 4.5، وإلا كريمي/حبر حسب سطوع الخلفية. */
-    fun fgOn(c: Context, bg: Int, preferred: Int): Int =
-        if (contrastOf(preferred, bg) >= 4.5) preferred
-        else if (lumOf(bg) < 0.35) cream(c) else ink(c)
+    /**
+     * اللون اللي يبان على [bg]: المفضّل لو تباينه ≥ 4.5، وإلا أعلى تباين من المرشّحين.
+     *
+     * ٢١ ديسمبر ٢٠٢٦ — **الوضع الليلي كسر الفكرة القديمة.** كانت بترجع `cream(c)` لو
+     * الخلفية غامقة، وفي `values-night` الـ`cream` نفسه غامق (`c_card` = #1B1815) —
+     * يعني الاختيار كان بيرجع لون غامق على خلفية غامقة. الأرقام اللي بلّغ عنها المراجع:
+     * زر ممتلئ #1B1815 على #14211C = **1.06:1**، وشريحة #1B1815 على #12100E = 1.07:1.
+     * فبقى فيه مرشّحين ثابتين (فاتح وغامق) بيتنافسوا بالتباين مع ألوان النظام — الأعلى
+     * بيفوز، فالنهاري زي ما هو والليلي بيتصلح من نفسه.
+     */
+    private const val FG_LIGHT = 0xFFF8F1E0.toInt()
+    private const val FG_DARK = 0xFF1B2436.toInt()
+
+    fun fgOn(c: Context, bg: Int, preferred: Int): Int {
+        if (contrastOf(preferred, bg) >= 4.5) return preferred
+        val candidates = intArrayOf(cream(c), ink(c), FG_LIGHT, FG_DARK)
+        var best = candidates[0]
+        var bestRatio = contrastOf(best, bg)
+        for (k in candidates) {
+            val r = contrastOf(k, bg)
+            if (r > bestRatio) { best = k; bestRatio = r }
+        }
+        return best
+    }
 
     fun circle(c: Context, glyph: String, size: Int = 44, fill: Int = blue(c), glyphColor: Int = gold(c), p: Pal = Pal.OLD): TextView =
         TextView(c).apply {
@@ -235,7 +255,9 @@ object B4 {
     }
 
     fun pill(c: Context, s: String, on: Boolean = false, small: Boolean = false): TextView =
-        text(c, s, if (small) 11f else 12.5f, if (on) cream(c) else onNavySoft(c), bold = true).apply {
+        // ٣٥ موضع. نفس العيب: `cream` على `blue` بيبقى 1.06:1 في الليلي.
+        text(c, s, if (small) 11f else 12.5f,
+            if (on) fgOn(c, blue(c), cream(c)) else onNavySoft(c), bold = true).apply {
             gravity = Gravity.CENTER
             background = if (on) rounded(c, blue(c), 14) else rounded(c, navy(c), 14, gold(c))
             setPadding(dp(c, 14), dp(c, 7), dp(c, 14), dp(c, 7))
@@ -254,7 +276,9 @@ object B4 {
     }
 
     fun button(c: Context, s: String, filled: Boolean = true, onClick: (() -> Unit)? = null): TextView =
-        text(c, s, 15f, cream(c), bold = true).apply {
+        // ٢١ ديسمبر ٢٠٢٦ — ٤٠١ موضع. `cream` على `blue` = 9.89:1 نهاري، و**1.06:1** ليلي
+        // (الاتنين بيبقوا شبه أسود). بقى يمرّ على `fgOn` فبيختار اللي يبان فعلًا.
+        text(c, s, 15f, fgOn(c, if (filled) blue(c) else c.getColor(R.color.c_0b2a1f), cream(c)), bold = true).apply {
             gravity = Gravity.CENTER
             background = if (filled) rounded(c, blue(c), 18) else rounded(c, c.getColor(R.color.c_0b2a1f), 18, gold(c))
             setPadding(dp(c, 14), dp(c, 14), dp(c, 14), dp(c, 14))
@@ -300,7 +324,10 @@ object B4 {
         }
     }
 
-    fun chip(c: Context, s: String, on: Boolean): TextView = text(c, s, 12.5f, if (on) ink(c) else cream(c), bold = true).apply {
+    fun chip(c: Context, s: String, on: Boolean): TextView =
+        // ٦ مواضع. `cream` على `navy` = 16.58:1 نهاري و1.07:1 ليلي.
+        text(c, s, 12.5f,
+            if (on) fgOn(c, cream(c), ink(c)) else fgOn(c, navy(c), cream(c)), bold = true).apply {
         gravity = Gravity.CENTER
         background = if (on) rounded(c, cream(c), 16) else rounded(c, navy(c), 16, gold(c))
         setPadding(dp(c, 14), dp(c, 8), dp(c, 14), dp(c, 8))
@@ -311,7 +338,7 @@ object B4 {
         val row = hrow(c)
         items.forEachIndexed { i, s ->
             val on = i == selected
-            row.addView(text(c, s, 11.5f, if (on) cream(c) else muted(c), bold = on).apply {
+            row.addView(text(c, s, 11.5f, if (on) fgOn(c, blue(c), cream(c)) else muted(c), bold = on).apply {
                 gravity = Gravity.CENTER
                 background = if (on) rounded(c, blue(c), 10) else rounded(c, c.getColor(com.daftari.app.R.color.c_e8e1d4), 10)
                 setPadding(dp(c, 10), dp(c, 6), dp(c, 10), dp(c, 6))

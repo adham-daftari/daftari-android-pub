@@ -227,6 +227,20 @@ print('BLANK_%s texts=%d longest=%d empty_msg=%s head=%s' % (
 PY
 done
 
+echo "=== ٣.٦) الوضع الليلي: زرار ممتلئ وحبّة مختارة ==="
+# ٢١ ديسمبر ٢٠٢٦ — مفيش ولا لقطة ليلية لشاشة B4 في أي جولة. `button` و`pill` و`chip`
+# كانوا بيفترضوا إن «cream» فاتح، وفي `values-night` هو نفسه غامق — يعني زر ممتلئ
+# بتباين 1.06:1. اللقطة دي بتقيس الليلي بنفس طريقة النهاري.
+adb shell cmd uimode night yes >/dev/null 2>&1
+sleep 3
+open_route Quran46Dash
+sleep 25
+adb exec-out screencap -p > "$OUT/night-quran46dash.png"
+dump_ui "$OUT/night-quran46dash.xml"
+adb shell cmd uimode night no >/dev/null 2>&1
+sleep 2
+echo "NIGHT_SHOT=night-quran46dash.png"
+
 echo "=== ٤) منتقي الروايات: المتاح بعينه، ومفيش صف لوهم ==="
 # الهوك `--es pick riwayah` بيفتح المنتقي مباشرة (MushafFragment.kt:196) — مفيش دوس أعمى.
 adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
