@@ -1526,7 +1526,12 @@ class MushafFragment : Fragment() {
             // ٢١ ديسمبر ٢٠٢٦ — الشاشة المستضافة (التدبر) مابتعرضش مفتاح ألوان التجويد:
             // المفتاح بياكل ٣ سطور من طول الصفحة جوّه كارت التدبر، واللقطة أثبتت إنه
             // بيلفّ على ٣ سطور ويدخل في النص. المفتاح مكانه شاشة المصحف، مش هنا.
-            if (prefs.tajweedColors && !embedded()) {
+            // ٢١ ديسمبر ٢٠٢٦ — **ومفتاح ألوان مش موجودة مايتعرضش.** مسار الأسطر
+            // (`MushafLineView`) بيرسم بالـCanvas ومالوش تلوين تجويد خالص، فاللقطة كانت
+            // بتوري مفتاح ٦ ألوان والنص أسود. الشرط بقى: المفتاح يظهر **بس** في المسار
+            // اللي بيلوّن فعلًا (مسار النص: طبعة بلا أسطر مطبوعة زي قنبل). لما
+            // `MushafLineView` يتعلم يلوّن، الشرط بيتشال بسطر واحد.
+            if (prefs.tajweedColors && !embedded() && riwayah?.hasPrintedLines != true) {
                 val sb = SpannableStringBuilder()
                 for (entry in TajweedStore.RULES.values) {
                     val st = sb.length; sb.append("● " + entry.first + "   ")

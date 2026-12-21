@@ -109,6 +109,18 @@ while [ "$n" -lt 8 ]; do
 done
 adb exec-out screencap -p > "$OUT/tadabbur-page1-bottom.png"
 
+echo "=== ٢.٥) FIT_CHECK لصفحة التدبر — من اللوج، مش من اللقطة"
+# ٢١ ديسمبر ٢٠٢٦ — الوالد طلب رقم `fits` لصفحة التدبر. الرقم بيتطبع من
+# `DAFTARI_FITFINAL` في MushafFragment (drawn_h/avail_h/fits)، والجولة دي ما كانتش
+# بتلمّ اللوج خالص. بنلمّه من أول الجولة لآخرها ونطبع آخر سطر للصفحة.
+adb logcat -d -t 20000 2>/dev/null | grep -E "DAFTARI_FITFINAL|DAFTARI_LINES" | tail -4 > "$OUT/fit.txt"
+if [ -s "$OUT/fit.txt" ]; then
+  cat "$OUT/fit.txt"
+  if grep -q "fits=true" "$OUT/fit.txt"; then echo "FIT_CHECK=OK"; else echo "FIT_CHECK=BAD"; fi
+else
+  echo "FIT_CHECK=NO_LOG (مفيش DAFTARI_FITFINAL في اللوج)"
+fi
+
 echo "=== ٣) الحارس على شجرة الصفحة: لازم يعدّي"
 python3 .github/scripts/check_tadabbur.py "$OUT"/tadabbur-page1-*.xml > "$OUT/guard-page.txt" 2>&1
 GRC=$?

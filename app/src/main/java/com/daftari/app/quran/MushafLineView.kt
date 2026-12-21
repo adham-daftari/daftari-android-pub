@@ -105,8 +105,14 @@ class MushafLineView(ctx: Context) : View(ctx) {
         roseRect.height().toFloat().coerceAtLeast(1f)
     } catch (e: Throwable) { 100f }
 
-    /** خانة العلامة = قطر الوردة = ١٫١٥× ارتفاع السطر. */
-    private fun markerWidth(): Float = lineHeight * 1.15f
+    /** خانة العلامة = قطر الوردة.
+     * ٢١ ديسمبر ٢٠٢٦ — **القياس على البكسل، مش على الـpaint.** الوردة كانت ١٫١٥× ارتفاع
+     * السطر، وقيست من اللقطة (صفحة ٣، ١٠٨٠ عرض): **٩٩×١٠١px = ٩٫١٧٪ من عرض الشاشة**،
+     * ورقمها ١٠px = **٠٫٩٣٪**. مرجع ترتيل: الوردة ٨٥px/٢٠٤٨ = **٤٫١٥٪** والرقم ٢١px =
+     * **١٫٠٣٪** — يعني **الوردة كانت ٢٫٢× أكبر من المرجع والرقم حجمه صح**، والنسبة كانت
+     * ٠٫١٠ بدل ٠٫٢٥. قرار صاحب التطبيق: الوردة **٠٫٦×** والرقم يوصل النسبة **٠٫٢٥**.
+     */
+    private fun markerWidth(): Float = lineHeight * 0.69f
 
     private fun splitMarker(w: String): Pair<String, String> {
         val i = w.lastIndexOf('\u06DD')
@@ -138,12 +144,14 @@ class MushafLineView(ctx: Context) : View(ctx) {
         rosePaint.getTextBounds("\u06DD", 0, 1, roseRect)
         canvas.drawText("\u06DD", cx - roseRect.exactCenterX(), cy - roseRect.exactCenterY(), rosePaint)
         // ٢١ ديسمبر ٢٠٢٦ — **قرار صاحب التطبيق:** الرقم جوّا الوردة يتقري. كان ٠٫٤٢ من
-        // حجم الخط (~٣٦٪ من قطر الوردة) وده صغير. بقى **٠٫٦٢** بسقف عرض ٠٫٧٢ من خانة
-        // الوردة، وبوزن أوضح (fake bold) — والوردة نفسها ما اتغيرتش.
+        // حجم الخط (~٣٦٪ من قطر الوردة) وده صغير، وبعدها ٠٫٦٢ — وقياس اللقطة قال إن
+        // النسبة لسه ٠٫١٠ لأن الوردة هي اللي كبيرة. الوردة بقت ٠٫٦× (فوق)، والرقم بقى
+        // **٠٫٩٤** من حجم الخط عشان يوصل **~١٥px مقابل وردة ~٦٠px = ٠٫٢٥** — والرقم
+        // بالبكسل هو الحكم، مش قيمة الـpaint.
         val saved = paint.textSize
         val wasBold = paint.isFakeBoldText
         paint.isFakeBoldText = true
-        var dSize = saved * 0.62f
+        var dSize = saved * 0.94f
         paint.textSize = dSize
         var dw = paint.measureText(d)
         val maxW = slot * 0.72f
