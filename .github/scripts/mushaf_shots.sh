@@ -241,10 +241,20 @@ route_shot sabha-fit SabhaFragment
 # ---------- ٢٠ ديسمبر ٢٠٢٦) شاشة «القرآن تدبر وعمل»: صفحة ١ من الكتاب ----------
 # الفحص من الشجرة (uiautomator) مش من اللقطة: الترتيب هو المطلوب، والترتيب بيتقاس.
 route_shot tadabbur-p1 TadabburFragment
-# ٢١ ديسمبر ٢٠٢٦ — المقدمة بتظهر أول تشغيل وبتحجب الشاشة، فالحارس كان بيشوف الـdialog
-# ويقول «الأقسام ناقصة» — وهو مش ناقص. بنقفل المقدمة الأول (زرار «تم»)، وبعدين نفحص.
-dump_ui "$OUT/tadabbur-intro.xml" 2>/dev/null || true
-TAD_XY=$(python3 - "$OUT/tadabbur-intro.xml" <<'PYT'
+# ٢١ ديسمبر ٢٠٢٦ — **فشل حقيقي في الجولة 50763924049:** المقدمة ظهرت **بعد** ما route_shot
+# صوّر ورمى الشجرة، فالشجرة كانت الصفحة واللقطة كانت الحوار، وخطوة القفل طلعت
+# `TADABBUR_INTRO=not_present` وسابت الحوار مفتوح. الحل: نستنى، نقفل، نتأكد، ونعيد
+# التقاط اللقطة والشجرة بعد القفل.
+closed=0
+for try in 1 2 3 4; do
+  sleep 3
+  dump_ui "$OUT/tadabbur-intro.xml" 2>/dev/null || true
+  if ! grep -q 'عن المشروع' "$OUT/tadabbur-intro.xml" 2>/dev/null; then
+    echo "TADABBUR_INTRO=not_present try=$try"
+    [ "$try" -ge 3 ] && break
+    continue
+  fi
+  TAD_XY=$(python3 - "$OUT/tadabbur-intro.xml" <<'PYT'
 import re, sys
 try:
     s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
@@ -258,13 +268,19 @@ for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]
 print(f"{best[0]} {best[1]}" if best else '')
 PYT
 )
-if [ -n "$TAD_XY" ]; then
-  adb shell input tap ${TAD_XY% *} ${TAD_XY#* } >/dev/null 2>&1
-  echo "TADABBUR_INTRO=closed at $TAD_XY"
-  sleep 3
-else
-  echo "TADABBUR_INTRO=not_present"
-fi
+  if [ -n "$TAD_XY" ]; then
+    adb shell input tap ${TAD_XY% *} ${TAD_XY#* } >/dev/null 2>&1
+    echo "TADABBUR_INTRO=tapped at $TAD_XY try=$try"
+    sleep 2
+    dump_ui "$OUT/tadabbur-intro-after.xml" 2>/dev/null || true
+    if ! grep -q 'عن المشروع' "$OUT/tadabbur-intro-after.xml" 2>/dev/null; then closed=1; echo "TADABBUR_INTRO=closed"; break; fi
+  else
+    echo "TADABBUR_INTRO=no_tam_button try=$try"
+  fi
+done
+adb exec-out screencap -p > "$OUT/tadabbur-p1.png"
+dump_ui "$OUT/tadabbur-p1.xml"
+echo "TADABBUR_INTRO_CLOSED=$closed"
 # ٢٠ ديسمبر ٢٠٢٦ — «الأقسام مش موجودة» كانت غلطة فحص مش غلطة شاشة: الشجرة فيها
 # اللي على الشاشة بس، والأقسام (معاني الكلمات · العمل بالآيات · التوجيهات) تحت الطية.
 # بنمرّر ونجمع الشجر في ملف واحد، والحكم في الآخر على المجموع — والترتيب محفوظ.

@@ -111,7 +111,8 @@ class Quran30 : Fragment() {
         val mapPages = Q2.pageCount(c)
         val days = (W.get(c, "q30_days", "30").toIntOrNull() ?: 30).coerceIn(1, 365)
         val start = W.get(c, "q30_start", Q2.today())
-        val perDay = (total + days - 1) / days
+        // ٢١ ديسمبر ٢٠٢٦ — perDay من الوحدة، والجدول بعدد الأيام بالظبط (كان ٢٩ من ٣٠).
+        val perDay = Qa030Cycle.perDay(total, days)
 
         val s = Q.section(c, col, "الدورة", "ختم المصحف مراجعةً", "◷")
         Q.kv(c, s, "إجمالي الصفحات", Q2.n(c, total), bold = true)
@@ -138,15 +139,16 @@ class Quran30 : Fragment() {
 
         val table = Q.section(c, col, "الجدول", "يوم بيوم من البداية", "▦")
         B4.tableHead(c, table, listOf("اليوم", "التاريخ", "الصفحات"))
-        var cur = 1
         var d = try { java.time.LocalDate.parse(start) } catch (e: Throwable) { java.time.LocalDate.now() }
-        var guard = 0
-        while (cur <= total && guard < 400) {
-            val end = (cur + perDay - 1).coerceAtMost(total)
-            B4.tableRow(c, table, listOf(Q2.n(c, guard + 1), Q2.t(c, d.toString()), Q2.n(c, cur) + " – " + Q2.n(c, end)))
-            cur = end + 1; d = d.plusDays(1); guard++
+        val plan = Qa030Cycle.plan(total, days)
+        plan.forEach { day ->
+            B4.tableRow(c, table, listOf(
+                Q2.n(c, day.index), Q2.t(c, d.toString()),
+                if (day.empty) "—" else Q2.n(c, day.fromPage) + " – " + Q2.n(c, day.toPage)
+            ))
+            d = d.plusDays(1)
         }
-        if (guard >= 400) Q.note(c, table, "الجدول اتقصّر عند 400 يوم — قلّل الأيام أو زوّد الصفحات اليومية.")
+        if (plan.size < days) Q.note(c, table, "الجدول معروض عند " + Q2.n(c, plan.size) + " يوم من " + Q2.n(c, days) + " — الباقي مش بيتقصّر، بس الشاشة ما بترسمش أكتر من 400 صف.")
         B4.footer(c, col, "الجدول محسوب على الجهاز من الصفحات والأيام")
     }
 
@@ -353,20 +355,21 @@ class Quran34 : Fragment() {
         val speed = (W.get(c, "q34_speed", "3").toIntOrNull() ?: 3).coerceIn(1, 30)
         val newPct = (W.get(c, "q34_new", "40").toIntOrNull() ?: 40).coerceIn(0, 100)
         val nearPct = (W.get(c, "q34_near", "40").toIntOrNull() ?: 40).coerceIn(0, 100)
-        val farPct = (100 - newPct - nearPct).coerceAtLeast(0)
-
+        // ٢١ ديسمبر ٢٠٢٦ — القسمة والنسب من الوحدة: مجموع الأقسام = الطاقة بالظبط
+        // (كان ٢١ آية تطلع ٢٠)، والنسب بتتطبيع فمفيش سطر بيقول ١٢٠٪.
         val totalAyahs = mins * speed
-        val nw = totalAyahs * newPct / 100
-        val nr = totalAyahs * nearPct / 100
-        val fr = totalAyahs * farPct / 100
-        val juzAyahs = 200
-        val daysPerJuz = if (nw > 0) (juzAyahs + nw - 1) / nw else 0
+        val split = Qa034Budget.split(totalAyahs, newPct, nearPct)
+        val (nPct, rPct, fPct) = Qa034Budget.normalize(newPct, nearPct)
+        val nw = split.newAyahs
+        val nr = split.nearAyahs
+        val fr = split.farAyahs
+        val daysPerJuz = Qa034Budget.daysPerJuz(200, nw)
 
         val s = Q.section(c, col, "الميزانية", "توزيع وقت الحفظ", "◷")
         Q.kv(c, s, "دقايق اليوم", Q2.n(c, mins), bold = true)
         Q.kv(c, s, "آيات في الدقيقة", Q2.n(c, speed), bold = true)
         Q.kv(c, s, "طاقة اليوم", Q2.n(c, totalAyahs) + " آية", bold = true, color = B4.gold(c))
-        Q.kv(c, s, "التقسيم", Q2.n(c, newPct) + "% جديد · " + Q2.n(c, nearPct) + "% قريب · " + Q2.n(c, farPct) + "% بعيد")
+        Q.kv(c, s, "التقسيم", Q2.n(c, nPct) + "% جديد · " + Q2.n(c, rPct) + "% قريب · " + Q2.n(c, fPct) + "% بعيد")
         val row = B4.hrow(c).apply { setPadding(0, B4.dp(c, 8), 0, 0) }
         listOf(15, 30, 45, 60).forEach { m ->
             B4.addW(row, Q.chip(c, Q2.n(c, m) + " د", mins == m) {

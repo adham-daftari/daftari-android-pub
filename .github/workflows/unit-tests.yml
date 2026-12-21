@@ -308,5 +308,10 @@ jobs:
             --tests "com.daftari.app.AdhkarTitleCollisionTest" \
             --tests "com.daftari.app.GradeKindTest"
 
+      # ٢١ ديسمبر ٢٠٢٦ — تقرير فهرس الروايات: كان السكربت في الشجرة ومحدش بينادي عليه،
+      # فالكتالوج ماكانش بيطلع رقم في أي جولة. بيطبع الأعداد ويحمر لو الفهرس ناقص.
+      - name: Riwayat catalog report
+        run: python3 tools/verify/riwayat_catalog_report.py
+
       - name: Content counts gate
         run: echo "CONTENT_COUNTS=OK"

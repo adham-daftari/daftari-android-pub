@@ -108,7 +108,6 @@ class TadabburFragment : Fragment() {
         }
         cols.addView(contentCol, LinearLayout.LayoutParams(0, -2, 0.47f).apply { marginEnd = dp(7) })
         cols.addView(stopsCol, LinearLayout.LayoutParams(0, -2, 0.53f))
-        pageBox.addView(cols)
 
         // ٢) صفحة المصحف أعلى عمود المحتوى — نفس المحرك (child fragment)، ومفيش أي حاجة من
         // رسمه بتتعاد هنا. معرّف ثابت من الموارد (مش generateViewId): بعد اللف
@@ -118,16 +117,24 @@ class TadabburFragment : Fragment() {
         // عليها هنا خط المصحف بيصغر ٣٣٪ (الصفحة بتتحبس في الارتفاع). فمشينا على نسبة
         // الورقة، وده الفرق الوحيد عن تقسيمة المطبوع.
         val host = FrameLayout(ctx).apply { id = R.id.tadabbur_mushaf_host; tag = "mushaf-host" }
-        contentCol.addView(host, LinearLayout.LayoutParams(-1, dp(140)))
+        // ٢١ ديسمبر ٢٠٢٦ — **قرار صاحب التطبيق: تقسيمة (أ).** المصحف بعرض الصفحة كامل فوق،
+        // وتحته العمودين. ده **نفس** تقسيمة كتاب «القرآن تدبر وعمل»: صفحة المصحف فوق
+        // بعرضها والأقسام تحتها. (التقسيمة اللي كانت قبله — المصحف جوّه عمود ٣٦٦px —
+        // طلعت `fits=false`: ١٥ سطر محتاجين ١٦٣٥px والمتاح ٥٥٦px.)
+        val scrH = resources.displayMetrics.heightPixels
+        val hostH = Math.min((scrH * 0.72f).toInt(), Math.max((scrH * 0.70f).toInt(), dp(140)))
+        pageBox.addView(host, LinearLayout.LayoutParams(-1, hostH).apply { bottomMargin = dp(6) })
         host.post {
             val w = host.width
             val lp = host.layoutParams as LinearLayout.LayoutParams
-            if (w > 0 && lp.height != (w * 1.5f).toInt()) {
-                lp.height = (w * 1.5f).toInt()
+            val want = Math.min((scrH * 0.72f).toInt(), Math.max((w * 1.5f).toInt(), (scrH * 0.70f).toInt()))
+            if (w > 0 && lp.height != want) {
+                lp.height = want
                 host.layoutParams = lp
                 host.requestLayout()
             }
         }
+        pageBox.addView(cols)
         if (s == null) {
             val args = Bundle().apply { putInt("page", page); putBoolean("chrome", false) }
             val mf = MushafFragment().apply { arguments = args }
