@@ -184,6 +184,25 @@ dump_logs() {
     grep -h DAFTARI_FIT "$OUT/logcat-mushaf.txt" 2>/dev/null | grep 'zoom=1.0' | grep 'fits=false'
     return 1
   fi
+
+  # ٢١ ديسمبر ٢٠٢٦ — حارس رقم الآية: من بكسل اللقطة، مش من الكود.
+  # المستخدم: «الأرقام جوّه الدواير مش ظاهرة أصلًا». القياس كان ١٤٪ من قطر الوردة،
+  # والهدف ٥٥٪. الحارس بيقصّ الوردة من اللقطة اللي اتصوّرت فعلًا ويقيس حبر الرقم،
+  # ويفشل تحت ٤٥٪. لو مفيش DAFTARI_ROSE أو مفيش لقطة، ده فشل كمان — مش «تمام».
+  echo "=== DAFTARI_ROSE (أول رقم من خانة وأول رقم من خانتين) ==="
+  grep -h DAFTARI_ROSE "$OUT/logcat-mushaf.txt" 2>/dev/null | head -4
+  local rose_shot="${ROSE_SHOT:-}"
+  if [ -z "$rose_shot" ] || [ ! -f "$rose_shot" ]; then
+    rose_shot=$(ls "$OUT"/*fit-fatiha*.png 2>/dev/null | head -1)
+  fi
+  if [ -z "$rose_shot" ] || [ ! -f "$rose_shot" ]; then
+    echo "ROSE_GUARD=NO_SHOT — مفيش لقطة مصحف لقياس الوردة."
+    return 1
+  fi
+  python3 .github/scripts/check_rose_digit.py "$rose_shot" "$OUT/logcat-mushaf.txt"
+  local rose_rc=$?
+  echo "ROSE_GUARD_EXIT=$rose_rc (المتوقع 0)"
+  if [ "$rose_rc" -ne 0 ]; then return 1; fi
   return 0
 }
 

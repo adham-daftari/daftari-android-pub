@@ -31,10 +31,21 @@ class MushafLineView(ctx: Context) : View(ctx) {
         private set
 
     /**
-     * ٢١ ديسمبر ٢٠٢٦ — مقاس الرقم جوّا الوردة كنسبة من حجم الخط. الافتراضي ١٫٣٠ (≈٢١px)،
-     * وشاشة `RoseSizes` بتغيّره عشان نقارن أربع مقاسات على نفس الوردة في لقطة واحدة.
+     * ٢١ ديسمبر ٢٠٢٦ — **الرقم بيتقاس بنسبة من الدايرة الداخلية للوردة، مش من حجم الخط.**
+     * المستخدم قالها بالحرف: «الأرقام جوّه الدواير مش ظاهرة أصلًا». القياس على اللقطة:
+     * حبر الرقم **٣٧px في دايرة داخلية ٣٤٥px = ١٠٫٧٪** (كروب ٤×) — الرقم كان بيغرق في
+     * الزخرفة. الطلب: **٥٥–٦٠٪ من الدايرة الداخلية**، ووزن عريض.
+     * `digitScale` بقى **مضاعِف على الهدف** (١٫٠ = الهدف)، وشاشة `RoseSizes` بتغيّره
+     * عشان نقارن أربع نسب على نفس الوردة.
      */
-    var digitScale: Float = 1.30f
+    var digitScale: Float = 1.0f
+
+    /**
+     * هدف نسبة حبر الرقم **لقطر الوردة** (مش للدايرة الداخلية): ٠٫٥٥ — قرار الوالد
+     * بعد قياسه على اللقطة: «الرقم يبقى ٥٥px في وردة ١٠٠px (أو نفس النسبة ٠٫٥٥)».
+     * القياس القديم كان ١٤px في وردة ١٠٠px = ١٤٪.
+     */
+    private val digitInkTarget = 0.55f
 
     /** آخر سطر في الصفحة: بيتساب بطوله الطبيعي ومتوسّط، زي المطبوع. */
     var isLastLine = false
@@ -111,6 +122,55 @@ class MushafLineView(ctx: Context) : View(ctx) {
         roseRect.height().toFloat().coerceAtLeast(1f)
     } catch (e: Throwable) { 100f }
 
+    /**
+     * ٢١ ديسمبر ٢٠٢٦ — **قطر الدايرة الداخلية للوردة، مقيس من رسم الحرف نفسه.**
+     * الوردة حرف واحد (`U+06DD`) بيتغيّر شكله من خط لخط، فالنسبة ما تتخمّنش: بنرسمه
+     * مرة واحدة في صورة، ونمسح الصف اللي في نص الحبر — أول فجوة فاتحة بين حبر
+     * اليسار وحبر اليمين هي الدايرة الداخلية. النتيجة نسبة من ارتفاع الحرف.
+     */
+    private val roseInnerRatio: Float = try { measureRoseInnerRatio() } catch (e: Throwable) { 0.88f }
+
+    private fun measureRoseInnerRatio(): Float {
+        val n = 200
+        val bmp = android.graphics.Bitmap.createBitmap(n, n, android.graphics.Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        rosePaint.textSize = 100f
+        rosePaint.getTextBounds("\u06DD", 0, 1, roseRect)
+        val big = Math.max(roseRect.width(), roseRect.height()).coerceAtLeast(1)
+        rosePaint.textSize = 100f * (n * 0.9f) / big
+        rosePaint.getTextBounds("\u06DD", 0, 1, roseRect)
+        c.drawText("\u06DD", n / 2f - roseRect.exactCenterX(), n / 2f - roseRect.exactCenterY(), rosePaint)
+        val px = IntArray(n * n)
+        bmp.getPixels(px, 0, n, 0, 0, n, n)
+        val row = n / 2
+        var left = -1
+        var right = -1
+        for (x in 0 until n) if (px[row * n + x] != 0) { left = x; break }
+        for (x in n - 1 downTo 0) if (px[row * n + x] != 0) { right = x; break }
+        if (left < 0 || right <= left) return 0.88f
+        var gapStart = -1
+        var gapEnd = -1
+        var seenInk = false
+        for (x in left..right) {
+            if (px[row * n + x] != 0) {
+                if (gapStart >= 0 && gapEnd < 0) gapEnd = x - 1
+                seenInk = true
+            } else if (seenInk && gapStart < 0) gapStart = x
+        }
+        if (gapStart < 0 || gapEnd < 0) return 0.88f
+        val glyphH = roseRect.height().toFloat().coerceAtLeast(1f)
+        return ((gapEnd - gapStart + 1).toFloat() / glyphH).coerceIn(0.5f, 0.98f)
+    }
+
+    /** رقم الآية بخط عريض حقيقي — رقم رفيع في وردة مزدحمة مش بيبان مهما كبّر. */
+    private val digitPaint = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
+        try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) { }
+        isFakeBoldText = true
+    }
+
+    private var roseLogged1 = false
+    private var roseLogged2 = false
+
     /** خانة العلامة = قطر الوردة.
      * ٢١ ديسمبر ٢٠٢٦ — **القياس على البكسل، مش على الـpaint.** الوردة كانت ١٫١٥× ارتفاع
      * السطر، وقيست من اللقطة (صفحة ٣، ١٠٨٠ عرض): **٩٩×١٠١px = ٩٫١٧٪ من عرض الشاشة**،
@@ -155,27 +215,49 @@ class MushafLineView(ctx: Context) : View(ctx) {
         // ٢١ ديسمبر ٢٠٢٦ — و**التمركز بالحبر مش بخط الأساس:** القياس على اللقطة قال إن
         // الرقم كان قاعد ٢٠px تحت القوس العلوي و٣px فوق السفلي — يعني مش متوسّط. دلوقتي
         // بنوسّطه بـ`getTextBounds` بتاع الرقم نفسه، والفراغ بيبقى متساوي فوق وتحت.
-        val saved = paint.textSize
-        val wasBold = paint.isFakeBoldText
-        paint.isFakeBoldText = true
-        // ٢١ ديسمبر ٢٠٢٦ — **٢٧px طلع بيلامس القوس.** قياس اللقطة: الفراغ فوق ٢px وتحت ٨px،
-        // والرقم من خانتين (١٤/١٥) بيلمس زخرفة الوردة على الجنبين. فنزلنا لـ**١٫٣٠** (≈٢١px)
-        // وسقف العرض **٠٫٧٠** من الخانة، والرقم بيتزحلق **٠٫٠٥ من الخانة لتحت** عشان يبقى
-        // متوسّط بصريًا (زخرفة الوردة فوق بتخلي مركز الحبر فوق مركز الوعاء).
-        var dSize = saved * digitScale
-        paint.textSize = dSize
-        var dw = paint.measureText(d)
-        val maxW = slot * 0.70f
+        // ٢١ ديسمبر ٢٠٢٦ — **الحجم من الدايرة الداخلية، والتحقق بالحبر المقاس.**
+        // مقاس الخط مش هو ارتفاع الحبر (الأرقام العربية-الهندية صغيرة بالنسبة للـem)،
+        // فبنضرب المقاس في (الهدف ÷ الحبر المقاس) ٣ مرات لحد ما الحبر يساوي الهدف
+        // بالظبط — قياس مش تقدير، وبيشتغل مع أي خط.
+        val innerD = slot * roseInnerRatio
+        // الهدف من قطر الوردة نفسه (٠٫٥٥ × الوردة)، ومضاعِف شاشة المقاسات فوقه.
+        val targetInk = slot * digitInkTarget * digitScale
+        digitPaint.color = paint.color
+        var dSize = slot * 0.6f
+        repeat(3) {
+            digitPaint.textSize = dSize
+            digitPaint.getTextBounds(d, 0, d.length, roseRect)
+            val inkH = (roseRect.bottom - roseRect.top).toFloat().coerceAtLeast(1f)
+            if (inkH > 0f) dSize *= targetInk / inkH
+        }
+        var dw = digitPaint.measureText(d)
+        // سقف العرض: الرقم ما يلمسش القوس. الدايرة الداخلية ناقص هامش ٧٪ من كل جنب.
+        val maxW = innerD * 0.86f
         if (dw > maxW && dw > 0f) {
             dSize *= maxW / dw
-            paint.textSize = dSize
-            dw = paint.measureText(d)
+            digitPaint.textSize = dSize
+            dw = digitPaint.measureText(d)
         }
-        paint.getTextBounds(d, 0, d.length, roseRect)
+        digitPaint.getTextBounds(d, 0, d.length, roseRect)
+        val inkH = (roseRect.bottom - roseRect.top).toFloat()
         val inkMid = (roseRect.top + roseRect.bottom) / 2f
-        canvas.drawText(d, cx - dw / 2f, cy - inkMid + slot * 0.05f, paint)
-        paint.textSize = saved
-        paint.isFakeBoldText = wasBold
+        canvas.drawText(d, cx - dw / 2f, cy - inkMid + slot * 0.03f, digitPaint)
+        val two = d.length > 1
+        val shouldLog = if (two) !roseLogged2 else !roseLogged1
+        if (shouldLog) {
+            if (two) roseLogged2 = true else roseLogged1 = true
+            val loc = IntArray(2)
+            getLocationOnScreen(loc)
+            android.util.Log.i("DAFTARI", "DAFTARI_ROSE digit=" + d +
+                " cx=" + (loc[0] + cx).toInt() + " cy=" + (loc[1] + cy).toInt() +
+                " inner_d=" + innerD.toInt() + " inner_ratio=" + roseInnerRatio +
+                " slot=" + slot.toInt() + " ink_h=" + inkH.toInt() +
+                " ink_w=" + dw.toInt() +
+                " ratio_rose_pct=" + (if (slot > 0f) 100f * inkH / slot else 0f) +
+                " ratio_inner_pct=" + (if (innerD > 0f) 100f * inkH / innerD else 0f) +
+                " capped=" + (if (dw >= maxW - 0.5f) 1 else 0) +
+                " size_px=" + dSize)
+        }
     }
 
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
