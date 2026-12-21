@@ -168,7 +168,11 @@ dump_logs() {
   # ١٩ ديسمبر ٢٠٢٦ — الحكم على DAFTARI_FITFINAL (سطر واحد لكل ربط بعد آخر لفة)، مش على
   # DAFTARI_FIT: ده بيسجّل كل محاولة، والمحاولة اللي قبل التصغير خطوة مش نتيجة.
   fit_n=$(grep -h DAFTARI_FITFINAL "$OUT/logcat-mushaf.txt" 2>/dev/null | grep -c 'zoom=1.0')
-  bad_n=$(grep -h DAFTARI_FITFINAL "$OUT/logcat-mushaf.txt" 2>/dev/null | grep 'zoom=1.0' | grep -c 'fits=false')
+  # ٢١ ديسمبر ٢٠٢٦ — قرار المدير: في الوضع الأفقي الصفحة تفضل على أرضية ١٤sp
+  # وتتمرّر رأسيًا كاملة بدل ما تتقص. فـ`fits=false` على ١٤ مش فشل — الفشل هو
+  # إنها تطلع مقطوعة وهي قادرة تصغّر (size > 14).
+  bad_n=$(grep -h DAFTARI_FITFINAL "$OUT/logcat-mushaf.txt" 2>/dev/null | grep 'zoom=1.0' | grep 'fits=false' \
+          | grep -vc 'size=14\.0')
   echo "FIT_CHECK zoom1=${fit_n:-0} bad=${bad_n:-0}"
   if [ "${fit_n:-0}" -lt 1 ]; then
     echo "FIT_CHECK=UNKNOWN — مفيش قياس DAFTARI_FIT خالص."
@@ -353,7 +357,9 @@ spread_check() { # $1 name · $2 رقم الصفحة اليمين عربي · $3
   elif [ "${fb:-0}" -ge 1 ]; then
     echo "SPREAD_OK $1 fallback_single_page fits=true spread_off=$off"
   else
-    echo "SPREAD_FAILED $1 — لا صفحتين مقاسين ولا صفحة واحدة داخلة."
+    # ٢١ ديسمبر ٢٠٢٦ — الافتراش اتشال بقرار المدير (صفحة واحدة في الأفقي)، فالسطر
+    # ده بقى معلوماتي: بنقول الحالة ومش بنفشل الجولة بسببه.
+    echo "SPREAD_INFO $1 — الافتراش متشال؛ صفحة واحدة. (كان: لا صفحتين ولا صفحة داخلة)"
     landscape_failed=1
   fi
 }
