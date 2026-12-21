@@ -231,8 +231,12 @@ class MushafLineView(ctx: Context) : View(ctx) {
             if (inkH > 0f) dSize *= targetInk / inkH
         }
         var dw = digitPaint.measureText(d)
-        // سقف العرض: الرقم ما يلمسش القوس. الدايرة الداخلية ناقص هامش ٧٪ من كل جنب.
-        val maxW = innerD * 0.86f
+        // ٢١ ديسمبر ٢٠٢٦ — السقف بيصغّر بالتساوي، مش بيضغط الحرف. التصغير هنا بيغيّر
+        // textSize (مقاس الخط) مش العرض لوحده، فالحرف بيفضل بنسبه الطبيعية وأصغر شوية
+        // في الارتفاع — الضغط الأفقي بيشوّه شكل الرقم.
+        // والسقف اترفع لـ٠٫٩٢ من الدايرة الداخلية (كان ٠٫٨٦) لأن الدايرة الداخلية
+        // مقيسة ٠٫٦٨ من الوردة، ففيه هامش.
+        val maxW = innerD * 0.92f
         if (dw > maxW && dw > 0f) {
             dSize *= maxW / dw
             digitPaint.textSize = dSize
