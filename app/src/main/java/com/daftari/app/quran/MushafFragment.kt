@@ -1288,8 +1288,15 @@ class MushafFragment : Fragment() {
                 // ورّت `﴿٣﴾` (مسار الـTextView) ومفيش `U+06DD` خالص، يعني مسار الأسطر
                 // (اللي فيه الرقم المزخرف والافتراش) **مش هو اللي بيترسم**. السطر ده
                 // بيقول أي فرع اشتغل وليه، واللقطات بتقراه من اللوج.
+                // الأصل نفسه: هل الملف في الـassets على الجهاز؟ ده بيفصل بين
+                // «الملف مش متشحن» و«الملف موجود والقراءة رمت».
+                val assetOk = try {
+                    val id0 = prefs.mushafRiwayah
+                    requireContext().assets.open("riwayat/mushaf/$id0.json").use { it.read() ; true }
+                } catch (t: Throwable) { false }
                 android.util.Log.e("DAFTARI_MUSHAF_PATH",
                     "rw=" + (rw != null) + " lb=" + (lb != null) +
+                    " asset=" + assetOk +
                     " riwayah=" + (try { prefs.mushafRiwayah } catch (e: Throwable) { "?" }))
                 if (rw != null && lb != null) {
                     // النص من الرواية: أسطرها هي، مش إعادة بناء.
@@ -1298,7 +1305,8 @@ class MushafFragment : Fragment() {
                     // ١٩ ديسمبر ٢٠٢٦ — علامة نهاية الآية ورقمها على آخر كلمة في كل آية.
                     pageLines = try { rw.pageLinesWithSurahHeads(page) } catch (t: Throwable) {
                         android.util.Log.e("DAFTARI_MUSHAF_PATH", "pageLines FAILED page=" + page +
-                            " " + t.javaClass.name + ": " + t.message)
+                            " " + t.javaClass.name + ": " + t.message + " :: " +
+                            t.stackTrace.take(5).joinToString(" | ") { it.toString() })
                         null
                     }
                     pageText = null
