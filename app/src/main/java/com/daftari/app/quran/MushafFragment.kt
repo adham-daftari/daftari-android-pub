@@ -604,6 +604,7 @@ class MushafFragment : Fragment() {
         // نسبة ٢٫٨٦)، فطلع مستطيل عريض قصير والكلام عمود ضيق وسايب فراغ كريمي كبير
         // على الجنبين. دلوقتي العرض = ٠٫٦٦ × الارتفاع زي الرأسي بالظبط، والإطار بيتوسّط
         // والخلفية الغامقة حواليها.
+        val landscape = wFull.toFloat() / h.toFloat() > 1.05f
         val colW = Math.min(wFull, (h * 0.66f).toInt())
         // ٢١ ديسمبر ٢٠٢٦ — الإطار نفسه لازم يبقى بنسبة الورقة، مش النص بس: كان الإطار
         // بعرض الشاشة (match_parent) والنص عمود ضيق في نصه، فطلع فراغ كريمي كبير على
@@ -668,7 +669,6 @@ class MushafFragment : Fragment() {
         // مش ١٨، لأن صفحة من ١٥ سطر في عمود ٥٠٨ بكسل مستحيلة على ١٨ (محتاجة ١٣٠٥).
         // الاختيار بين «خط أكبر وصفحة مقطوعة» و«صفحة كاملة بخط أصغر شوية» — والتاني
         // هو الصح لمصحف. الوضع الرأسي بيفضل على ١٨.
-        val landscape = wFull.toFloat() / h.toFloat() > 1.05f
         val minSp = if (landscape) 14f else MIN_READABLE_SP
         var base = minSp
         var display = layoutAt(base)
