@@ -23,9 +23,12 @@ import org.json.JSONObject
 /**
  * ٢٠ ديسمبر ٢٠٢٦ — شاشة «القرآن تدبر وعمل».
  *
- * طلب صاحب التطبيق: صفحتها بنفس فكرة صفحة الكتاب بالظبط، مش بانل تعليقات جانبي.
- * الترتيب من الطبعة نفسها (صفحة ١ صورتها عنده): صفحة المصحف بعرض الشاشة، فوقها
- * شريط ترويسة، وتحتها الوقفات التدبرية ← معاني الكلمات ← العمل بالآيات ← التوجيهات.
+ * طلب صاحب التطبيق (٢١ ديسمبر ٢٠٢٦، فويس): «الصفحة زي ما هي بالظبط في المصحف تنحط
+ * عندنا بنفس شكل التقسيمة بس على شاشتنا» — يعني **عمودين** زي المطبوع، مش أقسام مكدّسة:
+ *   يمين (عمود المحتوى ٠٫٤٧ من العرض): المصحف ← معاني الكلمات ← العمل بالآيات ← التوجيهات.
+ *   شمال (عمود الوقفات ٠٫٥٣): الوقفات التدريبية المرقّمة بآية + تعليق + مصدر + سؤال + جواب.
+ *   فوق العمودين شريط ترويسة بعرض الصفحة.
+ * النسب من الطبعة نفسها (٣٠٠dpi، صفحة ٤٦): محتوى ٠٫٤١ · وقفات ٠٫٤٦ · فاصل ٠٫٠٤.
  *
  * قرارات متبعة هنا:
  * - **صفحة المصحف مش متعاد بناؤها**: بنستضيف `MushafFragment` نفسه كـchild fragment
@@ -57,16 +60,29 @@ class TadabburFragment : Fragment() {
         cCream = resources.getColor(R.color.cream, null)
         bold = try { resources.getFont(R.font.amiri_bold) } catch (e: Throwable) { null }
 
-        val col = LinearLayout(ctx).apply {
+        // ٢١ ديسمبر ٢٠٢٦ — **قرار صاحب التطبيق (فويس ٩ ثواني):** «احنا عاوزين الصفحة زي ما هي
+        // بالظبط في المصحف تنحط عندنا بنفس شكل التقسيمة بس على شاشتنا»، وقبلها «ما تقسمش في
+        // الشاشة زي ما أنا طلبت». يعني **عمودين زي المطبوع**، مش أقسام مكدّسة فوق بعض:
+        //   عمود المحتوى (يمين): المصحف ← معاني الكلمات ← العمل بالآيات ← التوجيهات.
+        //   عمود الوقفات التدريبية (شمال): المرقّم بآية + تعليق + مصدر + سؤال + جواب.
+        // النسب مقيسة من الطبعة نفسها (٣٠٠dpi، صفحة ٤٦): عمود المحتوى ٠٫٤١ من عرض الصفحة،
+        // عمود الوقفات ٠٫٤٦، والفاصل بينهما ٠٫٠٤. نسبتها ٤٧ : ٥٣.
+        // الورق والخط بتوعنا (كريمي + إطار ذهبي + حبر غامق)، والتقسيم بتاع الكتاب.
+        val pageBox = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(cCream)
-            setPadding(dp(9), dp(6), dp(9), dp(16))
+            setPadding(dp(7), dp(7), dp(7), dp(12))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            background = GradientDrawable().apply {
+                setColor(cCream)
+                setStroke(dp(1), cGold)
+                cornerRadius = dp(3).toFloat()
+            }
         }
-        val sv = ScrollView(ctx).apply { isFillViewport = true; addView(col) }
+        val sv = ScrollView(ctx).apply { isFillViewport = true; addView(pageBox) }
 
         val data = load()
-        // ١) شريط الترويسة فوق إطار المصحف: «سورة (…) الجزء (…) صفحة (…)» + زر المقدمة الدائم.
-        col.addView(headerBar(data))
+        // ١) شريط الترويسة فوق العمودين: «سورة (…) الجزء (…) صفحة (…)» + زر المقدمة الدائم.
+        pageBox.addView(headerBar(data))
 
         // ٠) المقدمة: أول مرة يفتح الشاشة بس، والزر في الهيدر بيرجّعها في أي وقت.
         //    النص من الحزمة (`tadabbur/intro.json`) بحرفه — مفيش نص مقدمة مكتوب في الكود.
@@ -74,11 +90,44 @@ class TadabburFragment : Fragment() {
             sv.post { if (isAdded && !isDetached) try { showIntro(false) } catch (e: Throwable) { CrashGuard.log(e) } }
         }
 
-        // ٢) صفحة المصحف بعرض الشاشة — نفس المحرك، ومفيش أي حاجة من رسمه بتتعاد هنا.
-        // معرّف ثابت من الموارد (مش generateViewId): بعد اللف الـFragmentManager
-        // بيلاقي الحاوية بنفس الـid.
+        // العمودين: أول child في اتجاه RTL = أقصى اليمين (عمود المحتوى).
+        val contentCol = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            tag = "tadabbur-content-col"
+        }
+        val stopsCol = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            tag = "tadabbur-stops-col"
+        }
+        val cols = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            gravity = Gravity.TOP
+        }
+        cols.addView(contentCol, LinearLayout.LayoutParams(0, -2, 0.47f).apply { marginEnd = dp(7) })
+        cols.addView(stopsCol, LinearLayout.LayoutParams(0, -2, 0.53f))
+        pageBox.addView(cols)
+
+        // ٢) صفحة المصحف أعلى عمود المحتوى — نفس المحرك (child fragment)، ومفيش أي حاجة من
+        // رسمه بتتعاد هنا. معرّف ثابت من الموارد (مش generateViewId): بعد اللف
+        // الـFragmentManager بيلاقي الحاوية بنفس الـid.
+        // الارتفاع بيتحسب من عرض العمود بعد القياس بنسبة ورقة المصحف (١ : ١٫٥).
+        // **الفرق عن المطبوع بالرقم:** بلوك المصحف في الكتاب نسبته ~١ : ١٫٠، ولو حافظنا
+        // عليها هنا خط المصحف بيصغر ٣٣٪ (الصفحة بتتحبس في الارتفاع). فمشينا على نسبة
+        // الورقة، وده الفرق الوحيد عن تقسيمة المطبوع.
         val host = FrameLayout(ctx).apply { id = R.id.tadabbur_mushaf_host; tag = "mushaf-host" }
-        col.addView(host, LinearLayout.LayoutParams(-1, (resources.displayMetrics.heightPixels * 0.62f).toInt()))
+        contentCol.addView(host, LinearLayout.LayoutParams(-1, dp(140)))
+        host.post {
+            val w = host.width
+            val lp = host.layoutParams as LinearLayout.LayoutParams
+            if (w > 0 && lp.height != (w * 1.5f).toInt()) {
+                lp.height = (w * 1.5f).toInt()
+                host.layoutParams = lp
+                host.requestLayout()
+            }
+        }
         if (s == null) {
             val args = Bundle().apply { putInt("page", page); putBoolean("chrome", false) }
             val mf = MushafFragment().apply { arguments = args }
@@ -88,32 +137,32 @@ class TadabburFragment : Fragment() {
 
         if (data == null) {
             // مش بنخترع صفحة بديلة: الصفحة اللي مش موجودة بتقول إنها مش موجودة.
-            col.addView(note("محتوى التدبر لصفحة " + page.toString() + " مش موجود في الحزمة.", cMuted, 14f))
+            contentCol.addView(note("محتوى التدبر لصفحة " + page.toString() + " مش موجود في الحزمة.", cMuted, 14f))
             return sv
         }
 
-        // ٣) الوقفات التدبرية — نفس نص ترويسة الطبعة (اتأكد من نسخة T-J بدقة 400dpi).
-        col.addView(sectionTitle("الوقفات التدبرية"))
+        // ٣) الوقفات التدبرية — العمود الشمال، زي المطبوع (نفس نص ترويسة الطبعة).
+        stopsCol.addView(sectionTitle("الوقفات التدبرية"))
         val stops = data.optJSONArray("stops")
         for (k in 0 until (stops?.length() ?: 0)) {
             val o = stops!!.optJSONObject(k) ?: continue
-            col.addView(stopBlock(o))
+            stopsCol.addView(stopBlock(o))
         }
 
-        // ٤) معاني الكلمات — جدول عمودين
-        col.addView(sectionTitle("معاني الكلمات"))
-        col.addView(wordsTable(data.optJSONArray("words")))
+        // ٤) معاني الكلمات — جدول عمودين تحت المصحف
+        contentCol.addView(sectionTitle("معاني الكلمات"))
+        contentCol.addView(wordsTable(data.optJSONArray("words")))
 
-        // ٥) العمل بالآيات  ٦) التوجيهات — نفس الشكل
-        col.addView(sectionTitle("العمل بالآيات"))
+        // ٥) العمل بالآيات  ٦) التوجيهات — تحت الجدول
+        contentCol.addView(sectionTitle("العمل بالآيات"))
         val amal = data.optJSONArray("amal")
         for (k in 0 until (amal?.length() ?: 0)) {
-            amal!!.optJSONObject(k)?.let { col.addView(partsBlock(k + 1, it.optJSONArray("parts"))) }
+            amal!!.optJSONObject(k)?.let { contentCol.addView(partsBlock(k + 1, it.optJSONArray("parts"))) }
         }
-        col.addView(sectionTitle("التوجيهات"))
+        contentCol.addView(sectionTitle("التوجيهات"))
         val tw = data.optJSONArray("tawjihat")
         for (k in 0 until (tw?.length() ?: 0)) {
-            tw!!.optJSONObject(k)?.let { col.addView(partsBlock(k + 1, it.optJSONArray("parts"))) }
+            tw!!.optJSONObject(k)?.let { contentCol.addView(partsBlock(k + 1, it.optJSONArray("parts"))) }
         }
         return sv
     }
@@ -160,7 +209,7 @@ class TadabburFragment : Fragment() {
         }
         row.addView(introButton())
         row.addView(TextView(ctx).apply {
-            text = txt; textSize = 15f; setTextColor(cHead); gravity = Gravity.CENTER
+            text = txt; textSize = 13.5f; setTextColor(cHead); gravity = Gravity.CENTER
             typeface = bold
             layoutDirection = View.LAYOUT_DIRECTION_RTL; textDirection = View.TEXT_DIRECTION_RTL
         }, LinearLayout.LayoutParams(0, -2, 1f))
@@ -256,7 +305,7 @@ class TadabburFragment : Fragment() {
         val key = "tadabbur_answer_" + page + "_" + n
         return android.widget.EditText(ctx).apply {
             hint = "الجواب:"
-            textSize = 13f
+            textSize = 12f
             setTextColor(cInk)
             setHintTextColor(cMuted)
             setBackgroundColor(Color.TRANSPARENT)
@@ -302,12 +351,12 @@ class TadabburFragment : Fragment() {
         // والخط من التطبيق (ذهبي/عنوان) — الشكل والترتيب من الكتاب، والهوية مننا.
         row.addView(TextView(ctx).apply {
             text = "❁"
-            textSize = 13f
+            textSize = 11.5f
             setTextColor(cGold)
             setPadding(0, 0, dp(6), 0)
         })
         row.addView(TextView(ctx).apply {
-            text = t; textSize = 15.5f; setTextColor(cHead); typeface = bold
+            text = t; textSize = 14f; setTextColor(cHead); typeface = bold
             layoutDirection = View.LAYOUT_DIRECTION_RTL; textDirection = View.TEXT_DIRECTION_RTL
         })
         row.addView(View(ctx).apply { setBackgroundColor(cGold) },
@@ -323,7 +372,7 @@ class TadabburFragment : Fragment() {
             // ٢١ ديسمبر ٢٠٢٦ — الآية كانت في صندوق كريمي فاتح لكل آية، والمطبوع بيكتبها
             // سطر عادي في أول الوقفة. الصندوق اتشال، والخط صغر والتباعد اتقرّب.
             text = "﴿" + body + " " + ayah.toString() + "﴾"
-            textSize = 15f
+            textSize = 13.5f
             setTextColor(cInk)
             typeface = bold
             setLineSpacing(0f, 1.3f)
@@ -346,7 +395,7 @@ class TadabburFragment : Fragment() {
         // اللي بين العنوان وأول وقفة كان أكبر من نص الصفحة.
         val circle = TextView(ctx).apply {
             text = o.optInt("n", 0).toString()
-            textSize = 11.5f; setTextColor(cHead); gravity = Gravity.CENTER; typeface = bold
+            textSize = 12f; setTextColor(cHead); gravity = Gravity.CENTER; typeface = bold
             background = resources.getDrawable(R.drawable.bg_chip, null)
             minWidth = dp(21); minHeight = dp(21)
             setPadding(dp(4), dp(1), dp(4), dp(1))
@@ -366,12 +415,12 @@ class TadabburFragment : Fragment() {
         }
         box.addView(head)
         for (ref in refs.drop(1)) box.addView(ayahChip(ref.first, ref.second))
-        box.addView(note(o.optString("text"), cInk, 14f))
+        box.addView(note(o.optString("text"), cInk, 12.5f))
         val (srcText, srcSure) = sourceOf(o)
-        if (srcText.isNotBlank()) box.addView(note(if (srcSure) srcText else srcText + " ؟", cGold, 11.5f))
+        if (srcText.isNotBlank()) box.addView(note(if (srcSure) srcText else srcText + " ؟", cGold, 12f))
         val q = o.optString("question")
         if (q.isNotBlank()) {
-            box.addView(note("السؤال: " + q, cHead, 13f))
+            box.addView(note("السؤال: " + q, cHead, 12f))
             // ٢١ ديسمبر ٢٠٢٦ — «الجواب:» سطر فاضي القارئ يكتب فيه، زي صفحة الكتاب.
             // محلي على الجهاز (SharedPreferences) — مش متزامن، ومش جزء من المحتوى.
             box.addView(answerLine(o.optInt("n", 0)))
@@ -424,20 +473,20 @@ class TadabburFragment : Fragment() {
                 if (isHead) setBackgroundColor(0x33C9A227)
             }
             val w = TextView(ctx).apply {
-                text = cell; textSize = if (isHead) 15f else 16f
+                text = cell; textSize = if (isHead) 12.5f else 13f
                 setTextColor(if (isHead) cHead else cInk); typeface = bold; gravity = Gravity.CENTER
                 setPadding(dp(6), dp(8), dp(6), dp(8))
                 layoutDirection = View.LAYOUT_DIRECTION_RTL; textDirection = View.TEXT_DIRECTION_RTL
             }
             val m = TextView(ctx).apply {
-                text = mean; textSize = if (isHead) 15f else 16f
+                text = mean; textSize = if (isHead) 12.5f else 13f
                 setTextColor(if (isHead) cHead else cInk); if (isHead) typeface = bold
                 setPadding(dp(6), dp(8), dp(6), dp(8)); gravity = Gravity.CENTER_VERTICAL
                 layoutDirection = View.LAYOUT_DIRECTION_RTL; textDirection = View.TEXT_DIRECTION_RTL
             }
-            r.addView(w, LinearLayout.LayoutParams(0, -2, 0.32f))
+            r.addView(w, LinearLayout.LayoutParams(0, -2, 0.36f))
             r.addView(View(ctx).apply { setBackgroundColor(0x33C9A227) }, LinearLayout.LayoutParams(dp(1), -1))
-            r.addView(m, LinearLayout.LayoutParams(0, -2, 0.68f))
+            r.addView(m, LinearLayout.LayoutParams(0, -2, 0.64f))
             tbl.addView(r, LinearLayout.LayoutParams(-1, -2))
             tbl.addView(View(ctx).apply { setBackgroundColor(0x33C9A227) }, LinearLayout.LayoutParams(-1, dp(1)))
         }
@@ -490,7 +539,7 @@ class TadabburFragment : Fragment() {
         }
         val tv = TextView(ctx).apply {
             text = sb
-            textSize = 14f
+            textSize = 12.5f
             setTextColor(cInk)
             setLineSpacing(0f, 1.4f)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
