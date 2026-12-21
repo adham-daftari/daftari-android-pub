@@ -267,7 +267,16 @@ jobs:
           emulator-boot-timeout: 900
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
-            bash .github/scripts/tadabbur_shot.sh
+            set +e
+            # ٢١ ديسمبر ٢٠٢٦ — جولة واحدة، لقطتين: تدبر + الحديث. إقلاع الإيموليتور هو
+            # أغلى خطوة في الجولة، فتشغيل السكربتين على نفس الجهاز بيوفّر إقلاع كامل.
+            bash .github/scripts/tadabbur_shot.sh; T=$?
+            echo "TADABBUR_SCRIPT_EXIT=$T"
+            bash .github/scripts/hadith_books_shot.sh; H=$?
+            echo "HADITH_SCRIPT_EXIT=$H"
+            # الأحمر في تدبر يفضل أحمر — لكن لقطات الحديث بتتصوّر وتترفع برضه.
+            if [ "$T" -ne 0 ]; then exit 1; fi
+            exit 0
 
       - name: Upload shots
         if: always()
@@ -276,3 +285,4 @@ jobs:
           name: tadabbur-shots
           path: |
             tadabbur-shots/
+            hadith-shots/

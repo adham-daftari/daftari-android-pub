@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+# ٢١ ديسمبر ٢٠٢٦ — لقطات الحديث: الأسماء السبعة على الشاشة، وكتاب مفتوح بنصه ودرجته.
+#
+# ليه سكربت لوحده: الطلب كان «ضيف الخمسة الباقيين للقايمة»، والقايمة **أصلًا** فيها السبعة
+# (كوميت 54a08b4). فالإثبات المطلوب مش الكود — الشاشة. والسكربت ده بيثبت تلات حاجات:
+#   ١) `HadithIndexScreen` (فهرس الأبواب) بيعرض السبعة بأسمائهم وعدد أحاديث كل واحد.
+#   ٢) `S42Live` (الحديث من المخزن، `hadith/index.json`) — تاب «سنن أبي داود» بيفتح حديث
+#      بنصه **وبدرجته** (سطر التخريج من `grades` في ملف المصدر).
+#   ٣) `LibBook:1673_fath-al-bari:1` — فتح الباري الجزء الأول بيفتح في قارئ المكتبة.
+#
+# الحكم من شجرة uiautomator مش من اللقطة وحدها: الشجرة بتثبت النص، واللقطة بتثبت الشكل.
+# والسكربت ما بيقولش «تم» على حاجة ما شافهاش: بيطبع سطر VERDICT لكل واحدة.
+set +e
+W="${GITHUB_WORKSPACE:-$PWD}"
+OUT="$W/hadith-shots"; mkdir -p "$OUT"
+PKG=com.daftari.app
+
+adb wait-for-device
+adb shell settings put global window_animation_scale 0 >/dev/null 2>&1
+adb shell settings put global transition_animation_scale 0 >/dev/null 2>&1
+adb shell settings put global animator_duration_scale 0 >/dev/null 2>&1
+adb shell wm size 1080x2340 >/dev/null 2>&1
+adb shell wm density 440 >/dev/null 2>&1
+SIZE=$(adb shell wm size | tr -d '\r'); echo "SHOT_SIZE=$SIZE"
+H_PX=$(printf '%s\n' "$SIZE" | grep -o '[0-9]*x[0-9]*' | tail -1 | cut -dx -f2)
+case "$H_PX" in ''|*[!0-9]*) echo "H_PX_BAD=[$H_PX] — برجع 2340"; H_PX=2340 ;; esac
+echo "H_PX=$H_PX"
+
+dump_ui() {
+  adb shell rm -f /sdcard/ui.xml >/dev/null 2>&1
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml "$1" >/dev/null 2>&1
+  [ -s "$1" ] || { echo "DUMP_MISSING $1"; return 1; }
+}
+
+open_route() {
+  adb shell am force-stop "$PKG" >/dev/null 2>&1
+  sleep 1
+  adb shell am start -n "$PKG/.MainActivity" --es route "$1" >/dev/null 2>&1
+  echo "ROUTE_SENT $1"
+}
+
+# ضغط على نص بالظبط من bounds الشجرة نفسها.
+tap_text() {
+  local xml="$1" label="$2" xy
+  xy=$(python3 - "$xml" "$label" <<'PY'
+import re, sys
+try:
+    s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+except Exception:
+    print(''); raise SystemExit
+lab = sys.argv[2]
+best = None
+for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+    if m.group(1).strip() == lab:
+        x1, y1, x2, y2 = (int(m.group(k)) for k in (2, 3, 4, 5))
+        best = ((x1 + x2) // 2, (y1 + y2) // 2)
+print(f"{best[0]} {best[1]}" if best else '')
+PY
+)
+  if [ -n "$xy" ]; then
+    adb shell input tap ${xy% *} ${xy#* } >/dev/null 2>&1
+    echo "TAP_TEXT ok [$label] at $xy"
+    return 0
+  fi
+  echo "TAP_TEXT missing [$label]"
+  return 1
+}
+
+# وجود نص عربي جوه الشجرة، بغضّ النظر عن الأقواس والأرقام اللي جنبه.
+has_text() {
+  local xml="$1" needle="$2"
+  grep -qF "$needle" "$xml" 2>/dev/null && echo "HAS [$needle]" || echo "MISSING [$needle]"
+}
+
+echo "=== ١) فهرس الأبواب: السبعة أسماء ==="
+open_route HadithIndexScreen
+# الفهرس بيتبني من سجلات السبعة كلهم (~٣٩ ميجا JSON) — بياخد وقت على إيموليتور بطيء.
+sleep 45
+adb exec-out screencap -p > "$OUT/hadith-books-index.png"
+dump_ui "$OUT/hadith-books-index.xml"
+python3 - "$OUT/hadith-books-index.xml" <<'PY'
+import re, sys
+try:
+    s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+except Exception:
+    print('BOOKS_FOUND=0/7'); raise SystemExit
+want = ['صحيح البخاري', 'صحيح مسلم', 'سنن أبي داود', 'جامع الترمذي',
+        'سنن النسائي', 'سنن ابن ماجه', 'موطأ مالك']
+found = [w for w in want if w in s]
+print('BOOKS_FOUND=%d/7' % len(found))
+print('BOOKS_LIST=' + ' | '.join(found))
+missing = [w for w in want if w not in s]
+if missing:
+    print('BOOKS_MISSING=' + ' | '.join(missing))
+PY
+
+echo "=== ٢) الحديث من المخزن: تاب أبو داود + النص والدرجة ==="
+open_route S42Live
+sleep 16
+adb exec-out screencap -p > "$OUT/hadith-store-books.png"
+dump_ui "$OUT/hadith-store-books.xml"
+has_text "$OUT/hadith-store-books.xml" "سنن أبي داود"
+tap_text "$OUT/hadith-store-books.xml" "سنن أبي داود"
+sleep 8
+adb exec-out screencap -p > "$OUT/hadith-abudawud.png"
+dump_ui "$OUT/hadith-abudawud.xml"
+# سطر التخريج = الدرجة باسم من حكم عليها. بنشوف اسم حاكم معروف أو كلمة درجة.
+python3 - "$OUT/hadith-abudawud.xml" <<'PY'
+import re, sys
+try:
+    s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+except Exception:
+    print('GRADE=unknown (مفيش شجرة)'); raise SystemExit
+names = ['الألباني', 'شعيب الأرنؤوط', 'محمد محيي الدين عبد الحميد', 'زبير علي زئي']
+grades = ['حسن صحيح', 'صحيح لغيره', 'إسناده حسن', 'إسناده صحيح', 'ضعيف', 'شاذ']
+hn = [n for n in names if n in s]
+gr = [g for g in grades if g in s]
+print('GRADE_NAMES=%s' % (' | '.join(hn) if hn else 'NONE'))
+print('GRADE_WORDS=%s' % (' | '.join(gr) if gr else 'NONE'))
+print('GRADE_LINE=%s' % ('yes' if hn and gr else 'no'))
+texts = [t for t in re.findall(r'text="([^"]*)"', s) if t.strip()]
+longest = max(texts, key=len) if texts else ''
+print('LONGEST_TEXT_CHARS=%d' % len(longest))
+print('LONGEST_TEXT_HEAD=%s' % longest[:80])
+PY
+
+echo "=== ٣) فتح الباري — الجزء الأول في قارئ المكتبة ==="
+open_route "LibBook:1673_fath-al-bari:1"
+sleep 30
+adb exec-out screencap -p > "$OUT/fath-al-bari-1.png"
+dump_ui "$OUT/fath-al-bari-1.xml"
+python3 - "$OUT/fath-al-bari-1.xml" <<'PY'
+import re, sys
+try:
+    s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+except Exception:
+    print('FATH_BARI=unknown (مفيش شجرة)'); raise SystemExit
+texts = [t for t in re.findall(r'text="([^"]*)"', s) if t.strip()]
+longest = max(texts, key=len) if texts else ''
+print('FATH_BARI_TEXTS=%d' % len(texts))
+print('FATH_BARI_LONGEST=%d' % len(longest))
+print('FATH_BARI_HEAD=%s' % longest[:100])
+print('FATH_BARI=%s' % ('has_text' if len(longest) > 120 else 'EMPTY_OR_SHORT'))
+PY
+
+echo "HADITH_SHOTS=$(ls "$OUT"/*.png 2>/dev/null | wc -l) TREES=$(ls "$OUT"/*.xml 2>/dev/null | wc -l)"
+# السكربت بيبلّغ، مش بيحكم على الجولة: الفشل الحقيقي هو لقطة ناقصة، والوالد بيقرا الأرقام.
+exit 0
