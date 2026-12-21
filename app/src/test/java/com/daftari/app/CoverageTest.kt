@@ -77,13 +77,21 @@ class CoverageTest {
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         val f = com.daftari.app.tools.CoverageScreen()
         a.supportFragmentManager.beginTransaction().replace(R.id.container, f).commitNow()
-        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        // ٢١ ديسمبر ٢٠٢٦ — الشاشة بقت بتحسب على ثريد لوحده (٢٥ ثانية شاشة فاضية كانت عيب
+        // مقيس)، فالرسم بيوصل بعد ما الحساب يخلص. الاختبار لسه بيقيس نفس الحاجة — إن كل
+        // إحصاء وعنوانه ورقمه في سطر واحد — بس بقى يستنى الرسم بدل ما يفترض إنه فوري.
         val texts = ArrayList<String>()
         fun walk(v: android.view.View) {
             if (v is android.widget.TextView) texts.add(v.text?.toString() ?: "")
             if (v is android.view.ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
         }
-        walk(f.view!!)
+        val deadline = System.currentTimeMillis() + 8000
+        while (System.currentTimeMillis() < deadline) {
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            texts.clear(); walk(f.view!!)
+            if (texts.any { it.startsWith(com.daftari.app.tools.Coverage.STAT_MATERIALS + ":") }) break
+            try { Thread.sleep(50) } catch (e: InterruptedException) { break }
+        }
         // ممنوع أي سطر فيه إحصاءتين متجاورتين بفاصل: ده اللي كان بيسمح بتقسم العنوان
         assertTrue("سطر فيه إحصاءتين: " + texts.filter { it.contains(" • ") }, texts.none { it.contains(" • ") })
         // كل عنوان إحصاء لازم يظهر مع رقمه في نفس النص
