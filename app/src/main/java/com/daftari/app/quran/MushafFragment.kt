@@ -1063,23 +1063,28 @@ class MushafFragment : Fragment() {
     private fun riwayahName(id: String): String = entry(id)?.optString("name_ar")?.ifBlank { null } ?: id
 
     /**
-     * الاختيار. **بنسرد اللي أسطره مطبوعة بس**: رواية من غير `line_starts` بترسم بالـfit
-     * وبلا رؤوس سور، فتقديمها في القايمة أسوأ من عدم تقديمها لحد ما تتحوّل.
+     * الاختيار. **كل الطبعة بتتعرض — مفيش طبعة تختفي** (قرار صاحب التطبيق ٢١ ديسمبر ٢٠٢٦).
+     * اللي أسطرها محسوبة (بلا `line_starts`) بترسم بالـfit وبلا رؤوس سور، وده بيبان في
+     * اللابل نفسه: «· أسطرهاش محسوبة». الإخفاء كان بيخلي المستخدم يفتكر إن الطبعة
+     * مش في التطبيق أصلًا، واللبس ده أسوأ من حد واضح.
      */
     private fun pickRiwayah() {
         val ctx = requireContext()
-        val list = catalog().filter { it.optBoolean("has_printed_lines", false) }
+        val list = catalog()
         if (list.isEmpty()) { Toast.makeText(ctx, "مفيش روايات متاحة", Toast.LENGTH_SHORT).show(); return }
         val names = list.map { o ->
             val n = o.optString("name_ar")
             val q = o.optString("qiraah_ar")
             val c = o.optInt("ayah_count", 0)
-            // ٢٠ ديسمبر ٢٠٢٦ — «آية» كانت بتقع لوحدها في سطر. المسافة غير الفاصلة
-            // بتخلّي «٦٢١٧ آية» وحدة واحدة ما تتكسرش.
+            // ٢١ ديسمبر ٢٠٢٦ — «آية» كانت بتقع لوحدها في سطر. المسافة غير الفاصلة
+            // بقت **جوّه** `ArCount.count` (`Nbsp.join`)؛ قبل كده التعليق ده كان بيوصف
+            // إصلاحًا مش موجود: `ArCount.count` كان بيوصل بمسافة عادية.
             n + (if (q.isNotBlank()) "\u00A0— " + q else "") + "\u00A0·\u00A0" +
                 // الدايلوج واجهة بره المصحف → أرقام لاتينية (قرار صاحب التطبيق)،
                 // وArCount عشان «٧ آيات» و«٦٢٣٦ آية» ما يبقوش نفس الصيغة.
-                com.daftari.app.ArCount.count(c.toLong(), "آية واحدة", "آيتان", "آيات", "آية", false)
+                com.daftari.app.ArCount.count(c.toLong(), "آية واحدة", "آيتان", "آيات", "آية", false) +
+                // ٢١ ديسمبر ٢٠٢٦ — اللابل بيقول الحقيقة بدل ما الطبعة تتشال.
+                (if (o.optBoolean("has_printed_lines", false)) "" else "\u00A0·\u00A0أسطرهاش محسوبة")
         }.toTypedArray()
         val keys = list.map { it.optString("key") }
         val cur = keys.indexOf(prefs.mushafRiwayah)
@@ -1138,8 +1143,11 @@ class MushafFragment : Fragment() {
             val q = e.optString("qiraah_ar"); if (q.isNotBlank()) sb.append("\nالقراءة: ").append(q)
             val cs = e.optString("counting_system_ar").ifBlank { e.optString("counting_system") }
             if (cs.isNotBlank()) sb.append("\nنظام العدّ: ").append(cs)
-            sb.append("\nعدد الآيات: ").append(com.daftari.app.U.digits(e.optInt("ayah_count", 0).toString()))
-            sb.append("\nعدد الصفحات: ").append(com.daftari.app.U.digits(e.optInt("page_count", 0).toString()))
+            // ٢١ ديسمبر ٢٠٢٦ — كانت `U.digits(s)` من غير الوسيط، فبتتبع إعداد
+            // `arabicDigits` بتاع المستخدم. قاعدة صاحب التطبيق: لاتيني في كل الشجرة
+            // إلا داخل رسم المصحف نفسه — فالحوار هنا مثبّت لاتيني زي المنتقي.
+            sb.append("\nعدد الآيات: ").append(com.daftari.app.U.digits(e.optInt("ayah_count", 0).toString(), false))
+            sb.append("\nعدد الصفحات: ").append(com.daftari.app.U.digits(e.optInt("page_count", 0).toString(), false))
             // ٢٠ ديسمبر ٢٠٢٦ — «المصدر: UthmanicWarsh-v3.0.zip» اسم ملف مش مصدر،
             // و«في riwayat/LICENSE.txt» مش معلومة للمستخدم. اللي مش معروف يتقال «غير محدد».
             sb.append("\nالطبعة: غير محدد (نص رقمي، مش طبعة مطبوعة مسماة)")

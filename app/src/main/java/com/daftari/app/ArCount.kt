@@ -18,11 +18,13 @@ object ArCount {
      */
     fun count(n: Long, one: String, two: String, few: String, many: String, arabic: Boolean? = null): String {
         val num = if (arabic == null) U.digits(n.toString()) else U.digits(n.toString(), arabic)
+        // ٢١ ديسمبر ٢٠٢٦ — كانت مسافة عادية، فالكلمة كانت بتقع لوحدها في سطر
+        // («٦٢١٧» في آخر سطر و«آية» في اللي بعده). `Nbsp.join` بتمنع الكسر.
         return when {
             n == 1L -> one
             n == 2L -> two
-            n in 3L..10L -> num + " " + few
-            else -> num + " " + many
+            n in 3L..10L -> Nbsp.join(num, few)
+            else -> Nbsp.join(num, many)
         }
     }
 }
