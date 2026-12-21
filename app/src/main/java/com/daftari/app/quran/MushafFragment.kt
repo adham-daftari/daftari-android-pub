@@ -833,7 +833,14 @@ class MushafFragment : Fragment() {
                 // نعيد الرسم بمقاس أصغر بنسبة الفرق (٣ لفات كحد أقصى) بدل ما نسيب
                 // الصفحة تطلع بره الإطار. الموديل فوق بيقرّب؛ ده بيقيس.
                 var retried = false
-                if (!fits && depth < 3) {
+                // ٢١ ديسمبر ٢٠٢٦ — **سبب الصفحة المقطوعة في الوضع الأفقي** (لقطة صفحة ٥٠:
+                // drawn_h=682 مقابل colH=508، والخط على ١٨ أرضية القراءة): الشرط كان
+                // بيتكرر حتى لو الخط واصل الأرضية — `eff` بيتثبّت على ١٨ بـcoerceIn،
+                // فالرسم بيفضل ٦٨٢، و`retried` بيفضل true للأبد. النتيجة: `FITFINAL`
+                // ما بيتسجلش، وفرع «فكّ الافتراش» تحت (شرطه `!retried`) ما بيشتغلش،
+                // فالصفحة تفضل مقطوعة في صمت. بنحاول نصغّر بس لو فيه مكان نصغّر فيه.
+                val canShrink = eff > MIN_READABLE_SP + 0.01f
+                if (!fits && depth < 3 && canShrink) {
                     var r = 1f
                     if (drawn > colH && drawn > 0) r = Math.min(r, colH.toFloat() / drawn.toFloat())
                     if (fitLineW > w && fitLineW > 0f) r = Math.min(r, w / fitLineW)
