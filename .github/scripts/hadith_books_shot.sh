@@ -14,6 +14,11 @@
 set +e
 W="${GITHUB_WORKSPACE:-$PWD}"
 OUT="$W/hadith-shots"; mkdir -p "$OUT"
+# ٢١ ديسمبر ٢٠٢٦ — **مفيش لقطة من غير كوميت.** كل صورة في الجولة دي بقت مربوطة
+# بالبصمة اللي اتاخدت عليها، مكتوبة في اللوج وفي ملف جنب الصور.
+SHOT_COMMIT=$(git -C "$W" rev-parse --short HEAD 2>/dev/null || echo unknown)
+echo "SHOT_COMMIT=$SHOT_COMMIT"
+printf 'commit=%s\ntaken_at=%s\n' "$SHOT_COMMIT" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$OUT/SHOT_COMMIT.txt"
 PKG=com.daftari.app
 
 adb wait-for-device
