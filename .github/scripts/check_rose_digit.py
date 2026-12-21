@@ -120,20 +120,33 @@ def components(mask):
     return out
 
 
-def main(shot, log_path):
+def main(shot, log_path, want_digits=1, want_page=None):
     try:
         txt = open(log_path, encoding='utf-8', errors='replace').read()
     except OSError:
         print('ROSE_GUARD=NO_LOG (مش قادر أقرا %s)' % log_path)
         return 2
-    line = None
+    # ٢٢ ديسمبر ٢٠٢٦ — الحارس بيقيس **لكل عدد خانات**: أول وردة برقم من خانة، وأول
+    # واحدة من خانتين، وأول واحدة من تلات. قرار الوالد: «١٠» لازم تتقرا خانتين.
+    # ٢٢ ديسمبر ٢٠٢٦ — اللوج فيه أسطر من شاشات كتير في نفس الجولة. فمش بناخد أول سطر
+    # وخلاص: بنجرّب كل سطر بالعدد المطلوب، ونقبل أول واحد وردته موجودة فعلًا في اللقطة
+    # دي (قوس بقطر قريب من slot حوالين المركز) — مطابقة بالبكسل مش بالترتيب.
+    cands = []
     for l in txt.splitlines():
-        if 'DAFTARI_ROSE' in l:
-            line = l
-            break
-    if not line:
-        print('ROSE_GUARD=NO_LOG (مفيش DAFTARI_ROSE — الوردة ما اترسمتش في اللقطة)')
-        return 2
+        if 'DAFTARI_ROSE' not in l:
+            continue
+        m = re.search(r'digit=([\u0660-\u0669]+)', l)
+        if not (m and len(m.group(1)) == want_digits):
+            continue
+        if want_page is not None:
+            pm = re.search(r'page=(-?\d+)', l)
+            if not pm or int(pm.group(1)) != want_page:
+                continue
+        cands.append(l)
+    if not cands:
+        print('ROSE_GUARD=NO_LINE (مفيش وردة برقم من %d خانة في اللوج)' % want_digits)
+        return 0
+    line = cands[0]
 
     def num(k):
         m = re.search(k + r'=(-?\d+)', line)
@@ -162,36 +175,60 @@ def main(shot, log_path):
     if bx1 - bx0 < 8 or by1 - by0 < 8:
         print('ROSE_GUARD=BAD_CROP cx=%d cy=%d size=%dx%d' % (cx, cy, w, h))
         return 2
-    vals = []
-    for y in range(by0, by1):
-        vals.extend(gray(rows, bpp, y, bx0, bx1))
-    lo, hi = min(vals), max(vals)
-    thr = int(lo + (hi - lo) * 0.45)
-    mask = [[v < thr for v in gray(rows, bpp, y, bx0, bx1)] for y in range(by0, by1)]
-    comps = components(mask)
-    if not comps:
-        print('ROSE_GUARD=NO_ROSE (مفيش حبر حوالين مركز الوردة)')
+    def ring_at(cxx, cyy, slot_guess):
+        hf = int(slot_guess)
+        a0, a1 = max(0, cxx - hf), min(w, cxx + hf)
+        b0, b1 = max(0, cyy - hf), min(h, cyy + hf)
+        if a1 - a0 < 8 or b1 - b0 < 8:
+            return None
+        vs = []
+        for yy in range(b0, b1):
+            vs.extend(gray(rows, bpp, yy, a0, a1))
+        lo_, hi_ = min(vs), max(vs)
+        th = int(lo_ + (hi_ - lo_) * 0.45)
+        mk = [[v < th for v in gray(rows, bpp, yy, a0, a1)] for yy in range(b0, b1)]
+        bst = None
+        for pix, _t in components(mk):
+            ys2 = [q[0] for q in pix]
+            hh = max(ys2) - min(ys2) + 1
+            if 0.6 * slot_guess <= hh <= 1.4 * slot_guess:
+                if bst is None or len(pix) > len(bst[0]):
+                    bst = (pix, hh)
+        return bst[1] if bst is not None else None
+
+    rose_px = None
+    chosen = None
+    for cand in cands:
+        c2 = re.search(r'cx=(-?\d+) cy=(-?\d+)', cand)
+        s2 = re.search(r'slot=(-?\d+)', cand)
+        if not c2 or not s2:
+            continue
+        got = ring_at(int(c2.group(1)), int(c2.group(2)), int(s2.group(1)))
+        if got:
+            rose_px = got
+            chosen = cand
+            break
+    if chosen is None:
+        print('ROSE_GUARD=NO_ROSE (مفيش وردة مطابقة لأي سطر DAFTARI_ROSE في اللقطة دي)')
         return 1
-    # الوردة = أكبر مكوّن بقطر قريب من قطرها المتوقع (٠٫٦-١٫٤×). لو مفيش، بنرجع
-    # لقطرها من اللوج (التطبيق بيقيسه بالبكسل وقت الرسم).
-    best = None
-    for pix, _t in comps:
-        ys = [q[0] for q in pix]
-        hh = max(ys) - min(ys) + 1
-        if 0.6 * rose_log <= hh <= 1.4 * rose_log:
-            if best is None or len(pix) > len(best[0]):
-                best = (pix, hh)
-    if best is not None:
-        rose_px = best[1]
-        src = 'pixels'
-    else:
-        rose_px = rose_log
-        src = 'log'
+    line = chosen
+    src = 'pixels'
+
+    def num2(k):
+        m = re.search(k + r'=(-?\d+)', line)
+        return int(m.group(1)) if m else None
+    cx, cy = num2('cx'), num2('cy')
+    rose_log = num2('slot') or num2('inner_d')
+    ix0, iy0, ix1, iy1 = num2('ink_x0'), num2('ink_y0'), num2('ink_x1'), num2('ink_y1')
+    if ix0 is None or iy0 is None or ix1 is None or iy1 is None:
+        print('ROSE_GUARD=NO_INK_RECT (السطر المطابق مش فيه مستطيل الحبر)')
+        return 2
 
     # ٢) حبر الرقم من اللقطة. الإحداثيات الأفقية من مستطيل التطبيق مضبوطة، لكن الرأسي
     # بيتزح ١٥px أحيانًا (الـScrollView بيكمّل استقراره بعد أول رسم)، فبنوسّع نافذة
     # البحث رأسيًا وناخد شريط الحبر المتصل اللي فيه مركز المستطيل.
-    px0, px1 = max(0, ix0), min(w, ix1 + 1)
+    # هامش ٢px حوالين مستطيل الحبر عشان المكوّن ما يلمسش حد المربع بحكم إنه حد الحبر.
+    px0, px1 = max(0, ix0 - 2), min(w, ix1 + 3)
     pad = max(4, int(rose_log * 0.25))
     py0, py1 = max(0, iy0 - pad), min(h, iy1 + pad)
     if px1 - px0 < 2 or py1 - py0 < 2:
@@ -228,16 +265,40 @@ def main(shot, log_path):
         pick = max(runs, key=lambda r: r[1] - r[0])
     ink_h = pick[1] - pick[0] + 1
 
+    # ٣) عدد الخانات الظاهرة: مجموعات أعمدة الحبر المنفصلة في شريط الرقم.
+    # «١٠» لازم يبان فيها مجموعتين — لو الحبر بقى كتلة واحدة، الصفر مش باين والرقم
+    # بيتقرا غلط (ده اللي الوالد شافه: «١٠» بتتقرا «١»).
+    cols = []
+    for x in range(px1 - px0):
+        hit = False
+        for y in range(py0 + pick[0], py0 + pick[1] + 1):
+            if gray(rows, bpp, y, px0 + x, px0 + x + 1)[0] < thr2:
+                hit = True
+                break
+        cols.append(hit)
+    groups = 0
+    prev = False
+    for v in cols:
+        if v and not prev:
+            groups += 1
+        prev = v
+
     ratio = ink_h / float(rose_px)
     ok = ratio >= MIN_RATIO and ink_h >= 3
-    print('ROSE_DIGIT ratio=%.1f%% ink_h=%dpx rose_d=%dpx(rose_src=%s) rect=%dx%d min=%.0f%% shot=%s'
-          % (100 * ratio, ink_h, rose_px, src, px1 - px0, py1 - py0, 100 * MIN_RATIO, shot))
+    # رقم من خانتين لازم يبان فيه على الأقل مكوّنين منفصلين، وتلاتة لثلاث خانات.
+    if groups < want_digits:
+        ok = False
+    print('ROSE_DIGIT digits=%d groups=%d ratio=%.1f%% ink_h=%dpx rose_d=%dpx(rose_src=%s) rect=%dx%d min=%.0f%% shot=%s'
+          % (want_digits, groups, 100 * ratio, ink_h, rose_px, src, px1 - px0, py1 - py0,
+             100 * MIN_RATIO, shot))
     print('ROSE_GUARD=' + ('OK' if ok else 'BAD'))
     return 0 if ok else 1
 
 
 if __name__ == '__main__':
     if len(sys.argv) < 3:
-        print('USAGE: check_rose_digit.py <screenshot.png> <log.txt>')
+        print('USAGE: check_rose_digit.py <screenshot.png> <log.txt> [digits 1|2|3]')
         sys.exit(2)
-    sys.exit(main(sys.argv[1], sys.argv[2]))
+    nd = int(sys.argv[3]) if len(sys.argv) > 3 else 1
+    pg = int(sys.argv[4]) if len(sys.argv) > 4 else None
+    sys.exit(main(sys.argv[1], sys.argv[2], nd, pg))

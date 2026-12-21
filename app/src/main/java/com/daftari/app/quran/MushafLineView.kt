@@ -168,6 +168,9 @@ class MushafLineView(ctx: Context) : View(ctx) {
         isFakeBoldText = true
     }
 
+    /** رقم الصفحة — بيتحط من MushafFragment عشان لوج الوردة يتطابق مع اللقطة. */
+    var page: Int = -1
+
     private var roseLogged1 = false
     private var roseLogged2 = false
 
@@ -178,7 +181,11 @@ class MushafLineView(ctx: Context) : View(ctx) {
      * **١٫٠٣٪** — يعني **الوردة كانت ٢٫٢× أكبر من المرجع والرقم حجمه صح**، والنسبة كانت
      * ٠٫١٠ بدل ٠٫٢٥. قرار صاحب التطبيق: الوردة **٠٫٦×** والرقم يوصل النسبة **٠٫٢٥**.
      */
-    private fun markerWidth(): Float = lineHeight * 0.69f
+    // ٢٢ ديسمبر ٢٠٢٦ — خانة الوردة بتتوسّع بعدد خانات الرقم. قرار الوالد بعد ما شاف
+    // «١٠» بتتقرا «١»: المشكلة مش النسبة، المشكلة إن الرقمين مش لاقيين عرض.
+    // خانة ١× · خانتين ١٫٣٣× · تلات ١٫٦٦×.
+    private fun markerWidth(digits: Int): Float =
+        lineHeight * 0.69f * (1f + 0.33f * (digits - 1).coerceAtLeast(0))
 
     private fun splitMarker(w: String): Pair<String, String> {
         val i = w.lastIndexOf('\u06DD')
@@ -192,7 +199,7 @@ class MushafLineView(ctx: Context) : View(ctx) {
     private fun wordWidth(w: String): Float {
         val (body, d) = splitMarker(w)
         return if (d.isEmpty()) paint.measureText(body)
-               else paint.measureText(body) + markerWidth()
+               else paint.measureText(body) + markerWidth(d.length)
     }
 
     /** يرسم الكلمة بحيث تكون حافتها اليمين عند `right` (RTL). */
@@ -202,7 +209,7 @@ class MushafLineView(ctx: Context) : View(ctx) {
         if (d.isEmpty()) { canvas.drawText(body, right - bw, baseline, paint); return }
         canvas.drawText(body, right - bw, baseline, paint)
         // الوردة: حرف U+06DD من خط المصحف، على مقاس السطر ومتوسّط في خانته.
-        val slot = markerWidth()
+        val slot = markerWidth(d.length)
         val cx = right - bw - slot / 2f
         val cy = baseline - lineHeight * 0.36f
         rosePaint.color = paint.color
@@ -223,6 +230,9 @@ class MushafLineView(ctx: Context) : View(ctx) {
         // الهدف من قطر الوردة نفسه (٠٫٥٥ × الوردة)، ومضاعِف شاشة المقاسات فوقه.
         val targetInk = slot * digitInkTarget * digitScale
         digitPaint.color = paint.color
+        // ٢٢ ديسمبر ٢٠٢٦ — تباعد بين الخانات: «١٠» كانت بتلحم لخط واحد.
+        // التباعد بيخلّي كل خانة تقرا لوحدها. مفيش تباعد لرقم من خانة واحدة.
+        digitPaint.letterSpacing = if (d.length > 1) 0.10f else 0f
         var dSize = slot * 0.6f
         repeat(3) {
             digitPaint.textSize = dSize
@@ -282,7 +292,7 @@ class MushafLineView(ctx: Context) : View(ctx) {
         val cx = loc[0] + cxView
         val cy = loc[1] + cyView
         run {
-            android.util.Log.i("DAFTARI", "DAFTARI_ROSE digit=" + d +
+            android.util.Log.i("DAFTARI", "DAFTARI_ROSE page=" + page + " digit=" + d +
                 " cx=" + cx.toInt() + " cy=" + cy.toInt() +
                 " inner_d=" + innerD.toInt() + " inner_ratio=" + roseInnerRatio +
                 " slot=" + slot.toInt() + " ink_h=" + inkH.toInt() +
