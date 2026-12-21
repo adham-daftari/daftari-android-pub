@@ -51,6 +51,21 @@ class TadabburFragment : Fragment() {
     private var cCream = 0
     private var bold: Typeface? = null
 
+    private companion object {
+        /**
+         * ٢١ ديسمبر ٢٠٢٦ — **كلام الله ما يبقاش أصغر من الكلام اللي حواليه.**
+         * المستخدم شاف الآية في «الوقفات التدبرية» وفي «التوجيهات» أصغر من الشرح جنبها.
+         * القياس قبل: الشرح ١٢٫٥sp، والآية ١٣٫٥sp في الوقفة، وجوّه الفقرة نفس ١٢٫٥sp
+         * بلا أي تكبير — وأميري العريض بيرسم أنحف من خط الواجهة عند نفس المقاس.
+         * بعد: الآية ١٥٫٥sp (خطوة كاملة أكبر، +٢٤٪) بخط أميري، والشرح ١٢٫٥sp.
+         * الرقمان بيطلعوا في اللوج: DAFTARI_TADABBUR_SIZES.
+         */
+        const val BODY_SP = 12.5f
+        const val AYAH_SP = 15.5f
+        /** علامة عنوان قسم — التوزيع ما بيقطعش بعد عنوان. */
+        const val TAG_SECTION_TITLE = "tadabbur-section-title"
+    }
+
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
         val ctx = requireContext()
         cInk = resources.getColor(R.color.ink, null)
@@ -59,6 +74,8 @@ class TadabburFragment : Fragment() {
         cMuted = resources.getColor(R.color.muted, null)
         cCream = resources.getColor(R.color.cream, null)
         bold = try { resources.getFont(R.font.amiri_bold) } catch (e: Throwable) { null }
+        android.util.Log.i("DAFTARI", "DAFTARI_TADABBUR_SIZES body_sp=" + BODY_SP + " ayah_sp=" + AYAH_SP +
+            " ratio=" + (AYAH_SP / BODY_SP) + " font=amiri_bold")
 
         // ٢١ ديسمبر ٢٠٢٦ — **قرار صاحب التطبيق (فويس ٩ ثواني):** «احنا عاوزين الصفحة زي ما هي
         // بالظبط في المصحف تنحط عندنا بنفس شكل التقسيمة بس على شاشتنا»، وقبلها «ما تقسمش في
@@ -148,30 +165,111 @@ class TadabburFragment : Fragment() {
             return sv
         }
 
-        // ٣) الوقفات التدبرية — العمود الشمال، زي المطبوع (نفس نص ترويسة الطبعة).
-        stopsCol.addView(sectionTitle("الوقفات التدبرية"))
+        // ٣) الأقسام — **قايمة واحدة بترتيب المستخدم** (٢١ ديسمبر ٢٠٢٦، بلفظه):
+        //    «معاني الكلمات ← الوقفات التدبرية ← العمل بالآيات ← التوجيهات».
+        //    الترتيب ده ما بيتغيّرش بالتوزيع: التوزيع بيقطع القايمة عند نقطة واحدة بس،
+        //    فالقراءة من فوق لتحت في العمود اليمين وبعدها في الشمال بيدي نفس الترتيب.
+        val stream = ArrayList<View>()
+        val isStops = ArrayList<Boolean>()
+        fun add(v: View, stopsBlock: Boolean) { stream.add(v); isStops.add(stopsBlock) }
+
+        add(sectionTitle("معاني الكلمات"), false)
+        add(wordsTable(data.optJSONArray("words")), false)
+
+        add(sectionTitle("الوقفات التدبرية"), true)
         val stops = data.optJSONArray("stops")
         for (k in 0 until (stops?.length() ?: 0)) {
             val o = stops!!.optJSONObject(k) ?: continue
-            stopsCol.addView(stopBlock(o))
+            add(stopBlock(o), true)
         }
 
-        // ٤) معاني الكلمات — جدول عمودين تحت المصحف
-        contentCol.addView(sectionTitle("معاني الكلمات"))
-        contentCol.addView(wordsTable(data.optJSONArray("words")))
-
-        // ٥) العمل بالآيات  ٦) التوجيهات — تحت الجدول
-        contentCol.addView(sectionTitle("العمل بالآيات"))
+        add(sectionTitle("العمل بالآيات"), false)
         val amal = data.optJSONArray("amal")
         for (k in 0 until (amal?.length() ?: 0)) {
-            amal!!.optJSONObject(k)?.let { contentCol.addView(partsBlock(k + 1, it.optJSONArray("parts"))) }
+            amal!!.optJSONObject(k)?.let { add(partsBlock(k + 1, it.optJSONArray("parts")), false) }
         }
-        contentCol.addView(sectionTitle("التوجيهات"))
+
+        add(sectionTitle("التوجيهات"), false)
         val tw = data.optJSONArray("tawjihat")
         for (k in 0 until (tw?.length() ?: 0)) {
-            tw!!.optJSONObject(k)?.let { contentCol.addView(partsBlock(k + 1, it.optJSONArray("parts"))) }
+            tw!!.optJSONObject(k)?.let { add(partsBlock(k + 1, it.optJSONArray("parts")), false) }
         }
+
+        layoutColumns(stopsCol, contentCol, stream, isStops)
         return sv
+    }
+
+    /**
+     * ٢١ ديسمبر ٢٠٢٦ — **توزيع الأقسام على العمودين بالقياس، والترتيب محفوظ.**
+     *
+     * اللي كان: العمودين متقسمين بالتسمية (الوقفات شمال، والمحتوى يمين)، والوقفات أطول،
+     * فاليمين بيخلص قبل الشمال بفراغ ميت — المستخدم وصفها «حتة ضايعة وحتة مليانة»،
+     * وبلفظه: «بدل ما تسيب الجنب فاضي، تاخد تكميلة… يبقى تحت بعض الآخر».
+     *
+     * اللي بقى: قايمة واحدة بترتيب المستخدم، كل بلوك بيتقاس بارتفاعه الطبيعي عند عرض
+     * عموده، والقايمة بتتقطع **عند نقطة واحدة** بحيث الفرق بين طول العمودين أقل ما يكون.
+     * يعني مش تقسيم نص/نص: بنجرّب كل نقاط القطع (n+1) ونختار اللي بيقلل الفرق. والقطع
+     * ممنوع ييجي بعد عنوان (العنوان ما يتفصلش عن أول بلوك بتاعه).
+     *
+     * والأرقام بتطلع في اللوج:
+     *   DAFTARI_TADABBUR_COLS before_left/right/diff  — التوزيع القديم (بالبلوكات المقاسة)
+     *   after_left/right/diff · page_h · split        — اللي اترسم فعلًا
+     */
+    private fun layoutColumns(
+        left: LinearLayout,
+        right: LinearLayout,
+        stream: List<View>,
+        isStops: List<Boolean>,
+        attempt: Int = 0
+    ) {
+        // العرض مش معروف غير بعد القياس. بنستنى دورة تخطيط بدل ما نفترض رقم.
+        if ((left.width <= 0 || right.width <= 0) && attempt < 10) {
+            left.post { if (isAdded && !isDetached) layoutColumns(left, right, stream, isStops, attempt + 1) }
+            return
+        }
+        val wL = View.MeasureSpec.makeMeasureSpec(left.width.coerceAtLeast(1), View.MeasureSpec.EXACTLY)
+        val wR = View.MeasureSpec.makeMeasureSpec(right.width.coerceAtLeast(1), View.MeasureSpec.EXACTLY)
+        val un = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        // العمودين مش بنفس العرض (٤٧ : ٥٣)، فكل بلوك بيتقاس بعرض العمود اللي هيروحه.
+        // القطع بيتم على ترتيب القايمة، وارتفاع كل بلوك بيتقاس بعرض عموده المحتمل.
+        val hR = stream.map { v -> v.measure(wR, un); v.measuredHeight }
+        val hL = stream.map { v -> v.measure(wL, un); v.measuredHeight }
+
+        // التوزيع القديم: كل الوقفات شمال، والباقي يمين.
+        var beforeLeft = 0
+        var beforeRight = 0
+        for (k in stream.indices) if (isStops[k]) beforeLeft += hL[k] else beforeRight += hR[k]
+
+        // بنجرّب كل نقاط القطع ونختار الأقل فرقًا.
+        val n = stream.size
+        var bestK = 0
+        var bestDiff = Int.MAX_VALUE
+        var accR = 0
+        for (k in 0..n) {
+            var restL = 0
+            for (j in k until n) restL += hL[j]
+            val diff = Math.abs(accR - restL)
+            if (diff < bestDiff) { bestDiff = diff; bestK = k }
+            if (k < n) accR += hR[k]
+        }
+        // ممنوع القطع بعد عنوان: العنوان لازم يفضل مع أول بلوك بتاعه.
+        while (bestK in 1 until n && stream[bestK - 1].tag == TAG_SECTION_TITLE) bestK--
+        if (bestK == 0 && n > 1) bestK = 1
+        if (bestK >= n) bestK = n - 1
+
+        var hr = 0
+        var hl = 0
+        right.removeAllViews()
+        left.removeAllViews()
+        for (k in 0 until n) {
+            if (k < bestK) { right.addView(stream[k]); hr += hR[k] } else { left.addView(stream[k]); hl += hL[k] }
+        }
+
+        android.util.Log.i("DAFTARI", "DAFTARI_TADABBUR_COLS before_left=" + beforeLeft +
+            " before_right=" + beforeRight + " before_diff=" + Math.abs(beforeLeft - beforeRight) +
+            " after_left=" + hl + " after_right=" + hr + " after_diff=" + Math.abs(hl - hr) +
+            " page_h=" + Math.max(hl, hr) + " split=" + bestK + "/" + n +
+            " w_left=" + left.width + " w_right=" + right.width)
     }
 
     // ---------------------------------------------------------------- المحتوى
@@ -353,6 +451,9 @@ class TadabburFragment : Fragment() {
             setPadding(0, dp(10), 0, dp(4))
             layoutParams = LinearLayout.LayoutParams(-1, -2)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
+            // ٢١ ديسمبر ٢٠٢٦ — التوزيع على العمودين بيفصل عند حدود الأقسام، وممنوع
+            // يفصل عنوان عن أول بلوك بتاعه. الـtag هو اللي بيقول «ده عنوان».
+            tag = TAG_SECTION_TITLE
         }
         // ٢١ ديسمبر ٢٠٢٦ — العنوان في المطبوع مزخرف بخط بارز، ومش نص عادي. الزخرفة
         // والخط من التطبيق (ذهبي/عنوان) — الشكل والترتيب من الكتاب، والهوية مننا.
@@ -379,7 +480,8 @@ class TadabburFragment : Fragment() {
             // ٢١ ديسمبر ٢٠٢٦ — الآية كانت في صندوق كريمي فاتح لكل آية، والمطبوع بيكتبها
             // سطر عادي في أول الوقفة. الصندوق اتشال، والخط صغر والتباعد اتقرّب.
             text = "﴿" + body + " " + ayah.toString() + "﴾"
-            textSize = 13.5f
+            // ٢١ ديسمبر ٢٠٢٦ — الآية أكبر من الشرح بخطوة كاملة (كانت ١٣٫٥ والشرح ١٢٫٥).
+            textSize = AYAH_SP
             setTextColor(cInk)
             typeface = bold
             setLineSpacing(0f, 1.3f)
@@ -536,6 +638,10 @@ class TadabburFragment : Fragment() {
                 sb.append("\uFD3F").append(body).append(" ").append(ayah.toString()).append("\uFD3E")
                 sb.setSpan(android.text.style.ForegroundColorSpan(cHead), st, sb.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 sb.setSpan(android.text.style.StyleSpan(Typeface.BOLD), st, sb.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                // ٢١ ديسمبر ٢٠٢٦ — جوّه الفقرة كانت الآية بنفس مقاس الشرح بالظبط (١٢٫٥sp
+                // للاتنين)، وهي اللي المستخدم شافها أصغر. الـspan بيكبّرها لـ١٥٫٥sp.
+                sb.setSpan(android.text.style.RelativeSizeSpan(AYAH_SP / BODY_SP),
+                    st, sb.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 // ٢١ ديسمبر ٢٠٢٦ — القوس المزخرف (U+FD3F/FD3E) كان بيتعرض بخط الواجهة
                 // العادي، فبيطلع قوس عادي رفيع «(…)» مش ﴿…﴾. الآية بتترسم بخط المصحف
                 // نفسه (أميري) اللي فيه الشكل المزخرف — زي صفحة الكتاب.
@@ -546,7 +652,7 @@ class TadabburFragment : Fragment() {
         }
         val tv = TextView(ctx).apply {
             text = sb
-            textSize = 12.5f
+            textSize = BODY_SP
             setTextColor(cInk)
             setLineSpacing(0f, 1.4f)
             layoutDirection = View.LAYOUT_DIRECTION_RTL

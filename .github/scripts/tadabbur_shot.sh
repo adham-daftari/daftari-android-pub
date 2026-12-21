@@ -135,6 +135,20 @@ else
   echo "FIT_CHECK=NO_LOG (مفيش DAFTARI_FITFINAL في اللوج)"
 fi
 
+echo "=== ٢.٦) أرقام التدبر: مقاسات النص وفرق العمودين (من اللوج، مش من العين)"
+# ٢١ ديسمبر ٢٠٢٦ — المستخدم طلب رقمين: حجم نص الآية مقابل الشرح بالـsp، وفرق طول
+# العمودين بالبكسل. التطبيق بيطبعهم بنفسه (DAFTARI_TADABBUR_SIZES/COLS) بعد القياس.
+adb logcat -d -t 20000 2>/dev/null | grep -E "DAFTARI_TADABBUR_SIZES|DAFTARI_TADABBUR_COLS" | tail -2 > "$OUT/tadabbur-nums.txt"
+cat "$OUT/tadabbur-nums.txt"
+if grep -q "DAFTARI_TADABBUR_SIZES" "$OUT/tadabbur-nums.txt"; then
+  echo "TADABBUR_SIZES=$(grep DAFTARI_TADABBUR_SIZES "$OUT/tadabbur-nums.txt" | tail -1 | sed 's/.*DAFTARI_TADABBUR_SIZES //')"
+else
+  echo "TADABBUR_SIZES=NO_LOG"
+fi
+python3 .github/scripts/check_tadabbur_cols.py "$OUT/tadabbur-nums.txt"
+COLS_RC=$?
+echo "TADABBUR_COLS_EXIT=$COLS_RC"
+
 echo "=== ٣) الحارس على شجرة الصفحة: لازم يعدّي"
 python3 .github/scripts/check_tadabbur.py "$OUT"/tadabbur-page1-*.xml > "$OUT/guard-page.txt" 2>&1
 GRC=$?
@@ -142,4 +156,6 @@ echo "GUARD_PAGE_EXIT=$GRC (المتوقع 0 = أخضر)"
 cat "$OUT/guard-page.txt"
 
 echo "TADABBUR_SHOTS=$(ls "$OUT"/*.png 2>/dev/null | wc -l) TREES=$(ls "$OUT"/*.xml 2>/dev/null | wc -l)"
+# العمودين المتوازنين شرط من المستخدم، مش زينة: فراغ ميت = أحمر.
+if [ "$COLS_RC" -ne 0 ]; then exit "$COLS_RC"; fi
 exit "$GRC"

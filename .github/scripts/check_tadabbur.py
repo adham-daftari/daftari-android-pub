@@ -11,8 +11,13 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 
-SECTIONS = ["الوقفات التدبرية", "معاني الكلمات", "العمل بالآيات", "التوجيهات"]
-CONTENT = ["معاني الكلمات", "العمل بالآيات", "التوجيهات"]
+# ٢١ ديسمبر ٢٠٢٦ — **الترتيب اللي المستخدم طلبه بلفظه:**
+# «معاني الكلمات ← الوقفات التدبرية ← العمل بالآيات ← التوجيهات».
+# الحارس القديم كان بيلزم إن عنوان الوقفات وعنوان معاني الكلمات يبقوا جانب بعض في
+# أعلى الصفحة — وده وصف **التقسيمة القديمة** (عمودين مستقلين) اللي المستخدم رفضها
+# لأنها بتسيب فراغ ميت. الترتيب بقى هو المرجع، والحارس بيقيسه من الشجرة:
+# العمود اليمين من فوق لتحت، وبعده العمود الشمال من فوق لتحت = الترتيب المطلوب.
+SECTIONS = ["معاني الكلمات", "الوقفات التدبرية", "العمل بالآيات", "التوجيهات"]
 STOPS = "الوقفات التدبرية"
 
 
@@ -48,34 +53,38 @@ def main(paths):
     blob = "\n".join(t for tr in trees for (t, _, _, _, _) in tr)
     missing = [s for s in SECTIONS if s not in blob]
 
-    # ١) التقسيمة: عمودين جانب بعض. الحارس بيدوّر على شجرة فيها عنوان الوقفات
-    #    وعنوان معاني الكلمات في نفس اللقطة (الاتنين أعلى الصفحة)، ويقيس إن
-    #    عمود الوقفات كله على شمال عمود المحتوى — مسافة أفقية، مش ترتيب نص.
+    # ١) العمودين: الصفحة فيها محتوى في النص اليمين والنص الشمال. (مش شرط إن العناوين
+    #    تبقى جانب بعض — ده كان شرط التقسيمة القديمة اللي اتشالت.)
     side_by_side = 0
-    gap = None
     for tr in trees:
-        s = first(tr, STOPS)
-        c = first(tr, "معاني الكلمات")
-        if s and c:
-            gap = c[0] - s[2]
-            side_by_side = 1 if gap > 0 else 0
+        w = max((x2 for (_, _, _, x2, _) in tr), default=0)
+        if w <= 0:
+            continue
+        r = [1 for (_, x1, _, x2, _) in tr if (x1 + x2) / 2.0 > w / 2.0]
+        l = [1 for (_, x1, _, x2, _) in tr if (x1 + x2) / 2.0 <= w / 2.0]
+        if r and l:
+            side_by_side = 1
             break
 
-    # ٢) ترتيب عمود المحتوى من فوق لتحت: معاني ← العمل ← التوجيهات.
-    order_ok = 1
-    for a, b in zip(CONTENT, CONTENT[1:]):
-        ya = yb = None
-        for tr in trees:
-            na, nb = first(tr, a), first(tr, b)
-            if na and nb:
-                ya, yb = na[1], nb[1]
-                break
-        if ya is not None and yb is not None:
-            if not (ya < yb):
-                order_ok = 0
-        else:
-            if not (blob.find(a) >= 0 and blob.find(a) < blob.find(b)):
-                order_ok = 0
+    # ٢) ترتيب القراءة: اليمين من فوق لتحت، وبعده الشمال من فوق لتحت.
+    #    الترتيب ده هو اللي بيشوفه القارئ فعلًا في تقسيمة عمودين عربية.
+    loc = {}
+    for i, tr in enumerate(trees):
+        w = max((x2 for (_, _, _, x2, _) in tr), default=0)
+        if w <= 0:
+            continue
+        for t, x1, y1, x2, _y2 in tr:
+            if t in SECTIONS and t not in loc:
+                col = 0 if (x1 + x2) / 2.0 > w / 2.0 else 1   # 0 = اليمين · 1 = الشمال
+                loc[t] = (col, i, y1)
+    right = sorted([t for t in SECTIONS if t in loc and loc[t][0] == 0],
+                   key=lambda t: (loc[t][1], loc[t][2]))
+    left = sorted([t for t in SECTIONS if t in loc and loc[t][0] == 1],
+                  key=lambda t: (loc[t][1], loc[t][2]))
+    seq = right + left
+    order_ok = 1 if seq == SECTIONS else 0
+    if not order_ok:
+        print("TADABBUR_ORDER_GOT=" + " ← ".join(seq) + "  (المطلوب: " + " ← ".join(SECTIONS) + ")")
 
     head = "سورة (الفاتحة) الجزء (1) صفحة (1)" in blob
     ayah = "\uFD3F" in blob and "\uFD3E" in blob
@@ -84,9 +93,9 @@ def main(paths):
     q = "السؤال:" in blob
     ok = (not missing) and side_by_side and order_ok and head and ayah and table and src and q
 
-    print("TADABBUR sections_missing=%d columns_side_by_side=%d gap_px=%s content_order_ok=%d "
+    print("TADABBUR sections_missing=%d two_columns=%d read_order_ok=%d "
           "header=%d ayah=%d words_table=%d source=%d question=%d"
-          % (len(missing), side_by_side, gap, order_ok, int(head), int(ayah), int(table), int(src), int(q)))
+          % (len(missing), side_by_side, order_ok, int(head), int(ayah), int(table), int(src), int(q)))
     if missing:
         print("TADABBUR_MISSING=" + ", ".join(missing))
     print("TADABBUR_CHECK=" + ("OK" if ok else "FAILED"))
