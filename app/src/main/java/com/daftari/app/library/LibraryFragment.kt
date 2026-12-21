@@ -172,7 +172,22 @@ class LibraryFragment : Fragment() {
                                 } catch (e: Throwable) { CrashGuard.log(e) }
                             }
                         }
-                        addView(txt(h.bookTitle, 15f, R.color.heading, true))
+                        // ٢١ ديسمبر ٢٠٢٦ — نتيجة البحث بقت كتاب بغلافه، بنفس مكوّن الصف
+                        // المستخدم في قايمة الكتب: صورة محفورة لو الكتاب له غلاف، وإلا
+                        // غلاف مطبعي مرسوم. مفيش صف نص عريان في المكتبة.
+                        val head = LinearLayout(requireContext()).apply {
+                            orientation = LinearLayout.HORIZONTAL
+                            gravity = android.view.Gravity.CENTER_VERTICAL
+                            layoutDirection = android.view.View.LAYOUT_DIRECTION_RTL
+                        }
+                        head.addView(BookCovers.view(requireContext(), h.bookTitle, "", BookCovers.forLibrary(h.bookId)))
+                        val headText = LinearLayout(requireContext()).apply {
+                            orientation = LinearLayout.VERTICAL
+                            layoutDirection = android.view.View.LAYOUT_DIRECTION_RTL
+                        }
+                        head.addView(headText, LinearLayout.LayoutParams(0, -2, 1f))
+                        addView(head)
+                        headText.addView(txt(h.bookTitle, 15f, R.color.heading, true))
                         addView(com.daftari.app.ui.design.Ui.muted(requireContext(), h.location + (if (h.chapter.isNotBlank()) " · " + h.chapter else "")))
                         addView(txt(h.snippet, itemSize, R.color.ink).apply {
                             try { typeface = resources.getFont(R.font.amiri) } catch (e: Throwable) {}

@@ -227,6 +227,23 @@ print('BLANK_%s texts=%d longest=%d empty_msg=%s head=%s' % (
 PY
 done
 
+echo "=== ٣.٥٥) أغلفة الكتب: محفور + مطبعي، نهارًا وليلًا ==="
+# ٢١ ديسمبر ٢٠٢٦ — الغلاف بقى جزء من صف الكتاب في قايمة الكتب ونتيجة البحث.
+open_route "BooksN:1"
+sleep 12
+adb exec-out screencap -p > "$OUT/books-covers-day.png"
+dump_ui "$OUT/books-covers-day.xml"
+IMGS=$(grep -o 'class="android.widget.ImageView"' "$OUT/books-covers-day.xml" 2>/dev/null | wc -l)
+echo "COVERS_DAY_IMAGEVIEWS=$IMGS"
+adb shell cmd uimode night yes >/dev/null 2>&1
+sleep 3
+open_route "BooksN:1"
+sleep 12
+adb exec-out screencap -p > "$OUT/books-covers-night.png"
+adb shell cmd uimode night no >/dev/null 2>&1
+sleep 2
+echo "COVERS_NIGHT=books-covers-night.png"
+
 echo "=== ٣.٦) الوضع الليلي: زرار ممتلئ وحبّة مختارة ==="
 # ٢١ ديسمبر ٢٠٢٦ — مفيش ولا لقطة ليلية لشاشة B4 في أي جولة. `button` و`pill` و`chip`
 # كانوا بيفترضوا إن «cream» فاتح، وفي `values-night` هو نفسه غامق — يعني زر ممتلئ

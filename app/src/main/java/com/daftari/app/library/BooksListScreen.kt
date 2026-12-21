@@ -79,7 +79,7 @@ class BooksListScreen : Fragment() {
                 if (chapters > 0) sub.add(chapters.toString() + " بابًا")
                 else if (chapters < 0) sub.add("الفهرس لسه بيتجهّز")
                 if (b.edition.isNotBlank()) sub.add(b.edition)
-                col.addView(row(b.title, sub.joinToString(" · "), onClick = {
+                col.addView(row(b.title, sub.joinToString(" · "), cover = BookCovers.forLibrary(b.id, b.file), onClick = {
                     if (!b.present) return@row
                     parentFragmentManager.beginTransaction()
                         .replace(R.id.container, BookReaderFragment.make(b.id, b.title))
@@ -90,10 +90,16 @@ class BooksListScreen : Fragment() {
         return ScrollView(ctx).apply { isFillViewport = true; addView(col) }
     }
 
-    private fun row(title: String, sub: String, onClick: () -> Unit): View {
+    /**
+     * ٢١ ديسمبر ٢٠٢٦ — الصف بقى **كتاب** مش سطرين نص: غلاف على اليمين (محفور لو موجود،
+     * مطبعي مرسوم لو مش موجود) والاسم والمؤلف والباب جنبه. نفس مكوّن BookCovers
+     * المستخدم في المكتبة ونتيجة البحث — شكل واحد للكتاب في الشجرة كلها.
+     */
+    private fun row(title: String, sub: String, cover: String? = null, onClick: () -> Unit): View {
         val ctx = requireContext()
         val card = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
             isClickable = true
             setPadding(dp(12), dp(10), dp(12), dp(10))
             background = resources.getDrawable(R.drawable.bg_page, null)
@@ -101,14 +107,20 @@ class BooksListScreen : Fragment() {
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             setOnClickListener { try { onClick() } catch (e: Throwable) { CrashGuard.log(e) } }
         }
-        card.addView(TextView(ctx).apply {
+        card.addView(BookCovers.view(ctx, title, sub.substringBefore(" · "), cover))
+        val textCol = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        card.addView(textCol, LinearLayout.LayoutParams(0, -2, 1f))
+        textCol.addView(TextView(ctx).apply {
             text = title; textSize = 16f
             setTextColor(resources.getColor(R.color.ink, null))
             try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {}
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             textDirection = View.TEXT_DIRECTION_RTL
         })
-        if (sub.isNotBlank()) card.addView(TextView(ctx).apply {
+        if (sub.isNotBlank()) textCol.addView(TextView(ctx).apply {
             text = sub; textSize = 12f
             setTextColor(resources.getColor(R.color.muted, null))
             setPadding(0, dp(2), 0, 0)
