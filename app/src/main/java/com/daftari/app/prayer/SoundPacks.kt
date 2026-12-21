@@ -90,7 +90,7 @@ object SoundPacks {
                 val cat = o.optString("category").trim()
                 if (cat !in CATEGORIES.map { it.id }) return Parsed(emptyList(), "الحزمة " + id + ": نوع غير معروف «" + cat + "»")
                 val sha = o.optString("sha256").trim()
-                if (!hex64(sha)) return Parsed(emptyList(), "الحزمة " + id + ": بصمة sha256 مش ٦٤ خانة سداسية")
+                if (!hex64(sha)) return Parsed(emptyList(), "الحزمة " + id + ": بصمة sha256 مش 64 خانة سداسية")
                 val bytes = o.optLong("bytes", 0L)
                 if (bytes <= 0L || bytes > MAX_BYTES) return Parsed(emptyList(), "الحزمة " + id + ": حجم غير مقبول (" + bytes + ")")
                 val url = o.optString("url").trim()

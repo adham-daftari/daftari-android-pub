@@ -45,10 +45,10 @@ object DhikrCounts {
         "hisn-103" to Row(null, "open", ""),
         "hisn-104" to Row(null, "open", ""),
         "hisn-105" to Row(null, "open", ""),
-        "hisn-106" to Row(null, "open", "مرجع — بيتعرض كـ٣ كروت من المشتقات"),
-        "hisn-106#1" to Row(33, "session", "مشتق — المقطع 1 من ٣"),
-        "hisn-106#2" to Row(33, "session", "مشتق — المقطع 2 من ٣"),
-        "hisn-106#3" to Row(34, "session", "مشتق — المقطع 3 من ٣"),
+        "hisn-106" to Row(null, "open", "مرجع — بيتعرض كـ3 كروت من المشتقات"),
+        "hisn-106#1" to Row(33, "session", "مشتق — المقطع 1 من 3"),
+        "hisn-106#2" to Row(33, "session", "مشتق — المقطع 2 من 3"),
+        "hisn-106#3" to Row(34, "session", "مشتق — المقطع 3 من 3"),
         "hisn-107" to Row(null, "open", ""),
         "hisn-108" to Row(null, "open", ""),
         "hisn-110" to Row(null, "open", ""),
@@ -58,7 +58,7 @@ object DhikrCounts {
         "hisn-111" to Row(null, "open", ""),
         "hisn-066" to Row(3, "session", ""),
         "hisn-068" to Row(null, "open", ""),
-        "hisn-069" to Row(100, "session", "٣٣+٣٣+٣٣ ثم تمام المائة"),
+        "hisn-069" to Row(100, "session", "33+33+33 ثم تمام المائة"),
         "hisn-070" to Row(null, "open", ""),
         "hisn-071" to Row(null, "open", ""),
         "hisn-072" to Row(10, "session", ""),
@@ -83,7 +83,7 @@ object DhikrCounts {
         "hisn-249" to Row(null, "banned", "— (فعل النبي ﷺ: «أتوب إليه في اليوم مائة مرة»)"),
         "hisn-253" to Row(null, "banned", "— (فعل النبي ﷺ: «أستغفر الله في اليوم مائة مرة»)"),
         "hisn-195" to Row(null, "banned", "— (فعل النبي ﷺ: «كان يُعَدّ له في المجلس مائة»)"),
-        "hisn-130" to Row(3, "session", "الرقم يحتاج تثبيت على الترقيم القياسي — الإسناد في الحزمة: الأدب المفرد ٧٠٨، وصحيح الأدب المفرد للألباني ٥٤٦"),
+        "hisn-130" to Row(3, "session", "الرقم يحتاج تثبيت على الترقيم القياسي — الإسناد في الحزمة: الأدب المفرد 708، وصحيح الأدب المفرد للألباني 546"),
     )
 
     /** الذكر مش في الجدول = بلا عدد (مش «صفر» ولا «١»). */

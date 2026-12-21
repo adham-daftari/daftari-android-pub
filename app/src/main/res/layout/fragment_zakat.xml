@@ -16,7 +16,7 @@
                 android:text="حاسبة زكاة المال" android:textColor="@color/scoped_navy" android:textSize="@dimen/text_18"
                 android:fontFamily="@font/cairo_bold" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="النصاب الافتراضي ٥٩٥ جرام فضة، وتقدر تغيّره لـ٨٥ جرام ذهب من الإعدادات. التطبيق مبيحددش سعر المعدن — إنت اللي تدخل سعر الجرام."
+                android:text="النصاب الافتراضي 595 جرام فضة، وتقدر تغيّره لـ85 جرام ذهب من الإعدادات. التطبيق مبيحددش سعر المعدن — إنت اللي تدخل سعر الجرام."
                 android:textColor="@color/scoped_emerald" android:textSize="@dimen/text_13" android:layout_marginTop="@dimen/space_s"
                 android:lineSpacingMultiplier="1.45" />
             <EditText android:id="@+id/etZakatAmount" android:layout_width="match_parent" android:layout_height="@dimen/space_52"

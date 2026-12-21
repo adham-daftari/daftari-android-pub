@@ -209,7 +209,7 @@ class Sys37 : Fragment() {
         if (note.isNotBlank()) SB.banner(c, col, note, B4.ok(c))
 
         val s = S.section(c, col, "الجدولة", "النسخة بتتعمل لو الدور جه عند فتح الشاشة", "⟳")
-        s.addView(S.seg(c, listOf("مقفول", "كل يوم · عند الفتح", "كل ٣ أيام · عند الفتح", "كل أسبوع · عند الفتح"), when (every) { 24 -> 1; 72 -> 2; 168 -> 3; else -> 0 }) { i ->
+        s.addView(S.seg(c, listOf("مقفول", "كل يوم · عند الفتح", "كل 3 أيام · عند الفتح", "كل أسبوع · عند الفتح"), when (every) { 24 -> 1; 72 -> 2; 168 -> 3; else -> 0 }) { i ->
             SysBBackup.setEveryHours(c, listOf(0, 24, 72, 168)[i]); reload()
         })
         SB.kv(c, s, "آخر نسخة", if (last <= 0L) "مفيش" else SB.stamp(last))

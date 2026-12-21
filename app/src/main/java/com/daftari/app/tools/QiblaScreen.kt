@@ -198,8 +198,8 @@ class QiblaScreen : ToolScreen(), SensorEventListener {
         try {
             val msg = when (a) {
                 SensorManager.SENSOR_STATUS_ACCURACY_HIGH, SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM -> ""
-                SensorManager.SENSOR_STATUS_ACCURACY_LOW -> "دقة البوصلة ضعيفة — حرّك التليفون في الهوا على شكل ٨ لمعايرتها."
-                else -> "البوصلة محتاجة معايرة — حرّك التليفون في الهوا على شكل ٨."
+                SensorManager.SENSOR_STATUS_ACCURACY_LOW -> "دقة البوصلة ضعيفة — حرّك التليفون في الهوا على شكل 8 لمعايرتها."
+                else -> "البوصلة محتاجة معايرة — حرّك التليفون في الهوا على شكل 8."
             }
             accuracyTv?.let { tv -> tv.text = msg; tv.visibility = if (msg.isBlank()) View.GONE else View.VISIBLE }
         } catch (e: Throwable) { CrashGuard.log(e) }

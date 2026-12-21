@@ -55,7 +55,7 @@ class ZakatFragment : Fragment() {
         val at = col.indexOfChild(b.btnZakatCalc).coerceAtLeast(0)
 
         val debts = field("الديون اللي عليك (بالجنيه) — بتتخصم")
-        val nisab = field("قيمة النصاب (بالجنيه) — أو سعر جرام الفضة × ٥٩٥")
+        val nisab = field("قيمة النصاب (بالجنيه) — أو سعر جرام الفضة × 595")
         val hawl = CheckBox(ctx).apply {
             text = "مرّ الحول الهجري على بلوغ النصاب"
             textSize = 14f
