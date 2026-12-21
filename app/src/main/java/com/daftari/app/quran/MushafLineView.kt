@@ -112,7 +112,11 @@ class MushafLineView(ctx: Context) : View(ctx) {
         // الكشيدة بتشيل أكبر قدر، والباقي بيتوزّع على المسافات لحد ما السطر يمسك العرض.
         // ٢٠ ديسمبر ٢٠٢٦ — في الافتراش (بلا كشيدة) الفراغ بين الكلمات بيسقف عند ١٫٦×
         // عرض المسافة: أكبر من كده السطر بيبان مفرود بالإيد مش مطبوع.
-        val gapMax = spaceW * (if (allowKashida) 2.2f else 1.6f)
+        // ٢١ ديسمبر ٢٠٢٦ — قرار صاحب التطبيق (مرجع «ترتيل»): السطر يمتد لعرض الصفحة
+        // **بالكامل**، ومفيش سقف للفراغ. السقف ١٫٦× اللي كان هنا كان بيسيب فراغ في آخر
+        // السطر، وده اللي المستخدم شايفه غلط. آخر سطر في الصفحة بس هو اللي بيفضل بطوله
+        // الطبيعي ومتوسّط، زي المطبوع.
+        val gapMax = if (isLastLine) spaceW else Float.MAX_VALUE
         // رقمين بيتطبعوا في اللوج للفحص: القيم الفعلية للـpaint في الوضعين.
         if (!logged) {
             logged = true
@@ -122,7 +126,9 @@ class MushafLineView(ctx: Context) : View(ctx) {
         }
         val gap = gapIdeal.coerceIn(spaceW * 0.6f, gapMax)
         val used = sumWords + gap * (n - 1)
-        val start = if (used < avail) (avail + used) / 2f else avail
+        // آخر سطر: بطوله الطبيعي ومتوسّط. الباقي: يبدأ من حد الصفحة (يمين في RTL)
+        // فالسطر يخلص عند الحد التاني — افتراش كامل مش متوسّط.
+        val start = if (isLastLine && used < avail) (avail + used) / 2f else avail
 
         var x = start
         for (i in drawn.indices) {
