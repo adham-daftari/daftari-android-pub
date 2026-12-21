@@ -1358,7 +1358,10 @@ class MushafFragment : Fragment() {
                 } catch (e: Throwable) { CrashGuard.log(e) }
             }
             val key = inner.findViewWithTag<FrameLayout>("key"); key.removeAllViews()
-            if (prefs.tajweedColors) {
+            // ٢١ ديسمبر ٢٠٢٦ — الشاشة المستضافة (التدبر) مابتعرضش مفتاح ألوان التجويد:
+            // المفتاح بياكل ٣ سطور من طول الصفحة جوّه كارت التدبر، واللقطة أثبتت إنه
+            // بيلفّ على ٣ سطور ويدخل في النص. المفتاح مكانه شاشة المصحف، مش هنا.
+            if (prefs.tajweedColors && !embedded()) {
                 val sb = SpannableStringBuilder()
                 for (entry in TajweedStore.RULES.values) {
                     val st = sb.length; sb.append("● " + entry.first + "   ")

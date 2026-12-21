@@ -314,7 +314,9 @@ class TadabburFragment : Fragment() {
         }
         val circle = TextView(ctx).apply {
             text = o.optInt("n", 0).toString()
-            textSize = 13f; setTextColor(cCream); gravity = Gravity.CENTER; typeface = bold
+            // ٢١ ديسمبر ٢٠٢٦ — الرقم كان بلون الورقة على خلفية الورقة، فالدايرة طلعت فاضية
+            // في اللقطة. الرقم بلون العناوين (غامق على الورقة).
+            textSize = 13f; setTextColor(cHead); gravity = Gravity.CENTER; typeface = bold
             background = resources.getDrawable(R.drawable.bg_chip, null)
             minWidth = dp(26); minHeight = dp(26)
             setPadding(dp(6), dp(2), dp(6), dp(2))

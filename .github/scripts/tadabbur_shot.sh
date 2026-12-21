@@ -89,13 +89,23 @@ dump_ui "$OUT/tadabbur-page1-01.xml"
 grep -q 'عن المشروع' "$OUT/tadabbur-page1-01.xml" && echo "INTRO_REPEATED=yes (غلط — لازم مرة واحدة)" || echo "INTRO_REPEATED=no"
 
 # الشاشة أطول من الكادر: بنمرّر ونصوّر شجرة كل موضع، والحارس بيقرا الشجرات كلها بالترتيب.
-H_PX=$(printf '%s' "$SIZE" | sed -n 's/.*: *[0-9]*x\([0-9]*\).*/\1/p'); [ -n "$H_PX" ] || H_PX=2340
+# ٢١ ديسمبر ٢٠٢٦ — الجولة الأولى وقعت هنا: `wm size` بيرجّع سطرين
+# («Physical size: 1080x2400» + «Override size: 1080x2340»)، فالـsed طلّع
+# "2400\n2340" والـ$(( )) وقع بـarithmetic syntax error، وحلقة التمرير ما اشتغلتش
+# خالص. الحارس قال «ناقص» وهو مش ناقص. بناخد آخر رقم، وبنتأكد إنه رقم واحد.
+H_PX=$(printf '%s\n' "$SIZE" | grep -o '[0-9]*x[0-9]*' | tail -1 | cut -dx -f2)
+case "$H_PX" in
+  ''|*[!0-9]*) echo "H_PX_BAD=[$H_PX] — برجع 2340"; H_PX=2340 ;;
+esac
+echo "H_PX=$H_PX"
 n=1
 while [ "$n" -lt 8 ]; do
   n=$((n+1))
   adb shell input swipe $((1080/2)) $((H_PX*3/4)) $((1080/2)) $((H_PX/4)) 300 >/dev/null 2>&1
   sleep 2
   dump_ui "$(printf '%s/tadabbur-page1-%02d.xml' "$OUT" "$n")"
+  # لقطة كل موضع تمرير: بتتجمع بعدين في صورة واحدة طويلة = الصفحة كلها بلقطة واحدة.
+  adb exec-out screencap -p > "$(printf '%s/scroll-%02d.png' "$OUT" "$n")"
 done
 adb exec-out screencap -p > "$OUT/tadabbur-page1-bottom.png"
 
