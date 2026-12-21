@@ -98,7 +98,24 @@ class BookReaderFragment : Fragment() {
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         sv = ScrollView(ctx).apply { isFillViewport = true; addView(col) }
-        root.addView(sv, LinearLayout.LayoutParams(-1, 0, 1f))
+        // ٢١ ديسمبر ٢٠٢٦ — **حد القراية لازم يبان حد، مش قطع.**
+        // المقيس من لقطة فتح الباري: السطر الأخير كان مقصوص نصّه عند حرف الـScrollView
+        // (الشجرة أثبتت إن النص سليم — «أيدي القراء، وأعلنت … الصحف المحلية» — والقطع
+        // بصري بحت: نصّ الحروف العلوي بس هو الظاهر، فبتتقري حروف مفرّقة).
+        // الحل: منطقة القراية بتخلص **فوق** مفتاح الألوان (زي ما هي)، ومعاها شريط تلاشي
+        // ٢٤dp في آخرها يلوّن الحافة بلون الصفحة بدري — فالسطر يبان «مكمّل تحت»
+        // مش مقطوع بمقص. التلاشي فوق المحتوى ومش بيلمس اللمس.
+        val svWrap = android.widget.FrameLayout(ctx)
+        svWrap.addView(sv, android.widget.FrameLayout.LayoutParams(-1, -1))
+        svWrap.addView(View(ctx).apply {
+            background = android.graphics.drawable.GradientDrawable(
+                android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0x00F8F1E0, resources.getColor(R.color.cream, null))
+            )
+            isClickable = false
+            isFocusable = false
+        }, android.widget.FrameLayout.LayoutParams(-1, dp(24), android.view.Gravity.BOTTOM))
+        root.addView(svWrap, LinearLayout.LayoutParams(-1, 0, 1f))
         // ٢٠٢٦/١٢/٢٠ — مفتاح الألوان تحت الصفحة: كل نوع نص ولونه، بنفس الألوان المستخدمة.
         root.addView(colorKey())
 
