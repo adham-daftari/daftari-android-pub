@@ -614,7 +614,7 @@ else:
     if "catalog()" not in seg42:
         b42.append("القايمة مش من الكتالوج")
     # والخمسة المتحققين بالتحديد: لو حد زوّد أو شال بلا قرار، الحارس يبقى أحمر.
-    want = ["hafs", "shubah", "warsh", "qalun", "susi"]
+    want = ["hafs", "shubah", "warsh", "qalun", "susi", "duri"]
     m42 = re.search(r'VERIFIED_RIWAYAHS\s*=\s*listOf\(([^)]*)\)', mf)
     got = re.findall(r'"([a-z]+)"', m42.group(1)) if m42 else []
     if got != want:
