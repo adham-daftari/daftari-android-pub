@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+# ٢١ ديسمبر ٢٠٢٦ — لقطة شاشة «القرآن تدبر وعمل» (صفحة ١) من جهاز حقيقي.
+#
+# ليه سكربت لوحده: المسار ده أول مرة بيتصوّر، وفيه حاجتين لازم يتثبتوا في نفس الجولة:
+#   ١) المقدمة بتظهر **أول مرة** المستخدم يفتح الشاشة (بعد pm clear = أول تشغيل).
+#   ٢) بعد ما يقفلها، الصفحة بتظهر بالنص الكامل وبالترتيب.
+# وبنستخدم نفس الحارس الموجود (check_tadabbur.py) على الشجرتين:
+#   شجرة المقدمة **لازم تفشل** (مفيش أقسام) — ده إثبات إن الحارس أحمر على عيب حقيقي.
+#   شجرة الصفحة **لازم تعدّي** — ده الإثبات الأخضر.
+# حارس ما اتجرّبش أحمر مش حارس.
+set +e
+W="${GITHUB_WORKSPACE:-$PWD}"
+OUT="$W/tadabbur-shots"; mkdir -p "$OUT"
+PKG=com.daftari.app
+
+adb wait-for-device
+adb shell settings put global window_animation_scale 0 >/dev/null 2>&1
+adb shell settings put global transition_animation_scale 0 >/dev/null 2>&1
+adb shell settings put global animator_duration_scale 0 >/dev/null 2>&1
+adb install -r apk/app-debug.apk 2>&1 | tail -2
+echo "INSTALL_EXIT=$?"
+
+# مقاس صفحة المراجعة المعتمد.
+adb shell wm size 1080x2340 >/dev/null 2>&1
+adb shell wm density 440 >/dev/null 2>&1
+SIZE=$(adb shell wm size | tr -d '\r'); echo "SHOT_SIZE=$SIZE"
+
+# أول تشغيل نظيف: مفيش إعدادات محفوظة، فالمقدمة لازم تظهر.
+adb shell pm clear "$PKG" >/dev/null 2>&1
+echo "PM_CLEAR=$?"
+
+dump_ui() {
+  adb shell rm -f /sdcard/ui.xml >/dev/null 2>&1
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml "$1" >/dev/null 2>&1
+  [ -s "$1" ] || { echo "DUMP_MISSING $1"; return 1; }
+}
+
+# ضغط على نص بالظبط، من bounds اللي في الشجرة نفسها.
+tap_text() {
+  local xml="$1" label="$2"
+  local xy
+  xy=$(python3 - "$xml" "$label" <<'PY'
+import re, sys
+try:
+    s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+except Exception:
+    print(''); raise SystemExit
+lab = sys.argv[2]
+best = None
+for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+    if m.group(1).strip() == lab:
+        x1, y1, x2, y2 = (int(m.group(k)) for k in (2, 3, 4, 5))
+        best = ((x1 + x2) // 2, (y1 + y2) // 2)
+print(f"{best[0]} {best[1]}" if best else '')
+PY
+)
+  if [ -n "$xy" ]; then
+    adb shell input tap ${xy% *} ${xy#* } >/dev/null 2>&1
+    echo "TAP_TEXT ok [$label] at $xy"
+    return 0
+  fi
+  echo "TAP_TEXT missing [$label]"
+  return 1
+}
+
+echo "=== ١) أول تشغيل: المقدمة لازم تظهر"
+adb shell am force-stop "$PKG" >/dev/null 2>&1
+adb shell am start -n "$PKG/.MainActivity" --es route TadabburFragment >/dev/null 2>&1
+sleep 14
+adb exec-out screencap -p > "$OUT/tadabbur-intro.png"
+dump_ui "$OUT/tadabbur-intro-01.xml"
+grep -q 'عن المشروع' "$OUT/tadabbur-intro-01.xml" && echo "INTRO_SHOWN=yes" || echo "INTRO_SHOWN=no"
+
+# الحارس على شجرة المقدمة: لازم يفشل — إثبات أحمر على عيب حقيقي.
+python3 .github/scripts/check_tadabbur.py "$OUT/tadabbur-intro-01.xml" > "$OUT/guard-intro.txt" 2>&1
+echo "GUARD_INTRO_EXIT=$? (المتوقع 1 = أحمر)"
+cat "$OUT/guard-intro.txt"
+
+echo "=== ٢) قفل المقدمة، ثم الصفحة بالنص الكامل"
+tap_text "$OUT/tadabbur-intro-01.xml" "تم"
+sleep 4
+adb shell am force-stop "$PKG" >/dev/null 2>&1
+# إعادة الفتح: المقدمة اتسجلت إنها اتشافت، فلازم تفتح على المحتوى مباشرة.
+adb shell am start -n "$PKG/.MainActivity" --es route TadabburFragment >/dev/null 2>&1
+sleep 12
+adb exec-out screencap -p > "$OUT/tadabbur-page1.png"
+dump_ui "$OUT/tadabbur-page1-01.xml"
+grep -q 'عن المشروع' "$OUT/tadabbur-page1-01.xml" && echo "INTRO_REPEATED=yes (غلط — لازم مرة واحدة)" || echo "INTRO_REPEATED=no"
+
+# الشاشة أطول من الكادر: بنمرّر ونصوّر شجرة كل موضع، والحارس بيقرا الشجرات كلها بالترتيب.
+H_PX=$(printf '%s' "$SIZE" | sed -n 's/.*: *[0-9]*x\([0-9]*\).*/\1/p'); [ -n "$H_PX" ] || H_PX=2340
+n=1
+while [ "$n" -lt 8 ]; do
+  n=$((n+1))
+  adb shell input swipe $((1080/2)) $((H_PX*3/4)) $((1080/2)) $((H_PX/4)) 300 >/dev/null 2>&1
+  sleep 2
+  dump_ui "$(printf '%s/tadabbur-page1-%02d.xml' "$OUT" "$n")"
+done
+adb exec-out screencap -p > "$OUT/tadabbur-page1-bottom.png"
+
+echo "=== ٣) الحارس على شجرة الصفحة: لازم يعدّي"
+python3 .github/scripts/check_tadabbur.py "$OUT"/tadabbur-page1-*.xml > "$OUT/guard-page.txt" 2>&1
+GRC=$?
+echo "GUARD_PAGE_EXIT=$GRC (المتوقع 0 = أخضر)"
+cat "$OUT/guard-page.txt"
+
+echo "TADABBUR_SHOTS=$(ls "$OUT"/*.png 2>/dev/null | wc -l) TREES=$(ls "$OUT"/*.xml 2>/dev/null | wc -l)"
+exit "$GRC"

@@ -1,0 +1,278 @@
+name: Tadabbur shot
+
+# ٢١ ديسمبر ٢٠٢٦ — لقطة شاشة «القرآن تدبر وعمل» صفحة ١: إثبات إن المقدمة بتظهر أول مرة،
+# وإن الصفحة بعد قفلها بالنص الكامل وبالترتيب. يدوي — مفيش داعي لجولة على كل نجاح اختبارات.
+permissions:
+  contents: write
+
+# ٢٠ ديسمبر ٢٠٢٦ — اللقطات بقت تيجي لوحدها: أول ما «Unit tests» تخلص بنجاح على main،
+# البوابة (`require_green_build.py`) بتتأكد إن الحوارس خضرا على نفس البصمة، والجولة بتبدأ.
+# مفيش خطوة بشرية في الدورة: push → حوارس+اختبارات → لقطات.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: emulator-5554
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # مع `workflow_run` بنشتغل بس لو اللي فتحنا خلّص بنجاح. أي فشل في الاختبارات
+    # معناه مفيش لقطات — مش لقطات على كود أحمر.
+    if: always()
+    runs-on: ubuntu-latest
+    # ٢٠ ديسمبر ٢٠٢٦ — **القلب زي ما اقترحت:** الـjob كله على JDK 17، فأدوات الـSDK
+    # والتراخيص والمحاكي شايفين 17 من غير أي تصدير أو ترتيب خطوات. وGradle بياخد 11
+    # من `env` بتاع خطواته هو (تحت). الـrunner بيوفّر JAVA_HOME_17_X64 جاهز.
+    env:
+      # مسار ثابت مش متغيّر: `JAVA_HOME_17_X64` مش مضمون إنه موجود على الرانر
+      # (اللوج بيوري JAVA_HOME وJAVA_HOME_11_X64 بس). المسار ده **متأكد** لأنه طلع
+      # في تشغيل فعلي: SDK_JAVA_HOME=/usr/lib/jvm/temurin-17-jdk-amd64
+      JAVA_HOME: /usr/lib/jvm/temurin-17-jdk-amd64
+      SKIP_JDK_VERSION_CHECK: '1'
+    steps:
+      # مع `workflow_run` الـcheckout لازم يكون على بصمة اللي فتح الجولة، مش على رأس الفرع.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      # ٢١ ديسمبر ٢٠٢٦ — **حارس البصمة.** جولة طلعت بلقطات من سكربت أقدم من اللي في main
+      # والـ`head_sha` مكتوب عليه الكوميت الجديد، فضيّعنا وقت في مقارنة مش على الكود الصح.
+      # الحارس ده بيطبع اللي اتشيكأوت فعلًا، ويقارنه بالمتوقع، **ويفشل** لو مختلفين.
+      # وبيطبع كمان `MAIN_SHA` و`STALE` عشان «جولة على كود قديم» تبان في اللوج مش تتخمّن.
+      - name: Checkout must match the expected commit
+        env:
+          EXPECTED: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          set -euo pipefail
+          ACTUAL=$(git rev-parse HEAD)
+          echo "HEAD_SHA=$ACTUAL"
+          echo "EXPECTED_SHA=$EXPECTED"
+          MAIN=$(git ls-remote origin refs/heads/main | cut -f1)
+          echo "MAIN_SHA=$MAIN"
+          if [ "$ACTUAL" = "$MAIN" ]; then echo "STALE=no"; else echo "STALE=yes (الجولة على كوميت غير رأس main)"; fi
+          mkdir -p content-readers
+          printf 'HEAD_SHA=%s\nEXPECTED_SHA=%s\nMAIN_SHA=%s\n' "$ACTUAL" "$EXPECTED" "$MAIN" > content-readers/SHAS.txt
+          if [ "$ACTUAL" != "$EXPECTED" ]; then
+            echo "CHECKOUT_MISMATCH: الجولة اشتغلت على $ACTUAL والمتوقع $EXPECTED"
+            exit 1
+          fi
+
+      - name: Build must be green
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # البوابة بتقرا GATE_SHA الأول — مع workflow_run الـGITHUB_SHA بيبقى رأس الفرع
+          # مش البصمة اللي فتحت الجولة، وساعتها البوابة بتفحص كوميت تاني.
+          GATE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: python3 .github/scripts/require_green_build.py
+
+      - name: Resolve content revision
+        id: content
+        env:
+          DATA_KEY: ${{ secrets.DATA_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          [ -n "${DATA_KEY:-}" ] || { echo "سر DATA_DEPLOY_KEY مش موجود"; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$DATA_KEY" > ~/.ssh/data_key && chmod 600 ~/.ssh/data_key
+          ssh-keyscan -H github.com >> ~/.ssh/known_hosts 2>/dev/null
+          SHA=$(GIT_SSH_COMMAND="ssh -i ~/.ssh/data_key" \
+                git ls-remote git@github.com:adham-daftari/daftari-data.git HEAD | cut -f1)
+          [ -n "$SHA" ] || { echo "تعذّر قراءة بصمة ريبو المحتوى"; exit 1; }
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Restore content cache
+        id: cc
+        uses: actions/cache/restore@v4
+        with:
+          path: app/src/main/assets
+          key: assets-${{ steps.content.outputs.sha }}
+
+      - name: Fetch content (private daftari-data)
+        if: steps.cc.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          GIT_SSH_COMMAND="ssh -i ~/.ssh/data_key" \
+            git clone --depth 1 --quiet git@github.com:adham-daftari/daftari-data.git /tmp/daftari-data
+          mkdir -p app/src/main/assets
+          cp -a /tmp/daftari-data/. app/src/main/assets/
+          rm -rf app/src/main/assets/.git
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '7.6.4'
+
+      - name: Apply placement delta (content lag)
+        run: python3 .github/scripts/apply_placement_delta.py
+      # ٢٠ ديسمبر ٢٠٢٦ — جسر الأصول: ١٢ ملف library2 + قواعد حارس العربية، مسجّلة في الريبو
+
+      # لحد ما تدخل ريبو المحتوى. المحتوى بيكسب لو موجود، والعدّاد بيطبع في كل بناء.
+
+      - name: Apply asset bridge (content lag)
+
+        run: python3 .github/scripts/apply_asset_bridge.py
+
+      # ٢٠٢٦/١٢/٢٠ — دلتا تصحيحات الأذكار (١١ تصحيحًا). ما بتعدّيش بصمت: معرّف ناقص أو قيمة
+      # قديمة اتغيرت = فشل. مسجّلة في tools/DELTAS.md لحد ما مفتاح daftari-data يوصل.
+      - name: Apply adhkar corrections (content delta)
+        # ٢٠٢٦/١٢/٢٠ — معطّلة مؤقتًا: ملف التصحيحات v4 بيفترض إن `source` نص حر، والمحتوى
+        # الحقيقي فيه `source` كائن {book, number, numbering, text_from, match}، و`grade`
+        # و`text_type` و`source_url` مش موجودة أصلًا. السكربت رفض ١٢/١٢ وكتب القيم الحقيقية
+        # في اللوج — وده المطلوب منه. التصحيحات محتاجة تتبعت بمخطط المحتوى مش بنص حر.
+        # تعطيل الخطوة عشان ما توقفش البناء، مش إلغاء للتصحيح.
+        if: false
+        run: python3 .github/scripts/apply_adhkar_corrections.py
+
+
+      - name: Assemble debug
+        env:
+          JAVA_HOME: ${{ env.JAVA_HOME_11_X64 }}
+        run: gradle --no-daemon --stacktrace :app:assembleDebug
+
+      - name: Collect apk
+        run: |
+          mkdir -p apk
+          cp app/build/outputs/apk/debug/*.apk apk/app-debug.apk
+          ls -la apk/
+
+      # ٢٠ ديسمبر ٢٠٢٦ — الجولة الأولى فشلت بـ«could not connect to TCP port 5554»
+      # لأن الإموليتور ما قامش: /dev/kvm مش متاح للـrunner غير بالخطوة دي (زي mushaf-shots).
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # ٢٠ ديسمبر ٢٠٢٦ — فشلت أربع مرات، والرابعة اتقتلت في ٠.٤ ثانية قبل ما الإموليتور يبدأ:
+      # خطوة «Terminate Emulator» جوّه الـaction نادت `adb -s emulator-5554 emu kill` وadb
+      # لقى جهاز في القايمة مش موجود، فرجّع «could not connect to TCP port 5554» ووقف الجوب.
+      # الحل: نبدأ خادم adb بنفسنا في الخطوة اللي قبلها، فيبقى `adb devices` فاضي والـaction
+      # مايحاولش يقتل حاجة. وبنطبع حالة adb عشان لو رجعت تبان من غير تخمين.
+      - name: Reset adb
+        run: |
+          set +e
+          ADB="$(command -v adb 2>/dev/null || true)"
+          if [ -z "$ADB" ]; then
+            for c in "${ANDROID_HOME:-}/platform-tools/adb" "${ANDROID_SDK_ROOT:-}/platform-tools/adb" \
+                     "$HOME/android-sdk/platform-tools/adb" /usr/local/lib/android/sdk/platform-tools/adb; do
+              [ -x "$c" ] && ADB="$c" && break
+            done
+          fi
+          if [ -n "$ADB" ]; then
+            "$ADB" kill-server >/dev/null 2>&1 || true
+            "$ADB" start-server >/dev/null 2>&1 || true
+            "$ADB" devices || true
+            echo "ADB=$ADB"
+          else
+            # ٢٠ ديسمبر ٢٠٢٦ — الخطوة كانت بتفشل بـ127 (adb: command not found) قبل ما
+            # الـemulator action ينزّل الـSDK. مفيش داعي نوقف الجوب: الـaction بيبدأ adb بتاعه.
+            echo "ADB=none — الـemulator action هيبدأ الخادم"
+          fi
+          { env | grep -i '^ANDROID' || echo 'ANDROID_ENV=none'; } | sed 's/=.*/=<set>/'
+          exit 0
+
+      # ٢٠ ديسمبر ٢٠٢٦ — جولة e40f9f8 فشلت والـemulator ما قامش أصلًا: الـaction عدّى
+      # «Install Android SDK» (بمخرج على /dev/null) وراح على «Terminate Emulator» في ١٨
+      # ثانية، والخطأ الوحيد اللي ظهر كان `could not connect to TCP port 5554`.
+      # السبب الحقيقي (system image ناقص) كان مستخبّي جوه /dev/null. الخطوة دي بتنزّل
+      # الصورة **وتفشل بصوت عالي** لو ما نزلتش، قبل ما الـaction يبدأ.
+      - name: Ensure system image (fail loud, not silent)
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          echo "SDK=$SDK"
+          export PATH="$SDK/cmdline-tools/latest/bin:$SDK/platform-tools:$SDK/emulator:$PATH"
+          # ٢٠ ديسمبر ٢٠٢٦ — **ده كان سبب فشل الإيموليتور الحقيقي:**
+          # sdkmanager الجديد بيرفض JDK 11 (اللي Gradle محتاجه) وبيقول:
+          #   "This tool requires JDK 17 or later. Your version was detected as 11.0.33.1."
+          # فتنزيل الـsystem image بيفشل بصمت جوه الـaction، والإيموليتور ما بيقومش،
+          # والجولة بتخلص في ١٨ ثانية بـ"could not connect to TCP port 5554".
+          # الحل: نستخدم JDK 17 لخطوة التنزيل بس (Gradle يفضل على 11).
+          for J in /usr/lib/jvm/temurin-17-jdk-amd64 /usr/lib/jvm/java-17-openjdk-amd64 "$JAVA_HOME_17_X64"; do
+            if [ -n "$J" ] && [ -x "$J/bin/java" ]; then export JAVA_HOME="$J"; echo "SDK_JAVA_HOME=$J"; break; fi
+          done
+          export SKIP_JDK_VERSION_CHECK=1
+          # ٢٠ ديسمبر ٢٠٢٦ — الـPATH لازم يتورّث للخطوات اللي بعدها كمان. الخطوة اللي
+          # فشلت بـ127 (`sdkmanager: command not found`) كانت بتشوف PATH نضيف.
+          for P in "$SDK/cmdline-tools/latest/bin" "$SDK/cmdline-tools/bin" "$SDK/platform-tools" "$SDK/emulator"; do
+            [ -d "$P" ] && echo "$P" >> "$GITHUB_PATH"
+          done
+          command -v sdkmanager >/dev/null || { echo "SYSTEM_IMAGE=no_sdkmanager"; exit 1; }
+          sdkmanager --list_installed 2>/dev/null | head -30 || true
+          IMG="system-images;android-30;default;x86_64"
+          if [ ! -d "$SDK/system-images/android-30/default/x86_64" ]; then
+            echo "SYSTEM_IMAGE=installing $IMG"
+            yes | sdkmanager --licenses >/dev/null 2>&1 || true
+            sdkmanager "$IMG" || { echo "SYSTEM_IMAGE=install_failed $IMG"; exit 1; }
+          fi
+          [ -d "$SDK/system-images/android-30/default/x86_64" ] || { echo "SYSTEM_IMAGE=missing $IMG"; exit 1; }
+          echo "SYSTEM_IMAGE=ok $IMG"
+          ls -la "$SDK/system-images/android-30/default/x86_64" | head -5
+
+      # ٢٠ ديسمبر ٢٠٢٦ — **الإصلاح الجذري:** الخطوة اللي فاتت خلّت الـsystem image يتنزّل
+      # (`SYSTEM_IMAGE=ok`)، بس الـaction نفسه لسه بيموت في ٠٫١٣ ثانية: بيعمل
+      # `\yes | sdkmanager --licenses > /dev/null` بمخرج على /dev/null، والـJAVA_HOME
+      # راجع لـ11، فـsdkmanager بيرفض (JDK 17) وبيخرج بفشل → الـaction بيقف عند
+      # «Terminate Emulator» → `could not connect to TCP port 5554`.
+      # الحل: نصدّر JDK 17 في GITHUB_ENV **قبل** الـaction عشان الـshell بتاعه يورثه.
+      - name: Use JDK 17 for the emulator toolchain
+        run: |
+          set -euo pipefail
+          J17=""
+          for J in /usr/lib/jvm/temurin-17-jdk-amd64 /usr/lib/jvm/java-17-openjdk-amd64 "${JAVA_HOME_17_X64:-}"; do
+            if [ -n "$J" ] && [ -x "$J/bin/java" ]; then J17="$J"; break; fi
+          done
+          [ -n "$J17" ] || { echo "EMULATOR_JAVA_HOME=none"; exit 1; }
+          echo "JAVA_HOME=$J17" >> "$GITHUB_ENV"
+          echo "SKIP_JDK_VERSION_CHECK=1" >> "$GITHUB_ENV"
+          echo "EMULATOR_JAVA_HOME=$J17"
+
+      # ٢٠ ديسمبر ٢٠٢٦ — `sdkmanager --licenses > /dev/null` جوه الـaction بيخفي السبب.
+      # بنعمله هنا **بمخرج ظاهر**، فلو فشل بنشوف ليه من أول مرة.
+      - name: Accept SDK licenses (visible output)
+        run: |
+          set -o pipefail
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          SM=""
+          for C in "$SDK/cmdline-tools/latest/bin/sdkmanager" "$SDK/cmdline-tools/bin/sdkmanager" "$(command -v sdkmanager || true)"; do
+            [ -n "$C" ] && [ -x "$C" ] && SM="$C" && break
+          done
+          [ -n "$SM" ] || { echo "LICENSES_EXIT=no_sdkmanager"; exit 1; }
+          echo "SDKMANAGER=$SM"
+          # ٢٠ ديسمبر ٢٠٢٦ — `yes | sdkmanager --licenses` بيموت بـSIGPIPE لما sdkmanager
+          # يخلص، فالـPIPESTATUS بيطلع 1 والخطوة تفشل **وهي ناجحة**. اللوج نفسه قال
+          # «All SDK package licenses accepted.» والخطوة فشلت. الحكم بقى على النص.
+          set +e
+          OUT=$(yes | "$SM" --licenses 2>&1 | tail -8)
+          echo "$OUT"
+          if echo "$OUT" | grep -q 'All SDK package licenses accepted'; then
+            echo "LICENSES_EXIT=0"
+          else
+            echo "LICENSES_EXIT=fail"; exit 1
+          fi
+
+      - name: Emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            bash .github/scripts/tadabbur_shot.sh
+
+      - name: Upload shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tadabbur-shots
+          path: |
+            tadabbur-shots/

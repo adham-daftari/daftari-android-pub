@@ -21,9 +21,15 @@ def texts(path):
     return out
 
 
-def main(path):
+def main(paths):
+    # ٢١ ديسمبر ٢٠٢٦ — الصفحة أطول من الكادر، فالسكربت بيبعت شجرة كل موضع تمرير
+    # بالترتيب. الحارس بيقراها كلها كأنها شجرة واحدة: الترتيب محفوظ، والقسم اللي
+    # تحت الطيّة بيبان زي اللي فوقها. شجرة واحدة كانت هتخلّي الحارس يقول «ناقص»
+    # وهو مش ناقص — رقم غلط على شاشة سليمة.
+    ts = []
     try:
-        ts = texts(path)
+        for p in paths:
+            ts.extend(texts(p))
     except Exception as e:
         print("TADABBUR_CHECK=UNKNOWN — مش قادر أقرا الشجرة: %s" % e)
         return 1
@@ -53,4 +59,4 @@ def main(path):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1]))
+    sys.exit(main(sys.argv[1:]))
