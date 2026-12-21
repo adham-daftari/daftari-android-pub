@@ -116,6 +116,10 @@ object BookCovers {
                 holder.addView(ImageView(ctx).apply {
                     setImageBitmap(bmp)
                     scaleType = ImageView.ScaleType.CENTER_CROP
+                    // ٢١ ديسمبر ٢٠٢٦ — A11yIconTest رفض الصورة من غير وصف
+                    // (`صور بلا contentDescription: BookCovers.kt:116`). الوصف اسم الكتاب
+                    // نفسه، مش كلمة عامة زي «غلاف»: قارئ الشاشة لازم يقول أي كتاب.
+                    contentDescription = title
                 }, FrameLayout.LayoutParams(-1, -1))
             } else {
                 holder.addView(TypographicCover(ctx, title, author), FrameLayout.LayoutParams(-1, -1))

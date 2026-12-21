@@ -181,6 +181,17 @@ class CoverageScreen : ToolScreen() {
     override val screenTitle = "لوحة التغطية"
 
     /**
+     * ٢١ ديسمبر ٢٠٢٦ — **دليل تشخيصي، مش زينة.** `CoverageTest` بيفشل بـ«الإحصاء «المواد»
+     * مش ظاهر في سطر لوحده» من غير ما يقول السبب: المسح لسه شغال، ولا رمى، ولا الشاشة
+     * بترسم أصلًا. العدّاد ده بيخلّي الاختبار يستنى **انتهاء المسح** بدل ما يعدّ ٨ ثواني
+     * ويخمّن، والخطأ الأخير بيطلع في نص الرسالة لو المسح رمى.
+     */
+    companion object {
+        @Volatile var scansFinished: Int = 0
+        @Volatile var lastScanError: String? = null
+    }
+
+    /**
      * ٢١ ديسمبر ٢٠٢٦ — **٢٥ ثانية شاشة فاضية، مقيسة.**
      * الجولة فتحت الشاشة وصوّرتها عند ٧ ثواني: كحلي فاضي بلا شجرة UI. عند ٢٥ ثانية
      * الشاشة بترسم (`texts=22`) ومفيش أي `FATAL` في اللوج — يعني الحساب بطيء مش وقع.
@@ -192,7 +203,11 @@ class CoverageScreen : ToolScreen() {
         col.addView(loading)
         Thread({
             // فشل القراءة ≠ محتوى فاضي. لو رمى، الأرقام اللي كانت هتتعرض مش موثوقة — منعرضهاش.
-            val scanned = try { Coverage.scan(ctx) } catch (e: Throwable) { CrashGuard.log(e); null }
+            val scanned = try {
+                Coverage.scan(ctx).also { scansFinished += 1 }
+            } catch (e: Throwable) {
+                CrashGuard.log(e); lastScanError = e.toString(); null
+            }
             col.post {
                 try {
                     loading.visibility = android.view.View.GONE

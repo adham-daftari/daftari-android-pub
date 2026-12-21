@@ -75,6 +75,10 @@ class CoverageTest {
     @Test
     fun everyStatisticShowsItsLabelAndNumberOnOneLine() {
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
+        // ٢١ ديسمبر ٢٠٢٦ — لقطة للعدّاد **قبل** إنشاء الشاشة: العدّاد على الـcompanion،
+        // فاختبار تاني في نفس الـJVM ممكن يكون خلّاه أكبر من صفر، وساعتها الانتظار بيعدّي
+        // فورًا على مسح قديم. بنستنى **الزيادة** مش مجرد «أكبر من صفر».
+        val scansBefore = com.daftari.app.tools.CoverageScreen.scansFinished
         val f = com.daftari.app.tools.CoverageScreen()
         a.supportFragmentManager.beginTransaction().replace(R.id.container, f).commitNow()
         // ٢١ ديسمبر ٢٠٢٦ — الشاشة بقت بتحسب على ثريد لوحده (٢٥ ثانية شاشة فاضية كانت عيب
@@ -85,13 +89,23 @@ class CoverageTest {
             if (v is android.widget.TextView) texts.add(v.text?.toString() ?: "")
             if (v is android.view.ViewGroup) for (i in 0 until v.childCount) walk(v.getChildAt(i))
         }
-        val deadline = System.currentTimeMillis() + 8000
-        while (System.currentTimeMillis() < deadline) {
+        // ٢١ ديسمبر ٢٠٢٦ — الحساب بقى على ثريد لوحده، والاختبار كان بيعدّ ٨ ثواني ويفشل
+        // برسالة «الإحصاء «المواد» مش ظاهر» وهي مش بتقول السبب. بقى **يستنى انتهاء المسح**
+        // (عدّاد `scansFinished`) بمهلة ١٢٠ ثانية، ونفس الاستنادات كلها زي ما هي.
+        val deadline = System.currentTimeMillis() + 120_000
+        while (System.currentTimeMillis() < deadline &&
+            com.daftari.app.tools.CoverageScreen.scansFinished <= scansBefore) {
             org.robolectric.shadows.ShadowLooper.idleMainLooper()
-            texts.clear(); walk(f.view!!)
-            if (texts.any { it.startsWith(com.daftari.app.tools.Coverage.STAT_MATERIALS + ":") }) break
             try { Thread.sleep(50) } catch (e: InterruptedException) { break }
         }
+        org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        texts.clear(); walk(f.view!!)
+        assertTrue(
+            "المسح ماخلصش في ١٢٠ ثانية: scansFinished=" +
+                com.daftari.app.tools.CoverageScreen.scansFinished + " (before=$scansBefore)" +
+                " err=" + com.daftari.app.tools.CoverageScreen.lastScanError,
+            com.daftari.app.tools.CoverageScreen.scansFinished > scansBefore
+        )
         // ممنوع أي سطر فيه إحصاءتين متجاورتين بفاصل: ده اللي كان بيسمح بتقسم العنوان
         assertTrue("سطر فيه إحصاءتين: " + texts.filter { it.contains(" • ") }, texts.none { it.contains(" • ") })
         // كل عنوان إحصاء لازم يظهر مع رقمه في نفس النص
@@ -102,7 +116,11 @@ class CoverageTest {
             com.daftari.app.tools.Coverage.STAT_MISSING
         )) {
             val line = texts.firstOrNull { it.startsWith(label + ":") }
-            assertTrue("الإحصاء «$label» مش ظاهر في سطر لوحده", line != null)
+            assertTrue(
+                "الإحصاء «$label» مش ظاهر في سطر لوحده · err=" +
+                    com.daftari.app.tools.CoverageScreen.lastScanError + " · نصوص=" + texts.take(12),
+                line != null
+            )
             val after = line!!.substringAfter(":").trim()
             // الرقم لازم يكون في نفس سطر العنوان (ده الغرض الأصلي: منع تقسم العنوان عن رقمه).
             // الأرقام الغربية مقبولة ومطلوبة بقرار المستخدم ٢٠٢٦-١٢-١٠، فبنقبل أي أرقام مش عربية-هندية بس.
