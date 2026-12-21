@@ -175,6 +175,39 @@ print('RIWAYAH_PLACEHOLDERS=%s' % (' | '.join(hits) if hits else 'NONE'))
 print('RIWAYAH_NOTE_COMPUTED_LINES=%s' % ('yes' if 'أسطرهاش محسوبة' in s else 'no'))
 PY
 
+echo "=== ٥) صفحة ٣ من المصحف: قياس نسبة الرقم للوردة من البكسل ==="
+# ٢١ ديسمبر ٢٠٢٦ — القياس على اللقطة مش على قيمة الـpaint. الـprefs بتتحط قبل الفتح
+# (نفس طريقة mushaf_shots.sh)، والرسم بياخد وقت: حفص.json ٣ ميجا.
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+cat > /tmp/daftari-mushaf.xml <<'XML'
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <boolean name="batteryDialogShown" value="true" />
+    <int name="themeMode" value="1" />
+    <int name="mushafPage" value="3" />
+    <int name="mushafFont" value="0" />
+    <float name="mushafZoom" value="1.0" />
+    <string name="mushafRiwayah">hafs</string>
+</map>
+XML
+adb push /tmp/daftari-mushaf.xml /data/local/tmp/daftari-mushaf.xml >/dev/null 2>&1
+adb shell "run-as $PKG sh -c 'cat /data/local/tmp/daftari-mushaf.xml > shared_prefs/daftari.xml'" >/dev/null 2>&1
+adb shell am start -n "$PKG/.MainActivity" --es route MushafFragment >/dev/null 2>&1
+echo "ROUTE_SENT MushafFragment page=3"
+sleep 18
+adb exec-out screencap -p > "$OUT/mushaf-p3.png"
+dump_ui "$OUT/mushaf-p3.xml"
+python3 - "$OUT/mushaf-p3.xml" <<'PY'
+import re, sys
+try:
+    s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+except Exception:
+    print('MUSHAF_P3=unknown (مفيش شجرة)'); raise SystemExit
+texts = [t for t in re.findall(r'text="([^"]*)"', s) if t.strip()]
+longest = max(texts, key=len) if texts else ''
+print('MUSHAF_P3_TEXTS=%d LONGEST=%d' % (len(texts), len(longest)))
+PY
+
 echo "HADITH_SHOTS=$(ls "$OUT"/*.png 2>/dev/null | wc -l) TREES=$(ls "$OUT"/*.xml 2>/dev/null | wc -l)"
 # السكربت بيبلّغ، مش بيحكم على الجولة: الفشل الحقيقي هو لقطة ناقصة، والوالد بيقرا الأرقام.
 exit 0
