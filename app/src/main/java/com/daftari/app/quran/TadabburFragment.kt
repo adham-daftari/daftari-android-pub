@@ -1,6 +1,10 @@
 package com.daftari.app.quran
 
+import android.app.AlertDialog
+import android.content.Context
+import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -61,8 +65,14 @@ class TadabburFragment : Fragment() {
         val sv = ScrollView(ctx).apply { isFillViewport = true; addView(col) }
 
         val data = load()
-        // ١) شريط الترويسة فوق إطار المصحف: «سورة (…) الجزء (…) صفحة (…)».
+        // ١) شريط الترويسة فوق إطار المصحف: «سورة (…) الجزء (…) صفحة (…)» + زر المقدمة الدائم.
         col.addView(headerBar(data))
+
+        // ٠) المقدمة: أول مرة يفتح الشاشة بس، والزر في الهيدر بيرجّعها في أي وقت.
+        //    النص من الحزمة (`tadabbur/intro.json`) بحرفه — مفيش نص مقدمة مكتوب في الكود.
+        if (!introSeen()) {
+            sv.post { if (isAdded && !isDetached) try { showIntro(false) } catch (e: Throwable) { CrashGuard.log(e) } }
+        }
 
         // ٢) صفحة المصحف بعرض الشاشة — نفس المحرك، ومفيش أي حاجة من رسمه بتتعاد هنا.
         // معرّف ثابت من الموارد (مش generateViewId): بعد اللف الـFragmentManager
@@ -132,7 +142,7 @@ class TadabburFragment : Fragment() {
         setPadding(0, dp(4), 0, dp(4))
     }
 
-    /** شريط الترويسة: «سورة (الفاتحة) الجزء (1) صفحة (1)» — بيتقرا من بيانات الصفحة. */
+    /** شريط الترويسة: «سورة (الفاتحة) الجزء (1) صفحة (1)» — بيتقرا من بيانات الصفحة، وجنبه زر المقدمة. */
     private fun headerBar(data: JSONObject?): View {
         val ctx = requireContext()
         val names = ArrayList<String>()
@@ -140,14 +150,120 @@ class TadabburFragment : Fragment() {
         if (names.isEmpty()) names.add(QuranDb.SURA_NAMES[0])
         val juz = data?.optInt("juz", PageMap.labeledJuz(ctx, page)) ?: PageMap.labeledJuz(ctx, page)
         val txt = "سورة (" + names.joinToString("، ") + ") الجزء (" + juz.toString() + ") صفحة (" + page.toString() + ")"
-        return TextView(ctx).apply {
-            text = txt; textSize = 15f; setTextColor(cHead); gravity = Gravity.CENTER
-            typeface = bold
-            setPadding(dp(8), dp(8), dp(8), dp(8))
-            layoutDirection = View.LAYOUT_DIRECTION_RTL; textDirection = View.TEXT_DIRECTION_RTL
+        val row = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(8), dp(6), dp(8), dp(6))
             setBackgroundColor(0x140F3D2E)
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) }
         }
+        row.addView(introButton())
+        row.addView(TextView(ctx).apply {
+            text = txt; textSize = 15f; setTextColor(cHead); gravity = Gravity.CENTER
+            typeface = bold
+            layoutDirection = View.LAYOUT_DIRECTION_RTL; textDirection = View.TEXT_DIRECTION_RTL
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        return row
+    }
+
+    // ---------------------------------------------------------------- المقدمة
+
+    /** زر دائم في الهيدر: «إزاي أستخدم التدبر؟» — بيرجّع المقدمة في أي وقت. */
+    private fun introButton(): View {
+        val ctx = requireContext()
+        return TextView(ctx).apply {
+            text = "إزاي أستخدم التدبر؟"
+            textSize = 12.5f
+            setTextColor(cGold)
+            typeface = bold
+            gravity = Gravity.CENTER
+            setPadding(dp(10), dp(6), dp(10), dp(6))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL; textDirection = View.TEXT_DIRECTION_RTL
+            background = GradientDrawable().apply {
+                cornerRadius = dp(12).toFloat()
+                setStroke(dp(1), cGold)
+                setColor(Color.TRANSPARENT)
+            }
+            isClickable = true
+            layoutParams = LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8) }
+            setOnClickListener { try { showIntro(true) } catch (e: Throwable) { CrashGuard.log(e) } }
+        }
+    }
+
+    /**
+     * المقدمة بنصها الكامل — بلوك بلوك، بلا تلخيص وبلا حذف.
+     * المصدر: `assets/tadabbur/intro.json` (اللي مصدره `tadabbur/intro.json` في daftari-data،
+     * منقول حرفيًا من صفحة الناشر altadabbur.com/about مع sha256).
+     */
+    private fun showIntro(manual: Boolean) {
+        val ctx = requireContext()
+        val d = introData()
+        if (d == null) {
+            // مفيش اختراع نص بديل: لو الملف مش في الحزمة، بنقول كده.
+            if (manual) AlertDialog.Builder(ctx)
+                .setTitle("إزاي أستخدم التدبر؟")
+                .setMessage("المقدمة مش موجودة في الحزمة.")
+                .setPositiveButton("تم", null).show()
+            return
+        }
+        val col = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(10), dp(14), dp(6))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val blocks = d.optJSONArray("blocks")
+        for (k in 0 until (blocks?.length() ?: 0)) {
+            val b = blocks!!.optJSONObject(k) ?: continue
+            val t = b.optString("t")
+            val s = b.optString("text")
+            if (s.isNotEmpty()) col.addView(introBlock(t, s))
+        }
+        // الإسناد مع النص نفسه، ظاهر — مش في إعدادات ولا صفحة «عن».
+        col.addView(note("المصدر: " + d.optString("source_url"), cMuted, 11f))
+        val sv = ScrollView(ctx).apply { isFillViewport = true; addView(col) }
+        AlertDialog.Builder(ctx)
+            .setTitle(d.optString("title", "عن المشروع"))
+            .setView(sv)
+            .setPositiveButton("تم") { _, _ -> markIntroSeen() }
+            .setOnCancelListener { markIntroSeen() }
+            .show()
+        markIntroSeen()
+    }
+
+    /** بلوك واحد من المقدمة: h1..h4 عناوين بمقاسات مختلفة، وأي حاجة تانية فقرة. */
+    private fun introBlock(tag: String, text: String): View {
+        val ctx = requireContext()
+        val tv = TextView(ctx).apply {
+            this.text = text
+            setTextColor(cInk)
+            setLineSpacing(0f, 1.5f)
+            layoutDirection = View.LAYOUT_DIRECTION_RTL; textDirection = View.TEXT_DIRECTION_RTL
+        }
+        when (tag) {
+            "h1" -> { tv.textSize = 19f; tv.setTextColor(cHead); tv.typeface = bold; tv.setPadding(0, dp(10), 0, dp(6)) }
+            "h2" -> { tv.textSize = 16.5f; tv.setTextColor(cHead); tv.typeface = bold; tv.setPadding(0, dp(14), 0, dp(4)) }
+            "h3" -> { tv.textSize = 15f; tv.setTextColor(cGold); tv.typeface = bold; tv.setPadding(0, dp(10), 0, dp(2)) }
+            "h4" -> { tv.textSize = 14f; tv.setTextColor(cHead); tv.typeface = bold; tv.setPadding(0, dp(6), 0, 0) }
+            else -> { tv.textSize = 13.5f; tv.setPadding(0, dp(3), 0, dp(3)) }
+        }
+        return tv
+    }
+
+    private fun introData(): JSONObject? = try {
+        val txt = requireContext().assets.open("tadabbur/intro.json").bufferedReader().use { it.readText() }
+        JSONObject(txt)
+    } catch (e: Throwable) { CrashGuard.log(e); null }
+
+    private fun prefs() = requireContext().getSharedPreferences("daftari", Context.MODE_PRIVATE)
+
+    /** هل المستخدم شاف المقدمة؟ (مفتاح الإعدادات: `tadabbur_intro_seen`) */
+    private fun introSeen(): Boolean = try {
+        prefs().getBoolean("tadabbur_intro_seen", false)
+    } catch (e: Throwable) { CrashGuard.log(e); false }
+
+    private fun markIntroSeen() {
+        try { prefs().edit().putBoolean("tadabbur_intro_seen", true).apply() } catch (e: Throwable) { CrashGuard.log(e) }
     }
 
     private fun sectionTitle(t: String): View {
