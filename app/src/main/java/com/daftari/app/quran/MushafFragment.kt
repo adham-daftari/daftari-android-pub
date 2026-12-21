@@ -128,7 +128,7 @@ class MushafFragment : Fragment() {
         // من الشجرة بس لسه بيتحدّث بالكود (titleTv)، فمفيش أي سلوك بيتغيّر.
         val dark = com.daftari.app.ui.design.AstrolabePrayerPanel.NAVY
         val cream = com.daftari.app.ui.design.AstrolabePrayerPanel.PAPER
-        col.setBackgroundColor(dark)
+        col.setBackgroundColor(if (embedded()) cream else dark)
         col.layoutDirection = View.LAYOUT_DIRECTION_RTL
         t.setTextColor(cream)
         t.textSize = 19f
@@ -686,7 +686,12 @@ class MushafFragment : Fragment() {
         // بيدهنه على النافذة). قبل كده قِسنا R.color.cream وطلع نهارى (الثيم
         // FOLLOW_SYSTEM والنظام فاتح) بينما النافذة نفسها متلوّنة ليلى بمواقيت الصلاة،
         // فطلع حبر غامق على خلفية غامقة. دلوقتي اللي بنقيسه هو اللي بنرسمه.
-        val bg = try {
+        // ٢١ ديسمبر ٢٠٢٦ — جوّه كارت التدبر الصفحة **ورق كريمي بحبر غامق**، مش البانل
+        // الغامق بتاع شاشة المصحف: البانل الغامق وسط كارت كريمي بيكسر شكل صفحة الكتاب
+        // (قرار صاحب التطبيق من اللقطة).
+        val bg = if (embedded()) {
+            com.daftari.app.ui.design.AstrolabePrayerPanel.PAPER
+        } else try {
             com.daftari.app.ui.design.NightMode.windowBackground(requireContext(), System.currentTimeMillis())
         } catch (e: Throwable) { CrashGuard.log(e); resources.getColor(R.color.cream, null) }
         val ink = if (luminance(bg) < 0.5) 0xFFF2EDE3.toInt() else 0xFF1B2436.toInt()

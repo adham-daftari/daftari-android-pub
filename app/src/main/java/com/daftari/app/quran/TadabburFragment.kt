@@ -60,7 +60,7 @@ class TadabburFragment : Fragment() {
         val col = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(cCream)
-            setPadding(dp(10), dp(8), dp(10), dp(24))
+            setPadding(dp(9), dp(6), dp(9), dp(16))
         }
         val sv = ScrollView(ctx).apply { isFillViewport = true; addView(col) }
 
@@ -270,16 +270,24 @@ class TadabburFragment : Fragment() {
         val ctx = requireContext()
         val row = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, dp(16), 0, dp(6))
+            setPadding(0, dp(10), 0, dp(4))
             layoutParams = LinearLayout.LayoutParams(-1, -2)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        // الخط الذهبي الرفيع قبل العنوان — نفس فكرة الكتاب، بلون التطبيق.
-        row.addView(View(ctx).apply { setBackgroundColor(cGold) }, LinearLayout.LayoutParams(dp(3), dp(18)).apply { marginEnd = dp(8) })
+        // ٢١ ديسمبر ٢٠٢٦ — العنوان في المطبوع مزخرف بخط بارز، ومش نص عادي. الزخرفة
+        // والخط من التطبيق (ذهبي/عنوان) — الشكل والترتيب من الكتاب، والهوية مننا.
         row.addView(TextView(ctx).apply {
-            text = t; textSize = 17f; setTextColor(cHead); typeface = bold
+            text = "❁"
+            textSize = 13f
+            setTextColor(cGold)
+            setPadding(0, 0, dp(6), 0)
+        })
+        row.addView(TextView(ctx).apply {
+            text = t; textSize = 15.5f; setTextColor(cHead); typeface = bold
             layoutDirection = View.LAYOUT_DIRECTION_RTL; textDirection = View.TEXT_DIRECTION_RTL
         })
+        row.addView(View(ctx).apply { setBackgroundColor(cGold) },
+            LinearLayout.LayoutParams(0, dp(2), 1f).apply { marginStart = dp(8) })
         return row
     }
 
@@ -288,15 +296,16 @@ class TadabburFragment : Fragment() {
         val ctx = requireContext()
         val body = ayahText(sura, ayah) ?: "﴿﴾"
         return TextView(ctx).apply {
+            // ٢١ ديسمبر ٢٠٢٦ — الآية كانت في صندوق كريمي فاتح لكل آية، والمطبوع بيكتبها
+            // سطر عادي في أول الوقفة. الصندوق اتشال، والخط صغر والتباعد اتقرّب.
             text = "﴿" + body + " " + ayah.toString() + "﴾"
-            textSize = 17f
+            textSize = 15f
             setTextColor(cInk)
             typeface = bold
-            setLineSpacing(0f, 1.5f)
+            setLineSpacing(0f, 1.3f)
             layoutDirection = View.LAYOUT_DIRECTION_RTL; textDirection = View.TEXT_DIRECTION_RTL
-            setPadding(dp(10), dp(6), dp(10), dp(6))
-            setBackgroundColor(0x0FC9A227)
-            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4); bottomMargin = dp(4) }
+            setPadding(0, dp(1), 0, dp(1))
+            layoutParams = LinearLayout.LayoutParams(-2, -2)
         }
     }
 
@@ -305,33 +314,39 @@ class TadabburFragment : Fragment() {
         val ctx = requireContext()
         val box = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(8), 0, dp(10))
+            setPadding(0, dp(5), 0, dp(7))
             layoutParams = LinearLayout.LayoutParams(-1, -2)
         }
+        // ٢١ ديسمبر ٢٠٢٦ — قرار صاحب التطبيق: «الرقم يبقى أول الوقفة على اليمين، والآية
+        // بعده في نفس السطر — زي المطبوع». الرقم كان في سطر لوحده فوق الآية، والفراغ
+        // اللي بين العنوان وأول وقفة كان أكبر من نص الصفحة.
+        val circle = TextView(ctx).apply {
+            text = o.optInt("n", 0).toString()
+            textSize = 11.5f; setTextColor(cHead); gravity = Gravity.CENTER; typeface = bold
+            background = resources.getDrawable(R.drawable.bg_chip, null)
+            minWidth = dp(21); minHeight = dp(21)
+            setPadding(dp(4), dp(1), dp(4), dp(1))
+        }
+        // ٢٠ ديسمبر ٢٠٢٦ — قاعدة الاستخراج: `ayah` ممكن يكون null (رقم الآية مصدره أرقام
+        // الورود المطبوعة أو مطابقة نصية، ومفيش استنتاج بالترتيب). لو null: الوقفة تتعرض
+        // بنصها المطبوع بس — من غير رقم آية، ومن غير أي فراغ.
+        val refs = ayahRefs(o)
         val head = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
+            layoutParams = LinearLayout.LayoutParams(-1, -2)
         }
-        val circle = TextView(ctx).apply {
-            text = o.optInt("n", 0).toString()
-            // ٢١ ديسمبر ٢٠٢٦ — الرقم كان بلون الورقة على خلفية الورقة، فالدايرة طلعت فاضية
-            // في اللقطة. الرقم بلون العناوين (غامق على الورقة).
-            textSize = 13f; setTextColor(cHead); gravity = Gravity.CENTER; typeface = bold
-            background = resources.getDrawable(R.drawable.bg_chip, null)
-            minWidth = dp(26); minHeight = dp(26)
-            setPadding(dp(6), dp(2), dp(6), dp(2))
+        head.addView(circle, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
+        if (refs.isNotEmpty()) {
+            head.addView(ayahChip(refs[0].first, refs[0].second), LinearLayout.LayoutParams(0, -2, 1f))
         }
-        head.addView(circle)
         box.addView(head)
-        // ٢٠ ديسمبر ٢٠٢٦ — قاعدة الاستخراج الجديدة: `ayah` ممكن يكون null (رقم الآية
-        // مصدره أرقام الورود المطبوعة أو مطابقة نصية، ومفيش استنتاج بالترتيب).
-        // لو null: الوقفة تتعرض بنصها المطبوع بس — من غير رقم آية، ومن غير أي فراغ.
-        for (ref in ayahRefs(o)) box.addView(ayahChip(ref.first, ref.second))
-        box.addView(note(o.optString("text"), cInk, 16f))
+        for (ref in refs.drop(1)) box.addView(ayahChip(ref.first, ref.second))
+        box.addView(note(o.optString("text"), cInk, 14f))
         val (srcText, srcSure) = sourceOf(o)
-        if (srcText.isNotBlank()) box.addView(note(if (srcSure) srcText else srcText + " ؟", cGold, 13f))
+        if (srcText.isNotBlank()) box.addView(note(if (srcSure) srcText else srcText + " ؟", cGold, 11.5f))
         val q = o.optString("question")
-        if (q.isNotBlank()) box.addView(note("السؤال: " + q, cHead, 15f))
+        if (q.isNotBlank()) box.addView(note("السؤال: " + q, cHead, 13f))
         return box
     }
 
@@ -420,7 +435,7 @@ class TadabburFragment : Fragment() {
             if (t.isNotBlank()) {
                 // الترقيم على أول جزء نصي بس، زي الكتاب: «1. النص...».
                 val prefix = if (box.childCount == 0) n.toString() + ". " else ""
-                box.addView(note(prefix + t, cInk, 16f))
+                box.addView(note(prefix + t, cInk, 14f))
             }
             val a = o.optJSONArray("ayah")
             if (a != null) box.addView(ayahChip(a.optInt(0, 1), a.optInt(1, 1)))
