@@ -43,7 +43,7 @@ object B2 {
     @JvmField var INK = DesignTokens.INK.toInt()
     @JvmField var MUTED = DesignTokens.INK2.toInt()
     @JvmField var TITLE = 0xFFF8F1E0.toInt()
-    @JvmField var SUB = DesignTokens.MUTE.toInt()
+    @JvmField var SUB = DesignTokens.MUTED.toInt()
     @JvmField var GOLD = DesignTokens.GOLD
     @JvmField var NAVY = DesignTokens.LAPIS
     @JvmField var TRACK = DesignTokens.CREAM2.toInt()
@@ -398,7 +398,7 @@ object B2 {
             background = round(ctx, Color.TRANSPARENT, 33, 1, 0x33A8B0C4)
             layoutParams = LinearLayout.LayoutParams(dp(ctx, 66), dp(ctx, 66))
         }
-        ring.addView(Glyph(ctx, kind, DesignTokens.MUTE.toInt()).apply {
+        ring.addView(Glyph(ctx, kind, DesignTokens.MUTED.toInt()).apply {
             layoutParams = FrameLayout.LayoutParams(dp(ctx, 26), dp(ctx, 26), Gravity.CENTER)
         })
         col.addView(ring)
