@@ -607,13 +607,23 @@ else:
         b42.append("لسه بتفلتر الطبعات غير المطبوعة")
     if "أسطرهاش محسوبة" in seg42:
         b42.append("الشرح رجع لصف المنتقي (لازم في ⓘ)")
-    if "val list = catalog()" not in seg42:
-        b42.append("القايمة مش من الكتالوج كله")
+    # ٢١ ديسمبر ٢٠٢٦ — قرار صاحب التطبيق: المعروض = اللي اتحقق. الفلتر لازم يكون
+    # على `VERIFIED_RIWAYAHS`، والقايمة نفسها لازم تفضل من الكتالوج (مش مكتوبة بالإيد).
+    if "filter { it.optString(\"key\") in VERIFIED_RIWAYAHS }" not in seg42:
+        b42.append("المنتقي مش مفلتر على الروايات المتحققة")
+    if "catalog()" not in seg42:
+        b42.append("القايمة مش من الكتالوج")
+    # والخمسة المتحققين بالتحديد: لو حد زوّد أو شال بلا قرار، الحارس يبقى أحمر.
+    want = ["hafs", "shubah", "warsh", "qalun", "susi"]
+    m42 = re.search(r'VERIFIED_RIWAYAHS\s*=\s*listOf\(([^)]*)\)', mf)
+    got = re.findall(r'"([a-z]+)"', m42.group(1)) if m42 else []
+    if got != want:
+        b42.append("قايمة المتحققين اتغيرت: %s" % got)
     # الشرح لازم يكون موجود في ⓘ — وإلا يبقى اتشال من الاتنين.
     i42i = mf.find("private fun showEditionInfo(")
     if i42i < 0 or "الأسطر: محسوبة" not in mf[i42i:i42i + 2600]:
         b42.append("مفيش شرح «الأسطر: محسوبة» في ⓘ")
-check("B42", not b42, "كل الطبعات في المنتقي + الشرح في ⓘ " + str(b42))
+check("B42", not b42, "المعروض = المتحقق + الشرح في ⓘ " + str(b42))
 
 # ── B43 · تقرير فهرس الروايات بيتشغّل في CI
 b43 = []

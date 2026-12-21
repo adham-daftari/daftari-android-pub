@@ -160,11 +160,14 @@ try:
 except Exception:
     print('RIWAYAH=unknown (مفيش شجرة)'); raise SystemExit
 texts = [t for t in re.findall(r'text="([^"]*)"', s) if t.strip()]
-want = ['حفص', 'شعبة', 'ورش', 'قالون', 'الدوري', 'السوسي', 'البزي', 'قنبل']
+want = ['حفص', 'شعبة', 'ورش', 'قالون', 'السوسي']
+hidden = ['الدوري', 'قنبل', 'البزي']
 rows = [t for t in texts if any(w in t for w in want) and ('آية' in t or 'آيات' in t)]
 found = [w for w in want if any(w in t for t in rows)]
 print('RIWAYAH_ROWS=%d' % len(rows))
-print('RIWAYAH_FOUND=%d/8 %s' % (len(found), ' | '.join(found)))
+print('RIWAYAH_FOUND=%d/5 %s' % (len(found), ' | '.join(found)))
+hid = [w for w in hidden if any(w in t for t in rows)]
+print('RIWAYAH_HIDDEN=%s' % ('OK (مفيش صف)' if not hid else 'ظاهرين: ' + ' | '.join(hid)))
 for t in rows: print('  ROW: ' + t)
 bad = ['لم يُضف', 'لم يضف', 'غير متوفر', 'قريبًا', 'قريبا', 'قادم']
 hits = [b for b in bad if b in s]

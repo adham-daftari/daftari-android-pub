@@ -175,7 +175,7 @@ class MushafFragment : Fragment() {
             pm.menu.add(0, 4, 4, if (prefs.focusWarmth) "دفء تلقائي: مفعّل" else "دفء تلقائي: مطفأ")
             pm.menu.add(0, 5, 5, "علاماتي")
             pm.menu.add(0, 6, 6, if (prefs.mushafImages) "العرض: صفحات مصوّرة" else "العرض: نص")
-            pm.menu.add(0, 7, 7, "الرواية: " + riwayahName(prefs.mushafRiwayah))
+            pm.menu.add(0, 7, 7, "الرواية: " + riwayahName(riwayahId()))
             pm.setOnMenuItemClickListener { item ->
                 try {
                     when (item.itemId) {
@@ -310,7 +310,7 @@ class MushafFragment : Fragment() {
                     TajweedStore.sura(ctx, 1)
                     // الرواية: قراءة واحدة لملف ٣ ميجا على IO، والخط من نفس الحزمة.
                     // ١٩ ديسمبر ٢٠٢٦ — الرواية من الإعداد، مش مكتوبة في الكود.
-                    riwayah = Riwayah.load(ctx, prefs.mushafRiwayah)
+                    riwayah = Riwayah.load(ctx, riwayahId())
                     riwayahFace = madinaFace(ctx)
                     true
                 } catch (e: Throwable) { CrashGuard.log(e); false }
@@ -1063,6 +1063,19 @@ class MushafFragment : Fragment() {
     private fun riwayahName(id: String): String = entry(id)?.optString("name_ar")?.ifBlank { null } ?: id
 
     /**
+     * ٢١ ديسمبر ٢٠٢٦ — **الروايات المعروضة = اللي اتحققت، مش اللي موجودة.**
+     * قرار صاحب التطبيق بعد جدول التحقق: الدوري (تصحيح `FIXES.md` مش مطبّق: ٦٢١٧ وسورة
+     * الملك ٣٠)، قنبل (ملفه بلا `surahs`/`marks` فاسم السورة وترقيم الآية بلا أساس)،
+     * والبزي (`crosscheck_source` فاضي وعدّ الإخلاص ٥ والناس ٧ بلا مصدر) — التلاتة
+     * مقفولين لحد ما يتحققوا في المحتوى، وساعتها بيتضافوا هنا بسطر واحد.
+     * الحجب في الكود مش في الكتالوج: الكتالوج بيانات، والقرار ده سياسة عرض.
+     */
+    private val VERIFIED_RIWAYAHS = listOf("hafs", "shubah", "warsh", "qalun", "susi")
+
+    /** الرواية المطلوبة لو متحققة، وإلا حفص. المستخدم اللي كان على رواية مقفولة ما يقعش على شاشة فاضية. */
+    private fun riwayahId(): String = prefs.mushafRiwayah.takeIf { it in VERIFIED_RIWAYAHS } ?: "hafs"
+
+    /**
      * الاختيار. **كل الطبعة بتتعرض — مفيش طبعة تختفي** (قرار صاحب التطبيق ٢١ ديسمبر ٢٠٢٦).
      * اللي أسطرها محسوبة (بلا `line_starts`) بترسم بالـfit وبلا رؤوس سور.
      * ٢١ ديسمبر ٢٠٢٦ — **الشرح اتشال من الصف وراح لـⓘ** (قرار صاحب التطبيق): الصف فيه
@@ -1070,7 +1083,8 @@ class MushafFragment : Fragment() {
      */
     private fun pickRiwayah() {
         val ctx = requireContext()
-        val list = catalog()
+        // ٢١ ديسمبر ٢٠٢٦ — القايمة من الكتالوج **بعد** فلتر التحقق: الموجود مش هو المعروض.
+        val list = catalog().filter { it.optString("key") in VERIFIED_RIWAYAHS }
         if (list.isEmpty()) { Toast.makeText(ctx, "مفيش روايات متاحة", Toast.LENGTH_SHORT).show(); return }
         val names = list.map { o ->
             val n = o.optString("name_ar")
@@ -1089,7 +1103,7 @@ class MushafFragment : Fragment() {
             // اللي بيقول أصلًا «الأسطر: محسوبة — مش أسطر طبعة مطبوعة».
         }.toTypedArray()
         val keys = list.map { it.optString("key") }
-        val cur = keys.indexOf(prefs.mushafRiwayah)
+        val cur = keys.indexOf(riwayahId())
         com.daftari.app.ui.design.Dlg.build(ctx).setTitle("الرواية").setSingleChoiceItems(names, cur) { d, w ->
             try {
                 prefs.mushafRiwayah = keys[w]
@@ -1123,7 +1137,7 @@ class MushafFragment : Fragment() {
         lifecycleScope.launch {
             val ok = withContext(Dispatchers.IO) {
                 try {
-                    riwayah = Riwayah.load(ctx, prefs.mushafRiwayah)
+                    riwayah = Riwayah.load(ctx, riwayahId())
                     riwayahFace = madinaFace(ctx)
                     riwayah != null
                 } catch (e: Throwable) { CrashGuard.log(e); false }
@@ -1132,7 +1146,7 @@ class MushafFragment : Fragment() {
             if (!ok) { Toast.makeText(ctx, "تعذّر تحميل الرواية", Toast.LENGTH_SHORT).show(); return@launch }
             textCache.clear()
             rv?.adapter?.notifyDataSetChanged()
-            Toast.makeText(ctx, "الرواية: " + riwayahName(prefs.mushafRiwayah), Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, "الرواية: " + riwayahName(riwayahId()), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -1142,7 +1156,7 @@ class MushafFragment : Fragment() {
      */
     private fun showEditionInfo() {
         val ctx = requireContext()
-        val id = prefs.mushafRiwayah
+        val id = riwayahId()
         val e = entry(id)
         val sb = StringBuilder()
         if (e == null) {
@@ -1431,13 +1445,13 @@ class MushafFragment : Fragment() {
                 // الأصل نفسه: هل الملف في الـassets على الجهاز؟ ده بيفصل بين
                 // «الملف مش متشحن» و«الملف موجود والقراءة رمت».
                 val assetOk = try {
-                    val id0 = prefs.mushafRiwayah
+                    val id0 = riwayahId()
                     requireContext().assets.open("riwayat/mushaf/$id0.json").use { it.read() ; true }
                 } catch (t: Throwable) { false }
                 android.util.Log.e("DAFTARI_MUSHAF_PATH",
                     "rw=" + (rw != null) + " lb=" + (lb != null) +
                     " asset=" + assetOk +
-                    " riwayah=" + (try { prefs.mushafRiwayah } catch (e: Throwable) { "?" }))
+                    " riwayah=" + (try { riwayahId() } catch (e: Throwable) { "?" }))
                 if (rw != null && lb != null) {
                     // النص من الرواية: أسطرها هي، مش إعادة بناء.
                     tv.visibility = View.GONE
