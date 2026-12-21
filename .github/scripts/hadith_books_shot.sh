@@ -192,6 +192,28 @@ print('FATH_BARI_HEAD=%s' % longest[:100])
 print('FATH_BARI=%s' % ('has_text' if len(longest) > 120 else 'EMPTY_OR_SHORT'))
 PY
 
+echo "=== ٣.٥) أربع شاشات: بيضا ولا بترسم؟ ==="
+# ٢١ ديسمبر ٢٠٢٦ — سؤال المراجع: هل الشاشات دي لسه فاضية؟ الحكم من شجرة uiautomator:
+# عدد النصوص الظاهرة + أطول نص. شاشة سليمة = نصوص حقيقية، مش رسالة فراغ.
+for R in CorrectionsScreen CoverageScreen Quran46Dash Quran46Games; do
+  open_route "$R"
+  sleep 7
+  adb exec-out screencap -p > "$OUT/blank-$R.png"
+  dump_ui "$OUT/blank-$R.xml"
+  python3 - "$OUT/blank-$R.xml" "$R" <<'PY'
+import re, sys
+try:
+    s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+except Exception:
+    print('BLANK_%s=unknown' % sys.argv[2]); raise SystemExit
+t = [x.strip() for x in re.findall(r'text="([^"]*)"', s) if x.strip()]
+longest = max(t, key=len) if t else ''
+empty = any(k in s for k in ('مفيش', 'فاضي', 'تعذّر', 'لا يوجد'))
+print('BLANK_%s texts=%d longest=%d empty_msg=%s head=%s' % (
+    sys.argv[2], len(t), len(longest), 'yes' if empty else 'no', longest[:60]))
+PY
+done
+
 echo "=== ٤) منتقي الروايات: المتاح بعينه، ومفيش صف لوهم ==="
 # الهوك `--es pick riwayah` بيفتح المنتقي مباشرة (MushafFragment.kt:196) — مفيش دوس أعمى.
 adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
