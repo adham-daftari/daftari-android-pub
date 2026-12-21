@@ -7,13 +7,15 @@
 بتتطبع من `TadabburFragment.layoutColumns` (قياس Views فعلية بعد التخطيط):
 `DAFTARI_TADABBUR_COLS before_left/right/diff after_left/right/diff page_h split`.
 
-الحارس بيقرا آخر سطر، ويقبل التوزيع لو فرق العمودين ≤ ١٥٪ من طول الصفحة.
+الحارس بيقرا آخر سطر، ويقبل التوزيع لو فرق العمودين ≤ **٥٪** من طول الصفحة.
+(كان ١٥٪ وأنا رفعتها ٥ بقرار الوالد: الصفحة طويلة، و١٥٪ منها فراغ ميت كبير —
+وده بالظبط اللي المستخدم بيشتكي منه. والفرق بالبكسل المطلق بيطلع في السطر كمان.)
 كود الخروج: 0 = متوازن · 1 = فراغ ميت · 2 = مفيش سطر في اللوج (يعني القياس ما اشتغلش).
 """
 import re
 import sys
 
-LIMIT_PCT = 15.0
+LIMIT_PCT = 5.0
 
 
 def main(path):
@@ -37,8 +39,8 @@ def main(path):
     page_h = max(got['page_h'], 1)
     pct = 100.0 * got['after_diff'] / page_h
     ok = pct <= LIMIT_PCT
-    print('TADABBUR_COLS=%s after_diff=%d page_h=%d pct=%.1f%% limit=%.0f%% '
-          'before_diff=%d before_page_h=%d after_left=%d after_right=%d'
+    print('TADABBUR_COLS=%s after_diff_px=%d page_h_px=%d pct=%.1f%% limit=%.0f%% '
+          'before_diff_px=%d before_page_h_px=%d after_left=%d after_right=%d'
           % ('OK' if ok else 'BAD', got['after_diff'], page_h, pct, LIMIT_PCT,
              got['before_diff'], max(got['before_left'], got['before_right']),
              got['after_left'], got['after_right']))
