@@ -689,11 +689,11 @@ class MushafFragment : Fragment() {
         // ٢١ ديسمبر ٢٠٢٦ — جوّه كارت التدبر الصفحة **ورق كريمي بحبر غامق**، مش البانل
         // الغامق بتاع شاشة المصحف: البانل الغامق وسط كارت كريمي بيكسر شكل صفحة الكتاب
         // (قرار صاحب التطبيق من اللقطة).
-        val bg = if (embedded()) {
-            com.daftari.app.ui.design.AstrolabePrayerPanel.PAPER
-        } else try {
-            com.daftari.app.ui.design.NightMode.windowBackground(requireContext(), System.currentTimeMillis())
-        } catch (e: Throwable) { CrashGuard.log(e); resources.getColor(R.color.cream, null) }
+        // ٢١ ديسمبر ٢٠٢٦ — قرار المدير: **صفحة القراءة ورق كريمي دايماً** بإطار ذهبي وحبر
+        // غامق — «ورقة مصحف مطبوعة». الغامق (`#153037`/`#061115`) يفضل هوية التطبيق:
+        // الهيدر والتاب بار والشاشات، وبيتحوّل لوضع ليلي بتوگل بعدين — مش الافتراضي.
+        // (قبل كده كانت الصفحة بتاخد خلفية النافذة الليلية، فتطلع غامقة وسط التطبيق.)
+        val bg = com.daftari.app.ui.design.AstrolabePrayerPanel.PAPER
         val ink = if (luminance(bg) < 0.5) 0xFFF2EDE3.toInt() else 0xFF1B2436.toInt()
         try { inner.setBackgroundColor(bg) } catch (e: Throwable) { CrashGuard.log(e) }
         // ١٩ ديسمبر ٢٠٢٦ — الإطار: نفس الذهبي نهارًا، وبشفافية أهدى ليلًا (قرار صاحبه).
