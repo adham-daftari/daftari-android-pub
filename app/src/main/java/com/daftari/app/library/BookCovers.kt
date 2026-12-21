@@ -157,18 +157,18 @@ class TypographicCover(
     private fun ruleColor() = if (isNight()) 0xFFB08D2E.toInt() else 0xFF8C7434.toInt()
 
     private val titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ink
+        color = inkColor()
         textAlign = Paint.Align.CENTER
         typeface = try { context.resources.getFont(R.font.amiri_bold) } catch (e: Throwable) { Typeface.SERIF }
     }
     private val authorPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ink
+        color = inkColor()
         textAlign = Paint.Align.CENTER
         typeface = try { context.resources.getFont(R.font.amiri) } catch (e: Throwable) { Typeface.SERIF }
     }
-    private val rulePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = rule; strokeWidth = 1f }
+    private val rulePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = ruleColor(); strokeWidth = 1f }
     private val framePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE; color = edge; strokeWidth = 1.5f
+        style = Paint.Style.STROKE; color = edgeColor(); strokeWidth = 1.5f
     }
     private val box = RectF()
 
