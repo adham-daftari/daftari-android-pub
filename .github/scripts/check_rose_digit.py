@@ -188,9 +188,12 @@ def main(shot, log_path):
         rose_px = rose_log
         src = 'log'
 
-    # ٢) حبر الرقم من اللقطة جوّه المستطيل اللي التطبيق قال إنه رسمه فيه.
+    # ٢) حبر الرقم من اللقطة. الإحداثيات الأفقية من مستطيل التطبيق مضبوطة، لكن الرأسي
+    # بيتزح ١٥px أحيانًا (الـScrollView بيكمّل استقراره بعد أول رسم)، فبنوسّع نافذة
+    # البحث رأسيًا وناخد شريط الحبر المتصل اللي فيه مركز المستطيل.
     px0, px1 = max(0, ix0), min(w, ix1 + 1)
-    py0, py1 = max(0, iy0), min(h, iy1 + 1)
+    pad = max(4, int(rose_log * 0.25))
+    py0, py1 = max(0, iy0 - pad), min(h, iy1 + pad)
     if px1 - px0 < 2 or py1 - py0 < 2:
         print('ROSE_GUARD=BAD_INK_RECT ink=%d,%d,%d,%d size=%dx%d' % (ix0, iy0, ix1, iy1, w, h))
         return 2
@@ -199,10 +202,31 @@ def main(shot, log_path):
         band.extend(gray(rows, bpp, y, px0, px1))
     lo2, hi2 = min(band), max(band)
     thr2 = int(lo2 + (hi2 - lo2) * 0.45)
-    ink_h = 0
+    has = []
     for y in range(py0, py1):
-        if any(v < thr2 for v in gray(rows, bpp, y, px0, px1)):
-            ink_h += 1
+        has.append(any(v < thr2 for v in gray(rows, bpp, y, px0, px1)))
+    runs = []
+    st = None
+    for i2, v in enumerate(has):
+        if v and st is None:
+            st = i2
+        elif not v and st is not None:
+            runs.append((st, i2 - 1))
+            st = None
+    if st is not None:
+        runs.append((st, len(has) - 1))
+    if not runs:
+        print('ROSE_GUARD=NO_DIGIT (مفيش حبر في نافذة مستطيل الرقم)')
+        return 1
+    mid = ((iy0 + iy1) // 2) - py0
+    pick = None
+    for a, b in runs:
+        if a <= mid <= b:
+            pick = (a, b)
+            break
+    if pick is None:
+        pick = max(runs, key=lambda r: r[1] - r[0])
+    ink_h = pick[1] - pick[0] + 1
 
     ratio = ink_h / float(rose_px)
     ok = ratio >= MIN_RATIO and ink_h >= 3
