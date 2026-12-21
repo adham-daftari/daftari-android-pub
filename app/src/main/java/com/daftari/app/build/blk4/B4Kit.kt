@@ -162,9 +162,31 @@ object B4 {
         col.addView(box); return box
     }
 
+    // ٢١ ديسمبر ٢٠٢٦ — **لون الرمز بيتحسب من سطوع اللي تحته، مش مفترض.**
+    // الفئة كلها كانت بتفترض إن الخلفية فاتحة والرمز ذهبي. في لوحة NEW الخلفية بقت
+    // كحلي غامق و`gold` بقت خضرا غامقة (#0F3D2E): الرمز على الدايرة **مش باين خالص**
+    // (نفس عيب حبّة الأرقام اللي كان 1.84:1). الدالة دي بتاخد اللون المفضّل، ولو
+    // التباين أقل من 4.5:1 بتختار كريمي/حبر حسب سطوع الخلفية.
+    fun lumOf(color: Int): Double {
+        fun lin(v: Int): Double { val x = v / 255.0; return if (x <= 0.03928) x / 12.92 else Math.pow((x + 0.055) / 1.055, 2.4) }
+        return 0.2126 * lin((color shr 16) and 0xFF) + 0.7152 * lin((color shr 8) and 0xFF) + 0.0722 * lin(color and 0xFF)
+    }
+
+    fun contrastOf(a: Int, b: Int): Double {
+        val la = lumOf(a); val lb = lumOf(b)
+        val hi = Math.max(la, lb); val lo = Math.min(la, lb)
+        return (hi + 0.05) / (lo + 0.05)
+    }
+
+    /** اللون اللي يبان على [bg]: المفضّل لو تباينه ≥ 4.5، وإلا كريمي/حبر حسب سطوع الخلفية. */
+    fun fgOn(c: Context, bg: Int, preferred: Int): Int =
+        if (contrastOf(preferred, bg) >= 4.5) preferred
+        else if (lumOf(bg) < 0.35) cream(c) else ink(c)
+
     fun circle(c: Context, glyph: String, size: Int = 44, fill: Int = blue(c), glyphColor: Int = gold(c), p: Pal = Pal.OLD): TextView =
         TextView(c).apply {
-            text = glyph; textSize = 17f; gravity = Gravity.CENTER; setTextColor(glyphColor)
+            text = glyph; textSize = 17f; gravity = Gravity.CENTER
+            setTextColor(fgOn(c, fill, glyphColor))
             background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(fill) }
             layoutParams = LinearLayout.LayoutParams(dp(c, size), dp(c, size))
         }
@@ -272,11 +294,7 @@ object B4 {
      */
     fun goldPill(c: Context, s: String): TextView {
         val bg = gold(c)
-        val r = (bg shr 16) and 0xFF; val g = (bg shr 8) and 0xFF; val b = bg and 0xFF
-        fun lin(v: Int): Double { val x = v / 255.0; return if (x <= 0.03928) x / 12.92 else Math.pow((x + 0.055) / 1.055, 2.4) }
-        val lum = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
-        val fg = if (lum < 0.35) cream(c) else ink(c)
-        return text(c, s, 11f, fg, bold = true).apply {
+        return text(c, s, 11f, fgOn(c, bg, ink(c)), bold = true).apply {
             gravity = Gravity.CENTER
             background = rounded(c, bg, 12); setPadding(dp(c, 10), dp(c, 5), dp(c, 10), dp(c, 5))
         }
