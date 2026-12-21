@@ -6,13 +6,15 @@ import android.graphics.Paint
 import android.graphics.Typeface
 import android.text.TextPaint
 import android.view.View
+import com.daftari.app.R
 
 /**
  * سطر مصحف مضبوط على عرض المساحة.
  *
- * ١٩ ديسمبر ٢٠٢٦ — السبب: `TextView` بيتوسّط أو بيقطع، ومش بيملا العرض. وسطر المصحف
- * **بيملا العرض من أول حرف لآخر حرف** — ده اللي بيعمل شكل البلوك. فالرسم هنا بإيدينا:
- * بنقيس عرض كل كلمة بالخط، وبعدين بنوزّع الفرق على المسافات بين الكلمات بالتساوي.
+ * ٢١ ديسمبر ٢٠٢٦ — **قرار صاحب التطبيق: صفر افتراش حر.** المصحف مش بيفرش السطر
+ * بمسافات: سطوره مقطوعة جاهزة، والسطر بيتكسر على قطعه، والمقاس الوحيد اللي بيتغيّر
+ * هو حجم الخط لحد ما أطول سطر يدخل العرض. فالسطر بيترسم بطوله الطبيعي محاذي لليمين
+ * (بداية RTL)، وآخر سطر في الصفحة بيتوسّط. الكشيدة والتمديد بقوا `justify = false`.
  *
  * وليه كلمة كلمة مش نص كامل: تشكيل الحروف العربية **مش بيتخطى المسافة**، فكل كلمة
  * بتتشكّل لوحدها صح. فالتوزيع على مستوى الكلمة آمن.
@@ -41,6 +43,12 @@ class MushafLineView(ctx: Context) : View(ctx) {
      * يعني العيب في الشد نفسه مش في وضع الصفحتين. التمديد بقى **بين الكلمات بس**.
      */
     var allowKashida = false
+
+    /**
+     * ٢١ ديسمبر ٢٠٢٦ — **مقفول بقرار صاحب التطبيق** («المصحف مش بيفرش»). الكود القديم
+     * (توزيع الفرق على المسافات + الكشيدة) سايبه تحت للتجارب، بس مش مسار رسم.
+     */
+    private val justify = false
 
     /** لوج مرة واحدة لكل View — القيم الفعلية للـpaint (letterSpacing/textScaleX). */
     private var logged = false
@@ -76,13 +84,25 @@ class MushafLineView(ctx: Context) : View(ctx) {
     }
 
     /**
-     * ٢١ ديسمبر ٢٠٢٦ — رقم الآية بقى بيترسم **عندنا**، مش بحرف `U+06DD` من الخط.
-     * السبب: الرمز في الخط قطره ثابت، فالأرقام ١٠٠ و١٠١ و١٠٦ بتعدّي الدايرة، و۝١
-     * بيتقص عند حد الصفحة. فبنفصل الأرقام عن الكلمة ونرسم دايرة على مقاسها.
+     * ٢١ ديسمبر ٢٠٢٦ — **قرار صاحب التطبيق:** علامة الآية تبقى **وردة المصحف** نفسها،
+     * مش دايرة مرسومة بإيدنا. بنرسم حرف `U+06DD` من خط KFGQPC حفص (خط المصحف المدني)،
+     * والرقم بيتحط جوّها. والقطر ١٫١٥× ارتفاع السطر — بحجمها في المصحف مش أكبر.
      */
-    private val markerPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-        style = android.graphics.Paint.Style.STROKE
+    private val rosePaint = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
+        try { typeface = resources.getFont(R.font.kfgqpc_hafs) } catch (e: Throwable) { }
     }
+
+    private val roseRect = android.graphics.Rect()
+
+    /** ارتفاع الوردة عند حجم ١٠٠ — خاصية الخط، بتتحسب مرة واحدة. */
+    private val roseH100: Float = try {
+        rosePaint.textSize = 100f
+        rosePaint.getTextBounds("\u06DD", 0, 1, roseRect)
+        roseRect.height().toFloat().coerceAtLeast(1f)
+    } catch (e: Throwable) { 100f }
+
+    /** خانة العلامة = قطر الوردة = ١٫١٥× ارتفاع السطر. */
+    private fun markerWidth(): Float = lineHeight * 1.15f
 
     private fun splitMarker(w: String): Pair<String, String> {
         val i = w.lastIndexOf('\u06DD')
@@ -92,14 +112,11 @@ class MushafLineView(ctx: Context) : View(ctx) {
         return w.substring(0, i) to d
     }
 
-    private fun markerDia(digits: String, size: Float): Float =
-        size * (1.06f + 0.40f * (digits.length - 1).coerceAtLeast(0))
-
     /** عرض الكلمة مع علامة الرقم لو معاها. */
     private fun wordWidth(w: String): Float {
         val (body, d) = splitMarker(w)
         return if (d.isEmpty()) paint.measureText(body)
-               else paint.measureText(body) + markerDia(d, paint.textSize) * 0.94f
+               else paint.measureText(body) + markerWidth()
     }
 
     /** يرسم الكلمة بحيث تكون حافتها اليمين عند `right` (RTL). */
@@ -108,16 +125,20 @@ class MushafLineView(ctx: Context) : View(ctx) {
         val bw = paint.measureText(body)
         if (d.isEmpty()) { canvas.drawText(body, right - bw, baseline, paint); return }
         canvas.drawText(body, right - bw, baseline, paint)
-        val dia = markerDia(d, paint.textSize)
-        val cx = right - bw - dia / 2f
-        val cy = baseline - paint.textSize * 0.30f
-        markerPaint.color = paint.color
-        markerPaint.strokeWidth = (paint.textSize * 0.045f).coerceAtLeast(1.5f)
-        canvas.drawCircle(cx, cy, dia / 2f, markerPaint)
+        // الوردة: حرف U+06DD من خط المصحف، على مقاس السطر ومتوسّط في خانته.
+        val slot = markerWidth()
+        val cx = right - bw - slot / 2f
+        val cy = baseline - lineHeight * 0.36f
+        rosePaint.color = paint.color
+        rosePaint.textSize = 100f * slot / roseH100
+        rosePaint.getTextBounds("\u06DD", 0, 1, roseRect)
+        canvas.drawText("\u06DD", cx - roseRect.exactCenterX(), cy - roseRect.exactCenterY(), rosePaint)
+        // الرقم جوّا الوردة
         val saved = paint.textSize
-        paint.textSize = saved * 0.60f
+        paint.textSize = saved * 0.42f
         val dw = paint.measureText(d)
-        canvas.drawText(d, cx - dw / 2f, cy + paint.textSize * 0.36f, paint)
+        val fm2 = paint.fontMetrics
+        canvas.drawText(d, cx - dw / 2f, cy - (fm2.ascent + fm2.descent) / 2f, paint)
         paint.textSize = saved
     }
 
@@ -142,48 +163,22 @@ class MushafLineView(ctx: Context) : View(ctx) {
             return
         }
 
-        // ١٩ ديسمبر ٢٠٢٦ — الكشيدة (U+0640) هي اللي المطابع بتستعملها عشان السطر يوصل
-        // العرض الكامل من غير ما الفراغات بين الكلمات تكبر. آمنة على النص لو اتحطت
-        // بعد حرف بيتوصل باللي بعده بس؛ بعد «ا د ذ ر ز و» بتكسر الشكل، وبعد آخر حرف
-        // في الكلمة بتعمل ديل مقطوع. القواعد دي متطبقة في `kashidaSlots`.
-        // آخر سطر في الصفحة بيتساب بطوله الطبيعي ومتوسّط، زي المطبوع.
-        val drawn: List<String> = if (isLastLine || !allowKashida) words
-                                 else stretchWithKashida(words, avail - naturalWidth())
-
+        // ٢١ ديسمبر ٢٠٢٦ — **قرار صاحب التطبيق: صفر افتراش حر.** مفيش توزيع فرق على
+        // المسافات ومفيش كشيدة: السطر بيتكسر على قطعه الجاهز من المصحف، وبيترسم بطوله
+        // الطبيعي محاذي لليمين. المقاس الوحيد اللي بيتغيّر هو حجم الخط لحد ما أطول سطر
+        // يدخل العرض (حلقة الـfit في MushafFragment).
+        val drawn: List<String> = if (justify && !isLastLine) stretchWithKashida(words, avail - naturalWidth()) else words
         var sumWords = 0f
         for (x in drawn) sumWords += wordWidth(x)
-        val gapIdeal = (avail - sumWords) / (n - 1)
-        // ١٩ ديسمبر ٢٠٢٦ — السقف ٢٫٢× كان بيخلّي السطر ما يوصلش العرض لما الكلمات قليلة
-        // (شاشة ضيقة · ٣–٤ كلمات)، فيقف في النص ويسيب فراغ على الجنبين — عكس المطبوع.
-        // الكشيدة بتشيل أكبر قدر، والباقي بيتوزّع على المسافات لحد ما السطر يمسك العرض.
-        // ٢٠ ديسمبر ٢٠٢٦ — في الافتراش (بلا كشيدة) الفراغ بين الكلمات بيسقف عند ١٫٦×
-        // عرض المسافة: أكبر من كده السطر بيبان مفرود بالإيد مش مطبوع.
-        // ٢١ ديسمبر ٢٠٢٦ — قرار صاحب التطبيق (مرجع «ترتيل»): السطر يمتد لعرض الصفحة
-        // **بالكامل**، ومفيش سقف للفراغ. السقف ١٫٦× اللي كان هنا كان بيسيب فراغ في آخر
-        // السطر، وده اللي المستخدم شايفه غلط. آخر سطر في الصفحة بس هو اللي بيفضل بطوله
-        // الطبيعي ومتوسّط، زي المطبوع.
-        // ٢١ ديسمبر ٢٠٢٦ — الافتراش الكامل على سطر ٤ كلمات بيسيب فراغ كبير بين «بسم» و«الله»
-        // (شافه صاحب التطبيق في صفحة ١). فالسطر القصير (٥ كلمات أو أقل) بيتوسّط بعرضه
-        // الطبيعي زي آخر سطر الصفحة، والباقي (٨–١٥ كلمة) بيفضل ممتد لعرض الصفحة.
-        // ٢١ ديسمبر ٢٠٢٦ (٢) — قرار المدير من لقطة صفحة ٢٠٣: **سقف لتمدد المسافات**.
-        // السطر اللي محتاج فراغ أكبر من ٢٫٢× عرض المسافة مايتفرّدش لعرض الصفحة: يتوسّط
-        // بعرضه الطبيعي (أقصر شوية) بدل ما الكلمات تتباعد وتبان «سايبة مكانها».
-        // الكشيدة لسه بتاخد أكبر قدر من التمدد قبل ما نوصل للسقف ده.
-        val overStretched = gapIdeal > spaceW * 2.2f
-        val shortLine = n <= 5 || overStretched
-        val gapMax = if (isLastLine || shortLine) spaceW else Float.MAX_VALUE
-        // رقمين بيتطبعوا في اللوج للفحص: القيم الفعلية للـpaint في الوضعين.
+        val gap = if (justify) ((avail - sumWords) / (n - 1)).coerceAtLeast(spaceW * 0.6f) else spaceW
+        val natural = sumWords + gap * (n - 1)
         if (!logged) {
             logged = true
-            android.util.Log.e("DAFTARI_PAINT", "letterSpacing=" + paint.letterSpacing +
-                " textScaleX=" + paint.textScaleX + " allowKashida=" + allowKashida +
-                " words=" + n + " avail=" + avail)
+            android.util.Log.e("DAFTARI_PAINT", "justify=" + justify + " letterSpacing=" + paint.letterSpacing +
+                " textScaleX=" + paint.textScaleX + " words=" + n + " avail=" + avail + " natural=" + natural)
         }
-        val gap = gapIdeal.coerceIn(spaceW * 0.6f, gapMax)
-        val used = sumWords + gap * (n - 1)
-        // آخر سطر: بطوله الطبيعي ومتوسّط. الباقي: يبدأ من حد الصفحة (يمين في RTL)
-        // فالسطر يخلص عند الحد التاني — افتراش كامل مش متوسّط.
-        val start = if ((isLastLine || shortLine) && used < avail) (avail + used) / 2f else avail
+        // آخر سطر في الصفحة: بطوله الطبيعي ومتوسّط زي المطبوع. الباقي: من حد الصفحة (RTL).
+        val start = if (isLastLine && natural < avail) (avail + natural) / 2f else avail
 
         var x = start
         for (i in drawn.indices) {
@@ -316,8 +311,9 @@ class MushafLineView(ctx: Context) : View(ctx) {
             if (i < 0) return paint.measureText(w)
             val d = w.substring(i + 1)
             if (d.isEmpty() || d.any { it < '\u0660' || it > '\u0669' }) return paint.measureText(w)
-            val dia = paint.textSize * (1.06f + 0.40f * (d.length - 1).coerceAtLeast(0))
-            return paint.measureText(w.substring(0, i)) + dia * 0.94f
+            val fm = paint.fontMetrics
+            val marker = (fm.descent - fm.ascent) * 1.04f * 1.15f
+            return paint.measureText(w.substring(0, i)) + marker
         }
         /** عرض طبيعي لكلمات بسطر عند حجم معيّن — للـfit قبل الرسم. */
         fun measure(paint: Paint, words: List<String>): Float {
