@@ -206,6 +206,8 @@ for R in CorrectionsScreen CoverageScreen Quran46Dash Quran46Games; do
   dump_ui "$OUT/blank-$R.xml" || { sleep 6; dump_ui "$OUT/blank-$R.xml"; }
   adb exec-out screencap -p > "$OUT/blank-$R.png"
   dump_ui "$OUT/blank-$R.xml"
+  # ٢١ ديسمبر ٢٠٢٦ — الفرق بين «بطيئة» و«وقعت» سطر في اللوج، مش تخمين.
+  adb logcat -d -t 800 2>/dev/null | grep -aE "AndroidRuntime|FATAL|CrashGuard|Exception" | tail -3
   python3 - "$OUT/blank-$R.xml" "$R" <<'PY'
 import re, sys
 try:
