@@ -8,6 +8,18 @@ set +e
 W="${GITHUB_WORKSPACE:-$PWD}"
 OUT="$W/route-shots"; mkdir -p "$OUT"; : > "$OUT/VERDICT.txt"
 LIST="${ROUTES:?ROUTES فاضي — ابعت أسماء المسارات مفصولة بمسافة}"
+# ٢١ ديسمبر ٢٠٢٦ — تقسيم على إيموليتورز متوازية: كل واحد بياخد مساراته هو.
+# SHARD من ٠، وSHARDS عدد الأجزاء. الترتيب محفوظ فالتجميع بعد كده بسيط.
+SHARD="${SHARD:-0}"; SHARDS="${SHARDS:-1}"
+if [ "$SHARDS" -gt 1 ]; then
+  KEEP=""; i=0
+  for r in $LIST; do
+    if [ $((i % SHARDS)) -eq "$SHARD" ]; then KEEP="$KEEP $r"; fi
+    i=$((i+1))
+  done
+  LIST="$KEEP"
+fi
+echo "SHARD=$SHARD/$SHARDS ROUTES=$(echo $LIST | wc -w)"
 TAG="${TAG:-routes}"
 
 adb wait-for-device
@@ -16,7 +28,11 @@ adb shell settings put global transition_animation_scale 0 >/dev/null 2>&1
 adb shell settings put global animator_duration_scale 0 >/dev/null 2>&1
 adb install -r apk/app-debug.apk 2>&1 | tail -2
 echo "INSTALL_EXIT=$?"
+# ٢١ ديسمبر ٢٠٢٦ — المقاس المطلوب لصفحة المراجعة: ١٠٨٠×٢٣٤٠.
+adb shell wm size 1080x2340 >/dev/null 2>&1
+adb shell wm density 440 >/dev/null 2>&1
 SIZE=$(adb shell wm size | tr -d '\r'); echo "DEVICE=${DEVICE:-phone} SIZE=$SIZE"
+echo "SHOT_SIZE=$SIZE"
 
 dump_ui() {
   adb shell rm -f /sdcard/ui.xml >/dev/null 2>&1
