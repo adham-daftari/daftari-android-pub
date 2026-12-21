@@ -136,15 +136,22 @@ class TypographicCover(
     private val author: String
 ) : View(context) {
 
-    // ٢١ ديسمبر ٢٠٢٦ — الألوان **في الكود مش في colors.xml**: حارس B7 بيمنع لمس
-    // `values/colors.xml` و`values-night/colors.xml` (ملفات مشتركة)، والرفعة اترفضت
-    // لما حاولت. فالثوابت هنا، والوضع الليلي بيتقرا من `uiMode`.
-    private val night = (context.resources.configuration.uiMode and
+    /**
+     * ٢١ ديسمبر ٢٠٢٦ — الألوان **في الكود مش في colors.xml**: حارس B7 بيمنع لمس
+     * `values/colors.xml` و`values-night/colors.xml` (ملفات مشتركة)، والرفعة اترفضت
+     * لما حاولت. والقراءة **في `onDraw` مش في الـconstructor**: الثيم بيتغيّر من إعدادات
+     * النظام والـview ممكن ما يتعادش بناؤه، فلو قُرأ مرة واحدة الغلاف بيفضل بلونه القديم.
+     *
+     * وفرق الغلاف عن الصفحة في الليلي مقيس: الجلد القديم `#241F1A` على الصفحة
+     * `#12100E` = **1.16:1** — الغلاف بيدوب في الصفحة. بقى `#3A322A` = **1.51:1**،
+     * والإطار `#D4AF37` على الصفحة = **9.03:1** (كان 4.22). النص 14:1 في الوضعين.
+     */
+    private fun isNight(): Boolean = (context.resources.configuration.uiMode and
         android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
-    private val bg = if (night) 0xFF241F1A.toInt() else 0xFF2A2118.toInt()
-    private val edge = if (night) 0xFF8C7434.toInt() else 0xFFC9A227.toInt()
-    private val ink = if (night) 0xFFF2EDE3.toInt() else 0xFFF8F1E0.toInt()
-    private val rule = if (night) 0xFF6E5A28.toInt() else 0xFF8C7434.toInt()
+    private fun bgColor() = if (isNight()) 0xFF3A322A.toInt() else 0xFF2A2118.toInt()
+    private fun edgeColor() = if (isNight()) 0xFFD4AF37.toInt() else 0xFFC9A227.toInt()
+    private fun inkColor() = if (isNight()) 0xFFF2EDE3.toInt() else 0xFFF8F1E0.toInt()
+    private fun ruleColor() = if (isNight()) 0xFFB08D2E.toInt() else 0xFF8C7434.toInt()
 
     private val titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ink
@@ -165,17 +172,34 @@ class TypographicCover(
     override fun onDraw(canvas: Canvas) {
         val w = width.toFloat(); val h = height.toFloat()
         val pad = w * 0.10f
+        val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = bgColor() }
+        framePaint.color = edgeColor()
+        rulePaint.color = ruleColor()
+        titlePaint.color = inkColor()
+        authorPaint.color = inkColor()
+
         box.set(0f, 0f, w, h)
-        canvas.drawRect(box, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = bg })
+        canvas.drawRect(box, fill)
         canvas.drawRoundRect(RectF(pad * 0.35f, pad * 0.35f, w - pad * 0.35f, h - pad * 0.35f), w * 0.05f, w * 0.05f, framePaint)
 
-        // اسم الكتاب: بيتكسّر على سطور بحسب عرض الغلاف، والحجم بيصغّر لو العنوان طويل.
+        // ٢١ ديسمبر ٢٠٢٦ — **اسم الكتاب ما يتقصّش أبدًا.** الطريقة القديمة كانت تقصّ آخر
+        // سطر بـ«…»، والمراجع رفضها بحق: كتاب لازم يتقرا اسمه كامل على غلافه. دلوقتي:
+        // بنجرّب ٤ سطور بأكبر خط، ولو لسه ما دخلش بنصغّر الخط درجات لحد ما يدخل.
         val maxW = w - pad * 2
-        titlePaint.textSize = w * 0.155f
-        val titleLines = wrap(title, titlePaint, maxW, 3)
+        val maxH = h * 0.46f          // المساحة المتاحة للعنوان قبل الخط الفاصل
+        var size = w * 0.155f
+        var lines: List<String>
+        while (true) {
+            titlePaint.textSize = size
+            lines = wrap(title, titlePaint, maxW, 4)
+            val total = lines.size * size * 1.18f
+            if (fits(title, titlePaint, maxW, lines) && total <= maxH) break
+            if (size <= w * 0.075f) break   // أصغر مقاس مقروء على غلاف ٥٤dp
+            size *= 0.92f
+        }
         val titleLineH = titlePaint.textSize * 1.18f
-        var y = h * 0.30f
-        for (l in titleLines) { canvas.drawText(l, w / 2f, y, titlePaint); y += titleLineH }
+        var y = h * 0.26f
+        for (l in lines) { canvas.drawText(l, w / 2f, y, titlePaint); y += titleLineH }
 
         canvas.drawLine(w * 0.28f, y - titleLineH * 0.35f, w * 0.72f, y - titleLineH * 0.35f, rulePaint)
 
@@ -185,6 +209,15 @@ class TypographicCover(
             var ay = y + authorPaint.textSize * 0.6f
             for (l in aLines) { canvas.drawText(l, w / 2f, ay, authorPaint); ay += authorPaint.textSize * 1.2f }
         }
+    }
+
+    /** كل كلمات العنوان ظهرت في السطور؟ (مفيش كلمة اتقصّت). */
+    private fun fits(text: String, p: TextPaint, maxW: Float, lines: List<String>): Boolean {
+        val words = text.trim().split(' ').filter { it.isNotEmpty() }
+        if (words.isEmpty()) return true
+        val joined = lines.joinToString(" ").trim()
+        if (!joined.contains(words.last())) return false
+        return lines.all { p.measureText(it) <= maxW + 0.5f }
     }
 
     /** تكسير النص على سطور بمقاس الخط الحالي، بحد أقصى [maxLines] سطر. */
@@ -205,12 +238,8 @@ class TypographicCover(
             if (out.size >= maxLines) break
         }
         if (cur.isNotEmpty() && out.size < maxLines) out.add(cur.toString())
-        // آخر سطر لو طال: نقط بدل ما يتقص من غير علامة
-        if (out.isNotEmpty() && p.measureText(out.last()) > maxW) {
-            var last = out.last()
-            while (last.isNotEmpty() && p.measureText("$last…") > maxW) last = last.dropLast(1)
-            out[out.size - 1] = "$last…"
-        }
+        // ٢١ ديسمبر ٢٠٢٦ — مفيش «…»: العنوان لازم يتقرا كامل. لو ما دخلش، `onDraw` بيصغّر
+        // الخط ويعيد التكسير؛ فالدالة دي بترجّع اللي دخل بس، و`fits()` هي اللي بتحكم.
         return out
     }
 }

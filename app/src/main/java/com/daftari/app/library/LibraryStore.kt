@@ -297,7 +297,9 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
                         volume = c.getString(3), page = c.getString(4),
                         snippet = snippet(body, terms),
                         score = terms.size, location = LibraryLocation.of(item, com.daftari.app.data.Prefs(appContext).arabicDigits),
-                        recordNumber = c.getInt(9)
+                        recordNumber = c.getInt(9),
+                        // ٦ = src_file (٧ = src_line) — نفس ترتيب الـSELECT فوق.
+                        srcFile = c.getString(6)
                     )
                 )
             }

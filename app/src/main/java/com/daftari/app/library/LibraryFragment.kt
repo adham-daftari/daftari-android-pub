@@ -180,7 +180,7 @@ class LibraryFragment : Fragment() {
                             gravity = android.view.Gravity.CENTER_VERTICAL
                             layoutDirection = android.view.View.LAYOUT_DIRECTION_RTL
                         }
-                        head.addView(BookCovers.view(requireContext(), h.bookTitle, "", BookCovers.forLibrary(h.bookId)))
+                        head.addView(BookCovers.view(requireContext(), h.bookTitle, "", BookCovers.forLibrary(h.bookId, h.srcFile)))
                         val headText = LinearLayout(requireContext()).apply {
                             orientation = LinearLayout.VERTICAL
                             layoutDirection = android.view.View.LAYOUT_DIRECTION_RTL
