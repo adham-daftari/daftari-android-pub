@@ -108,8 +108,7 @@ jobs:
           cp app/build/outputs/apk/debug/*.apk apk/app-debug.apk
           ls -la apk/
 
-      # ٢٠ ديسمبر ٢٠٢٦ — الجولة الأولى فشلت بـ«could not connect to TCP port 5554»
-      # لأن الإموليتور ما قامش: /dev/kvm مش متاح للـrunner غير بالخطوة دي (زي mushaf-shots).      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: route-apk
           path: apk/app-debug.apk
