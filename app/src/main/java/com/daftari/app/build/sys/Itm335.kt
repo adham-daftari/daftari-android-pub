@@ -117,7 +117,7 @@ class Itm335 : Fragment() {
         val s = S.section(c, col, "تدوين اليوم", d + " · 10 دقايق", "◉")
         s.addView(B4.text(c, SysBSolitude.Q1, 13f, B4.ink(c, B4.Pal.NEW), bold = true))
         val e1 = EditText(c).apply {
-            hint = "…"; setText(thanks); textSize = 13f; minLines = 2
+            hint = "اكتب اللي شاكر عليه النهارده"; setText(thanks); textSize = 13f; minLines = 2
             setPadding(B4.dp(c, 10), B4.dp(c, 10), B4.dp(c, 10), B4.dp(c, 10))
             background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 12)
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 6) }
@@ -125,7 +125,7 @@ class Itm335 : Fragment() {
         s.addView(e1)
         s.addView(B4.text(c, SysBSolitude.Q2, 13f, B4.ink(c, B4.Pal.NEW), bold = true).apply { setPadding(0, B4.dp(c, 10), 0, 0) })
         val e2 = EditText(c).apply {
-            hint = "…"; setText(fix); textSize = 13f; minLines = 2
+            hint = "اكتب اللي عايز تصلّحه"; setText(fix); textSize = 13f; minLines = 2
             setPadding(B4.dp(c, 10), B4.dp(c, 10), B4.dp(c, 10), B4.dp(c, 10))
             background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 12)
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 6) }

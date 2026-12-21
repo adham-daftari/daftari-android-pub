@@ -39,7 +39,7 @@ object AppColors {
     const val c_2a251f = 0xFF2A251F.toInt()
     const val c_2b2b33 = 0xFF2B2B33.toInt()
     const val c_2e4a3f = 0xFF2E4A3F.toInt()
-    const val c_2e7d4f = 0xFF2E7D4F.toInt()
+    const val c_2e7d4f = 0xFF24633E.toInt()
     const val c_33546b = 0xFF33546B.toInt()
     const val c_35505a = 0xFF35505A.toInt()
     const val c_3a3a3a = 0xFF3A3A3A.toInt()

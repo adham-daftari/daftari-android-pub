@@ -92,6 +92,7 @@ object Ledger {
         for ((index, hint) in hints.withIndex()) {
             val f = EditText(ctx).apply {
                 this.hint = hint
+                setHintTextColor(B2.MUTED)   // الافتراضي ~2.0:1 على CARD_IN #D9D1C1
                 textSize = 12f
                 setTextColor(B2.INK)
                 background = B2.round(ctx, B2.CARD_IN, 8)

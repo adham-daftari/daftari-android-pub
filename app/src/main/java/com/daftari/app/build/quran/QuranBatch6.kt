@@ -759,7 +759,7 @@ class QItm0036 : Fragment() {
             val card = Q.section(c, col, title, Q2.ref(c, sura, ayah), "◈")
             val ayahText = Q2.ayahs(c, sura).firstOrNull { it.first == ayah }?.second ?: ""
             if (ayahText.isNotBlank()) {
-                card.addView(B4.text(c, U.clipAtWord(ayahText, 220), 15f, B4.ink(c, B4.Pal.NEW), amiri = true).apply {
+                card.addView(B4.text(c, ayahText, 15f, B4.ink(c, B4.Pal.NEW), amiri = true).apply {
                     setPadding(0, B4.dp(c, 6), 0, B4.dp(c, 6))
                 })
             } else {

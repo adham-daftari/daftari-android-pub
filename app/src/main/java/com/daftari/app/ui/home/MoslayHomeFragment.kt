@@ -394,7 +394,14 @@ class MoslayHomeFragment : HomeFragment() {
             if (isNext) setTypeface(typeface, android.graphics.Typeface.BOLD)
             setPadding(0, dp(2), 0, 0)
         })
-        if (past && !isNext) col.alpha = 0.45f
+        // ٢١ ديسمبر ٢٠٢٦ — الشفافية ٠٫٤٥ على الكحلي كانت بتوصل ١٫٤٥:١ (أسوأ رقم في
+        // مسح التباين). اتشالت، والتمييز بلون صلب #A8B0C4 (٨٫٦٠:١).
+        if (past && !isNext) {
+            col.alpha = 1f
+            for (i in 0 until col.childCount) {
+                (col.getChildAt(i) as? TextView)?.setTextColor(0xFFA8B0C4.toInt())
+            }
+        }
         return col
     }
 

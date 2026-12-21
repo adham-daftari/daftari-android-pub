@@ -75,7 +75,13 @@ class TasksFragment : Fragment() {
         b.boxEmpty.visibility = if (list.isEmpty()) android.view.View.VISIBLE else android.view.View.GONE
         b.rvTasks.visibility = if (list.isEmpty()) android.view.View.GONE else android.view.View.VISIBLE
         val n = mapOf("day" to b.btnViewDay, "week" to b.btnViewWeek, "month" to b.btnViewMonth, "all" to b.btnViewAll)
-        n.forEach { (k, btn) -> btn.alpha = if (k == mode) 1f else 0.5f }
+        // ٢١ ديسمبر ٢٠٢٦ — الشفافية ٠٫٥ على خلفية كحلية نزّلت النص لـ٣٫٣٨–٤٫٠٣:١.
+        // التمييز بقى باللون الصلب مش بالشفافية، واللون الأصلي محفوظ في tag.
+        n.forEach { (k, btn) ->
+            val orig = (btn.tag as? Int) ?: btn.currentTextColor.also { btn.tag = it }
+            btn.alpha = 1f
+            btn.setTextColor(if (k == mode) orig else 0xFFA8B0C4.toInt())
+        }
         AdhanScheduler.scheduleTodos(requireContext())
     }
 

@@ -198,10 +198,10 @@ object S71 {
         p.add(c1)
 
         val c2 = Deep.card(ctx)
-        c2.addView(Deep.cardHeader(ctx, Ico.Kind.SUN, "الأيام البيض", "١٣ · ١٤ · ١٥ من كل شهر هجري"))
+        c2.addView(Deep.cardHeader(ctx, Ico.Kind.SUN, "الأيام البيض", "13 · 14 · 15 من كل شهر هجري"))
         // ٢٠ ديسمبر ٢٠٢٦ — استثناء لازم يتعرض: ١٣ ذي الحجة من أيام التشريق وصيامها محرّم،
         // فمينفعش السطر فوق يفضل بلا استثناء.
-        c2.addView(Deep.row(ctx, "في ذي الحجة", "١٤ و١٥ فقط · ١٣ منه من أيام التشريق، صيامها محرّم", null))
+        c2.addView(Deep.row(ctx, "في ذي الحجة", "14 و15 فقط · 13 منه من أيام التشريق، صيامها محرّم", null))
         val boxes = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL

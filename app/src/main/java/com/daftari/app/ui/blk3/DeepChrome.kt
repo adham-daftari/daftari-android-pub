@@ -45,7 +45,9 @@ object Deep {
     /** نص أساسي على الكريمي */
     const val INK = 0xFF17242E.toInt()
     /** نص ثانوي على الكريمي */
-    const val MUTED = 0xFF6B7280.toInt()
+    const val MUTED = 0xFF545B68.toInt()
+    /** نص ثانوي على CARD (#F8F1E0) بس — 5.12:1. على CARD_IN استخدم [MUTED]. */
+    const val MUTED_SOFT = 0xFF5F6675.toInt()
     /** نص فاتح على الكحلي (العنوان الفرعي) */
     const val ON_DARK = 0xFFE8E1D4.toInt()
     /** نص باهت على الكحلي (سطر التاريخ والملاحظة السفلية) */

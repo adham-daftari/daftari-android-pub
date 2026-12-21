@@ -39,7 +39,9 @@ object B2 {
     @JvmField var CARD_EDGE = 0xFFE8E1D4.toInt()
     @JvmField var CARD_IN = 0xFFD9D1C1.toInt()
     @JvmField var INK = 0xFF1B2430.toInt()
-    @JvmField var MUTED = 0xFF6B7280.toInt()
+    @JvmField var MUTED = 0xFF545B68.toInt()
+    /** نص ثانوي على CARD (#F8F1E0) بس — 5.12:1. على CARD_IN استخدم [MUTED]. */
+    @JvmField var MUTED_SOFT = 0xFF5F6675.toInt()
     @JvmField var TITLE = 0xFFF8F1E0.toInt()
     @JvmField var SUB = 0xFF9FB6C2.toInt()
     @JvmField var GOLD = com.daftari.app.ui.design.DesignTokens.GOLD
