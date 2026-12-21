@@ -605,6 +605,20 @@ class MushafFragment : Fragment() {
         // على الجنبين. دلوقتي العرض = ٠٫٦٦ × الارتفاع زي الرأسي بالظبط، والإطار بيتوسّط
         // والخلفية الغامقة حواليها.
         val colW = Math.min(wFull, (h * 0.66f).toInt())
+        // ٢١ ديسمبر ٢٠٢٦ — الإطار نفسه لازم يبقى بنسبة الورقة، مش النص بس: كان الإطار
+        // بعرض الشاشة (match_parent) والنص عمود ضيق في نصه، فطلع فراغ كريمي كبير على
+        // الجنبين. بنقفل عرض الإطار على colW + حشوه الأفقي، والأب بيتوسّطه.
+        if (landscape) {
+            try {
+                val padH = inner.paddingLeft + inner.paddingRight
+                val want = colW + padH
+                val lp = inner.layoutParams
+                if (lp != null && lp.width != want) {
+                    lp.width = want
+                    inner.layoutParams = lp
+                }
+            } catch (e: Throwable) { CrashGuard.log(e) }
+        }
         val colH = h
         val w = colW
         // ١٩ ديسمبر ٢٠٢٦ — رأس الصفحة بيتقاس على **العمود الفعلي** مش على مقاس قديم:
