@@ -386,8 +386,22 @@ class MushafFragment : Fragment() {
         } catch (e: Throwable) { CrashGuard.log(e) }
     }
 
+    // ٢١ ديسمبر ٢٠٢٦ — قرار المدير: **شاشة المصحف تتقفل على الوضع الرأسي**. ست جولات
+    // على الأفقي طلعت بصفحة رفيعة على اليمين ونص مقطوع من الشمال (FIT_CHECK bad=1،
+    // max_line_w=627 مقابل avail_w=384)، والمصحف ورقة رأسية بطبيعتها. القفل على
+    // الأكتيفيتي هنا، والرجوع لـUNSPECIFIED لما الشاشة تتقفل عشان باقي التطبيق يفضل حر.
+    private fun lockPortrait() {
+        try {
+            val a = activity ?: return
+            if (a.requestedOrientation != android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
+                a.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        } catch (e: Throwable) { CrashGuard.log(e) }
+    }
     override fun onPause() { stopWarmth(); super.onPause() }
-    override fun onResume() { super.onResume(); try { startWarmth() } catch (e: Throwable) { CrashGuard.log(e) } }
+    override fun onResume() {
+        super.onResume(); lockPortrait()
+        try { startWarmth() } catch (e: Throwable) { CrashGuard.log(e) }
+    }
 
     private fun show(page: Int) {
         val towards = if (lastShown == 0 || page >= lastShown) 1 else -1
@@ -604,7 +618,10 @@ class MushafFragment : Fragment() {
         // نسبة ٢٫٨٦)، فطلع مستطيل عريض قصير والكلام عمود ضيق وسايب فراغ كريمي كبير
         // على الجنبين. دلوقتي العرض = ٠٫٦٦ × الارتفاع زي الرأسي بالظبط، والإطار بيتوسّط
         // والخلفية الغامقة حواليها.
-        val landscape = wFull.toFloat() / h.toFloat() > 1.05f
+        // ٢١ ديسمبر ٢٠٢٦ — الشاشة مقفولة رأسي، فكل مسار الأفقي (أرضية ١٤sp، نسبة الإطار،
+        // عرض العمود) بقى كود معطّل مش مسار مستخدم. القفل بيتم في lockPortrait() فوق،
+        // والسطر ده بيمنع أي حساب أفقي لو الجهاز لف في لحظة انتقال.
+        val landscape = false && wFull.toFloat() / h.toFloat() > 1.05f
         var colW = Math.min(wFull, (h * 0.66f).toInt())
         // ٢١ ديسمبر ٢٠٢٦ — نسبة الورقة بتضيّق العمود لـ٣٨٤ بكسل في الأفقي، وسطر المصحف
         // عند أرضية ١٤sp محتاج ٦٢٧ (ص٣) و٦٧٦ (ص٥٠) — يعني النص كان بيتقطع من الجنبين،
@@ -1510,5 +1527,12 @@ class MushafFragment : Fragment() {
         catch (e: Throwable) { CrashGuard.log(e) }
     }
 
-    override fun onDestroyView() { rv?.adapter = null; rv = null; titleTv = null; super.onDestroyView() }
+    override fun onDestroyView() {
+        rv?.adapter = null; rv = null; titleTv = null
+        // فكّ القفل: باقي التطبيق (والأجهزة اللوحية) يفضل يلف زي ما كان.
+        try {
+            activity?.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        } catch (e: Throwable) { CrashGuard.log(e) }
+        super.onDestroyView()
+    }
 }

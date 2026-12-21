@@ -171,8 +171,9 @@ dump_logs() {
   # ٢١ ديسمبر ٢٠٢٦ — قرار المدير: في الوضع الأفقي الصفحة تفضل على أرضية ١٤sp
   # وتتمرّر رأسيًا كاملة بدل ما تتقص. فـ`fits=false` على ١٤ مش فشل — الفشل هو
   # إنها تطلع مقطوعة وهي قادرة تصغّر (size > 14).
-  bad_n=$(grep -h DAFTARI_FITFINAL "$OUT/logcat-mushaf.txt" 2>/dev/null | grep 'zoom=1.0' | grep 'fits=false' \
-          | grep -vc 'size=14\.0')
+  # ٢١ ديسمبر ٢٠٢٦ — الشاشة مقفولة رأسي، فاستثناء «١٤sp في الأفقي» مالوش لازمة:
+  # أي لقطة ملء الشاشة طلعت fits=false = مقطوعة = فشل، بلا استثناء.
+  bad_n=$(grep -h DAFTARI_FITFINAL "$OUT/logcat-mushaf.txt" 2>/dev/null | grep 'zoom=1.0' | grep -c 'fits=false')
   echo "FIT_CHECK zoom1=${fit_n:-0} bad=${bad_n:-0}"
   if [ "${fit_n:-0}" -lt 1 ]; then
     echo "FIT_CHECK=UNKNOWN — مفيش قياس DAFTARI_FIT خالص."
@@ -324,14 +325,17 @@ shot_landscape() { # $1 name · $2 page
   SHOT_WH="$wh"
   echo "SHOT $1 landscape wh=${wh:-none} png=$(stat -c%s "$OUT/$1.png" 2>/dev/null)"
 }
+# ٢١ ديسمبر ٢٠٢٦ — قرار المدير: **المصحف رأسي مقفول**. الجولة بتلف الجهاز فعلًا
+# وبعدين تتأكد إن الشاشة **ما لفتش**: اللقطة لازم تفضل طول>عرض. ده اللي بيقيس القفل
+# من برّه التطبيق (adb + أبعاد الـPNG)، مش من كود التطبيق نفسه.
 check_landscape() { # $1 name · $2 wh
   local w h
   w=$(printf '%s' "$2" | cut -dx -f1); h=$(printf '%s' "$2" | cut -dx -f2)
   case "$w$h" in ''|*[!0-9]*) w=0; h=0 ;; esac
-  if [ "$w" -gt "$h" ] && [ "$h" -gt 0 ]; then
-    echo "ORIENT_OK $1 ${w}x${h}"
+  if [ "$h" -gt "$w" ] && [ "$w" -gt 0 ]; then
+    echo "ORIENT_LOCK_OK $1 ${w}x${h} (الجهاز ملفوف والمصحف فضل رأسي)"
   else
-    echo "ORIENT_FAILED $1 ${2:-none} — لقطة اسمها لاندسكيب ومقاسها مش عرض>طول."
+    echo "ORIENT_LOCK_FAILED $1 ${2:-none} — الجهاز لف والمصحف لف معاه؛ القفل مش شغال."
     landscape_failed=1
   fi
 }
@@ -380,17 +384,17 @@ clip_check() { # $1 name · $2 رقم الصفحة
   echo "CLIP $1 ${line:-PAGE_FIT_MISSING}"
 }
 # الصفحة ٣ + ٤ (اللي طلبها بالاسم)، و١+٢ أول مجموعة، و٥٠+٥١ (بداية آل عمران).
-shot_landscape landscape-spread-p1 1;  check_landscape landscape-spread-p1 "$SHOT_WH"
-shot_landscape landscape-spread-p3 3;  check_landscape landscape-spread-p3 "$SHOT_WH"
-shot_landscape landscape-spread-p50 50; check_landscape landscape-spread-p50 "$SHOT_WH"
+shot_landscape portrait-lock-p1 1;  check_landscape portrait-lock-p1 "$SHOT_WH"
+shot_landscape portrait-lock-p3 3;  check_landscape portrait-lock-p3 "$SHOT_WH"
+shot_landscape portrait-lock-p50 50; check_landscape portrait-lock-p50 "$SHOT_WH"
 dump_logs >/dev/null 2>&1
-spread_check landscape-spread-p1  "١" "٢" 1 2
-spread_check landscape-spread-p3  "٣" "٤" 3 4
+spread_check portrait-lock-p1  "١" "٢" 1 2
+spread_check portrait-lock-p3  "٣" "٤" 3 4
 # ٥٠ هي الصفحة الشمال في مجموعة ٤٩+٥٠ (يمين = الفردي).
-spread_check landscape-spread-p50 "٤٩" "٥٠" 49 50
-clip_check landscape-spread-p1 1
-clip_check landscape-spread-p3 3
-clip_check landscape-spread-p50 50
+spread_check portrait-lock-p50 "٤٩" "٥٠" 49 50
+clip_check portrait-lock-p1 1
+clip_check portrait-lock-p3 3
+clip_check portrait-lock-p50 50
 rot 0
 adb shell settings put system accelerometer_rotation 1 >/dev/null 2>&1
 sleep 2
@@ -408,10 +412,10 @@ if [ "${tadabbur_failed:-0}" = "1" ]; then
   exit 1
 fi
 if [ "${landscape_failed:-0}" = "1" ]; then
-  echo "LANDSCAPE=FAILED — لقطات العرض ما اتاخدتش، أو طلعت طولية، أو الافتراش مش صفحتين."
+  echo "ORIENT_LOCK=FAILED — الجهاز لف والمصحف لف معاه (أو اللقطة ما اتاخدتش)."
   exit 1
 fi
-echo "LANDSCAPE=OK"
+echo "ORIENT_LOCK=OK — الجهاز ملفوف في الجولة والمصحف فضل رأسي في كل لقطة."
 if [ "${fit_ok:-0}" != "1" ]; then
   echo "FIT=FAILED — القياس ناقص أو فيه لقطة مقطوعة."
   exit 1
