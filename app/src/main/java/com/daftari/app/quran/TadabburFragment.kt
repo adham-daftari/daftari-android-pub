@@ -250,6 +250,30 @@ class TadabburFragment : Fragment() {
         return tv
     }
 
+    /** «الجواب:» — سطر فاضي بيتحفظ محليًا لكل صفحة ووقفة. */
+    private fun answerLine(n: Int): View {
+        val ctx = requireContext()
+        val key = "tadabbur_answer_" + page + "_" + n
+        return android.widget.EditText(ctx).apply {
+            hint = "الجواب:"
+            textSize = 13f
+            setTextColor(cInk)
+            setHintTextColor(cMuted)
+            setBackgroundColor(Color.TRANSPARENT)
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            textDirection = View.TEXT_DIRECTION_RTL
+            setPadding(0, dp(2), 0, dp(2))
+            setText(try { prefs().getString(key, "") ?: "" } catch (e: Throwable) { "" })
+            addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(x: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun onTextChanged(x: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun afterTextChanged(x: android.text.Editable?) {
+                    try { prefs().edit().putString(key, x?.toString() ?: "").apply() } catch (e: Throwable) { CrashGuard.log(e) }
+                }
+            })
+        }
+    }
+
     private fun introData(): JSONObject? = try {
         val txt = requireContext().assets.open("tadabbur/intro.json").bufferedReader().use { it.readText() }
         JSONObject(txt)
@@ -346,7 +370,12 @@ class TadabburFragment : Fragment() {
         val (srcText, srcSure) = sourceOf(o)
         if (srcText.isNotBlank()) box.addView(note(if (srcSure) srcText else srcText + " ؟", cGold, 11.5f))
         val q = o.optString("question")
-        if (q.isNotBlank()) box.addView(note("السؤال: " + q, cHead, 13f))
+        if (q.isNotBlank()) {
+            box.addView(note("السؤال: " + q, cHead, 13f))
+            // ٢١ ديسمبر ٢٠٢٦ — «الجواب:» سطر فاضي القارئ يكتب فيه، زي صفحة الكتاب.
+            // محلي على الجهاز (SharedPreferences) — مش متزامن، ومش جزء من المحتوى.
+            box.addView(answerLine(o.optInt("n", 0)))
+        }
         return box
     }
 
@@ -425,21 +454,44 @@ class TadabburFragment : Fragment() {
         val ctx = requireContext()
         val box = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(4), 0, dp(10))
+            setPadding(0, dp(3), 0, dp(6))
             layoutParams = LinearLayout.LayoutParams(-1, -2)
         }
         if (parts == null) return box
+        // ٢١ ديسمبر ٢٠٢٦ — كان كل جزء بيتحط كـView لوحده: الآية بتطلع **سطر منفصل**
+        // بفراغ فوقها وتحتها، وعلامة الترقيم اللي بعدها («،» «.») بتطلع **سطر فاضي
+        // لوحدها**. المطبوع بيحط الآية جوّه الجملة وعلامتها بعدها. الحل: النص كله
+        // Spannable واحد — الآية span جواه، مش View جنبه.
+        val sb = android.text.SpannableStringBuilder()
+        var first = true
         for (k in 0 until parts.length()) {
             val o = parts.optJSONObject(k) ?: continue
             val t = o.optString("t")
             if (t.isNotBlank()) {
-                // الترقيم على أول جزء نصي بس، زي الكتاب: «1. النص...».
-                val prefix = if (box.childCount == 0) n.toString() + ". " else ""
-                box.addView(note(prefix + t, cInk, 14f))
+                if (first) { sb.append(n.toString()).append(". "); first = false }
+                sb.append(t)
             }
             val a = o.optJSONArray("ayah")
-            if (a != null) box.addView(ayahChip(a.optInt(0, 1), a.optInt(1, 1)))
+            if (a != null) {
+                val sura = a.optInt(0, 1)
+                val ayah = a.optInt(1, 1)
+                val body = ayahText(sura, ayah) ?: ""
+                val st = sb.length
+                sb.append("\uFDFC").append(body).append(" ").append(ayah.toString()).append("\uFDFD")
+                sb.setSpan(android.text.style.ForegroundColorSpan(cHead), st, sb.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                sb.setSpan(android.text.style.StyleSpan(Typeface.BOLD), st, sb.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
         }
+        val tv = TextView(ctx).apply {
+            text = sb
+            textSize = 14f
+            setTextColor(cInk)
+            setLineSpacing(0f, 1.4f)
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            textDirection = View.TEXT_DIRECTION_RTL
+            setPadding(0, dp(1), 0, dp(1))
+        }
+        box.addView(tv)
         return box
     }
 }
