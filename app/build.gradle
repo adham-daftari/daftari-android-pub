@@ -76,7 +76,13 @@ android {
         // محتاج باسورد المفتاح، وهو اللي دفع لتخزين المفتاح في الريبو من الأصل.
         // رجعنا لقرار ١٤ ديسمبر: الـdebug بمفتاح الـdebug الافتراضي.
         // النتيجة المعروفة: نسخة debug مش بتركب فوق نسخة موقّعة بالمفتاح الرسمي.
-        debug { }
+        debug {
+            // ٢١ ديسمبر ٢٠٢٦ — مجس ONNX على الإيموليتور. الإيموليتور في CI
+            // x86_64، و`abiFilters` في defaultConfig بيسيب arm64 بس — يعني
+            // مكتبة ONNX الأصلية بتتشال والتحميل يفشل بـUnsatisfiedLinkError
+            // وده هيبان كأنه عيب في الموديل. الـdebug بس بياخد الاتنين.
+            ndk { abiFilters "arm64-v8a", "x86_64" }
+        }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
     kotlinOptions { jvmTarget = '1.8' }
@@ -92,6 +98,9 @@ android {
     }
 }
 dependencies {
+    // ٢١ ديسمبر ٢٠٢٦ — محرك ONNX للتجويد، في debug بس لحد ما يتثبت إنه بيشتغل
+    // على أندرويد. مش في الـrelease: الموديل نفسه بيتنزّل مش بيتحط في الـAPK.
+    debugImplementation 'com.microsoft.onnxruntime:onnxruntime-android:1.20.0'
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.11.1'
     testImplementation 'androidx.test:core:1.5.0'
