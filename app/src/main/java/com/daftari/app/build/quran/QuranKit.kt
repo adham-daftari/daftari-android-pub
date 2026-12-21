@@ -135,7 +135,7 @@ object Q {
         com.daftari.app.build.sys.SysBStates.empty(c, card, what, next)
 
     fun chip(c: Context, s: String, on: Boolean, onClick: (() -> Unit)? = null): android.widget.TextView =
-        B4.text(c, s, 12f, if (on) B4.ink(c, B4.Pal.NEW) else B4.cream(c, B4.Pal.NEW), bold = true).apply {
+        B4.text(c, s, 12f, if (on) B4.ink(c, B4.Pal.NEW) else B4.fgOn(c, B4.navy(c, B4.Pal.NEW), B4.cream(c, B4.Pal.NEW)), bold = true).apply {
             gravity = Gravity.CENTER
             background = if (on) B4.rounded(c, B4.cream(c, B4.Pal.NEW), 14) else B4.rounded(c, B4.navy(c, B4.Pal.NEW), 14, B4.goldFill(c))
             setPadding(B4.dp(c, 12), B4.dp(c, 7), B4.dp(c, 12), B4.dp(c, 7))

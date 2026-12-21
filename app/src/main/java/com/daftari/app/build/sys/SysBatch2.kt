@@ -231,7 +231,7 @@ class Sys99 : Fragment() {
             setPadding(B4.dp(c, margin), 0, B4.dp(c, margin), B4.dp(c, margin))
             layoutParams = LinearLayout.LayoutParams(-1, B4.dp(c, btn + margin))
         }
-        row.addView(B4.text(c, "الآن", 13f, B4.cream(c, B4.Pal.NEW), bold = true).apply {
+        row.addView(B4.text(c, "الآن", 13f, B4.fgOn(c, B4.navy(c, B4.Pal.NEW), B4.cream(c, B4.Pal.NEW)), bold = true).apply {
             gravity = Gravity.CENTER
             background = B4.rounded(c, B4.blue(c, B4.Pal.NEW), btn / 2)
             layoutParams = LinearLayout.LayoutParams(B4.dp(c, btn), B4.dp(c, btn))

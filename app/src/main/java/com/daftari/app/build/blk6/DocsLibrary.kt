@@ -153,7 +153,7 @@ class DocsLibrary : Fragment() {
         val seg = B4.hrow(c).apply { setPadding(0, B4.dp(c, 6), 0, B4.dp(c, 2)) }
         listOf("مسودة" to false, "معتمد" to true).forEach { (label, value) ->
             val on = approved == value
-            seg.addView(B4.text(c, label, 12.5f, if (on) B4.cream(c) else B4.muted(c), bold = on).apply {
+            seg.addView(B4.text(c, label, 12.5f, if (on) B4.fgOn(c, B4.blue(c), B4.cream(c)) else B4.muted(c), bold = on).apply {
                 gravity = Gravity.CENTER
                 background = if (on) B4.rounded(c, B4.blue(c), 14) else B4.rounded(c, B4.soft(c), 14)
                 setPadding(B4.dp(c, 16), B4.dp(c, 7), B4.dp(c, 16), B4.dp(c, 7))

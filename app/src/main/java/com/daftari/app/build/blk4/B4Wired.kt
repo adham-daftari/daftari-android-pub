@@ -188,7 +188,7 @@ class B4CalcLive : Fragment() {
             val row = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 6) } }
             r.forEach { key ->
                 val op = key in listOf("÷", "×", "-", "+", "=")
-                row.addView(B4.text(ScopedPalette.b4(c), key, 17f, if (op) B4.cream(ScopedPalette.b4(c)) else B4.ink(ScopedPalette.b4(c)), bold = true).apply {
+                row.addView(B4.text(ScopedPalette.b4(c), key, 17f, if (op) B4.fgOn(ScopedPalette.b4(c), B4.navy(ScopedPalette.b4(c)), B4.cream(ScopedPalette.b4(c))) else B4.ink(ScopedPalette.b4(c)), bold = true).apply {
                     gravity = Gravity.CENTER
                     background = if (op) B4.rounded(c, B4.blue(ScopedPalette.b4(c)), 14) else B4.rounded(c, B4.cream(ScopedPalette.b4(c)), 14)
                     setPadding(0, B4.dp(c, 16), 0, B4.dp(c, 16)); isClickable = true
@@ -267,7 +267,7 @@ class B4SabhaLive : Fragment() {
         val goals = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 10) } }
         goals.addView(B4.text(c, "الهدف", 11f, B4.muted(c)))
         listOf(33, 99, 100).forEach { g ->
-            goals.addView(B4.text(c, "$g", 11f, if (g == t) B4.cream(c) else B4.muted(c), bold = true).apply {
+            goals.addView(B4.text(c, "$g", 11f, if (g == t) B4.fgOn(c, B4.blue(c), B4.cream(c)) else B4.muted(c), bold = true).apply {
                 background = if (g == t) B4.rounded(c, B4.blue(c), 12) else B4.rounded(c, B4.soft(c), 12)
                 setPadding(B4.dp(c, 12), B4.dp(c, 5), B4.dp(c, 12), B4.dp(c, 5)); isClickable = true
                 setOnClickListener { W.put(requireContext(), "sb_target", "$g"); reload() }
@@ -280,7 +280,7 @@ class B4SabhaLive : Fragment() {
             }
         }, LinearLayout.LayoutParams(-2, -2).apply { marginStart = B4.dp(c, 6) })
         col.addView(goals)
-        col.addView(B4.text(c, "☆ تسبيح", 18f, B4.cream(c), bold = true).apply {
+        col.addView(B4.text(c, "☆ تسبيح", 18f, B4.fgOn(c, B4.blue(c), B4.cream(c)), bold = true).apply {
             gravity = Gravity.CENTER
             background = B4.rounded(c, B4.blue(c), 24)
             setPadding(0, B4.dp(c, 20), 0, B4.dp(c, 20)); isClickable = true

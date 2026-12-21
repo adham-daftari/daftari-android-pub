@@ -41,7 +41,7 @@ class Sys32 : Fragment() {
             val row = B4.hrow(c).apply { setPadding(0, B4.dp(c, 6), 0, B4.dp(c, 6)) }
             row.addView(B4.text(c, SA.d(c, (idx + 1).toString()) + ". " + label, 13f, B4.ink(c), bold = true),
                 LinearLayout.LayoutParams(0, -2, 1f))
-            fun act(glyph: String, on: Boolean, delta: Int, color: Int) = B4.text(c, glyph, 15f, if (on) color else B4.line(c), bold = true).apply {
+            fun act(glyph: String, on: Boolean, delta: Int, color: Int) = B4.text(c, glyph, 15f, if (on) color else B4.fgOn(c, B4.navy(c), B4.line(c)), bold = true).apply {
                 gravity = Gravity.CENTER
                 setPadding(B4.dp(c, 9), B4.dp(c, 2), B4.dp(c, 9), B4.dp(c, 2))
                 isClickable = on

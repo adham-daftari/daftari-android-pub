@@ -130,7 +130,9 @@ object B4 {
     }
 
     fun header(c: Context, col: LinearLayout, title: String, sub: String = "", date: String = dateLine(c)) {
-        col.addView(text(c, title, 26f, cream(c), bold = true).apply {
+        // ٢١ ديسمبر ٢٠٢٦ — العنوان على خلفية الصفحة. `cream` في الليلي = c_card غامق،
+        // فالعنوان كان بيختفي. بقى يمرّ على fgOn بخلفية الصفحة.
+        col.addView(text(c, title, 26f, fgOn(c, navy(c), cream(c)), bold = true).apply {
             gravity = Gravity.CENTER; setPadding(0, dp(c, 8), 0, dp(c, 4))
         })
         // **معرّف التذكرة ما بيتعرضش.** ٣٢ شاشة بتبعت `"SYS-95 · الاستيقاظ والتكلفة"` في الـ`sub`،

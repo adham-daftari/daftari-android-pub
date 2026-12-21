@@ -91,7 +91,7 @@ class B4TimersLive : Fragment() {
         val d = B4.card(c, col); B4.cardHead(c, d, "مؤقتات سريعة", "دوسة تبدأ العد", "▤")
         listOf(5, 10, 25, 45).forEach { m ->
             B4.hr(c, d, 5, 5)
-            B4.row(c, d, "$m دقائق", "تشغيل سريع", B4.text(c, "تشغيل", 11f, B4.cream(c, B4.Pal.NEW), bold = true).apply {
+            B4.row(c, d, "$m دقائق", "تشغيل سريع", B4.text(c, "تشغيل", 11f, B4.fgOn(c, B4.navy(c, B4.Pal.NEW), B4.cream(c, B4.Pal.NEW)), bold = true).apply {
                 background = B4.rounded(c, B4.blue(c, B4.Pal.NEW), 12); setPadding(B4.dp(c, 12), B4.dp(c, 6), B4.dp(c, 12), B4.dp(c, 6)); isClickable = true
                 setOnClickListener {
                     totalMs = m * 60_000L; endAt = System.currentTimeMillis() + totalMs; running = true
@@ -179,7 +179,7 @@ class B4HijriLive : Fragment() {
                 if (day > daysInMonth) { row.addView(View(c), LinearLayout.LayoutParams(0, B4.dp(c, 30), 1f)); cell++; continue }
                 val cur = day
                 val isToday = cur == hd
-                row.addView(B4.text(c, "$cur", 12.5f, if (isToday) B4.cream(c, B4.Pal.NEW) else B4.ink(c, B4.Pal.NEW), bold = isToday).apply {
+                row.addView(B4.text(c, "$cur", 12.5f, if (isToday) B4.fgOn(c, B4.navy(c, B4.Pal.NEW), B4.cream(c, B4.Pal.NEW)) else B4.ink(c, B4.Pal.NEW), bold = isToday).apply {
                     gravity = Gravity.CENTER
                     if (isToday) background = B4.rounded(c, B4.blue(c, B4.Pal.NEW), 8)
                 }, LinearLayout.LayoutParams(0, B4.dp(c, 30), 1f))
@@ -257,7 +257,7 @@ class B4ToolsSettingsLive : Fragment() {
             val row = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 8) } }
             row.addView(B4.text(c, label, 13f, B4.ink(c, B4.Pal.NEW), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             items.forEachIndexed { i, s ->
-                row.addView(B4.text(c, s, 11f, if (i == cur) B4.cream(c, B4.Pal.NEW) else B4.muted(c, B4.Pal.NEW), bold = i == cur).apply {
+                row.addView(B4.text(c, s, 11f, if (i == cur) B4.fgOn(c, B4.navy(c, B4.Pal.NEW), B4.cream(c, B4.Pal.NEW)) else B4.muted(c, B4.Pal.NEW), bold = i == cur).apply {
                     background = if (i == cur) B4.rounded(c, B4.blue(c, B4.Pal.NEW), 10) else B4.rounded(c, B4.soft(c, B4.Pal.NEW), 10)
                     setPadding(B4.dp(c, 10), B4.dp(c, 6), B4.dp(c, 10), B4.dp(c, 6)); isClickable = true
                     setOnClickListener { W.put(c, key, "$i"); draw() }

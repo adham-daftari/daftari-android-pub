@@ -96,7 +96,7 @@ class Sys13 : Fragment() {
         s.addView(ringRow)
         val picks = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 10) } }
         listOf(0, 25, 50, 65, 100).forEach { v ->
-            picks.addView(B4.text(c, SB.n(c, v.toLong()) + "٪", 11f, if (v == demo) B4.cream(c, B4.Pal.NEW) else B4.muted(c, B4.Pal.NEW), bold = true).apply {
+            picks.addView(B4.text(c, SB.n(c, v.toLong()) + "٪", 11f, if (v == demo) B4.fgOn(c, B4.navy(c, B4.Pal.NEW), B4.cream(c, B4.Pal.NEW)) else B4.muted(c, B4.Pal.NEW), bold = true).apply {
                 gravity = Gravity.CENTER
                 background = if (v == demo) B4.rounded(c, B4.blue(c, B4.Pal.NEW), 10) else B4.rounded(c, B4.soft(c, B4.Pal.NEW), 10)
                 setPadding(B4.dp(c, 8), B4.dp(c, 6), B4.dp(c, 8), B4.dp(c, 6))

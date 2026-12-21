@@ -63,7 +63,7 @@ class Sys429 : Fragment() {
         val row = B4.hrow(c)
         for (t in S2.LETTERS) {
             val on = set.contains(t.first)
-            val cell = B4.text(c, t.first, 22f, if (on) B4.cream(c, B4.Pal.NEW) else B4.ink(c, B4.Pal.NEW), bold = true)
+            val cell = B4.text(c, t.first, 22f, if (on) B4.fgOn(c, B4.navy(c, B4.Pal.NEW), B4.cream(c, B4.Pal.NEW)) else B4.ink(c, B4.Pal.NEW), bold = true)
             cell.gravity = android.view.Gravity.CENTER
             cell.background = if (on) B4.rounded(c, B4.ok(c), 10) else B4.rounded(c, B4.soft(c, B4.Pal.NEW), 10)
             cell.isClickable = true

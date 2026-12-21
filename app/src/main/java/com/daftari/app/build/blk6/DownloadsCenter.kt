@@ -366,7 +366,7 @@ class DownloadsCenter : Fragment() {
             PackState.NOT_PUBLISHED -> B4.muted(ScopedPalette.b4(c))
             else -> B4.bad(ScopedPalette.b4(c))
         }
-        return B4.text(ScopedPalette.b4(c), DownloadsModel.stateLabel(s), 11f, B4.cream(ScopedPalette.b4(c)), bold = true).apply {
+        return B4.text(ScopedPalette.b4(c), DownloadsModel.stateLabel(s), 11f, B4.fgOn(ScopedPalette.b4(c), B4.navy(ScopedPalette.b4(c)), B4.cream(ScopedPalette.b4(c))), bold = true).apply {
             gravity = Gravity.CENTER
             background = B4.rounded(c, color, 12)
             setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5))

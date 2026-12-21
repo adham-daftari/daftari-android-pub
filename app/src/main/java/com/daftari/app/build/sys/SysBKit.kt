@@ -102,7 +102,7 @@ object SB {
             setPadding(B4.dp(c, 12), B4.dp(c, 10), B4.dp(c, 12), B4.dp(c, 10))
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 12) }
         }
-        box.addView(B4.text(c, text, 12.5f, B4.cream(c, B4.Pal.NEW), bold = true).apply { gravity = Gravity.CENTER_VERTICAL or Gravity.START })
+        box.addView(B4.text(c, text, 12.5f, B4.fgOn(c, B4.navy(c, B4.Pal.NEW), B4.cream(c, B4.Pal.NEW)), bold = true).apply { gravity = Gravity.CENTER_VERTICAL or Gravity.START })
         col.addView(box)
     }
 

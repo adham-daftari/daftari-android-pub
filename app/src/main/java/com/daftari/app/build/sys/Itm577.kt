@@ -41,7 +41,7 @@ object SysBTopBar {
             })
         }
         bar.addView(
-            B4.text(c, title, 16f, B4.cream(c, B4.Pal.NEW), bold = true),
+            B4.text(c, title, 16f, B4.fgOn(c, B4.navy(c, B4.Pal.NEW), B4.cream(c, B4.Pal.NEW)), bold = true),
             LinearLayout.LayoutParams(0, -2, 1f).apply { gravity = Gravity.CENTER_VERTICAL }
         )
         if (onSearch != null) {

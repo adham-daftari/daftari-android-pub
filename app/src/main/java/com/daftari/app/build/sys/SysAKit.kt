@@ -52,7 +52,7 @@ object SA {
         val row = B4.hrow(c)
         items.forEachIndexed { idx, s ->
             val on = idx == selected
-            row.addView(B4.text(c, s, 11.5f, if (on) B4.cream(c, B4.Pal.NEW) else B4.muted(c, B4.Pal.NEW), bold = on).apply {
+            row.addView(B4.text(c, s, 11.5f, if (on) B4.fgOn(c, B4.navy(c, B4.Pal.NEW), B4.cream(c, B4.Pal.NEW)) else B4.muted(c, B4.Pal.NEW), bold = on).apply {
                 gravity = Gravity.CENTER
                 background = if (on) B4.rounded(c, B4.blue(c, B4.Pal.NEW), 10) else B4.rounded(c, B4.soft(c, B4.Pal.NEW), 10)
                 setPadding(B4.dp(c, 10), B4.dp(c, 6), B4.dp(c, 10), B4.dp(c, 6))

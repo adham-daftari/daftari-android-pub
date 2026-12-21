@@ -46,7 +46,7 @@ class Sys95 : Fragment() {
             color = if (weekly < 5.0) B4.ok(c) else if (weekly < 15.0) B4.gold(c) else B4.bad(c))
         val steps = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 8) } }
         listOf(5, 15, 30, 60).forEach { v ->
-            steps.addView(B4.text(c, "$v د", 11f, if (v == interval) B4.cream(c) else B4.muted(c), bold = true).apply {
+            steps.addView(B4.text(c, "$v د", 11f, if (v == interval) B4.fgOn(c, B4.blue(c), B4.cream(c)) else B4.muted(c), bold = true).apply {
                 gravity = Gravity.CENTER
                 background = if (v == interval) B4.rounded(c, B4.blue(c), 10) else B4.rounded(c, B4.soft(c), 10)
                 setPadding(B4.dp(c, 8), B4.dp(c, 6), B4.dp(c, 8), B4.dp(c, 6)); isClickable = true
@@ -134,7 +134,7 @@ class Sys97 : Fragment() {
             background = B4.rounded(c, bg, 18)
             setPadding(B4.dp(c, 12), B4.dp(c, 12), B4.dp(c, 12), B4.dp(c, 12))
         }
-        stage.addView(B4.text(c, "المواقيت", 16f, B4.cream(c), bold = true))
+        stage.addView(B4.text(c, "المواقيت", 16f, B4.fgOn(c, bg, B4.cream(c)), bold = true))
         val inner = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
             background = B4.rounded(c, card, 14)

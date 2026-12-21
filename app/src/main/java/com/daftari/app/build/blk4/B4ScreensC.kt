@@ -24,7 +24,7 @@ class B4Adhkar : Fragment() {
             layoutParams = LinearLayout.LayoutParams(-1, -2)
         }
         box.addView(B4.circle(c, "≋", 54), LinearLayout.LayoutParams(B4.dp(c, 54), B4.dp(c, 54)))
-        box.addView(B4.text(c, "لا يوجد اتصال بالإنترنت", 18f, B4.cream(c, B4.Pal.NEW), bold = true).apply { gravity = Gravity.CENTER; setPadding(0, B4.dp(c, 12), 0, 0) })
+        box.addView(B4.text(c, "لا يوجد اتصال بالإنترنت", 18f, B4.fgOn(c, B4.navy(c, B4.Pal.NEW), B4.cream(c, B4.Pal.NEW)), bold = true).apply { gravity = Gravity.CENTER; setPadding(0, B4.dp(c, 12), 0, 0) })
         box.addView(B4.text(c, "قسم الأذكار غير محقّل على الجهاز. يحتاج اتصالًا في أول مرة، وبعدها يعمل بلا إنترنت.", 12f, B4.onNavySoft(c)).apply {
             gravity = Gravity.CENTER; setPadding(0, B4.dp(c, 6), 0, 0)
         })
