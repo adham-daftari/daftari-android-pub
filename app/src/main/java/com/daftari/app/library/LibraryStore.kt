@@ -395,6 +395,12 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
     }
 
     /** عدد سجلات الكتاب — الرقم اللي القارئ بيعرضه («سجل ٤٠ من ٣١٢٠»). */
+    /** عنوان الكتاب من الفهرس نفسه — القارئ بيفتح بمعرّف من غير عنوان في المسار. */
+    fun bookTitleOf(bookId: String): String =
+        readableDatabase.rawQuery(
+            "SELECT book_title FROM records WHERE book_id = ? AND book_title <> '' LIMIT 1",
+            arrayOf(bookId)).use { c -> if (c.moveToFirst()) c.getString(0) else "" }
+
     fun bookRecordCount(bookId: String): Int =
         readableDatabase.rawQuery("SELECT COUNT(*) FROM records WHERE book_id = ?", arrayOf(bookId)).use { c ->
             if (c.moveToFirst()) c.getInt(0) else 0

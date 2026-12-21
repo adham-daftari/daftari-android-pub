@@ -197,8 +197,18 @@ class S42Live : Fragment() {
         col.addView(B2.section(ctx, h.book + " · " + h.chapter, Ar.n(h.number) + " من " + Ar.n(src.total(books[book].first))))
         val card = B2.card(ctx, 12, 12, 14)
         card.addView(B2.quran(ctx, h.text, 15f))
-        card.addView(B2.t(ctx, h.takhreej, 10f, B2.MUTED))
         col.addView(card)
+        // ٢١ ديسمبر ٢٠٢٦ — **سطر الدرجة كان بيتقص على حرف الكارت.**
+        // المقيس من البكسل في لقطة أبو داود: حرف الكارت عند y≈١٠٢٥، والسطر التاني من
+        // الدرجة مرسوم لحد y≈١٠٣٣ — يعني النص طالع بره الخلفية. الكارت بيتقاس على سطر
+        // واحد، والتفاف السطر التاني بيحصل وقت الرسم، فالخلفية بتقف قبل النص.
+        // الحل: الدرجة بقت **تحت الكارت** بسطر مستقل بحشو سفلي، مش جوّه كارت بيتقاس.
+        // `includeFontPadding = true` عشان نزلات الحروف (ج، ي) متتقصّش.
+        if (h.takhreej.isNotBlank()) col.addView(B2.t(ctx, h.takhreej, 10f, B2.MUTED).apply {
+            includeFontPadding = true
+            setPadding(B2.dp(ctx, 14), B2.dp(ctx, 6), B2.dp(ctx, 14), B2.dp(ctx, 6))
+            setLineSpacing(0f, 1.45f)
+        })
         // الحزمة مفيهاش حقل راوٍ منفصل — السطر بيظهر بس لو فيه قيمة، مش بنخترع اسمًا.
         if (h.narrator.isNotBlank()) col.addView(B2.row(ctx, GlyphKind.USER, h.narrator, "راوي الحديث", chevron = true))
         return sc.root

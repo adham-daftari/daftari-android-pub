@@ -198,6 +198,9 @@ object LibraryBoot {
             emptyList()
         }
 
+        // ٢١ ديسمبر ٢٠٢٦ — العدد ده هو اللي بيقول لو مطابقة اسم الملف ممكنة أصلًا.
+        android.util.Log.e("BODY_NAMES", "count=" + names.size +
+            " first=" + names.take(3).joinToString(","))
         val nameCache = HashMap<String, String?>()
         return { file, line ->
             val name = nameCache.getOrPut(file) {

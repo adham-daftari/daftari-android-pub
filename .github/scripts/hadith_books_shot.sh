@@ -151,7 +151,9 @@ t = [x for x in re.findall(r'text="([^"]*)"', s) if x.strip()]
 longest = max(t, key=len) if t else ''
 print('FATH_TRY1=%s' % ('has_text' if len(longest) > 120 else 'EMPTY_OR_SHORT'))
 PY
-adb logcat -d -t 4000 2>/dev/null | grep -E "READER_ID|READER_STATE|READER_TITLE" | tail -6
+# ٢١ ديسمبر ٢٠٢٦ — القارئ كان بيفتح فاضي بلا سبب في اللوج. التشخيص بقى مطبوع:
+# BODY_NAMES (عدد أسماء ملفات المصدر اللي القارئ شايفها) وREADER_WINDOW لكل نافذة.
+adb logcat -d -t 6000 2>/dev/null | grep -E "READER_ID|READER_STATE|READER_TITLE|READER_WINDOW|READER_EMPTY_WINDOW|BODY_NAMES" | tail -12
 # إعادة المحاولة لو لسه بيقول استنى
 if grep -q "استنى لحظة" "$OUT/fath-al-bari-1.xml" 2>/dev/null; then
   echo "FATH_RETRY=yes"

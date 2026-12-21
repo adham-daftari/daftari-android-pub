@@ -51,6 +51,14 @@ class BookReaderFragment : Fragment() {
         startRecord = arguments?.getInt("record", 1) ?: 1
         store = try { LibraryBoot.open(ctx) } catch (e: Throwable) { CrashGuard.log(e); null }
         bodyOf = try { LibraryBoot.bodyReader(ctx) } catch (e: Throwable) { CrashGuard.log(e); null }
+        // ٢١ ديسمبر ٢٠٢٦ — الشريط كان بيطلع **بلا عنوان** لما المسار `LibBook:<id>` (الفحص)
+        // يفتح الكتاب: `Routes.kt` بيبعت العنوان "" لأن المسار مش شايله. اللوج أثبتها:
+        // `READER_TITLE: bookId=1673_fath-al-bari title= total=7508`. الفهرس نفسه شايل
+        // `book_title` لكل سجل، فبناخده من هناك — مفيش عنوان مخترع ومفيش عنوان فاضي.
+        if (bookTitle.isBlank() || bookTitle == bookId) {
+            val fromIndex = try { store?.bookTitleOf(bookId) ?: "" } catch (e: Throwable) { CrashGuard.log(e); "" }
+            if (fromIndex.isNotBlank()) bookTitle = fromIndex
+        }
 
         val root = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         root.setBackgroundColor(resources.getColor(R.color.cream, null))
@@ -183,15 +191,41 @@ class BookReaderFragment : Fragment() {
             val st = store ?: return
             val window = st.bookRecords(bookId, offset, PAGE)
             if (window.isEmpty()) { done = true; return }
+            // ٢١ ديسمبر ٢٠٢٦ — **الشاشة البيضا اللي بلا سبب في اللوج.** فتح الباري طلّع
+            // `total=7508` و`40 / 7508` على الشريط، ومفيش سطر واحد مرسوم. السبب المحتمل
+            // واحد من اتنين: `bodyOf` رجّع null (اسم الملف مش مطابق)، أو `recordOf` رجّع null.
+            // الاتنين كانوا بيسقطوا في سكوت تام. بقى كل نافذة بتطبع عدّادها، والنافذة اللي
+            // مرسوم منها صفر بتقولها على الشاشة كمان — مش شاشة فاضية بلا تفسير.
+            var rawNull = 0
+            var recNull = 0
+            var drawn = 0
             for (item in window) {
                 val raw = bodyOf?.invoke(item.srcFile, item.srcLine)
+                if (raw == null) rawNull++
                 val rec = if (raw != null) LibraryJson.recordOf(bookId, raw, item.srcFile, item.srcLine, item.recordNumber) else null
+                if (rec == null) recNull++
                 val text = (rec?.text ?: "").trim()
                 if (item.chapter.isNotBlank() && item.chapter != lastChapter) {
                     lastChapter = item.chapter
                     col.addView(chapterHead(item.chapter))
                 }
-                if (text.isNotBlank()) col.addView(recordView(text))
+                if (text.isNotBlank()) { col.addView(recordView(text)); drawn++ }
+            }
+            android.util.Log.e("READER_WINDOW", "bookId=" + bookId + " offset=" + offset + " window=" + window.size +
+                " drawn=" + drawn + " rawNull=" + rawNull + " recNull=" + recNull +
+                " src0=" + window[0].srcFile + " line0=" + window[0].srcLine + " rec0=" + window[0].recordNumber)
+            if (drawn == 0) {
+                android.util.Log.e("READER_EMPTY_WINDOW", "bookId=" + bookId + " offset=" + offset +
+                    " window=" + window.size + " rawNull=" + rawNull + " recNull=" + recNull)
+                if (col.childCount == 0) {
+                    col.addView(TextView(requireContext()).apply {
+                        text = "تعذّر قراءة نص السجل " + (offset + 1) + " من " + total + " — الملف المصدر مش موجود في الحزمة."
+                        textSize = 13f
+                        setTextColor(resources.getColor(R.color.muted, null))
+                        setPadding(0, dp(24), 0, 0)
+                        layoutDirection = View.LAYOUT_DIRECTION_RTL
+                    })
+                }
             }
             offset += window.size
             if (window.size < PAGE) done = true
