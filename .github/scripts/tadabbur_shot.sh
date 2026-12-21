@@ -99,13 +99,24 @@ case "$H_PX" in
 esac
 echo "H_PX=$H_PX"
 n=1
-while [ "$n" -lt 8 ]; do
+# ٢١ ديسمبر ٢٠٢٦ — **خطوات تمرير أصغر.** الوالد عايز صورة واحدة طويلة للشاشة كلها
+# يحكم منها على التقسيمة. التمرير القديم (نص الشاشة) كان بيسيب تداخل ١٥٠–٢٢٠ بكسل
+# بس، وأول كام لقطة ما كانش فيه تداخل موثوق أصلاً فالتدميج بيسيب فجوات. الخطوة بقت
+# ربع الشاشة، والتدميج بيشوف تداخل ~٧٥٠ بكسل في كل وصلة. وبنسيب اللقطات كلها في
+# الـartifact — التدميج نفسه بيتم بره الجولة (numpy) والملف الناتج هو اللي يتبعت.
+while [ "$n" -lt 20 ]; do
   n=$((n+1))
-  adb shell input swipe $((1080/2)) $((H_PX*3/4)) $((1080/2)) $((H_PX/4)) 300 >/dev/null 2>&1
+  adb shell input swipe $((1080/2)) $((H_PX*7/10)) $((1080/2)) $((H_PX*45/100)) 400 >/dev/null 2>&1
   sleep 2
   dump_ui "$(printf '%s/tadabbur-page1-%02d.xml' "$OUT" "$n")"
-  # لقطة كل موضع تمرير: بتتجمع بعدين في صورة واحدة طويلة = الصفحة كلها بلقطة واحدة.
   adb exec-out screencap -p > "$(printf '%s/scroll-%02d.png' "$OUT" "$n")"
+  # قف لما الصفحة تخلص: لو شجرة uiautomator ما اتغيرتش عن اللي قبلها، مفيش جديد.
+  if [ -f "$(printf '%s/tadabbur-page1-%02d.xml' "$OUT" "$((n-1))")" ]; then
+    if cmp -s "$(printf '%s/tadabbur-page1-%02d.xml' "$OUT" "$((n-1))")" "$(printf '%s/tadabbur-page1-%02d.xml' "$OUT" "$n")"; then
+      echo "SCROLL_END=yes at frame $n"
+      break
+    fi
+  fi
 done
 adb exec-out screencap -p > "$OUT/tadabbur-page1-bottom.png"
 

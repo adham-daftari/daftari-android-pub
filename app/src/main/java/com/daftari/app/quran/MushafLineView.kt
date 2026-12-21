@@ -143,25 +143,27 @@ class MushafLineView(ctx: Context) : View(ctx) {
         rosePaint.textSize = 100f * slot / roseH100
         rosePaint.getTextBounds("\u06DD", 0, 1, roseRect)
         canvas.drawText("\u06DD", cx - roseRect.exactCenterX(), cy - roseRect.exactCenterY(), rosePaint)
-        // ٢١ ديسمبر ٢٠٢٦ — **قرار صاحب التطبيق:** الرقم جوّا الوردة يتقري. كان ٠٫٤٢ من
-        // حجم الخط (~٣٦٪ من قطر الوردة) وده صغير، وبعدها ٠٫٦٢ — وقياس اللقطة قال إن
-        // النسبة لسه ٠٫١٠ لأن الوردة هي اللي كبيرة. الوردة بقت ٠٫٦× (فوق)، والرقم بقى
-        // **٠٫٩٤** من حجم الخط عشان يوصل **~١٥px مقابل وردة ~٦٠px = ٠٫٢٥** — والرقم
-        // بالبكسل هو الحكم، مش قيمة الـpaint.
+        // ٢١ ديسمبر ٢٠٢٦ — **قرار صاحب التطبيق:** الرقم جوّا الوردة يتقري، والقراية أهم من
+        // مطابقة نسبة ٠٫٢٥ — دي أرضية مش سقف. الوردة بقت ٠٫٦× (فوق)، والرقم بقى **١٫٦٥**
+        // من حجم الخط بدل ٠٫٩٤، بسقف عرض **٠٫٨٦** من خانة الوردة.
+        // ٢١ ديسمبر ٢٠٢٦ — و**التمركز بالحبر مش بخط الأساس:** القياس على اللقطة قال إن
+        // الرقم كان قاعد ٢٠px تحت القوس العلوي و٣px فوق السفلي — يعني مش متوسّط. دلوقتي
+        // بنوسّطه بـ`getTextBounds` بتاع الرقم نفسه، والفراغ بيبقى متساوي فوق وتحت.
         val saved = paint.textSize
         val wasBold = paint.isFakeBoldText
         paint.isFakeBoldText = true
-        var dSize = saved * 0.94f
+        var dSize = saved * 1.65f
         paint.textSize = dSize
         var dw = paint.measureText(d)
-        val maxW = slot * 0.72f
+        val maxW = slot * 0.86f
         if (dw > maxW && dw > 0f) {
             dSize *= maxW / dw
             paint.textSize = dSize
             dw = paint.measureText(d)
         }
-        val fm2 = paint.fontMetrics
-        canvas.drawText(d, cx - dw / 2f, cy - (fm2.ascent + fm2.descent) / 2f, paint)
+        paint.getTextBounds(d, 0, d.length, roseRect)
+        val inkMid = (roseRect.top + roseRect.bottom) / 2f
+        canvas.drawText(d, cx - dw / 2f, cy - inkMid, paint)
         paint.textSize = saved
         paint.isFakeBoldText = wasBold
     }
