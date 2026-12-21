@@ -38,6 +38,48 @@ object TajweedStore {
     private const val AYAH_COUNTS = "7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6"
     private val counts = AYAH_COUNTS.split(",").map { it.toInt() }
 
+    /**
+     * ٢١ ديسمبر ٢٠٢٦ — المصدر بقى `quran-tajweed/quran-uthmani-tajweed.json` (٦٢٣٦ آية ·
+     * ١٧ فئة · من quran.com API v4) بدل `tajweed_hafs.txt`.
+     *
+     * **القياس قبل التحويل**: مقارنة مجموعة الفئات لكل آية في الملفين = **٠ آية مختلفة
+     * من ٦٢٣٦**. يعني ده تغيير صيغة مش تغيير حكم — والألوان هتفضل زي ما هي بالظبط،
+     * لأن أسماء الفئات الـ١٧ واحدة في الاتنين، وبنترجمها لنفس حروف المفتاح القديم.
+     */
+    private val CLASS_TO_RULE: Map<String, Char> = mapOf(
+        "ham_wasl" to 'h', "slnt" to 's', "laam_shamsiyah" to 'l',
+        "madda_normal" to 'n', "madda_permissible" to 'p', "madda_necessary" to 'm',
+        "qalaqah" to 'q', "madda_obligatory" to 'o', "ikhafa_shafawi" to 'c',
+        "ikhafa" to 'f', "idgham_shafawi" to 'w', "iqlab" to 'i',
+        "idgham_ghunnah" to 'a', "idgham_wo_ghunnah" to 'u',
+        "idgham_mutajanisayn" to 'd', "idgham_mutaqaribayn" to 'b', "ghunnah" to 'g'
+    )
+
+    /** فكّ وسم `<tajweed class=x>` إلى نص نضيف + إزاحات. الوسم نفسه مش جزء من النص. */
+    fun parseTagged(tagged: String): TajAyah {
+        val sb = StringBuilder(tagged.length)
+        val spans = ArrayList<Span>()
+        var i = 0
+        var openClass: Char? = null
+        var openAt = 0
+        while (i < tagged.length) {
+            if (tagged.startsWith("<tajweed class=", i)) {
+                val end = tagged.indexOf('>', i)
+                if (end < 0) { sb.append(tagged, i, tagged.length); break }
+                val cls = tagged.substring(i + 15, end).trim().trim('"', '\'')
+                openClass = CLASS_TO_RULE[cls]
+                openAt = sb.length
+                i = end + 1
+            } else if (tagged.startsWith("</tajweed>", i)) {
+                val r = openClass
+                if (r != null && sb.length > openAt) spans.add(Span(r, openAt, sb.length))
+                openClass = null
+                i += 10
+            } else { sb.append(tagged[i]); i++ }
+        }
+        return TajAyah(sb.toString(), spans)
+    }
+
     fun parseLine(line: String): TajAyah {
         val tab = line.indexOf('\t')
         val text = if (tab >= 0) line.substring(0, tab) else line
@@ -59,40 +101,36 @@ object TajweedStore {
         return 114 to counts[113]
     }
     val TOTAL get() = counts.sum()
-    @Volatile private var lines: Array<String>? = null
+    @Volatile private var ayahs: Array<TajAyah>? = null
     private val suraCache = HashMap<Int, List<TajAyah>>()
 
-    private fun allLines(ctx: Context): Array<String> = lines ?: synchronized(this) {
-        // ٢٠ ديسمبر ٢٠٢٦ — assets.open بلا catch = كراش لو الملف مش في النسخة دي.
-        // الفشل بيرجع مصفوفة فاضية وبيتسجل، فالتجويد بيختفي بدل ما الشاشة تقع.
-        lines ?: (try {
-            ctx.assets.open("tajweed_hafs.txt").bufferedReader(Charsets.UTF_8).use { it.readLines() }.toTypedArray()
-        } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); emptyArray<String>() }).also { lines = it }
+    /**
+     * الملف الجديد: كائن JSON فيه `ayahs` بمفاتيح «سورة:آية»، والآية نص فيه وسوم
+     * `<tajweed class=…>`. بنقراه مرة واحدة ونفكّ الوسوم لـ`TajAyah`.
+     * لو الملف مش موجود: مصفوفة فاضية وبيتسجل — التجويد يختفي والشاشة ما تقعش.
+     */
+    private fun allAyahs(ctx: Context): Array<TajAyah> = ayahs ?: synchronized(this) {
+        ayahs ?: (try {
+            val raw = ctx.assets.open("quran-tajweed/quran-uthmani-tajweed.json")
+                .bufferedReader(Charsets.UTF_8).use { it.readText() }
+            val js = org.json.JSONObject(raw).getJSONObject("ayahs")
+            val out = ArrayList<TajAyah>(TOTAL)
+            for (s in 1..114) for (a in 1..counts[s - 1]) {
+                val tagged = js.optString("$s:$a", "")
+                out.add(if (tagged.isEmpty()) TajAyah("", emptyList()) else parseTagged(tagged))
+            }
+            out.toTypedArray()
+        } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); emptyArray<TajAyah>() }).also { ayahs = it }
     }
 
     fun sura(ctx: Context, suraNum: Int): List<TajAyah> = synchronized(this) {
         suraCache[suraNum] ?: run {
-            val all = allLines(ctx)
+            val all = allAyahs(ctx)
             var offset = 0
             for (i in 0 until suraNum - 1) offset += counts[i]
             val n = counts[suraNum - 1]
-            val out = ArrayList<TajAyah>(n)
-            for (k in 0 until n) {
-                val line = all[offset + k]
-                val tab = line.indexOf('\t')
-                val text = if (tab >= 0) line.substring(0, tab) else line
-                val spans = ArrayList<Span>()
-                if (tab >= 0) {
-                    for (tok in line.substring(tab + 1).split(',')) {
-                        if (tok.length < 5) continue
-                        val colon = tok.indexOf(':'); val dash = tok.indexOf('-')
-                        if (colon != 1 || dash <= colon) continue
-                        spans.add(Span(tok[0], tok.substring(colon + 1, dash).toInt(), tok.substring(dash + 1).toInt()))
-                    }
-                }
-                out.add(TajAyah(text, spans))
-            }
-            out.also { suraCache[suraNum] = it }
+            if (all.size < offset + n) { suraCache[suraNum] = emptyList(); return@synchronized emptyList() }
+            all.copyOfRange(offset, offset + n).toList().also { suraCache[suraNum] = it }
         }
     }
 }
