@@ -224,7 +224,7 @@ shoot phone-page573        1.0 1 0 573
 # الحكم من لوج التطبيق نفسه: كل سطر بيطبع line_w و scale_x من Paint.measureText
 # على الجهاز، والصفحة بتطبع max_scale_x. الأرقام دي هي اللي بتتقارن بالديسكتوب.
 route_shot qpc-p3 "QpcPage:3"
-adb logcat -d -t 6000 2>/dev/null | grep -E "QPC_LINE|QPC_PAGE|QPC_WORD|QPC_TAP" > "$OUT/qpc-p3.txt" 2>/dev/null
+adb logcat -d -t 6000 2>/dev/null | grep -E "QPC_LINE|QPC_PAGE|QPC_WORD|QPC_TAP|DAFTARI_MUSHAF_PATH|DAFTARI_LINE_STRETCH|DAFTARI_PAINT" > "$OUT/qpc-p3.txt" 2>/dev/null
 grep -E "QPC_TAPS_OK" "$OUT/qpc-p3.txt" | tail -1
 grep -c "QPC_WORD" "$OUT/qpc-p3.txt" | sed 's/^/QPC_WORDS_LOGGED=/'
 grep -E "QPC_PAGE" "$OUT/qpc-p3.txt" | tail -2

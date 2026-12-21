@@ -1284,12 +1284,23 @@ class MushafFragment : Fragment() {
                 imgView?.visibility = View.GONE
                 val rw = riwayah
                 val lb = inner.findViewWithTag<LinearLayout>("lines")
+                // ٢١ ديسمبر ٢٠٢٦ — **المسار لازم يتقاس، مش يتخمّن.** الشجرة على الجهاز
+                // ورّت `﴿٣﴾` (مسار الـTextView) ومفيش `U+06DD` خالص، يعني مسار الأسطر
+                // (اللي فيه الرقم المزخرف والافتراش) **مش هو اللي بيترسم**. السطر ده
+                // بيقول أي فرع اشتغل وليه، واللقطات بتقراه من اللوج.
+                android.util.Log.e("DAFTARI_MUSHAF_PATH",
+                    "rw=" + (rw != null) + " lb=" + (lb != null) +
+                    " riwayah=" + (try { prefs.mushafRiwayah } catch (e: Throwable) { "?" }))
                 if (rw != null && lb != null) {
                     // النص من الرواية: أسطرها هي، مش إعادة بناء.
                     tv.visibility = View.GONE
                     lb.visibility = View.VISIBLE
                     // ١٩ ديسمبر ٢٠٢٦ — علامة نهاية الآية ورقمها على آخر كلمة في كل آية.
-                    pageLines = rw.pageLinesWithSurahHeads(page)
+                    pageLines = try { rw.pageLinesWithSurahHeads(page) } catch (t: Throwable) {
+                        android.util.Log.e("DAFTARI_MUSHAF_PATH", "pageLines FAILED page=" + page +
+                            " " + t.javaClass.name + ": " + t.message)
+                        null
+                    }
                     pageText = null
                 } else {
                     // احتياطي: الحزمة مش موجودة → النص القديم من quran.db.
