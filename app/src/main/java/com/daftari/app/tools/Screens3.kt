@@ -347,14 +347,11 @@ class ToolsHub : ToolScreen() {
             if (card == null) newCard()
             val g = glyphs[idx % glyphs.size]; val cc = colors[idx % colors.size]; idx++
             card!!.addView(com.daftari.app.ui.design.MoslayUi.row(ctx, g, cc, label, sub) { T.push(this, f()) }.apply {
-                // Only the row-based tools hub has these round glyphs; no global icon or card changes.
+                // ٢١ ديسمبر ٢٠٢٦ — الدواير الملوّنة اتشالت (قرار صاحب التطبيق بصوره المرجعية):
+                // الأيقونة خطية كحلية على الكارت الكريمي، بلا دايرة ولا خلفية ملوّنة.
                 ((this as? LinearLayout)?.getChildAt(0) as? ImageView)?.apply {
-                    setColorFilter(ScopedPalette.GOLD)
-                    background = GradientDrawable().apply {
-                        shape = GradientDrawable.OVAL
-                        setColor(cc)
-                        setStroke(T.dp(ctx, 1), ScopedPalette.GOLD)
-                    }
+                    background = null
+                    setColorFilter(com.daftari.app.ui.design.DesignTokens.INK)
                 }
             })
         }

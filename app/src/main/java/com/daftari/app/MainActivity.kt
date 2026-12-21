@@ -343,11 +343,14 @@ class MainActivity : AppCompatActivity() {
             // (home=شاشة اليوم، worship=العبادة اليومية، quran=القرآن، knowledge=العلم،
             // system=النظام داخل المزيد)، فالشريط والبوابات بيقولوا نفس الكلام.
             // «السبحة» ما اتشالتش: هي وحدة في باب «الأذكار والدعاء» (core) وفي بحث «كل شيء».
+            // ٢١ ديسمبر ٢٠٢٦ — أسماء التابات بقت من صور صاحب التطبيق المرجعية:
+            // الرئيسية · المصحف · الأذكار · السبحة · المزيد. ده يلغي تسمية ١٥ ديسمبر
+            // (اليوم/العبادة/القرآن/العلم) — الصورة أحدث من القرار المكتوب.
             val items = listOf(
-                Pair("اليوم", R.drawable.mh_glyph_day),
-                Pair("العبادة", R.drawable.mh_glyph_mihrab),
-                Pair("القرآن", R.drawable.mh_glyph_quran),
-                Pair("العلم", R.drawable.mh_glyph_library_notebook),
+                Pair("الرئيسية", R.drawable.mh_glyph_day),
+                Pair("المصحف", R.drawable.mh_glyph_quran),
+                Pair("الأذكار", R.drawable.mh_glyph_azkar),
+                Pair("السبحة", R.drawable.mh_glyph_sebha),
                 // شبكة ٢×٢ مش ٣ نقط: النقط وزنها ٧٪ من مساحة الصندوق مقابل
                 // ٣٣–٣٧٪ لجيرانها. mh_glyph_more فضل زي ما هو لـ٨ مواضع تانية.
                 Pair("المزيد", R.drawable.mh_glyph_more_grid)
@@ -458,8 +461,11 @@ class MainActivity : AppCompatActivity() {
             "home" -> 0
             else -> 1
         }
-        is QuranFragment, is com.daftari.app.quran.MushafFragment, is com.daftari.app.hifz.PracticeScreen -> 2
-        is Adhkar2Screen, is SabhaFragment -> 1
+        // المصحف تاب ١ · الأذكار تاب ٢ · السبحة تاب ٣ (بعد تسمية ٢١ ديسمبر).
+        is com.daftari.app.quran.MushafFragment, is QuranFragment -> 1
+        is Adhkar2Screen, is com.daftari.app.ui.adhkar.AdhkarFragment -> 2
+        is SabhaFragment -> 3
+        is com.daftari.app.hifz.PracticeScreen -> 1
         is DoorsGridFragment, is com.daftari.app.ui.misc.ReviewedMoreScreen,
         is com.daftari.app.ui.misc.MoreFragment,
         is com.daftari.app.ui.onboarding.TourFragment -> 4
@@ -469,11 +475,11 @@ class MainActivity : AppCompatActivity() {
     private fun selectTab(i: Int) {
         paintTabs(i)
         val f: Fragment = when (i) {
-            0 -> com.daftari.app.ui.design.AstrolabePrayerPanel.open(false)
-            1 -> com.daftari.app.ui.doors.DoorFragment.of("worship")
-            2 -> QuranFragment()
-            3 -> com.daftari.app.ui.doors.DoorFragment.of("knowledge")
-            else -> com.daftari.app.ui.misc.ReviewedMoreScreen()
+            0 -> com.daftari.app.ui.design.AstrolabePrayerPanel.open(false)   // الرئيسية
+            1 -> com.daftari.app.quran.MushafFragment()                        // المصحف
+            2 -> com.daftari.app.ui.adhkar.AdhkarFragment()                    // الأذكار
+            3 -> com.daftari.app.ui.misc.SabhaFragment()                       // السبحة
+            else -> com.daftari.app.ui.misc.ReviewedMoreScreen()               // المزيد
         }
         show(f)
     }
