@@ -62,7 +62,7 @@ class MushafLineView(ctx: Context) : View(ctx) {
     fun naturalWidth(): Float {
         var w = 0f
         for (i in words.indices) {
-            w += paint.measureText(words[i])
+            w += wordWidth(words[i])
             if (i < words.size - 1) w += paint.measureText(" ")
         }
         return w
@@ -71,8 +71,54 @@ class MushafLineView(ctx: Context) : View(ctx) {
     /** أوسع كلمة لوحدها — لو دي أوسع من المساحة، الحجم كبير مش الكلمة تتقطع. */
     fun widestWord(): Float {
         var w = 0f
-        for (x in words) { val m = paint.measureText(x); if (m > w) w = m }
+        for (x in words) { val m = wordWidth(x); if (m > w) w = m }
         return w
+    }
+
+    /**
+     * ٢١ ديسمبر ٢٠٢٦ — رقم الآية بقى بيترسم **عندنا**، مش بحرف `U+06DD` من الخط.
+     * السبب: الرمز في الخط قطره ثابت، فالأرقام ١٠٠ و١٠١ و١٠٦ بتعدّي الدايرة، و۝١
+     * بيتقص عند حد الصفحة. فبنفصل الأرقام عن الكلمة ونرسم دايرة على مقاسها.
+     */
+    private val markerPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        style = android.graphics.Paint.Style.STROKE
+    }
+
+    private fun splitMarker(w: String): Pair<String, String> {
+        val i = w.lastIndexOf('\u06DD')
+        if (i < 0) return w to ""
+        val d = w.substring(i + 1)
+        if (d.isEmpty() || d.any { it < '\u0660' || it > '\u0669' }) return w to ""
+        return w.substring(0, i) to d
+    }
+
+    private fun markerDia(digits: String, size: Float): Float =
+        size * (1.06f + 0.40f * (digits.length - 1).coerceAtLeast(0))
+
+    /** عرض الكلمة مع علامة الرقم لو معاها. */
+    private fun wordWidth(w: String): Float {
+        val (body, d) = splitMarker(w)
+        return if (d.isEmpty()) paint.measureText(body)
+               else paint.measureText(body) + markerDia(d, paint.textSize) * 0.94f
+    }
+
+    /** يرسم الكلمة بحيث تكون حافتها اليمين عند `right` (RTL). */
+    private fun drawWord(canvas: Canvas, w: String, right: Float, baseline: Float) {
+        val (body, d) = splitMarker(w)
+        val bw = paint.measureText(body)
+        if (d.isEmpty()) { canvas.drawText(body, right - bw, baseline, paint); return }
+        canvas.drawText(body, right - bw, baseline, paint)
+        val dia = markerDia(d, paint.textSize)
+        val cx = right - bw - dia / 2f
+        val cy = baseline - paint.textSize * 0.30f
+        markerPaint.color = paint.color
+        markerPaint.strokeWidth = (paint.textSize * 0.045f).coerceAtLeast(1.5f)
+        canvas.drawCircle(cx, cy, dia / 2f, markerPaint)
+        val saved = paint.textSize
+        paint.textSize = saved * 0.60f
+        val dw = paint.measureText(d)
+        canvas.drawText(d, cx - dw / 2f, cy + paint.textSize * 0.36f, paint)
+        paint.textSize = saved
     }
 
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
@@ -91,7 +137,7 @@ class MushafLineView(ctx: Context) : View(ctx) {
         val baseline = (height + (fm.descent - fm.ascent)) / 2f - fm.descent
 
         if (n == 1) {
-            val ww = paint.measureText(words[0])
+            val ww = wordWidth(words[0])
             canvas.drawText(words[0], (avail - ww) / 2f, baseline, paint)
             return
         }
@@ -105,7 +151,7 @@ class MushafLineView(ctx: Context) : View(ctx) {
                                  else stretchWithKashida(words, avail - naturalWidth())
 
         var sumWords = 0f
-        for (x in drawn) sumWords += paint.measureText(x)
+        for (x in drawn) sumWords += wordWidth(x)
         val gapIdeal = (avail - sumWords) / (n - 1)
         // ١٩ ديسمبر ٢٠٢٦ — السقف ٢٫٢× كان بيخلّي السطر ما يوصلش العرض لما الكلمات قليلة
         // (شاشة ضيقة · ٣–٤ كلمات)، فيقف في النص ويسيب فراغ على الجنبين — عكس المطبوع.
@@ -137,8 +183,8 @@ class MushafLineView(ctx: Context) : View(ctx) {
         var x = start
         for (i in drawn.indices) {
             val word = drawn[i]
-            val ww = paint.measureText(word)
-            canvas.drawText(word, x - ww, baseline, paint)
+            val ww = wordWidth(word)
+            drawWord(canvas, word, x, baseline)
             x -= ww
             if (i < drawn.size - 1) x -= gap
         }
@@ -252,18 +298,27 @@ class MushafLineView(ctx: Context) : View(ctx) {
         var w = 0f
         val sp = paint.measureText(" ")
         for (i in ws.indices) {
-            w += paint.measureText(ws[i])
+            w += wordWidth(ws[i])
             if (i < ws.size - 1) w += sp
         }
         return w
     }
 
     companion object {
+        /** نفس حساب عرض الكلمة (بالعلامة) للـfit قبل الرسم — بلا حالة. */
+        private fun wordWidthStatic(paint: Paint, w: String): Float {
+            val i = w.lastIndexOf('\u06DD')
+            if (i < 0) return paint.measureText(w)
+            val d = w.substring(i + 1)
+            if (d.isEmpty() || d.any { it < '\u0660' || it > '\u0669' }) return paint.measureText(w)
+            val dia = paint.textSize * (1.06f + 0.40f * (d.length - 1).coerceAtLeast(0))
+            return paint.measureText(w.substring(0, i)) + dia * 0.94f
+        }
         /** عرض طبيعي لكلمات بسطر عند حجم معيّن — للـfit قبل الرسم. */
         fun measure(paint: Paint, words: List<String>): Float {
             var w = 0f
             for (i in words.indices) {
-                w += paint.measureText(words[i])
+                w += wordWidthStatic(paint, words[i])
                 if (i < words.size - 1) w += paint.measureText(" ")
             }
             return w
