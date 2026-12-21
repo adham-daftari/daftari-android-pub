@@ -264,9 +264,22 @@ object B4 {
 
 
     // ---- مكوّنات مشتركة بين شاشات الحزمة ----
-    fun goldPill(c: Context, s: String): TextView = text(c, s, 11f, ink(c), bold = true).apply {
-        gravity = Gravity.CENTER
-        background = rounded(c, gold(c), 12); setPadding(dp(c, 10), dp(c, 5), dp(c, 10), dp(c, 5))
+    /**
+     * ٢١ ديسمبر ٢٠٢٦ — **لون النص بيتحسب من سطوع خلفيته، مش مفترض.**
+     * في لوحة «NEW» الحبّة الذهبية بتطلع خضرا غامقة (#0F3D2E)، والنص كان `ink` كحلي
+     * غامق: **1.84:1** — رقم مش مقروء (مقيس من بكسل لقطة `Quran46Dash`). الأبيض على
+     * نفس الحبّة 10.8:1. الدالة كانت بتفترض إن الخلفية ذهبية فاتحة.
+     */
+    fun goldPill(c: Context, s: String): TextView {
+        val bg = gold(c)
+        val r = (bg shr 16) and 0xFF; val g = (bg shr 8) and 0xFF; val b = bg and 0xFF
+        fun lin(v: Int): Double { val x = v / 255.0; return if (x <= 0.03928) x / 12.92 else Math.pow((x + 0.055) / 1.055, 2.4) }
+        val lum = 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+        val fg = if (lum < 0.35) cream(c) else ink(c)
+        return text(c, s, 11f, fg, bold = true).apply {
+            gravity = Gravity.CENTER
+            background = rounded(c, bg, 12); setPadding(dp(c, 10), dp(c, 5), dp(c, 10), dp(c, 5))
+        }
     }
 
     fun chip(c: Context, s: String, on: Boolean): TextView = text(c, s, 12.5f, if (on) ink(c) else cream(c), bold = true).apply {

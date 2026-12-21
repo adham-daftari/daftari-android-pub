@@ -180,9 +180,29 @@ object Coverage {
 class CoverageScreen : ToolScreen() {
     override val screenTitle = "لوحة التغطية"
 
+    /**
+     * ٢١ ديسمبر ٢٠٢٦ — **٢٥ ثانية شاشة فاضية، مقيسة.**
+     * الجولة فتحت الشاشة وصوّرتها عند ٧ ثواني: كحلي فاضي بلا شجرة UI. عند ٢٥ ثانية
+     * الشاشة بترسم (`texts=22`) ومفيش أي `FATAL` في اللوج — يعني الحساب بطيء مش وقع.
+     * `Coverage.scan` بيمسح ملفات المحتوى كلها، وكان بيتنادى جوّه `onCreateView` على
+     * الـUI thread. بقى على ثريد لوحده، وسطر «بيتحسب…» بيقول **بيحسب إيه** بيظهر فورًا.
+     */
     override fun render(ctx: Context, col: LinearLayout) {
-        // فشل القراءة ≠ محتوى فاضي. لو رمى، الأرقام اللي كانت هتتعرض مش موثوقة — منعرضهاش.
-        val scanned = try { Coverage.scan(ctx) } catch (e: Throwable) { CrashGuard.log(e); null }
+        val loading = Ui.muted(ctx, "بيتحسب… اللوحة بتقرا ملفات المحتوى في الحزمة وتحسب التغطية. أول فتح ممكن ياخد ثواني — مفيش حاجة محتاجة منك.")
+        col.addView(loading)
+        Thread({
+            // فشل القراءة ≠ محتوى فاضي. لو رمى، الأرقام اللي كانت هتتعرض مش موثوقة — منعرضهاش.
+            val scanned = try { Coverage.scan(ctx) } catch (e: Throwable) { CrashGuard.log(e); null }
+            col.post {
+                try {
+                    loading.visibility = android.view.View.GONE
+                    drawRows(ctx, col, scanned)
+                } catch (e: Throwable) { CrashGuard.log(e) }
+            }
+        }, "coverage-scan").start()
+    }
+
+    private fun drawRows(ctx: Context, col: LinearLayout, scanned: List<Coverage.Row>?) {
         if (scanned == null) {
             val c = Ui.card(ctx)
             c.addView(Ui.heading(ctx, "تعذّر قراءة ملفات المحتوى"))
