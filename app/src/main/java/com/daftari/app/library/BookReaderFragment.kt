@@ -197,14 +197,19 @@ class BookReaderFragment : Fragment() {
             // الاتنين كانوا بيسقطوا في سكوت تام. بقى كل نافذة بتطبع عدّادها، والنافذة اللي
             // مرسوم منها صفر بتقولها على الشاشة كمان — مش شاشة فاضية بلا تفسير.
             var rawNull = 0
-            var recNull = 0
+            var blank = 0
             var drawn = 0
             for (item in window) {
+                // ٢١ ديسمبر ٢٠٢٦ — **سبب الشاشة البيضا، مقيس.**
+                // `bodyReader` بيرجّع **نص السجل** (بيفكّ الـJSON بنفسه وبياخد `text`).
+                // الكود القديم كان بياخد النص ده ويمرّره لـ`recordOf` اللي بتفكّه **JSON**
+                // تاني — فبيدور على `{` في أول جملة عربية ويرمي استثناء، و`recordOf` بتمسكه
+                // وترجّع null في سكوت. اللوج أثبتها: `rawNull=0 recNull=40` — يعني الملف
+                // اتقرا والنص جه، واللي فشل هو الفك التاني.
                 val raw = bodyOf?.invoke(item.srcFile, item.srcLine)
                 if (raw == null) rawNull++
-                val rec = if (raw != null) LibraryJson.recordOf(bookId, raw, item.srcFile, item.srcLine, item.recordNumber) else null
-                if (rec == null) recNull++
-                val text = (rec?.text ?: "").trim()
+                val text = (raw ?: "").trim()
+                if (text.isEmpty()) blank++
                 if (item.chapter.isNotBlank() && item.chapter != lastChapter) {
                     lastChapter = item.chapter
                     col.addView(chapterHead(item.chapter))
@@ -212,11 +217,11 @@ class BookReaderFragment : Fragment() {
                 if (text.isNotBlank()) { col.addView(recordView(text)); drawn++ }
             }
             android.util.Log.e("READER_WINDOW", "bookId=" + bookId + " offset=" + offset + " window=" + window.size +
-                " drawn=" + drawn + " rawNull=" + rawNull + " recNull=" + recNull +
+                " drawn=" + drawn + " rawNull=" + rawNull + " blank=" + blank +
                 " src0=" + window[0].srcFile + " line0=" + window[0].srcLine + " rec0=" + window[0].recordNumber)
             if (drawn == 0) {
                 android.util.Log.e("READER_EMPTY_WINDOW", "bookId=" + bookId + " offset=" + offset +
-                    " window=" + window.size + " rawNull=" + rawNull + " recNull=" + recNull)
+                    " window=" + window.size + " rawNull=" + rawNull + " blank=" + blank)
                 if (col.childCount == 0) {
                     col.addView(TextView(requireContext()).apply {
                         text = "تعذّر قراءة نص السجل " + (offset + 1) + " من " + total + " — الملف المصدر مش موجود في الحزمة."
