@@ -381,6 +381,41 @@ object B2 {
         return bar
     }
 
+    /**
+     * ٢١ ديسمبر ٢٠٢٦ — شريط تبويبات **بيتسحب أفقيًا** لما الأسماء تطول.
+     *
+     * `tabbar` بتقسّم العرض بالتساوي (وزن ١ لكل تاب)، فسبعة أسماء كتب على ١٠٨٠px
+     * طلّعت «سنن أبي» · «سنن» · «سنن ابن» · «صحيح» — بدايات أسماء مش أسماء.
+     * هنا كل تاب بياخد عرضه الطبيعي، والشريط بيتسحب لو مجموعهم زاد عن الشاشة.
+     */
+    fun tabbarScroll(ctx: Context, items: List<String>, selected: Int): View {
+        val bar = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(dp(ctx, 3), dp(ctx, 3), dp(ctx, 3), dp(ctx, 3))
+        }
+        items.forEachIndexed { i, s ->
+            val on = i == selected
+            bar.addView(t(ctx, s, 11.5f, if (on) TITLE else SUB, bold = on, center = true).apply {
+                gravity = Gravity.CENTER
+                maxLines = 1
+                if (on) background = round(ctx, NAVY, 14, 1, GOLD)
+                setPadding(dp(ctx, 12), 0, dp(ctx, 12), 0)
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT).apply {
+                    marginEnd = dp(ctx, 4)
+                }
+            })
+        }
+        return android.widget.HorizontalScrollView(ctx).apply {
+            isHorizontalScrollBarEnabled = false
+            background = round(ctx, Color.TRANSPARENT, 17, 1, 0x66C9A227)
+            addView(bar, ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, 34)))
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 40)).apply {
+                topMargin = dp(ctx, 10)
+            }
+        }
+    }
+
     /** حالة فراغ: دايرة أيقونة كبيرة، عنوان، وصف، وزر. */
     fun emptyState(
         ctx: Context,

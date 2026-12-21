@@ -152,7 +152,11 @@ class FileHadith(private val ctx: Context) : HadithSource {
             if (grades != null) for (i in 0 until grades.length()) {
                 val g = grades.optJSONArray(i) ?: continue
                 if (takhreej.isNotEmpty()) takhreej.append(" · ")
-                takhreej.append(g.optString(0)).append(": ").append(g.optString(1))
+                // ٢١ ديسمبر ٢٠٢٦ — **اسم الدرجة مايتقسمش على سطرين.** كان «حسن لغيره»
+                // بيتقطع فيطلع «لغيره» لوحدها في أول السطر التاني. المسافات جوّه الدرجة
+                // بقت non-breaking (U+00A0) — الشكل واحد، والقطع بيحصل عند « · » بس.
+                val gradeText = g.optString(1).trim().replace(" ", "\u00A0")
+                takhreej.append(g.optString(0)).append(": ").append(gradeText)
             }
             Hadith(
                 book = b.optString("label").ifBlank { book },
@@ -195,7 +199,9 @@ class S42Live : Fragment() {
             }
         } catch (e: Throwable) { CrashGuard.log(e) }
         if (book !in books.indices) book = 0
-        val tabs = B2.tabbar(ctx, books.map { it.second }, book)
+        // ٢١ ديسمبر ٢٠٢٦ — `tabbar` بتقسّم العرض بالتساوي، فسبعة أسماء كتب طلّعت بدايات:
+        // «سنن أبي» · «سنن» · «سنن ابن» · «صحيح». الشريط بقى بيتسحب أفقيًا وكل اسم بعرضه.
+        val tabs = B2.tabbarScroll(ctx, books.map { it.second }, book)
         col.addView(tabs)
 
         // ٢١ ديسمبر ٢٠٢٦ — **قرار المستخدم: كتاب متصل، مش عارض شرائح.**
@@ -205,7 +211,7 @@ class S42Live : Fragment() {
         // ٢٤ حديث وبتزيد لما تقرب من الآخر. مؤشر الموضع سطر صغير فوق بيتحدّث مع التحميل.
         val key = books[book].first
         val total = src.total(key)
-        val pos = B2.t(ctx, "", 10.5f, B2.MUTED).apply {
+        val pos = B2.t(ctx, "", 10.5f, B2.SUB).apply {
             setPadding(B2.dp(ctx, 6), B2.dp(ctx, 4), B2.dp(ctx, 6), 0)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
@@ -232,7 +238,10 @@ class S42Live : Fragment() {
                 col.addView(card)
                 // سطر الدرجة تحت الكارت بسطر مستقل — الكارت بيتقاس على سطر واحد، والتفاف
                 // السطر التاني بيحصل وقت الرسم، فالنص كان بيطلع بره خلفيته (مقيس بالبكسل).
-                if (h.takhreej.isNotBlank()) col.addView(B2.t(ctx, h.takhreej, 10f, B2.MUTED).apply {
+                // ٢١ ديسمبر ٢٠٢٦ — **التباين مقيس، مش بالعين.** سطر الدرجة كان بـ`MUTED`
+                // (#545B68) على خلفية الصفحة (#0A1224) = **2.73:1** — أقل من 4.5:1 بكتير.
+                // بقى `SUB` (#9FB6C2) = **8.84:1**.
+                if (h.takhreej.isNotBlank()) col.addView(B2.t(ctx, h.takhreej, 10.5f, B2.SUB).apply {
                     includeFontPadding = true
                     setPadding(B2.dp(ctx, 14), B2.dp(ctx, 6), B2.dp(ctx, 14), B2.dp(ctx, 10))
                     setLineSpacing(0f, 1.45f)
