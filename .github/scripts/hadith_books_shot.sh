@@ -208,6 +208,28 @@ longest = max(texts, key=len) if texts else ''
 print('MUSHAF_P3_TEXTS=%d LONGEST=%d' % (len(texts), len(longest)))
 PY
 
+echo "=== ٦) جدول مقاسات الرقم جوّا الوردة (١٥ · ١٨ · ٢١ · ٢٤) ==="
+# ٢١ ديسمبر ٢٠٢٦ — بدل رفعة وجولة لكل مقاس: شاشة واحدة بترسم نفس الوردة بنفس الكود
+# (MushafLineView) بأربع قيم `digitScale`، والخانة والخانتين جنب بعض في كل صف.
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+adb shell am start -n "$PKG/.MainActivity" --es route MushafFragment --es pick rosesizes >/dev/null 2>&1
+echo "ROUTE_SENT MushafFragment+pick=rosesizes"
+sleep 14
+adb exec-out screencap -p > "$OUT/rose-sizes.png"
+dump_ui "$OUT/rose-sizes.xml"
+python3 - "$OUT/rose-sizes.xml" <<'PY'
+import re, sys
+try:
+    s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+except Exception:
+    print('ROSE_SIZES=unknown (مفيش شجرة)'); raise SystemExit
+texts = [t for t in re.findall(r'text="([^"]*)"', s) if t.strip()]
+labels = [t for t in texts if 'scale=' in t]
+print('ROSE_SIZES_LABELS=%d' % len(labels))
+for t in labels:
+    print('  LABEL: ' + t)
+PY
+
 echo "HADITH_SHOTS=$(ls "$OUT"/*.png 2>/dev/null | wc -l) TREES=$(ls "$OUT"/*.xml 2>/dev/null | wc -l)"
 # السكربت بيبلّغ، مش بيحكم على الجولة: الفشل الحقيقي هو لقطة ناقصة، والوالد بيقرا الأرقام.
 exit 0

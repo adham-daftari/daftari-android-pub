@@ -202,6 +202,20 @@ class MushafFragment : Fragment() {
                 more.post { try { pickRiwayah() } catch (e: Throwable) { CrashGuard.log(e) } }
             }
         } catch (e: Throwable) { CrashGuard.log(e) }
+        // ٢١ ديسمبر ٢٠٢٦ — هوك فحص تاني: `--es pick rosesizes` بيفتح شاشة مقارنة مقاسات
+        // الرقم جوّا الوردة. الهوك هنا مش في `Routes.kt` لأن `Routes.kt` ملف مشترك
+        // وحارس B7 بيمنع لمسه — والمسار بيفتح نفس الشاشة بنفس الكود.
+        try {
+            if (requireActivity().intent?.getStringExtra("pick") == "rosesizes") {
+                more.post {
+                    try {
+                        parentFragmentManager.beginTransaction()
+                            .replace(R.id.container, RoseSizesScreen())
+                            .addToBackStack(null).commit()
+                    } catch (e: Throwable) { CrashGuard.log(e) }
+                }
+            }
+        } catch (e: Throwable) { CrashGuard.log(e) }
         val hs = HorizontalScrollView(ctx).apply {
             // مساحة سفلية: من غير clipToPadding=false الحشو بيتقص مع الـclip وآخر سطر بيغرق تحت شريط التابات.
             clipToPadding = false

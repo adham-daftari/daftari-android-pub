@@ -30,6 +30,12 @@ class MushafLineView(ctx: Context) : View(ctx) {
     var lineHeight: Float = 0f
         private set
 
+    /**
+     * ٢١ ديسمبر ٢٠٢٦ — مقاس الرقم جوّا الوردة كنسبة من حجم الخط. الافتراضي ١٫٣٠ (≈٢١px)،
+     * وشاشة `RoseSizes` بتغيّره عشان نقارن أربع مقاسات على نفس الوردة في لقطة واحدة.
+     */
+    var digitScale: Float = 1.30f
+
     /** آخر سطر في الصفحة: بيتساب بطوله الطبيعي ومتوسّط، زي المطبوع. */
     var isLastLine = false
         private set
@@ -156,7 +162,7 @@ class MushafLineView(ctx: Context) : View(ctx) {
         // والرقم من خانتين (١٤/١٥) بيلمس زخرفة الوردة على الجنبين. فنزلنا لـ**١٫٣٠** (≈٢١px)
         // وسقف العرض **٠٫٧٠** من الخانة، والرقم بيتزحلق **٠٫٠٥ من الخانة لتحت** عشان يبقى
         // متوسّط بصريًا (زخرفة الوردة فوق بتخلي مركز الحبر فوق مركز الوعاء).
-        var dSize = saved * 1.30f
+        var dSize = saved * digitScale
         paint.textSize = dSize
         var dw = paint.measureText(d)
         val maxW = slot * 0.70f
