@@ -120,6 +120,16 @@ jobs:
           test -s "$RUNNER_TEMP/ks/daftari.jks"
           echo "KEYSTORE_BYTES=$(stat -c%s "$RUNNER_TEMP/ks/daftari.jks")"
 
+      # ٢١ ديسمبر ٢٠٢٦ — بوابة `verifyApk` بتفحص تغطية الترجمة على نواتج الـ**debug**،
+      # ونسخة الـrelease ما كانتش بتترجم debug خالص: الـAPK اتبنى واتوقّع (١٩٩٬٩٠٧٬٦٥٢ بايت)
+      # وبعدين البوابة وقفت البناء بـ«مفيش مجلد نواتج للـdebug». بنترجم debug الأول
+      # (compile بس، بلا assemble) عشان البوابة تلاقي اللي بتقيسه.
+      - name: Compile debug classes (gate input)
+        env:
+          LANG: C.UTF-8
+          LC_ALL: C.UTF-8
+        run: gradle --no-daemon :app:compileDebugKotlin
+
       - name: Assemble release
         env:
           DAFTARI_STORE_FILE: ${{ runner.temp }}/ks/daftari.jks
