@@ -236,6 +236,30 @@ route_shot sabha-fit SabhaFragment
 # ---------- ٢٠ ديسمبر ٢٠٢٦) شاشة «القرآن تدبر وعمل»: صفحة ١ من الكتاب ----------
 # الفحص من الشجرة (uiautomator) مش من اللقطة: الترتيب هو المطلوب، والترتيب بيتقاس.
 route_shot tadabbur-p1 TadabburFragment
+# ٢١ ديسمبر ٢٠٢٦ — المقدمة بتظهر أول تشغيل وبتحجب الشاشة، فالحارس كان بيشوف الـdialog
+# ويقول «الأقسام ناقصة» — وهو مش ناقص. بنقفل المقدمة الأول (زرار «تم»)، وبعدين نفحص.
+dump_ui "$OUT/tadabbur-intro.xml" 2>/dev/null || true
+TAD_XY=$(python3 - "$OUT/tadabbur-intro.xml" <<'PYT'
+import re, sys
+try:
+    s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+except Exception:
+    print(''); raise SystemExit
+best = None
+for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+    if m.group(1).strip() == "تم":
+        x1, y1, x2, y2 = (int(m.group(k)) for k in (2, 3, 4, 5))
+        best = ((x1 + x2) // 2, (y1 + y2) // 2)
+print(f"{best[0]} {best[1]}" if best else '')
+PYT
+)
+if [ -n "$TAD_XY" ]; then
+  adb shell input tap ${TAD_XY% *} ${TAD_XY#* } >/dev/null 2>&1
+  echo "TADABBUR_INTRO=closed at $TAD_XY"
+  sleep 3
+else
+  echo "TADABBUR_INTRO=not_present"
+fi
 # ٢٠ ديسمبر ٢٠٢٦ — «الأقسام مش موجودة» كانت غلطة فحص مش غلطة شاشة: الشجرة فيها
 # اللي على الشاشة بس، والأقسام (معاني الكلمات · العمل بالآيات · التوجيهات) تحت الطية.
 # بنمرّر ونجمع الشجر في ملف واحد، والحكم في الآخر على المجموع — والترتيب محفوظ.
