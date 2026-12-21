@@ -646,10 +646,16 @@ class MushafFragment : Fragment() {
         // ٢٠ ديسمبر ٢٠٢٦ (قرار صاحب التطبيق): أرضية الخط ١٨ مش ١٢. مصحف بخط ١٢ على
         // تليفون مش مصحف — ده تمرين عين. ولو الصفحة ما دخلتش عند ١٨ بنعرض صفحة واحدة
         // (شوف spreadOff تحت) بدل ما نصغّر لحد ما تدخل مقطوعة.
-        var base = MIN_READABLE_SP
+        // ٢١ ديسمبر ٢٠٢٦ — قرار المدير: في الوضع الأفقي (الافتراش) الأرضية **١٤sp**
+        // مش ١٨، لأن صفحة من ١٥ سطر في عمود ٥٠٨ بكسل مستحيلة على ١٨ (محتاجة ١٣٠٥).
+        // الاختيار بين «خط أكبر وصفحة مقطوعة» و«صفحة كاملة بخط أصغر شوية» — والتاني
+        // هو الصح لمصحف. الوضع الرأسي بيفضل على ١٨.
+        val landscape = wFull.toFloat() / h.toFloat() > 1.05f
+        val minSp = if (landscape) 14f else MIN_READABLE_SP
+        var base = minSp
         var display = layoutAt(base)
         var size = 160f
-        while (size >= MIN_READABLE_SP) {
+        while (size >= minSp) {
             paint.textSize = size * dm.scaledDensity
             val fm = paint.fontMetrics
             // ١٫٠٤: سطور المصحف متلاصقة — التكبير بيكبّر الحرف مش المسافة.
@@ -673,7 +679,7 @@ class MushafFragment : Fragment() {
         // ١٩ ديسمبر ٢٠٢٦ — معامل التصغير من لفة القياس الحقيقية (تحت): الموديل بيقرّب
         // ارتفاع السطر وارتفاع شريط السورة، فبيفضل فرق صغير بيطلّع الصفحة مقطوعة.
         // اللفة اللي بعدها بتقيس اللي اترسم فعلًا وتصغّر بنسبته.
-        val eff = (base * shrink * prefs.mushafZoom).coerceIn(MIN_READABLE_SP, 200f)
+        val eff = (base * shrink * prefs.mushafZoom).coerceIn(minSp, 200f)
         lastSize = eff
         paint.textSize = eff * dm.scaledDensity
         // مكبّر فوق المقاس؟ الأسطر المطبوعة مش هتدخل العرض، فبنعيد التقطيع على كلماتها
@@ -839,7 +845,7 @@ class MushafFragment : Fragment() {
                 // فالرسم بيفضل ٦٨٢، و`retried` بيفضل true للأبد. النتيجة: `FITFINAL`
                 // ما بيتسجلش، وفرع «فكّ الافتراش» تحت (شرطه `!retried`) ما بيشتغلش،
                 // فالصفحة تفضل مقطوعة في صمت. بنحاول نصغّر بس لو فيه مكان نصغّر فيه.
-                val canShrink = eff > MIN_READABLE_SP + 0.01f
+                val canShrink = eff > minSp + 0.01f
                 if (!fits && depth < 3 && canShrink) {
                     var r = 1f
                     if (drawn > colH && drawn > 0) r = Math.min(r, colH.toFloat() / drawn.toFloat())
@@ -856,7 +862,7 @@ class MushafFragment : Fragment() {
                 // على ده مش على لفات المحاولة: اللفة اللي قبل التصغير خطوة مش نتيجة.
                 // ٢٠ ديسمبر ٢٠٢٦ — لا صفحة مقطوعة: لو عند أرضية الخط ١٨ لسه مش داخل
                 // (وهو افتراش)، بنفكّ الافتراش ونعرض صفحة واحدة بالمساحة كلها.
-                if (!retried && !fits && isSpread() && eff <= MIN_READABLE_SP + 0.01f) {
+                if (!retried && !fits && isSpread() && eff <= minSp + 0.01f) {
                     spreadOff = true
                     android.util.Log.e("DAFTARI_SPREAD_OFF",
                         "reason=floor drawn_h=" + drawn + " avail_h=" + colH + " size=" + eff +
