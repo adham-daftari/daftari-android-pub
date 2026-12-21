@@ -250,17 +250,49 @@ class MushafLineView(ctx: Context) : View(ctx) {
         val shouldLog = if (two) !roseLogged2 else !roseLogged1
         if (shouldLog) {
             if (two) roseLogged2 = true else roseLogged1 = true
-            val loc = IntArray(2)
-            getLocationOnScreen(loc)
+            // ٢١ ديسمبر ٢٠٢٦ — الإحداثيات بتتقرا بعد التخطيط مش وقت الرسم. الجولة على
+            // التابلت رجّعت مركز وردة الفاتحة على بُعد ٣٧px من مكانه الحقيقي، لأن
+            // getLocationOnScreen وقت أول رسم بيقرا مكان قديم قبل ما الـScrollView
+            // يستقر، والحارس بيقصّ بالإحداثيات دي فيشوف نص السطر بدل الوردة.
+            val cxView = cx
+            val cyView = cy
+            val slotV = slot
+            val innerV = innerD
+            val inkHV = inkH
+            val inkWV = dw
+            val sizeV = dSize
+            val cappedV = dw >= maxW - 0.5f
+            // مستطيل حبر الرقم في إحداثيات الـView — الحارس بيقيس اللي اترسم جوّاه.
+            val left = cxView - dw / 2f
+            val baseY = cyView - inkMid + slotV * 0.03f
+            val top = baseY + roseRect.top
+            val right = cxView + dw / 2f
+            val bottom = baseY + roseRect.bottom
+            post { logRose(d, cxView, cyView, innerV, slotV, inkHV, inkWV, cappedV, sizeV, left, top, right, bottom) }
+        }
+    }
+
+    /** اللوج بعد ما التخطيط يستقر — الإحداثيات من الشاشة ساعتها. */
+    private fun logRose(d: String, cxView: Float, cyView: Float, innerD: Float, slot: Float,
+                        inkH: Float, dw: Float, capped: Boolean, dSize: Float,
+                        left: Float, top: Float, right: Float, bottom: Float) {
+        if (!isAttachedToWindow) return
+        val loc = IntArray(2)
+        getLocationOnScreen(loc)
+        val cx = loc[0] + cxView
+        val cy = loc[1] + cyView
+        run {
             android.util.Log.i("DAFTARI", "DAFTARI_ROSE digit=" + d +
-                " cx=" + (loc[0] + cx).toInt() + " cy=" + (loc[1] + cy).toInt() +
+                " cx=" + cx.toInt() + " cy=" + cy.toInt() +
                 " inner_d=" + innerD.toInt() + " inner_ratio=" + roseInnerRatio +
                 " slot=" + slot.toInt() + " ink_h=" + inkH.toInt() +
                 " ink_w=" + dw.toInt() +
                 " ratio_rose_pct=" + (if (slot > 0f) 100f * inkH / slot else 0f) +
                 " ratio_inner_pct=" + (if (innerD > 0f) 100f * inkH / innerD else 0f) +
-                " capped=" + (if (dw >= maxW - 0.5f) 1 else 0) +
-                " size_px=" + dSize)
+                " capped=" + (if (capped) 1 else 0) +
+                " size_px=" + dSize +
+                " ink_x0=" + (loc[0] + left).toInt() + " ink_y0=" + (loc[1] + top).toInt() +
+                " ink_x1=" + (loc[0] + right).toInt() + " ink_y1=" + (loc[1] + bottom).toInt())
         }
     }
 

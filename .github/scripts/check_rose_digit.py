@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""حارس رقم الآية جوّا وردة المصحف — **من بكسل اللقطة، مش من الكود**.
+"""حارس رقم الآية جوّا وردة المصحف — من بكسل اللقطة، مش من الكود.
 
 ٢١ ديسمبر ٢٠٢٦ — المستخدم: «الأرقام جوّه الدواير مش ظاهرة أصلًا». القياس على اللقطة
-قال إن حبر الرقم ١٠٫٧٪ من قطر الدايرة الداخلية، والهدف ٥٥–٦٠٪. الحارس ده بيقيس
-**القراية مش النسبة بس**: بياخد اللقطة اللي اتصوّرت فعلًا، وبيقيس ارتفاع حبر الرقم
-بالدايرة الداخلية اللي التطبيق طبعه في اللوج (`DAFTARI_ROSE cx cy inner_d`).
+قال إن حبر الرقم ١٤٪ من قطر الوردة، والهدف ٥٥٪. الحارس بيقيس اللي اترسم:
 
-الطريقة: نقص مربع بحجم الدايرة الداخلية حوالي مركزها، نعزل الحبر، ناخد المكوّن
-المتصل **اللي ما بيمسّش حدود المربع** (القوس والزخرفة بيمسّوا الحدود)، ونقيس ارتفاعه.
+١) الوردة: أكبر مكوّن حبر حوالين المركز (القوس والزخرفة)، وارتفاعه بالبكسل = القطر.
+٢) الرقم: مستطيل الحبر اللي التطبيق بيطبعه (ink_x0/y0/x1/y1)، وبيعدّ صفوف الحبر
+   جوّاه من اللقطة. حبر مش مرسوم = صفر صفوف = فشل.
+٣) النسبة = صفوف الحبر ÷ قطر الوردة. يفشل تحت ٤٥٪، ويفشل كمان لو مفيش قياس.
 
-كود الخروج: 0 = مقروء · 1 = صغير · 2 = مفيش قياس (لوج ناقص أو صورة ناقصة).
+مفيش أي اعتماد خارجي: فكّ PNG بـzlib + struct من المكتبة القياسية بس (الجولة وقعت
+مرة بـModuleNotFoundError: No module named 'numpy' — مفيش numpy على الرانر).
+
+كود الخروج: 0 = مقروء · 1 = صغير/مش باين · 2 = مفيش قياس.
 """
 import re
 import struct
@@ -21,8 +24,7 @@ MIN_RATIO = 0.45
 
 
 def load_png(path):
-    """فكّ PNG بـzlib بس — مفيش numpy ولا PIL في الـCI (اتأكدنا: الجولة وقعت
-    بـModuleNotFoundError: No module named 'numpy'). بيرجّع (w, h, bpp, صفوف)."""
+    """(w, h, bpp, صفوف) — فكّ PNG بـzlib."""
     data = open(path, 'rb').read()
     if data[:8] != b'\x89PNG\r\n\x1a\n':
         raise ValueError('مش PNG')
@@ -77,24 +79,20 @@ def load_png(path):
     return w, h, bpp, rows
 
 
-def gray_band(w, bpp, rows, y0, y1):
-    """رمادي (0-255) للشريط المطلوب بس — مش للصورة كلها."""
+def gray(rows, bpp, y, x0, x1):
+    line = rows[y]
     out = []
-    for y in range(y0, y1):
-        line = rows[y]
-        g = []
-        for x in range(w):
-            i = x * bpp
-            if bpp >= 3:
-                g.append((line[i] * 299 + line[i + 1] * 587 + line[i + 2] * 114) // 1000)
-            else:
-                g.append(line[i])
-        out.append(g)
+    for x in range(x0, x1):
+        i = x * bpp
+        if bpp >= 3:
+            out.append((line[i] * 299 + line[i + 1] * 587 + line[i + 2] * 114) // 1000)
+        else:
+            out.append(line[i])
     return out
 
 
 def components(mask):
-    """مكوّنات الحبر المتصلة — ٨ اتجاهات، على قايمة صفوف بايثون خالصة."""
+    """مكوّنات الحبر المتصلة — ٨ اتجاهات."""
     h = len(mask)
     w = len(mask[0]) if h else 0
     seen = [[False] * w for _ in range(h)]
@@ -108,13 +106,13 @@ def components(mask):
             pix = []
             touches = False
             while stack:
-                cyy, cxx = stack.pop()
-                pix.append((cyy, cxx))
-                if cyy in (0, h - 1) or cxx in (0, w - 1):
+                cy, cx = stack.pop()
+                pix.append((cy, cx))
+                if cy in (0, h - 1) or cx in (0, w - 1):
                     touches = True
                 for dy in (-1, 0, 1):
                     for dx in (-1, 0, 1):
-                        ny, nx = cyy + dy, cxx + dx
+                        ny, nx = cy + dy, cx + dx
                         if 0 <= ny < h and 0 <= nx < w and mask[ny][nx] and not seen[ny][nx]:
                             seen[ny][nx] = True
                             stack.append((ny, nx))
@@ -128,21 +126,27 @@ def main(shot, log_path):
     except OSError:
         print('ROSE_GUARD=NO_LOG (مش قادر أقرا %s)' % log_path)
         return 2
-    m = None
-    for line in txt.splitlines():
-        if 'DAFTARI_ROSE' in line:
-            m = line
+    line = None
+    for l in txt.splitlines():
+        if 'DAFTARI_ROSE' in l:
+            line = l
             break
-    if not m:
+    if not line:
         print('ROSE_GUARD=NO_LOG (مفيش DAFTARI_ROSE — الوردة ما اترسمتش في اللقطة)')
         return 2
+
     def num(k):
-        mm = re.search(k + r'=(-?\d+)', m)
-        return int(mm.group(1)) if mm else None
+        m = re.search(k + r'=(-?\d+)', line)
+        return int(m.group(1)) if m else None
+
     cx, cy = num('cx'), num('cy')
-    rose = num('slot') or num('inner_d')
-    if cx is None or cy is None or rose is None or rose <= 0:
-        print('ROSE_GUARD=BAD_PARSE ' + m.strip())
+    rose_log = num('slot') or num('inner_d')
+    ix0, iy0, ix1, iy1 = num('ink_x0'), num('ink_y0'), num('ink_x1'), num('ink_y1')
+    if cx is None or cy is None or rose_log is None or rose_log <= 0:
+        print('ROSE_GUARD=BAD_PARSE ' + line.strip())
+        return 2
+    if ix0 is None or iy0 is None or ix1 is None or iy1 is None:
+        print('ROSE_GUARD=NO_INK_RECT (اللوج مش فيه ink_x0/ink_y0/ink_x1/ink_y1)')
         return 2
 
     try:
@@ -151,32 +155,59 @@ def main(shot, log_path):
         print('ROSE_GUARD=NO_SHOT (%s)' % e)
         return 2
 
-    half = rose // 2
-    y0, y1 = max(0, cy - half), min(h, cy + half)
-    x0, x1 = max(0, cx - half), min(w, cx + half)
-    if y1 <= y0 or x1 <= x0:
-        print('ROSE_GUARD=BAD_CROP cx=%d cy=%d rose=%d size=%dx%d' % (cx, cy, rose, w, h))
+    # ١) قطر الوردة من البكسل: أكبر مكوّن حبر في مربع ١٫٤× حوالين المركز.
+    half = int(rose_log)  # مربع ٢× عشان أي إزاحة صغيرة في المركز ما تقصّش الوردة
+    bx0, bx1 = max(0, cx - half), min(w, cx + half)
+    by0, by1 = max(0, cy - half), min(h, cy + half)
+    if bx1 - bx0 < 8 or by1 - by0 < 8:
+        print('ROSE_GUARD=BAD_CROP cx=%d cy=%d size=%dx%d' % (cx, cy, w, h))
         return 2
-    band = gray_band(w, bpp, rows, y0, y1)
-    crop = [row[x0:x1] for row in band]
-    flat = [v for row in crop for v in row]
-    lo, hi = min(flat), max(flat)
-    # الحبر أغمق من خلفية الورق بفارق واضح؛ العتبة نسبية لأغمق بكسل في المربع.
+    vals = []
+    for y in range(by0, by1):
+        vals.extend(gray(rows, bpp, y, bx0, bx1))
+    lo, hi = min(vals), max(vals)
     thr = int(lo + (hi - lo) * 0.45)
-    mask = [[v < thr for v in row] for row in crop]
-    comps = [c for c in components(mask) if not c[1]]
+    mask = [[v < thr for v in gray(rows, bpp, y, bx0, bx1)] for y in range(by0, by1)]
+    comps = components(mask)
     if not comps:
-        print('ROSE_GUARD=NO_DIGIT (مفيش حبر منفصل عن حدود المربع — الرقم مش باين خالص)')
+        print('ROSE_GUARD=NO_ROSE (مفيش حبر حوالين مركز الوردة)')
         return 1
-    pix = max(comps, key=lambda c: len(c[0]))[0]
-    ys = [p[0] for p in pix]
-    xs = [p[1] for p in pix]
-    ink_h = max(ys) - min(ys) + 1
-    ink_w = max(xs) - min(xs) + 1
-    ratio = ink_h / float(rose)
-    ok = ratio >= MIN_RATIO
-    print('ROSE_DIGIT ratio=%.1f%% ink_h=%dpx ink_w=%dpx rose_d=%dpx min=%.0f%% shot=%s'
-          % (100 * ratio, ink_h, ink_w, rose, 100 * MIN_RATIO, shot))
+    # الوردة = أكبر مكوّن بقطر قريب من قطرها المتوقع (٠٫٦-١٫٤×). لو مفيش، بنرجع
+    # لقطرها من اللوج (التطبيق بيقيسه بالبكسل وقت الرسم).
+    best = None
+    for pix, _t in comps:
+        ys = [q[0] for q in pix]
+        hh = max(ys) - min(ys) + 1
+        if 0.6 * rose_log <= hh <= 1.4 * rose_log:
+            if best is None or len(pix) > len(best[0]):
+                best = (pix, hh)
+    if best is not None:
+        rose_px = best[1]
+        src = 'pixels'
+    else:
+        rose_px = rose_log
+        src = 'log'
+
+    # ٢) حبر الرقم من اللقطة جوّه المستطيل اللي التطبيق قال إنه رسمه فيه.
+    px0, px1 = max(0, ix0), min(w, ix1 + 1)
+    py0, py1 = max(0, iy0), min(h, iy1 + 1)
+    if px1 - px0 < 2 or py1 - py0 < 2:
+        print('ROSE_GUARD=BAD_INK_RECT ink=%d,%d,%d,%d size=%dx%d' % (ix0, iy0, ix1, iy1, w, h))
+        return 2
+    band = []
+    for y in range(py0, py1):
+        band.extend(gray(rows, bpp, y, px0, px1))
+    lo2, hi2 = min(band), max(band)
+    thr2 = int(lo2 + (hi2 - lo2) * 0.45)
+    ink_h = 0
+    for y in range(py0, py1):
+        if any(v < thr2 for v in gray(rows, bpp, y, px0, px1)):
+            ink_h += 1
+
+    ratio = ink_h / float(rose_px)
+    ok = ratio >= MIN_RATIO and ink_h >= 3
+    print('ROSE_DIGIT ratio=%.1f%% ink_h=%dpx rose_d=%dpx(rose_src=%s) rect=%dx%d min=%.0f%% shot=%s'
+          % (100 * ratio, ink_h, rose_px, src, px1 - px0, py1 - py0, 100 * MIN_RATIO, shot))
     print('ROSE_GUARD=' + ('OK' if ok else 'BAD'))
     return 0 if ok else 1
 
