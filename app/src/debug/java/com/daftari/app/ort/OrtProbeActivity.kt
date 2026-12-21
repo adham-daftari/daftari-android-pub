@@ -55,7 +55,7 @@ class OrtProbeActivity : Activity() {
         if (bad != null) return
 
         val env = OrtEnvironment.getEnvironment()
-        log("ORT_VERSION ${OrtEnvironment.getVersion()}")
+        log("ORT_VERSION " + (OrtEnvironment::class.java.`package`?.implementationVersion ?: "unknown"))
         val opts = OrtSession.SessionOptions().apply { setIntraOpNumThreads(1) }
         val t0 = System.nanoTime()
         val session = try { env.createSession(f.absolutePath, opts) } catch (t: Throwable) {
