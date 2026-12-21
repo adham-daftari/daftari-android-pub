@@ -137,13 +137,25 @@ class MushafLineView(ctx: Context) : View(ctx) {
         rosePaint.textSize = 100f * slot / roseH100
         rosePaint.getTextBounds("\u06DD", 0, 1, roseRect)
         canvas.drawText("\u06DD", cx - roseRect.exactCenterX(), cy - roseRect.exactCenterY(), rosePaint)
-        // الرقم جوّا الوردة
+        // ٢١ ديسمبر ٢٠٢٦ — **قرار صاحب التطبيق:** الرقم جوّا الوردة يتقري. كان ٠٫٤٢ من
+        // حجم الخط (~٣٦٪ من قطر الوردة) وده صغير. بقى **٠٫٦٢** بسقف عرض ٠٫٧٢ من خانة
+        // الوردة، وبوزن أوضح (fake bold) — والوردة نفسها ما اتغيرتش.
         val saved = paint.textSize
-        paint.textSize = saved * 0.42f
-        val dw = paint.measureText(d)
+        val wasBold = paint.isFakeBoldText
+        paint.isFakeBoldText = true
+        var dSize = saved * 0.62f
+        paint.textSize = dSize
+        var dw = paint.measureText(d)
+        val maxW = slot * 0.72f
+        if (dw > maxW && dw > 0f) {
+            dSize *= maxW / dw
+            paint.textSize = dSize
+            dw = paint.measureText(d)
+        }
         val fm2 = paint.fontMetrics
         canvas.drawText(d, cx - dw / 2f, cy - (fm2.ascent + fm2.descent) / 2f, paint)
         paint.textSize = saved
+        paint.isFakeBoldText = wasBold
     }
 
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
