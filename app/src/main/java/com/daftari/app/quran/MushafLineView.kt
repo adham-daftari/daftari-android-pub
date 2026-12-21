@@ -89,7 +89,7 @@ class MushafLineView(ctx: Context) : View(ctx) {
      * والرقم بيتحط جوّها. والقطر ١٫١٥× ارتفاع السطر — بحجمها في المصحف مش أكبر.
      */
     private val rosePaint = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
-        try { typeface = resources.getFont(R.font.kfgqpc_hafs) } catch (e: Throwable) { }
+        try { typeface = resources.getFont(R.font.digitalkhatt_madina) } catch (e: Throwable) { }
     }
 
     private val roseRect = android.graphics.Rect()

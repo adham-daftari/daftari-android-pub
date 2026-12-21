@@ -311,9 +311,7 @@ class MushafFragment : Fragment() {
                     // الرواية: قراءة واحدة لملف ٣ ميجا على IO، والخط من نفس الحزمة.
                     // ١٩ ديسمبر ٢٠٢٦ — الرواية من الإعداد، مش مكتوبة في الكود.
                     riwayah = Riwayah.load(ctx, prefs.mushafRiwayah)
-                    riwayahFace = try {
-                        Typeface.createFromAsset(ctx.assets, "riwayat/fonts/" + (riwayah?.fontFile ?: "UthmanicHafs-v-3.0.ttf"))
-                    } catch (e: Throwable) { CrashGuard.log(e); null }
+                    riwayahFace = madinaFace(ctx)
                     true
                 } catch (e: Throwable) { CrashGuard.log(e); false }
             }
@@ -1071,15 +1069,24 @@ class MushafFragment : Fragment() {
     }
 
     /** بعد تغيير الرواية: النص والخط بيتغيّروا، فكل الكاش بيتصفّر والعرض يتعاد. */
+
+    /**
+     * ٢١ ديسمبر ٢٠٢٦ — **خط المصحف المدني** (`DigitalKhatt New Madina`، SIL OFL 1.1)،
+     * بدل `UthmanicHafs1Ver18` اللي كان بيرسم. السبب مش جمالي بس: الخط القديم ترخيصه
+     * «Not yet confirmed» عند QUL = حقوق محفوظة، فماينفعش يتشحن. والمدينة فيه محور عرض
+     * `SCLX` (٥٠–٢٠٠) اللي بيسمح للسطر يتمدد لعرض الصفحة بالحرف مش بالمسافات.
+     */
+    private fun madinaFace(ctx: android.content.Context): Typeface? = try {
+        ctx.resources.getFont(R.font.digitalkhatt_madina)
+    } catch (e: Throwable) { CrashGuard.log(e); null }
+
     private fun reloadRiwayah() {
         val ctx = requireContext()
         lifecycleScope.launch {
             val ok = withContext(Dispatchers.IO) {
                 try {
                     riwayah = Riwayah.load(ctx, prefs.mushafRiwayah)
-                    riwayahFace = try {
-                        Typeface.createFromAsset(ctx.assets, "riwayat/fonts/" + (riwayah?.fontFile ?: "UthmanicHafs-v-3.0.ttf"))
-                    } catch (e: Throwable) { CrashGuard.log(e); null }
+                    riwayahFace = madinaFace(ctx)
                     riwayah != null
                 } catch (e: Throwable) { CrashGuard.log(e); false }
             }
