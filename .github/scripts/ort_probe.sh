@@ -7,7 +7,14 @@ MODEL=tools/models/hislabs_tajweed_v2_int8_ort.onnx
 OUT=ort-probe.txt
 APK=$(ls apk/*.apk 2>/dev/null | head -1)
 [ -n "$APK" ] || { echo "PROBE_FAIL no apk"; exit 1; }
-[ -f "$MODEL" ] || { echo "PROBE_FAIL model missing in tree"; exit 1; }
+if [ ! -f "$MODEL" ]; then
+  echo "PROBE_FAIL model missing in tree"
+  echo "PROBE_PWD $(pwd)"
+  echo "PROBE_HEAD $(git rev-parse HEAD 2>/dev/null)"
+  echo "PROBE_GITFILES $(git ls-files tools/models 2>/dev/null | tr '\n' ' ')"
+  echo "PROBE_LS $(ls -la tools/models 2>&1 | tr '\n' '|')"
+  exit 1
+fi
 echo "PROBE_MODEL_MD5 $(md5sum "$MODEL" | cut -d' ' -f1)"
 adb wait-for-device
 adb shell getprop ro.product.cpu.abi
