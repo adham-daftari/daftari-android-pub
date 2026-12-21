@@ -3,7 +3,7 @@
 # بيحمّله ويشغّل inference على أندرويد ولا لأ، وكام مللي.
 # كل سطر من التطبيق بيبدأ بـORTPROBE_، والحكم على اللوج مش على الشاشة.
 set -uo pipefail
-MODEL=tools/models/hislabs_tajweed_v2_int8_ort.onnx
+MODEL=tools/models/hisnlabs_tajweed_v2_int8_ort.onnx
 OUT=ort-probe.txt
 APK=$(ls apk/*.apk 2>/dev/null | head -1)
 [ -n "$APK" ] || { echo "PROBE_FAIL no apk"; exit 1; }

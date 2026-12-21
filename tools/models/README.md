@@ -1,6 +1,6 @@
 # موديل التجويد (ONNX int8)
 
-`hislabs_tajweed_v2_int8_ort.onnx` — 25,902,589 بايت · md5 `72bc94dc8bde8ccc6c400d96a82e691a`
+`hisnlabs_tajweed_v2_int8_ort.onnx` — 25,902,589 بايت · md5 `72bc94dc8bde8ccc6c400d96a82e691a`
 
 **مش محتوى ومش بيتحط في الـAPK.** الملف هنا عشان جولة CI (`ort-probe.yml`) تدفعه
 للإيموليتور وتشغّل inference حقيقية عليه. في التطبيق الملف بيتنزّل أول تشغيل
