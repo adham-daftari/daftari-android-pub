@@ -89,6 +89,15 @@ object NoHadith : HadithSource {
  * بدل ما تحط إنجليزي في واجهة عربية.
  */
 class FileHadith(private val ctx: Context) : HadithSource {
+    /**
+     * ٢١ ديسمبر ٢٠٢٦ — `get()` كان بيفتح ملف الباب ويقراه من أوله **لكل حديث**. في قارئ متصل
+     * (٥٢٧٢ حديث في أبو داود) ده يعني قراءة نفس الملف عشرات المرات. الكاش بيحتفظ بآخر ٣ أبواب
+     * بس — الذاكرة محدودة، والقراءة المتتالية جوّه الباب نفسه هي الحالة الغالبة.
+     */
+    private val fileCache = object : LinkedHashMap<String, JSONObject>(4, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, JSONObject>?): Boolean = size > 3
+    }
+
     private val idx: JSONObject? by lazy {
         try { JSONObject(ctx.assets.open("hadith/index.json").bufferedReader(Charsets.UTF_8).use { it.readText() }) }
         catch (e: Throwable) { CrashGuard.log(e); null }
@@ -125,7 +134,10 @@ class FileHadith(private val ctx: Context) : HadithSource {
             }
             if (sec == null && secs.length() > 0) sec = secs.optJSONObject(0)
             val s = sec ?: return null
-            val arr = JSONObject(ctx.assets.open(s.optString("file")).bufferedReader(Charsets.UTF_8).use { it.readText() })
+            val fname = s.optString("file")
+            val arr = fileCache.getOrPut(fname) {
+                JSONObject(ctx.assets.open(fname).bufferedReader(Charsets.UTF_8).use { it.readText() })
+            }
             val items = arr.optJSONArray("items") ?: return null
             var pick: JSONArray? = null
             for (i in 0 until items.length()) {
@@ -185,33 +197,75 @@ class S42Live : Fragment() {
         if (book !in books.indices) book = 0
         val tabs = B2.tabbar(ctx, books.map { it.second }, book)
         col.addView(tabs)
-        val h = src.get(books[book].first, 0)
-        if (h == null) {
-            // النص الهندسي مكانه هنا مش على الشاشة: الحديث لازم ييجي من مخزنه بمصدره،
-            // والشاشة بتقول للمستخدم حالته بس. مفيش محمّل مربوط لسه، فمفيش زرار بيدّعي تحميل.
+
+        // ٢١ ديسمبر ٢٠٢٦ — **قرار المستخدم: كتاب متصل، مش عارض شرائح.**
+        // كان: حديث واحد في الشاشة + «١ من ٥٢٧٢» + فراغ ٦٠٪ تحت الكارت. الكارت بيلتف حول
+        // نصه، فالباقي فاضي، والشاشة كانت بتقرا كأنها بطاقة واحدة من ٥٢٧٢.
+        // بقى: عمود واحد بيتنزّل — الباب كله ورا بعضه، والنص بيتنزّل زي أي كتاب، والنافذة
+        // ٢٤ حديث وبتزيد لما تقرب من الآخر. مؤشر الموضع سطر صغير فوق بيتحدّث مع التحميل.
+        val key = books[book].first
+        val total = src.total(key)
+        val pos = B2.t(ctx, "", 10.5f, B2.MUTED).apply {
+            setPadding(B2.dp(ctx, 6), B2.dp(ctx, 4), B2.dp(ctx, 6), 0)
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        col.addView(pos)
+
+        var next = 1               // أرقام الأحاديث في المصدر تبدأ من ١
+        var lastChapter = ""
+        var done = false
+        var drawn = 0
+
+        fun appendWindow() {
+            if (done) return
+            var added = 0
+            while (added < WINDOW && next <= total) {
+                val h = src.get(key, next) ?: break
+                next++
+                added++
+                if (h.chapter.isNotBlank() && h.chapter != lastChapter) {
+                    lastChapter = h.chapter
+                    col.addView(B2.section(ctx, h.chapter, "حديث " + Ar.n(h.number)))
+                }
+                val card = B2.card(ctx, 12, 12, 14)
+                card.addView(B2.quran(ctx, h.text, 15f))
+                col.addView(card)
+                // سطر الدرجة تحت الكارت بسطر مستقل — الكارت بيتقاس على سطر واحد، والتفاف
+                // السطر التاني بيحصل وقت الرسم، فالنص كان بيطلع بره خلفيته (مقيس بالبكسل).
+                if (h.takhreej.isNotBlank()) col.addView(B2.t(ctx, h.takhreej, 10f, B2.MUTED).apply {
+                    includeFontPadding = true
+                    setPadding(B2.dp(ctx, 14), B2.dp(ctx, 6), B2.dp(ctx, 14), B2.dp(ctx, 10))
+                    setLineSpacing(0f, 1.45f)
+                })
+                drawn++
+            }
+            if (added == 0) done = true
+            pos.text = Ar.n(next - 1) + " / " + Ar.n(total)
+            // اللوج بيقول النافذة اترسم منها كام — «٥٢٧٢ حديث» على الشريط ومفيش سطر مرسوم
+            // كان بيعدّي في سكوت قبل كده.
+            android.util.Log.e("HADITH_WINDOW", "book=" + key + " next=" + next + " total=" + total +
+                " added=" + added + " drawn=" + drawn)
+        }
+
+        appendWindow()
+        if (drawn == 0) {
+            android.util.Log.e("HADITH_EMPTY", "book=" + key + " total=" + total)
             col.addView(B2.emptyState(ctx, GlyphKind.BOOK, "مفيش أحاديث محمّلة على الجهاز لسه",
                 "الأحاديث بتتقرأ من مصدرها، والشاشة بتعرضه من غير ما تغيّره.", null))
             return sc.root
         }
-        // «من ٤٢» كانت رقمًا مكتوبًا في الكود. بقى إجمالي الكتاب من `index.json`.
-        col.addView(B2.section(ctx, h.book + " · " + h.chapter, Ar.n(h.number) + " من " + Ar.n(src.total(books[book].first))))
-        val card = B2.card(ctx, 12, 12, 14)
-        card.addView(B2.quran(ctx, h.text, 15f))
-        col.addView(card)
-        // ٢١ ديسمبر ٢٠٢٦ — **سطر الدرجة كان بيتقص على حرف الكارت.**
-        // المقيس من البكسل في لقطة أبو داود: حرف الكارت عند y≈١٠٢٥، والسطر التاني من
-        // الدرجة مرسوم لحد y≈١٠٣٣ — يعني النص طالع بره الخلفية. الكارت بيتقاس على سطر
-        // واحد، والتفاف السطر التاني بيحصل وقت الرسم، فالخلفية بتقف قبل النص.
-        // الحل: الدرجة بقت **تحت الكارت** بسطر مستقل بحشو سفلي، مش جوّه كارت بيتقاس.
-        // `includeFontPadding = true` عشان نزلات الحروف (ج، ي) متتقصّش.
-        if (h.takhreej.isNotBlank()) col.addView(B2.t(ctx, h.takhreej, 10f, B2.MUTED).apply {
-            includeFontPadding = true
-            setPadding(B2.dp(ctx, 14), B2.dp(ctx, 6), B2.dp(ctx, 14), B2.dp(ctx, 6))
-            setLineSpacing(0f, 1.45f)
-        })
-        // الحزمة مفيهاش حقل راوٍ منفصل — السطر بيظهر بس لو فيه قيمة، مش بنخترع اسمًا.
-        if (h.narrator.isNotBlank()) col.addView(B2.row(ctx, GlyphKind.USER, h.narrator, "راوي الحديث", chevron = true))
+        sc.sv.setOnScrollChangeListener { _, _, y, _, _ ->
+            try {
+                val child = sc.sv.getChildAt(0) ?: return@setOnScrollChangeListener
+                if (y >= child.height - sc.sv.height - B2.dp(ctx, 600)) appendWindow()
+            } catch (e: Throwable) { CrashGuard.log(e) }
+        }
         return sc.root
+    }
+
+    companion object {
+        /** نافذة الرسم: ٢٤ حديث في المرة، والتالي بيتحمّل لما تقرب من آخر الشاشة. */
+        private const val WINDOW = 24
     }
 }
 

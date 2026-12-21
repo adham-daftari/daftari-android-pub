@@ -115,7 +115,9 @@ object B2 {
     } catch (e: Throwable) { CrashGuard.log(e); "" }
 
     /** حاوية الشاشة: خلفية + إطار ذهبي + سكرول + هيدر. بترجّع عمود المحتوى. */
-    class Screen(val root: FrameLayout, val col: LinearLayout)
+    // ٢١ ديسمبر ٢٠٢٦ — الشاشة بقت بتعرض الـScrollView نفسه: قارئ الحديث محتاج يسمع السكرول
+    // عشان يحمّل النافذة اللي بعدها (كتاب متصل، مش صفحة واحدة).
+    class Screen(val root: FrameLayout, val col: LinearLayout, val sv: ScrollView)
 
     fun screen(ctx: Context, title: String, sub: String? = null, date: String? = null): Screen {
         load(ctx)
@@ -163,7 +165,7 @@ object B2 {
                 topMargin = dp(ctx, 2)
             }
         })
-        return Screen(root, col)
+        return Screen(root, col, sv)
     }
 
     /** عنوان قسم: نص ذهبي على اليمين + معيّن صغير، وعلى الشمال عدّاد/وصف باهت. */

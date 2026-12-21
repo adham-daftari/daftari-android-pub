@@ -129,6 +129,30 @@ print('LONGEST_TEXT_CHARS=%d' % len(longest))
 print('LONGEST_TEXT_HEAD=%s' % longest[:80])
 PY
 
+# ٢١ ديسمبر ٢٠٢٦ — الشاشة بقت **كتاب متصل** مش بطاقة واحدة: لازم بعد سكرول واحد يبان
+# حديث تاني فوق الشاشة. بنعدّ السجلات الطويلة (نص الحديث) قبل وبعد السكرول — العدّ من
+# الشجرة نفسها، مش من إحساس اللقطة.
+count_bodies() {
+  python3 - "$1" <<'PY'
+import re, sys
+try:
+    s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+except Exception:
+    print('0'); raise SystemExit
+print(len([t for t in re.findall(r'text="([^"]*)"', s) if len(t.strip()) > 120]))
+PY
+}
+BODIES_BEFORE=$(count_bodies "$OUT/hadith-abudawud.xml")
+adb shell input swipe 540 1800 540 500 900 >/dev/null 2>&1
+sleep 3
+adb exec-out screencap -p > "$OUT/hadith-abudawud-scroll.png"
+dump_ui "$OUT/hadith-abudawud-scroll.xml"
+BODIES_AFTER=$(count_bodies "$OUT/hadith-abudawud-scroll.xml")
+echo "HADITH_BODIES_BEFORE=$BODIES_BEFORE"
+echo "HADITH_BODIES_AFTER=$BODIES_AFTER"
+echo "HADITH_CONTINUOUS=$([ "${BODIES_AFTER:-0}" -ge 2 ] 2>/dev/null && echo yes || echo no)"
+adb logcat -d -t 3000 2>/dev/null | grep -E "HADITH_WINDOW|HADITH_EMPTY" | tail -4
+
 echo "=== ٣) فتح الباري — الجزء الأول في قارئ المكتبة ==="
 # ٢١ ديسمبر ٢٠٢٦ — أول محاولة طلّعت «استنى لحظة وأعد فتح الكتاب» لأن فهرس المكتبة
 # لسه بيتبني عند ٣٠ ثانية (٣٠ ملف jsonl). بنفتح شاشة المكتبة الأول عشان الفهرس
