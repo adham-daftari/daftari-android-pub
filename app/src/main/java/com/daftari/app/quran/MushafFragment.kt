@@ -1086,7 +1086,9 @@ class MushafFragment : Fragment() {
         val hJuz = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); setTextColor(resources.getColor(R.color.accent_text, null)); tag = "hj"; gravity = Gravity.RIGHT; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
         head.addView(hSura, LinearLayout.LayoutParams(0, -2, 1f)); head.addView(hJuz, LinearLayout.LayoutParams(0, -2, 1f))
         inner.addView(head)
-        inner.addView(View(ctx).apply { setBackgroundColor(resources.getColor(R.color.gold, null)) }, LinearLayout.LayoutParams(-1, (1.2f * dp).toInt()).apply { topMargin = (4 * dp).toInt(); bottomMargin = (4 * dp).toInt() })
+        // ٢١ ديسمبر ٢٠٢٦ — الخط الذهبي بقى View مسمّى عشان نقدر نرفّعه في الأفقي.
+        val goldLine = View(ctx).apply { setBackgroundColor(resources.getColor(R.color.gold, null)) }
+        inner.addView(goldLine, LinearLayout.LayoutParams(-1, (1.2f * dp).toInt()).apply { topMargin = (4 * dp).toInt(); bottomMargin = (4 * dp).toInt() })
         // ١٥ ديسمبر ٢٠٢٦: سكرولر رأسي جوه پيجر أفقي بياكل السحب الأفقي على أجهزة كتير.
         // (أ) إلغاء الـnested scrolling بيمنعه ينضم لسلسلة اللمس،
         // (ب) الليسنر بيفكّ منع الاعتراض بمجرد ما الحركة تطلع أفقية، فالپيجر ياخدها.
@@ -1139,6 +1141,24 @@ class MushafFragment : Fragment() {
         val foot = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); gravity = Gravity.CENTER; setTextColor(resources.getColor(R.color.accent_text, null)); tag = "foot"; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
         // رقم الصفحة والشيب في سطر واحد: الشيب على الطرف جنب الرقم بدل ما ياخد سطر
         // كامل تحت كل صفحة (قرار: الفيتشر ظاهر، ومش بيطوّل كل صفحة في القائمة).
+        // ٢١ ديسمبر ٢٠٢٦ — قرار المدير: في الوضع الأفقي بس، عناصر الإطار (ترويسة السورة ·
+        // الخط الذهبي · اسم السورة · تذييل رقم الصفحة) بتصغر — **مش بتختفي**، المعلومات
+        // باقية — عشان ارتفاع النص يكبر ويبقى الإطار بنسبة الورقة وعرضه كافي للقراية.
+        // الرأسي ما بيتلمسش خالص.
+        if (resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) {
+            try {
+                hSura.textSize = 9f
+                hJuz.textSize = 9f
+                foot.textSize = 9f
+                (goldLine.layoutParams as? LinearLayout.LayoutParams)?.let {
+                    it.height = Math.max(1, dp.toInt())
+                    it.topMargin = dp.toInt()
+                    it.bottomMargin = dp.toInt()
+                    goldLine.layoutParams = it
+                }
+            } catch (e: Throwable) { CrashGuard.log(e) }
+        }
+
         // رقم الصفحة في نص عرض الصفحة بالظبط، والشيب يطفو فوقه على الشمال:
         // في المصحف المطبوع رقم الصفحة دايمًا في نص الهامش، وأي انزياح بيفضح إنها
         // مش مطبوعة. FrameLayout بيدي الاتنين نفس المساحة.
