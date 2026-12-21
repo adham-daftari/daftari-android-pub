@@ -152,10 +152,14 @@ class MushafLineView(ctx: Context) : View(ctx) {
         val saved = paint.textSize
         val wasBold = paint.isFakeBoldText
         paint.isFakeBoldText = true
-        var dSize = saved * 1.65f
+        // ٢١ ديسمبر ٢٠٢٦ — **٢٧px طلع بيلامس القوس.** قياس اللقطة: الفراغ فوق ٢px وتحت ٨px،
+        // والرقم من خانتين (١٤/١٥) بيلمس زخرفة الوردة على الجنبين. فنزلنا لـ**١٫٣٠** (≈٢١px)
+        // وسقف العرض **٠٫٧٠** من الخانة، والرقم بيتزحلق **٠٫٠٥ من الخانة لتحت** عشان يبقى
+        // متوسّط بصريًا (زخرفة الوردة فوق بتخلي مركز الحبر فوق مركز الوعاء).
+        var dSize = saved * 1.30f
         paint.textSize = dSize
         var dw = paint.measureText(d)
-        val maxW = slot * 0.86f
+        val maxW = slot * 0.70f
         if (dw > maxW && dw > 0f) {
             dSize *= maxW / dw
             paint.textSize = dSize
@@ -163,7 +167,7 @@ class MushafLineView(ctx: Context) : View(ctx) {
         }
         paint.getTextBounds(d, 0, d.length, roseRect)
         val inkMid = (roseRect.top + roseRect.bottom) / 2f
-        canvas.drawText(d, cx - dw / 2f, cy - inkMid, paint)
+        canvas.drawText(d, cx - dw / 2f, cy - inkMid + slot * 0.05f, paint)
         paint.textSize = saved
         paint.isFakeBoldText = wasBold
     }
