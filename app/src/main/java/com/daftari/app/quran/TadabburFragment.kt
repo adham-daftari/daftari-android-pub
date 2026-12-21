@@ -480,6 +480,12 @@ class TadabburFragment : Fragment() {
                 sb.append("\uFD3F").append(body).append(" ").append(ayah.toString()).append("\uFD3E")
                 sb.setSpan(android.text.style.ForegroundColorSpan(cHead), st, sb.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 sb.setSpan(android.text.style.StyleSpan(Typeface.BOLD), st, sb.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                // ٢١ ديسمبر ٢٠٢٦ — القوس المزخرف (U+FD3F/FD3E) كان بيتعرض بخط الواجهة
+                // العادي، فبيطلع قوس عادي رفيع «(…)» مش ﴿…﴾. الآية بتترسم بخط المصحف
+                // نفسه (أميري) اللي فيه الشكل المزخرف — زي صفحة الكتاب.
+                bold?.let { tf ->
+                    sb.setSpan(android.text.style.TypefaceSpan(tf), st, sb.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
             }
         }
         val tv = TextView(ctx).apply {
