@@ -81,6 +81,14 @@ jobs:
         with:
           gradle-version: '7.6.4'
 
+      # ٢١ ديسمبر ٢٠٢٦ — نفس جسور الـdebug: نسخة الـrelease كانت بتفشل على حارس
+      # المسارات (٧ مداخل جديدة) لأن الخطوة دي كانت ناقصة هنا بس.
+      - name: Apply placement delta (content lag)
+        run: python3 .github/scripts/apply_placement_delta.py
+
+      - name: Apply asset bridge (content lag)
+        run: python3 .github/scripts/apply_asset_bridge.py
+
       # ٢١ ديسمبر ٢٠٢٦ — **الفشل الصريح قبل أي بناء**: لو سر واحد ناقص، البناء يقف
       # برسالة اسمها، مش يبني release من غير توقيع ويسلّم نسخة مش هتركب.
       - name: Check signing secrets present
