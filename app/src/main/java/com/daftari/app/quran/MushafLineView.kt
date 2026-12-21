@@ -116,7 +116,11 @@ class MushafLineView(ctx: Context) : View(ctx) {
         // **بالكامل**، ومفيش سقف للفراغ. السقف ١٫٦× اللي كان هنا كان بيسيب فراغ في آخر
         // السطر، وده اللي المستخدم شايفه غلط. آخر سطر في الصفحة بس هو اللي بيفضل بطوله
         // الطبيعي ومتوسّط، زي المطبوع.
-        val gapMax = if (isLastLine) spaceW else Float.MAX_VALUE
+        // ٢١ ديسمبر ٢٠٢٦ — الافتراش الكامل على سطر ٤ كلمات بيسيب فراغ كبير بين «بسم» و«الله»
+        // (شافه صاحب التطبيق في صفحة ١). فالسطر القصير (٥ كلمات أو أقل) بيتوسّط بعرضه
+        // الطبيعي زي آخر سطر الصفحة، والباقي (٨–١٥ كلمة) بيفضل ممتد لعرض الصفحة.
+        val shortLine = n <= 5
+        val gapMax = if (isLastLine || shortLine) spaceW else Float.MAX_VALUE
         // رقمين بيتطبعوا في اللوج للفحص: القيم الفعلية للـpaint في الوضعين.
         if (!logged) {
             logged = true
@@ -128,7 +132,7 @@ class MushafLineView(ctx: Context) : View(ctx) {
         val used = sumWords + gap * (n - 1)
         // آخر سطر: بطوله الطبيعي ومتوسّط. الباقي: يبدأ من حد الصفحة (يمين في RTL)
         // فالسطر يخلص عند الحد التاني — افتراش كامل مش متوسّط.
-        val start = if (isLastLine && used < avail) (avail + used) / 2f else avail
+        val start = if ((isLastLine || shortLine) && used < avail) (avail + used) / 2f else avail
 
         var x = start
         for (i in drawn.indices) {
