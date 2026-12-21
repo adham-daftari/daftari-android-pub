@@ -57,9 +57,11 @@ object Qa489 {
     }
 
     /** صح/غلط: الموضع لازم يطابق، والرقم في حدود ±١ مقبول؟ لأ — الصفحة بالظبط. */
-    fun checkPage(a: Ask, answer: Int): Boolean = a.page == answer
+    fun checkPage(a: Ask, answer: Int): Boolean =
+        Qa489Quiz.checkPage(Qa489Quiz.Ask(Qa489Quiz.Item(a.sura, a.aya, a.page, a.spot), a.reversed), answer)
 
-    fun checkSpot(a: Ask, answer: String): Boolean = a.spot.trim() == answer.trim()
+    fun checkSpot(a: Ask, answer: String): Boolean =
+        Qa489Quiz.checkSpot(Qa489Quiz.Ask(Qa489Quiz.Item(a.sura, a.aya, a.page, a.spot), a.reversed), answer)
 
     fun stats(c: Context): Pair<Int, Int> {
         val st = Q.store(c, "q489")

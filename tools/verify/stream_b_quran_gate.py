@@ -497,6 +497,208 @@ for iid in ["QItm0580", "QItm0482", "QItm0437"]:
         b6.append(iid + " بلا اسم في labels")
     if not re.search(r'"' + iid + r'"\s*->', body):
         b6.append(iid + " بلا فرع في open()")
+
+# ── B36..B47 · فحوصات الدلتات ٩–١٤
+s6b = read(QURAN / "QuranBatch6.kt")
+s7b = read(QURAN / "QuranBatch7.kt")
+# ── B36..B37 · ٠٤٨٩ · ٠٠٨٤ · ٠٤٦١
+mods7 = {
+    "StreamBQ489Quiz.kt": ["fun make(", "fun checkPage(", "fun checkSpot(", "fun percent("],
+    "StreamBQ084Goals.kt": ["fun percent(", "fun daysLeft(", "fun finished("],
+    "StreamBQ461Stats.kt": ["fun words(", "fun letters(", "fun topWords(", "fun avgWordLen("],
+}
+missing7 = []
+for name, fns in mods7.items():
+    s = read(QURAN / name)
+    if not s:
+        missing7.append(name + " (مش موجود)")
+        continue
+    for fn in fns:
+        if fn not in s:
+            missing7.append(name + " بلا " + fn.strip())
+check("B36", not missing7, "وحدات الدفعة التاسعة " + str(missing7))
+
+b37 = []
+s3b = read(QURAN / "QuranItmBatch3.kt")
+if "Qa489Quiz.checkPage(" not in s3b:
+    b37.append("٠٤٨٩ التصحيح مش من الوحدة")
+if "Qa084Goals.daysLeft(" not in s082:
+    b37.append("٠٠٨٤ الأيام المتبقية مش من الوحدة")
+s2b = read(QURAN / "QuranItmBatch2.kt")
+if "Qa461Stats.topWords(" not in s2b:
+    b37.append("٠٤٦١ الإحصاءات مش من الوحدة")
+if "Qa461Stats.avgWordLen(" not in s2b:
+    b37.append("٠٤٦١ متوسط الطول مش من الوحدة")
+check("B37", not b37, "٠٤٨٩ + ٠٠٨٤ + ٠٤٦١ مربوطين " + str(b37))
+
+# ── B38..B39 · ٠٠١٤ التباين · ٠١٧٣ تحضير الدرس
+b38 = []
+s014 = read(QURAN / "StreamBQ014Contrast.kt")
+for fn in ["fun channel(", "fun luminance(", "fun ratio(", "fun passesAA(", "fun label("]:
+    if fn not in s014:
+        b38.append("StreamBQ014Contrast.kt بلا " + fn.strip())
+s173 = read(QURAN / "StreamBQ173Lesson.kt")
+for fn in ["fun validate(", "fun export(", "fun filled("]:
+    if fn not in s173:
+        b38.append("StreamBQ173Lesson.kt بلا " + fn.strip())
+s6b = read(QURAN / "QuranBatch6.kt")
+if "Qa014Contrast.ratio(" not in s6b:
+    b38.append("٠٠١٤ التباين مش من الوحدة")
+if "Qa014Contrast.passesAA(" not in s6b:
+    b38.append("٠٠١٤ الحكم مش من الوحدة")
+if "Qa173Lesson.export(" not in s7b:
+    b38.append("٠١٧٣ التصدير مش من الوحدة")
+check("B38", not b38, "٠٠١٤ + ٠١٧٣ " + str(b38))
+
+t11 = read(ROOT / "app/src/test/java/com/daftari/app/StreamBQuranTest11.kt")
+b39 = []
+if not t11:
+    b39.append("ملف تست الدفعة العاشرة مش موجود")
+for obj in ["Qa014Contrast", "Qa173Lesson"]:
+    if obj not in t11:
+        b39.append("مفيش تست لـ" + obj)
+if "blackOnWhiteIsTwentyOneToOne" not in t11:
+    b39.append("مفيش تست للمرجع ٢١:١")
+if len(re.findall(r"@Test\b", t11)) < 8:
+    b39.append("عدد التستات أقل من ٨")
+check("B39", not b39, "تست الدفعة العاشرة " + str(b39))
+
+# ── B40 · «آية» ما تتكسرش: المسافة غير الفاصلة في الكود مش في التعليق
+b40 = []
+nbsp = read(ROOT / "app/src/main/java/com/daftari/app/Nbsp.kt")
+if "fun join(" not in nbsp:
+    b40.append("Nbsp.kt مش موجود أو بلا join")
+if "u00A0" not in nbsp:
+    b40.append("Nbsp.kt مش فيه U+00A0")
+ac = read(ROOT / "app/src/main/java/com/daftari/app/ArCount.kt")
+if "Nbsp.join(" not in ac:
+    b40.append("ArCount.count لسه بيوصل بمسافة عادية")
+if re.search(r'num\s*\+\s*" "\s*\+', ac):
+    b40.append("ArCount فيه وصل بمسافة عادية")
+check("B40", not b40, "المسافة غير الفاصلة " + str(b40))
+
+# ── B41 · أرقام الحوارات لاتينية (قاعدة صاحب التطبيق)
+b41 = []
+mf = read(ROOT / "app/src/main/java/com/daftari/app/quran/MushafFragment.kt")
+i41 = mf.find("private fun showEditionInfo(")
+if i41 < 0:
+    b41.append("showEditionInfo مش موجودة")
+else:
+    seg = mf[i41:i41 + 2600]
+    if 'U.digits(e.optInt("ayah_count", 0).toString(), false)' not in seg:
+        b41.append("عدد الآيات مش مثبّت لاتيني")
+    if 'U.digits(e.optInt("page_count", 0).toString(), false)' not in seg:
+        b41.append("عدد الصفحات مش مثبّت لاتيني")
+    if re.search(r'U\.digits\(e\.optInt\("[a-z_]+", 0\)\.toString\(\)\)', seg):
+        b41.append("لسه فيه U.digits من غير تثبيت")
+check("B41", not b41, "أرقام ⓘ " + str(b41))
+
+# ── B42 · مفيش طبعة تختفي من المنتقي
+b42 = []
+i42 = mf.find("private fun pickRiwayah(")
+if i42 < 0:
+    b42.append("pickRiwayah مش موجودة")
+else:
+    seg42 = mf[i42:i42 + 1400]
+    if "has_printed_lines\", false) }" in seg42:
+        b42.append("لسه بتفلتر الطبعات غير المطبوعة")
+    if "أسطرهاش محسوبة" not in seg42:
+        b42.append("مفيش لابل «أسطرهاش محسوبة»")
+    if "val list = catalog()" not in seg42:
+        b42.append("القايمة مش من الكتالوج كله")
+check("B42", not b42, "كل الطبعات في المنتقي " + str(b42))
+
+# ── B43 · تقرير فهرس الروايات بيتشغّل في CI
+b43 = []
+wf = read(ROOT / ".github/workflows/unit-tests.yml")
+if "riwayat_catalog_report.py" not in wf:
+    b43.append("unit-tests.yml مش بيشغّل تقرير فهرس الروايات")
+rep = ROOT / "tools/verify/riwayat_catalog_report.py"
+if not rep.exists():
+    b43.append("سكربت التقرير مش موجود")
+check("B43", not b43, "تقرير الكتالوج في CI " + str(b43))
+
+# ── B44 · ميزانية الحفظ (٠٣٤): مجموع الأقسام = الطاقة، والنسب متطّبعة
+b44 = []
+q6 = read(QURAN / "QuranBatch6.kt")
+bud = read(QURAN / "StreamBQ034Budget.kt")
+for fn in ["fun normalize(", "fun split(", "fun daysPerJuz("]:
+    if fn not in bud:
+        b44.append("StreamBQ034Budget.kt بلا " + fn.strip())
+if "Qa034Budget.split(" not in q6:
+    b44.append("٠٣٤ مش بياخد القسمة من الوحدة")
+if re.search(r'totalAyahs \* newPct / 100', q6):
+    b44.append("٠٣٤ لسه بيقسم بنفسه")
+check("B44", not b44, "ميزانية الحفظ " + str(b44))
+
+# ── B45 · دورة الحافظ (٠٣٠): صف لكل يوم
+b45 = []
+cyc = read(QURAN / "StreamBQ030Cycle.kt")
+for fn in ["fun perDay(", "fun plan("]:
+    if fn not in cyc:
+        b45.append("StreamBQ030Cycle.kt بلا " + fn.strip())
+if "Qa030Cycle.plan(" not in q6:
+    b45.append("٠٣٠ مش بيرسم من الوحدة")
+if re.search(r'while \(cur <= total', q6):
+    b45.append("٠٣٠ لسه بيلف على الصفحات مش على الأيام")
+t12 = read(ROOT / "app/src/test/java/com/daftari/app/StreamBQuranTest12.kt")
+if not t12:
+    b45.append("تست الدفعة ١٢ مش موجود")
+if "oldFormulaLostOneAyah" not in t12:
+    b45.append("مفيش تست للصيغة القديمة (ميزانية)")
+if "oldPlanDroppedADay" not in t12:
+    b45.append("مفيش تست للصيغة القديمة (دورة)")
+check("B45", not b45, "دورة الحافظ + تستاتها " + str(b45))
+
+# ── B46 · مؤقت التركيز (٠٥): ملي ثانية، بلا سالب
+b46 = []
+tm = read(QURAN / "StreamBQ005Timer.kt")
+for fn in ["fun elapsedMs(", "fun format(", "fun savedSeconds(", "fun saveable("]:
+    if fn not in tm:
+        b46.append("StreamBQ005Timer.kt بلا " + fn.strip())
+q5 = read(QURAN / "QuranBatch5.kt")
+if "Qa005Timer.elapsedMs(" not in q5:
+    b46.append("٠٥ لسه بيحسب لوحده")
+if re.search(r'baseSec', q5):
+    b46.append("٠٥ لسه بيقرّب لثواني (baseSec)")
+check("B46", not b46, "مؤقت التركيز " + str(b46))
+
+# ── B47 · نتيجة الاختبار (١٣/١٤): النجاح بعدد الإجابات، والسجل بيتطبّق
+b47 = []
+qz = read(QURAN / "StreamBQ014Quiz.kt")
+for fn in ["fun neededCorrect(", "fun isPass(", "fun percent(", "fun remainingSec(", "fun expired(", "fun wrongIndices("]:
+    if fn not in qz:
+        b47.append("StreamBQ014Quiz.kt بلا " + fn.strip())
+if "Qa014Quiz.percent(" not in q5:
+    b47.append("١٣ لسه بيحسب النسبة لوحده")
+if "Qa014Quiz.isPass(" not in q5:
+    b47.append("١٣ لسه بيقارن النسبة المعروضة")
+if 'q14_log' not in q5:
+    b47.append("مفتاح السجل ما بيتطبّقش")
+t13 = read(ROOT / "app/src/test/java/com/daftari/app/StreamBQuranTest13.kt")
+if not t13:
+    b47.append("تست الدفعة ١٣ مش موجود")
+if "oldSecondTruncationLostTime" not in t13:
+    b47.append("مفيش تست للصيغة القديمة (مؤقت)")
+check("B47", not b47, "نتيجة الاختبار + المؤقت " + str(b47))
+
+# ── B48 · خصائص الاختبار بتتطبّق (وقت · مراجعة الغلط) وما بتوعدش بلا بيانات
+b48 = []
+q5b = read(QURAN / "QuranBatch5.kt")
+if "private fun startTicker(" not in q5b:
+    b48.append("مفيش عدّاد وقت في الشاشة")
+if "Qa014Quiz.expired(" not in q5b:
+    b48.append("الوقت مش بيتطبّق")
+if "startTicker(c, limit, tv)" not in q5b:
+    b48.append("العدّاد مش موصول بكارت السؤال")
+if 'q14_review' not in q5b:
+    b48.append("مراجعة الغلط مش بتتقرا")
+if "wrongQs.add(" not in q5b:
+    b48.append("الغلط مش بيتسجل للمراجعة")
+if 'q14_exp' in q5b:
+    b48.append("مفتاح «شرح الإجابة» لسه موجود وهو بلا بيانات")
+check("B48", not b48, "خصائص الاختبار " + str(b48))
+
 check("B6", not b6, "مسارات البنود التلاتة " + str(b6))
 
 # ── B7 · ملفات مشتركة صفر

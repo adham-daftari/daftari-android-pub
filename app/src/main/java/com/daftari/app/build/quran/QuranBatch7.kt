@@ -202,17 +202,12 @@ class QItm0173 : Fragment() {
         B4.footer(c, col, "التحضير محلي · التصدير بيمرّ من مشاركة النظام")
     }
 
-    private fun export(o: JSONObject): String {
-        val sb = StringBuilder()
-        sb.append("تحضير درس").append('\n')
-        sb.append("المادة: ").append(o.optString("subject")).append('\n')
-        sb.append("التاريخ: ").append(o.optString("ts")).append('\n')
-        sb.append("الهدف: ").append(o.optString("goal")).append('\n')
-        sb.append("الوسائل: ").append(o.optString("tools")).append('\n')
-        sb.append("الخطوات: ").append(o.optString("steps")).append('\n')
-        sb.append("التقويم: ").append(o.optString("eval"))
-        return sb.toString()
-    }
+    private fun export(o: JSONObject): String = Qa173Lesson.export(
+        Qa173Lesson.Lesson(
+            o.optString("subject"), o.optString("ts"), o.optString("goal"),
+            o.optString("tools"), o.optString("steps"), o.optString("eval")
+        )
+    )
 
     private fun askForm(o: JSONObject?) {
         val c = requireContext()

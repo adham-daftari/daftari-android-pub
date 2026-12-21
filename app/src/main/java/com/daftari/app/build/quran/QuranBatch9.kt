@@ -600,10 +600,11 @@ object Qa084 {
     }
 
     /** الأيام المتوقعة بسرعة الخطوات الحالية — قسمة، مش تقدير من عندي. */
-    fun daysLeft(o: JSONObject): Int {
-        val left = (o.optInt("s", 1) - o.optInt("d", 0)).coerceAtLeast(0)
-        return (left + o.optInt("per", 1) - 1) / o.optInt("per", 1)
-    }
+    fun daysLeft(o: JSONObject): Int =
+        Qa084Goals.daysLeft(o.optInt("d", 0), o.optInt("s", 1), o.optInt("per", 1))
+
+    /** النسبة ٪ من الخطوات المنجزة (٠ لو الهدف بلا خطوات). */
+    fun percent(o: JSONObject): Int = Qa084Goals.percent(o.optInt("d", 0), o.optInt("s", 1))
 }
 
 class Quran084 : Fragment() {

@@ -412,23 +412,8 @@ class Quran34 : Fragment() {
 class QItm0014 : Fragment() {
     private lateinit var col: LinearLayout
 
-    private fun chan(v: Int): Double {
-        val s = v / 255.0
-        return if (s <= 0.03928) s / 12.92 else Math.pow((s + 0.055) / 1.055, 2.4)
-    }
-
-    private fun lum(color: Int): Double {
-        val r = chan((color shr 16) and 0xFF)
-        val g = chan((color shr 8) and 0xFF)
-        val b = chan(color and 0xFF)
-        return 0.2126 * r + 0.7152 * g + 0.0722 * b
-    }
-
-    private fun ratio(a: Int, b: Int): Double {
-        val la = lum(a); val lb = lum(b)
-        val hi = Math.max(la, lb); val lo = Math.min(la, lb)
-        return (hi + 0.05) / (lo + 0.05)
-    }
+    // معادلة WCAG في `Qa014Contrast` — عشان الرقم اللي بيتكتب على الشاشة يبقى متحقق.
+    private fun ratio(a: Int, b: Int): Double = Qa014Contrast.ratio(a, b)
 
     private fun reload() {
         val c = requireContext(); col.removeAllViews()
@@ -447,7 +432,7 @@ class QItm0014 : Fragment() {
         )
         pairs.forEach { (label, bg, fg) ->
             val r = ratio(bg, fg)
-            val pass = r >= 4.5
+            val pass = Qa014Contrast.passesAA(fg, bg)
             B4.hr(c, s, 3, 3)
             B4.row(c, s, label, if (pass) "يكفي لنص عادي (AA)" else "يكفي للنص الكبير بس",
                 B4.text(c, Q2.t(c, String.format(java.util.Locale.US, "%.2f", r)) + ":1", 12.5f,

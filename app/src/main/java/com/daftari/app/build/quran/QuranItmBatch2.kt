@@ -90,32 +90,18 @@ object Qa461 {
 
     const val ARABIC = "ابتثجحخدذرزسشصضطظعغفقكلمنهويىءأإآؤئة"
 
-    fun bare(s: String): String {
-        val sb = StringBuilder()
-        for (ch in s) if (ch.code !in 0x064B..0x065F && ch.code != 0x0670 && ch.code != 0x0640) sb.append(ch)
-        return sb.toString().trim()
-    }
+    // القواعد كلها في `Qa461Stats` عشان تتقاس (التعادل بيتحسم بأول ظهور، مش بترتيب HashMap).
+    fun bare(s: String): String = Qa461Stats.bare(s)
 
-    fun words(text: String): List<String> = text.split(' ', '\n', '\t', '،', '.', 'ۖ', 'ۗ', 'ۘ', 'ۙ', 'ۚ')
-        .map { bare(it) }.filter { it.isNotBlank() }
+    fun words(text: String): List<String> = Qa461Stats.words(text)
 
-    fun letters(text: String): Map<Char, Int> {
-        val m = HashMap<Char, Int>()
-        for (ch in text) if (ARABIC.indexOf(ch) >= 0) m[ch] = (m[ch] ?: 0) + 1
-        return m
-    }
+    fun letters(text: String): Map<Char, Int> = Qa461Stats.letters(text)
 
-    fun topWords(text: String, n: Int): List<Pair<String, Int>> =
-        words(text).groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.take(n).map { it.key to it.value }
+    fun topWords(text: String, n: Int): List<Pair<String, Int>> = Qa461Stats.topWords(text, n)
 
-    fun topLetters(text: String, n: Int): List<Pair<Char, Int>> =
-        letters(text).entries.sortedByDescending { it.value }.take(n).map { it.key to it.value }
+    fun topLetters(text: String, n: Int): List<Pair<Char, Int>> = Qa461Stats.topLetters(text, n)
 
-    fun avgWordLen(text: String): Double {
-        val w = words(text)
-        if (w.isEmpty()) return 0.0
-        return w.sumOf { it.length }.toDouble() / w.size
-    }
+    fun avgWordLen(text: String): Double = Qa461Stats.avgWordLen(text)
 }
 
 class Quran461 : Fragment() {

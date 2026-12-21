@@ -316,19 +316,18 @@ class Quran05 : Fragment() {
     private val kinds = listOf("دراسة", "قراءة", "حفظ", "مراجعة")
     private val h = android.os.Handler(android.os.Looper.getMainLooper())
     private var running = false
-    private var baseSec = 0L
+    // ٢١ ديسمبر ٢٠٢٦ — الحساب بالملي ثانية في `Qa005Timer`: الإيقاف كان بيقرّب لثانية
+    // كاملة فتضيع كسور كل مرة، والساعة لما ترجع لورا كانت بتخلي المؤقت سالب.
+    private var baseMs = 0L
     private var startedAt = 0L
     private var clock: android.widget.TextView? = null
 
-    private fun elapsed(): Long = baseSec + if (running) (System.currentTimeMillis() - startedAt) / 1000L else 0L
+    private fun elapsed(): Long =
+        Qa005Timer.elapsedMs(baseMs, startedAt, System.currentTimeMillis(), running)
 
     private fun tick() {
         val tv = clock ?: return
-        val s = elapsed()
-        val mm = s / 60
-        val ss = s % 60
-        val txt = (if (mm < 10) "0" else "") + mm + ":" + (if (ss < 10) "0" else "") + ss
-        tv.text = Q2.t(tv.context, txt)
+        tv.text = Q2.t(tv.context, Qa005Timer.format(elapsed()))
     }
 
     private fun reload() {
@@ -351,18 +350,18 @@ class Quran05 : Fragment() {
         val row = B4.hrow(c).apply { setPadding(0, B4.dp(c, 10), 0, 0) }
         B4.addW(row, B4.button(c, if (running) "إيقاف مؤقت" else "ابدأ") {
             if (running) {
-                baseSec = elapsed(); running = false; h.removeCallbacksAndMessages(null); reload()
+                baseMs = elapsed(); running = false; h.removeCallbacksAndMessages(null); reload()
             } else {
                 startedAt = System.currentTimeMillis(); running = true; schedule(); reload()
             }
         }, 1f)
         B4.addW(row, B4.button(c, "إنهاء وتسجيل", filled = false) {
-            val sec = elapsed()
-            if (sec < 5) { Q2.say(requireContext(), "جلسة قصيرة", "أقل من 5 ثواني مش جلسة. ابدأ من جديد."); return@button }
+            val ms = elapsed()
+            if (!Qa005Timer.saveable(ms)) { Q2.say(requireContext(), "جلسة قصيرة", "أقل من 5 ثواني مش جلسة. ابدأ من جديد."); return@button }
             Q2.store(requireContext(), "q05").add(
-                Q2.o("kind" to kinds[kind], "sec" to sec, "day" to Q2.today())
+                Q2.o("kind" to kinds[kind], "sec" to Qa005Timer.savedSeconds(ms), "day" to Q2.today())
             )
-            running = false; baseSec = 0L; h.removeCallbacksAndMessages(null); reload()
+            running = false; baseMs = 0L; startedAt = 0L; h.removeCallbacksAndMessages(null); reload()
         }, 1f)
         s.addView(row)
 
@@ -511,6 +510,10 @@ class Quran13 : Fragment() {
     private var right = 0
     private var picked = -1
     private var over = false
+    // ٢١ ديسمبر ٢٠٢٦ — «الوقت» و«مراجعة الغلط» كانوا بيتحفظوا وما بيتطبّقوش.
+    private var roundStart = 0L
+    private var ticker: android.os.Handler? = null
+    private val wrongQs = ArrayList<Item>()
 
     private fun countSetting(c: Context): Int = W.get(c, "q14_count", "10").toIntOrNull() ?: 10
     private fun secsSetting(c: Context): Int = W.get(c, "q14_secs", "0").toIntOrNull() ?: 0
@@ -571,6 +574,7 @@ class Quran13 : Fragment() {
             return
         }
         items = bank; at = 0; right = 0; picked = -1; over = false
+        wrongQs.clear(); roundStart = System.currentTimeMillis()
         reload()
     }
 
@@ -595,6 +599,13 @@ class Quran13 : Fragment() {
             card.addView(B4.text(c, q.q, 16f, B4.ink(c, B4.Pal.NEW), bold = true).apply {
                 setPadding(0, B4.dp(c, 8), 0, B4.dp(c, 8))
             })
+            // ٢١ ديسمبر ٢٠٢٦ — عدّاد ظاهر: خيار «الوقت» كان في الإعدادات وما كانش بيتطبّق.
+            val limit = secsSetting(c)
+            if (limit > 0) {
+                val tv = B4.text(c, "", 13f, B4.muted(c))
+                card.addView(tv)
+                startTicker(c, limit, tv)
+            } else stopTicker()
             q.opts.forEachIndexed { i, opt ->
                 val isOk = i == q.ok
                 val col2 = when {
@@ -610,7 +621,7 @@ class Quran13 : Fragment() {
                     setOnClickListener {
                         if (picked >= 0) return@setOnClickListener
                         picked = i
-                        if (isOk) right++
+                        if (isOk) right++ else wrongQs.add(q)
                         reload()
                     }
                 }.also { v -> v.layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 6) } })
@@ -626,13 +637,26 @@ class Quran13 : Fragment() {
         }
         if (over) {
             val total = items.size
-            val pct = if (total > 0) right * 100 / total else 0
+            // ٢١ ديسمبر ٢٠٢٦ — النسبة بتقريب نص-لفوق، والنجاح على عدد الإجابات المطلوب
+            // (`Qa014Quiz`)، مش على النسبة المعروضة بعد التقريب لتحت.
+            val pct = Qa014Quiz.percent(right, total)
+            val passed = Qa014Quiz.isPass(right, total, passSetting(c))
             val res = Q.section(c, col, "النتيجة", "من الجولة الأخيرة", "★")
             Q.kv(c, res, "صح", Q2.n(c, right), bold = true, color = B4.ok(c))
             Q.kv(c, res, "من", Q2.n(c, total), bold = true)
             Q.kv(c, res, "النسبة", Q2.n(c, pct) + "%", bold = true, color = B4.gold(c))
-            Q.kv(c, res, "النجاح", if (pct >= passSetting(c)) "ناجح" else "محتاج مراجعة", bold = true,
-                color = if (pct >= passSetting(c)) B4.ok(c) else B4.bad(c))
+            Q.kv(c, res, "المطلوب", Q2.n(c, Qa014Quiz.neededCorrect(total, passSetting(c))) + " صح من " + Q2.n(c, total), bold = true)
+            if (W.get(c, "q14_review", "1") != "0") {
+                if (wrongQs.isEmpty()) Q.note(c, res, "مفيش غلط في الجولة دي.")
+                else {
+                    Q.note(c, res, "راجع الغلط (" + Q2.n(c, wrongQs.size) + "):")
+                    wrongQs.forEach { w ->
+                        Q.note(c, res, "• " + w.q + " — الصح: " + w.opts[w.ok] + " · المصدر: " + w.src)
+                    }
+                }
+            }
+            Q.kv(c, res, "النجاح", if (passed) "ناجح" else "محتاج مراجعة", bold = true,
+                color = if (passed) B4.ok(c) else B4.bad(c))
         }
         val log = Q.section(c, col, "السجل", "آخر الجولات", "☰")
         val hist = Q2.store(c, "q13log").list()
@@ -645,9 +669,36 @@ class Quran13 : Fragment() {
         B4.footer(c, col, "الأسئلة من بيانات المصحف أو من بنكك — والإجابة الصح معلَّمة بمصدرها")
     }
 
+    /** عدّاد ظاهر كل ثانية، ولما يخلص الوقت الجولة بتتقفل وبتتحسب. */
+    private fun startTicker(c: Context, limitSec: Int, tv: android.widget.TextView) {
+        stopTicker()
+        val h = android.os.Handler(android.os.Looper.getMainLooper())
+        ticker = h
+        val run = object : Runnable {
+            override fun run() {
+                val el = ((System.currentTimeMillis() - roundStart) / 1000L).toInt()
+                val left = Qa014Quiz.remainingSec(limitSec, el) ?: 0
+                tv.text = Q2.t(tv.context, "الباقي " + Q2.n(tv.context, left) + " ثانية")
+                if (Qa014Quiz.expired(limitSec, el)) { stopTicker(); finish(c); return }
+                h.postDelayed(this, 1000L)
+            }
+        }
+        h.post(run)
+    }
+
+    private fun stopTicker() {
+        ticker?.removeCallbacksAndMessages(null)
+        ticker = null
+    }
+
     private fun finish(c: Context) {
         over = true
-        Q2.store(c, "q13log").add(Q2.o("type" to types[type], "right" to right, "total" to items.size, "day" to Q2.today()))
+        stopTicker()
+        // ٢١ ديسمبر ٢٠٢٦ — مفتاح «السجل» في خصائص الاختبار كان بيتحفظ وما بيتقراش،
+        // فكل جولة كانت بتتسجل رغم إن المستخدم قافله.
+        if (W.get(c, "q14_log", "1") != "0") {
+            Q2.store(c, "q13log").add(Q2.o("type" to types[type], "right" to right, "total" to items.size, "day" to Q2.today()))
+        }
         reload()
     }
 
@@ -667,6 +718,11 @@ class Quran13 : Fragment() {
             )
             Q2.say(c, "اتحفظ", "السؤال دخل البنك بمصدره."); reload()
         }
+    }
+
+    override fun onDestroyView() {
+        stopTicker()
+        super.onDestroyView()
     }
 
     override fun onCreateView(i: LayoutInflater, p: ViewGroup?, s: android.os.Bundle?): View {
@@ -708,8 +764,10 @@ class Quran14 : Fragment() {
         })
 
         val t = Q.section(c, col, "المراجعة والشرح", "بتظهر بعد كل سؤال", "☑")
-        toggle(c, t, "مراجعة الغلط", "q14_review", "بعد الجولة تتعرض الأسئلة الغلط بس")
-        toggle(c, t, "شرح الإجابة", "q14_exp", "سطر توضيحي مع الإجابة الصح")
+        toggle(c, t, "مراجعة الغلط", "q14_review", "بعد الجولة تتعرض الأسئلة الغلط مع الصح والمصدر")
+        // ٢١ ديسمبر ٢٠٢٦ — «شرح الإجابة» اتشال: البنك مفيهوش نص شرح لكل سؤال، فالمفتاح
+        // كان بيوعد بحاجة الشاشة ما تقدرش تعملها. اللي مش موجود ما بيتوعّدش بيه.
+        Q.note(c, t, "شرح الإجابة مش في البنك (مفيش نص شرح لكل سؤال)، فالمفتاح اتشال بدل ما يفضل بيوعد.")
         toggle(c, t, "المرجع", "q14_ref", "مصدر كل سؤال يظهر تحت إجابته")
         toggle(c, t, "السجل", "q14_log", "كل جولة تتحفظ في سجل النتائج")
 
