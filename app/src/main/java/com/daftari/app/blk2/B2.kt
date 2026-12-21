@@ -1,5 +1,7 @@
 package com.daftari.app.blk2
 
+import com.daftari.app.ui.design.DesignTokens
+
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
@@ -34,20 +36,20 @@ object B2 {
     // ——— رموز الألوان من res/values/colors.xml ———
     // الشاشات دي بتاخد ألوانها من نفس رموز المشروع (c_*)، مفيش قيمة لون جديدة هنا.
     // القيم بتتحمّل مرة واحدة من الريسورس في `load()` اللي بيندا من `screen()`.
-    @JvmField var BG = com.daftari.app.ui.design.DesignTokens.BG
-    @JvmField var CARD = com.daftari.app.ui.design.DesignTokens.CARD
-    @JvmField var CARD_EDGE = 0xFFE8E1D4.toInt()
-    @JvmField var CARD_IN = 0xFFD9D1C1.toInt()
-    @JvmField var INK = 0xFF1B2430.toInt()
-    @JvmField var MUTED = 0xFF6B7280.toInt()
+    @JvmField var BG = DesignTokens.BG
+    @JvmField var CARD = DesignTokens.CARD
+    @JvmField var CARD_EDGE = DesignTokens.CREAM2.toInt()
+    @JvmField var CARD_IN = DesignTokens.CREAM2.toInt()
+    @JvmField var INK = DesignTokens.INK.toInt()
+    @JvmField var MUTED = DesignTokens.INK2.toInt()
     @JvmField var TITLE = 0xFFF8F1E0.toInt()
-    @JvmField var SUB = 0xFF9FB6C2.toInt()
-    @JvmField var GOLD = com.daftari.app.ui.design.DesignTokens.GOLD
-    @JvmField var NAVY = com.daftari.app.ui.design.DesignTokens.LAPIS
-    @JvmField var TRACK = 0xFFE8E1D4.toInt()
-    @JvmField var TRACK_OFF = 0xFFD9D1C1.toInt()
-    @JvmField var DIV = 0xFFE8E1D4.toInt()
-    @JvmField var CHIP = 0xFFD9D1C1.toInt()
+    @JvmField var SUB = DesignTokens.MUTE.toInt()
+    @JvmField var GOLD = DesignTokens.GOLD
+    @JvmField var NAVY = DesignTokens.LAPIS
+    @JvmField var TRACK = DesignTokens.CREAM2.toInt()
+    @JvmField var TRACK_OFF = DesignTokens.CREAM2.toInt()
+    @JvmField var DIV = DesignTokens.CREAM2.toInt()
+    @JvmField var CHIP = DesignTokens.CREAM2.toInt()
     private var loaded = false
 
     /** يحمّل رموز الألوان من الريسورس (نفس مفاتيح الثيم، فالوضع الليلي بيتغيّر معاها). */
@@ -396,7 +398,7 @@ object B2 {
             background = round(ctx, Color.TRANSPARENT, 33, 1, 0x33A8B0C4)
             layoutParams = LinearLayout.LayoutParams(dp(ctx, 66), dp(ctx, 66))
         }
-        ring.addView(Glyph(ctx, kind, 0xFF8E97AC.toInt()).apply {
+        ring.addView(Glyph(ctx, kind, DesignTokens.MUTE.toInt()).apply {
             layoutParams = FrameLayout.LayoutParams(dp(ctx, 26), dp(ctx, 26), Gravity.CENTER)
         })
         col.addView(ring)

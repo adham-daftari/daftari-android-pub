@@ -10,7 +10,9 @@
     الألوان القديمة في colors.xml سايبينها لأن شاشات قديمة لسه بتستخدمها؛ الجديدة بتقرا من هنا.
 -->
 <resources>
-    <color name="c_bg">#0A1224</color>
+    <!-- ٢١ ديسمبر ٢٠٢٦ — الداكن بقى أخضر-مزرق زي صور المستخدم المرجعية، مش أزرق-أسود. -->
+    <color name="c_bg">#061115</color>
+    <color name="c_header">#153037</color>
     <color name="c_card">#F8F1E0</color>
     <color name="c_cream">#F8F1E0</color>
     <color name="c_cream2">#EFE3C9</color>

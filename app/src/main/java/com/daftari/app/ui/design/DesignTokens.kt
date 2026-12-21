@@ -16,7 +16,10 @@ import com.daftari.app.R
  * LAPIS 9.9:1 · GOLD_DIM 4.4:1. يعني LAPIS وGOLD_DIM ألوان كروت مش نصوص على الكحلي.
  */
 object DesignTokens {
-    @ColorInt val BG = 0xFF0A1224.toInt()
+    // ٢١ ديسمبر ٢٠٢٦ — قرار صاحب التطبيق بصوره المرجعية: الداكن **أخضر مزرق** مش أزرق-أسود.
+    // القيم مقيسة من صوره: خلفية الصفحة #061115 · الهيدر #153037 · الكارت #F6F0E0 (≈ CREAM).
+    @ColorInt val BG = 0xFF061115.toInt()
+    @ColorInt val HEADER = 0xFF153037.toInt()
     @ColorInt val CARD = 0xFFF8F1E0.toInt()
     @ColorInt val CREAM = 0xFFF8F1E0.toInt()
     @ColorInt val CREAM2 = 0xFFEFE3C9.toInt()
