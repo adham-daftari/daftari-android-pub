@@ -688,6 +688,27 @@ class MushafFragment : Fragment() {
         val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG)
         if (face != null) paint.typeface = face
 
+        // ٢١ ديسمبر ٢٠٢٦ — قياس تمديد السطر بالحرف (محور SCLX) — بيستخدم paint مستقل
+        // عشان ما يغيّرش حالة الـpaint بتاع الـfit.
+        val stPaint = TextPaint(TextPaint.ANTI_ALIAS_FLAG)
+        if (face != null) stPaint.typeface = face
+        fun stretchFor(ws: List<String>, px: Float): Float {
+            try {
+                if (AyahMarkers.isDecorative(ws)) return 100f
+                stPaint.textSize = px
+                val target = w.toFloat()
+                if (MushafLineView.measureAt(stPaint, ws, 200f) <= target) return 200f
+                if (MushafLineView.measureAt(stPaint, ws, 50f) >= target) return 50f
+                var lo = 50f
+                var hi = 200f
+                repeat(12) {
+                    val mid = (lo + hi) / 2f
+                    if (MushafLineView.measureAt(stPaint, ws, mid) < target) lo = mid else hi = mid
+                }
+                return (lo + hi) / 2f
+            } catch (e: Throwable) { CrashGuard.log(e); return 100f }
+        }
+
         // قنبل ملهاش أسطر مطبوعة: الأسطر بتيجي كتيار كلمات واحد وبتتقطّع بالقياس.
         val stream: List<String>? = if (riwayah?.hasPrintedLines == false) lines.firstOrNull() else null
 
@@ -821,15 +842,18 @@ class MushafFragment : Fragment() {
                 })
                 continue
             }
+            // ٢١ ديسمبر ٢٠٢٦ — تمديد بالحرف: لكل سطر قيمة `SCLX` بتوصّله عرض الصفحة
+            // بالظبط (بحث ثنائي ٥٠–٢٠٠، تسامح ~١٪). آخر سطر بيتساب طبيعي ومتوسّط.
+            val stretch = if (idx == display.size - 1) 100f else stretchFor(l, px)
             val lv = MushafLineView(ctx())
             // ٢٠ ديسمبر ٢٠٢٦ — التمديد بين الكلمات بس في الوضعين (شوف allowKashida):
             // الكشيدة جوه الكلمة بتتقري كأن الحروف اتفصلت، والقياس ورّى العيب في
             // الطولي والعرض الاتنين مش في الافتراش بس.
             lv.allowKashida = false
-            lv.setLine(l, px, face, ink, idx == display.size - 1)
+            lv.setLine(l, px, face, ink, idx == display.size - 1, stretch)
             if (idx < 2) android.util.Log.e("DAFTARI_LINE_STRETCH",
                 "page=" + page + " line=" + idx + " spread=" + (if (isSpread()) 1 else 0) +
-                " kashida_allowed=" + lv.allowKashida + " words=" + l.size +
+                " kashida_allowed=" + lv.allowKashida + " sclx=" + Math.round(stretch) + " words=" + l.size +
                 " first=[" + l.firstOrNull() + "]")
             box.addView(lv, LinearLayout.LayoutParams(-1, -2))
         }

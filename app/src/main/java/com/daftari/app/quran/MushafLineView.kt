@@ -53,12 +53,16 @@ class MushafLineView(ctx: Context) : View(ctx) {
     /** لوج مرة واحدة لكل View — القيم الفعلية للـpaint (letterSpacing/textScaleX). */
     private var logged = false
 
-    fun setLine(newWords: List<String>, sizePx: Float, face: Typeface?, color: Int, lastLine: Boolean = false) {
+    fun setLine(newWords: List<String>, sizePx: Float, face: Typeface?, color: Int, lastLine: Boolean = false,
+                stretch: Float = 100f) {
         words = newWords
         isLastLine = lastLine
         paint.textSize = sizePx
         if (face != null) paint.typeface = face
         paint.color = color
+        // ٢١ ديسمبر ٢٠٢٦ — قرار صاحب التطبيق: السطر يتمدد **بالحرف** مش بالمسافة.
+        // خط المدينة فيه محور عرض `SCLX` (٥٠–٢٠٠)، والقيمة جاية من القياس في MushafFragment.
+        try { paint.fontVariationSettings = "'SCLX' " + stretch.toInt() } catch (e: Throwable) { }
         val fm = paint.fontMetrics
         // ١٫٠٤ بس: سطور المصحف متلاصقة. التكبير بيكبّر الحرف، مش المسافة.
         lineHeight = (fm.descent - fm.ascent) * 1.04f
@@ -305,6 +309,18 @@ class MushafLineView(ctx: Context) : View(ctx) {
     }
 
     companion object {
+        /**
+         * عرض السطر عند قيمة `SCLX` معيّنة — للبحث الثنائي في الـfit.
+         * بيرجّع الـpaint لحالته قبل القياس، عشان القياس اللي بعده يبقى على الوضع الطبيعي.
+         */
+        fun measureAt(paint: Paint, words: List<String>, sclx: Float): Float {
+            val old = try { paint.fontVariationSettings } catch (e: Throwable) { null }
+            try { paint.fontVariationSettings = "'SCLX' " + sclx.toInt() } catch (e: Throwable) { }
+            val w = measure(paint, words)
+            try { paint.fontVariationSettings = old } catch (e: Throwable) { }
+            return w
+        }
+
         /** نفس حساب عرض الكلمة (بالعلامة) للـfit قبل الرسم — بلا حالة. */
         private fun wordWidthStatic(paint: Paint, w: String): Float {
             val i = w.lastIndexOf('\u06DD')
