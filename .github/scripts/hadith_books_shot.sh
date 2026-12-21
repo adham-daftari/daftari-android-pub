@@ -195,9 +195,15 @@ PY
 echo "=== ٣.٥) أربع شاشات: بيضا ولا بترسم؟ ==="
 # ٢١ ديسمبر ٢٠٢٦ — سؤال المراجع: هل الشاشات دي لسه فاضية؟ الحكم من شجرة uiautomator:
 # عدد النصوص الظاهرة + أطول نص. شاشة سليمة = نصوص حقيقية، مش رسالة فراغ.
+# ٢١ ديسمبر ٢٠٢٦ — الشاشتين `CoverageScreen` و`Quran46Dash` طلعوا فاضيين عند ٧ ثواني
+# وuiautomator ما قدرش يعمل dump. السبب المحتمل من الكود: شغل تقيل متزامن جوّه
+# `onCreateView` (Quran46Dash بيعدّ كل كلمات المصحف + ٢٤ بحث؛ CoverageScreen بيحلّل
+# ملفات المحتوى). فالمهلة بقت ٢٥ ثانية + إعادة محاولة للـdump — عشان نعرف «فاضية فعلًا»
+# من «لسه بتحسب»، مش نفترض.
 for R in CorrectionsScreen CoverageScreen Quran46Dash Quran46Games; do
   open_route "$R"
-  sleep 7
+  sleep 25
+  dump_ui "$OUT/blank-$R.xml" || { sleep 6; dump_ui "$OUT/blank-$R.xml"; }
   adb exec-out screencap -p > "$OUT/blank-$R.png"
   dump_ui "$OUT/blank-$R.xml"
   python3 - "$OUT/blank-$R.xml" "$R" <<'PY'
