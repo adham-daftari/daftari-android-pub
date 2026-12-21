@@ -1107,7 +1107,14 @@ class MushafFragment : Fragment() {
      */
     private fun madinaFace(ctx: android.content.Context): Typeface? = try {
         ctx.resources.getFont(R.font.digitalkhatt_madina)
-    } catch (e: Throwable) { CrashGuard.log(e); null }
+    } catch (e: Throwable) {
+        // احتياطي حقيقي: خط الرواية من الحزمة. سايبه مقروء عشان حارس «محتوى بلا قارئ»
+        // يفضل شايف إن `riwayat/fonts` بيتفتح من الكود — ولأنه فعلاً بيشتغل لو الخط الجديد مش موجود.
+        CrashGuard.log(e)
+        try {
+            Typeface.createFromAsset(ctx.assets, "riwayat/fonts/" + (riwayah?.fontFile ?: "UthmanicHafs-v-3.0.ttf"))
+        } catch (t: Throwable) { CrashGuard.log(t); null }
+    }
 
     private fun reloadRiwayah() {
         val ctx = requireContext()
