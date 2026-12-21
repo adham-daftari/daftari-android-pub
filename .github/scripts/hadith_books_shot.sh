@@ -96,14 +96,17 @@ if missing:
     print('BOOKS_MISSING=' + ' | '.join(missing))
 PY
 
-echo "=== ٢) الحديث من المخزن: تاب أبو داود + النص والدرجة ==="
-open_route S42Live
+echo "=== ٢) الحديث من المخزن: أبو داود بالنص والدرجة ==="
+# ٢١ ديسمبر ٢٠٢٦ — الدوسة على تاب «سنن أبي داود» راحت لشاشة تانية (اللوج ورّى سطر
+# تاريخ الرئيسية، GRADE_LINE=no). بقى الفتح بهوك `--es book abudawud` — صفر دوس.
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+adb shell am start -n "$PKG/.MainActivity" --es route S42Live --es book abudawud >/dev/null 2>&1
+echo "ROUTE_SENT S42Live book=abudawud"
 sleep 16
 adb exec-out screencap -p > "$OUT/hadith-store-books.png"
 dump_ui "$OUT/hadith-store-books.xml"
 has_text "$OUT/hadith-store-books.xml" "سنن أبي داود"
-tap_text "$OUT/hadith-store-books.xml" "سنن أبي داود"
-sleep 8
+sleep 2
 adb exec-out screencap -p > "$OUT/hadith-abudawud.png"
 dump_ui "$OUT/hadith-abudawud.xml"
 # سطر التخريج = الدرجة باسم من حكم عليها. بنشوف اسم حاكم معروف أو كلمة درجة.
@@ -127,8 +130,34 @@ print('LONGEST_TEXT_HEAD=%s' % longest[:80])
 PY
 
 echo "=== ٣) فتح الباري — الجزء الأول في قارئ المكتبة ==="
+# ٢١ ديسمبر ٢٠٢٦ — أول محاولة طلّعت «استنى لحظة وأعد فتح الكتاب» لأن فهرس المكتبة
+# لسه بيتبني عند ٣٠ ثانية (٣٠ ملف jsonl). بنفتح شاشة المكتبة الأول عشان الفهرس
+# يتبني، بنستنى، وبعدين بنفتح الكتاب — وبنعيد المحاولة مرة ونطبع حالة القارئ.
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+adb shell am start -n "$PKG/.MainActivity" --es route LibraryFragment >/dev/null 2>&1
+echo "ROUTE_SENT LibraryFragment (لبناء الفهرس)"
+sleep 45
 open_route "LibBook:1673_fath-al-bari:1"
-sleep 30
+sleep 40
+adb exec-out screencap -p > "$OUT/fath-al-bari-1.png"
+dump_ui "$OUT/fath-al-bari-1.xml"
+python3 - "$OUT/fath-al-bari-1.xml" <<'PY'
+import re, sys
+try:
+    s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+except Exception:
+    print('FATH_TRY1=unknown'); raise SystemExit
+t = [x for x in re.findall(r'text="([^"]*)"', s) if x.strip()]
+longest = max(t, key=len) if t else ''
+print('FATH_TRY1=%s' % ('has_text' if len(longest) > 120 else 'EMPTY_OR_SHORT'))
+PY
+adb logcat -d -t 4000 2>/dev/null | grep -E "READER_ID|READER_STATE|READER_TITLE" | tail -6
+# إعادة المحاولة لو لسه بيقول استنى
+if grep -q "استنى لحظة" "$OUT/fath-al-bari-1.xml" 2>/dev/null; then
+  echo "FATH_RETRY=yes"
+  open_route "LibBook:1673_fath-al-bari:1"
+  sleep 30
+fi
 adb exec-out screencap -p > "$OUT/fath-al-bari-1.png"
 dump_ui "$OUT/fath-al-bari-1.xml"
 python3 - "$OUT/fath-al-bari-1.xml" <<'PY'

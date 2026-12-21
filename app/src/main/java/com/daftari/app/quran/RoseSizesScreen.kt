@@ -26,11 +26,14 @@ class RoseSizesScreen : Fragment() {
 
     private data class Row(val label: String, val scale: Float)
 
+    // ٢١ ديسمبر ٢٠٢٦ — **اللابل = المقاس المقاس، مش التقدير.** كان مكتوب ١٥/١٨/٢١/٢٤
+    // والقياس على اللقطة طلّع ١٣/١٦/١٩/٢٢ (خط الشاشة ٤٤px). لابل بيقول رقم غلط أسوأ
+    // من مفيش لابل، فالأرقام دي بقت من القياس نفسه على نفس الشاشة.
     private val rows = listOf(
-        Row("١٥px", 0.93f),
-        Row("١٨px", 1.11f),
-        Row("٢١px", 1.30f),
-        Row("٢٤px", 1.49f)
+        Row("١٣px", 0.93f),
+        Row("١٦px", 1.11f),
+        Row("١٩px", 1.30f),
+        Row("٢٢px", 1.49f)
     )
 
     override fun onCreateView(i: android.view.LayoutInflater, c: ViewGroup?, s: Bundle?): View {

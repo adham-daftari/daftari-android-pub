@@ -172,6 +172,16 @@ class S42Live : Fragment() {
                 "الأحاديث بتتقرأ من مصدرها، والشاشة بتعرضه من غير ما تغيّره.", null))
             return sc.root
         }
+        // ٢١ ديسمبر ٢٠٢٦ — هوك فحص: `--es book abudawud` يفتح الكتاب ده بدل البخاري.
+        // ليه: لقطة «أبو داود بنصه ودرجته» كانت بتدوس على تاب في الشريط، والدوسة طلعت
+        // لشاشة تانية (اللوج ورّى سطر التاريخ في الرئيسية بدل الحديث). الهوك بيشيل الدوس.
+        try {
+            val want = requireActivity().intent?.getStringExtra("book")
+            if (!want.isNullOrBlank()) {
+                val idx = books.indexOfFirst { it.first == want }
+                if (idx >= 0) book = idx
+            }
+        } catch (e: Throwable) { CrashGuard.log(e) }
         if (book !in books.indices) book = 0
         val tabs = B2.tabbar(ctx, books.map { it.second }, book)
         col.addView(tabs)
