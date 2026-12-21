@@ -1345,6 +1345,13 @@ class MushafFragment : Fragment() {
                 hsTv.text = "سورة " + QuranDb.SURA_NAMES[s0 - 1]
                 hjTv.text = "الجزء " + AyahMarkers.arabicNumber(juzOf(page))
             }
+            // ٢١ ديسمبر ٢٠٢٦ — جوّه كارت التدبر: ترويسة المصحف («مكية · ٧ آيات» /
+            // «الجزء · الحزب») مخفية — صفحة الكتاب المطبوعة فيها سطر واحد بس فوق:
+            // «سورة (الفاتحة) الجزء (١) صفحة (١)»، والتاني تكرار. اسم السورة جوّه
+            // إطار الصفحة بيفضل — ده جزء من شكل المطبوع. (قرار صاحب التطبيق)
+            val hdrVis = if (embedded()) View.GONE else View.VISIBLE
+            hsTv.visibility = hdrVis
+            hjTv.visibility = hdrVis
             inner.findViewWithTag<TextView>("foot").text = "﴿ " + AyahMarkers.arabicNumber(page) + " ﴾"
             val kst = com.daftari.app.library.KhatmaStore(ctx())
             val doneBtn = inner.findViewWithTag<TextView>("done")
