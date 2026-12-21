@@ -605,7 +605,26 @@ class MushafFragment : Fragment() {
         // على الجنبين. دلوقتي العرض = ٠٫٦٦ × الارتفاع زي الرأسي بالظبط، والإطار بيتوسّط
         // والخلفية الغامقة حواليها.
         val landscape = wFull.toFloat() / h.toFloat() > 1.05f
-        val colW = Math.min(wFull, (h * 0.66f).toInt())
+        var colW = Math.min(wFull, (h * 0.66f).toInt())
+        // ٢١ ديسمبر ٢٠٢٦ — نسبة الورقة بتضيّق العمود لـ٣٨٤ بكسل في الأفقي، وسطر المصحف
+        // عند أرضية ١٤sp محتاج ٦٢٧ (ص٣) و٦٧٦ (ص٥٠) — يعني النص كان بيتقطع من الجنبين،
+        // وFIT_CHECK طلع bad=1 على ص١ بالحرف: max_line_w=450 avail_w=384.
+        // القاعدة: العرض = الأكبر بين نسبة الورقة وأوسع سطر عند أرضية الخط، بسقف عرض
+        // الشاشة. الطول بيفضل زي ما هو (تمرير رأسي بقرار المدير)، والعرض ما يتقطعش أبدًا.
+        if (landscape && riwayah?.hasPrintedLines != false) {
+            try {
+                val p = TextPaint(TextPaint.ANTI_ALIAS_FLAG)
+                riwayahFace?.let { p.typeface = it }
+                p.textSize = 14f * resources.displayMetrics.scaledDensity
+                var widest = 0f
+                for (l in lines) {
+                    if (AyahMarkers.isDecorative(l)) continue
+                    val m = MushafLineView.measure(p, l)
+                    if (m > widest) widest = m
+                }
+                if (widest > colW) colW = Math.min(wFull, Math.ceil(widest.toDouble()).toInt() + 8)
+            } catch (e: Throwable) { CrashGuard.log(e) }
+        }
         // ٢١ ديسمبر ٢٠٢٦ — الإطار نفسه لازم يبقى بنسبة الورقة، مش النص بس: كان الإطار
         // بعرض الشاشة (match_parent) والنص عمود ضيق في نصه، فطلع فراغ كريمي كبير على
         // الجنبين. بنقفل عرض الإطار على colW + حشوه الأفقي، والأب بيتوسّطه.
