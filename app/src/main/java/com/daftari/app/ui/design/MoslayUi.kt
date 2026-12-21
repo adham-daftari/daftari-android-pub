@@ -26,6 +26,16 @@ import com.daftari.app.R
  */
 object MoslayUi {
 
+    // ٢١ ديسمبر ٢٠٢٦ — لوحة الأدوات كانت بتترسم بألوان اللوحة القديمة (أزرق #029CCD
+    // على خلفية #F3FAFC). الشكل والترتيب زي ما هما؛ الألوان بس بقت رموز اللوحة الجديدة
+    // (كريمي/كحلي/ذهبي) عشان ما تفضلش أي شاشة على اللوحة القديمة.
+    private val C_BG = 0xFFF8F1E0.toInt()    // cream
+    private val C_TITLE = 0xFF0A1224.toInt() // navy
+    private val C_SUB = 0xFF4A5570.toInt()   // muted
+    private val C_ACCENT = 0xFFC9A227.toInt()// gold
+    private val C_SEC = 0xFF1B2436.toInt()   // ink
+    private val C_CHEV = 0xFFC9A227.toInt()  // gold
+
     fun dp(ctx: Context, v: Int): Int = (v * ctx.resources.displayMetrics.density).toInt()
 
     /** خلفية الشاشة: سما المصلي فوق ولون فاتح تحت. */
@@ -122,14 +132,14 @@ object MoslayUi {
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         }
         txt.addView(TextView(ctx).apply {
-            text = title; textSize = 15f; setTextColor(AppColors.c_0d1929); setTypeface(typeface, Typeface.BOLD)
+            text = title; textSize = 15f; setTextColor(C_TITLE); setTypeface(typeface, Typeface.BOLD)
         })
         if (sub.isNotBlank()) txt.addView(TextView(ctx).apply {
-            text = sub; textSize = 11.5f; setTextColor(AppColors.c_5b7480); setPadding(0, dp(ctx, 2), 0, 0)
+            text = sub; textSize = 11.5f; setTextColor(C_SUB); setPadding(0, dp(ctx, 2), 0, 0)
         })
         line.addView(txt)
         line.addView(TextView(ctx).apply {
-            text = "‹"; textSize = 20f; setTextColor(AppColors.c_9fb6c2)
+            text = "‹"; textSize = 20f; setTextColor(C_CHEV)
         })
         return line
     }
@@ -138,7 +148,7 @@ object MoslayUi {
     fun section(ctx: Context, title: String): View = TextView(ctx).apply {
         text = title
         textSize = 14f
-        setTextColor(AppColors.c_33546b)
+        setTextColor(C_SEC)
         setTypeface(typeface, Typeface.BOLD)
         setPadding(dp(ctx, 20), dp(ctx, 14), dp(ctx, 20), dp(ctx, 4))
     }
@@ -163,7 +173,7 @@ object MoslayUi {
         val sv = ScrollView(ctx).apply {
             isVerticalScrollBarEnabled = false
             isFillViewport = true
-            setBackgroundColor(AppColors.c_f3fafc)
+            setBackgroundColor(C_BG)
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
         }
         val col = LinearLayout(ctx).apply {
@@ -174,7 +184,7 @@ object MoslayUi {
             text = subtitle
             textSize = 12.5f
             gravity = Gravity.CENTER
-            setTextColor(AppColors.c_5b7480)
+            setTextColor(C_SUB)
             setPadding(dp(ctx, 20), dp(ctx, 2), dp(ctx, 20), dp(ctx, 6))
         })
         build(col)
@@ -228,13 +238,13 @@ object MoslayUi {
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         }
         txt.addView(TextView(ctx).apply {
-            text = title; textSize = 15f; setTextColor(AppColors.c_0d1929); setTypeface(typeface, Typeface.BOLD)
+            text = title; textSize = 15f; setTextColor(C_TITLE); setTypeface(typeface, Typeface.BOLD)
         })
         if (sub.isNotBlank()) txt.addView(TextView(ctx).apply {
-            text = sub; textSize = 11.5f; setTextColor(AppColors.c_5b7480); setPadding(0, dp(ctx, 2), 0, 0)
+            text = sub; textSize = 11.5f; setTextColor(C_SUB); setPadding(0, dp(ctx, 2), 0, 0)
         })
         line.addView(txt)
-        line.addView(TextView(ctx).apply { text = "\u2039"; textSize = 20f; setTextColor(AppColors.c_9fb6c2) })
+        line.addView(TextView(ctx).apply { text = "\u2039"; textSize = 20f; setTextColor(C_CHEV) })
         return line
     }
 
@@ -247,7 +257,7 @@ object MoslayUi {
     fun header(ctx: Context, title: String, heightDp: Int = 50, titleSp: Float = 17f): View {
         val f = FrameLayout(ctx)
         f.background = GradientDrawable().apply {
-            setColor(AppColors.c_029ccd)
+            setColor(C_ACCENT)
             cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, dp(ctx, 20).toFloat(), dp(ctx, 20).toFloat(), dp(ctx, 20).toFloat(), dp(ctx, 20).toFloat())
         }
         f.elevation = dp(ctx, 5).toFloat()

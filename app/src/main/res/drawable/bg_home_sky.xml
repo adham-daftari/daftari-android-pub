@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- خلفية الهيدر: سما أعمق فوق بتدرّج ٣ درجات -->
+<!-- خلفية الهيدر: كان تدرّج سما فاتح (#C7ECF6→#8FDCF0) من اللوحة القديمة.
+     ٢١ ديسمبر ٢٠٢٦: بقى تدرّج كحلي من اللوحة الجديدة. الشكل (زوايا ٢٠dp) زي ما هو. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <gradient
         android:type="linear"
         android:angle="270"
-        android:startColor="#FFC7ECF6"
-        android:centerColor="#FF9DE2F2"
-        android:endColor="#FF8FDCF0" />
+        android:startColor="#FF14213B"
+        android:centerColor="#FF0F1B30"
+        android:endColor="#FF0A1224" />
     <corners android:bottomLeftRadius="20dp" android:bottomRightRadius="20dp" />
 </shape>
