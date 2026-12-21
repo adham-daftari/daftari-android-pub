@@ -7,6 +7,7 @@
 #   ٢) `S42Live` (الحديث من المخزن، `hadith/index.json`) — تاب «سنن أبي داود» بيفتح حديث
 #      بنصه **وبدرجته** (سطر التخريج من `grades` في ملف المصدر).
 #   ٣) `LibBook:1673_fath-al-bari:1` — فتح الباري الجزء الأول بيفتح في قارئ المكتبة.
+#   ٤) منتقي الروايات (`--es pick riwayah`) — المتاح بعينه، ومفيش صف «لم يُضف بعد».
 #
 # الحكم من شجرة uiautomator مش من اللقطة وحدها: الشجرة بتثبت النص، واللقطة بتثبت الشكل.
 # والسكربت ما بيقولش «تم» على حاجة ما شافهاش: بيطبع سطر VERDICT لكل واحدة.
@@ -142,6 +143,33 @@ print('FATH_BARI_TEXTS=%d' % len(texts))
 print('FATH_BARI_LONGEST=%d' % len(longest))
 print('FATH_BARI_HEAD=%s' % longest[:100])
 print('FATH_BARI=%s' % ('has_text' if len(longest) > 120 else 'EMPTY_OR_SHORT'))
+PY
+
+echo "=== ٤) منتقي الروايات: المتاح بعينه، ومفيش صف لوهم ==="
+# الهوك `--es pick riwayah` بيفتح المنتقي مباشرة (MushafFragment.kt:196) — مفيش دوس أعمى.
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+adb shell am start -n "$PKG/.MainActivity" --es route MushafFragment --es pick riwayah >/dev/null 2>&1
+echo "ROUTE_SENT MushafFragment+pick=riwayah"
+sleep 18
+adb exec-out screencap -p > "$OUT/riwayah-picker.png"
+dump_ui "$OUT/riwayah-picker.xml"
+python3 - "$OUT/riwayah-picker.xml" <<'PY'
+import re, sys
+try:
+    s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+except Exception:
+    print('RIWAYAH=unknown (مفيش شجرة)'); raise SystemExit
+texts = [t for t in re.findall(r'text="([^"]*)"', s) if t.strip()]
+want = ['حفص', 'شعبة', 'ورش', 'قالون', 'الدوري', 'السوسي', 'البزي', 'قنبل']
+rows = [t for t in texts if any(w in t for w in want) and ('آية' in t or 'آيات' in t)]
+found = [w for w in want if any(w in t for t in rows)]
+print('RIWAYAH_ROWS=%d' % len(rows))
+print('RIWAYAH_FOUND=%d/8 %s' % (len(found), ' | '.join(found)))
+for t in rows: print('  ROW: ' + t)
+bad = ['لم يُضف', 'لم يضف', 'غير متوفر', 'قريبًا', 'قريبا', 'قادم']
+hits = [b for b in bad if b in s]
+print('RIWAYAH_PLACEHOLDERS=%s' % (' | '.join(hits) if hits else 'NONE'))
+print('RIWAYAH_NOTE_COMPUTED_LINES=%s' % ('yes' if 'أسطرهاش محسوبة' in s else 'no'))
 PY
 
 echo "HADITH_SHOTS=$(ls "$OUT"/*.png 2>/dev/null | wc -l) TREES=$(ls "$OUT"/*.xml 2>/dev/null | wc -l)"
