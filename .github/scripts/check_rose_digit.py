@@ -13,49 +13,116 @@
 كود الخروج: 0 = مقروء · 1 = صغير · 2 = مفيش قياس (لوج ناقص أو صورة ناقصة).
 """
 import re
+import struct
 import sys
+import zlib
 
 MIN_RATIO = 0.45
 
 
-def load_gray(path):
-    from PIL import Image
-    import numpy as np
-    im = Image.open(path).convert('L')
-    return np.array(im)
+def load_png(path):
+    """فكّ PNG بـzlib بس — مفيش numpy ولا PIL في الـCI (اتأكدنا: الجولة وقعت
+    بـModuleNotFoundError: No module named 'numpy'). بيرجّع (w, h, bpp, صفوف)."""
+    data = open(path, 'rb').read()
+    if data[:8] != b'\x89PNG\r\n\x1a\n':
+        raise ValueError('مش PNG')
+    pos = 8
+    idat = b''
+    w = h = bd = ct = None
+    while pos + 8 <= len(data):
+        ln = struct.unpack('>I', data[pos:pos + 4])[0]
+        typ = data[pos + 4:pos + 8]
+        chunk = data[pos + 8:pos + 8 + ln]
+        if typ == b'IHDR':
+            w, h, bd, ct = struct.unpack('>IIBB', chunk[:10])
+        elif typ == b'IDAT':
+            idat += chunk
+        elif typ == b'IEND':
+            break
+        pos += 12 + ln
+    if w is None or bd != 8:
+        raise ValueError('PNG غير مدعوم (bit depth %s)' % bd)
+    bpp = {0: 1, 2: 3, 4: 2, 6: 4}.get(ct)
+    if bpp is None:
+        raise ValueError('PNG colortype غير مدعوم: %s' % ct)
+    raw = zlib.decompress(idat)
+    stride = w * bpp
+    rows = []
+    prev = bytearray(stride)
+    p = 0
+    for _y in range(h):
+        ft = raw[p]; p += 1
+        line = bytearray(raw[p:p + stride]); p += stride
+        if ft == 1:
+            for i in range(bpp, stride):
+                line[i] = (line[i] + line[i - bpp]) & 0xFF
+        elif ft == 2:
+            for i in range(stride):
+                line[i] = (line[i] + prev[i]) & 0xFF
+        elif ft == 3:
+            for i in range(stride):
+                a = line[i - bpp] if i >= bpp else 0
+                line[i] = (line[i] + ((a + prev[i]) >> 1)) & 0xFF
+        elif ft == 4:
+            for i in range(stride):
+                a = line[i - bpp] if i >= bpp else 0
+                b = prev[i]
+                c = prev[i - bpp] if i >= bpp else 0
+                q = a + b - c
+                pa, pb, pc = abs(q - a), abs(q - b), abs(q - c)
+                pr = a if (pa <= pb and pa <= pc) else (b if pb <= pc else c)
+                line[i] = (line[i] + pr) & 0xFF
+        rows.append(bytes(line))
+        prev = line
+    return w, h, bpp, rows
+
+
+def gray_band(w, bpp, rows, y0, y1):
+    """رمادي (0-255) للشريط المطلوب بس — مش للصورة كلها."""
+    out = []
+    for y in range(y0, y1):
+        line = rows[y]
+        g = []
+        for x in range(w):
+            i = x * bpp
+            if bpp >= 3:
+                g.append((line[i] * 299 + line[i + 1] * 587 + line[i + 2] * 114) // 1000)
+            else:
+                g.append(line[i])
+        out.append(g)
+    return out
 
 
 def components(mask):
-    """(label map) لمكوّنات الحبر المتصلة — ٨ اتجاهات."""
-    import numpy as np
-    h, w = mask.shape
-    seen = np.zeros((h, w), dtype=bool)
+    """مكوّنات الحبر المتصلة — ٨ اتجاهات، على قايمة صفوف بايثون خالصة."""
+    h = len(mask)
+    w = len(mask[0]) if h else 0
+    seen = [[False] * w for _ in range(h)]
     out = []
     for y in range(h):
         for x in range(w):
-            if not mask[y, x] or seen[y, x]:
+            if not mask[y][x] or seen[y][x]:
                 continue
             stack = [(y, x)]
-            seen[y, x] = True
+            seen[y][x] = True
             pix = []
             touches = False
             while stack:
-                cy, cx = stack.pop()
-                pix.append((cy, cx))
-                if cy in (0, h - 1) or cx in (0, w - 1):
+                cyy, cxx = stack.pop()
+                pix.append((cyy, cxx))
+                if cyy in (0, h - 1) or cxx in (0, w - 1):
                     touches = True
                 for dy in (-1, 0, 1):
                     for dx in (-1, 0, 1):
-                        ny, nx = cy + dy, cx + dx
-                        if 0 <= ny < h and 0 <= nx < w and mask[ny, nx] and not seen[ny, nx]:
-                            seen[ny, nx] = True
+                        ny, nx = cyy + dy, cxx + dx
+                        if 0 <= ny < h and 0 <= nx < w and mask[ny][nx] and not seen[ny][nx]:
+                            seen[ny][nx] = True
                             stack.append((ny, nx))
             out.append((pix, touches))
     return out
 
 
 def main(shot, log_path):
-    import numpy as np
     try:
         txt = open(log_path, encoding='utf-8', errors='replace').read()
     except OSError:
@@ -79,22 +146,24 @@ def main(shot, log_path):
         return 2
 
     try:
-        g = load_gray(shot)
+        w, h, bpp, rows = load_png(shot)
     except Exception as e:
         print('ROSE_GUARD=NO_SHOT (%s)' % e)
         return 2
 
     half = rose // 2
-    y0, y1 = max(0, cy - half), min(g.shape[0], cy + half)
-    x0, x1 = max(0, cx - half), min(g.shape[1], cx + half)
-    crop = g[y0:y1, x0:x1]
-    if crop.size == 0:
-        print('ROSE_GUARD=BAD_CROP cx=%d cy=%d rose=%d' % (cx, cy, rose))
+    y0, y1 = max(0, cy - half), min(h, cy + half)
+    x0, x1 = max(0, cx - half), min(w, cx + half)
+    if y1 <= y0 or x1 <= x0:
+        print('ROSE_GUARD=BAD_CROP cx=%d cy=%d rose=%d size=%dx%d' % (cx, cy, rose, w, h))
         return 2
-
+    band = gray_band(w, bpp, rows, y0, y1)
+    crop = [row[x0:x1] for row in band]
+    flat = [v for row in crop for v in row]
+    lo, hi = min(flat), max(flat)
     # الحبر أغمق من خلفية الورق بفارق واضح؛ العتبة نسبية لأغمق بكسل في المربع.
-    thr = int(crop.min() + (crop.max() - crop.min()) * 0.45)
-    mask = crop < thr
+    thr = int(lo + (hi - lo) * 0.45)
+    mask = [[v < thr for v in row] for row in crop]
     comps = [c for c in components(mask) if not c[1]]
     if not comps:
         print('ROSE_GUARD=NO_DIGIT (مفيش حبر منفصل عن حدود المربع — الرقم مش باين خالص)')
