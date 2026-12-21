@@ -213,6 +213,12 @@ shoot phone-fit-imran      1.0 1 0 50
 shoot phone-fit-tawbah     1.0 1 0 187
 shoot phone-fit-sajdah     1.0 1 0 176
 shoot phone-fit-night-imran 1.0 1 2 50
+# ٢١ ديسمبر ٢٠٢٦ — الصفحتين اللي فيهم عيب ترقيم في بيانات المصدر:
+# ٢٠٣ = ٩:١٠٠ (رقم آية ناقص في تدفّق أرقام الحزمة) · ٥٧٣ = ٧٢:١٦ (رقمين ملزوقين).
+# وصفحة ١ كمرجع للبسملة وأول رقم.
+shoot phone-page1          1.0 1 0 1
+shoot phone-page203        1.0 1 0 203
+shoot phone-page573        1.0 1 0 573
 
 # ---------- ٢٠ ديسمبر ٢٠٢٦) صفحة مصحف بخط الصفحة (QPC V2): صفحة ٣ ----------
 # الحكم من لوج التطبيق نفسه: كل سطر بيطبع line_w و scale_x من Paint.measureText
