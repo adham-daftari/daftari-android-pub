@@ -477,7 +477,7 @@ class TadabburFragment : Fragment() {
                 val ayah = a.optInt(1, 1)
                 val body = ayahText(sura, ayah) ?: ""
                 val st = sb.length
-                sb.append("\uFDFC").append(body).append(" ").append(ayah.toString()).append("\uFDFD")
+                sb.append("\uFD3F").append(body).append(" ").append(ayah.toString()).append("\uFD3E")
                 sb.setSpan(android.text.style.ForegroundColorSpan(cHead), st, sb.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 sb.setSpan(android.text.style.StyleSpan(Typeface.BOLD), st, sb.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
