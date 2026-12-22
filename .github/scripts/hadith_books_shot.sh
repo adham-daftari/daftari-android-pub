@@ -227,6 +227,32 @@ print('BLANK_%s texts=%d longest=%d empty_msg=%s head=%s' % (
 PY
 done
 
+echo "=== ٣.٥٢) آخر شاشة التغطية: صورة واحدة بتحسم «بيسكرول ولا مقصوص» ==="
+# ٢٢ ديسمبر ٢٠٢٦ — الوالد: «ولو السكرول شغال، اثبتها بلقطة مسكرولة لآخر الشاشة:
+# آخر كارت كامل فوق الشريط بمسافة باينة». القص كان في **الإطار الذهبي الحاوي** مش في
+# الكارت، فالمطلوب إثبات إن الحاوية نفسها بقت فوق الشريط. اللقطة دي بتسكرول لآخر
+# الشاشة وبتصوّر — والحكم بالعين على المسافة بين آخر كارت والشريط.
+open_route "CoverageScreen"
+sleep 25
+for _ in 1 2 3 4 5 6 7 8; do
+  adb shell input swipe 540 1900 540 500 120 >/dev/null 2>&1
+  sleep 1
+done
+sleep 3
+adb exec-out screencap -p > "$OUT/coverage-bottom.png"
+dump_ui "$OUT/coverage-bottom.xml"
+python3 - "$OUT/coverage-bottom.xml" <<'PYB'
+import re, sys
+try:
+    s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+except Exception:
+    print('COVERAGE_BOTTOM=unknown (مفيش شجرة)'); raise SystemExit
+t = [x.strip() for x in re.findall(r'text="([^"]*)"', s) if x.strip()]
+print('COVERAGE_BOTTOM_TEXTS=%d' % len(t))
+print('COVERAGE_BOTTOM_TAIL=%s' % (t[-1][:80] if t else '-'))
+PYB
+echo "COVERAGE_BOTTOM_SHOT=coverage-bottom.png"
+
 echo "=== ٣.٥٥) أغلفة الكتب: محفور + مطبعي، نهارًا وليلًا ==="
 # ٢١ ديسمبر ٢٠٢٦ — الغلاف بقى جزء من صف الكتاب في قايمة الكتب ونتيجة البحث.
 open_route "BooksN:1"
