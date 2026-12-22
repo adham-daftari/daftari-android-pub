@@ -1,0 +1,44 @@
+// حارس الأصول — «كل مسار في الكود موجود، وكل ملف في الحزمة له سجل».
+// الأداة: tools/verify/asset_guard.py · السجل: app/src/main/assets/design/asset_registry.json
+//
+// **ليه.** `app/src/main/assets/*` مستثنى من git (مصدره ريبو المحتوى)، فمفيش مراجعة
+// تلقائية بتشوفه: `BookCovers.kt` بيشاور على أغلفة ناقصة، والكود بيقع وقت التشغيل أو
+// بيطلع كارت فاضي. وسجل الأصول نفسه بيقول «أي أصل بصري بلا سجل يُفشل البناء» —
+// والقاعدة دي مكانتش متنفذة في أي حارس بيتشغّل مع البناء.
+//
+// **الحالة: قياس — مش إنفاذ.** زي `palette_guard.py` بالحرف: الحارس بيتشغّل في كل بناء،
+// و`--enforce` بيخلّي `dangling` يوقف البناء، بس الافتراضي قياس لحد ما الأرقام تتقري من
+// جولة كاملة على حزمة كاملة. السبب مكتوب في الأداة: حارس بيقفل البناء على رقم لسه محدش
+// شافه بيوقف الشغل كله (نفس درس `checkArabicGuard` في build.gradle سطر ٣٤٦).
+// **اللي بيمنع الرقم الغلط:** لو مجلد الحزمة مش موجود أو فيه أقل من ٥٠ ملف، الحارس بيقول
+// `ASSET_GUARD=BLIND` وبيمشي — صفر ملفات معناه المحتوى ما نزلش، مش إن كل المسارات غلط.
+//
+// **الاسم `verifyAssetGuard` مش `verifyAsset`** عن قصد: `verifyGuardManifest`
+// (app/digits-guard.gradle:250) بيمسك
+//   ^(verify[A-Za-z]*(Guard|Leak|Text|Placement|Manifest|Selftest|WriteOnly)|checkArabicGuard)$
+// والاسم اللي برّه النمط بيوقف البناء بـ«1 سطر في guards.txt مالوش task».
+tasks.register('verifyAssetGuard') {
+    group = 'verification'
+    description = 'الأصول: مسارات الكود موجودة في الحزمة، وكل ملف له سجل.'
+    doLast {
+        def run = { List args ->
+            def out = new ByteArrayOutputStream()
+            def r = exec {
+                commandLine(['python3', 'tools/verify/asset_guard.py'] + args)
+                workingDir rootProject.projectDir
+                standardOutput = out
+                errorOutput = out
+                ignoreExitValue = true
+            }
+            [code: r.exitValue, text: out.toString('UTF-8')]
+        }
+        def st = run(['--selftest'])
+        println "حارس الأصول (selftest): ${st.text.trim().readLines().last()}"
+        if (st.code != 0) throw new GradleException("حارس الأصول: الـselftest فشل — الأداة نفسها مش موثوقة.\n${st.text}")
+        def args = project.hasProperty('assetEnforce') ? ['--enforce'] : []
+        def res = run(args)
+        res.text.trim().readLines().each { println "حارس الأصول: ${it}" }
+        if (res.code != 0) throw new GradleException("حارس الأصول: مسارات في الكود مش موجودة في الحزمة.\n${res.text}")
+    }
+}
+tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'verifyAssetGuard' }

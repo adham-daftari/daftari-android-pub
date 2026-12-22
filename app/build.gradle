@@ -406,6 +406,8 @@ tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || i
 // ٢٢ ديسمبر ٢٠٢٦ — حارس اللوحة: الأربعة وبس (كحلي · كريمي · ذهبي · زمردي).
 // وضع قياس دلوقتي (PALETTE_FILES_CLEAN=1/10 · OFFENDERS_TARGET=71)، والبوابة -PpaletteEnforce.
 apply from: 'palette-guard.gradle'
+// ٢٢ ديسمبر ٢٠٢٦ — حارس الأصول: `assets/` مستثنى من git، فمكانش في أي مراجعة تلقائية.
+apply from: 'asset-guard.gradle'
 
 // ٢٠ ديسمبر ٢٠٢٦ — الـselftest بتاع قواعد العربية جوه البناء.
 tasks.register('verifyArabicGuardSelftest') {
