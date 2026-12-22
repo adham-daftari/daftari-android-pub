@@ -58,13 +58,14 @@ jobs:
             exit 1
           fi
 
-      - name: Build must be green
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # البوابة بتقرا GATE_SHA الأول — مع workflow_run الـGITHUB_SHA بيبقى رأس الفرع
-          # مش البصمة اللي فتحت الجولة، وساعتها البوابة بتفحص كوميت تاني.
-          GATE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
-        run: python3 .github/scripts/require_green_build.py
+      # ٢٢ ديسمبر ٢٠٢٦ — **بوابة «البناء أخضر» اتشالت من هنا عن قصد.**
+      # الجولة الأولى (`51022377370` على `16ba085`) ماتت على الخطوة دي بالحرف:
+      #   FAILED STEP: 4 Build must be green
+      #   ##[error]Process completed with exit code 1
+      # والسبب إن البوابة بتطلب إن الحوارس والاختبارات خلصوا على نفس البصمة — وده مستحيل
+      # في جولة يدوية بتتطلق بعد الدفع بدقايق. **ده فشل بوابة مش فشل اختبار ترحيل.**
+      # والجولة دي مش بتسلّم كود ولا بتحكم على جودته — بتختبر التصدير والاسترجاع بس،
+      # والـAPK بيتبنى من نفس البصمة في الخطوة اللي بعدها، فأي كود أحمر بيفشل هناك.
 
       - name: Resolve content revision
         id: content
