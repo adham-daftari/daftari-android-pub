@@ -59,61 +59,43 @@ for route in $LIST; do
   # بيورّي الصفوف اللي بعد الشاشة الأولى (طلب المراجعة: صف cover-10/11).
   case "$route" in
     TAP:*)
-      # ٢٢ ديسمبر ٢٠٢٦ — الشرطة السفلية بتتحوّل مسافة: قايمة ROUTES بتتقسم على المسافات،
-      # فـ`TAP:تصنيفات_المكتبة` معناها العنصر اللي نصّه «تصنيفات المكتبة».
-      needle="${route#TAP:}"
-      # ٢٢ ديسمبر ٢٠٢٦ — **ضغطتين: `TAP:<أول>><تاني>`.** الكارت في الشبكة بيفتح شاشة
-      # التصنيف، والكتاب جوّاها. الضغطة الواحدة مكانتش تقدر تثبت إن كتاب بيفتح ويتقري،
-      # فالسهم بيفصل الضغطتين: الأولى بتوصل للتصنيف، والتانية بتفتح الكتاب.
-      tap_second=""
-      case "$needle" in *">"*) tap_second="${needle#*>}"; needle="${needle%%>*}" ;; esac
-      needle="${needle//_/ }"; tap_second="${tap_second//_/ }"
+      # ٢٣ ديسمبر ٢٠٢٦ — **سلسلة ضغطات: `TAP:أ>ب>ج`.** الجولة اللي فاتت جرّبت
+      # `TAP:كتب_الحديث_وشروحه` فطاحت `TAP_NOT_FOUND`، والسبب مش الشاشة: شجرة
+      # `LibraryFragment` فيها كارت «تصنيفات المكتبة» بس، والتصنيفات جوّه الشبكة.
+      # فلازم ضغطة تدخل الشبكة، وضغطة تفتح التصنيف، وضغطة تفتح الكتاب.
+      # الشرطة السفلية = مسافة (القايمة بتتقسم على المسافات).
+      chain="${route#TAP:}"
+      IFS='>' read -ra NEEDLES <<< "$chain"
       adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
       adb shell am start -n com.daftari.app/.MainActivity --es route LibraryFragment >/dev/null 2>&1
-      echo "TAP_SENT $needle"
+      echo "TAP_SENT $chain"
       sleep 10
-      dump_ui "$OUT/$TAG-tap0.xml"
-      COORDS=$(python3 "$(dirname "$0")/ui_find.py" "$OUT/$TAG-tap0.xml" "$needle" 2>/dev/null)
-      if [ -z "$COORDS" ]; then
-        echo "VERDICT $route TAP_NOT_FOUND — مفيش عنصر فيه «$needle» في شجرة المكتبة" | tee -a "$OUT/VERDICT.txt"
-        fails=$((fails+1))
-        continue
-      fi
-      echo "TAP_AT $COORDS"
-      adb shell input tap $COORDS >/dev/null 2>&1
-      sleep 8
-      if [ -n "$tap_second" ]; then
-        dump_ui "$OUT/$TAG-tap1.xml"
-        C2=$(python3 "$(dirname "$0")/ui_find.py" "$OUT/$TAG-tap1.xml" "$tap_second" 2>/dev/null)
-        if [ -z "$C2" ]; then
-          echo "VERDICT $route TAP2_NOT_FOUND — مفيش عنصر فيه «$tap_second» بعد «$needle»" | tee -a "$OUT/VERDICT.txt"
-          fails=$((fails+1))
-          continue
+      i=0
+      ok=1
+      for raw in "${NEEDLES[@]}"; do
+        n="${raw//_/ }"
+        dump_ui "$OUT/$TAG-tap$i.xml"
+        C=$(python3 "$(dirname "$0")/ui_find.py" "$OUT/$TAG-tap$i.xml" "$n" 2>/dev/null)
+        if [ -z "$C" ]; then
+          echo "VERDICT $route TAP${i}_NOT_FOUND — مفيش عنصر فيه «$n» في الخطوة $i" | tee -a "$OUT/VERDICT.txt"
+          fails=$((fails+1)); ok=0; break
         fi
-        echo "TAP2_AT $C2"
-        adb shell input tap $C2 >/dev/null 2>&1
-        sleep 10
-        for k in 0 1; do
-          adb exec-out screencap -p > "$OUT/$TAG-open-$k.png"
-          dump_ui "$OUT/$TAG-open-$k.xml"
-          echo "OPEN_SHOT k=$k texts=$(texts_of "$OUT/$TAG-open-$k.xml")"
-          adb shell input swipe 540 1600 540 600 350 >/dev/null 2>&1
-          sleep 2
-        done
-        echo "VERDICT $route OPEN_TEXTS=[$(texts_of "$OUT/$TAG-open-1.xml")]" | tee -a "$OUT/VERDICT.txt"
-        continue
-      fi
+        echo "TAP${i}_AT needle=[$n] coords=$C"
+        adb shell input tap $C >/dev/null 2>&1
+        sleep 9
+        i=$((i+1))
+      done
+      [ "$ok" = "1" ] || continue
+      if [ "${#NEEDLES[@]}" -le 1 ]; then PREFIX=grid; else PREFIX=open; fi
       for k in 0 1 2 3; do
-        adb exec-out screencap -p > "$OUT/$TAG-grid-$k.png"
-        dump_ui "$OUT/$TAG-grid-$k.xml"
-        echo "GRID_SHOT k=$k texts=$(texts_of "$OUT/$TAG-grid-$k.xml")"
+        adb exec-out screencap -p > "$OUT/$TAG-$PREFIX-$k.png"
+        dump_ui "$OUT/$TAG-$PREFIX-$k.xml"
+        echo "OPEN_SHOT k=$k texts=$(texts_of "$OUT/$TAG-$PREFIX-$k.xml")"
         adb shell input swipe 540 1800 540 700 350 >/dev/null 2>&1
         sleep 3
       done
-      LAST=$(texts_of "$OUT/$TAG-grid-3.xml")
-      echo "VERDICT $route TEXTS=[$LAST]" | tee -a "$OUT/VERDICT.txt"
+      echo "VERDICT $route TEXTS=[$(texts_of "$OUT/$TAG-$PREFIX-3.xml")]" | tee -a "$OUT/VERDICT.txt"
       continue
-      ;;
   esac
   adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
   adb shell am start -n com.daftari.app/.MainActivity --es route "$route" >/dev/null 2>&1
