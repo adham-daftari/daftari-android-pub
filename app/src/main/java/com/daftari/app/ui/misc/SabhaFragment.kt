@@ -320,7 +320,7 @@ class SabhaFragment : Fragment() {
                 text = U.digits("$n", prefs.arabicDigits)
                 textSize = 12f
                 gravity = Gravity.CENTER
-                setTextColor(if (n > 0) com.daftari.app.ui.design.Tokens.accent else resources.getColor(R.color.muted, null))
+                setTextColor(if (n > 0) com.daftari.app.ui.design.Tokens.accent else com.daftari.app.ui.design.OnPaper.onDark(ctx, R.color.muted))
             })
             box.addView(TextView(ctx).apply {
                 text = name

@@ -47,6 +47,9 @@ class TadabburFragment : Fragment() {
     private var cInk = 0
     private var cHead = 0
     private var cGold = 0
+    // ٢٢ ديسمبر ٢٠٢٦ — الذهبي الزينة (#C9A227) مش لون نص: ١٫٨٨:١ على #E6E3D2.
+    // النص بياخد gold_text زي باقي الشاشات؛ الحدود والفواصل تفضل على gold.
+    private var cGoldText = 0
     private var cMuted = 0
     private var cCream = 0
     private var bold: Typeface? = null
@@ -71,6 +74,7 @@ class TadabburFragment : Fragment() {
         cInk = resources.getColor(R.color.ink, null)
         cHead = resources.getColor(R.color.heading, null)
         cGold = resources.getColor(R.color.gold, null)
+        cGoldText = resources.getColor(R.color.gold_text, null)
         cMuted = resources.getColor(R.color.muted, null)
         cCream = resources.getColor(R.color.cream, null)
         bold = try { resources.getFont(R.font.amiri_bold) } catch (e: Throwable) { null }
@@ -329,7 +333,7 @@ class TadabburFragment : Fragment() {
         return TextView(ctx).apply {
             text = "إزاي أستخدم التدبر؟"
             textSize = 12.5f
-            setTextColor(cGold)
+            setTextColor(cGoldText)
             typeface = bold
             gravity = Gravity.CENTER
             setPadding(dp(10), dp(6), dp(10), dp(6))
@@ -397,7 +401,7 @@ class TadabburFragment : Fragment() {
         when (tag) {
             "h1" -> { tv.textSize = 19f; tv.setTextColor(cHead); tv.typeface = bold; tv.setPadding(0, dp(10), 0, dp(6)) }
             "h2" -> { tv.textSize = 16.5f; tv.setTextColor(cHead); tv.typeface = bold; tv.setPadding(0, dp(14), 0, dp(4)) }
-            "h3" -> { tv.textSize = 15f; tv.setTextColor(cGold); tv.typeface = bold; tv.setPadding(0, dp(10), 0, dp(2)) }
+            "h3" -> { tv.textSize = 15f; tv.setTextColor(cGoldText); tv.typeface = bold; tv.setPadding(0, dp(10), 0, dp(2)) }
             "h4" -> { tv.textSize = 14f; tv.setTextColor(cHead); tv.typeface = bold; tv.setPadding(0, dp(6), 0, 0) }
             else -> { tv.textSize = 13.5f; tv.setPadding(0, dp(3), 0, dp(3)) }
         }
@@ -460,7 +464,7 @@ class TadabburFragment : Fragment() {
         row.addView(TextView(ctx).apply {
             text = "❁"
             textSize = 11.5f
-            setTextColor(cGold)
+            setTextColor(cGoldText)
             setPadding(0, 0, dp(6), 0)
         })
         row.addView(TextView(ctx).apply {
@@ -526,7 +530,7 @@ class TadabburFragment : Fragment() {
         for (ref in refs.drop(1)) box.addView(ayahChip(ref.first, ref.second))
         box.addView(note(o.optString("text"), cInk, 12.5f))
         val (srcText, srcSure) = sourceOf(o)
-        if (srcText.isNotBlank()) box.addView(note(if (srcSure) srcText else srcText + " ؟", cGold, 12f))
+        if (srcText.isNotBlank()) box.addView(note(if (srcSure) srcText else srcText + " ؟", cGoldText, 12f))
         val q = o.optString("question")
         if (q.isNotBlank()) {
             box.addView(note("السؤال: " + q, cHead, 12f))

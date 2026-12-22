@@ -519,7 +519,8 @@ class MushafFragment : Fragment() {
     /** نص الصفحة: عناوين السور والبسملة ثم الآيات بأرقامها */
     fun buildPage(page: Int): CharSequence {
         val sb = SpannableStringBuilder()
-        val accent = resources.getColor(R.color.accent_text, null)
+        // ٢٢ ديسمبر ٢٠٢٦ — ده نص **جوّه الصفحة** والورق ثابت، فلازم عيلة الورق.
+        val accent = com.daftari.app.ui.design.OnPaper.color(requireContext(), R.color.accent_text)
         val (s0, a0) = starts[page - 1]
         val end = if (page < com.daftari.app.library.Khatma.TOTAL_PAGES) starts[page] else (114 to 7)
         var s = s0; var a = a0
@@ -1215,8 +1216,8 @@ class MushafFragment : Fragment() {
         val dp = resources.displayMetrics.density
         val inner = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = resources.getDrawable(R.drawable.bg_page, null); setPadding((14 * dp).toInt(), (12 * dp).toInt(), (14 * dp).toInt(), (10 * dp).toInt()); elevation = 6 * dp }
         val head = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; tag = "head" }
-        val hSura = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); setTextColor(resources.getColor(R.color.accent_text, null)); tag = "hs"; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
-        val hJuz = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); setTextColor(resources.getColor(R.color.accent_text, null)); tag = "hj"; gravity = Gravity.RIGHT; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
+        val hSura = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); setTextColor(com.daftari.app.ui.design.OnPaper.color(ctx, R.color.accent_text)); tag = "hs"; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
+        val hJuz = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); setTextColor(com.daftari.app.ui.design.OnPaper.color(ctx, R.color.accent_text)); tag = "hj"; gravity = Gravity.RIGHT; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
         head.addView(hSura, LinearLayout.LayoutParams(0, -2, 1f)); head.addView(hJuz, LinearLayout.LayoutParams(0, -2, 1f))
         inner.addView(head)
         // ٢١ ديسمبر ٢٠٢٦ — الخط الذهبي بقى View مسمّى عشان نقدر نرفّعه في الأفقي.
