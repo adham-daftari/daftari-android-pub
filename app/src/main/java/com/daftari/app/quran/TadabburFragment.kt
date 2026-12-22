@@ -291,25 +291,62 @@ class TadabburFragment : Fragment() {
         // فلو التوجيهات آخر بلوك طويل، الجنب التاني بيخلص ويبقى فراغ ميت (وصف المستخدم:
         // «سبت اللي تحتها ده كله فاضي»). اللي بقى: كل بلوك بيروح للعمود الأقصر **لحظتها**.
         // العنوان ما بيتفصلش عن أول بلوك بتاعه: الاتنين بيتحسبوا كوحدة واحدة في التوزيع.
-        var accR = 0
-        var accL = 0
+        // ٢٢ ديسمبر ٢٠٢٦ — **توزيع بالقرار الكامل مش بالأقصر لحظتها.**
+        // القياس من جولة 51073738493: `TADABBUR_COLS=BAD after_left=8690 after_right=4924
+        // pct=43.3% limit=5%` — التوزيع الجشع (كل وحدة تروح للأقصر لحظتها) بيحط أول
+        // وحدة كبيرة في عمود وبعدها كل الباقي في التاني، لأن العمود اللي فيه الوحدة
+        // الكبيرة بيفضل «أطول» فبياخد صفر. الحل: **نجرّب كل التوزيعات ونختار الأقل فرقًا.**
+        // الوحدات قليلة (٤–٦)، فـ2^n صغيرة: ١٦ أو ٣٢ حالة.
+        val units = ArrayList<IntArray>() // [start, end)
+        run {
+            var k = 0
+            while (k < n) {
+                val end = if (stream[k].tag == TAG_SECTION_TITLE && k + 1 < n) k + 2 else k + 1
+                units.add(intArrayOf(k, end)); k = end
+            }
+        }
+        val nu = units.size
+        var bestMask = 0
+        var bestDiff = Long.MAX_VALUE
+        if (nu in 1..16) {
+            for (mask in 0 until (1 shl nu)) {
+                var sR = 0L; var sL = 0L
+                for (u in 0 until nu) {
+                    var uhR = 0; var uhL = 0
+                    for (j in units[u][0] until units[u][1]) { uhR += hR[j]; uhL += hL[j] }
+                    if ((mask shr u) and 1 == 1) sR += uhR else sL += uhL
+                }
+                val d = Math.abs(sR - sL)
+                if (d < bestDiff) { bestDiff = d; bestMask = mask }
+            }
+        } else {
+            // أكتر من ١٦ وحدة: الجشع القديم كافٍ (الفرق بيبان أقل مع وحدات صغيرة).
+            var k = 0
+            var accR = 0; var accL = 0; var mask = 0; var bit = 0
+            while (k < n) {
+                val end = if (stream[k].tag == TAG_SECTION_TITLE && k + 1 < n) k + 2 else k + 1
+                var uhR = 0; var uhL = 0
+                for (j in k until end) { uhR += hR[j]; uhL += hL[j] }
+                if ((accR + uhR) <= (accL + uhL)) { accR += uhR; mask = mask or (1 shl bit) } else accL += uhL
+                bit++; k = end
+            }
+            bestMask = mask
+        }
         right.removeAllViews()
         left.removeAllViews()
-        var k = 0
-        while (k < n) {
-            // وحدة = عنوان + اللي بعده (أو البلوك لوحده)
-            val unitEnd = if (stream[k].tag == TAG_SECTION_TITLE && k + 1 < n) k + 2 else k + 1
-            var uhR = 0
-            var uhL = 0
-            for (j in k until unitEnd) { uhR += hR[j]; uhL += hL[j] }
-            // القرار: العمود الأقصر بعد إضافة الوحدة. التعادل بيروح لليمين (البداية).
-            val toRight = (accR + uhR) <= (accL + uhL)
-            for (j in k until unitEnd) {
-                if (toRight) { right.addView(stream[j]); } else { left.addView(stream[j]); }
+        var accR = 0
+        var accL = 0
+        for (u in 0 until nu) {
+            val toRight = (bestMask shr u) and 1 == 1
+            var uhR = 0; var uhL = 0
+            for (j in units[u][0] until units[u][1]) {
+                uhR += hR[j]; uhL += hL[j]
+                if (toRight) right.addView(stream[j]) else left.addView(stream[j])
             }
             if (toRight) accR += uhR else accL += uhL
-            k = unitEnd
         }
+        android.util.Log.i("DAFTARI", "DAFTARI_TADABBUR_BALANCE units=" + nu + " mask=" + bestMask +
+            " left=" + accL + " right=" + accR + " diff=" + Math.abs(accL - accR))
 
         val emptyBeside = Math.abs(accR - accL)
         android.util.Log.i("DAFTARI", "DAFTARI_TADABBUR_MASONRY empty_beside=" + emptyBeside +
