@@ -1126,13 +1126,64 @@ class MushafFragment : Fragment() {
         }.toTypedArray()
         val keys = list.map { it.optString("key") }
         val cur = keys.indexOf(riwayahId())
-        com.daftari.app.ui.design.Dlg.build(ctx).setTitle("الرواية").setSingleChoiceItems(names, cur) { d, w ->
-            try {
-                prefs.mushafRiwayah = keys[w]
-                d.dismiss()
-                reloadRiwayah()
-            } catch (e: Throwable) { CrashGuard.log(e) }
-        }.show()
+        // ٢٢ ديسمبر ٢٠٢٦ — **القايمة كانت بتتقصّ.** `setSingleChoiceItems` بتحط كل
+        // رواية في سطر واحد طويل، فالصف بيلف سطرين (الاسم فوق والقراءة تحت)، والحوار
+        // مش بيسكرول — فآخر رواية («السوسي») كانت بتطلع نصها تحت الحد. اللقطة أثبتت
+        // ده: ٦ روايات، الخامسة كاملة والسادسة مقصوصة.
+        // الحل: قايمة **بسكرول** وكل صف سطرين مقصودين — الاسم، وتحته القراءة وعدد الآيات.
+        val dp = resources.displayMetrics.density
+        val rows = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(0, (4 * dp).toInt(), 0, (4 * dp).toInt())
+        }
+        val radios = ArrayList<android.widget.RadioButton>()
+        for (i in names.indices) {
+            val o = list[i]
+            val name = o.optString("name_ar")
+            val q = o.optString("qiraah_ar")
+            val c = o.optInt("ayah_count", 0)
+            val sub = (if (q.isNotBlank()) q + " · " else "") +
+                com.daftari.app.ArCount.count(c.toLong(), "آية واحدة", "آيتان", "آيات", "آية", false)
+            val rb = android.widget.RadioButton(ctx).apply {
+                isChecked = i == cur
+                text = name
+                textSize = 16f
+                setTextColor(resources.getColor(R.color.ink, null))
+                buttonTintList = android.content.res.ColorStateList.valueOf(
+                    resources.getColor(if (i == cur) R.color.accent else R.color.muted, null))
+                setPadding((6 * dp).toInt(), (8 * dp).toInt(), (6 * dp).toInt(), 0)
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                gravity = Gravity.RIGHT or Gravity.CENTER_VERTICAL
+                setOnClickListener { v ->
+                    for (k in radios.indices) radios[k].isChecked = (k == i)
+                    try {
+                        prefs.mushafRiwayah = keys[i]
+                        (v?.parent?.parent as? android.app.Dialog)?.dismiss()
+                        reloadRiwayah()
+                    } catch (e: Throwable) { CrashGuard.log(e) }
+                }
+            }
+            radios.add(rb)
+            rows.addView(rb, LinearLayout.LayoutParams(-1, -2))
+            rows.addView(TextView(ctx).apply {
+                text = sub
+                textSize = 12.5f
+                setTextColor(resources.getColor(R.color.muted, null))
+                setPadding((40 * dp).toInt(), 0, (6 * dp).toInt(), (6 * dp).toInt())
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                gravity = Gravity.RIGHT
+            }, LinearLayout.LayoutParams(-1, -2))
+        }
+        val sv = ScrollView(ctx).apply { isFillViewport = false; addView(rows) }
+        val dlg = com.daftari.app.ui.design.Dlg.build(ctx).setTitle("الرواية").setView(sv)
+            .setNegativeButton("إلغاء", null).create()
+        dlg.setOnShowListener {
+            // ارتفاع الحوار = أطول ما الشاشة تسمح، والباقي سكرول — فمفيش صف بيتقصّ.
+            dlg.window?.setLayout((resources.displayMetrics.widthPixels * 0.92f).toInt(),
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
+        }
+        dlg.show()
     }
 
     /** بعد تغيير الرواية: النص والخط بيتغيّروا، فكل الكاش بيتصفّر والعرض يتعاد. */

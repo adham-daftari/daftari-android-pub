@@ -69,13 +69,25 @@ object Coverage {
 
     private fun arDigits(s: String): String = U.digits(s)
 
-    /** يحوّل نسبة إلى نص عربي بلا تقريب مضلِّل. */
+    /**
+     * يحوّل نسبة إلى نص عربي بلا تقريب مضلِّل.
+     *
+     * ٢٢ ديسمبر ٢٠٢٦ — **المدخل نسبة كسرية (٠..١) مش مئوية.** النداءين تحت كانوا
+     * بيبعتوا `x * 100 / total` (٠..١٠٠)، فـ«١١٦٣٠ من ١١٨٠٩٢٢» = ٠٫٩٨٪ كانت بتتعامل
+     * كأنها ٩٨٪ وتتقرب لـ«١٪»، والنص طلع «(1.%)» — رقم غلط بمعامل ١٠٠ ومكتوب بشكل
+     * مشوّه. اللقطة كشفتها.
+     *
+     * والقياس اللي بيتعرض: نسبة **بالفعل**، فالصغيرة بتتكتب بخانتين (٠٫٩٨٪) بدل
+     * «أقل من ٠٫١٪» اللي كانت بتخفي الفرق بين ٠٫٠٠١٪ و٠٫٠٩٪.
+     */
     fun pctText(exact: Double, count: Int): String {
         if (count == 0) return "0٪"
-        if (exact > 0.0 && exact < 0.1) return "أقل من 0٫1٪"
-        val rounded = Math.round(exact * 10.0) / 10.0
-        val s = if (rounded == Math.floor(rounded)) rounded.toLong().toString()
-        else String.format(java.util.Locale.ROOT, "%.1f", rounded)
+        val pct = exact * 100.0
+        val s = when {
+            pct >= 10.0 -> String.format(java.util.Locale.ROOT, "%.0f", pct)
+            pct >= 1.0 -> String.format(java.util.Locale.ROOT, "%.1f", pct)
+            else -> String.format(java.util.Locale.ROOT, "%.2f", pct)
+        }
         return U.digits(s).replace('.', '٫') + "٪"
     }
 
@@ -233,8 +245,8 @@ class CoverageScreen : ToolScreen() {
         val sum = Ui.card(ctx, true)
         sum.addView(Ui.heading(ctx, "الصورة الكاملة"))
         sum.addView(Ui.body(ctx, "إجمالي المواد: " + U.digits("$total"), 16f))
-        sum.addView(Ui.body(ctx, "لها مصدر: " + U.digits("$sourced") + " (" + Coverage.pctText(if (total == 0) 0.0 else sourced * 100.0 / total, sourced) + ")", 16f))
-        sum.addView(Ui.body(ctx, "معتمدة بمراجعين: " + U.digits("$approved") + " (" + Coverage.pctText(if (total == 0) 0.0 else approved * 100.0 / total, approved) + ")", 16f))
+        sum.addView(Ui.body(ctx, "لها مصدر: " + U.digits("$sourced") + " (" + Coverage.pctText(if (total == 0) 0.0 else sourced.toDouble() / total, sourced) + ")", 16f))
+        sum.addView(Ui.body(ctx, "معتمدة بمراجعين: " + U.digits("$approved") + " (" + Coverage.pctText(if (total == 0) 0.0 else approved.toDouble() / total, approved) + ")", 16f))
         sum.addView(Ui.body(ctx, "ناقصة المصدر: " + U.digits("${total - sourced}"), 16f))
         col.addView(sum)
 

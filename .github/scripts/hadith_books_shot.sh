@@ -273,8 +273,13 @@ try:
 except Exception:
     print('RIWAYAH=unknown (مفيش شجرة)'); raise SystemExit
 texts = [t for t in re.findall(r'text="([^"]*)"', s) if t.strip()]
-want = ['حفص', 'شعبة', 'ورش', 'قالون', 'السوسي']
-hidden = ['الدوري', 'قنبل', 'البزي']
+# ٢٢ ديسمبر ٢٠٢٦ — **الدوري اتضمّ من ٢١ ديسمبر** بعد ما التصحيح اتطبّق في المحتوى
+# (`daftari-data` 3eae750: ٦٢١٨ آية، الحدود مطابقة للسوسي ١٠٠٪). مصدره:
+# `MushafFragment.VERIFIED_RIWAYAHS = [hafs, shubah, warsh, qalun, susi, duri]`
+# وتعليقه فوقها. الحارس كان لسه بيعتبره مخفي → `HIDDEN=OK` كدبة، واللقطة وراته ظاهر.
+# **الحارس الغلط هو اللي اتصلح، مش التطبيق.**
+want = ['حفص', 'شعبة', 'ورش', 'قالون', 'الدوري', 'السوسي']
+hidden = ['قنبل', 'البزي']
 rows = [t for t in texts if any(w in t for w in want) and ('آية' in t or 'آيات' in t)]
 found = [w for w in want if any(w in t for t in rows)]
 print('RIWAYAH_ROWS=%d' % len(rows))
