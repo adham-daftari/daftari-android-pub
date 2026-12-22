@@ -601,14 +601,18 @@ class TadabburFragment : Fragment() {
         return row
     }
 
-    /** الآية بين ﴿﴾ وجوّاها رقمها. النص من quran.db، والرقم غربي. */
+    /** الآية بين ﴿﴾ وجوّاها رقمها. النص من quran.db، ورقم الآية عربي-هندي (شوف التعليق جوّه). */
     private fun ayahChip(sura: Int, ayah: Int): View {
         val ctx = requireContext()
         val body = ayahText(sura, ayah) ?: "﴿﴾"
         return TextView(ctx).apply {
             // ٢١ ديسمبر ٢٠٢٦ — الآية كانت في صندوق كريمي فاتح لكل آية، والمطبوع بيكتبها
             // سطر عادي في أول الوقفة. الصندوق اتشال، والخط صغر والتباعد اتقرّب.
-            text = "﴿" + body + " " + ayah.toString() + "﴾"
+            // ٢٢ ديسمبر ٢٠٢٦ (٦:٤٧م) — **قرار صاحب التطبيق:** رقم الآية جوّه علامة الآية
+            // عربي-هندي زي المصحف (١٢٣)، وباقي أرقام الشاشة لاتينية. السبب: العلامة جزء
+            // من النص القرآني، والرقم اللاتيني جوّاها بيكسر شكله في الطبعة. الثابت `true`
+            // مقصود: ده مش إعداد المستخدم، ده شكل العلامة.
+            text = "﴿" + body + " " + U.digits(ayah.toString(), true) + "﴾"
             // ٢١ ديسمبر ٢٠٢٦ — الآية أكبر من الشرح بخطوة كاملة (كانت ١٣٫٥ والشرح ١٢٫٥).
             textSize = AYAH_SP
             setTextColor(cInk)
@@ -764,7 +768,8 @@ class TadabburFragment : Fragment() {
                 val ayah = a.optInt(1, 1)
                 val body = ayahText(sura, ayah) ?: ""
                 val st = sb.length
-                sb.append("\uFD3F").append(body).append(" ").append(ayah.toString()).append("\uFD3E")
+                // رقم الآية عربي-هندي زي المصحف — نفس قرار ٦:٤٧م فوق (الثابت `true` مقصود).
+                sb.append("\uFD3F").append(body).append(" ").append(U.digits(ayah.toString(), true)).append("\uFD3E")
                 sb.setSpan(android.text.style.ForegroundColorSpan(cHead), st, sb.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 sb.setSpan(android.text.style.StyleSpan(Typeface.BOLD), st, sb.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 // ٢١ ديسمبر ٢٠٢٦ — جوّه الفقرة كانت الآية بنفس مقاس الشرح بالظبط (١٢٫٥sp
