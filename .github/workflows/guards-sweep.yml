@@ -170,6 +170,17 @@ jobs:
       - name: Rose guard red selftest
         run: python3 .github/scripts/rose_guard_selftest.py
 
+      # ٢٢ ديسمبر ٢٠٢٦ — **«المصحِّحون» وفيهم واحد قال «ضعيف»**: ده مش عيب شكل،
+      # ده نسبة حكم لحد ما قالهوش. الحارس ده بيمسك رجوع الشرط القديم
+      # (`grades.size <= 3` بيفصل الحكم عن صاحبه) وبيعدّ السجلات المعرّضة في كل كتاب.
+      # اتجرّب أحمر: `--selftest` بيولّد كود بالشرط القديم وبيتأكد إن الحارس بيفشل.
+      - name: Grade pairing guard (red selftest + scan)
+        run: |
+          set -e
+          python3 .github/scripts/check_grade_pairing.py --selftest
+          python3 .github/scripts/check_grade_pairing.py app/src/main/assets/hadith | tee /tmp/grade-pairing.log
+          echo "GRADE_PAIRING_GATE=OK"
+
       - name: All guards (keep going)
         run: |
           set +e
