@@ -406,11 +406,24 @@ class MushafLineView(ctx: Context) : View(ctx) {
         // المسافات ومفيش كشيدة: السطر بيتكسر على قطعه الجاهز من المصحف، وبيترسم بطوله
         // الطبيعي محاذي لليمين. المقاس الوحيد اللي بيتغيّر هو حجم الخط لحد ما أطول سطر
         // يدخل العرض (حلقة الـfit في MushafFragment).
-        val drawn: List<String> = if (justify && !isLastLine) stretchWithKashida(words, avail - naturalWidth()) else words
+        // ٢٢ ديسمبر ٢٠٢٦ — **الكشيدة بتكمّل اللي `SCLX` ما وصلوش.**
+        // القياس من لوج الجولة: `avail=1005` ثابت و`natural` بين ٨٦٣٫٩ و١٠٠٢ — يعني
+        // الفرق ١٣٨px. والسبب إن محور `SCLX` في خط المدينة سقفه ٢٠٠، وسطور بتحتاج
+        // أكتر منه فبتفضل قصيرة (ده اللي بيعمل `LINE_WIDTH_VAR=150`).
+        // الحل: `SCLX` الأول (زي ما هو)، وبعده كشيدة عند **حدود الكلمات** بمواضع وصل
+        // صحيحة (مش جوّه «ٱللَّه» — قرار ٢٠ ديسمبر) لتقفيل الباقي.
+        // **ومفيش افتراش مسافات** (قرار ٢١ ديسمبر): `gap` بيفضل `spaceW` دايمًا.
+        val needK = if (!isLastLine) avail - naturalWidth() else 0f
+        val drawn: List<String> = if (needK > 1f) stretchWithKashida(words, needK) else words
         var sumWords = 0f
         for (x in drawn) sumWords += wordWidth(x)
-        val gap = if (justify) ((avail - sumWords) / (n - 1)).coerceAtLeast(spaceW * 0.6f) else spaceW
+        val gap = spaceW
         val natural = sumWords + gap * (n - 1)
+        if (!isLastLine) {
+            val added = drawn.indices.sumOf { kashidaCount(drawn[it]) }
+            android.util.Log.i("DAFTARI", "DAFTARI_KASHIDA page=" + page + " need=" + Math.round(needK) +
+                " added=" + added + " after=" + Math.round(natural) + " avail=" + Math.round(avail))
+        }
         if (!logged) {
             logged = true
             android.util.Log.e("DAFTARI_PAINT", "justify=" + justify + " letterSpacing=" + paint.letterSpacing +
@@ -461,6 +474,9 @@ class MushafLineView(ctx: Context) : View(ctx) {
         }
         return out
     }
+
+    /** عدد الكشايد في كلمة — للّوج. */
+    private fun kashidaCount(w: String): Int = w.count { it == '\u0640' }
 
     private fun withKashidas(w: String, slots: List<Int>, k: Int): String {
         if (k <= 0 || slots.isEmpty()) return w
