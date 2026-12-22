@@ -1,0 +1,611 @@
+[
+ {
+  "group": "androidx.activity",
+  "artifact": "activity",
+  "version": "1.6.0",
+  "type": "aar",
+  "jar": "activity-1.6.0.jar",
+  "r_txt": true,
+  "package": "androidx.activity"
+ },
+ {
+  "group": "androidx.activity",
+  "artifact": "activity-ktx",
+  "version": "1.5.1",
+  "type": "aar",
+  "jar": "activity-ktx-1.5.1.jar",
+  "r_txt": true,
+  "package": "androidx.activity.ktx"
+ },
+ {
+  "group": "androidx.annotation",
+  "artifact": "annotation-jvm",
+  "version": "1.6.0",
+  "type": "jar",
+  "jar": "annotation-1.6.0.jar"
+ },
+ {
+  "group": "androidx.annotation",
+  "artifact": "annotation-experimental",
+  "version": "1.3.0",
+  "type": "aar",
+  "jar": "annotation-experimental-1.3.0.jar",
+  "r_txt": true,
+  "package": "androidx.annotation.experimental"
+ },
+ {
+  "group": "androidx.appcompat",
+  "artifact": "appcompat",
+  "version": "1.6.1",
+  "type": "aar",
+  "jar": "appcompat-1.6.1.jar",
+  "r_txt": true,
+  "package": "androidx.appcompat"
+ },
+ {
+  "group": "androidx.appcompat",
+  "artifact": "appcompat-resources",
+  "version": "1.6.1",
+  "type": "aar",
+  "jar": "appcompat-resources-1.6.1.jar",
+  "r_txt": true,
+  "package": "androidx.appcompat.resources"
+ },
+ {
+  "group": "androidx.arch.core",
+  "artifact": "core-common",
+  "version": "2.2.0",
+  "type": "jar",
+  "jar": "core-common-2.2.0.jar"
+ },
+ {
+  "group": "androidx.arch.core",
+  "artifact": "core-runtime",
+  "version": "2.2.0",
+  "type": "aar",
+  "jar": "core-runtime-2.2.0.jar",
+  "r_txt": true,
+  "package": "androidx.arch.core"
+ },
+ {
+  "group": "androidx.cardview",
+  "artifact": "cardview",
+  "version": "1.0.0",
+  "type": "aar",
+  "jar": "cardview-1.0.0.jar",
+  "r_txt": true,
+  "package": "androidx.cardview"
+ },
+ {
+  "group": "androidx.collection",
+  "artifact": "collection",
+  "version": "1.1.0",
+  "type": "jar",
+  "jar": "collection-1.1.0.jar"
+ },
+ {
+  "group": "androidx.collection",
+  "artifact": "collection-ktx",
+  "version": "1.1.0",
+  "type": "jar",
+  "jar": "collection-ktx-1.1.0.jar"
+ },
+ {
+  "group": "androidx.concurrent",
+  "artifact": "concurrent-futures",
+  "version": "1.1.0",
+  "type": "jar",
+  "jar": "concurrent-futures-1.1.0.jar"
+ },
+ {
+  "group": "androidx.constraintlayout",
+  "artifact": "constraintlayout",
+  "version": "2.1.4",
+  "type": "aar",
+  "jar": "constraintlayout-2.1.4.jar",
+  "r_txt": true,
+  "package": "androidx.constraintlayout.widget"
+ },
+ {
+  "group": "androidx.constraintlayout",
+  "artifact": "constraintlayout-core",
+  "version": "1.0.4",
+  "type": "jar",
+  "jar": "constraintlayout-core-1.0.4.jar"
+ },
+ {
+  "group": "androidx.coordinatorlayout",
+  "artifact": "coordinatorlayout",
+  "version": "1.1.0",
+  "type": "aar",
+  "jar": "coordinatorlayout-1.1.0.jar",
+  "r_txt": true,
+  "package": "androidx.coordinatorlayout"
+ },
+ {
+  "group": "androidx.core",
+  "artifact": "core",
+  "version": "1.10.1",
+  "type": "aar",
+  "jar": "core-1.10.1.jar",
+  "r_txt": true,
+  "package": "androidx.core"
+ },
+ {
+  "group": "androidx.core",
+  "artifact": "core-ktx",
+  "version": "1.10.1",
+  "type": "aar",
+  "jar": "core-ktx-1.10.1.jar",
+  "r_txt": true,
+  "package": "androidx.core.ktx"
+ },
+ {
+  "group": "androidx.cursoradapter",
+  "artifact": "cursoradapter",
+  "version": "1.0.0",
+  "type": "aar",
+  "jar": "cursoradapter-1.0.0.jar",
+  "r_txt": true,
+  "package": "androidx.cursoradapter"
+ },
+ {
+  "group": "androidx.customview",
+  "artifact": "customview",
+  "version": "1.1.0",
+  "type": "aar",
+  "jar": "customview-1.1.0.jar",
+  "r_txt": true,
+  "package": "androidx.customview"
+ },
+ {
+  "group": "androidx.customview",
+  "artifact": "customview-poolingcontainer",
+  "version": "1.0.0",
+  "type": "aar",
+  "jar": "customview-poolingcontainer-1.0.0.jar",
+  "r_txt": true,
+  "package": "androidx.customview.poolingcontainer"
+ },
+ {
+  "group": "androidx.documentfile",
+  "artifact": "documentfile",
+  "version": "1.0.0",
+  "type": "aar",
+  "jar": "documentfile-1.0.0.jar",
+  "r_txt": true,
+  "package": "androidx.documentfile"
+ },
+ {
+  "group": "androidx.drawerlayout",
+  "artifact": "drawerlayout",
+  "version": "1.1.1",
+  "type": "aar",
+  "jar": "drawerlayout-1.1.1.jar",
+  "r_txt": true,
+  "package": "androidx.drawerlayout"
+ },
+ {
+  "group": "androidx.dynamicanimation",
+  "artifact": "dynamicanimation",
+  "version": "1.0.0",
+  "type": "aar",
+  "jar": "dynamicanimation-1.0.0.jar",
+  "r_txt": true,
+  "package": "androidx.dynamicanimation"
+ },
+ {
+  "group": "androidx.emoji2",
+  "artifact": "emoji2",
+  "version": "1.2.0",
+  "type": "aar",
+  "jar": "emoji2-1.2.0.jar",
+  "r_txt": true,
+  "package": "androidx.emoji2"
+ },
+ {
+  "group": "androidx.emoji2",
+  "artifact": "emoji2-views-helper",
+  "version": "1.2.0",
+  "type": "aar",
+  "jar": "emoji2-views-helper-1.2.0.jar",
+  "r_txt": true,
+  "package": "androidx.emoji2.viewsintegration"
+ },
+ {
+  "group": "androidx.fragment",
+  "artifact": "fragment",
+  "version": "1.6.0",
+  "type": "aar",
+  "jar": "fragment-1.6.0.jar",
+  "r_txt": true,
+  "package": "androidx.fragment"
+ },
+ {
+  "group": "androidx.fragment",
+  "artifact": "fragment-ktx",
+  "version": "1.6.0",
+  "type": "aar",
+  "jar": "fragment-ktx-1.6.0.jar",
+  "r_txt": true,
+  "package": "androidx.fragment.ktx"
+ },
+ {
+  "group": "androidx.interpolator",
+  "artifact": "interpolator",
+  "version": "1.0.0",
+  "type": "aar",
+  "jar": "interpolator-1.0.0.jar",
+  "r_txt": true,
+  "package": "androidx.interpolator"
+ },
+ {
+  "group": "androidx.legacy",
+  "artifact": "legacy-support-core-utils",
+  "version": "1.0.0",
+  "type": "aar",
+  "jar": "legacy-support-core-utils-1.0.0.jar",
+  "r_txt": true,
+  "package": "androidx.legacy.coreutils"
+ },
+ {
+  "group": "androidx.lifecycle",
+  "artifact": "lifecycle-common",
+  "version": "2.6.1",
+  "type": "jar",
+  "jar": "lifecycle-common-2.6.1.jar"
+ },
+ {
+  "group": "androidx.lifecycle",
+  "artifact": "lifecycle-livedata",
+  "version": "2.0.0",
+  "type": "aar",
+  "jar": "lifecycle-livedata-2.0.0.jar",
+  "r_txt": true,
+  "package": "androidx.lifecycle.livedata"
+ },
+ {
+  "group": "androidx.lifecycle",
+  "artifact": "lifecycle-livedata-core",
+  "version": "2.6.1",
+  "type": "aar",
+  "jar": "lifecycle-livedata-core-2.6.1.jar",
+  "r_txt": true,
+  "package": "androidx.lifecycle.livedata.core"
+ },
+ {
+  "group": "androidx.lifecycle",
+  "artifact": "lifecycle-livedata-core-ktx",
+  "version": "2.6.1",
+  "type": "aar",
+  "jar": "lifecycle-livedata-core-ktx-2.6.1.jar",
+  "r_txt": true,
+  "package": "androidx.lifecycle.livedata.core.ktx"
+ },
+ {
+  "group": "androidx.lifecycle",
+  "artifact": "lifecycle-process",
+  "version": "2.4.1",
+  "type": "aar",
+  "jar": "lifecycle-process-2.4.1.jar",
+  "r_txt": true,
+  "package": "androidx.lifecycle.process"
+ },
+ {
+  "group": "androidx.lifecycle",
+  "artifact": "lifecycle-runtime",
+  "version": "2.6.1",
+  "type": "aar",
+  "jar": "lifecycle-runtime-2.6.1.jar",
+  "r_txt": true,
+  "package": "androidx.lifecycle.runtime"
+ },
+ {
+  "group": "androidx.lifecycle",
+  "artifact": "lifecycle-runtime-ktx",
+  "version": "2.6.1",
+  "type": "aar",
+  "jar": "lifecycle-runtime-ktx-2.6.1.jar",
+  "r_txt": true,
+  "package": "androidx.lifecycle.ktx"
+ },
+ {
+  "group": "androidx.lifecycle",
+  "artifact": "lifecycle-viewmodel",
+  "version": "2.6.1",
+  "type": "aar",
+  "jar": "lifecycle-viewmodel-2.6.1.jar",
+  "r_txt": true,
+  "package": "androidx.lifecycle.viewmodel"
+ },
+ {
+  "group": "androidx.lifecycle",
+  "artifact": "lifecycle-viewmodel-ktx",
+  "version": "2.6.1",
+  "type": "aar",
+  "jar": "lifecycle-viewmodel-ktx-2.6.1.jar",
+  "r_txt": true,
+  "package": "androidx.lifecycle.viewmodel.ktx"
+ },
+ {
+  "group": "androidx.lifecycle",
+  "artifact": "lifecycle-viewmodel-savedstate",
+  "version": "2.6.1",
+  "type": "aar",
+  "jar": "lifecycle-viewmodel-savedstate-2.6.1.jar",
+  "r_txt": true,
+  "package": "androidx.lifecycle.viewmodel.savedstate"
+ },
+ {
+  "group": "androidx.loader",
+  "artifact": "loader",
+  "version": "1.0.0",
+  "type": "aar",
+  "jar": "loader-1.0.0.jar",
+  "r_txt": true,
+  "package": "androidx.loader"
+ },
+ {
+  "group": "androidx.localbroadcastmanager",
+  "artifact": "localbroadcastmanager",
+  "version": "1.0.0",
+  "type": "aar",
+  "jar": "localbroadcastmanager-1.0.0.jar",
+  "r_txt": true,
+  "package": "androidx.localbroadcastmanager"
+ },
+ {
+  "group": "androidx.print",
+  "artifact": "print",
+  "version": "1.0.0",
+  "type": "aar",
+  "jar": "print-1.0.0.jar",
+  "r_txt": true,
+  "package": "androidx.print"
+ },
+ {
+  "group": "androidx.profileinstaller",
+  "artifact": "profileinstaller",
+  "version": "1.3.0",
+  "type": "aar",
+  "jar": "profileinstaller-1.3.0.jar",
+  "r_txt": true,
+  "package": "androidx.profileinstaller"
+ },
+ {
+  "group": "androidx.recyclerview",
+  "artifact": "recyclerview",
+  "version": "1.3.1",
+  "type": "aar",
+  "jar": "recyclerview-1.3.1.jar",
+  "r_txt": true,
+  "package": "androidx.recyclerview"
+ },
+ {
+  "group": "androidx.resourceinspection",
+  "artifact": "resourceinspection-annotation",
+  "version": "1.0.1",
+  "type": "jar",
+  "jar": "resourceinspection-annotation-1.0.1.jar"
+ },
+ {
+  "group": "androidx.room",
+  "artifact": "room-common",
+  "version": "2.5.2",
+  "type": "jar",
+  "jar": "room-common-2.5.2.jar"
+ },
+ {
+  "group": "androidx.room",
+  "artifact": "room-ktx",
+  "version": "2.5.2",
+  "type": "aar",
+  "jar": "room-ktx-2.5.2.jar",
+  "r_txt": true,
+  "package": "androidx.room.ktx"
+ },
+ {
+  "group": "androidx.room",
+  "artifact": "room-runtime",
+  "version": "2.5.2",
+  "type": "aar",
+  "jar": "room-runtime-2.5.2.jar",
+  "r_txt": true,
+  "package": "androidx.room"
+ },
+ {
+  "group": "androidx.savedstate",
+  "artifact": "savedstate",
+  "version": "1.2.1",
+  "type": "aar",
+  "jar": "savedstate-1.2.1.jar",
+  "r_txt": true,
+  "package": "androidx.savedstate"
+ },
+ {
+  "group": "androidx.savedstate",
+  "artifact": "savedstate-ktx",
+  "version": "1.2.1",
+  "type": "aar",
+  "jar": "savedstate-ktx-1.2.1.jar",
+  "r_txt": true,
+  "package": "androidx.savedstate.ktx"
+ },
+ {
+  "group": "androidx.sqlite",
+  "artifact": "sqlite",
+  "version": "2.3.1",
+  "type": "aar",
+  "jar": "sqlite-2.3.1.jar",
+  "r_txt": true,
+  "package": "androidx.sqlite.db"
+ },
+ {
+  "group": "androidx.sqlite",
+  "artifact": "sqlite-framework",
+  "version": "2.3.1",
+  "type": "aar",
+  "jar": "sqlite-framework-2.3.1.jar",
+  "r_txt": true,
+  "package": "androidx.sqlite.db.framework"
+ },
+ {
+  "group": "androidx.startup",
+  "artifact": "startup-runtime",
+  "version": "1.1.1",
+  "type": "aar",
+  "jar": "startup-runtime-1.1.1.jar",
+  "r_txt": true,
+  "package": "androidx.startup"
+ },
+ {
+  "group": "androidx.tracing",
+  "artifact": "tracing",
+  "version": "1.0.0",
+  "type": "aar",
+  "jar": "tracing-1.0.0.jar",
+  "r_txt": true,
+  "package": "androidx.tracing"
+ },
+ {
+  "group": "androidx.transition",
+  "artifact": "transition",
+  "version": "1.2.0",
+  "type": "aar",
+  "jar": "transition-1.2.0.jar",
+  "r_txt": true,
+  "package": "androidx.transition"
+ },
+ {
+  "group": "androidx.vectordrawable",
+  "artifact": "vectordrawable",
+  "version": "1.1.0",
+  "type": "aar",
+  "jar": "vectordrawable-1.1.0.jar",
+  "r_txt": true,
+  "package": "androidx.vectordrawable"
+ },
+ {
+  "group": "androidx.vectordrawable",
+  "artifact": "vectordrawable-animated",
+  "version": "1.1.0",
+  "type": "aar",
+  "jar": "vectordrawable-animated-1.1.0.jar",
+  "r_txt": true,
+  "package": "androidx.vectordrawable.animated"
+ },
+ {
+  "group": "androidx.versionedparcelable",
+  "artifact": "versionedparcelable",
+  "version": "1.1.1",
+  "type": "aar",
+  "jar": "versionedparcelable-1.1.1.jar",
+  "r_txt": true,
+  "package": "androidx.versionedparcelable"
+ },
+ {
+  "group": "androidx.viewpager",
+  "artifact": "viewpager",
+  "version": "1.0.0",
+  "type": "aar",
+  "jar": "viewpager-1.0.0.jar",
+  "r_txt": true,
+  "package": "androidx.viewpager"
+ },
+ {
+  "group": "androidx.viewpager2",
+  "artifact": "viewpager2",
+  "version": "1.0.0",
+  "type": "aar",
+  "jar": "viewpager2-1.0.0.jar",
+  "r_txt": true,
+  "package": "androidx.viewpager2"
+ },
+ {
+  "group": "com.batoulapps.adhan",
+  "artifact": "adhan",
+  "version": "1.2.1",
+  "type": "jar",
+  "jar": "adhan-1.2.1.jar"
+ },
+ {
+  "group": "com.google.android.material",
+  "artifact": "material",
+  "version": "1.9.0",
+  "type": "aar",
+  "jar": "material-1.9.0.jar",
+  "r_txt": true,
+  "package": "com.google.android.material"
+ },
+ {
+  "group": "com.google.errorprone",
+  "artifact": "error_prone_annotations",
+  "version": "2.15.0",
+  "type": "jar",
+  "jar": "error_prone_annotations-2.15.0.jar"
+ },
+ {
+  "group": "com.google.guava",
+  "artifact": "listenablefuture",
+  "version": "1.0",
+  "type": "jar",
+  "jar": "listenablefuture-1.0.jar"
+ },
+ {
+  "group": "com.google.zxing",
+  "artifact": "core",
+  "version": "3.5.2",
+  "type": "jar",
+  "jar": "core-3.5.2.jar"
+ },
+ {
+  "group": "org.jetbrains",
+  "artifact": "annotations",
+  "version": "13.0",
+  "type": "jar",
+  "jar": "annotations-13.0.jar"
+ },
+ {
+  "group": "org.jetbrains.kotlin",
+  "artifact": "kotlin-stdlib",
+  "version": "1.8.20",
+  "type": "jar",
+  "jar": "kotlin-stdlib-1.8.20.jar"
+ },
+ {
+  "group": "org.jetbrains.kotlin",
+  "artifact": "kotlin-stdlib-common",
+  "version": "1.8.20",
+  "type": "jar",
+  "jar": "kotlin-stdlib-common-1.8.20.jar",
+  "note": "empty metadata jar"
+ },
+ {
+  "group": "org.jetbrains.kotlin",
+  "artifact": "kotlin-stdlib-jdk7",
+  "version": "1.7.20",
+  "type": "jar",
+  "jar": "kotlin-stdlib-jdk7-1.7.20.jar"
+ },
+ {
+  "group": "org.jetbrains.kotlin",
+  "artifact": "kotlin-stdlib-jdk8",
+  "version": "1.7.20",
+  "type": "jar",
+  "jar": "kotlin-stdlib-jdk8-1.7.20.jar"
+ },
+ {
+  "group": "org.jetbrains.kotlinx",
+  "artifact": "kotlinx-coroutines-android",
+  "version": "1.6.4",
+  "type": "jar",
+  "jar": "kotlinx-coroutines-android-1.6.4.jar"
+ },
+ {
+  "group": "org.jetbrains.kotlinx",
+  "artifact": "kotlinx-coroutines-core-jvm",
+  "version": "1.6.4",
+  "type": "jar",
+  "jar": "kotlinx-coroutines-core-jvm-1.6.4.jar"
+ }
+]

@@ -279,12 +279,22 @@ class MushafLineView(ctx: Context) : View(ctx) {
         // ٢٢ ديسمبر ٢٠٢٦ — تباعد بين الخانات: «١٠» كانت بتلحم لخط واحد.
         // التباعد بيخلّي كل خانة تقرا لوحدها. مفيش تباعد لرقم من خانة واحدة.
         digitPaint.letterSpacing = if (d.length > 1) 0.10f else 0f
+        // ٢٢ ديسمبر ٢٠٢٦ — **التطبيع كان على الارتفاع بس، وده كان أصل عيب «٥».**
+        // قياس على `amiri.ttf` نفسه (مقاس ٧٢): «١» صندوقه **٤٢×٤٨** و«٥» **٤٢×٣٢** —
+        // يعني «٥» **قصير وعريض**. لما بنجبر الارتفاع على الهدف، «٥» بيتكبّر **١٫٥×**
+        // أكتر من إخوته، فالسماكة بتزيد ١٫٥× والفراغ اللي جوّاه بيتسد ويبقى بقعة،
+        // وعرضه بيطلع بره خانته (٨٩px مقابل ٧٢px على الجهاز). الفيك-بولد كان نص المشكلة،
+        // والنص التاني هو ده.
+        // الحل بقرار الوالد: **طبّع الاتجاهين** — `min(targetH/inkH, targetW/inkW)` على
+        // حدود الجليف الحقيقية من `getTextBounds`، فكل رقم يقعد جوّه خانته بنسبته
+        // الطبيعية بدل ما يتمطّ.
         var dSize = slot * 0.6f
-        repeat(3) {
+        repeat(4) {
             digitPaint.textSize = dSize
             digitPaint.getTextBounds(d, 0, d.length, roseRect)
             val inkH = (roseRect.bottom - roseRect.top).toFloat().coerceAtLeast(1f)
-            if (inkH > 0f) dSize *= targetInk / inkH
+            val inkW = (roseRect.right - roseRect.left).toFloat().coerceAtLeast(1f)
+            dSize *= minOf(targetInk / inkH, targetInk / inkW)
         }
         var dw = digitPaint.measureText(d)
         // ٢١ ديسمبر ٢٠٢٦ — السقف بيصغّر بالتساوي، مش بيضغط الحرف. التصغير هنا بيغيّر
