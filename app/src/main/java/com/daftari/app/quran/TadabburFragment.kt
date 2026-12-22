@@ -198,7 +198,7 @@ class TadabburFragment : Fragment() {
         add(sectionTitle("العمل بالآيات"))
         val amal = data.optJSONArray("amal")
         for (k in 0 until (amal?.length() ?: 0)) {
-            amal!!.optJSONObject(k)?.let { add(partsBlock(k + 1, it.optJSONArray("parts")), false) }
+            amal!!.optJSONObject(k)?.let { add(partsBlock(k + 1, it.optJSONArray("parts"))) }
         }
 
         add(sectionTitle("التوجيهات"))
