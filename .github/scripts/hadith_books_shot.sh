@@ -354,11 +354,17 @@ adb exec-out screencap -p > "$OUT/riwayah-picker.png"
 # العلاج: إعادة محاولة واحدة بعد استقرار، وفشل صريح لو فضلت صفر — مش «تمام».
 dump_ui "$OUT/riwayah-picker.xml"
 _riw_rows=$(grep -o 'text="[^"]*آية[^"]*"' "$OUT/riwayah-picker.xml" 2>/dev/null | wc -l)
-if [ "$_riw_rows" -eq 0 ]; then
-  echo "RIWAYAH_DUMP_RETRY — الشجرة الأولى فيها صفر صف، بستنى ٤ ثواني وبعيد."
-  sleep 4
+# ٢٢ ديسمبر ٢٠٢٦ — محاولتين مش واحدة: الحوار بياخد وقت على الإيموليتور البطيء،
+# ومحاولة واحدة كانت بتخلّي الحارس يطلع BLIND كل جولة.
+_riw_try=0
+while [ "$_riw_rows" -eq 0 ] && [ "$_riw_try" -lt 2 ]; do
+  _riw_try=$((_riw_try + 1))
+  echo "RIWAYAH_DUMP_RETRY=$_riw_try — صفر صف، بستنى $((4 * _riw_try)) ثواني وبعيد."
+  sleep $((4 * _riw_try))
   dump_ui "$OUT/riwayah-picker.xml"
-fi
+  _riw_rows=$(grep -o 'text="[^"]*آية[^"]*"' "$OUT/riwayah-picker.xml" 2>/dev/null | wc -l)
+done
+echo "RIWAYAH_ROWS_RAW=$_riw_rows"
 python3 - "$OUT/riwayah-picker.xml" <<'PY'
 import re, sys
 try:
@@ -382,9 +388,12 @@ print('RIWAYAH_FOUND=%d/%d %s' % (len(found), len(want), ' | '.join(found)))
 found = [w for w in want if any(w in t for t in texts)]
 hid = [w for w in hidden if any(w in t for t in texts)]
 if not rows:
-    print('RIWAYAH_GUARD=FAIL — صفر صفوف في الشجرة؛ ده مش دليل على إن مفيش صف، ده الشجرة '
-          'ما شافتش الحوار. القياس ما اشتغلش.')
-    print('RIWAYAH_HIDDEN=UNKNOWN (صفر صفوف — مش دليل)')
+    # ٢٢ ديسمبر ٢٠٢٦ — **BLIND مش FAIL.** صفر صفوف معناه إن الأداة ما شافتش الحوار،
+    # وده **مش نتيجة على التطبيق**؛ لو طلع FAIL بيقرا كأن التطبيق كسر وهو ما اتقاسش.
+    # BLIND معناها: القياس ما اشتغلش — تعيد، مش تصلّح.
+    print('RIWAYAH_GUARD=BLIND — صفر صفوف في الشجرة؛ الشجرة ما شافتش الحوار، '
+          'فمفيش قياس على التطبيق أصلًا.')
+    print('RIWAYAH_HIDDEN=BLIND (صفر صفوف — مش دليل)')
     raise SystemExit(0)
 if hid:
     print('RIWAYAH_GUARD=FAIL — روايات المفروض تكون مخفية وهي ظاهرة: ' + ' | '.join(hid))
