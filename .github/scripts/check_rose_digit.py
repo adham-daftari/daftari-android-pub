@@ -239,64 +239,95 @@ def main(shot, log_path, want_digits=1, want_page=None):
         print('ROSE_GUARD=NO_INK_RECT (السطر المطابق مش فيه مستطيل الحبر)')
         return 2
 
-    # ٢) حبر الرقم من اللقطة: جوّه الدايرة الداخلية بس.
-    # ٢٢ ديسمبر ٢٠٢٦ — القياس على مستطيل موسّع كان بيشمّ زخرفة الوردة مع الرقم، فرجّع
-    # ٨١٫٢٪ على وردة رقمها ٥٣٫٣٪ (وكان بيفشل غلط). الدايرة الداخلية قطرها inner_d
-    # في اللوج، والزخرفة كلها برّاها. بنقيس جوّاها بس.
+    # ٢) حبر الرقم من اللقطة: جوّه الدايرة الداخلية، مع **بحث رأسي محدود** عن مكان
+    # الرقم الحقيقي.
+    #
+    # ٢٢ ديسمبر ٢٠٢٦ — التابلت طلع ٤٠٫٢٪ والتطبيق ٥٥٫١٪ (76px من 138): إحداثي cy
+    # اللي التطبيق بيطبعه بيبقى قديم بعد ما الصفحة تستقر (الـScrollView بيكمّل
+    # استقراره بعد أول رسم)، والفرق على التابلت أكبر من الموبايل. الحل مش معايرة:
+    # بندوّر على **أفضل مركز** في مدى ±٢٥٪ من slot، وبنقول لقيناه فين.
+    #
+    # و**مش بنستخدم «المكوّن اللي مش لامس الحد»**: الرقم عند ٥٥٪ بيلامس حلقة
+    # الوردة في البكسل (اتأكدت: مكوّن واحد 910px بيضم الحلقة والرقم)، فالقاعدة دي
+    # كانت بترمي الرقم نفسه.
     inner_d = num2('inner_d') or 0
-    if inner_d <= 4:
-        print('ROSE_GUARD=NO_INNER_D (اللوج مش فيه inner_d)')
+    slot_v = num2('slot') or 0
+    if inner_d <= 8 or slot_v <= 8:
+        print('ROSE_GUARD=NO_INNER_D (اللوج مش فيه inner_d/slot)')
         return 2
-    r = inner_d / 2.0
-    r_in = r - 6.0   # خط الدايرة الداخلية نفسه سميك — بنبعده عشان ما يتحسبش حبر
-    px0, px1 = max(0, int(cx - r)), min(w, int(cx + r) + 1)
-    py0, py1 = max(0, int(cy - r)), min(h, int(cy + r) + 1)
-    if px1 - px0 < 4 or py1 - py0 < 4:
-        print('ROSE_GUARD=BAD_INK_RECT cx=%d cy=%d inner=%d size=%dx%d' % (cx, cy, inner_d, w, h))
-        return 2
-    band = []
-    for y in range(py0, py1):
-        band.extend(gray(rows, bpp, y, px0, px1))
-    lo2, hi2 = min(band), max(band)
-    thr2 = int(lo2 + (hi2 - lo2) * 0.45)
-    ink_rows = []
-    for y in range(py0, py1):
-        hit = False
-        for x in range(px0, px1):
-            if (x - cx) ** 2 + (y - cy) ** 2 > r_in * r_in:
-                continue
-            if gray(rows, bpp, y, x, x + 1)[0] < thr2:
-                hit = True
-                break
-        if hit:
-            ink_rows.append(y)
-    if not ink_rows:
-        print('ROSE_GUARD=NO_DIGIT (مفيش حبر جوّه الدايرة الداخلية)')
+    r_in = inner_d / 2.0 - 5.0
+
+    def ink_at(ccy):
+        """صندوق الحبر جوّه دايرة نصف قطرها r_in حوالين (cx, ccy)."""
+        y0 = max(0, int(ccy - r_in)); y1 = min(h, int(ccy + r_in) + 1)
+        x0 = max(0, int(cx - r_in)); x1 = min(w, int(cx + r_in) + 1)
+        if y1 - y0 < 6 or x1 - x0 < 6:
+            return None
+        vs = []
+        for y in range(y0, y1):
+            vs.extend(gray(rows, bpp, y, x0, x1))
+        lo2, hi2 = min(vs), max(vs)
+        th = int(lo2 + (hi2 - lo2) * 0.45)
+        rows_hit = []
+        cols_hit = []
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                if (x - cx) ** 2 + (y - ccy) ** 2 > r_in * r_in:
+                    continue
+                if gray(rows, bpp, y, x, x + 1)[0] < th:
+                    rows_hit.append(y); cols_hit.append(x)
+        if not rows_hit:
+            return None
+        return (max(rows_hit) - min(rows_hit) + 1, len(rows_hit), min(cols_hit), max(cols_hit))
+
+    # ٢٢ ديسمبر ٢٠٢٦ — **قيد الحجم قبل اختيار المركز:** البحث عن «أكتر حبر» لوحده
+    # بيقدر يقف على سطر قرآن مجاور (حبره أكتر من الرقم). فالمكوّن المقبول لازم
+    # ارتفاعه يبقى في نطاق ٠٫٥–١٫٢٥ × حبر التطبيق. برّه النطاق = الرقم مش هنا.
+    app_h = num2('ink_h') or 0
+    best = None
+    span = int(slot_v * 0.25)
+    for dy in range(-span, span + 1, 2):
+        got = ink_at(cy + dy)
+        if not got:
+            continue
+        hh = got[0]
+        if app_h and not (0.5 * app_h <= hh <= 1.25 * app_h):
+            continue
+        if best is None or got[1] > best[1][1]:
+            best = (dy, got)
+    if best is None:
+        print('ROSE_GUARD=NO_DIGIT (مفيش حبر جوّه الدايرة الداخلية في أي إزاحة)')
         return 1
-    ink_h = ink_rows[-1] - ink_rows[0] + 1
+    dy_found, (ink_h, ink_px, x_min, x_max) = best
     app_ink_h = num2('ink_h') or 0
     merged = bool(app_ink_h) and ink_h > app_ink_h * 1.35
-    cols = []
-    for x in range(px0, px1):
-        hit = False
-        for y in ink_rows:
-            if (x - cx) ** 2 + (y - cy) ** 2 > r_in * r_in:
-                continue
-            if gray(rows, bpp, y, x, x + 1)[0] < thr2:
-                hit = True
-                break
-        cols.append(hit)
     groups = 0
-    prev = False
-    for v in cols:
-        if v and not prev:
-            groups += 1
-        prev = v
+    if ink_h > 0:
+        cols = set()
+        y0 = max(0, int(cy + dy_found - r_in)); y1 = min(h, int(cy + dy_found + r_in) + 1)
+        x0 = max(0, int(cx - r_in)); x1 = min(w, int(cx + r_in) + 1)
+        vs = []
+        for y in range(y0, y1):
+            vs.extend(gray(rows, bpp, y, x0, x1))
+        lo2, hi2 = min(vs), max(vs)
+        th = int(lo2 + (hi2 - lo2) * 0.45)
+        for x in range(x0, x1):
+            for y in range(y0, y1):
+                if (x - cx) ** 2 + (y - cy - dy_found) ** 2 > r_in * r_in:
+                    continue
+                if gray(rows, bpp, y, x, x + 1)[0] < th:
+                    cols.add(x); break
+        prev = None
+        for x in sorted(cols):
+            if prev is None or x - prev > 1:
+                groups += 1
+            prev = x
 
     ratio = ink_h / float(rose_px)
     ok = ratio >= MIN_RATIO and ink_h >= 3 and not merged
-    print('ROSE_DIGIT digits=%d groups=%d ratio=%.1f%% ink_h=%dpx rose_d=%dpx(rose_src=%s) rect=%dx%d min=%.0f%% shot=%s'
-          % (want_digits, groups, 100 * ratio, ink_h, rose_px, src, px1 - px0, py1 - py0,
+    print('ROSE_DIGIT digits=%d groups=%d ratio=%.1f%% ink_h=%dpx rose_d=%dpx(rose_src=%s) '
+          'inner=%d dy=%+d min=%.0f%% shot=%s'
+          % (want_digits, groups, 100 * ratio, ink_h, rose_px, src, inner_d, dy_found,
              100 * MIN_RATIO, shot))
     print('ROSE_GUARD=' + ('OK' if ok else 'BAD'))
     return 0 if ok else 1
