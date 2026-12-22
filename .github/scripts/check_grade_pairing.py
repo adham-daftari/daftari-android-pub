@@ -43,6 +43,27 @@ def main(root):
     if not files:
         print("GRADE_PAIRING=UNKNOWN — مفيش ملفات في %s" % root)
         return 1
+    # ٢٢ ديسمبر ٢٠٢٦ — **الحارس كان بيعدّ ملفات مش في الفهرس.**
+    # `hadith/` فيها ١١ ملف ترمذي موضوعي (`tirmidhi_33_fitan.json` … `tirmidhi_49_virtues.json`)
+    # **مش في `index.json`**، ومحتواها مكرر. الحارس كان بيمسح كل `*.json` فطلع
+    # `tirmidhi recs=4954` بينما الفهرس بيقول ٣٩٢٤ — رقم واثق وهو بيقيس حاجة تانية.
+    # والقاعدة اللي اتقالت مرارًا: المحتوى اللي بيتعرض هو اللي في الفهرس.
+    listed = set()
+    try:
+        idx = json.load(open(os.path.join(root, "index.json"), encoding="utf-8"))
+        for v in idx.values():
+            for sec in (v.get("sections") or []):
+                f = sec.get("file") or ""
+                if f:
+                    listed.add(os.path.basename(f))
+    except Exception as e:
+        print("GRADE_PAIRING_INDEX=UNREADABLE — %s" % e)
+    skipped = 0
+    if listed:
+        before = len(files)
+        files = [f for f in files if os.path.basename(f) in listed]
+        skipped = before - len(files)
+        print("GRADE_PAIRING_INDEX files_listed=%d skipped_not_in_index=%d" % (len(listed), skipped))
     per_book = collections.defaultdict(lambda: {"recs": 0, "old_risk": 0, "mismatch": 0,
                                                 "no_grade": 0, "paired": 0, "new_fallback": 0})
     examples = []
