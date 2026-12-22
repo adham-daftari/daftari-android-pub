@@ -13,27 +13,55 @@ import org.json.JSONObject
  */
 object Tokens {
 
-    var primary = AppColors.c_12402f; private set
-    var primaryDark = AppColors.c_0b2a1f; private set
-    var primarySoft = AppColors.c_1c5a44; private set
-    var accent = AppColors.c_c9a227; private set
-    var accentSoft = AppColors.c_e6d08a; private set
-    var onPrimary = AppColors.c_faf7f1; private set
-    var onAccent = AppColors.c_10253f; private set
-    var success = AppColors.c_2e7d4f; private set
-    var warning = AppColors.c_b8860b; private set
-    var error = AppColors.c_9b2c2c; private set
+    // ── الأربعة: مصدر اللوحة الوحيد ──────────────────────────────────────────
+    // كحلي · كريمي · ذهبي · زمردي — قرار صاحب التطبيق ١٧ ديسمبر ٢٠٢٦
+    // (todo-01MA2KK5HBV5VPVQ2MWHMJD326). مكتوبين هنا مرة واحدة وبس.
+    //
+    // ٢٢ ديسمبر ٢٠٢٦ — قبل كده كانت القيم دي من AppColors: primary #12402F · ink #2A251F
+    // (بني) · surface #FFFFFF · greys تسع درجات بنّية. و`assets/design/tokens.json`
+    // **مش موجود**، يعني `load()` بترجع فورًا والقيم دي هي اللي بترسم فعلًا — مش احتياطي.
+    val NAVY = 0xFF0A1224.toInt()
+    val CREAM = 0xFFFAF7F1.toInt()
+    val GOLD = 0xFFC9A227.toInt()
+    val EMERALD = 0xFF0F3D2E.toInt()
 
-    /** تدرّج الرمادي: 0 خلفية … 8 أغمق نص */
-    var greys = intArrayOf(
-        AppColors.c_faf7f1, AppColors.c_f2ede3, AppColors.c_e8e1d4, AppColors.c_d9d1c1,
-        AppColors.c_bfb6a4, AppColors.c_9a9285, AppColors.c_6e675c, AppColors.c_4a443c, AppColors.c_2a251f
-    ); private set
+    /**
+     * الخطوة الوحيدة المسموح بيها لتوليد لون جديد: نقطة على الخط بين لونين من الأربعة.
+     * قرار ٢٢ ديسمبر ٢٠٢٦: الأربعة ألوان هوية، والدرجات (باهت · حدود · ظل · خطأ) مشتقة
+     * منهم بخطوات مسجّلة — مش ألوان جديدة. حارس `verifyPalette` بيفشل أي لون مكتوب
+     * بالإيد برّتهم، وبيقبل أي لون واقع على خط بين اتنين منهم (سماحية ٦).
+     */
+    fun step(from: Int, to: Int, t: Float): Int {
+        val k = t.coerceIn(0f, 1f)
+        fun ch(sh: Int): Int {
+            val a = (from shr sh) and 0xFF
+            val b = (to shr sh) and 0xFF
+            return (a + (b - a) * k).toInt().coerceIn(0, 255)
+        }
+        return (0xFF shl 24) or (ch(16) shl 16) or (ch(8) shl 8) or ch(0)
+    }
 
-    var bg = greys[0]; private set
-    var surface = AppColors.c_ffffff; private set
-    var ink = greys[8]; private set
-    var muted = greys[6]; private set
+    var primary = EMERALD; private set
+    var primaryDark = step(EMERALD, NAVY, 0.35f); private set
+    var primarySoft = step(EMERALD, CREAM, 0.22f); private set
+    var accent = GOLD; private set
+    var accentSoft = step(GOLD, CREAM, 0.45f); private set
+    var onPrimary = CREAM; private set
+    var onAccent = NAVY; private set
+    var success = EMERALD; private set
+    // تحذير وخطأ: درجتان من الذهبي ناحية الكحلي — أغمق من الإبراز، فالإشارة باقية
+    // من غير لون خامس. (قرار ٢٢ ديسمبر ٢٠٢٦: مفيش أحمر برّة الأربعة.)
+    var warning = step(GOLD, NAVY, 0.28f); private set
+    var error = step(GOLD, NAVY, 0.62f); private set
+
+    /** تدرّج الرمادي: 0 كريمي … 8 كحلي — خطوات على الخط بينهم، مش ألوان جديدة. */
+    var greys = IntArray(9) { step(CREAM, NAVY, it / 8f) }; private set
+
+    var bg = CREAM; private set
+    var surface = CREAM; private set
+    var ink = NAVY; private set
+    // ٠٫٤٢ = ٤٫٦:١ على الكريمي — أعلى درجة باهتة لسه مقروءة كنص ثانوي.
+    var muted = step(NAVY, CREAM, 0.42f); private set
 
     var typeScale = floatArrayOf(12f, 13f, 14f, 16f, 18f, 22f, 28f, 34f); private set
     var elevationDp = intArrayOf(0, 1, 3, 6, 10); private set

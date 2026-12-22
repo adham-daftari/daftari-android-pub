@@ -5,11 +5,15 @@
 // الأداة: tools/verify/palette_guard.py — والـselftest بتاعها بيشتغل **جوه كل بناء**،
 // لأن الحارس اللي ما بيتحققش من نفسه بيموت بصمت (زي checkArabicGuard قبل ٢٠ ديسمبر).
 //
-// ٢٢ ديسمبر ٢٠٢٦ — **وضع قياس، مش بوابة.** الأرقام الحقيقية على الشجرة وقت كتابته:
-//   PALETTE_FILES_CLEAN=1/10 · PALETTE_OFFENDERS_TARGET=71 · PALETTE_OFFENDERS_TREE=983
-// البوابة بتقفل لما العشرة يخلصوا: ./gradlew verifyPalette -PpaletteEnforce
-// (أو PALETTE_ENFORCE=1). السبب إن البوابة اللي بتقفل قبل الإصلاح بتوقف كل بناء —
-// نفس الدرس المسجّل عند checkArabicGuard في build.gradle سطر ٣٤٦.
+// ٢٢ ديسمبر ٢٠٢٦ — **بوابة دلوقتي.** العشرة اتخلصوا والأرقام من نفس التشغيل:
+//   PALETTE_FILES_CLEAN=10/10 · PALETTE_OFFENDERS_TARGET=0 · PALETTE_OFFENDERS_TREE=570
+// (كانوا 1/10 · 71 · 983 قبل إصلاح Tokens.kt وملفات الموارد.)
+// قاعدة الاحتساب — **دي اللي بتحدد الرقم، فأي تعديل فيها بموجب قرار مكتوب مش رقم جديد:**
+//   لون قانوني = واحد من الأربعة · أو نقطة على الخط بين اتنين منهم (سماحية ٦) ·
+//   أو واحد منهم/أسود/أبيض بشفافية (ظل وغطاء). أي حاجة تانية = مخالفة.
+// قبل الإصلاح كان الحارس في وضع قياس، لأن البوابة اللي بتقفل قبل الإصلاح بتوقف كل بناء
+// (نفس درس checkArabicGuard في build.gradle سطر ٣٤٦). دلوقتي بيفشل فعلًا.
+// لو احتجت قياس بس: -PpaletteMeasure
 tasks.register('verifyPalette') {
     group = 'verification'
     description = 'كل شاشة على الأربعة: كحلي · كريمي · ذهبي · زمردي.'
@@ -28,7 +32,7 @@ tasks.register('verifyPalette') {
         def st = run(['--selftest'])
         println "حارس اللوحة (selftest): ${st.text.trim()}"
         if (st.code != 0) throw new GradleException("حارس اللوحة: الـselftest فشل — الأداة نفسها مش موثوقة.\n${st.text}")
-        def args = project.hasProperty('paletteEnforce') ? ['--enforce'] : []
+        def args = project.hasProperty('paletteMeasure') ? [] : ['--enforce']
         def res = run(args)
         res.text.trim().readLines().each { println "حارس اللوحة: ${it}" }
         if (res.code != 0) throw new GradleException("حارس اللوحة: فيه لون برّة الأربعة في ملفات الهدف.\n${res.text}")

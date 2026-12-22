@@ -67,26 +67,87 @@ def load_res_colors():
             decl[m.group(1)].setdefault(q, v[2:] if len(v) == 8 else v)
     return decl
 
+def _step_hex(a, b, k):
+    """نفس Tokens.step بالحرف: نقطة على الخط بين لونين."""
+    pa, pb = _rgb_hex(a), _rgb_hex(b)
+    k = max(0.0, min(1.0, k))
+    return ''.join('%02X' % int(max(0, min(255, pa[i] + (pb[i] - pa[i]) * k))) for i in range(3))
+
+def _rgb_hex(h):
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
+
 def load_tokens():
-    """اسم في Tokens → القيمة الفعلية الافتراضية (مصدرها AppColors أو greys)."""
+    """اسم في Tokens → قيمته الفعلية.
+    بترجّع dict: name -> {'hex': 'RRGGBB'} أو {'step': (from,to,k)} أو {'greys': [(i,hex)...]}.
+    السبب: `var primary = EMERALD` و`var muted = step(NAVY, CREAM, 0.42f)` مصدرين مختلفين،
+    والحارس لازم يحل الاتنين — وإلا يبقى فيه ثقب بيسيب ألوان تعدّي من غير فحص."""
     f = JAVA / 'com/daftari/app/ui/design/Tokens.kt'
     if not f.is_file():
         return {}
     t = f.read_text('utf-8')
     colors = load_appcolors()
-    greys = []
-    gm = re.search(r'greys\s*=\s*intArrayOf\((.*?)\)', t, re.S)
-    if gm:
-        greys = [colors.get(x, '??????') for x in re.findall(r'AppColors\.(c_[A-Za-z0-9_]+)', gm.group(1))]
+    consts = {}
+    for m in re.finditer(r'val\s+([A-Z][A-Z0-9_]*)\s*=\s*0x[fF]{2}([0-9A-Fa-f]{6})', t):
+        consts[m.group(1)] = m.group(2).upper()
+    for m in re.finditer(r'val\s+([A-Z][A-Z0-9_]*)\s*=\s*AppColors\.(c_[A-Za-z0-9_]+)', t):
+        consts[m.group(1)] = colors.get(m.group(2), '??????')
     out = {}
+    # greys = IntArray(9) { step(CREAM, NAVY, it / 8f) }
+    gm = re.search(r'var\s+greys\s*=\s*IntArray\((\d+)\)\s*\{\s*step\(\s*([A-Z][A-Z0-9_]*)\s*,\s*([A-Z][A-Z0-9_]*)\s*,\s*it\s*/\s*(\d+)f\s*\)', t)
+    if gm:
+        n = int(gm.group(1)); fr = consts.get(gm.group(2)); to = consts.get(gm.group(3)); den = float(gm.group(4))
+        if fr and to:
+            out['greys'] = {'greys': [(i, _step_hex(fr, to, i / den)) for i in range(n)], 'from': fr, 'to': to}
+    # greys = intArrayOf(AppColors.c_x, ...)
+    gm2 = re.search(r'var\s+greys\s*=\s*intArrayOf\((.*?)\)', t, re.S)
+    if gm2 and 'greys' not in out:
+        vals = [colors.get(x, '??????') for x in re.findall(r'AppColors\.(c_[A-Za-z0-9_]+)', gm2.group(1))]
+        out['greys'] = {'greys': list(enumerate(vals)), 'from': None, 'to': None}
+    for m in re.finditer(r'var\s+([A-Za-z0-9_]+)\s*=\s*step\(\s*([A-Z][A-Z0-9_]*)\s*,\s*([A-Z][A-Z0-9_]*)\s*,\s*([0-9.]+)f\s*\)', t):
+        fr, to = consts.get(m.group(2)), consts.get(m.group(3))
+        if fr and to:
+            out[m.group(1)] = {'step': (fr, to, float(m.group(4)))}
     for m in re.finditer(r'var\s+([A-Za-z0-9_]+)\s*=\s*AppColors\.(c_[A-Za-z0-9_]+)', t):
-        out[m.group(1)] = colors.get(m.group(2), '??????')
+        out[m.group(1)] = {'hex': colors.get(m.group(2), '??????')}
+    for m in re.finditer(r'var\s+([A-Za-z0-9_]+)\s*=\s*([A-Z][A-Z0-9_]*)\s*;', t):
+        v = consts.get(m.group(2))
+        if v:
+            out[m.group(1)] = {'hex': v}
     for m in re.finditer(r'var\s+([A-Za-z0-9_]+)\s*=\s*greys\[(\d)\]', t):
-        i = int(m.group(2))
-        out[m.group(1)] = greys[i] if i < len(greys) else '??????'
-    for m in re.finditer(r'var\s+([A-Za-z0-9_]+)\s*=\s*AppColors\.(c_[A-Za-z0-9_]+)', t):
-        pass
+        g = out.get('greys')
+        if g:
+            i = int(m.group(2))
+            if i < len(g['greys']):
+                out[m.group(1)] = {'hex': g['greys'][i][1]}
     return out
+
+def _rgb(h):
+    return (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16))
+
+STEP_TOL = 6.0   # سماحية الخطوة: أقرب مسافة لخط الوصل بين لونين من الأربعة
+
+def on_step(rgb):
+    """هل اللون ده خطوة بين اتنين من الأربعة؟ (الاشتقاق المسموح الوحيد)
+    بيرجّع اسم الخطوة أو None. المصدر: قرار ٢٢ ديسمبر ٢٠٢٦ — الأربعة ألوان هوية،
+    والدرجات (باهت · حدود · ظل · خطأ) مشتقة منهم بخطوات مسجّلة."""
+    p = _rgb(rgb)
+    hexes = list(CANON)
+    for i in range(len(hexes)):
+        for j in range(i + 1, len(hexes)):
+            a, b = _rgb(hexes[i]), _rgb(hexes[j])
+            ab = tuple(b[k] - a[k] for k in range(3))
+            L2 = sum(v * v for v in ab)
+            if L2 == 0:
+                continue
+            ap = tuple(p[k] - a[k] for k in range(3))
+            tt = sum(ap[k] * ab[k] for k in range(3)) / L2
+            if tt < -0.02 or tt > 1.02:
+                continue
+            proj = tuple(a[k] + tt * ab[k] for k in range(3))
+            dist = sum((p[k] - proj[k]) ** 2 for k in range(3)) ** 0.5
+            if dist <= STEP_TOL:
+                return 'خطوة %s-%s %.0f%%' % (CANON[hexes[i]], CANON[hexes[j]], 100 * tt)
+    return None
 
 def verdict(rgb, alpha='FF'):
     """(ok, reason) للقيمة rgb ستة أرقام + alpha."""
@@ -96,6 +157,9 @@ def verdict(rgb, alpha='FF'):
         return True, 'ظل/غطاء'
     if rgb in EXCEPTIONS:
         return True, 'استثناء: ' + EXCEPTIONS[rgb][0]
+    s = on_step(rgb)
+    if s:
+        return True, s
     return False, 'برّة الأربعة'
 
 def scan_file(path, ctx):
@@ -108,29 +172,52 @@ def scan_file(path, ctx):
             rgb = m.group(2).upper()
             ok, why = verdict(rgb, alpha)
             if not ok:
-                hits.append((i, line.strip()[:110], rgb, alpha, why))
+                hits.append((i, line.strip()[:110], rgb, alpha, why, 'حرفي 0x'))
         for m in re.finditer(r'AppColors\.(c_[A-Za-z0-9_]+)', line):
             rgb = colors.get(m.group(1), '??????')
             if rgb == '??????':
-                hits.append((i, line.strip()[:110], 'UNRESOLVED:' + m.group(1), 'FF', 'ثابت مش محلول'))
+                hits.append((i, line.strip()[:110], 'UNRESOLVED:' + m.group(1), 'FF', 'ثابت مش محلول', 'AppColors.c_'))
                 continue
             ok, why = verdict(rgb)
             if not ok:
-                hits.append((i, line.strip()[:110], rgb, 'FF', why))
+                hits.append((i, line.strip()[:110], rgb, 'FF', why, 'AppColors.c_'))
+        for m in re.finditer(r'Tokens\.greys\[(\d)\]', line):
+            g = tokens.get('greys')
+            if not g:
+                hits.append((i, line.strip()[:110], 'UNRESOLVED:Tokens.greys', 'FF', 'تدرّج مش محلول', 'Tokens.'))
+                continue
+            idx = int(m.group(1))
+            if idx >= len(g['greys']):
+                hits.append((i, line.strip()[:110], 'UNRESOLVED:Tokens.greys[%d]' % idx, 'FF', 'فهرس برّة التدرّج', 'Tokens.'))
+                continue
+            rgb = g['greys'][idx][1]
+            ok, why = verdict(rgb)
+            if not ok:
+                hits.append((i, line.strip()[:110], rgb, 'FF', 'Tokens.greys[%d] = #%s' % (idx, rgb), 'Tokens.'))
         for m in re.finditer(r'Tokens\.([A-Za-z0-9_]+)', line):
             name = m.group(1)
             if name in ('dp', 'load', 'loadNight', 'applyPack', 'clearPack', 'typeScale',
-                        'elevationDp', 'space', 'nightSwatches', 'greys'):
+                        'elevationDp', 'space', 'nightSwatches', 'greys', 'step',
+                        'NAVY', 'CREAM', 'GOLD', 'EMERALD'):
                 continue
-            rgb = tokens.get(name)
-            if rgb is None:
+            ent = tokens.get(name)
+            if ent is None:
                 continue
+            if 'step' in ent:
+                fr, to, k = ent['step']
+                if fr not in CANON or to not in CANON:
+                    hits.append((i, line.strip()[:110], 'STEP_FROM_OFF_PALETTE:' + fr + '/' + to, 'FF',
+                                 'Tokens.' + name + ' مشتق من لون برّة الأربعة', 'Tokens.'))
+                    continue
+                rgb = _step_hex(fr, to, k)
+            else:
+                rgb = ent.get('hex', '??????')
             if rgb == '??????':
-                hits.append((i, line.strip()[:110], 'UNRESOLVED:Tokens.' + name, 'FF', 'ثابت مش محلول'))
+                hits.append((i, line.strip()[:110], 'UNRESOLVED:Tokens.' + name, 'FF', 'ثابت مش محلول', 'Tokens.'))
                 continue
             ok, why = verdict(rgb)
             if not ok:
-                hits.append((i, line.strip()[:110], rgb, 'FF', 'Tokens.' + name + ' = #' + rgb))
+                hits.append((i, line.strip()[:110], rgb, 'FF', 'Tokens.' + name + ' = #' + rgb, 'Tokens.'))
         for m in re.finditer(r'(?:R\.color\.|@color/)([A-Za-z0-9_]+)', line):
             vals = rescolors.get(m.group(1))
             if not vals:
@@ -138,7 +225,7 @@ def scan_file(path, ctx):
             for q, rgb in vals.items():
                 ok, why = verdict(rgb)
                 if not ok:
-                    hits.append((i, line.strip()[:110], rgb, 'FF', 'R.color.' + m.group(1) + '(' + q + ')'))
+                    hits.append((i, line.strip()[:110], rgb, 'FF', 'R.color.' + m.group(1) + '(' + q + ')', 'R.color.'))
                     break
     return hits
 
@@ -197,16 +284,30 @@ def main():
             clean += 1
 
     tree = 0
+    via = collections.Counter()
+    via_files = collections.defaultdict(set)
+    off_files = 0
     for p in JAVA.rglob('*.kt'):
-        tree += len(scan_file(p, ctx))
+        hits = scan_file(p, ctx)
+        tree += len(hits)
+        if hits:
+            off_files += 1
+        relp = str(p).split('com/daftari/app/')[-1]
+        for h in hits:
+            m = h[5] if len(h) > 5 else 'حرفي 0x'
+            via[m] += 1
+            via_files[m].add(relp)
 
     print('PALETTE_CANON=0A1224·FAF7F1·C9A227·0F3D2E')
     print('PALETTE_FILES_CLEAN=%d/%d' % (clean, len(TARGETS)))
     print('PALETTE_OFFENDERS_TARGET=%d' % offenders_target)
     print('PALETTE_OFFENDERS_TREE=%d' % tree)
+    print('PALETTE_TREE_FILES=%d' % off_files)
+    for m, n in via.most_common():
+        print('PALETTE_VIA_%s=%d (%d ملف)' % (m.replace('.', '').replace(' ', '_'), n, len(via_files[m])))
     for rel, hits in detail:
         print('  -- %s (%d)' % (rel, len(hits)))
-        for ln, txt, rgb, a, why in hits[:6]:
+        for ln, txt, rgb, a, why, *_ in hits[:6]:
             print('     %4d  #%s%s  %s  | %s' % (ln, a if a != 'FF' else '', rgb, why, txt))
         if len(hits) > 6:
             print('     ... و%d كمان' % (len(hits) - 6))

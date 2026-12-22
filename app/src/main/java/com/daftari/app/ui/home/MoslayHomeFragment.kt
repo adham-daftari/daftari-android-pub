@@ -399,7 +399,7 @@ class MoslayHomeFragment : HomeFragment() {
         if (past && !isNext) {
             col.alpha = 1f
             for (i in 0 until col.childCount) {
-                (col.getChildAt(i) as? TextView)?.setTextColor(0xFFA8B0C4.toInt())
+                (col.getChildAt(i) as? TextView)?.setTextColor(com.daftari.app.ui.design.Tokens.muted)
             }
         }
         return col

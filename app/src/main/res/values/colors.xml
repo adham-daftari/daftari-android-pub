@@ -9,8 +9,8 @@
     <!-- ذهبي للنص: #F0A500 تباينه 1.9:1 (تحت AA) — للحدود والزينة بس، والنص يستخدم gold_text -->
     <color name="gold_text">#0F3D2E</color>
     <color name="cream">#F8F1E0</color>
-    <color name="ink">#1B2436</color>
-    <color name="muted">#4A5570</color>
+    <color name="ink">#0A1224</color>
+    <color name="muted">#6F727A</color>
     <color name="card">#F8F1E0</color>
     <color name="line">#C9A227</color>
     <color name="soft">#F8F1E0</color>
@@ -198,8 +198,8 @@
     <color name="c_f2f6fa">#FFF2F6FA</color>
     <!-- كروت صفحة المصادر — نفس القيم اللي كانت مكتوبة في الكود، بس في النظام. -->
     <color name="license_disclosure_card">#FBF6E9</color>
-    <color name="license_free_card">#EAF3EC</color>
-    <color name="license_free_card_stroke">#3E6B62</color>
+    <color name="license_free_card">#DEE1DA</color>
+    <color name="license_free_card_stroke">#567568</color>
     <!-- قرص السماء — الرئيسية الجديدة (screens/home/hm.css) -->
     <color name="home_a_17282e">#FF17282E</color>
     <color name="home_a_122228">#FF122228</color>

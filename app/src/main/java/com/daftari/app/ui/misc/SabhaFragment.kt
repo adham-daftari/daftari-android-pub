@@ -42,7 +42,7 @@ class SabhaFragment : Fragment() {
     private var root: LinearLayout? = null
     private var selected: TextView? = null
     private val ink = 0xFF12352E.toInt()
-    private val gold = 0xFFCBAB6A.toInt()
+    private val gold = com.daftari.app.ui.design.Tokens.GOLD
     private val cream = 0xFFF0E8D4.toInt()
     private val dark = ScopedPalette.NAVY
     private fun rounded(color: Int) = GradientDrawable().apply { setColor(color); cornerRadius = 14 * resources.displayMetrics.density; setStroke(1, gold) }

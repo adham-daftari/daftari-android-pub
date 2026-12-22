@@ -59,7 +59,7 @@ class SearchFragment : Fragment() {
             setTextColor(Tokens.greys[8]); setHintTextColor(Tokens.greys[5])
             setPadding(Tokens.dp(ctx, 12), Tokens.dp(ctx, 10), Tokens.dp(ctx, 12), Tokens.dp(ctx, 10))
             background = android.graphics.drawable.GradientDrawable().apply {
-                setColor(AppColors.c_ffffff); cornerRadius = Tokens.dp(ctx, 14).toFloat(); setStroke(Tokens.dp(ctx, 1), Tokens.greys[3])
+                setColor(Tokens.surface); cornerRadius = Tokens.dp(ctx, 14).toFloat(); setStroke(Tokens.dp(ctx, 1), Tokens.greys[3])
             }
         }
         col.addView(input)
@@ -88,7 +88,7 @@ class SearchFragment : Fragment() {
                     orientation = LinearLayout.VERTICAL
                     setPadding(Tokens.dp(ctx, 14), Tokens.dp(ctx, 12), Tokens.dp(ctx, 14), Tokens.dp(ctx, 12))
                     background = android.graphics.drawable.GradientDrawable().apply {
-                        setColor(AppColors.c_ffffff); cornerRadius = Tokens.dp(ctx, 14).toFloat(); setStroke(Tokens.dp(ctx, 1), Tokens.greys[2])
+                        setColor(Tokens.surface); cornerRadius = Tokens.dp(ctx, 14).toFloat(); setStroke(Tokens.dp(ctx, 1), Tokens.greys[2])
                     }
                     layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = Tokens.dp(ctx, 6) }
                     isClickable = true
