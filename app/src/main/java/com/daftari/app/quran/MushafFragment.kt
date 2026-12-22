@@ -121,7 +121,7 @@ class MushafFragment : Fragment() {
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
         val ctx = requireContext(); prefs = Prefs(ctx)
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(resources.getColor(R.color.cream, null)); setPadding(6, 4, 6, 4) }
-        val t = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_18); setTextColor(resources.getColor(R.color.accent, null)); gravity = Gravity.CENTER
+        val t = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_18); setTextColor(resources.getColor(R.color.gold_text, null)); gravity = Gravity.CENTER
             try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
         titleTv = t
         // شكل المصلي (قرار المستخدم 11 ديسمبر): هيدر سما فوق شريط الأدوات، والعنوان القديم بيتشال
@@ -1272,7 +1272,7 @@ class MushafFragment : Fragment() {
         sv.addView(pageContent); inner.addView(sv, LinearLayout.LayoutParams(-1, 0, 1f))
         val key = FrameLayout(ctx).apply { tag = "key" }
         inner.addView(key, LinearLayout.LayoutParams(-1, -2).apply { topMargin = (4 * dp).toInt() })
-        val foot = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); gravity = Gravity.CENTER; setTextColor(resources.getColor(R.color.accent_text, null)); tag = "foot"; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
+        val foot = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); gravity = Gravity.CENTER; setTextColor(com.daftari.app.ui.design.OnPaper.color(ctx, R.color.accent_text)); tag = "foot"; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
         // رقم الصفحة والشيب في سطر واحد: الشيب على الطرف جنب الرقم بدل ما ياخد سطر
         // كامل تحت كل صفحة (قرار: الفيتشر ظاهر، ومش بيطوّل كل صفحة في القائمة).
         // ٢١ ديسمبر ٢٠٢٦ — قرار المدير: في الوضع الأفقي بس، عناصر الإطار (ترويسة السورة ·
