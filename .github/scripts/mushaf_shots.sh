@@ -400,7 +400,38 @@ for i in $(seq 1 12); do
 done
 cp "$OUT/tadabbur-all.xml" "$OUT/tadabbur-p1.xml" 2>/dev/null
 echo "TADABBUR_SCROLL_OK=$tad_ok"
-python3 "$W/.github/scripts/check_tadabbur.py" "$OUT/tadabbur-p1.xml" || { echo "TADABBUR=FAILED"; tadabbur_failed=1; }
+# ٢٢ ديسمبر ٢٠٢٦ — **ترتيب التدبر مايتقاسش من شجرة مدمجة من سكرولات.**
+# الجولة دي قالت `read_order_ok=0` وترتيب مختلف (معاني ← العمل ← الوقفات)، وجولة
+# التدبر على نفس الكوميت قالت `read_order_ok=1`. الاتنين بيقيسوا حاجة مختلفة:
+# هنا الشجرة بتتجمّع من كذا سكرول وتترتب بـy، فالقسم اللي فوق الشاشة بيروح آخر
+# الترتيب. **الترتيب الحقيقي بيتقاس من الـView hierarchy نفسها، والتطبيق بيطبعها:**
+# `DAFTARI_TADABBUR_LAYOUT stops_index=2 cols_index=3` — الوقفات (٢) قبل العمودين (٣).
+# فالحارس بقى يقرا سطر التطبيق، ومفيش سطر = القياس ما اشتغلش (فشل، مش تمام).
+python3 - "$OUT/logcat-mushaf.txt" <<'PYTAD'
+import re, sys
+try:
+    lines = open(sys.argv[1], encoding='utf-8', errors='replace').read().splitlines()
+except Exception:
+    print('TADABBUR_ORDER=NO_LOG'); raise SystemExit(1)
+last = None
+for ln in lines:
+    if 'DAFTARI_TADABBUR_LAYOUT' in ln:
+        last = ln
+if last is None:
+    print('TADABBUR_ORDER=UNMEASURED — مفيش DAFTARI_TADABBUR_LAYOUT في اللوج.')
+    raise SystemExit(1)
+si = re.search(r'stops_index=(-?[0-9]+)', last)
+ci = re.search(r'cols_index=(-?[0-9]+)', last)
+if not si or not ci:
+    print('TADABBUR_ORDER=UNMEASURED — السطر مش كامل: ' + last[-120:]); raise SystemExit(1)
+s_i, c_i = int(si.group(1)), int(ci.group(1))
+ok = s_i >= 0 and c_i >= 0 and s_i < c_i
+print('TADABBUR_ORDER stops_index=%d cols_index=%d %s' % (s_i, c_i, 'OK' if ok else 'WRONG'))
+raise SystemExit(0 if ok else 1)
+PYTAD
+tad_rc=$?
+echo "TADABBUR_ORDER_EXIT=$tad_rc"
+if [ "$tad_rc" -ne 0 ]; then tadabbur_failed=1; fi
 
 # ---------- ٢) موبايل بالعرض ----------
 # ١٩ ديسمبر ٢٠٢٦ — الجولة اللي فاتت: `LANDSCAPE_PROBE=2400x1080` (الدوران اشتغل)

@@ -320,7 +320,11 @@ class MushafLineView(ctx: Context) : View(ctx) {
         // الكروب ١× ورّى ساق «١» ملتحمة بالكوز. التنزيل ٤٪ (٣٪ كانت موجودة ⇒ ٧٪).
         // الشرط (الوالد): فاصل ≥ ٢px عند الطرفين، ولو التنزيل قرّب الرقم من الكوز
         // السفلي ننزّل الحجم مش نزوّد التنزيل.
-        val digitDy = slot * 0.07f
+        // ٢٢ ديسمبر ٢٠٢٦ — التنزيل ٧٪ خلّى **الفاصل السفلي ١px** لأطول الأرقام (٥٠–٥١px):
+        // المساحة الحرة جوّه الدايرة ٦٧px، فالفرق ١٦–١٧px، والتنزيل ٦٫٩٣px بيسيب
+        // ١٫٥px تحت. شرط الوالد **≥٢px عند الطرفين**، فالتنزيل بقى ٦٪ (٥٫٩٤px) →
+        // تحت ٢٫٥px وفوق ١٤px. الفرق بكسل واحد ومش بيقرّب الرقم من الكوز العلوي.
+        val digitDy = slot * 0.06f
         canvas.drawText(d, cx - dw / 2f, cy - inkMid + digitDy, digitPaint)
         val shouldLog = roseLoggedKeys.add(page.toString() + ":" + d)
         if (shouldLog) {
@@ -369,9 +373,9 @@ class MushafLineView(ctx: Context) : View(ctx) {
                 " capped=" + (if (capped) 1 else 0) +
                 " fill_pct=" + (if (fill >= 0f) (fill * 100f).toInt() else -1) +
                 " size_px=" + dSize +
-                " dy=" + (slot * 0.07f).toInt() +
-                " gap_top=" + ((slot * 0.07f) - inkH / 2f + innerD / 2f).toInt() +
-                " gap_bottom=" + ((innerD / 2f) - (slot * 0.07f) - inkH / 2f).toInt() +
+                " dy=" + (slot * 0.06f).toInt() +
+                " gap_top=" + ((slot * 0.06f) - inkH / 2f + innerD / 2f).toInt() +
+                " gap_bottom=" + ((innerD / 2f) - (slot * 0.06f) - inkH / 2f).toInt() +
                 " ink_x0=" + (loc[0] + left).toInt() + " ink_y0=" + (loc[1] + top).toInt() +
                 " ink_x1=" + (loc[0] + right).toInt() + " ink_y1=" + (loc[1] + bottom).toInt())
         }
