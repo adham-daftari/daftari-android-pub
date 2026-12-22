@@ -183,7 +183,10 @@ fi
 echo "=== ٢.٦) أرقام التدبر: مقاسات النص وفرق العمودين (من اللوج، مش من العين)"
 # ٢١ ديسمبر ٢٠٢٦ — المستخدم طلب رقمين: حجم نص الآية مقابل الشرح بالـsp، وفرق طول
 # العمودين بالبكسل. التطبيق بيطبعهم بنفسه (DAFTARI_TADABBUR_SIZES/COLS) بعد القياس.
-adb logcat -d -t 20000 2>/dev/null | grep -E "DAFTARI_TADABBUR_SIZES|DAFTARI_TADABBUR_COLS" | tail -2 > "$OUT/tadabbur-nums.txt"
+# ٢٢ ديسمبر ٢٠٢٦ — `DAFTARI_TADABBUR_COLS` بقى اسم قديم: بعد التدفّق (masonry) التطبيق
+# بيطبع `DAFTARI_TADABBUR_MASONRY` و`DAFTARI_TADABBUR_LAYOUT`. الحارس كان بيدوّر على
+# الاسم القديم فطلع `TADABBUR_COLS=NO_LOG` على شاشة شغّالة — أداة بتقول رقم غلط.
+adb logcat -d -t 20000 2>/dev/null | grep -E "DAFTARI_TADABBUR_SIZES|DAFTARI_TADABBUR_MASONRY|DAFTARI_TADABBUR_LAYOUT|DAFTARI_TADABBUR_COLS" | tail -6 > "$OUT/tadabbur-nums.txt"
 cat "$OUT/tadabbur-nums.txt"
 if grep -q "DAFTARI_TADABBUR_SIZES" "$OUT/tadabbur-nums.txt"; then
   echo "TADABBUR_SIZES=$(grep DAFTARI_TADABBUR_SIZES "$OUT/tadabbur-nums.txt" | tail -1 | sed 's/.*DAFTARI_TADABBUR_SIZES //')"
@@ -193,6 +196,19 @@ fi
 python3 .github/scripts/check_tadabbur_cols.py "$OUT/tadabbur-nums.txt"
 COLS_RC=$?
 echo "TADABBUR_COLS_EXIT=$COLS_RC"
+
+# ٢٢ ديسمبر ٢٠٢٦ — **الانهيار لازم يبان كسطر، مش كـ«أقسام ناقصة».**
+# الجولة اللي فاتت الشاشة ما اتعرضتش أصلًا (التطبيق وقع) والحارس طلع
+# `sections_missing=4` — يعني بلّغ عن عيب محتوى بدل عيب تشغيل. بنقرا بافر الكراش.
+echo "=== ٢.٧) بافر الكراش: لو التطبيق وقع، السبب هنا ==="
+adb logcat -d -b crash -v time 2>/dev/null | grep -aE "com.daftari|Exception|at com\\.daftari" | tail -40 > "$OUT/crash.txt"
+if [ -s "$OUT/crash.txt" ]; then
+  echo "CRASH_STACK=YES"
+  head -40 "$OUT/crash.txt"
+else
+  echo "CRASH_STACK=NONE"
+fi
+adb shell "dumpsys activity activities 2>/dev/null | grep -m1 mResumedActivity" 2>/dev/null | sed 's/^/FOREGROUND=/' 
 
 echo "=== ٣) الحارس على شجرة الصفحة: لازم يعدّي"
 python3 .github/scripts/check_tadabbur.py "$OUT"/tadabbur-page1-*.xml > "$OUT/guard-page.txt" 2>&1

@@ -234,7 +234,13 @@ class TadabburFragment : Fragment() {
             stream.add(box); isStops.add(false)
         }
 
-        pageBox.addView(cols)
+        // ٢٢ ديسمبر ٢٠٢٦ — **`pageBox.addView(cols)` مرة واحدة بس.** السطر ده كان بقى
+        // إضافة تانية لنفس الابن بعد ما شلت `removeView(cols)` اللي كان بيسبق بلوك
+        // الوقفات القديم — و`addView` على ابن ليه أب بيرمي
+        // `IllegalStateException: The specified child already has a parent`.
+        // ده كان سبب «دفتري keeps stopping» في جولة 51039050620: الصفحة ما اتعرضتش
+        // خالص، والحارس شاف شاشة اللانشر وطلع `sections_missing=4` وهو بيكذّب في اتجاه
+        // «التطبيق ناقص». الوقفات بقت جوّه العمودين (سطر ١٧٠ هو اللي بيضيف).
         layoutColumns(stopsCol, contentCol, stream, isStops)
         android.util.Log.i("DAFTARI", "DAFTARI_TADABBUR_LAYOUT cols_index=" + pageBox.indexOfChild(cols) +
             " stops_index=-1 section_frames=" + stream.size + " stops_in_flow=1")
