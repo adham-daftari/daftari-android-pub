@@ -805,11 +805,12 @@ class MushafFragment : Fragment() {
 
         // الشرطين مقاسين على نفس الحجم اللي هيرسم بيه فعلًا: أوسع سطر مقابل العرض،
         // وارتفاع الرسم مقابل الارتفاع.
-        var fitLineW = 0f
-        for (l in display) {
-            if (AyahMarkers.isDecorative(l)) continue
-            val m = MushafLineView.measure(paint, l); if (m > fitLineW) fitLineW = m
-        }
+        // ٢٢ ديسمبر ٢٠٢٦ — **القياس ده اتشال من الحكم.** كان بيدي 946 لأوسع سطر،
+        // والـView بيرسم نفس السطر 1013 — فرق ٦٧px (run 51116864307 · صفحة ١ ·
+        // max_line_w=946 مقابل max_drawn_w=1013 · DAFTARI_DRAW line=5 nat_before=1013).
+        // السبب: دالتين لنفس الحاجة — `MushafLineView.measure` بتحسب خانة الوردة من
+        // fontMetrics بتاعة paint تاني، فبتطلع أصغر ٦٧px. الحكم بقى من naturalWidth
+        // بتاعة الشاشة اللي بترسم، وبس.
 
         box.removeAllViews()
         // ٢٢ ديسمبر ٢٠٢٦ — **أوسع عرض من الـView نفسه، مش من دالة قياس تانية.**
@@ -864,7 +865,7 @@ class MushafFragment : Fragment() {
             }
             // ٢١ ديسمبر ٢٠٢٦ — تمديد بالحرف: لكل سطر قيمة `SCLX` بتوصّله عرض الصفحة
             // بالظبط (بحث ثنائي ٥٠–٢٠٠، تسامح ~١٪). آخر سطر بيتساب طبيعي ومتوسّط.
-            var stretch = if (idx == display.size - 1) 100f else stretchFor(l, px)
+            val stretch = if (idx == display.size - 1) 100f else stretchFor(l, px)
             val lv = MushafLineView(ctx())
             // ٢٢ ديسمبر ٢٠٢٦ — رقم الصفحة في لوج الوردة: الحارس بيطابق اللقطة بالصفحة
             // بدل ما يخمّن أي سطر في اللوج يخص أي شاشة.
@@ -882,16 +883,7 @@ class MushafFragment : Fragment() {
                 // على نفس السطر — قياسين لنفس الحاجة بفرق ٣px. والفرق ده هو اللي
                 // خلّى `fits=false` والتصغير ما يشتغلش، فالصفحة تطلع «مقطوعة» على ٢px.
                 // الشد بينزل خطوة خطوة لحد ما الشاشة نفسها تقول إن السطر دخل.
-                var dw = lv.naturalWidth()
-                if (idx != display.size - 1) {
-                    var guard = 0
-                    while (dw > w && stretch > 50f && guard < 40) {
-                        stretch -= 1f
-                        lv.setLine(l, px, face, ink, false, stretch)
-                        dw = lv.naturalWidth()
-                        guard++
-                    }
-                }
+                val dw = lv.naturalWidth()
                 if (dw > maxDrawn) maxDrawn = dw
             } catch (e: Throwable) { CrashGuard.log(e) }
             if (idx < 2) android.util.Log.e("DAFTARI_LINE_STRETCH",
@@ -942,7 +934,7 @@ class MushafFragment : Fragment() {
                 // صفحة سطرها طالع بره الشاشة.
                 // ٢٢ ديسمبر ٢٠٢٦ — **fits من اللي اترسم.** قبل كده كان من `fitLineW`
                 // (دالة قياس) فبيقول true وسطر بره الإطار.
-                val fits = drawn <= colH && fitLineW <= w && maxDrawn <= w + 0.5f
+                val fits = drawn <= colH && maxDrawn <= w + 0.5f
                 try {
                     val hs = StringBuilder()
                     for (i in 0 until box.childCount) {
@@ -952,7 +944,7 @@ class MushafFragment : Fragment() {
                         " box_h=" + box.height + " n=" + box.childCount + " shrink=" + shrink)
                 } catch (e: Throwable) { CrashGuard.log(e) }
                 android.util.Log.e("DAFTARI_FIT", "drawn_h=" + drawn + " avail_h=" + colH +
-                    " max_line_w=" + Math.round(fitLineW) + " avail_w=" + w +
+                    " max_line_w=" + Math.round(maxDrawn) + " avail_w=" + w +
                     " colW=" + colW + " colH=" + colH + " wFull=" + wFull + " svH=" + h +
                     " fits=" + fits + " lines=" + display.size + " size=" + eff +
                     " base=" + base + " zoom=" + prefs.mushafZoom)
@@ -995,7 +987,7 @@ class MushafFragment : Fragment() {
                 }
                 if (!retried) {
                     android.util.Log.e("DAFTARI_FITFINAL", "drawn_h=" + drawn + " avail_h=" + colH +
-                        " max_line_w=" + Math.round(fitLineW) + " avail_w=" + w + " colW=" + colW +
+                        " max_line_w=" + Math.round(maxDrawn) + " avail_w=" + w + " colW=" + colW +
                         " colH=" + colH + " fits=" + fits + " lines=" + display.size +
                         " size=" + eff + " pass=" + depth + " zoom=" + prefs.mushafZoom +
                         " page=" + page + " spread=" + (if (isSpread()) 1 else 0) +
