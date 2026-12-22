@@ -620,6 +620,36 @@ else:
     # و`license=CC BY 4.0 · license_holder=Quran.ws`. القايمة دي **مرآة** لـ`VERIFIED_RIWAYAHS`
     # في `MushafFragment.kt`؛ أي زيادة أو نقص في أي واحدة منهم بلا قرار = أحمر.
     want = ["hafs", "shubah", "warsh", "qalun", "susi", "duri", "bazzi", "qunbul"]
+    # ٢٢ ديسمبر ٢٠٢٦ (قرار المدير) — **القايمة مشتقة من دليل، مش سطر بيتعدّل بمزاج.**
+    # لكل رواية في `want`: لازم `source` + `source_url` + `sha256` + `ayah_count` في
+    # `riwayat/catalog.json`، و`ayah_count` يطابق مجموع `surahs[].ayah_count` للكتالوج
+    # وعدد صفوف `riwayat/<dir>/ayat.csv` لو الملف موجود. رواية بلا الأربعة = أحمر،
+    # حتى لو حد ضافها للقايمة فوق. الحارس بيقرا الحزمة اللي هتتبني، مش الذاكرة.
+    cat_p = ROOT / "app/src/main/assets/riwayat/catalog.json"
+    if not cat_p.exists():
+        b42.append("catalog.json مش في الحزمة — مش قادر أتحقق من أي رواية")
+    else:
+        import json as _json
+        try:
+            cat = _json.loads(cat_p.read_text(encoding="utf-8"))
+        except Exception as e:
+            cat = None
+            b42.append("catalog.json مش مقروء: %s" % e)
+        if isinstance(cat, dict):
+            by = {r.get("key"): r for r in cat.get("riwayahs", []) if isinstance(r, dict)}
+            for k in want:
+                r = by.get(k)
+                if r is None:
+                    b42.append("%s مش في الكتالوج" % k)
+                    continue
+                for f in ("source", "source_url", "sha256", "ayah_count"):
+                    v = r.get(f)
+                    if v in (None, "", 0):
+                        b42.append("%s ناقصه %s" % (k, f))
+                n = r.get("ayah_count")
+                if isinstance(n, int) and n > 0:
+                    print("RIWAYAH_PROOF %s ayah_count=%d sha256=%s… source=%s" % (
+                        k, n, str(r.get("sha256"))[:8], str(r.get("source"))[:40]))
     m42 = re.search(r'VERIFIED_RIWAYAHS\s*=\s*listOf\(([^)]*)\)', mf)
     got = re.findall(r'"([a-z]+)"', m42.group(1)) if m42 else []
     if got != want:

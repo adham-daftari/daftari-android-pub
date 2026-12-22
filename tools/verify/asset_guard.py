@@ -164,6 +164,9 @@ def report(r):
     if r['blind']:
         print('ASSET_GUARD=BLIND — %s؛ الحارس مش شايف الحزمة، فمش بيحكم.' % r['why'])
         return 0
+    # ٢٢ ديسمبر ٢٠٢٦ — `reference/` مراجع تخطيط اتشالت من الحزمة عن قصد (قرار صاحب التطبيق).
+    # السطر ده بيفرّق بين «متشال بالقصد» و«ناسي أشحنه».
+    print('ASSET_EXCLUDED reference=%s' % ('YES' if not os.path.isdir(os.path.join(ASSETS, 'reference')) else 'NO — لسه في الحزمة'))
     print('ASSET_GUARD assets=%d code_paths=%d dangling=%d orphans=%d unregistered=%d registry=%s' % (
         r['total'], r['paths'], len(r['dangling']), len(r['orphans']), len(r['unregistered']),
         'yes' if r['registry'] else 'no'))
