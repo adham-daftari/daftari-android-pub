@@ -23,9 +23,15 @@ object Ui {
         // ٢٢ ديسمبر ٢٠٢٦ — **آخر كارت كان بيروح تحت شريط التابات.** الـpadding كان
         // dp(56) = ١٦٨px والناف بار ١٧١px → المحتوى بيمتد تحت الشريط. الرقم بقى
         // **من النظام** (navigation_bar_height) + هامش، مش تقدير.
+        // ٢٢ ديسمبر ٢٠٢٦ — **الهامش كان على المحتوى مش على الحاوية.** الوالد شاف في
+        // `blank-CoverageScreen` إن **الإطار الذهبي الخارجي نفسه بيمتد تحت شريط التابات**:
+        // `Depth.attachFrame(sv)` بيرسم الإطار على حدود الـScrollView، والـScrollView
+        // بيمتد لحد آخر الشاشة. فالـpadding الداخلي بيبعد الكروت عن الشريط، **والإطار لأ**.
+        // الحل: الهامش على **الـScrollView نفسه** (`bottomMargin`)، والمحتوى يسيب بس
+        // هامش تنفّس ٢٤dp — مفيش هامشين متراكبين.
         val col = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(ctx, 14), dp(ctx, 14), dp(ctx, 14), navBarPx(ctx) + dp(ctx, 24))
+            setPadding(dp(ctx, 14), dp(ctx, 14), dp(ctx, 14), dp(ctx, 24))
         }
         val sv = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; clipToPadding = false; addView(col); setBackgroundColor(ctx.resources.getColor(R.color.cream, null)); isFillViewport = true
             // نسيج «المشربية» (ضياء، بند ٣): نفس العنصر في كل الشاشات، بنفس المقاس والشفافية
@@ -42,6 +48,11 @@ object Ui {
         // نوع الجذر ولا التخطيط. `onLight = true` لأن صفحة `Ui` ورق كريمي: الدهبي الفاتح
         // عليها بيروح في الورق، فالخط بيتحول لـ`gold_dim` الغامق.
         Depth.attachFrame(sv, onLight = true)
+        // الحاوية نفسها بتقف فوق شريط التابات — فالإطار المحفور بيقف معاها.
+        sv.layoutParams = android.widget.FrameLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT
+        ).apply { bottomMargin = navBarPx(ctx) }
         return sv to col
     }
     fun title(ctx: Context, t: String) = TextView(ctx).apply {

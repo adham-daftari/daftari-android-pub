@@ -1227,6 +1227,15 @@ class MushafFragment : Fragment() {
      * الدايرة: كل اللي المستخدم محتاج يعرفه عن الطبعة اللي في إيده — مين نشرها، عدّها،
      * أسطرها مطبوعة ولا محسوبة، وفيه تعديل معلن ولا لأ. اللي مش في الفهرس مايتقالش.
      */
+    /** «quran.ws — warsh.json» بدل رابط طويل بيتكسر جوّه الكلمة. الفاضي يفضل «غير محدد». */
+    private fun shortSource(url: String): String {
+        if (url.isBlank()) return "غير محدد"
+        val host = try { java.net.URI(url).host ?: "" } catch (e: Throwable) { "" }
+        val file = url.substringAfterLast('/').ifBlank { url }
+        val h = host.removePrefix("www.")
+        return if (h.isNotBlank() && h != url) "$h — $file" else file
+    }
+
     private fun showEditionInfo() {
         val ctx = requireContext()
         val id = riwayahId()
@@ -1247,8 +1256,14 @@ class MushafFragment : Fragment() {
             // ٢٠ ديسمبر ٢٠٢٦ — «المصدر: UthmanicWarsh-v3.0.zip» اسم ملف مش مصدر،
             // و«في riwayat/LICENSE.txt» مش معلومة للمستخدم. اللي مش معروف يتقال «غير محدد».
             sb.append("\nالطبعة: غير محدد (نص رقمي، مش طبعة مطبوعة مسماة)")
+            // ٢٢ ديسمبر ٢٠٢٦ — **الرابط كان بيتكسر جوّه الكلمة** (`quran` / `-ws/quran-text/…`)
+            // فيبقى مش قابل للقراية ولا للنسخ. اللقطة `info.png` وراته. الحل: **سطر مختصر
+            // يتقرا** + الرابط الكامل في سطر لوحده في `TextView` بـ`autoLink` و
+            // `breakStrategy=simple` (بيكسر عند `/` و`-` بس) — فالرابط بيتقسم في مكان
+            // مفهوم، وبيتفتح بالدوس، وبيتنسخ.
             val url = e.optString("source_url")
-            sb.append("\nمصدر النص: ").append(if (url.isNotBlank()) url else "غير محدد")
+            sb.append("\nمصدر النص: ").append(shortSource(url))
+            if (url.isNotBlank()) sb.append("\n").append(url)
             // ٢٢ ديسمبر ٢٠٢٦ — **السطر ده كان مكتوب بالإيد «غير محدد»** والفهرس مافيهوش حقل
             // ترخيص أصلًا. المستودع بيقول الترخيص بالنص: `riwayat/LICENSE.txt` (السطور ١–٩:
             // «data and content under the Creative Commons Attribution 4.0 International
@@ -1269,7 +1284,23 @@ class MushafFragment : Fragment() {
             if (e.optBoolean("boundary_adjusted", false)) sb.append("\nتعديل حدود معلن: ").append(e.optString("boundary_note"))
             val en = e.optString("edition_note"); if (en.isNotBlank()) sb.append("\nملاحظة الناشر: ").append(en)
         }
-        com.daftari.app.ui.design.Dlg.build(ctx).setTitle("عن الطبعة").setMessage(sb.toString())
+        // ٢٢ ديسمبر ٢٠٢٦ — الرسالة في `TextView` بنفسها عشان الرابط يتعامل صح:
+        // `autoLink=LINK_WEB_URL` بيدوّس ويتفتح، و`breakStrategy=simple` بيكسر عند
+        // `/` و`-` بس (مش جوّه الكلمة)، و`hyphenationFrequency=none` بيمنع الشرطة
+        // الإملائية اللي كانت بتقطّع الـURL.
+        val tv = android.widget.TextView(ctx).apply {
+            text = sb.toString()
+            textSize = 15f
+            val d = ctx.resources.displayMetrics.density
+            setPadding((20 * d).toInt(), (8 * d).toInt(), (20 * d).toInt(), (8 * d).toInt())
+            autoLinkMask = android.text.util.Linkify.WEB_URLS
+            linksClickable = true
+            movementMethod = android.text.method.LinkMovementMethod.getInstance()
+            breakStrategy = android.text.Layout.BREAK_STRATEGY_SIMPLE
+            hyphenationFrequency = android.text.Layout.HYPHENATION_FREQUENCY_NONE
+            setTextIsSelectable(true)
+        }
+        com.daftari.app.ui.design.Dlg.build(ctx).setTitle("عن الطبعة").setView(tv)
             .setPositiveButton("تمام", null).show()
     }
 
