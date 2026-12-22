@@ -241,9 +241,6 @@ class TadabburFragment : Fragment() {
         return sv
     }
 
-        return sv
-    }
-
     /**
      * ٢١ ديسمبر ٢٠٢٦ — **توزيع الأقسام على العمودين بالقياس، والترتيب محفوظ.**
      *
