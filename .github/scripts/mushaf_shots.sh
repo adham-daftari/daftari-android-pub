@@ -185,14 +185,15 @@ dump_logs() {
     return 1
   fi
 
-  # ٢٢ ديسمبر ٢٠٢٦ — **حارس نسبة الحبر لكل رقم.** الوالد قاس على الصفحة: «٥» ٧٢٪ حبر
-  # مقابل «١» ٢١٪ · «٢» ٣٢٪ · «٣» ٣٩٪ · «٤» ٣٦٪ — «٥» قفلة مقفولة، الحبر بيتكبّر
-  # والفيك-بولد بيسدّ الفراغ اللي جوّاها فتبقى بقعة. القياس من التطبيق نفسه
-  # (`fill_pct` في DAFTARI_ROSE، محسوب من رسم الرقم في صورة لوحده بنفس الـpaint).
-  # النطاق ٢٠–٤٠٪ من تقرير الوالد. **رقم واحد شاذ = العيب لسه موجود بشكل تاني.**
-  echo "=== حارس نسبة الحبر لكل رقم (٢٠–٤٠٪) ==="
+  # ٢٢ ديسمبر ٢٠٢٦ — **قياس نسبة الحبر لكل رقم — وضع القياس، مش حارس بنطاق مكتوب بالإيد.**
+  # الوالد: «النطاق ٢٠–٤٠٪ محسوب على ١–٤ بس؛ طبع fill_pct لكل رقم ٠–٩ أول مرة، وبعدين
+  # حدّد النطاق من التوزيع اللي طلع — مش من ٢٠–٤٠ اللي أنا كتبتها.»
+  # فالجولة دي **بتطبع التوزيع كله** (الوسيط والأصغر والأكبر)، وبتفشل في حالة واحدة بس:
+  # **مفيش fill_pct خالص** — قياس ما اشتغلش مش حارس عدّى. أي رقم بره أي نطاق بيتطبع
+  # بالاسم وبعدها الحكم عليه بالعين، لأنه ممكن يكون نقطة («٠») مش بقعة.
+  echo "=== توزيع نسبة الحبر لكل رقم ٠–٩ (وضع القياس) ==="
   python3 - "$OUT/logcat-mushaf.txt" <<'PYFILL'
-import re, sys
+import re, statistics, sys
 try:
     lines = open(sys.argv[1], encoding='utf-8', errors='replace').read().splitlines()
 except Exception:
@@ -208,19 +209,20 @@ for ln in lines:
 if not seen:
     print('FILL_GUARD=NO_DATA — مفيش fill_pct في اللوج، القياس ما اشتغلش.')
     raise SystemExit(1)
-bad = []
 for d, v in sorted(seen.items()):
-    mark = 'OK' if 20 <= v <= 40 else 'OUT'
-    if v < 0:
-        mark = 'UNMEASURED'
-    print('FILL digit=%s pct=%d %s' % (d, v, mark))
-    if mark != 'OK':
-        bad.append(d)
-print('FILL_GUARD=%s digits=%d bad=%s' % ('FAIL' if bad else 'OK', len(seen), ','.join(bad) if bad else '-'))
-raise SystemExit(1 if bad else 0)
+    print('FILL digit=%s pct=%d' % (d, v))
+vals = [v for v in seen.values() if v >= 0]
+if vals:
+    print('FILL_MEDIAN=%d FILL_MIN=%d FILL_MAX=%d FILL_N=%d'
+          % (int(statistics.median(vals)), min(vals), max(vals), len(vals)))
+    print('FILL_SPREAD_RATIO=%.2f' % (max(vals) / max(min(vals), 1)))
+print('FILL_GUARD=MODE_MEASURE digits=%d — النطاق هيتحدد من التوزيع ده، مش مكتوب بالإيد.'
+      % len(seen))
+raise SystemExit(0)
 PYFILL
   local fill_rc=$?
   echo "FILL_GUARD_EXIT=$fill_rc"
+  if [ "$fill_rc" -ne 0 ]; then rose_rc=1; fi
   if [ "$fill_rc" -ne 0 ]; then rose_rc=1; fi
 
   # ٢١ ديسمبر ٢٠٢٦ — حارس رقم الآية: من بكسل اللقطة، مش من الكود.
