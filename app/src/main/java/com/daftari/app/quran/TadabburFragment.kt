@@ -173,31 +173,49 @@ class TadabburFragment : Fragment() {
         //    «معاني الكلمات ← الوقفات التدبرية ← العمل بالآيات ← التوجيهات».
         //    الترتيب ده ما بيتغيّرش بالتوزيع: التوزيع بيقطع القايمة عند نقطة واحدة بس،
         //    فالقراءة من فوق لتحت في العمود اليمين وبعدها في الشمال بيدي نفس الترتيب.
+        // ٢٢ ديسمبر ٢٠٢٦ — **الترتيب من البيانات مش من الذاكرة.** `tadabbur/p011.json`
+        // فيه `sections[].order` صريح: ١ الوقفات التدبرية · ٢ معاني الكلمات ·
+        // ٣ العمل بالآيات · ٤ التوجيهات. والجولة قاست ترتيب تاني على الشاشة
+        // (الوقفات ← معاني ← التوجيهات ← العمل) لأن العمودين كانوا بيقلبوا القراءة.
+        // **الوقفات تاخد عرض الصفحة كامل** (طلب صاحب التطبيق: «تاخد شكل الصفحة كامل»)
+        // وباقي الأقسام تتحط في العمودين **كاملة مش مقسومة**، يمين ← شمال.
+        val stopsStream = ArrayList<View>()
+        fun addStops(v: View) { stopsStream.add(v) }
         val stream = ArrayList<View>()
         val isStops = ArrayList<Boolean>()
-        fun add(v: View, stopsBlock: Boolean) { stream.add(v); isStops.add(stopsBlock) }
+        fun add(v: View) { stream.add(v); isStops.add(false) }
 
-        add(sectionTitle("معاني الكلمات"), false)
-        add(wordsTable(data.optJSONArray("words")), false)
-
-        add(sectionTitle("الوقفات التدبرية"), true)
+        addStops(sectionTitle("الوقفات التدبرية"))
         val stops = data.optJSONArray("stops")
         for (k in 0 until (stops?.length() ?: 0)) {
             val o = stops!!.optJSONObject(k) ?: continue
-            add(stopBlock(o), true)
+            addStops(stopBlock(o))
         }
 
-        add(sectionTitle("العمل بالآيات"), false)
+        add(sectionTitle("معاني الكلمات"))
+        add(wordsTable(data.optJSONArray("words")))
+
+        add(sectionTitle("العمل بالآيات"))
         val amal = data.optJSONArray("amal")
         for (k in 0 until (amal?.length() ?: 0)) {
             amal!!.optJSONObject(k)?.let { add(partsBlock(k + 1, it.optJSONArray("parts")), false) }
         }
 
-        add(sectionTitle("التوجيهات"), false)
+        add(sectionTitle("التوجيهات"))
         val tw = data.optJSONArray("tawjihat")
         for (k in 0 until (tw?.length() ?: 0)) {
-            tw!!.optJSONObject(k)?.let { add(partsBlock(k + 1, it.optJSONArray("parts")), false) }
+            tw!!.optJSONObject(k)?.let { add(partsBlock(k + 1, it.optJSONArray("parts"))) }
         }
+
+        // الوقفات بعرض الصفحة **قبل** العمودين — فأول ما تقرا الشجرة تلاقيها الأولى.
+        val stopsFull = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            tag = "tadabbur-stops-full"
+        }
+        for (v in stopsStream) stopsFull.addView(v)
+        val colsIndex = pageBox.indexOfChild(cols)
+        if (colsIndex >= 0) pageBox.addView(stopsFull, colsIndex) else pageBox.addView(stopsFull)
 
         layoutColumns(stopsCol, contentCol, stream, isStops)
         return sv
