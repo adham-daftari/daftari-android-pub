@@ -146,20 +146,27 @@ jobs:
           set -euo pipefail
           V=13-robolectric-9030017-i4
           D="$HOME/.m2/repository/org/robolectric/android-all-instrumented/$V"
-          B="https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$V/android-all-instrumented-$V"
+          P="org/robolectric/android-all-instrumented/$V/android-all-instrumented-$V"
+          # ٢٠٢٦/١٢/٢٢ — repo1.maven.org رجّع 429 ستة عشر مرة متتالية، فوقّع الاختبارات
+          # كأنها فاشلة (run 51107376951 · step "Warm robolectric runtime jar").
+          # المرايا دي كلها مسارات رسمية لنفس المحتوى، والترتيب مقصود:
+          # repo.maven.apache.org هو المضيف القانوني، و repo1 هو واجهة CDN بتحّد المعدل.
+          MIRRORS="https://repo.maven.apache.org/maven2 https://maven-central.storage-download.googleapis.com/maven2 https://repo1.maven.org/maven2"
           mkdir -p "$D"
           for EXT in jar pom pom.sha512 jar.sha512; do
             F="$D/android-all-instrumented-$V.$EXT"
             if [ -s "$F" ]; then echo "ROBOLECTRIC=$EXT cached $(wc -c <"$F")"; continue; fi
             ok=0
-            for i in 1 2 3 4; do
-              if curl -fsSL --retry 3 --retry-delay 5 -o "$F.part" "$B.$EXT"; then
-                mv "$F.part" "$F"; echo "ROBOLECTRIC=$EXT fetched try=$i"; ok=1; break
-              fi
-              echo "ROBOLECTRIC=$EXT retry=$i"; sleep $((i*8))
+            for M in $MIRRORS; do
+              for i in 1 2 3; do
+                if curl -fsSL --retry 2 --retry-delay 3 -o "$F.part" "$M/$P.$EXT"; then
+                  mv "$F.part" "$F"; echo "ROBOLECTRIC=$EXT fetched mirror=$M try=$i"; ok=1; break 2
+                fi
+                echo "ROBOLECTRIC=$EXT retry mirror=$M try=$i"; sleep $((i*8))
+              done
             done
             if [ "$ok" != "1" ]; then
-              echo "INFRA-FAIL reason=robolectric-artifact-download file=$EXT url=$B.$EXT"
+              echo "INFRA-FAIL reason=robolectric-artifact-download file=$EXT mirrors=$MIRRORS"
               echo "### INFRA-FAIL reason=robolectric-artifact-download file=$EXT" >> $GITHUB_STEP_SUMMARY
               exit 1
             fi
@@ -306,19 +313,24 @@ jobs:
           V=13-robolectric-9030017-i4
           D="$HOME/.m2/repository/org/robolectric/android-all-instrumented/$V"
           J="$D/android-all-instrumented-$V.jar"
-          U="https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$V/android-all-instrumented-$V.jar"
+          P="org/robolectric/android-all-instrumented/$V/android-all-instrumented-$V.jar"
+          # ٢٠٢٦/١٢/٢٢ — نفس سبب التعليق فوق: repo1 بحدّ المعدل. المرايا الثلاثة
+          # مسارات رسمية لنفس الجرة، والترتيب مقصود.
+          MIRRORS="https://repo.maven.apache.org/maven2 https://maven-central.storage-download.googleapis.com/maven2 https://repo1.maven.org/maven2"
           mkdir -p "$D"
           if [ -s "$J" ]; then echo "ROBOLECTRIC_JAR=cached $(wc -c <"$J")"; exit 0; fi
-          for i in 1 2 3; do
-            if curl -fsSL --retry 3 --retry-delay 5 -o "$J.part" "$U"; then
-              mv "$J.part" "$J"
-              echo "ROBOLECTRIC_JAR=fetched try=$i bytes=$(wc -c <"$J")"
-              exit 0
-            fi
-            echo "ROBOLECTRIC_JAR=retry try=$i"
-            sleep $((i*10))
+          for M in $MIRRORS; do
+            for i in 1 2 3; do
+              if curl -fsSL --retry 2 --retry-delay 3 -o "$J.part" "$M/$P"; then
+                mv "$J.part" "$J"
+                echo "ROBOLECTRIC_JAR=fetched mirror=$M try=$i bytes=$(wc -c <"$J")"
+                exit 0
+              fi
+              echo "ROBOLECTRIC_JAR=retry mirror=$M try=$i"
+              sleep $((i*8))
+            done
           done
-          echo "ROBOLECTRIC_JAR=failed $U"
+          echo "ROBOLECTRIC_JAR=failed mirrors=$MIRRORS"
           exit 1
 
       - name: Compile for tests
