@@ -84,7 +84,8 @@ for P in $PROBE_FILES; do
   c=$(adb shell run-as $PKG grep -rl "$P" shared_prefs 2>/dev/null | wc -l | tr -d '\r')
   [ "${c:-0}" -gt 0 ] && STILL=$((STILL+1))
 done
-say "PROBE_STILL_THERE_BEFORE_UNINSTALL=$STILL/$(echo $PROBE_FILES | wc -w)"
+PLANTED=$(echo $PROBE_FILES | wc -w)
+say "PROBE_STILL_THERE_BEFORE_UNINSTALL=$STILL/$PLANTED"
 
 say "=== ٤) شيل ==="
 adb uninstall $PKG >/dev/null 2>&1
@@ -111,10 +112,14 @@ say "PREFS_LOST=$(comm -23 "$OUT/prefs-before.txt" "$OUT/prefs-after.txt" | tr '
 say "MIGRATION_RESTORES=marks,notes,reading_pos,settings,tool_state"
 say "MIGRATION_LOSES=sync_auth,location,file_paths,tokens"
 say "REAUTH_REQUIRED=google,location"
-if [ "$EXPECTED" -gt 0 ] && [ "$FOUND" -eq "$EXPECTED" ]; then
+# ٢٢ ديسمبر ٢٠٢٦ — **INVALID قبل RED.** لو القيم كانت ضايعة أصلًا قبل الشيل، فالجولة
+# ما اختبرتش حاجة — والحكم RED هيكذب ويقول «الترحيل فشل». أشهر كذبة في اختبارات الترحيل.
+if [ "${STILL:-0}" -eq 0 ]; then
+  say "MIGRATION_TEST=INVALID (القيم كانت ضايعة قبل الشيل — الجولة ما اختبرتش ترحيل)"
+elif [ "$EXPECTED" -gt 0 ] && [ "$FOUND" -eq "$EXPECTED" ]; then
   say "MIGRATION_TEST=GREEN ($FOUND/$EXPECTED رجعوا)"
 elif [ "$FOUND" -gt 0 ]; then
   say "MIGRATION_TEST=PARTIAL ($FOUND/$EXPECTED)"
 else
-  say "MIGRATION_TEST=RED (0/$EXPECTED — يا الاسترجاع مش بيشتغل، يا الضغط ملطش)"
+  say "MIGRATION_TEST=RED (0/$EXPECTED — الاسترجاع مش بيرجّع، والقيم كانت موجودة قبل الشيل)"
 fi
