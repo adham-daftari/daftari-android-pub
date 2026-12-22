@@ -151,8 +151,15 @@ jobs:
           profile: pixel_6
           disable-animations: false
           script: |
-            set -uo pipefail
-            step() { # $1=اسم · $2=ثواني
+            # ٢٢ ديسمبر ٢٠٢٦ — **الخطوة كانت بتقع قبل ما تنفّذ أي سكربت.**
+            # اللوج الحرفي: `/usr/bin/sh: 1: Syntax error: end of file unexpected (expecting "}")`.
+            # السبب: تعليق **جوّه** جسم الدالة على نفس سطر `{` — `step() { # $1=اسم · $2=ثواني`.
+            # الشل بياخد السكربت كسطر واحد (رقم `1:` في الرسالة)، فالتعليق بيبلع باقي
+            # السكربت و`{` بيفضل مفتوح. الحل: **مفيش تعليق على سطر `{`**، والسكربت
+            # بيتنفّذ بـsh. القاعدة: أي تعليق جوّه جسم دالة = السطر اللي بعده يضيع.
+            # `pipefail` مش مدعوم في dash، والـaction بيشغّل السكربت بـsh. الباقي POSIX.
+            set -u
+            step() {
               echo "--- STEP $1 (timeout $2s) ---"
               timeout --signal=KILL "$2" bash ".github/scripts/$1.sh"
               code=$?
