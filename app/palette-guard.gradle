@@ -1,0 +1,37 @@
+// حارس اللوحة — «الأربعة وبس» (todo-01MA2KK5HBV5VPVQ2MWHMJD326).
+// كحلي #0A1224 · كريمي #FAF7F1 · ذهبي #C9A227 · زمردي #0F3D2E.
+// المصدر: قرار صاحب التطبيق ١٧ ديسمبر ٢٠٢٦ (وصف البند) + ٢٠ ديسمبر ٢٠٢٦ (الاشتقاق من الأربعة).
+//
+// الأداة: tools/verify/palette_guard.py — والـselftest بتاعها بيشتغل **جوه كل بناء**،
+// لأن الحارس اللي ما بيتحققش من نفسه بيموت بصمت (زي checkArabicGuard قبل ٢٠ ديسمبر).
+//
+// ٢٢ ديسمبر ٢٠٢٦ — **وضع قياس، مش بوابة.** الأرقام الحقيقية على الشجرة وقت كتابته:
+//   PALETTE_FILES_CLEAN=1/10 · PALETTE_OFFENDERS_TARGET=71 · PALETTE_OFFENDERS_TREE=983
+// البوابة بتقفل لما العشرة يخلصوا: ./gradlew verifyPalette -PpaletteEnforce
+// (أو PALETTE_ENFORCE=1). السبب إن البوابة اللي بتقفل قبل الإصلاح بتوقف كل بناء —
+// نفس الدرس المسجّل عند checkArabicGuard في build.gradle سطر ٣٤٦.
+tasks.register('verifyPalette') {
+    group = 'verification'
+    description = 'كل شاشة على الأربعة: كحلي · كريمي · ذهبي · زمردي.'
+    doLast {
+        def run = { List args ->
+            def out = new ByteArrayOutputStream()
+            def r = exec {
+                commandLine(['python3', 'tools/verify/palette_guard.py'] + args)
+                workingDir rootProject.projectDir
+                standardOutput = out
+                errorOutput = out
+                ignoreExitValue = true
+            }
+            [code: r.exitValue, text: out.toString('UTF-8')]
+        }
+        def st = run(['--selftest'])
+        println "حارس اللوحة (selftest): ${st.text.trim()}"
+        if (st.code != 0) throw new GradleException("حارس اللوحة: الـselftest فشل — الأداة نفسها مش موثوقة.\n${st.text}")
+        def args = project.hasProperty('paletteEnforce') ? ['--enforce'] : []
+        def res = run(args)
+        res.text.trim().readLines().each { println "حارس اللوحة: ${it}" }
+        if (res.code != 0) throw new GradleException("حارس اللوحة: فيه لون برّة الأربعة في ملفات الهدف.\n${res.text}")
+    }
+}
+tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'verifyPalette' }

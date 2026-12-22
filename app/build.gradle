@@ -403,6 +403,10 @@ tasks.register('verifyWriteOnly') {
 
 tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'verifyWriteOnly' }
 
+// ٢٢ ديسمبر ٢٠٢٦ — حارس اللوحة: الأربعة وبس (كحلي · كريمي · ذهبي · زمردي).
+// وضع قياس دلوقتي (PALETTE_FILES_CLEAN=1/10 · OFFENDERS_TARGET=71)، والبوابة -PpaletteEnforce.
+apply from: 'palette-guard.gradle'
+
 // ٢٠ ديسمبر ٢٠٢٦ — الـselftest بتاع قواعد العربية جوه البناء.
 tasks.register('verifyArabicGuardSelftest') {
     group = 'verification'
