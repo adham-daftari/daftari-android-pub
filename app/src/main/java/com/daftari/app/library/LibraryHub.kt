@@ -564,9 +564,11 @@ class LibScreenFragment : Fragment() {
                                 rows.add(LibRow(3, e.optString("h"), HadithStore.label(book) + "، رقم " + U.digits(num.toString()) + " في بيانات المصدر"))
                                 paras(r.second, rows)
                                 val g = HadithStore.grades(ctx, r.first.file, num.toString())
-                                val gl = HadithStore.gradeLine(g)
+                                // ٢٢ ديسمبر ٢٠٢٦ — **الصحيحان مابيعرضوش سطر حكم لكل حديث.**
+                                // الحكم على مستوى الكتاب في الترويسة («من الصحيحين»)،
+                                // وممنوع «بلا حكم» عليهما — دي إهانة للصحيحين.
+                                val gl = HadithStore.gradeLine(g, book)
                                 if (gl.isNotBlank()) rows.add(LibRow(1, gl))
-                                else if (!HadithStore.mixed(book)) rows.add(LibRow(1, "الكتابان مجموعان على الصحة، فلا درجة منفصلة في المصدر."))
                             }
                         } else {
                             rows.add(LibRow(3, e.getString("h"), "كتابة التطبيق (عامة)"))
@@ -947,8 +949,9 @@ class LibScreenFragment : Fragment() {
     }
 
     private fun gradeRow(file: String, n: String): LibRow? = try {
-        val g = HadithStore.gradeLine(HadithStore.grades(requireContext(), file, n))
-        if (g.isNotEmpty()) LibRow(1, g) else if (file.contains("/bukhari_") || file.contains("/muslim_")) null else LibRow(1, "لا درجة لهذا الحديث في المصدر.")
+        val bk = file.substringAfterLast('/').substringBefore('_')
+        val g = HadithStore.gradeLine(HadithStore.grades(requireContext(), file, n), bk)
+        if (g.isNotEmpty()) LibRow(1, g) else null
     } catch (e: Throwable) { CrashGuard.log(e); null }
     private fun hadithHead(book: String, n: String): LibRow {
         var rr: LibRow? = null

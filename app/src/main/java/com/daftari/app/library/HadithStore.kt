@@ -37,7 +37,115 @@ object HadithStore {
         }
         return m[num] ?: emptyList()
     }
-    fun gradeLine(g: List<Pair<String, String>>) = if (g.isEmpty()) "" else "الدرجة كما في المصدر: " + g.joinToString(" | ") { it.second + " (" + it.first + ")" }
+    /**
+     * ٢٢ ديسمبر ٢٠٢٦ — **قواعد عرض الدرجة (قرارات صاحب التطبيق، نهائية).**
+     *
+     * ٠) **الحكم مربوط بترقيم النص اللي في الحزمة، مش بترقيم مصدر تاني.** الحزمة ٣٧١٢٥
+     *    حديث بترقيم `fawazahmed0`، وسنّة.كوم بترقيم مختلف (بخاري ٧٢٧٧ مقابل ٧٥٨٠ ·
+     *    مسلم ٧٤٥٩ مقابل ٧٣٦٠ · الترمذي ٤٠٥٣ مقابل ٥٠١٣). **حكم سنّة.كوم على ترقيم الحزمة
+     *    هيلزق على حديث تاني — وده حكم شرعي على حديث مش بتاعه، مش غلط تنسيقي.**
+     *    فمصدر العرض هو الحزمة نفسها.
+     * ١) **بخاري ومسلم: مفيش سطر حكم على الحديث خالص** — لا درجة ولا «بلا حكم»
+     *    («بلا حكم» على الصحيحين إهانة). الحكم على **مستوى الكتاب** في الترويسة:
+     *    «من الصحيحين». وممنوع اسم شخص.
+     * ٢) السنن: الدرجات من الحزمة زي ما هي، والمصحِّحين عرب حقيقيين.
+     * ٣) **حديث بلا حكم: «بلا حكم» صريحة** — مش فاضي، ومش «صحيح» كافتراضي.
+     *    العدد المقيس في الحزمة: **١٤٩** (الترمذي ٥٩ · النسائي ٨٨ · ابن ماجه ٢).
+     * ٤) `Darussalam` **ممنوع يظهر كمصحِّح** بأي لغة — دي **دار نشر** طبعة الترجمة
+     *    الإنجليزية مش عالم بيحكم. مش موجود في الحزمة، والفلتر هنا **حماية** لو دخل.
+     * ٥) الحالات المركّبة `"1: Da'if<br>2: Sahih"`: **سطرين بالترتيب والنص بالحرف**،
+     *    `<br>` كسر سطر، والترقيم `1:`/`2:` أرقام أحكام مش أرقام تتشال.
+     */
+    private val BANNED_GRADERS = listOf("darussalam", "dar us salam", "dar-al-salam", "دار السلام", "دارالسلام")
+
+    private fun bannedGrader(name: String): Boolean {
+        val n = name.trim().lowercase().replace("\u200f", "").replace("\u200e", "")
+        return n.isEmpty() || BANNED_GRADERS.any { n == it || n.contains(it) }
+    }
+
+    /**
+     * ٢٢ ديسمبر ٢٠٢٦ — **جدول ترجمة مقفول لمصطلحات الدرجات** (موافقة صاحب التطبيق، ٨:٢٦ص).
+     * المصدر: توزيع النصوص اللاتينية في الحزمة نفسها — **٢٦ كلمة مختلفة بس في ١٥٥٢٣ نص**،
+     * والجدول ده بيغطيها **١٠٠٪ (صفر نص لاتيني فاضل)**، والأرقام اللي جوّه النصوص
+     * (`Sahih Bukhari (1023)`) بتفضل زي ما هي.
+     *
+     * **العبارات بتتقدّم على الكلمة‑بالكلمة دايماً** — «Isnaad Hasan» ← «إسناده حسن»
+     * مش «الإسناد حسن»، و«Sahih - Bukhari And Muslim» تتحوّل بالعبارة مش بتلات كلمات ملزوقة.
+     *
+     * **والكلمات المفردة قطع غيار جوه العبارات، مش ترجمات مستقلة:** «مسلم» ← «(مسلم)»
+     * و«و» ← «و» — لو أي واحدة طلعت **نص درجة كامل**، الشاشة هتعرض «(مسلم)» أو «و».
+     * فبعد الترجمة فيه **تحقق**: لو الناتج مفيهوش أي كلمة حكم حقيقية، **يتعرض الأصل
+     * + «(غير مترجم)»** — مش اختراع ومش قوس لوحده.
+     */
+    private val GRADE_PHRASES = listOf(
+        "Sahih - Bukhari And Muslim" to "صحيح (البخاري ومسلم)",
+        "Sahih - Agreed Upon" to "صحيح (متفق عليه)",
+        "Sahih Lighairihi" to "صحيح لغيره",
+        "Hasan Sahih" to "حسن صحيح",
+        "Isnaad Hasan" to "إسناده حسن",
+        "Isnaad Sahih" to "إسناده صحيح",
+        "Daif Isnaad" to "ضعيف الإسناد",
+        "Sahih Isnaad" to "إسناده صحيح",
+        "Very Daif" to "ضعيف جدًا",
+        "Sahih Bukhari" to "صحيح (البخاري)",
+        "Sahih Muslim" to "صحيح (مسلم)"
+    )
+    private val GRADE_TERMS = listOf(
+        "Sahih" to "صحيح", "Hasan" to "حسن", "Daif" to "ضعيف",
+        "Muslim" to "(مسلم)", "Bukhari" to "(البخاري)", "Isnaad" to "الإسناد",
+        "Agreed Upon" to "(متفق عليه)", "And" to "و", "Very" to "جدًا",
+        "Maqtu" to "مقطوع", "Lighairihi" to "لغيره", "Munkar" to "منكر",
+        "After" to "بعد", "Mawdu" to "موضوع", "Shadh" to "شاذ",
+        "Muquf" to "موقوف", "Mauquf" to "موقوف", "Hadith" to "حديث",
+        "Mursal" to "مرسل", "Mutawatir" to "متواتر", "Matn" to "المتن",
+        "Mukhtasar" to "مختصر", "Malool" to "معلول", "Batil" to "باطل",
+        "Through" to "عن", "Last" to "آخر", "Witness" to "شاهد"
+    )
+    /** كلمات الحكم الحقيقية — وجود واحدة منها يعني النص درجة، مش قوس ولا حرف ربط. */
+    private val GRADE_WORDS = listOf("صحيح", "حسن", "ضعيف", "موضوع", "شاذ", "منكر",
+        "موقوف", "مقطوع", "مرسل", "متواتر", "معلول", "باطل", "شاهد", "مختصر")
+
+    private fun translateGrade(raw: String): String {
+        var t = raw.replace("(كما في المصدر بالإنجليزية)", "").trim()
+        if (!t.any { it in 'a'..'z' || it in 'A'..'Z' }) return t
+        for ((en, ar) in GRADE_PHRASES) t = t.replace(en, ar, ignoreCase = true)
+        for ((en, ar) in GRADE_TERMS) {
+            t = Regex("(?<![A-Za-z])" + Regex.escape(en) + "(?![A-Za-z])", RegexOption.IGNORE_CASE).replace(t, ar)
+        }
+        t = t.replace(Regex("\\s+"), " ").trim()
+        // التحقق: لو مفيش كلمة حكم، ده مش درجة — نعرض الأصل ونقول إنه غير مترجم.
+        if (GRADE_WORDS.none { t.contains(it) }) return raw.trim() + " (غير مترجم)"
+        return t
+    }
+
+    fun gradeLine(g: List<Pair<String, String>>, book: String = ""): String {
+        // ١) الصحيحان: مفيش سطر حكم لكل حديث. الحكم على مستوى الكتاب.
+        if (book == "bukhari" || book == "muslim") return ""
+        if (g.isEmpty()) return "بلا حكم — المصدر ماذكرش حكمًا لهذا الحديث"
+        val grades = ArrayList<String>()
+        val graders = ArrayList<String>()
+        for (pair in g) {
+            val grade = pair.second.replace("\r", "")
+            if (grade.isBlank()) continue
+            val parts = grade.split("<br>", "<br/>", "<BR>").map { it.trim() }.filter { it.isNotEmpty() }
+            for (part in parts) {
+                val t = translateGrade(part)
+                if (t.isBlank()) continue
+                grades.add(t)
+                if (!bannedGrader(pair.first)) graders.add(pair.first.trim())
+            }
+        }
+        if (grades.isEmpty()) return "بلا حكم — المصدر ماذكرش حكمًا لهذا الحديث"
+        // ٢٢ ديسمبر ٢٠٢٦ — الفاصل « · » مش «|» (شكل كود مش شكل عربي).
+        if (graders.size == grades.size && grades.size <= 3) {
+            return "الدرجة كما في المصدر: " + grades.indices.joinToString(" · ") { grades[it] + " — " + graders[it] }
+        }
+        // أكتر من تلات: **الدرجات كلها في سطر، والمصحِّحين في سطر تحته** — ممنوع تقصّ
+        // ولا نختار «الأهم». كل الدرجات بتتعرض، والترتيب زي المصدر.
+        val l1 = "الدرجة كما في المصدر: " + grades.joinToString(" · ")
+        if (graders.isEmpty()) return l1
+        return l1 + "\n" + "المصحِّحون: " + graders.distinct().joinToString(" · ")
+    }
 
     fun fmt(d: Double) = if (d == Math.floor(d)) d.toLong().toString() else d.toString()
 
