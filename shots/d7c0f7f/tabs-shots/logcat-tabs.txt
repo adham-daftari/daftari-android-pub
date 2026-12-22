@@ -1,0 +1,20 @@
+12-22 20:29:39.593  2758  2758 D DAFTARI_CRASH: إلغاء عادي (خروج شاشة) · الشاشة: PrayWater
+12-22 20:29:51.419  2845  2845 I DAFTARI : DAFTARI_TADABBUR_SIZES body_sp=12.5 ayah_sp=15.5 ratio=1.24 font=amiri_bold
+12-22 20:29:51.472  2845  2845 I DAFTARI : DAFTARI_TADABBUR_LAYOUT cols_index=2 stops_index=-1 section_frames=4 stops_in_flow=1
+12-22 20:29:52.019  2845  2845 D DAFTARI_CRASH: إلغاء عادي (خروج شاشة) · الشاشة: TadabburFragment
+12-22 20:29:52.523  2845  2845 I DAFTARI : DAFTARI_TADABBUR_BALANCE units=4 mask=14 left=7957 right=4542 diff=3415
+12-22 20:29:52.523  2845  2845 I DAFTARI : DAFTARI_TADABBUR_MASONRY empty_beside=3415 left=7957 right=4542 cols=2 blocks=4 page_h=7957 w_left=544 w_right=482
+12-22 20:29:52.523  2845  2845 I DAFTARI : DAFTARI_TADABBUR_COLS before_left=0 before_right=0 before_diff=0 after_left=7957 after_right=4542 after_diff=3415 page_h=7957 split=masonry/4 w_left=544 w_right=482
+12-22 20:29:52.743  2845  2845 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+12-22 20:29:53.116  2845  2845 E DAFTARI_LINE_STRETCH: page=1 line=1 spread=0 kashida_allowed=false sclx=180 words=4 first=[بِسۡمِ]
+12-22 20:29:53.425  2845  2845 E DAFTARI_LINES: src=8 drawn=8 size=24.0 base=24.0 h=1424 w=939 wFull=969 printed=true
+12-22 20:29:53.433  2845  2845 I DAFTARI : DAFTARI_LINE_GEOM page=1 line=1 last=0 left=3 right=939 w=936 avail=939 nat=936 need=3 baseline=98 kashida=0
+12-22 20:29:53.433  2845  2845 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=4 avail=939.0 natural=936.45935
+12-22 20:29:53.433  2845  2845 I DAFTARI : DAFTARI_DRAW page=1 line=1 avail_w=939 nat_before=936 nat_final=936 sum_words=903 gap=11.00 words=4 textScaleX=1.0000 textSize=63.00 kashida=0 start=939 left=3 drawn_w=936 over=-3
+12-22 20:29:53.434  2845  2845 I DAFTARI : DAFTARI_DRAWN page=1 line=1 actual_w=936 actual_left=3 avail_w=939 over=-3
+12-22 20:29:53.434  2845  2845 I DAFTARI : DAFTARI_LINE_GEOM page=1 line=2 last=0 left=26 right=939 w=913 avail=939 nat=913 need=26 baseline=98 kashida=0
+12-22 20:29:53.434  2845  2845 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=4 avail=939.0 natural=913.45935
+12-22 20:29:53.434  2845  2845 I DAFTARI : DAFTARI_DRAW page=1 line=2 avail_w=939 nat_before=913 nat_final=913 sum_words=874 gap=13.00 words=4 textScaleX=1.0000 textSize=63.00 kashida=0 start=939 left=26 drawn_w=913 over=-26
+12-22 20:29:53.436  2845  2845 I DAFTARI : DAFTARI_DRAWN page=1 line=2 actual_w=913 actual_left=26 avail_w=939 over=-26
+12-22 20:29:53.436  2845  2845 I DAFTARI : DAFTARI_LINE_GEOM page=1 line=3 last=0 left=-5 right=939 w=944 avail=939 nat=944 need=-5 baseline=98 kashida=0
+12-22 20:29:53.436  2845  2845 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=5 avail=939.0 natural=943.9187
