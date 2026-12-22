@@ -68,8 +68,14 @@ snap() { # $1 = tag
   adb shell dumpsys media.audio_flinger 2>/dev/null | grep -E 'Tracks of which|active' | head -6 > "$OUT/$1-flinger.txt"
   # ٢٠ ديسمبر ٢٠٢٦ — `ADHAN_PLAY` هو **الدليل الوحيد على الصوت**: `service_start accepted=true`
   # معناها الخدمة قبلت الطلب بس. لازم السطر ده معاه `state=started` و`dur=` موجب.
-  adb logcat -d -t 900 2>/dev/null | grep -E 'DAFTARI_ADHAN|ADHAN_PLAY' | tail -20 > "$OUT/$1-log.txt"
-  adb logcat -d -t 600 2>/dev/null | grep -E 'ForegroundServiceStartNotAllowed|ForegroundServiceDidNotStart|AndroidRuntime.*(FATAL|daftari)|SecurityException' | grep -v 'Background started FGS: Allowed' | tail -6 > "$OUT/$1-crash.txt"
+  # ٢٣ ديسمبر ٢٠٢٦ — **`-t 900` كان بيقصّ الدليل.** الجولة اللي فاتت طلعت كل الحالات الست
+  # `play=NO-STARTED-LINE — الصوت مش مقيس`، بينما `deny-fsi-log.txt` فيه سطور تشغيل حقيقية
+  # (`swap=1 … at_ms=9088` و`decode slot=2`) — يعني الصوت اشتغل، وسطّر `ADHAN_PLAY
+  # state=started` كان أقدم من آخر ٩٠٠ سطر فاتشال مع القص. الحكم مايتقاسش بنافذة قصيرة:
+  # بنقرا البَفّر كله (مفضل من `logcat -c`) ونسجّل الكل، والحكم بيقرا من الملف الكامل.
+  adb logcat -d 2>/dev/null | grep -E 'DAFTARI_ADHAN|ADHAN_PLAY' > "$OUT/$1-log-all.txt"
+  tail -40 "$OUT/$1-log-all.txt" > "$OUT/$1-log.txt"
+  adb logcat -d 2>/dev/null | grep -E 'ForegroundServiceStartNotAllowed|ForegroundServiceDidNotStart|AndroidRuntime.*(FATAL|daftari)|SecurityException' | grep -v 'Background started FGS: Allowed' | tail -6 > "$OUT/$1-crash.txt"
   adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null
   echo "--- $1 ---"; cat "$OUT/$1-activity.txt" "$OUT/$1-log.txt" "$OUT/$1-crash.txt"
 }
@@ -134,20 +140,20 @@ for t in deny-fsi allow-fsi silent dnd dnd-override restart; do
   {
     if grep -q "com.daftari.app" "$OUT/$t-activity.txt" 2>/dev/null; then echo "$t: screen=APP"; else echo "$t: screen=not-app"; fi
     # ٢٠ ديسمبر ٢٠٢٦ — دليل الصوت: `ADHAN_PLAY state=started dur=<موجب>`. أي حالة بلا السطر ده = UNMEASURED.
-    if grep -qE 'ADHAN_PLAY.*state=started' "$OUT/$t-log.txt" 2>/dev/null; then
+    if grep -qE 'ADHAN_PLAY.*state=started' "$OUT/$t-log-all.txt" 2>/dev/null; then
       echo "$t: play=$(grep -E 'ADHAN_PLAY.*state=started' "$OUT/$t-log.txt" | tail -1 | sed 's/.*ADHAN_PLAY: //')"
     else
       echo "$t: play=NO-STARTED-LINE — الصوت مش مقيس"
     fi
-    if grep -q "mayRing=" "$OUT/$t-log.txt" 2>/dev/null; then echo "$t: $(grep 'decide' "$OUT/$t-log.txt" | tail -1 | sed 's/.*DAFTARI_ADHAN: //')"; else echo "$t: NO-DECISION-LOG"; fi
-    if grep -q "file=" "$OUT/$t-log.txt" 2>/dev/null; then echo "$t: $(grep 'file=' "$OUT/$t-log.txt" | tail -1 | sed 's/.*DAFTARI_ADHAN: //')"; else echo "$t: NO-FILE-LOG"; fi
+    if grep -q "mayRing=" "$OUT/$t-log-all.txt" 2>/dev/null; then echo "$t: $(grep 'decide' "$OUT/$t-log.txt" | tail -1 | sed 's/.*DAFTARI_ADHAN: //')"; else echo "$t: NO-DECISION-LOG"; fi
+    if grep -q "file=" "$OUT/$t-log-all.txt" 2>/dev/null; then echo "$t: $(grep 'file=' "$OUT/$t-log.txt" | tail -1 | sed 's/.*DAFTARI_ADHAN: //')"; else echo "$t: NO-FILE-LOG"; fi
     # ٢٠ ديسمبر ٢٠٢٦ — `AdhanPlayService` كان في فلتر الأعطال، فسطر
     # «Background started FGS: Allowed … AdhanPlayService» كان بيتقرا **عطل**.
     # خمس حالات اتصنّفت «مرفوضة» وهي مرفوضة في الأداة بس. الفلتر بقى على الأعطال
     # الحقيقية، و«Allowed» مستثنى بالنص.
     if [ -s "$OUT/$t-crash.txt" ]; then echo "$t: CRASH $(head -2 "$OUT/$t-crash.txt" | tr -s ' ')"; else echo "$t: no-crash"; fi
     # الثواني اللي الصوت رنّ فيها فعلًا (مكتوبة من التطبيق وقت الإيقاف) — مش استنتاج.
-    echo "$t: $(grep -o 'played_ms=[0-9-]* pos_ms=[0-9-]*' "$OUT/$t-log.txt" 2>/dev/null | tail -1 | sed 's/^/played /')"
+    echo "$t: $(grep -o 'played_ms=[0-9-]* pos_ms=[0-9-]*' "$OUT/$t-log-all.txt" 2>/dev/null | tail -1 | sed 's/^/played /')"
     echo "$t: $(grep -c 'schedtest at=' "$OUT/$t-log.txt") alarm-lines"
     cat "$OUT/$t-channels.txt" 2>/dev/null | sed "s/^/$t: chan /"
     echo "$t: flinger=$(head -1 "$OUT/$t-flinger.txt" | tr -s ' ')"

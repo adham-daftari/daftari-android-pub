@@ -26,4 +26,9 @@ step() {
 step adhan_screen 300
 step adhan_audio_check 420
 step mushaf_selector_shots 300
-step adhkar_source_shots 300
+# ٢٣ ديسمبر ٢٠٢٦ — ضربت السقف: `STEP-TIMEOUT name=adhkar_source_shots seconds=300` وهي بتلف
+# ١٣٣ باب (وقفت عند `group 6/133`). المهلة ٦٠٠ — السبب وقت مش فشل.
+step adhkar_source_shots 600
+# ٢٣ ديسمبر ٢٠٢٦ — `DAFTARI_SOUND` مكانش بيتقاس خالص: السكربت القديم بيعد سطور المصدر بس.
+# الخطوة دي بتضغط زرار صوت الذكر وتقرا اللوج.
+step adhkar_sound_check 240

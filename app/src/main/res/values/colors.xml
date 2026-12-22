@@ -10,7 +10,10 @@
     <color name="gold_text">#0F3D2E</color>
     <color name="cream">#F8F1E0</color>
     <color name="ink">#0A1224</color>
-    <color name="muted">#6F727A</color>
+    <!-- ٢٣ ديسمبر ٢٠٢٦ — **التباين:** #6F727A على الورق #F8F1E0 = 4.27:1 (اسم الكتاب 4.46،
+         سطر الحالة 4.27، سطر «٢٥ تصنيفًا» 4.27) — التلاتة تحت 4.5. #5A5D63 = 5.86:1 على
+         نفس الورق، ويفضل رمادي هادي مش أسود. -->
+    <color name="muted">#5A5D63</color>
     <color name="card">#F8F1E0</color>
     <color name="line">#C9A227</color>
     <color name="soft">#F8F1E0</color>

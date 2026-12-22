@@ -113,6 +113,12 @@ class LibraryCatsScreen : Fragment() {
                 text = c.source
                 textSize = 11f
                 gravity = Gravity.RIGHT
+                // ٢٣ ديسمبر ٢٠٢٦ — **«من وصايا الرسول» كانت بتحط ست كتب في خانة كتاب واحد.**
+                // `source` ساعات بيبقى قايمة مصادر («صحيح البخاري، صحيح مسلم، سنن أبي داود…»)،
+                // فالكارت كان بياخد سطرين (١٠٨px) وسط كروت سطر واحد (٥٢px). الخانة دي
+                // مكانها **اسم كتاب واحد**: سطر واحد بقصّ، والقايمة الكاملة مكانها شاشة التصنيف.
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
                 setTextColor(ctx.resources.getColor(R.color.muted, null))
                 setPadding(0, dp(2), 0, 0)
             })
@@ -125,7 +131,11 @@ class LibraryCatsScreen : Fragment() {
                 text = when {
                     c.ready -> LibraryCatalog.entriesCount(c.entries)
                     c.bookIds.isEmpty() -> "مش متاح في النسخة دي"
-                    else -> "قيد التجهيز · " + LibraryCatalog.entriesCount(c.entries)
+                    // ٢٣ ديسمبر ٢٠٢٦ — **«١١٢ مدخلًا» على تصنيفين مختلفين.** الرقم في
+                    // `catalog.json` متكرر بالغلط (قصص الصحابة والناسخ والمنسوخ الاتنين 112)،
+                    // والعدّاد بيعرض رقم مش مقيس من كتاب. طالما الكتاب مش في الحزمة،
+                    // مفيش عدّ حقيقي يتقال: بنقول الحالة بلا رقم بدل رقم مخترع.
+                    else -> "قيد التجهيز"
                 }
                 textSize = 11f
                 gravity = Gravity.RIGHT

@@ -1,5 +1,13 @@
 name: Adhan screen recording
 
+# ٢٣ ديسمبر ٢٠٢٦ — **النشر على فرع `shots` كان بياخد 403 ست مرات:**
+# `remote: Permission to adham-daftari/daftari-android-pub.git denied to github-actions[bot]`
+# `PUBLISH_FAILED sha=f6fdc28 label=adhan-screen — الفرع البعيد اترفض ٦ مرات`
+# السبب: الـworkflow ماكانش فيه `permissions`، فالتوكن بيطلع قراءة بس.
+# `route-shots.yml` عنده `contents: write` وبينشر عادي.
+permissions:
+  contents: write
+
 # ١٩ ديسمبر ٢٠٢٦ — تسجيل حقيقي لشاشة الأذان: الخلفية بتتبدّل، الحركة بطيئة، النص ثابت.
 # يدوي: مش على كل push. بيعيد استخدام نفس خطوات البناء بتاعة build-debug-apk.yml.
 on:

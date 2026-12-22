@@ -59,16 +59,22 @@ for route in $LIST; do
   # بيورّي الصفوف اللي بعد الشاشة الأولى (طلب المراجعة: صف cover-10/11).
   case "$route" in
     TAP:*)
-      # ٢٣ ديسمبر ٢٠٢٦ — **سلسلة ضغطات: `TAP:أ>ب>ج`.** الجولة اللي فاتت جرّبت
-      # `TAP:كتب_الحديث_وشروحه` فطاحت `TAP_NOT_FOUND`، والسبب مش الشاشة: شجرة
-      # `LibraryFragment` فيها كارت «تصنيفات المكتبة» بس، والتصنيفات جوّه الشبكة.
-      # فلازم ضغطة تدخل الشبكة، وضغطة تفتح التصنيف، وضغطة تفتح الكتاب.
-      # الشرطة السفلية = مسافة (القايمة بتتقسم على المسافات).
+      # ٢٣ ديسمبر ٢٠٢٦ — **سلسلة ضغطات، وأول عنصر ممكن يكون مسار.**
+      # `TAP:تصنيفات_المكتبة>…` بيبدأ من `LibraryFragment`، و`TAP:BooksN:20>صحيح_البخاري`
+      # بيفتح المسار `BooksN:20` على طول. السبب: شبكة المكتبة طويلة (٢٥ كارت) والتصنيف
+      # المطلوب مش في الشاشة الأولى، فالدوران عليها بالتمرير مش مضمون؛ المسار مضمون.
       chain="${route#TAP:}"
       IFS='>' read -ra NEEDLES <<< "$chain"
+      first="${NEEDLES[0]}"
+      if [[ "$first" == *:* ]]; then
+        start_route="$first"
+        NEEDLES=("${NEEDLES[@]:1}")
+      else
+        start_route="LibraryFragment"
+      fi
       adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
-      adb shell am start -n com.daftari.app/.MainActivity --es route LibraryFragment >/dev/null 2>&1
-      echo "TAP_SENT $chain"
+      adb shell am start -n com.daftari.app/.MainActivity --es route "$start_route" >/dev/null 2>&1
+      echo "TAP_SENT route=$start_route chain=$chain"
       sleep 10
       i=0
       ok=1
@@ -87,14 +93,17 @@ for route in $LIST; do
       done
       [ "$ok" = "1" ] || continue
       if [ "${#NEEDLES[@]}" -le 1 ]; then PREFIX=grid; else PREFIX=open; fi
-      for k in 0 1 2 3; do
+      # ٢٣ ديسمبر ٢٠٢٦ — الشبكة ٢٥ كارت، و٤ لقطات وقفت عند ~١٥. ٨ لقطات تغطي الباقي
+      # (طلب المراجعة: لقطات لآخر ١٠ تصنيفات).
+      SHOTS=4; [ "$PREFIX" = "grid" ] && SHOTS=8
+      for k in $(seq 0 $((SHOTS-1))); do
         adb exec-out screencap -p > "$OUT/$TAG-$PREFIX-$k.png"
         dump_ui "$OUT/$TAG-$PREFIX-$k.xml"
         echo "OPEN_SHOT k=$k texts=$(texts_of "$OUT/$TAG-$PREFIX-$k.xml")"
         adb shell input swipe 540 1800 540 700 350 >/dev/null 2>&1
         sleep 3
       done
-      echo "VERDICT $route TEXTS=[$(texts_of "$OUT/$TAG-$PREFIX-3.xml")]" | tee -a "$OUT/VERDICT.txt"
+      echo "VERDICT $route TEXTS=[$(texts_of "$OUT/$TAG-$PREFIX-$((SHOTS-1)).xml")]" | tee -a "$OUT/VERDICT.txt"
       continue
   esac
   adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
