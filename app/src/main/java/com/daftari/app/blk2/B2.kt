@@ -134,13 +134,20 @@ object B2 {
             isFillViewport = true
             addView(col, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
-        root.addView(sv, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        // ٢٢ ديسمبر ٢٠٢٦ — **نفس عيب `Ui.page` و`TadabburFragment`، مرة تالتة:** الإطار
+        // الذهبي والـScrollView بيمتدوا لآخر الشاشة، فآخر كارت في شاشة الحديث بيروح
+        // تحت شريط التابات. الهامش بقى **على الحاوية** بارتفاع شريط النظام من النظام.
+        val navInset = try {
+            val id = ctx.resources.getIdentifier("navigation_bar_height", "dimen", "android")
+            if (id > 0) ctx.resources.getDimensionPixelSize(id) else 0
+        } catch (e: Throwable) { 0 }
+        root.addView(sv, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT).apply { bottomMargin = navInset })
         // الإطار الذهبي المحفور (١٧ ديسمبر ٢٠٢٦): الإطار بيتحط بنفسه على ٦dp من الحافة
         // بزاوية ١٤dp، فالهوامش هنا صفر — الـdrawable هو اللي بيحدد البُعد.
         root.addView(View(ctx).apply {
             background = Depth.frameDrawable(ctx)
             isClickable = false
-        }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT).apply { bottomMargin = navInset })
 
         col.addView(t(ctx, title, 22f, TITLE, bold = true, center = true).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {

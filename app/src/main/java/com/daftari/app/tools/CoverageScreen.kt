@@ -103,8 +103,24 @@ object Coverage {
             file.startsWith("tafsir/") -> "تفسير"
             else -> null
         }
-        if (fam != null && prefix != null)
+        if (fam != null && prefix != null) {
+            // ٢٢ ديسمبر ٢٠٢٦ — **تلات كروت متتالية عنوانهم «تفسير: تفسير ابن كثير»**
+            // بأرقام مختلفة (٤٩٣ · ٤٨٤ · ٤٦٩) وبلا أي حاجة تفرّقهم، فالمستخدم مش عارف
+            // يختار. `tail` كان بيتشال بتعليق «رقم ملف مش عدد مواد» — صح إنه رقم ملف،
+            // **بس هو الفرق الوحيد**، فبيتعرض **بمعناه** مش كرقم:
+            //  • التفسير: الملف رقم N = **السورة رقم N**. متحقق من المحتوى: `ik_001`
+            //    أول آية فيها البسملة/الفاتحة · `ik_112` «قل هو الله أحد» · `ik_113`
+            //    «قل أعوذ برب الفلق» · `ik_114` «قل أعوذ برب الناس»، و١١٤ ملف بالظبط.
+            //  • الحديث: الملف رقم N = **الباب رقم N** في الكتاب.
+            val n = tail.toIntOrNull()
+            if (n != null && n > 0) {
+                if (head == "ik" && n <= com.daftari.app.quran.QuranDb.SURA_NAMES.size)
+                    return prefix + ": " + fam + " — سورة " + com.daftari.app.quran.QuranDb.SURA_NAMES[n - 1]
+                if (file.startsWith("hadith/"))
+                    return prefix + ": " + fam + " — باب " + U.digits(n.toString())
+            }
             return prefix + ": " + fam
+        }
         return when (file) {
             "adhkar.json" -> "الأذكار"
             "dhikr.json", "dhikr_list.json" -> "قائمة الأذكار"

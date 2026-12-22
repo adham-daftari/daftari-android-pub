@@ -1176,6 +1176,21 @@ class MushafFragment : Fragment() {
             }, LinearLayout.LayoutParams(-1, -2))
         }
         val sv = ScrollView(ctx).apply { isFillViewport = false; addView(rows) }
+        // ٢٢ ديسمبر ٢٠٢٦ — **`uiautomator dump` مش شايف الحوار.** جولتين على التوالي طلّعوا
+        // `RIWAYAH_ROWS=0` واللقطة فيها ٦ صفوف كاملة — والحارس (بعد ما اتصلح) رجّع
+        // `FAIL — صفر صفوف`. الحارس بقى صادق، بس القياس نفسه مش شايف الحوار.
+        // فالتطبيق بقى **يطبع صفوفه بنفسه** لما يبنيها: الاسم وعدد الآيات لكل رواية،
+        // والمعروض مقابل المخفي. ده مصدر الحقيقة، والشجرة بقت دليل مساعد مش العكس.
+        run {
+            val shown = StringBuilder()
+            for (o in list) {
+                if (shown.isNotEmpty()) shown.append(" | ")
+                shown.append(o.optString("name_ar")).append(":").append(o.optInt("ayah_count", 0))
+            }
+            val hidden = catalog().map { it.optString("key") }.filter { it !in VERIFIED_RIWAYAHS }
+            android.util.Log.i("DAFTARI", "DAFTARI_RIWAYAH rows=" + list.size +
+                " shown=" + shown + " hidden=" + hidden.joinToString(","))
+        }
         val dlg = com.daftari.app.ui.design.Dlg.build(ctx).setTitle("الرواية").setView(sv)
             .setNegativeButton("إلغاء", null).create()
         dlg.setOnShowListener {
