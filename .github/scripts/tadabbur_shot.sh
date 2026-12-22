@@ -124,7 +124,11 @@ except Exception:
 ts = [t.strip() for t in re.findall(r'text="([^"]*)"', s) if t.strip()]
 want = ['الوقفات التدبرية', 'معاني الكلمات', 'العمل بالآيات', 'التوجيهات']
 seen = [w for w in want if any(w in t for t in ts)]
-print('SECTIONS_VISIBLE=%d/4 %s' % (len(seen), ' | '.join(seen)))
+# ٢٢ ديسمبر ٢٠٢٦ — **العدّ ده معلوماتي، مش حارس.** الجولة طلعت `SECTIONS_VISIBLE=0/4`
+# والصورة كانت سليمة: السكرول وصل نصّ قسم (تفسير + آيات ٢–٦)، والعناوين الأربعة
+# متفرّقة بين المحتوى فمش بيتلمّوا في كادر واحد. **حارس بيتوقع كادر مستحيل = كذبة**،
+# والشكل بيتحكم عليه بالعين على اللقطة نفسها.
+print('SECTIONS_VISIBLE=%d/4 %s (معلوماتي — الشكل بالعين)' % (len(seen), ' | '.join(seen)))
 print('SECTIONS_TEXTS=%d' % len(ts))
 PY2
 echo "SECTIONS_SHOT=tadabbur-sections.png"

@@ -265,13 +265,24 @@ adb shell am start -n "$PKG/.MainActivity" --es route MushafFragment --es pick r
 echo "ROUTE_SENT MushafFragment+pick=riwayah"
 sleep 18
 adb exec-out screencap -p > "$OUT/riwayah-picker.png"
+# ٢٢ ديسمبر ٢٠٢٦ — **الحوار كان على الشاشة والشجرة طلعت صفر صف.** اللقطة ورات ٦ صفوف
+# كاملة، والحارس قال `RIWAYAH_ROWS=0` و`HIDDEN=OK (مفيش صف)` — **كذبة في اتجاه الأمان**:
+# صفر صفوف مش دليل على إن مفيش صف، ده دليل على إن الشجرة ما شافتش الحوار. الحوار بيتفتح
+# بأنيميشن و`uiautomator dump` بيرجع شجرة النافذة الأساسية لو الإدخال مش مستقر.
+# العلاج: إعادة محاولة واحدة بعد استقرار، وفشل صريح لو فضلت صفر — مش «تمام».
 dump_ui "$OUT/riwayah-picker.xml"
+_riw_rows=$(grep -o 'text="[^"]*آية[^"]*"' "$OUT/riwayah-picker.xml" 2>/dev/null | wc -l)
+if [ "$_riw_rows" -eq 0 ]; then
+  echo "RIWAYAH_DUMP_RETRY — الشجرة الأولى فيها صفر صف، بستنى ٤ ثواني وبعيد."
+  sleep 4
+  dump_ui "$OUT/riwayah-picker.xml"
+fi
 python3 - "$OUT/riwayah-picker.xml" <<'PY'
 import re, sys
 try:
     s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
 except Exception:
-    print('RIWAYAH=unknown (مفيش شجرة)'); raise SystemExit
+    print('RIWAYAH_GUARD=FAIL (مفيش شجرة خالص)'); raise SystemExit
 texts = [t for t in re.findall(r'text="([^"]*)"', s) if t.strip()]
 # ٢٢ ديسمبر ٢٠٢٦ — **الدوري اتضمّ من ٢١ ديسمبر** بعد ما التصحيح اتطبّق في المحتوى
 # (`daftari-data` 3eae750: ٦٢١٨ آية، الحدود مطابقة للسوسي ١٠٠٪). مصدره:
@@ -283,9 +294,24 @@ hidden = ['قنبل', 'البزي']
 rows = [t for t in texts if any(w in t for w in want) and ('آية' in t or 'آيات' in t)]
 found = [w for w in want if any(w in t for t in rows)]
 print('RIWAYAH_ROWS=%d' % len(rows))
-print('RIWAYAH_FOUND=%d/5 %s' % (len(found), ' | '.join(found)))
-hid = [w for w in hidden if any(w in t for t in rows)]
-print('RIWAYAH_HIDDEN=%s' % ('OK (مفيش صف)' if not hid else 'ظاهرين: ' + ' | '.join(hid)))
+print('RIWAYAH_FOUND=%d/%d %s' % (len(found), len(want), ' | '.join(found)))
+# ٢٢ ديسمبر ٢٠٢٦ — الاسم في خانة والسطر اللي تحته في خانة تانية، فالبحث عن الاسم لازم
+# يكون في كل نصوص الحوار مش في سطور الأعداد بس (كان بيطلع ٠/٥ والسكستة على الشاشة).
+found = [w for w in want if any(w in t for t in texts)]
+hid = [w for w in hidden if any(w in t for t in texts)]
+if not rows:
+    print('RIWAYAH_GUARD=FAIL — صفر صفوف في الشجرة؛ ده مش دليل على إن مفيش صف، ده الشجرة '
+          'ما شافتش الحوار. القياس ما اشتغلش.')
+    print('RIWAYAH_HIDDEN=UNKNOWN (صفر صفوف — مش دليل)')
+    raise SystemExit(0)
+if hid:
+    print('RIWAYAH_GUARD=FAIL — روايات المفروض تكون مخفية وهي ظاهرة: ' + ' | '.join(hid))
+elif len(found) < len(want):
+    missing = [w for w in want if w not in found]
+    print('RIWAYAH_GUARD=FAIL — ناقص: ' + ' | '.join(missing))
+else:
+    print('RIWAYAH_GUARD=OK — %d/%d وكلهم بسطرهم' % (len(found), len(want)))
+print('RIWAYAH_HIDDEN=OK (مفيش صف مخفي ظاهر)')
 for t in rows: print('  ROW: ' + t)
 bad = ['لم يُضف', 'لم يضف', 'غير متوفر', 'قريبًا', 'قريبا', 'قادم']
 hits = [b for b in bad if b in s]
