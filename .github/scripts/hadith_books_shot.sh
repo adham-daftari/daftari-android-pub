@@ -101,6 +101,49 @@ if missing:
     print('BOOKS_MISSING=' + ' | '.join(missing))
 PY
 
+echo "=== ١.٥) درجات الحديث: الترمذي (حكم عربي بمصحِّح) والبخاري (بلا سطر حكم) ==="
+# ٢٢ ديسمبر ٢٠٢٦ — قواعد الوالد: الصحيحان **مفيش سطر حكم** على الحديث (الحكم على مستوى
+# الكتاب)، والسنن الحكم بالمصحِّح، و«بلا حكم» صريحة لو مفيش حكم، و`Darussalam` ممنوع.
+# والحكم الإنجليزي ممنوع في واجهة عربية — جدول ترجمة مقفول في `HadithStore`.
+for BK in tirmidhi bukhari; do
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  adb shell am start -n "$PKG/.MainActivity" --es route S42Live --es book "$BK" >/dev/null 2>&1
+  echo "ROUTE_SENT S42Live book=$BK"
+  sleep 18
+  adb exec-out screencap -p > "$OUT/hadith-$BK-grades.png"
+  dump_ui "$OUT/hadith-$BK-grades.xml"
+  python3 - "$OUT/hadith-$BK-grades.xml" "$BK" <<'PYG'
+import re, sys
+bk = sys.argv[2]
+try:
+    s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+except Exception:
+    print('GRADES_%s=unknown (مفيش شجرة)' % bk); raise SystemExit
+texts = [t for t in re.findall(r'text="([^"]*)"', s) if t.strip()]
+blob = ' '.join(texts)
+print('GRADES_%s_TEXTS=%d' % (bk, len(texts)))
+# ١) دار السلام ممنوع تظهر كمصحِّح
+print('GRADES_%s_DARUSSALAM=%s' % (bk, 'FOUND' if ('Darussalam' in blob or 'دار السلام' in blob) else 'none'))
+# ٢) نص إنجليزي في سطر الدرجة ممنوع
+eng = [t for t in texts if 'الدرجة كما في المصدر' in t and re.search(r'[A-Za-z]{3,}', t)]
+print('GRADES_%s_ENGLISH=%s' % (bk, (' | '.join(e[:60] for e in eng)) if eng else 'none'))
+# ٣) «غير مترجم» علامة إن الجدول ناقص
+print('GRADES_%s_UNTRANSLATED=%s' % (bk, 'FOUND' if '(غير مترجم)' in blob else 'none'))
+lines = [t for t in texts if 'الدرجة كما في المصدر' in t]
+if bk in ('bukhari', 'muslim'):
+    # الصحيحان: ممنوع أي سطر حكم، وممنوع «بلا حكم»
+    print('GRADES_%s_HAS_LINE=%s' % (bk, 'YES' if lines else 'no'))
+    print('GRADES_%s_BLAHAKAM=%s' % (bk, 'FOUND' if 'بلا حكم' in blob else 'none'))
+    ok = (not lines) and ('بلا حكم' not in blob)
+else:
+    print('GRADES_%s_LINES=%d' % (bk, len(lines)))
+    for t in lines[:3]:
+        print('  LINE: ' + t[:200])
+    ok = bool(lines) and not eng and '(غير مترجم)' not in blob and 'Darussalam' not in blob
+print('GRADES_%s_GUARD=%s' % (bk, 'OK' if ok else 'FAIL'))
+PYG
+done
+
 echo "=== ٢) الحديث من المخزن: أبو داود بالنص والدرجة ==="
 # ٢١ ديسمبر ٢٠٢٦ — الدوسة على تاب «سنن أبي داود» راحت لشاشة تانية (اللوج ورّى سطر
 # تاريخ الرئيسية، GRADE_LINE=no). بقى الفتح بهوك `--es book abudawud` — صفر دوس.
