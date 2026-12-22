@@ -308,7 +308,10 @@ class TadabburFragment : Fragment() {
         val nu = units.size
         var bestMask = 0
         var bestDiff = Long.MAX_VALUE
-        if (nu in 1..16) {
+        // ٢٢ ديسمبر ٢٠٢٦ — **سقف ١٢ مش ١٦.** 2^12 = ٤٠٩٦ حالة × ١٢ وحدة = ٥٠ ألف عملية
+        // (مقبولة). 2^16 = ٦٥٥٣٦ × ١٦ = مليون عملية على الـUI thread — مش مقبولة،
+        // و2^20 مستحيلة. فوق ١٢: ترتيب تنازلي + توزيع بالتناوب (قرار المدير).
+        if (nu in 1..12) {
             for (mask in 0 until (1 shl nu)) {
                 var sR = 0L; var sL = 0L
                 for (u in 0 until nu) {
@@ -320,15 +323,19 @@ class TadabburFragment : Fragment() {
                 if (d < bestDiff) { bestDiff = d; bestMask = mask }
             }
         } else {
-            // أكتر من ١٦ وحدة: الجشع القديم كافٍ (الفرق بيبان أقل مع وحدات صغيرة).
-            var k = 0
-            var accR = 0; var accL = 0; var mask = 0; var bit = 0
-            while (k < n) {
-                val end = if (stream[k].tag == TAG_SECTION_TITLE && k + 1 < n) k + 2 else k + 1
+            // أكتر من ١٢ وحدة: **ترتيب تنازلي + توزيع بالتناوب** (قرار المدير) —
+            // الأكبر يروح للأقصر، والباقي بالتناوب. مش انفجار أسّي ومش جشع أعمى.
+            val order = (0 until nu).sortedByDescending { u ->
+                var h = 0
+                for (j in units[u][0] until units[u][1]) h += Math.max(hR[j], hL[j])
+                h
+            }
+            var accR = 0; var accL = 0; var mask = 0
+            for ((idx, u) in order.withIndex()) {
                 var uhR = 0; var uhL = 0
-                for (j in k until end) { uhR += hR[j]; uhL += hL[j] }
-                if ((accR + uhR) <= (accL + uhL)) { accR += uhR; mask = mask or (1 shl bit) } else accL += uhL
-                bit++; k = end
+                for (j in units[u][0] until units[u][1]) { uhR += hR[j]; uhL += hL[j] }
+                val toRight = if (idx % 2 == 0) (accR <= accL) else (accR < accL)
+                if (toRight) { accR += uhR; mask = mask or (1 shl u) } else accL += uhL
             }
             bestMask = mask
         }

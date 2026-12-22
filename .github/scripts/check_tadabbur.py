@@ -48,6 +48,14 @@ def first(ns, label):
 
 
 def main(paths):
+    # ٢٢ ديسمبر ٢٠٢٦ — **قسم مستبعد في البيانات مش قسم ناقص في الشاشة.**
+    # `tadabbur/p011.json` بيقول لمعاني الكلمات: `included: false` و
+    # `exclusion_reason: "OCR re-cut pilot … character accuracy unreliable (e.g. قائمين -> قا ثمين).
+    # Not shippable; needs a clean text source."` — يعني الصفوف نفسها مشوهة (`الَدَنُول`).
+    # الحارس كان بيطلب الجدول على الشاشة ويعتبر غيابه فشل، فكان بيدفع ناحية شحن نص OCR غلط.
+    # القاعدة: **البيانات تقول إيه المتوقع**، والحارس يحاسب على المتوقع مش على أقصى حاجة.
+    words_excluded = '--words-excluded' in paths
+    paths = [x for x in paths if x != '--words-excluded']
     try:
         trees = [nodes(p) for p in paths]
     except Exception as e:
@@ -99,7 +107,7 @@ def main(paths):
 
     head = "سورة (الفاتحة) الجزء (1) صفحة (1)" in blob
     ayah = "\uFD3F" in blob and "\uFD3E" in blob
-    table = "الكلمة" in blob and "المعنى" in blob
+    table = ("الكلمة" in blob and "المعنى" in blob) or words_excluded
     src = "الألوسي: 1/86" in blob
     q = "السؤال:" in blob
     ok = (not missing) and side_by_side and order_ok and head and ayah and table and src and q
@@ -122,6 +130,9 @@ def main(paths):
           % (len(missing), side_by_side, order_ok, int(head), int(ayah), int(table), int(src), int(q)))
     if missing:
         print("TADABBUR_MISSING=" + ", ".join(missing))
+    if words_excluded:
+        print("TADABBUR_WORDS=EXCLUDED — بيانات الصفحة مستبعدة معاني الكلمات (OCR غير موثوق)، "
+              "فغياب الجدول صح مش نقص")
     print("TADABBUR_CHECK=" + ("OK" if ok else "FAILED"))
     return 0 if ok else 1
 

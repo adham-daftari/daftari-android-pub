@@ -211,7 +211,25 @@ fi
 adb shell "dumpsys activity activities 2>/dev/null | grep -m1 mResumedActivity" 2>/dev/null | sed 's/^/FOREGROUND=/' 
 
 echo "=== ٣) الحارس على شجرة الصفحة: لازم يعدّي"
-python3 .github/scripts/check_tadabbur.py "$OUT"/tadabbur-page1-*.xml > "$OUT/guard-page.txt" 2>&1
+# ٢٢ ديسمبر ٢٠٢٦ — **المتوقع من البيانات مش من الحارس.** لو الصفحة اللي بتتعرض
+# (p011) مستبعدة «معاني الكلمات» بسباب مكتوب، غياب الجدول صح. الحارس بياخد العلم ده.
+_words_flag=""
+_p011="app/src/main/assets/tadabbur/p011.json"
+if [ -f "$_p011" ]; then
+  _words_flag=$(python3 - "$_p011" <<'PYW'
+import json, sys
+try:
+    d = json.load(open(sys.argv[1], encoding='utf-8'))
+except Exception:
+    print(''); raise SystemExit
+for s in d.get('sections', []):
+    if 'معاني' in (s.get('heading') or '') and s.get('included') is False:
+        print('--words-excluded'); break
+PYW
+)
+  echo "TADABBUR_WORDS_FLAG=${_words_flag:-none} (من p011.json نفسه)"
+fi
+python3 .github/scripts/check_tadabbur.py $_words_flag "$OUT"/tadabbur-page1-*.xml > "$OUT/guard-page.txt" 2>&1
 GRC=$?
 echo "GUARD_PAGE_EXIT=$GRC (المتوقع 0 = أخضر)"
 cat "$OUT/guard-page.txt"
