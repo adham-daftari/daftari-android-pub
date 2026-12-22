@@ -1,0 +1,342 @@
+--------- beginning of main
+12-22 18:17:35.530  5006  5008 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-22 18:17:35.531   512   543 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:35.531   512   543 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:35.531   512   543 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:35.531   512   543 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:35.531   512   543 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:35.531   512   543 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:35.531   512   543 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:35.531   512   543 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:35.531   512   543 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:35.531   512   543 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+--------- beginning of kernel
+12-22 18:17:37.771     0     0 D logd    : logdr: UID=2000 GID=2000 PID=5009 n tail=0 logMask=99 pid=0 start=0ns timeout=0ns
+--------- beginning of system
+12-22 18:17:37.897   512  2372 I WindowManager: Using new display size: 1080x2400
+12-22 18:17:37.897   512  2372 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.897   512  2372 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.897   512  2372 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.897   512  2372 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.897   512  2372 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.897   512  2372 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.897   512  2372 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.897   512  2372 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.897   512  2372 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.897   512  2372 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.898  5014  5016 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-22 18:17:37.913   512  2372 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.913   512  2372 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.913   512  2372 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.913   512  2372 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.913   512  2372 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.913   512  2372 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.913   512  2372 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.913   512  2372 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.913   512  2372 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.913   512  2372 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.914  5019  5021 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-22 18:17:37.957   512  2372 I ActivityManager: Force stopping com.daftari.app appid=10130 user=0: from pid 5024
+12-22 18:17:37.957   512  2372 I ActivityManager: Killing 4919:com.daftari.app/u0a130 (adj 0): stop com.daftari.app due to from pid 5024
+12-22 18:17:37.958   512  2372 W ActivityTaskManager: Force removing ActivityRecord{8257c62 u0 com.daftari.app/.MainActivity t31 f}}: app died, no saved state
+12-22 18:17:37.961   512  2372 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.961   512  2372 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.961   512  2372 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.961   512  2372 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.961   512  2372 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.961   512  2372 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.961   512  2372 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.961   512  2372 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.961   512  2372 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.961   512  2372 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.961   512  2372 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.961   512  2372 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.961   512  2372 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.961   512  2372 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.961   512  2372 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.961   512  2372 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.961   512  2372 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.961   512  2372 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.961   512  2372 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.961   512  2372 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:37.966  1048  1048 D CarrierSvcBindHelper: No carrier app for: 0
+12-22 18:17:37.968  5024  5026 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-22 18:17:37.983   512   545 W ActivityManager: setHasOverlayUi called on unknown pid: 4919
+12-22 18:17:38.205     0     0 I binder  : undelivered transaction 236904, process died.
+12-22 18:17:38.000   283   283 I Zygote  : Process 4919 exited due to signal 9 (Killed)
+12-22 18:17:38.001   300   337 D goldfish-address-space: claimShared: Ask to claim region [0x3fb550000 0x3fbf34000]
+12-22 18:17:38.003   512   553 I libprocessgroup: Successfully killed process cgroup uid 10130 pid 4919 in 43ms
+12-22 18:17:38.014   300   337 D goldfish-address-space: claimShared: Ask to claim region [0x3f8000000 0x3f89e4000]
+12-22 18:17:38.016   300   337 D goldfish-address-space: claimShared: Ask to claim region [0x3f89e4000 0x3f93c8000]
+12-22 18:17:38.053   512   546 V WindowManager: Orientation start waiting for draw, mDrawState=DRAW_PENDING in Window{13b7404 u0 com.android.systemui.ImageWallpaper}, surfaceController Surface(name=com.android.systemui.ImageWallpaper)/@0xe77fb4f
+12-22 18:17:38.061   726   874 D EglHelper: createEglContext start
+12-22 18:17:38.064   726   874 D EGL_emulation: eglCreateContext: 0x7dadaf8883a0: maj 3 min 0 rcv 3
+12-22 18:17:38.064   726   874 D EglHelper: createEglContext done
+12-22 18:17:38.064   726   874 D EglHelper: createEglSurface start
+12-22 18:17:38.064   300   337 D goldfish-address-space: claimShared: Ask to claim region [0x3f8000000 0x3f89e4000]
+12-22 18:17:38.065   300   340 D goldfish-address-space: claimShared: Ask to claim region [0x3f9fd8000 0x3fa4b3000]
+12-22 18:17:38.124   300   340 D goldfish-address-space: claimShared: Ask to claim region [0x3f89e4000 0x3f93c8000]
+12-22 18:17:38.205   300   340 D goldfish-address-space: claimShared: Ask to claim region [0x3fb550000 0x3fbf34000]
+12-22 18:17:38.288   726   874 D EglHelper: createEglSurface done
+12-22 18:17:38.321   512  2358 I ActivityManager: Force stopping com.daftari.app appid=10130 user=0: from pid 5029
+12-22 18:17:38.326  1048  1048 D CarrierSvcBindHelper: No carrier app for: 0
+12-22 18:17:38.481   300   340 D goldfish-address-space: claimShared: Ask to claim region [0x3faa7b000 0x3faf56000]
+12-22 18:17:38.494   300   340 D goldfish-address-space: claimShared: Ask to claim region [0x3faf56000 0x3fb431000]
+12-22 18:17:39.366   512  2358 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.daftari.app/.MainActivity (has extras)} from uid 2000
+12-22 18:17:39.366   512   545 D EventSequenceValidator: Transition from ACTIVITY_FINISHED to INTENT_STARTED
+12-22 18:17:39.368   414   414 I perfetto: ing_service_impl.cc:758 Configured tracing session 28, #sources:1, duration:5000 ms, #buffers:1, total buffer size:4096 KB, total sessions:1, uid:1071 session name: ""
+12-22 18:17:39.368   405   405 I perfetto: probes_producer.cc:230  Ftrace setup (target_buf=28)
+12-22 18:17:39.370   512   545 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10130; state: DISABLED
+12-22 18:17:39.373   512   545 D EventSequenceValidator: Transition from INTENT_STARTED to ACTIVITY_LAUNCHED
+12-22 18:17:39.380   512   552 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10130; state: ENABLED
+12-22 18:17:39.380  5036  5038 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-22 18:17:39.392   300   340 D goldfish-address-space: claimShared: Ask to claim region [0x3f93c8000 0x3f9dac000]
+12-22 18:17:39.409   283   283 D Zygote  : Forked child process 5044
+12-22 18:17:39.428   405   405 I perfetto: ftrace_procfs.cc:176    enabled ftrace
+12-22 18:17:39.428   512   552 W ActivityManager: Slow operation: 59ms so far, now at startProcess: done updating battery stats
+12-22 18:17:39.429   512   552 W ActivityManager: Slow operation: 59ms so far, now at startProcess: building log message
+12-22 18:17:39.429   512   552 I ActivityManager: Start proc 5044:com.daftari.app/u0a130 for pre-top-activity {com.daftari.app/com.daftari.app.MainActivity}
+12-22 18:17:39.429   512   552 W ActivityManager: Slow operation: 59ms so far, now at startProcess: starting to update pids map
+12-22 18:17:39.429   512   552 W ActivityManager: Slow operation: 59ms so far, now at startProcess: done updating pids map
+12-22 18:17:39.647     0     0 W perfetto: enabled ftrace
+12-22 18:17:39.439  5044  5044 I com.daftari.ap: Late-enabling -Xcheck:jni
+12-22 18:17:39.448  5044  5044 I com.daftari.ap: Unquickening 12 vdex files!
+12-22 18:17:39.448  5044  5044 W com.daftari.ap: Unexpected CPU variant for X86 using defaults: x86_64
+12-22 18:17:39.476   393   412 I adbd    : jdwp connection from 5044
+12-22 18:17:39.481   512  2358 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:39.481   512  2358 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:39.481   512  2358 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:39.481   512  2358 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:39.481   512  2358 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:39.481   512  2358 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:39.481   512  2358 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:39.481   512  2358 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:39.481   512  2358 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:39.481   512  2358 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:39.481   512  2358 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:39.481   512  2358 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:39.481   512  2358 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:39.481   512  2358 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:39.481   512  2358 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:39.481   512  2358 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:39.481   512  2358 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:39.481   512  2358 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:39.481   512  2358 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:39.481   512  2358 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:39.506  5044  5044 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-22 18:17:39.507  5044  5044 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-22 18:17:39.590  5044  5044 D AppCompatDelegate: Checking for metadata for AppLocalesMetadataHolderService : Service not found
+12-22 18:17:39.598  5044  5075 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-22 18:17:39.614  5044  5075 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-22 18:17:39.616  5044  5075 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-22 18:17:39.640  5044  5044 W com.daftari.ap: Accessing hidden method Landroid/view/View;->computeFitSystemWindows(Landroid/graphics/Rect;Landroid/graphics/Rect;)Z (greylist, reflection, allowed)
+12-22 18:17:39.640  5044  5044 W com.daftari.ap: Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (greylist, reflection, allowed)
+12-22 18:17:39.661  5044  5044 D CompatibilityChangeReporter: Compat change id reported: 147798919; UID 10130; state: ENABLED
+12-22 18:17:39.733   300   340 D goldfish-address-space: claimShared: Ask to claim region [0x3fb550000 0x3fb60e000]
+12-22 18:17:39.747   300   340 D goldfish-address-space: claimShared: Ask to claim region [0x3fb60e000 0x3fb6cc000]
+12-22 18:17:39.757   300   337 D goldfish-address-space: claimShared: Ask to claim region [0x3fb6cc000 0x3fb78a000]
+12-22 18:17:39.875   512  2358 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:39.875   512  2358 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:39.875   512  2358 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:39.875   512  2358 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:39.876   512  2358 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:39.876   512  2358 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:39.876   512  2358 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:39.876   512  2358 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:39.876   512  2358 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:39.876   512  2358 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-22 18:17:39.887  5044  5044 W Looper  : Loop again would have the queued messages be executed before this one completed.
+12-22 18:17:39.901  5044  5072 D HostConnection: HostConnection::get() New Host Connection established 0x7dadbf7fa410, tid 5072
+12-22 18:17:39.928  5044  5072 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-22 18:17:39.933   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-22 18:17:39.942  5044  5072 D EGL_emulation: eglCreateContext: 0x7dadaf829a70: maj 3 min 0 rcv 3
+12-22 18:17:39.945  5044  5072 D EGL_emulation: eglMakeCurrent: 0x7dadaf829a70: ver 3 0 (tinfo 0x7dad4f84d630) (first time)
+12-22 18:17:39.948  5044  5044 W RecyclerView: No adapter attached; skipping layout
+12-22 18:17:39.955   300   340 D goldfish-address-space: claimShared: Ask to claim region [0x3f8000000 0x3f89e4000]
+12-22 18:17:39.955   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-22 18:17:39.955  5044  5072 I Gralloc4: mapper 4.x is not supported
+12-22 18:17:39.956  5044  5072 D HostConnection: createUnique: call
+12-22 18:17:39.956  5044  5072 D HostConnection: HostConnection::get() New Host Connection established 0x7dadbf7fc450, tid 5072
+12-22 18:17:39.956  5044  5072 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-22 18:17:39.957  5044  5072 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f7ffe000 size 0x2000
+12-22 18:17:39.964  5044  5072 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-22 18:17:39.965   300   340 D goldfish-address-space: claimShared: Ask to claim region [0x3fc9e4000 0x3fd3c8000]
+12-22 18:17:39.966   300   340 D goldfish-address-space: claimShared: Ask to claim region [0x3fd3c8000 0x3fddac000]
+12-22 18:17:40.395  5044  5080 W com.daftari.ap: Long monitor contention with owner DefaultDispatcher-worker-2 (5079) at com.daftari.app.quran.Riwayah com.daftari.app.quran.Riwayah$Companion.load(android.content.Context, java.lang.String)(Riwayah.kt:238) waiters=0 in com.daftari.app.quran.Riwayah com.daftari.app.quran.Riwayah$Companion.load(android.content.Context, java.lang.String) for 260ms
+12-22 18:17:40.538  5044  5072 I OpenGLRenderer: Davey! duration=1018ms; Flags=1, IntendedVsync=485960246615, Vsync=486326913267, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=486328668624, AnimationStart=486328670428, PerformTraversalsStart=486329328476, DrawStart=486406406139, SyncQueued=486409468133, SyncStart=486410112416, IssueDrawCommandsStart=486410184370, SwapBuffers=486906541732, FrameCompleted=486979783339, DequeueBufferDuration=31930, QueueBufferDuration=362227, GpuCompleted=0, 
+12-22 18:17:40.541  5044  5044 D DAFTARI_CRASH: إلغاء عادي (خروج شاشة) · الشاشة: MushafFragment
+12-22 18:17:40.543   512   550 D ArtManagerInternalImpl: /data/misc/iorapd/com.daftari.app/156/com.daftari.app.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-22 18:17:40.544   512   545 D EventSequenceValidator: Transition from ACTIVITY_LAUNCHED to ACTIVITY_FINISHED
+12-22 18:17:40.546   512   550 I ActivityTaskManager: Displayed com.daftari.app/.MainActivity: +1s176ms
+12-22 18:17:40.653  5044  5044 I Choreographer: Skipped 45 frames!  The application may be doing too much work on its main thread.
+12-22 18:17:40.680  5044  5072 I OpenGLRenderer: Davey! duration=777ms; Flags=0, IntendedVsync=486343594154, Vsync=487093594124, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=487094528120, AnimationStart=487094530394, PerformTraversalsStart=487094603270, DrawStart=487094753790, SyncQueued=487095210523, SyncStart=487095446611, IssueDrawCommandsStart=487095490062, SwapBuffers=487096328518, FrameCompleted=487121745618, DequeueBufferDuration=132546, QueueBufferDuration=192990, GpuCompleted=0, 
+12-22 18:17:40.706  5044  5044 I DAFTARI : DAFTARI_RIWAYAH rows=8 shown=حفص:6236 | شعبة:6236 | ورش:6214 | قالون:6214 | الدوري:6218 | السوسي:6218 | البزي:6220 | قنبل:6220 hidden=
+12-22 18:17:40.789   512   512 W NotificationHistory: Attempted to add notif for locked/gone/disabled user 0
+12-22 18:17:40.805   726   726 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.daftari.app|6001|null|10130
+12-22 18:17:40.805   726   726 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.daftari.app|6001|null|10130
+12-22 18:17:40.854   300   340 D goldfish-address-space: claimShared: Ask to claim region [0x3f93c8000 0x3f9be5000]
+12-22 18:17:40.875   300   340 D goldfish-address-space: claimShared: Ask to claim region [0x3fddac000 0x3fe5c9000]
+12-22 18:17:40.876   300   340 D goldfish-address-space: claimShared: Ask to claim region [0x3fe5c9000 0x3fede6000]
+12-22 18:17:41.181  5044  5044 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+12-22 18:17:41.271   300   340 D goldfish-address-space: claimShared: Ask to claim region [0x3fddac000 0x3fe593000]
+12-22 18:17:41.350   300   340 D goldfish-address-space: claimShared: Ask to claim region [0x3fe593000 0x3fed7a000]
+12-22 18:17:41.393  5044  5044 E PAGE_FIT: inner_h=1950 sv_h=1702 content_h=0 tv_h=0 lines_h=0 last_line_bottom=-1 overflow=-1702 foot_h=95 spread=false
+12-22 18:17:42.077   512  1354 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-22 18:17:43.171   512   816 W NotificationService: Toast already killed. pkg=com.daftari.app token=android.os.BinderProxy@a833415
+12-22 18:17:43.646  5044  5044 E DAFTARI_LINES: src=15 drawn=15 size=18.0 base=18.0 h=1702 w=1005 wFull=1005 printed=true
+12-22 18:17:43.646  5044  5044 I Choreographer: Skipped 144 frames!  The application may be doing too much work on its main thread.
+12-22 18:17:43.653  5044  5044 E BASMALA_LINE: words=4 text_w=202 line_w=209 view_w=1005 gap_px=2 gap_em=0.055 size_px=34
+12-22 18:17:43.654  5044  5044 I DAFTARI : DAFTARI_LINE_GEOM page=50 line=2 last=0 left=-4 right=1005 w=1009 avail=1005 nat=1009 need=-4 baseline=73 kashida=0
+12-22 18:17:43.654  5044  5044 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=11 avail=1005.0 natural=1009.189
+12-22 18:17:43.654  5044  5044 I DAFTARI : DAFTARI_DRAW page=50 line=2 avail_w=1005 nat_before=1009 nat_final=1009 sum_words=949 gap=6.00 words=11 textScaleX=1.0000 textSize=47.25 kashida=0 start=1005 left=-4 drawn_w=1009 over=4
+12-22 18:17:43.656  5044  5044 I DAFTARI : DAFTARI_DRAWN page=50 line=2 actual_w=1009 actual_left=-4 avail_w=1005 over=4
+12-22 18:17:43.656  5044  5044 I DAFTARI : DAFTARI_LINE_GEOM page=50 line=3 last=0 left=4 right=1005 w=1001 avail=1005 nat=1001 need=4 baseline=73 kashida=0
+12-22 18:17:43.656  5044  5044 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=1000.5945
+12-22 18:17:43.657  5044  5044 I DAFTARI : DAFTARI_DRAW page=50 line=3 avail_w=1005 nat_before=1001 nat_final=1001 sum_words=953 gap=6.00 words=9 textScaleX=1.0000 textSize=47.25 kashida=0 start=1005 left=4 drawn_w=1001 over=-4
+12-22 18:17:43.657  5044  5044 I DAFTARI : DAFTARI_DRAWN page=50 line=3 actual_w=1001 actual_left=4 avail_w=1005 over=-4
+12-22 18:17:43.657  5044  5044 I DAFTARI : DAFTARI_LINE_GEOM page=50 line=4 last=0 left=5 right=1005 w=1000 avail=1005 nat=1000 need=5 baseline=73 kashida=1
+12-22 18:17:43.657  5044  5044 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=10 avail=1005.0 natural=1000.0
+12-22 18:17:43.658  5044  5044 I DAFTARI : DAFTARI_DRAW page=50 line=4 avail_w=1005 nat_before=1000 nat_final=1000 sum_words=946 gap=6.00 words=10 textScaleX=1.0000 textSize=47.25 kashida=1 start=1005 left=5 drawn_w=1000 over=-5
+12-22 18:17:43.658  5044  5044 I DAFTARI : DAFTARI_DRAWN page=50 line=4 actual_w=1000 actual_left=5 avail_w=1005 over=-5
+12-22 18:17:43.658  5044  5044 I DAFTARI : DAFTARI_LINE_GEOM page=50 line=5 last=0 left=0 right=1005 w=1005 avail=1005 nat=1005 need=0 baseline=73 kashida=0
+12-22 18:17:43.658  5044  5044 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=11 avail=1005.0 natural=1004.5945
+12-22 18:17:43.658  5044  5044 I DAFTARI : DAFTARI_DRAW page=50 line=5 avail_w=1005 nat_before=1005 nat_final=1005 sum_words=945 gap=6.00 words=11 textScaleX=1.0000 textSize=47.25 kashida=0 start=1005 left=0 drawn_w=1005 over=0
+12-22 18:17:43.659  5044  5044 I DAFTARI : DAFTARI_DRAWN page=50 line=5 actual_w=1005 actual_left=0 avail_w=1005 over=0
+12-22 18:17:43.659  5044  5044 I DAFTARI : DAFTARI_LINE_GEOM page=50 line=6 last=0 left=-5 right=1005 w=1010 avail=1005 nat=1010 need=-5 baseline=73 kashida=0
+12-22 18:17:43.659  5044  5044 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=10 avail=1005.0 natural=1009.5945
+12-22 18:17:43.659  5044  5044 I DAFTARI : DAFTARI_DRAW page=50 line=6 avail_w=1005 nat_before=1010 nat_final=1010 sum_words=956 gap=6.00 words=10 textScaleX=1.0000 textSize=47.25 kashida=0 start=1005 left=-5 drawn_w=1010 over=5
+12-22 18:17:43.660  5044  5044 I DAFTARI : DAFTARI_DRAWN page=50 line=6 actual_w=1010 actual_left=-5 avail_w=1005 over=5
+12-22 18:17:43.661  5044  5044 I DAFTARI : DAFTARI_LINE_GEOM page=50 line=7 last=0 left=2 right=1005 w=1003 avail=1005 nat=1003 need=2 baseline=73 kashida=0
+12-22 18:17:43.661  5044  5044 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=11 avail=1005.0 natural=1002.5945
+12-22 18:17:43.661  5044  5044 I DAFTARI : DAFTARI_DRAW page=50 line=7 avail_w=1005 nat_before=1003 nat_final=1003 sum_words=943 gap=6.00 words=11 textScaleX=1.0000 textSize=47.25 kashida=0 start=1005 left=2 drawn_w=1003 over=-2
+12-22 18:17:43.662  5044  5044 I DAFTARI : DAFTARI_DRAWN page=50 line=7 actual_w=1003 actual_left=2 avail_w=1005 over=-2
+12-22 18:17:43.662  5044  5044 I DAFTARI : DAFTARI_LINE_GEOM page=50 line=8 last=0 left=-6 right=1005 w=1011 avail=1005 nat=1011 need=-6 baseline=73 kashida=0
+12-22 18:17:43.662  5044  5044 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=1011.0
+12-22 18:17:43.662  5044  5044 I DAFTARI : DAFTARI_DRAW page=50 line=8 avail_w=1005 nat_before=1011 nat_final=1011 sum_words=955 gap=7.00 words=9 textScaleX=1.0000 textSize=47.25 kashida=0 start=1005 left=-6 drawn_w=1011 over=6
+12-22 18:17:43.662  5044  5044 I DAFTARI : DAFTARI_DRAWN page=50 line=8 actual_w=1011 actual_left=-6 avail_w=1005 over=6
+12-22 18:17:43.663  5044  5044 I DAFTARI : DAFTARI_LINE_GEOM page=50 line=9 last=0 left=-4 right=1005 w=1009 avail=1005 nat=1009 need=-4 baseline=73 kashida=0
+12-22 18:17:43.663  5044  5044 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=1009.0
+12-22 18:17:43.663  5044  5044 I DAFTARI : DAFTARI_DRAW page=50 line=9 avail_w=1005 nat_before=1009 nat_final=1009 sum_words=961 gap=6.00 words=9 textScaleX=1.0000 textSize=47.25 kashida=0 start=1005 left=-4 drawn_w=1009 over=4
+12-22 18:17:43.663  5044  5044 I DAFTARI : DAFTARI_DRAWN page=50 line=9 actual_w=1009 actual_left=-4 avail_w=1005 over=4
+12-22 18:17:43.663  5044  5044 I DAFTARI : DAFTARI_LINE_GEOM page=50 line=10 last=0 left=6 right=1005 w=999 avail=1005 nat=999 need=6 baseline=73 kashida=0
+12-22 18:17:43.663  5044  5044 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=10 avail=1005.0 natural=999.0
+12-22 18:17:43.664  5044  5044 I DAFTARI : DAFTARI_DRAW page=50 line=10 avail_w=1005 nat_before=999 nat_final=999 sum_words=945 gap=6.00 words=10 textScaleX=1.0000 textSize=47.25 kashida=0 start=1005 left=6 drawn_w=999 over=-6
+12-22 18:17:43.664  5044  5044 I DAFTARI : DAFTARI_DRAWN page=50 line=10 actual_w=999 actual_left=6 avail_w=1005 over=-6
+12-22 18:17:43.664  5044  5044 I DAFTARI : DAFTARI_LINE_GEOM page=50 line=11 last=0 left=3 right=1005 w=1002 avail=1005 nat=1002 need=3 baseline=73 kashida=0
+12-22 18:17:43.665  5044  5044 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=11 avail=1005.0 natural=1002.0
+12-22 18:17:43.665  5044  5044 I DAFTARI : DAFTARI_DRAW page=50 line=11 avail_w=1005 nat_before=1002 nat_final=1002 sum_words=942 gap=6.00 words=11 textScaleX=1.0000 textSize=47.25 kashida=0 start=1005 left=3 drawn_w=1002 over=-3
+12-22 18:17:43.665   300   340 D goldfish-address-space: claimShared: Ask to claim region [0x3fb550000 0x3fbd37000]
+12-22 18:17:43.667  5044  5044 I DAFTARI : DAFTARI_DRAWN page=50 line=11 actual_w=1002 actual_left=3 avail_w=1005 over=-3
+12-22 18:17:43.667  5044  5044 I DAFTARI : DAFTARI_LINE_GEOM page=50 line=12 last=0 left=1 right=1005 w=1004 avail=1005 nat=1004 need=1 baseline=73 kashida=0
+12-22 18:17:43.667  5044  5044 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=11 avail=1005.0 natural=1003.5945
+12-22 18:17:43.668  5044  5044 I DAFTARI : DAFTARI_DRAW page=50 line=12 avail_w=1005 nat_before=1004 nat_final=1004 sum_words=944 gap=6.00 words=11 textScaleX=1.0000 textSize=47.25 kashida=0 start=1005 left=1 drawn_w=1004 over=-1
+12-22 18:17:43.668  5044  5072 I OpenGLRenderer: Davey! duration=2431ms; Flags=0, IntendedVsync=487676952358, Vsync=490076952262, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=490088024409, AnimationStart=490088026283, PerformTraversalsStart=490088052833, DrawStart=490088780500, SyncQueued=490090396737, SyncStart=490091025375, IssueDrawCommandsStart=490091076671, SwapBuffers=490095481781, FrameCompleted=490109474741, DequeueBufferDuration=1939289, QueueBufferDuration=1043307, GpuCompleted=0, 
+12-22 18:17:43.668  5044  5044 I DAFTARI : DAFTARI_DRAWN page=50 line=12 actual_w=1004 actual_left=1 avail_w=1005 over=-1
+12-22 18:17:43.668  5044  5044 I DAFTARI : DAFTARI_LINE_GEOM page=50 line=13 last=0 left=-9 right=1005 w=1014 avail=1005 nat=1014 need=-9 baseline=73 kashida=0
+12-22 18:17:43.668  5044  5044 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=11 avail=1005.0 natural=1013.5945
+12-22 18:17:43.669  5044  5044 I DAFTARI : DAFTARI_DRAW page=50 line=13 avail_w=1005 nat_before=1014 nat_final=1014 sum_words=954 gap=6.00 words=11 textScaleX=1.0000 textSize=47.25 kashida=0 start=1005 left=-9 drawn_w=1014 over=9
+12-22 18:17:43.669  5044  5044 I DAFTARI : DAFTARI_DRAWN page=50 line=13 actual_w=1014 actual_left=-9 avail_w=1005 over=9
+12-22 18:17:43.670  5044  5044 I DAFTARI : DAFTARI_LINE_GEOM page=50 line=14 last=1 left=64 right=941 w=878 avail=1005 nat=878 need=0 baseline=73 kashida=0
+12-22 18:17:43.670  5044  5044 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=12 avail=1005.0 natural=877.5945
+12-22 18:17:43.670  5044  5044 I DAFTARI : DAFTARI_DRAW page=50 line=14 avail_w=1005 nat_before=878 nat_final=878 sum_words=823 gap=5.00 words=12 textScaleX=1.0000 textSize=47.25 kashida=0 start=941 left=64 drawn_w=878 over=-127
+12-22 18:17:43.670  5044  5044 I DAFTARI : DAFTARI_DRAWN page=50 line=14 actual_w=878 actual_left=64 avail_w=1005 over=-127
+12-22 18:17:43.673  5044  5044 E DAFTARI_HEAD: hs sp=13.0 text_w=381 view_w=508 avail_half=476 colW=1005 fits=true
+12-22 18:17:43.673  5044  5044 E DAFTARI_HEAD: hj sp=13.0 text_w=214 view_w=508 avail_half=476 colW=1005 fits=true
+12-22 18:17:43.673  5044  5044 E DAFTARI_VFILL: spare_before=144 per_gap=10 cap=28 lines=15 spare_after=4 left_at_top=0 page=50 spread=0
+12-22 18:17:43.673  5044  5044 E DAFTARI_ROWS: child_h=0:73 1:64 2:109 3:109 4:109 5:109 6:109 7:109 8:109 9:109 10:109 11:109 12:109 13:109 14:109 box_h=1558 n=15 shrink=1.0
+12-22 18:17:43.673  5044  5044 E DAFTARI_FIT: drawn_h=1558 avail_h=1702 max_line_w=1014 avail_w=1005 colW=1005 colH=1702 wFull=1005 svH=1702 fits=false lines=15 size=18.0 base=18.0 zoom=1.0
+12-22 18:17:43.673  5044  5044 E DAFTARI_FITFINAL: drawn_h=1558 avail_h=1702 max_line_w=1014 avail_w=1005 colW=1005 colH=1702 fits=false lines=15 size=18.0 pass=0 zoom=1.0 page=50 spread=0 max_drawn_w=1014 drawn_over=1
+12-22 18:17:43.673  5044  5044 I DAFTARI : DAFTARI_ROSE page=50 digit=١ cx=950 cy=470 inner_d=50 inner_ratio=0.6815643 slot=74 ink_h=38 ink_w=32 ratio_rose_pct=50.942085 ratio_inner_pct=74.7429 capped=0 fill_pct=12 size_px=54.03505 dy=4 gap_top=10 gap_bottom=1 ink_x0=934 ink_y0=453 ink_x1=966 ink_y1=491
+12-22 18:17:43.673  5044  5044 I DAFTARI : DAFTARI_ROSE page=50 digit=٢ cx=398 cy=470 inner_d=50 inner_ratio=0.6815643 slot=74 ink_h=37 ink_w=33 ratio_rose_pct=49.601505 ratio_inner_pct=72.77598 capped=0 fill_pct=21 size_px=57.409096 dy=4 gap_top=11 gap_bottom=2 ink_x0=381 ink_y0=454 ink_x1=414 ink_y1=491
+12-22 18:17:43.721  5044  5072 I OpenGLRenderer: Davey! duration=2484ms; Flags=0, IntendedVsync=487676952358, Vsync=490076952262, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=490088024409, AnimationStart=490088026283, PerformTraversalsStart=490088052833, DrawStart=490093949597, SyncQueued=490112124934, SyncStart=490112834381, IssueDrawCommandsStart=490112894503, SwapBuffers=490141912915, FrameCompleted=490162331318, DequeueBufferDuration=3968546, QueueBufferDuration=713802, GpuCompleted=0, 
+12-22 18:17:43.728   300   340 D goldfish-address-space: claimShared: Ask to claim region [0x3fb550000 0x3fbd37000]
+12-22 18:17:43.803   300   340 D goldfish-address-space: claimShared: Ask to claim region [0x3f93c8000 0x3f9baf000]
+12-22 18:17:43.816  5044  5044 E BASMALA_LINE: words=4 text_w=202 line_w=209 view_w=1005 gap_px=2 gap_em=0.055 size_px=34
+12-22 18:17:43.817  5044  5044 I DAFTARI : DAFTARI_LINE_GEOM page=50 line=2 last=0 left=-4 right=1005 w=1009 avail=1005 nat=1009 need=-4 baseline=73 kashida=0
+12-22 18:17:43.817  5044  5044 I DAFTARI : DAFTARI_DRAW page=50 line=2 avail_w=1005 nat_before=1009 nat_final=1009 sum_words=949 gap=6.00 words=11 textScaleX=1.0000 textSize=47.25 kashida=0 start=1005 left=-4 drawn_w=1009 over=4
+12-22 18:17:43.817  5044  5044 I DAFTARI : DAFTARI_DRAWN page=50 line=2 actual_w=1009 actual_left=-4 avail_w=1005 over=4
+12-22 18:17:43.818  5044  5044 I DAFTARI : DAFTARI_LINE_GEOM page=50 line=3 last=0 left=4 right=1005 w=1001 avail=1005 nat=1001 need=4 baseline=73 kashida=0
+12-22 18:17:43.818  5044  5044 I DAFTARI : DAFTARI_DRAW page=50 line=3 avail_w=1005 nat_before=1001 nat_final=1001 sum_words=953 gap=6.00 words=9 textScaleX=1.0000 textSize=47.25 kashida=0 start=1005 left=4 drawn_w=1001 over=-4
+12-22 18:17:43.818  5044  5044 I DAFTARI : DAFTARI_DRAWN page=50 line=3 actual_w=1001 actual_left=4 avail_w=1005 over=-4
+12-22 18:17:43.818  5044  5044 I DAFTARI : DAFTARI_LINE_GEOM page=50 line=4 last=0 left=5 right=1005 w=1000 avail=1005 nat=1000 need=5 baseline=73 kashida=1
+12-22 18:17:43.819  5044  5044 I DAFTARI : DAFTARI_DRAW page=50 line=4 avail_w=1005 nat_before=1000 nat_final=1000 sum_words=946 gap=6.00 words=10 textScaleX=1.0000 textSize=47.25 kashida=1 start=1005 left=5 drawn_w=1000 over=-5
+12-22 18:17:43.822  5044  5044 I DAFTARI : DAFTARI_DRAWN page=50 line=4 actual_w=1000 actual_left=5 avail_w=1005 over=-5
+12-22 18:17:43.822  5044  5044 I DAFTARI : DAFTARI_LINE_GEOM page=50 line=5 last=0 left=0 right=1005 w=1005 avail=1005 nat=1005 need=0 baseline=73 kashida=0
+12-22 18:17:43.822  5044  5044 I DAFTARI : DAFTARI_DRAW page=50 line=5 avail_w=1005 nat_before=1005 nat_final=1005 sum_words=945 gap=6.00 words=11 textScaleX=1.0000 textSize=47.25 kashida=0 start=1005 left=0 drawn_w=1005 over=0
+12-22 18:17:43.822  5044  5044 I DAFTARI : DAFTARI_DRAWN page=50 line=5 actual_w=1005 actual_left=0 avail_w=1005 over=0
+12-22 18:17:43.823  5044  5044 I DAFTARI : DAFTARI_LINE_GEOM page=50 line=6 last=0 left=-5 right=1005 w=1010 avail=1005 nat=1010 need=-5 baseline=73 kashida=0
+12-22 18:17:43.823  5044  5044 I DAFTARI : DAFTARI_DRAW page=50 line=6 avail_w=1005 nat_before=1010 nat_final=1010 sum_words=956 gap=6.00 words=10 textScaleX=1.0000 textSize=47.25 kashida=0 start=1005 left=-5 drawn_w=1010 over=5
+12-22 18:17:43.823  5044  5044 I DAFTARI : DAFTARI_DRAWN page=50 line=6 actual_w=1010 actual_left=-5 avail_w=1005 over=5
+12-22 18:17:43.823  5044  5044 I DAFTARI : DAFTARI_LINE_GEOM page=50 line=7 last=0 left=2 right=1005 w=1003 avail=1005 nat=1003 need=2 baseline=73 kashida=0
+12-22 18:17:43.824  5044  5044 I DAFTARI : DAFTARI_DRAW page=50 line=7 avail_w=1005 nat_before=1003 nat_final=1003 sum_words=943 gap=6.00 words=11 textScaleX=1.0000 textSize=47.25 kashida=0 start=1005 left=2 drawn_w=1003 over=-2
+12-22 18:17:43.824  5044  5044 I DAFTARI : DAFTARI_DRAWN page=50 line=7 actual_w=1003 actual_left=2 avail_w=1005 over=-2
+12-22 18:17:43.824  5044  5044 I DAFTARI : DAFTARI_LINE_GEOM page=50 line=8 last=0 left=-6 right=1005 w=1011 avail=1005 nat=1011 need=-6 baseline=73 kashida=0
+12-22 18:17:43.824  5044  5044 I DAFTARI : DAFTARI_DRAW page=50 line=8 avail_w=1005 nat_before=1011 nat_final=1011 sum_words=955 gap=7.00 words=9 textScaleX=1.0000 textSize=47.25 kashida=0 start=1005 left=-6 drawn_w=1011 over=6
+12-22 18:17:43.824  5044  5044 I DAFTARI : DAFTARI_DRAWN page=50 line=8 actual_w=1011 actual_left=-6 avail_w=1005 over=6
+12-22 18:17:43.825  5044  5044 I DAFTARI : DAFTARI_LINE_GEOM page=50 line=9 last=0 left=-4 right=1005 w=1009 avail=1005 nat=1009 need=-4 baseline=73 kashida=0
+12-22 18:17:43.828  5044  5044 I DAFTARI : DAFTARI_DRAW page=50 line=9 avail_w=1005 nat_before=1009 nat_final=1009 sum_words=961 gap=6.00 words=9 textScaleX=1.0000 textSize=47.25 kashida=0 start=1005 left=-4 drawn_w=1009 over=4
+12-22 18:17:43.828  5044  5044 I DAFTARI : DAFTARI_DRAWN page=50 line=9 actual_w=1009 actual_left=-4 avail_w=1005 over=4
+12-22 18:17:43.828  5044  5044 I DAFTARI : DAFTARI_LINE_GEOM page=50 line=10 last=0 left=6 right=1005 w=999 avail=1005 nat=999 need=6 baseline=73 kashida=0
+12-22 18:17:43.829  5044  5044 I DAFTARI : DAFTARI_DRAW page=50 line=10 avail_w=1005 nat_before=999 nat_final=999 sum_words=945 gap=6.00 words=10 textScaleX=1.0000 textSize=47.25 kashida=0 start=1005 left=6 drawn_w=999 over=-6
+12-22 18:17:43.829  5044  5044 I DAFTARI : DAFTARI_DRAWN page=50 line=10 actual_w=999 actual_left=6 avail_w=1005 over=-6
+12-22 18:17:43.829  5044  5044 I DAFTARI : DAFTARI_LINE_GEOM page=50 line=11 last=0 left=3 right=1005 w=1002 avail=1005 nat=1002 need=3 baseline=73 kashida=0
+12-22 18:17:43.829  5044  5044 I DAFTARI : DAFTARI_DRAW page=50 line=11 avail_w=1005 nat_before=1002 nat_final=1002 sum_words=942 gap=6.00 words=11 textScaleX=1.0000 textSize=47.25 kashida=0 start=1005 left=3 drawn_w=1002 over=-3
+12-22 18:17:43.829  5044  5044 I DAFTARI : DAFTARI_DRAWN page=50 line=11 actual_w=1002 actual_left=3 avail_w=1005 over=-3
+12-22 18:17:43.830  5044  5044 I DAFTARI : DAFTARI_LINE_GEOM page=50 line=12 last=0 left=1 right=1005 w=1004 avail=1005 nat=1004 need=1 baseline=73 kashida=0
+12-22 18:17:43.830  5044  5044 I DAFTARI : DAFTARI_DRAW page=50 line=12 avail_w=1005 nat_before=1004 nat_final=1004 sum_words=944 gap=6.00 words=11 textScaleX=1.0000 textSize=47.25 kashida=0 start=1005 left=1 drawn_w=1004 over=-1
+12-22 18:17:43.830  5044  5044 I DAFTARI : DAFTARI_DRAWN page=50 line=12 actual_w=1004 actual_left=1 avail_w=1005 over=-1
+12-22 18:17:43.830  5044  5044 I DAFTARI : DAFTARI_LINE_GEOM page=50 line=13 last=0 left=-9 right=1005 w=1014 avail=1005 nat=1014 need=-9 baseline=73 kashida=0
+12-22 18:17:43.830  5044  5044 I DAFTARI : DAFTARI_DRAW page=50 line=13 avail_w=1005 nat_before=1014 nat_final=1014 sum_words=954 gap=6.00 words=11 textScaleX=1.0000 textSize=47.25 kashida=0 start=1005 left=-9 drawn_w=1014 over=9
+12-22 18:17:43.831  5044  5044 I DAFTARI : DAFTARI_DRAWN page=50 line=13 actual_w=1014 actual_left=-9 avail_w=1005 over=9
+12-22 18:17:43.856  5044  5044 I DAFTARI : DAFTARI_ROSE page=50 digit=٣ cx=143 cy=607 inner_d=50 inner_ratio=0.6815643 slot=74 ink_h=37 ink_w=32 ratio_rose_pct=49.601505 ratio_inner_pct=72.77598 capped=0 fill_pct=24 size_px=55.49546 dy=4 gap_top=11 gap_bottom=2 ink_x0=127 ink_y0=591 ink_x1=159 ink_y1=628
+12-22 18:17:43.856  5044  5044 I DAFTARI : DAFTARI_ROSE page=50 digit=٤ cx=335 cy=845 inner_d=50 inner_ratio=0.6815643 slot=74 ink_h=37 ink_w=33 ratio_rose_pct=49.601505 ratio_inner_pct=72.77598 capped=0 fill_pct=21 size_px=56.99534 dy=4 gap_top=11 gap_bottom=2 ink_x0=319 ink_y0=829 ink_x1=352 ink_y1=866
+12-22 18:17:43.857  5044  5044 I DAFTARI : DAFTARI_ROSE page=50 digit=٥ cx=403 cy=964 inner_d=50 inner_ratio=0.6815643 slot=74 ink_h=36 ink_w=47 ratio_rose_pct=48.26092 ratio_inner_pct=70.80906 capped=1 fill_pct=35 size_px=81.66828 dy=4 gap_top=11 gap_bottom=2 ink_x0=380 ink_y0=948 ink_x1=427 ink_y1=984
+12-22 18:17:43.857  5044  5044 I DAFTARI : DAFTARI_ROSE page=50 digit=٦ cx=143 cy=1083 inner_d=50 inner_ratio=0.6815643 slot=74 ink_h=37 ink_w=31 ratio_rose_pct=49.601505 ratio_inner_pct=72.77598 capped=0 fill_pct=18 size_px=53.705276 dy=4 gap_top=11 gap_bottom=2 ink_x0=128 ink_y0=1067 ink_x1=159 ink_y1=1104
+12-22 18:17:43.857  5044  5044 I DAFTARI : DAFTARI_ROSE page=50 digit=٧ cx=451 cy=1678 inner_d=50 inner_ratio=0.6815643 slot=74 ink_h=37 ink_w=32 ratio_rose_pct=49.601505 ratio_inner_pct=72.77598 capped=0 fill_pct=21 size_px=55.49546 dy=4 gap_top=11 gap_bottom=2 ink_x0=435 ink_y0=1662 ink_x1=467 ink_y1=1699
+12-22 18:17:43.857  5044  5044 I DAFTARI : DAFTARI_ROSE page=50 digit=٨ cx=139 cy=1797 inner_d=50 inner_ratio=0.6815643 slot=74 ink_h=37 ink_w=32 ratio_rose_pct=49.601505 ratio_inner_pct=72.77598 capped=0 fill_pct=21 size_px=55.93707 dy=4 gap_top=11 gap_bottom=2 ink_x0=123 ink_y0=1781 ink_x1=155 ink_y1=1818
+12-22 18:17:43.857  5044  5044 I DAFTARI : DAFTARI_ROSE page=50 digit=٩ cx=143 cy=1916 inner_d=50 inner_ratio=0.6815643 slot=74 ink_h=37 ink_w=31 ratio_rose_pct=49.601505 ratio_inner_pct=72.77598 capped=0 fill_pct=22 size_px=53.705276 dy=4 gap_top=11 gap_bottom=2 ink_x0=128 ink_y0=1900 ink_x1=159 ink_y1=1937
+12-22 18:17:43.919   300   340 D goldfish-address-space: claimShared: Ask to claim region [0x3fddac000 0x3fe593000]
+12-22 18:17:44.370   405   405 I perfetto: probes_producer.cc:329  Producer stop (id=28)
+12-22 18:17:44.370   414   414 I perfetto: ng_service_impl.cc:1948 Tracing session 28 ended, total sessions:0
+12-22 18:17:44.371   405   405 I perfetto: ftrace_procfs.cc:183    disabled ftrace
+12-22 18:17:44.594     0     0 W perfetto: disabled ftrace
+12-22 18:17:44.906  5044  5089 D ProfileInstaller: Installing profile for com.daftari.app
+12-22 18:17:46.812     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=300000 cc=10 chg=a
+12-22 18:17:48.660   483   483 E netmgr  : qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:network' service: Invalid argument
+12-22 18:17:48.660   483   483 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+12-22 18:17:48.805   489   489 E wifi_forwarder: qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:wififorward' service: Invalid argument
+12-22 18:17:48.805   489   489 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+12-22 18:17:53.450   300   340 D goldfish-address-space: claimShared: Ask to claim region [0x3f89e4000 0x3f93c8000]
+12-22 18:17:53.459   162   162 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-22 18:17:53.460  5092  5092 I Gralloc4: mapper 4.x is not supported
+12-22 18:17:53.469  5092  5092 D HostConnection: createUnique: call
+12-22 18:17:53.469  5092  5092 D HostConnection: HostConnection::get() New Host Connection established 0x7132cf6d8310, tid 5092
+12-22 18:17:53.469  5092  5092 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-22 18:17:53.469  5092  5092 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f7ffe000 size 0x2000
+12-22 18:17:53.477  5092  5092 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-22 18:17:53.660  1526  1595 I MediaProvider: Deleted 1 items on external_primary due to com.android.shell
+12-22 18:17:53.703  5096  5096 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-22 18:17:53.705  5096  5096 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+12-22 18:17:53.705  5096  5096 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+12-22 18:17:53.705  5096  5096 I AndroidRuntime: Using default boot image
+12-22 18:17:53.705  5096  5096 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+12-22 18:17:53.705  5096  5096 I AndroidRuntime: Leaving lock profiling enabled
+12-22 18:17:53.705  5096  5096 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+12-22 18:17:53.706  5096  5096 I app_process: Core platform API reporting enabled, enforcing=false
+12-22 18:17:53.704  5096  5096 W app_process: type=1400 audit(0.0:229): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8642 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-22 18:17:53.704  5096  5096 I chatty  : uid=2000(shell) app_process identical 2 lines
+12-22 18:17:53.704  5096  5096 W app_process: type=1400 audit(0.0:232): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8642 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+12-22 18:17:53.740  5096  5096 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-22 18:17:53.740  5096  5096 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-22 18:17:53.742  5096  5096 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-22 18:17:53.742  5096  5096 I app_process: The ClassLoaderContext is a special shared library.
+12-22 18:17:53.743  5096  5096 I app_process: The ClassLoaderContext is a special shared library.
+12-22 18:17:53.748  5096  5096 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-22 18:17:53.751  5096  5096 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 18:17:53.758  5096  5110 V UiAutomation: Init UiAutomation@3a57ed0[id=38, flags=0]
+12-22 18:17:54.170   512   512 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@594fe86
+12-22 18:17:54.777  5096  5096 W AccessibilityNodeInfoDumper: Fetch time: 4ms
+12-22 18:17:54.777   512  2449 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@f938d82
+12-22 18:17:54.778  5096  5110 V UiAutomation: Init UiAutomation@3a57ed0[id=-1, flags=0]
+12-22 18:17:54.780  5096  5096 D AndroidRuntime: Shutting down VM
+12-22 18:17:55.427     0     0 D logd    : logdr: UID=2000 GID=2000 PID=5113 n tail=0 logMask=99 pid=0 start=0ns timeout=0ns
