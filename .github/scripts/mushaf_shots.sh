@@ -191,7 +191,10 @@ dump_logs() {
   # ٢١ ديسمبر ٢٠٢٦ — الشاشة مقفولة رأسي، فاستثناء «١٤sp في الأفقي» مالوش لازمة:
   # أي لقطة ملء الشاشة طلعت fits=false = مقطوعة = فشل، بلا استثناء.
   bad_n=$(grep -h DAFTARI_FITFINAL "$OUT/logcat-mushaf.txt" 2>/dev/null | grep 'zoom=1.0' | grep -c 'fits=false')
-  echo "FIT_CHECK zoom1=${fit_n:-0} bad=${bad_n:-0}"
+  # ٢٢ ديسمبر ٢٠٢٦ — **bad بقى يشمل اللي اترسم بره الإطار.** `fits` في التطبيق بقى
+  # `maxDrawn <= w` (عرض الـView نفسه) مش دالة قياس تانية. والسطر ده بيفصل الرقمين.
+  _drawn_over=$(grep -h DAFTARI_FITFINAL "$OUT/logcat-mushaf.txt" 2>/dev/null | grep -c 'drawn_over=1')
+  echo "FIT_CHECK zoom1=${fit_n:-0} bad=${bad_n:-0} drawn_over=${_drawn_over:-0}"
   if [ "${fit_n:-0}" -lt 1 ]; then
     echo "FIT_CHECK=UNKNOWN — مفيش قياس DAFTARI_FIT خالص."
     return 1

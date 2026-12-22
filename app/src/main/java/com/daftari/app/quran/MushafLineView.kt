@@ -227,8 +227,18 @@ class MushafLineView(ctx: Context) : View(ctx) {
     // ٢٢ ديسمبر ٢٠٢٦ — خانة الوردة بتتوسّع بعدد خانات الرقم. قرار الوالد بعد ما شاف
     // «١٠» بتتقرا «١»: المشكلة مش النسبة، المشكلة إن الرقمين مش لاقيين عرض.
     // خانة ١× · خانتين ١٫٣٣× · تلات ١٫٦٦×.
-    private fun markerWidth(digits: Int): Float =
-        lineHeight * 0.69f * (1f + 0.33f * (digits - 1).coerceAtLeast(0))
+    /**
+     * ٢٢ ديسمبر ٢٠٢٦ — **خانة رقم الآية: دالة واحدة للرسم والقياس.**
+     *
+     * العيب اللي كشفته الجولة: `need` سالب و`kashida=0` — يعني السطر عرضه الطبيعي
+     * أوسع من المساحة **قبل أي شد**. السبب إن الرسم كان بيحسب الخانة
+     * `lineHeight * 0.69 * (1 + 0.33×(n−1))`، والقياس (اللي الـfit بيقرر بيه) كان
+     * بيحسبها `(descent−ascent) * 1.04 * 1.15` — **صيغتين لنفس الحاجة**. عند رقم
+     * بخانة واحدة الفرق ~٠٫٤٦×ارتفاع السطر، وعند SCLX=200 (سقف المحور) الفرق ده
+     * بيخلّي القياس يقول «داخل» والرسم يطلع ٧–٣٠px بره الإطار. فبقى فيه دالة واحدة
+     * `markerSlot(paint, digits)` بتتنادى من الاتنين — رقمين من نفس المصدر.
+     */
+    private fun markerWidth(digits: Int): Float = markerSlot(paint, digits)
 
     private fun splitMarker(w: String): Pair<String, String> {
         val i = w.lastIndexOf('\u06DD')
@@ -430,6 +440,8 @@ class MushafLineView(ctx: Context) : View(ctx) {
         // لو العرض عدّى المساحة، الكشيدة كلها تتشال** — السطر يرجع لطوله الطبيعي
         // (اللي حلقة الـfit ضمنت إنه داخل) وأحسن من حرف مقصوص على الحد.
         if (natural > avail + 0.5f && drawn !== words) {
+            android.util.Log.i("DAFTARI", "DAFTARI_KASHIDA_CLAMP page=" + page + " line=" + lineIndex +
+                " was=" + Math.round(natural) + " avail=" + Math.round(avail))
             drawn = words
             sumWords = 0f
             for (x in drawn) sumWords += wordWidth(x)
@@ -598,15 +610,25 @@ class MushafLineView(ctx: Context) : View(ctx) {
             return w
         }
 
+        /**
+         * **الدالة الوحيدة** لعرض خانة رقم الآية — الرسم والقياس بيستخدموها الاتنين.
+         * مدخلها الـpaint بس (مش حالة الـView)، فبتشتغل قبل ما الـView يتولد.
+         * الصيغة هي اللي كانت في الرسم قبل التوحيد: ارتفاع السطر × ٠٫٦٩ × (١ + ٠٫٣٣×(n−١)).
+         */
+        private fun markerSlot(paint: Paint, digits: Int): Float {
+            val fm = paint.fontMetrics
+            val lh = (fm.descent - fm.ascent) * 1.04f
+            return lh * 0.69f * (1f + 0.33f * (digits - 1).coerceAtLeast(0))
+        }
+
         /** نفس حساب عرض الكلمة (بالعلامة) للـfit قبل الرسم — بلا حالة. */
         private fun wordWidthStatic(paint: Paint, w: String): Float {
             val i = w.lastIndexOf('\u06DD')
             if (i < 0) return paint.measureText(w)
             val d = w.substring(i + 1)
             if (d.isEmpty() || d.any { it < '\u0660' || it > '\u0669' }) return paint.measureText(w)
-            val fm = paint.fontMetrics
-            val marker = (fm.descent - fm.ascent) * 1.04f * 1.15f
-            return paint.measureText(w.substring(0, i)) + marker
+            // ٢٢ ديسمبر ٢٠٢٦ — نفس دالة الرسم بالحرف (كانت صيغة تانية ⇒ قياس بيكدب).
+            return paint.measureText(w.substring(0, i)) + markerSlot(paint, d.length)
         }
         /** عرض طبيعي لكلمات بسطر عند حجم معيّن — للـfit قبل الرسم. */
         fun measure(paint: Paint, words: List<String>): Float {

@@ -812,6 +812,11 @@ class MushafFragment : Fragment() {
         }
 
         box.removeAllViews()
+        // ٢٢ ديسمبر ٢٠٢٦ — **أوسع عرض من الـView نفسه، مش من دالة قياس تانية.**
+        // العيب اللي كشفته الجولة: `max_line_w` (المقاس بدالة) كان بيقول `fits=true`
+        // و٤ سطور طلعت بره الإطار بـ٧–٣٠px. القياس بقى من `naturalWidth()` بتاعة
+        // السطر اللي هيرسم — نفس الدالة اللي onDraw بيستخدمها.
+        var maxDrawn = 0f
         val px = eff * dm.scaledDensity
         val night = luminance(bg) < 0.5
         for ((idx, l) in display.withIndex()) {
@@ -870,6 +875,10 @@ class MushafFragment : Fragment() {
             // الطولي والعرض الاتنين مش في الافتراش بس.
             lv.allowKashida = false
             lv.setLine(l, px, face, ink, idx == display.size - 1, stretch)
+            try {
+                val dw = lv.naturalWidth()
+                if (dw > maxDrawn) maxDrawn = dw
+            } catch (e: Throwable) { CrashGuard.log(e) }
             if (idx < 2) android.util.Log.e("DAFTARI_LINE_STRETCH",
                 "page=" + page + " line=" + idx + " spread=" + (if (isSpread()) 1 else 0) +
                 " kashida_allowed=" + lv.allowKashida + " sclx=" + Math.round(stretch) + " words=" + l.size +
@@ -916,7 +925,9 @@ class MushafFragment : Fragment() {
                     " page=" + page + " spread=" + (if (isSpread()) 1 else 0))
                 // «فيت» = الشرطين مع بعض. قياس الارتفاع لوحده كان بيقول true على
                 // صفحة سطرها طالع بره الشاشة.
-                val fits = drawn <= colH && fitLineW <= w
+                // ٢٢ ديسمبر ٢٠٢٦ — **fits من اللي اترسم.** قبل كده كان من `fitLineW`
+                // (دالة قياس) فبيقول true وسطر بره الإطار.
+                val fits = drawn <= colH && fitLineW <= w && maxDrawn <= w + 0.5f
                 try {
                     val hs = StringBuilder()
                     for (i in 0 until box.childCount) {
@@ -969,7 +980,9 @@ class MushafFragment : Fragment() {
                         " max_line_w=" + Math.round(fitLineW) + " avail_w=" + w + " colW=" + colW +
                         " colH=" + colH + " fits=" + fits + " lines=" + display.size +
                         " size=" + eff + " pass=" + depth + " zoom=" + prefs.mushafZoom +
-                        " page=" + page + " spread=" + (if (isSpread()) 1 else 0))
+                        " page=" + page + " spread=" + (if (isSpread()) 1 else 0) +
+                        " max_drawn_w=" + Math.round(maxDrawn) +
+                        " drawn_over=" + (if (maxDrawn > w + 0.5f) 1 else 0))
                 }
             } catch (e: Throwable) { CrashGuard.log(e) }
         }
