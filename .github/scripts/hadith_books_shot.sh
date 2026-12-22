@@ -281,9 +281,44 @@ sleep 25
 # كان مقطوع عند حد الإطار، فالسؤال «آخر كارت كامل فوق الشريط؟» ما اتجاوبش. بقى
 # **بنسكرول لحد ما الشجرة تبطّل تتغيّر** (md5 ثابت مرتين) بسقف ٣٠ سوايب — والسقف
 # لوحده بيتطبع، فلو مشينا نوصلش لآخر الشاشة ده بيبان مش بيتخفي.
-_prev=""; _stable=0; _n=0
+# ٢٢ ديسمبر ٢٠٢٦ — **«المزيد» زرار تحميل مش نص.** القايمة كانت بتقف عند أول صفحة
+# والسوايب ما بيعملش حاجة، فالحارس كان بيقول STABLE=0 وكأننا لسه بنسكرول. العلاج:
+# كل لفة بنشوف «المزيد» في الشجرة — **اللي فوق شريط التابات** (y1 ≤ ١٩٥٠) — وندوسه،
+# وبعدين نسكرول. وبنعدّ الضغطات في اللوج عشان الرقم يبان.
+_prev=""; _stable=0; _n=0; _loads=0
 for _ in $(seq 1 30); do
   _n=$((_n+1))
+  dump_ui "$OUT/.cov-probe.xml" >/dev/null 2>&1
+  _tap=$(python3 - "$OUT/.cov-probe.xml" <<'PYT'
+import re, sys
+try:
+    s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+except Exception:
+    print('NONE'); raise SystemExit
+best = None
+for m in re.finditer(r'<node[^>]*text="المزيد"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
+    x1, y1, x2, y2 = (int(v) for v in m.groups())
+    # شريط التابات تحت خالص (y1 ≈ ٢٠٣٨) — مش زرار تحميل. المطلوب اللي جوّه المحتوى.
+    if y1 < 1950 and y2 > 300:
+        best = ((x1 + x2) // 2, (y1 + y2) // 2)
+if best:
+    print('TAP %d %d' % best)
+else:
+    print('NONE')
+PYT
+)
+  if [ "${_tap%% *}" = "TAP" ]; then
+    # `set --` مش مستخدمة: بتمسح وسايط السكربت ($1 = الكوميت في بعض الجولات).
+    _rest=${_tap#TAP }
+    _x=${_rest%% *}
+    _y=${_rest##* }
+    adb shell input tap "$_x" "$_y" >/dev/null 2>&1
+    _loads=$((_loads + 1))
+    echo "COVERAGE_LOAD_TAP=$_loads at=$_x,$_y"
+    sleep 3
+    _stable=0
+    continue
+  fi
   adb shell input swipe 540 1900 540 500 100 >/dev/null 2>&1
   sleep 1
   dump_ui "$OUT/.cov-probe.xml" >/dev/null 2>&1
@@ -292,7 +327,7 @@ for _ in $(seq 1 30); do
   _prev="$_cur"
   if [ "$_stable" -ge 2 ]; then break; fi
 done
-echo "COVERAGE_BOTTOM_SWIPES=$_n STABLE=$_stable"
+echo "COVERAGE_BOTTOM_SWIPES=$_n STABLE=$_stable LOADS=$_loads"
 rm -f "$OUT/.cov-probe.xml"
 sleep 2
 adb exec-out screencap -p > "$OUT/coverage-bottom.png"
