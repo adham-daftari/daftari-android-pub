@@ -418,11 +418,23 @@ class MushafLineView(ctx: Context) : View(ctx) {
         // **ومفيش افتراش مسافات** (قرار ٢١ ديسمبر): `gap` بيفضل `spaceW` دايمًا.
         val natBefore = naturalWidth()
         val needK = if (!isLastLine) avail - natBefore else 0f
-        val drawn: List<String> = if (needK > 1f) stretchWithKashida(words, needK) else words
+        var drawn: List<String> = if (needK > 1f) stretchWithKashida(words, needK) else words
         var sumWords = 0f
         for (x in drawn) sumWords += wordWidth(x)
         val gap = spaceW
-        val natural = sumWords + gap * (n - 1)
+        var natural = sumWords + gap * (n - 1)
+        // ٢٢ ديسمبر ٢٠٢٦ — **الكشيدة كانت بتعدّي حدّ الإطار.** القياس من الجولة:
+        // `left=-13` و`-10` و`-8` على صفحات ٢ و٣ و٥٠، و`w=1018` مقابل `avail=1005`.
+        // السبب إن `stretchWithKashida` بتقيس عرضها بدالة تانية غير اللي بترسم،
+        // فبتفتكر السطر دخل وهو طالع ١٣px بره الشمال. القرار هنا: **بعد الشد،
+        // لو العرض عدّى المساحة، الكشيدة كلها تتشال** — السطر يرجع لطوله الطبيعي
+        // (اللي حلقة الـfit ضمنت إنه داخل) وأحسن من حرف مقصوص على الحد.
+        if (natural > avail + 0.5f && drawn !== words) {
+            drawn = words
+            sumWords = 0f
+            for (x in drawn) sumWords += wordWidth(x)
+            natural = sumWords + gap * (n - 1)
+        }
         // ٢٢ ديسمبر ٢٠٢٦ — **الهندسة من التطبيق نفسه، مش من مسح الصورة.**
         // مسح البكسل بيقيس **حبر** الحروف، والفرق بين أعلى حبر وأعلى السطر بيتغيّر
         // مع المحتوى (سطر فيه مدّ نازل مش زي سطر مفيهوش) — فالـpitch المقيس من الحبر
@@ -521,9 +533,12 @@ class MushafLineView(ctx: Context) : View(ctx) {
         var kTotal = (need / kWidth).toInt()
         if (kTotal <= 0) return ws
         // ١٩ ديسمبر ٢٠٢٦ (قرار صاحبه): الشد المفرط عيب. السقف: ٢ كشيدة لكل موضع،
-        // و٦٠٪ من الحاجة على الأكثر للسطر كله. لو لسه فيه فراغ، السطر يبقى **أقصر
-        // شوية** ومتوسّط — أحسن من حروف مسحوبة ومتشكيل بيبان بعيد عن حروفه.
-        kTotal = minOf(kTotal, totalSlots * 2, (need * 0.6f / kWidth).toInt())
+        // و**٨٥٪** من الحاجة على الأكثر للسطر كله (قرار المدير ٢٢ ديسمبر — كان ٦٠٪).
+        // لو لسه فيه فراغ، السطر يبقى **أقصر شوية** — أحسن من حروف مسحوبة.
+        // ٢٢ ديسمبر ٢٠٢٦ — **قرار المدير: السقف ٨٥٪ مش ١٠٠٪.** الـ١٠٠٪ بيرجّع
+        // «الحروف اتفصلت» اللي المستخدم رفضه؛ والـ٦٠٪ كانت بتسيب فرق كبير.
+        // ٨٥٪ هو أقصى شد مسموح، والباقي يفضل حدّ معروف في التقرير مش رقم متغشش.
+        kTotal = minOf(kTotal, totalSlots * 2, (need * 0.85f / kWidth).toInt())
         val counts = IntArray(ws.size)
         var assigned = 0
         for (i in ws.indices) {

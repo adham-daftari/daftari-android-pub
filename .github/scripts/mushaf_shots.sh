@@ -424,7 +424,13 @@ echo "TADABBUR_SCROLL_OK=$tad_ok"
 # الترتيب. **الترتيب الحقيقي بيتقاس من الـView hierarchy نفسها، والتطبيق بيطبعها:**
 # `DAFTARI_TADABBUR_LAYOUT stops_index=2 cols_index=3` — الوقفات (٢) قبل العمودين (٣).
 # فالحارس بقى يقرا سطر التطبيق، ومفيش سطر = القياس ما اشتغلش (فشل، مش تمام).
-python3 - "$OUT/logcat-mushaf.txt" <<'PYTAD'
+# ٢٢ ديسمبر ٢٠٢٦ — **الملف كان قديم.** `logcat-mushaf.txt` بيتكتب عند السطر ١٧٦،
+# والتدبر بيتفتح بعد كده بكتير — فالحارس كان بيقرا لوج **قبل** ما الشاشة تتفتح ويقول
+# `TADABBUR_ORDER=NO_LOG` بينما السطر موجود في نفس الملف في آخر الجولة. القياس بياخد
+# نسخة جديدة قبل ما يحكم. (نفس عيب «أداة بتقرا حاجة تانية» — المرة دي الملف نفسه.)
+adb logcat -d 2>/dev/null > "$OUT/logcat-tadabbur.txt"
+cat "$OUT/logcat-tadabbur.txt" >> "$OUT/logcat-mushaf.txt"
+python3 - "$OUT/logcat-tadabbur.txt" <<'PYTAD'
 import re, sys
 try:
     lines = open(sys.argv[1], encoding='utf-8', errors='replace').read().splitlines()
