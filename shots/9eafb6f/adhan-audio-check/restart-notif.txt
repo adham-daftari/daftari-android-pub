@@ -1,0 +1,1 @@
+      AppSettings: com.daftari.app (10130)
