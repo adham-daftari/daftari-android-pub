@@ -24,6 +24,11 @@ def aIsHit = { String line ->
     if (!(low.contains('settextcolor') || low.contains('textcolor'))) return false
     if (!low.contains('accent')) return false
     if (low.contains('onaccent')) return false
+    // ٢٢ ديسمبر ٢٠٢٦ — `OnPaper.color(ctx, R.color.accent_text)` مش مخالفة: الدالة دي
+    // بترجّع **عيلة الورق** (accent_text #0F3D2E = ١٠٫٩١:١ على الورق) وتتجاهل
+    // values-night عن قصد. الحارس ده بيمنع accent (#C9A227) كنص، ودي عكسه بالظبط.
+    // الاستثناء بالاسم مش بالسطر: أي `R.color.accent` خام لسه بيفشل زي ما هو.
+    if (low.contains('onpaper.color(') || low.contains('onpaper.ondark(')) return false
     return true
 }
 
