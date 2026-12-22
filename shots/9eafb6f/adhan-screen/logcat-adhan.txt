@@ -1,0 +1,516 @@
+--------- beginning of main
+12-22 23:22:40.001  2288  2296 I adbd    : host-13: read thread spawning
+12-22 23:22:40.002  2288  2288 I adbd    : host-13: already offline
+12-22 23:22:40.002  2288  2288 I adbd    : authentication not required
+12-22 23:22:40.002  2288  2297 I adbd    : host-13: write thread spawning
+12-22 23:22:40.192  1449  1987 W MediaProvider: Failed operation Intent { act=android.intent.action.MEDIA_MOUNTED dat=file:///storage/emulated/0 flg=0x5000010 cmp=com.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-22 23:22:40.192  1449  1987 W MediaProvider: android.database.sqlite.SQLiteDatabaseLockedException: database is locked (code 5 SQLITE_BUSY)
+12-22 23:22:40.192  1449  1987 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.nativeExecuteForChangedRowCount(Native Method)
+12-22 23:22:40.192  1449  1987 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.executeForChangedRowCount(SQLiteConnection.java:890)
+12-22 23:22:40.192  1449  1987 W MediaProvider: 	at android.database.sqlite.SQLiteSession.executeForChangedRowCount(SQLiteSession.java:756)
+12-22 23:22:40.192  1449  1987 W MediaProvider: 	at android.database.sqlite.SQLiteStatement.executeUpdateDelete(SQLiteStatement.java:66)
+12-22 23:22:40.192  1449  1987 W MediaProvider: 	at android.database.sqlite.SQLiteDatabase.executeSql(SQLiteDatabase.java:1920)
+12-22 23:22:40.192  1449  1987 W MediaProvider: 	at android.database.sqlite.SQLiteDatabase.execSQL(SQLiteDatabase.java:1841)
+12-22 23:22:40.192  1449  1987 W MediaProvider: 	at com.android.providers.media.DatabaseHelper.createLatestIndexes(DatabaseHelper.java:1087)
+12-22 23:22:40.192  1449  1987 W MediaProvider: 	at com.android.providers.media.DatabaseHelper.onOpen(DatabaseHelper.java:376)
+12-22 23:22:40.192  1449  1987 W MediaProvider: 	at android.database.sqlite.SQLiteOpenHelper.getDatabaseLocked(SQLiteOpenHelper.java:427)
+12-22 23:22:40.192  1449  1987 W MediaProvider: 	at android.database.sqlite.SQLiteOpenHelper.getWritableDatabase(SQLiteOpenHelper.java:316)
+12-22 23:22:40.192  1449  1987 W MediaProvider: 	at com.android.providers.media.DatabaseHelper.runWithoutTransaction(DatabaseHelper.java:576)
+12-22 23:22:40.192  1449  1987 W MediaProvider: 	at com.android.providers.media.MediaProvider.callInternal(MediaProvider.java:4526)
+12-22 23:22:40.192  1449  1987 W MediaProvider: 	at com.android.providers.media.MediaProvider.call(MediaProvider.java:4432)
+12-22 23:22:40.192  1449  1987 W MediaProvider: 	at android.content.ContentProvider.call(ContentProvider.java:2448)
+12-22 23:22:40.192  1449  1987 W MediaProvider: 	at android.content.ContentResolver.call(ContentResolver.java:2395)
+12-22 23:22:40.192  1449  1987 W MediaProvider: 	at android.provider.MediaStore.getGeneration(MediaStore.java:3860)
+12-22 23:22:40.192  1449  1987 W MediaProvider: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.<init>(ModernMediaScanner.java:316)
+12-22 23:22:40.192  1449  1987 W MediaProvider: 	at com.android.providers.media.scan.ModernMediaScanner.scanDirectory(ModernMediaScanner.java:225)
+12-22 23:22:40.192  1449  1987 W MediaProvider: 	at com.android.providers.media.MediaProvider.scanDirectory(MediaProvider.java:1111)
+12-22 23:22:40.192  1449  1987 W MediaProvider: 	at com.android.providers.media.MediaService.onScanVolume(MediaService.java:148)
+12-22 23:22:40.192  1449  1987 W MediaProvider: 	at com.android.providers.media.MediaService.onScanVolume(MediaService.java:117)
+12-22 23:22:40.192  1449  1987 W MediaProvider: 	at com.android.providers.media.MediaService.onScanVolume(MediaService.java:108)
+12-22 23:22:40.192  1449  1987 W MediaProvider: 	at com.android.providers.media.MediaService.onHandleWork(MediaService.java:71)
+12-22 23:22:40.192  1449  1987 W MediaProvider: 	at androidx.core.app.JobIntentService$CommandProcessor.doInBackground(JobIntentService.java:391)
+12-22 23:22:40.192  1449  1987 W MediaProvider: 	at androidx.core.app.JobIntentService$CommandProcessor.doInBackground(JobIntentService.java:382)
+12-22 23:22:40.192  1449  1987 W MediaProvider: 	at android.os.AsyncTask$3.call(AsyncTask.java:394)
+12-22 23:22:40.192  1449  1987 W MediaProvider: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-22 23:22:40.192  1449  1987 W MediaProvider: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-22 23:22:40.192  1449  1987 W MediaProvider: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-22 23:22:40.192  1449  1987 W MediaProvider: 	at java.lang.Thread.run(Thread.java:923)
+12-22 23:22:40.192  1449  1987 I MediaProvider: End Intent { act=android.intent.action.MEDIA_MOUNTED dat=file:///storage/emulated/0 flg=0x5000010 cmp=com.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-22 23:22:40.192  1449  1987 I MediaProvider: Begin Intent { act=android.intent.action.MEDIA_MOUNTED dat=file:///storage/emulated/0 flg=0x5000010 cmp=com.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-22 23:22:40.194  1449  1987 V MediaProvider: onConfigure() for internal.db
+12-22 23:22:40.195  1449  1987 V MediaProvider: onOpen() for internal.db
+12-22 23:22:40.195  1449  1987 V MediaProvider: onOpen() finished for internal.db
+12-22 23:22:40.197  1449  1987 W ModernMediaScanner: Failed to visit /system/media: java.nio.file.NoSuchFileException: /system/media
+12-22 23:22:40.198  1449  1987 I MediaProvider: Scanned internal due to REASON_MOUNTED, found 0 items in 3ms, 0 inserts 0 updates 0 deletes
+12-22 23:22:40.199  1449  1987 W ModernMediaScanner: Failed to visit /oem/media: java.nio.file.NoSuchFileException: /oem/media
+12-22 23:22:40.199  1449  1987 I MediaProvider: Scanned internal due to REASON_MOUNTED, found 0 items in 1ms, 0 inserts 0 updates 0 deletes
+12-22 23:22:40.759  2288  2291 I adbd    : adbd_auth: received a new framework connection
+12-22 23:22:40.759  2288  2291 I adbd    : adbd_auth: received new framework fd 51 (current = -1)
+12-22 23:22:41.944   698   698 D AvrcpBrowsablePlayerConnector: Received a message: msg.what=2
+12-22 23:22:41.944   698   698 V AvrcpBrowsablePlayerConnector: Timed out waiting for players
+12-22 23:22:41.944   698   698 I AvrcpBrowsablePlayerConnector: Successfully connected to 0 browsable players.
+12-22 23:22:41.945   698   698 I AvrcpMediaPlayerList: init: Browsable Player list size is 0
+12-22 23:22:41.945   698   698 D AvrcpMediaPlayerList: Initializing list of current media players
+12-22 23:22:42.074  2302  2304 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-22 23:22:42.140  2305  2305 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-22 23:22:42.142  2305  2305 I AndroidRuntime: Using default boot image
+12-22 23:22:42.142  2305  2305 I AndroidRuntime: Leaving lock profiling enabled
+12-22 23:22:42.143  2305  2305 I app_process: Core platform API reporting enabled, enforcing=false
+12-22 23:22:42.183  2305  2305 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-22 23:22:42.183  2305  2305 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-22 23:22:42.186  2305  2305 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-22 23:22:42.186  2305  2305 I app_process: The ClassLoaderContext is a special shared library.
+12-22 23:22:42.194  2305  2305 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-22 23:22:42.196  2305  2305 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-22 23:22:42.198  2305  2305 D AndroidRuntime: Shutting down VM
+12-22 23:22:42.621  2320  2322 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-22 23:22:42.650   506   541 D EventSequenceValidator: Transition from ACTIVITY_FINISHED to INTENT_STARTED
+--------- beginning of system
+12-22 23:22:42.650   506   961 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.daftari.app/.prayer.AdhanFullScreen (has extras)} from uid 0
+12-22 23:22:42.652   414   414 I perfetto: ing_service_impl.cc:758 Configured tracing session 5, #sources:1, duration:5000 ms, #buffers:1, total buffer size:4096 KB, total sessions:1, uid:1071 session name: ""
+12-22 23:22:42.652   413   413 I perfetto: probes_producer.cc:230  Ftrace setup (target_buf=5)
+12-22 23:22:42.656  2327  2329 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-22 23:22:42.656   506   541 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10130; state: DISABLED
+12-22 23:22:42.656   506   548 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10130; state: ENABLED
+12-22 23:22:42.660   506   541 D EventSequenceValidator: Transition from INTENT_STARTED to ACTIVITY_LAUNCHED
+12-22 23:22:42.663   281   281 D Zygote  : Forked child process 2335
+12-22 23:22:42.663   707   750 D KeyguardViewMediator: setOccluded true
+12-22 23:22:42.674   506   548 I ActivityManager: Start proc 2335:com.daftari.app/u0a130 for pre-top-activity {com.daftari.app/com.daftari.app.prayer.AdhanFullScreen}
+12-22 23:22:42.674   707   707 D KeyguardViewMediator: adjustStatusBarLocked: mShowing=false mOccluded=true isSecure=false force=false --> flags=0x0
+--------- beginning of kernel
+12-22 23:22:42.907     0     0 W perfetto: enabled ftrace
+12-22 23:22:42.690   413   413 I perfetto: ftrace_procfs.cc:176    enabled ftrace
+12-22 23:22:42.702   298   323 D goldfish-address-space: claimShared: Ask to claim region [0x3f89e4000 0x3f93c8000]
+12-22 23:22:42.719  2335  2335 I com.daftari.ap: Late-enabling -Xcheck:jni
+12-22 23:22:42.736  2335  2335 I com.daftari.ap: Unquickening 12 vdex files!
+12-22 23:22:42.762  2335  2335 W com.daftari.ap: Unexpected CPU variant for X86 using defaults: x86_64
+12-22 23:22:42.791  2288  2295 I adbd    : jdwp connection from 2335
+12-22 23:22:42.814   506   961 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-22 23:22:42.814   506   961 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-22 23:22:42.814   506   961 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-22 23:22:42.814   506   961 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-22 23:22:42.814   506   961 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-22 23:22:42.814   506   961 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-22 23:22:42.814   506   961 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-22 23:22:42.814   506   961 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-22 23:22:42.814   506   961 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-22 23:22:42.814   506   961 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-22 23:22:42.814   506   961 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-22 23:22:42.814   506   961 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-22 23:22:42.814   506   961 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-22 23:22:42.814   506   961 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-22 23:22:42.814   506   961 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-22 23:22:42.814   506   961 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-22 23:22:42.814   506   961 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-22 23:22:42.814   506   961 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-22 23:22:42.814   506   961 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-22 23:22:42.814   506   961 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-22 23:22:43.160  2217  2235 I ackageinstalle: Waiting for a blocking GC ProfileSaver
+12-22 23:22:43.228  2217  2235 I ackageinstalle: WaitForGcToComplete blocked ProfileSaver on ClassLinker for 67.323ms
+12-22 23:22:43.277  2335  2335 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-22 23:22:43.277  2335  2335 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-22 23:22:43.413  2335  2369 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-22 23:22:43.414  2335  2369 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-22 23:22:43.434  2335  2369 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-22 23:22:43.452  2335  2335 I DAFTARI_ADHAN: screen_start prayer=المغرب duration_ms=60000
+12-22 23:22:43.468  2335  2335 W Looper  : Loop again would have the queued messages be executed before this one completed.
+12-22 23:22:43.478  2335  2367 D HostConnection: HostConnection::get() New Host Connection established 0x775269be1ad0, tid 2367
+12-22 23:22:43.480  2335  2367 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-22 23:22:43.481   159   159 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-22 23:22:43.483  2335  2367 D EGL_emulation: eglCreateContext: 0x775259c0a730: maj 3 min 0 rcv 3
+12-22 23:22:43.495  2335  2367 D EGL_emulation: eglMakeCurrent: 0x775259c0a730: ver 3 0 (tinfo 0x7751f9c2f500) (first time)
+12-22 23:22:43.526   298   323 D goldfish-address-space: claimShared: Ask to claim region [0x3f8000000 0x3f89e4000]
+12-22 23:22:43.540   159   159 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-22 23:22:43.540  2335  2367 I Gralloc4: mapper 4.x is not supported
+12-22 23:22:43.541  2335  2367 D HostConnection: createUnique: call
+12-22 23:22:43.541  2335  2367 D HostConnection: HostConnection::get() New Host Connection established 0x775269be1950, tid 2367
+12-22 23:22:43.542  2335  2367 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-22 23:22:43.542  2335  2367 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f7ffe000 size 0x2000
+12-22 23:22:43.547  2335  2367 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-22 23:22:43.548   298   323 D goldfish-address-space: claimShared: Ask to claim region [0x3fad5d000 0x3fb741000]
+12-22 23:22:43.551   298   323 D goldfish-address-space: claimShared: Ask to claim region [0x3fc9e4000 0x3fd3c8000]
+12-22 23:22:43.876   346   361 W ServiceManager: Permission failure: android.permission.ACCESS_SURFACE_FLINGER from uid=10130 pid=2335
+12-22 23:22:43.876   346   361 D PermissionCache: checking android.permission.ACCESS_SURFACE_FLINGER for uid=10130 => denied (168 us)
+12-22 23:22:43.879   506   546 D ArtManagerInternalImpl: /data/misc/iorapd/com.daftari.app/156/com.daftari.app.prayer.AdhanFullScreen/compiled_traces/compiled_trace.pb doesn't exist
+12-22 23:22:43.879   506   546 I ActivityTaskManager: Displayed com.daftari.app/.prayer.AdhanFullScreen: +1s226ms
+12-22 23:22:43.896   506   541 D EventSequenceValidator: Transition from ACTIVITY_LAUNCHED to ACTIVITY_FINISHED
+12-22 23:22:43.930  2335  2371 I DAFTARI_ADHAN: decode slot=0 ms=51
+12-22 23:22:43.972  2335  2335 I DAFTARI_ADHAN: slot=0 decode_ms=51 main_ms=1 bytes=4147200 size=1080x2211
+12-22 23:22:43.996  2335  2371 I DAFTARI_ADHAN: decode slot=1 ms=22
+12-22 23:22:44.001  1449  1987 W MediaProvider: Failed operation Intent { act=android.intent.action.MEDIA_MOUNTED dat=file:///storage/emulated/0 flg=0x5000010 cmp=com.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-22 23:22:44.001  1449  1987 W MediaProvider: android.database.sqlite.SQLiteDatabaseLockedException: database is locked (code 5 SQLITE_BUSY)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.nativeExecute(Native Method)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at android.database.sqlite.SQLiteConnection.execute(SQLiteConnection.java:707)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at android.database.sqlite.SQLiteSession.beginTransactionUnchecked(SQLiteSession.java:325)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at android.database.sqlite.SQLiteSession.beginTransaction(SQLiteSession.java:300)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at android.database.sqlite.SQLiteDatabase.beginTransaction(SQLiteDatabase.java:571)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at android.database.sqlite.SQLiteDatabase.beginTransaction(SQLiteDatabase.java:481)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at com.android.providers.media.DatabaseHelper.beginTransactionInternal(DatabaseHelper.java:483)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at com.android.providers.media.DatabaseHelper.beginTransaction(DatabaseHelper.java:469)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at com.android.providers.media.MediaProvider.applyBatch(MediaProvider.java:3508)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at android.content.ContentProvider.applyBatch(ContentProvider.java:2413)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at android.content.ContentResolver.applyBatch(ContentResolver.java:2186)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.applyPending(ModernMediaScanner.java:699)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.maybeApplyPending(ModernMediaScanner.java:689)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.visitFile(ModernMediaScanner.java:649)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.visitFile(ModernMediaScanner.java:272)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at java.nio.file.Files.walkFileTree(Files.java:2670)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at java.nio.file.Files.walkFileTree(Files.java:2742)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.walkFileTree(ModernMediaScanner.java:366)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at com.android.providers.media.scan.ModernMediaScanner$Scan.run(ModernMediaScanner.java:329)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at com.android.providers.media.scan.ModernMediaScanner.scanDirectory(ModernMediaScanner.java:226)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at com.android.providers.media.MediaProvider.scanDirectory(MediaProvider.java:1111)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at com.android.providers.media.MediaService.onScanVolume(MediaService.java:148)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at com.android.providers.media.MediaService.onScanVolume(MediaService.java:117)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at com.android.providers.media.MediaService.onScanVolume(MediaService.java:108)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at com.android.providers.media.MediaService.onHandleWork(MediaService.java:71)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at androidx.core.app.JobIntentService$CommandProcessor.doInBackground(JobIntentService.java:391)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at androidx.core.app.JobIntentService$CommandProcessor.doInBackground(JobIntentService.java:382)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at android.os.AsyncTask$3.call(AsyncTask.java:394)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+12-22 23:22:44.001  1449  1987 W MediaProvider: 	at java.lang.Thread.run(Thread.java:923)
+12-22 23:22:44.001  1449  1987 I MediaProvider: End Intent { act=android.intent.action.MEDIA_MOUNTED dat=file:///storage/emulated/0 flg=0x5000010 cmp=com.android.providers.media.module/com.android.providers.media.MediaService (has extras) }
+12-22 23:22:46.379   506   565 I AppsFilter: interaction: PackageSetting{2e91877 com.daftari.app/10130} -> PackageSetting{5bddce4 com.android.camera2/10110} BLOCKED
+12-22 23:22:46.379   506   565 I AppsFilter: interaction: PackageSetting{2e91877 com.daftari.app/10130} -> PackageSetting{77cb54d com.android.calendar/10109} BLOCKED
+12-22 23:22:46.379   506   565 I AppsFilter: interaction: PackageSetting{2e91877 com.daftari.app/10130} -> PackageSetting{5e4d802 com.android.gallery3d/10111} BLOCKED
+12-22 23:22:46.379   506   565 I AppsFilter: interaction: PackageSetting{2e91877 com.daftari.app/10130} -> PackageSetting{fccc513 com.android.inputmethod.latin/10106} BLOCKED
+12-22 23:22:46.384   698   698 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-22 23:22:46.384   698   698 D AvrcpMediaPlayerList: Name of package changed: com.android.camera2
+12-22 23:22:46.384   698   698 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-22 23:22:46.384   698   698 D AvrcpMediaPlayerList: Name of package changed: com.android.stk
+12-22 23:22:46.384   698   698 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-22 23:22:46.384   698   698 D AvrcpMediaPlayerList: Name of package changed: com.android.calendar
+12-22 23:22:46.384   698   698 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-22 23:22:46.384   698   698 D AvrcpMediaPlayerList: Name of package changed: com.android.gallery3d
+12-22 23:22:46.384   698   698 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-22 23:22:46.384   698   698 D AvrcpMediaPlayerList: Name of package changed: com.android.inputmethod.latin
+12-22 23:22:46.384   698   698 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-22 23:22:46.384   698   698 D AvrcpMediaPlayerList: Name of package changed: com.android.settings
+12-22 23:22:46.384   698   698 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-22 23:22:46.384   698   698 D AvrcpMediaPlayerList: Name of package changed: com.android.traceur
+12-22 23:22:46.397   506   506 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AHM
+12-22 23:22:46.398   506   506 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AHQ
+12-22 23:22:46.403   506   599 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS | 
+12-22 23:22:46.408   744  2065 I PermissionControllerServiceImpl: Updating user sensitive for uid 10110
+12-22 23:22:46.408   744  2065 I PermissionControllerServiceImpl: Updating user sensitive for uid 1001
+12-22 23:22:46.413   506   506 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AHU
+12-22 23:22:46.417   506   599 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS | 
+12-22 23:22:46.421   744  2065 I PermissionControllerServiceImpl: Updating user sensitive for uid 10109
+12-22 23:22:46.426   744  2065 I PermissionControllerServiceImpl: Updating user sensitive for uid 10111
+12-22 23:22:46.433   506   506 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AHY
+12-22 23:22:46.445   744  2065 I PermissionControllerServiceImpl: Updating user sensitive for uid 10106
+12-22 23:22:46.456   506   506 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AHc
+12-22 23:22:46.458   744  2065 I PermissionControllerServiceImpl: Updating user sensitive for uid 1000
+12-22 23:22:46.461   506   506 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AHg
+12-22 23:22:46.462   506   506 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AHk
+12-22 23:22:46.464   744  2065 I PermissionControllerServiceImpl: Updating user sensitive for uid 10095
+12-22 23:22:46.599   506   645 W system_server: Long monitor contention with owner android.bg (546) at void com.android.server.search.SearchManagerService$MyPackageMonitor.updateSearchables()(SearchManagerService.java:184) waiters=0 in com.android.server.search.Searchables com.android.server.search.SearchManagerService.getSearchables(int, boolean) for 131ms
+12-22 23:22:46.637  1054  1054 D CarrierSvcBindHelper: No carrier app for: 0
+12-22 23:22:46.775   506   546 W VoiceInteractionManager: no available voice interaction services found for user 0
+12-22 23:22:46.799   506   538 W Looper  : Slow delivery took 253ms android.fg h=android.os.Handler c=<recycled PooledLambda@74ba0b3> m=0
+12-22 23:22:46.893   506   538 W Looper  : Drained
+12-22 23:22:46.961   506   546 W VoiceInteractionManager: no available voice interaction services found for user 0
+12-22 23:22:46.674  1054  1054 I chatty  : uid=1001(radio) com.android.phone identical 5 lines
+12-22 23:22:46.679  1054  1054 D CarrierSvcBindHelper: No carrier app for: 0
+12-22 23:22:47.043   298   323 D goldfish-address-space: claimShared: Ask to claim region [0x3f89e4000 0x3f93c8000]
+12-22 23:22:47.438   159   159 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-22 23:22:47.438  2380  2380 I Gralloc4: mapper 4.x is not supported
+12-22 23:22:47.488   506   546 E system_server: No package ID 7f found for ID 0x7f080271.
+12-22 23:22:47.488   506   546 E system_server: No package ID 7f found for ID 0x7f1212ec.
+12-22 23:22:47.488   506   546 E system_server: No package ID 7f found for ID 0x7f080270.
+12-22 23:22:47.488   506   546 E system_server: No package ID 7f found for ID 0x7f120592.
+12-22 23:22:47.488   506   546 E system_server: No package ID 7f found for ID 0x7f08026f.
+12-22 23:22:47.488   506   546 E system_server: No package ID 7f found for ID 0x7f120c2b.
+12-22 23:22:47.572  2380  2380 D HostConnection: createUnique: call
+12-22 23:22:47.573  2380  2380 D HostConnection: HostConnection::get() New Host Connection established 0x7ae53e1041d0, tid 2380
+12-22 23:22:47.573  2380  2380 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-22 23:22:47.573  2380  2380 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f7ffe000 size 0x2000
+12-22 23:22:47.654   413   413 I perfetto: probes_producer.cc:329  Producer stop (id=5)
+12-22 23:22:47.655   413   413 I perfetto: ftrace_procfs.cc:183    disabled ftrace
+12-22 23:22:47.872     0     0 W perfetto: disabled ftrace
+12-22 23:22:47.491   506   546 I chatty  : uid=1000(system) android.bg identical 4 lines
+12-22 23:22:47.492   506   546 W VoiceInteractionManager: no available voice interaction services found for user 0
+12-22 23:22:47.659   424  2331 I iorapd  : Perfetto TraceBuffer saved to file: /data/misc/iorapd/com.daftari.app/156/com.daftari.app.prayer.AdhanFullScreen/raw_traces/1797981767658958298.perfetto_trace.pb
+12-22 23:22:47.659   414   414 I perfetto: ng_service_impl.cc:1948 Tracing session 5 ended, total sessions:0
+12-22 23:22:47.683  2380  2380 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-22 23:22:47.822   940   970 D ModelWriter: removing items from db 
+12-22 23:22:47.822   940   970 D ModelWriter: java.lang.Exception
+12-22 23:22:47.822   940   970 D ModelWriter: 	at com.android.launcher3.model.ModelWriter.deleteItemsFromDatabase(ModelWriter.java:272)
+12-22 23:22:47.822   940   970 D ModelWriter: 	at com.android.launcher3.model.ModelWriter.deleteItemsFromDatabase(ModelWriter.java:262)
+12-22 23:22:47.822   940   970 D ModelWriter: 	at com.android.launcher3.model.BaseModelUpdateTask.deleteAndBindComponentsRemoved(BaseModelUpdateTask.java:111)
+12-22 23:22:47.822   940   970 D ModelWriter: 	at com.android.launcher3.model.PackageUpdatedTask.execute(PackageUpdatedTask.java:323)
+12-22 23:22:47.822   940   970 D ModelWriter: 	at com.android.launcher3.model.BaseModelUpdateTask.run(BaseModelUpdateTask.java:67)
+12-22 23:22:47.822   940   970 D ModelWriter: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-22 23:22:47.822   940   970 D ModelWriter: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-22 23:22:47.822   940   970 D ModelWriter: 	at android.os.Looper.loop(Looper.java:223)
+12-22 23:22:47.822   940   970 D ModelWriter: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-22 23:22:47.841   158   158 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-22 23:22:47.843  1321  1321 I InputAttributes: InputType.TYPE_NULL is specified
+12-22 23:22:47.850   338   338 I android.hardware.vibrator-service.example: Vibrator reporting capabilities
+12-22 23:22:48.051     0     0 I AidlLazyServiceRegistrar: Trying to shut down the service. No clients in use for any service in process.
+12-22 23:22:48.062     0     0 I AidlLazyServiceRegistrar: Unregistered all clients and exiting
+12-22 23:22:48.197     0     0 I init    : Service 'apexd' (pid 214) exited with status 0 oneshot service took 31.090000 seconds in background
+12-22 23:22:48.206     0     0 I init    : Sending signal 9 to service 'apexd' (pid 214) process group...
+12-22 23:22:48.251     0     0 I libprocessgroup: Successfully killed process cgroup uid 0 pid 214 in 0ms
+12-22 23:22:48.168   506   516 I system_server: Background young concurrent copying GC freed 67816(4171KB) AllocSpace objects, 71(4500KB) LOS objects, 47% free, 9900KB/18MB, paused 38us total 473.136ms
+12-22 23:22:48.460  1265  1265 D CellBroadcastReceiver: onReceive Intent { act=android.intent.action.SERVICE_STATE flg=0x1000010 cmp=com.android.cellbroadcastreceiver.module/com.android.cellbroadcastreceiver.CellBroadcastReceiver (has extras) }
+12-22 23:22:48.477  1054  1054 I Telephony: isRttCurrentlySupported -- regular acct, hasVoiceAvailability: false
+12-22 23:22:48.477  1054  1054 I Telephony:  isRttSupported: false
+12-22 23:22:48.477  1054  1054 I Telephony:  isRoaming: false
+12-22 23:22:48.477  1054  1054 I Telephony:  isOnWfc: false
+12-22 23:22:49.110  2335  2383 D ProfileInstaller: Installing profile for com.daftari.app
+12-22 23:22:49.944  1321  1321 I LatinIME: Timeout waiting for dictionary load
+12-22 23:22:51.854  2384  2390 I OMXClient: IOmx service obtained
+12-22 23:22:51.856   434   479 I OMXMaster: makeComponentInstance(OMX.google.h264.encoder) in android.hardwar process
+12-22 23:22:51.862  2384  2390 W OMXUtils: do not know color format 0x7f000789 = 2130708361
+12-22 23:22:51.862  2384  2390 I ACodec  : setupAVCEncoderParameters with [profile: Baseline] [level: Level41]
+12-22 23:22:51.862  2384  2390 I ACodec  : [OMX.google.h264.encoder] cannot encode color aspects. Ignoring.
+12-22 23:22:51.862  2384  2390 I ACodec  : [OMX.google.h264.encoder] cannot encode HDR static metadata. Ignoring.
+12-22 23:22:51.862  2384  2390 I ACodec  : setupVideoEncoder succeeded
+12-22 23:22:51.863  2384  2390 W OMXUtils: do not know color format 0x7f000789 = 2130708361
+12-22 23:22:51.863   434   434 E OMXNodeInstance: getConfig(0xec981190:google.h264.encoder, ConfigLatency(0x6f800005)) ERROR: Undefined(0x80001001)
+12-22 23:22:51.863   434   479 E OMXNodeInstance: getConfig(0xec981190:google.h264.encoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+12-22 23:22:51.950   434  2394 D GraphicBufferSource: setting dataspace: 0x104, acquired=0
+12-22 23:22:51.956   434  2394 D GraphicBufferSource: requesting color aspects (R:2(Limited), P:1(BT709_5), M:1(BT709_5), T:3(SMPTE170M))
+12-22 23:22:52.051   431   915 W ResourceManagerService: Ignoring request to add new resource entry with value <= 0
+12-22 23:22:52.053   434  2392 D SoftAVCEnc: Params width 1080 height 2400 level 50 colorFormat 0
+12-22 23:22:52.075  2384  2384 D MPEG4Writer: PreAllocation disabled. fallocate : Operation not supported on transport endpoint, 95
+12-22 23:22:52.107   159   159 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-22 23:22:52.108   434  2395 I Gralloc4: mapper 4.x is not supported
+12-22 23:22:52.123   434  2395 D HostConnection: createUnique: call
+12-22 23:22:52.125   434  2395 D HostConnection: HostConnection::get() New Host Connection established 0xec980400, tid 2395
+12-22 23:22:52.126   434  2395 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-22 23:22:52.126   434  2395 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f7ffe000 size 0x2000
+12-22 23:22:52.131   159   159 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.allocator@4.0::IAllocator/default in either framework or device manifest.
+12-22 23:22:52.131   434  2395 W Gralloc4: allocator 3.x is not supported
+12-22 23:22:52.133   298   323 D goldfish-address-space: claimShared: Ask to claim region [0x3f89e4000 0x3f93c8000]
+12-22 23:22:52.136   434  2395 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-22 23:22:52.143   434  2395 D GraphicBufferSource: got buffer with new dataSpace #104
+12-22 23:22:52.144   159   159 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-22 23:22:52.144  2384  2391 I Gralloc4: mapper 4.x is not supported
+12-22 23:22:52.147  2384  2391 D HostConnection: createUnique: call
+12-22 23:22:52.147  2384  2391 D HostConnection: HostConnection::get() New Host Connection established 0x7c7f40ef59d0, tid 2391
+12-22 23:22:52.148  2384  2391 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-22 23:22:52.148  2384  2391 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f7ffe000 size 0x2000
+12-22 23:22:52.156  2384  2391 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-22 23:22:52.159  2384  2390 D ACodec  : dataspace changed to 0x10c10000 (R:2(Limited), P:1(BT709_5), M:1(BT709_5), T:3(SMPTE170M)) (R:2(Limited), S:1(BT709), T:3(SMPTE_170M))
+12-22 23:22:52.175   298   323 D goldfish-address-space: claimShared: Ask to claim region [0x3fa379000 0x3fad5d000]
+12-22 23:22:52.208  2384  2384 D MPEG4Writer: fpathconf _PC_FILESIZEBITS:64
+12-22 23:22:52.208  2384  2384 D MPEG4Writer: File size limit set to 4503599627370495 bytes implicitly
+12-22 23:22:52.208  2384  2384 D MPEG4Writer: MP4WtrCtrlHlpLooper Started
+12-22 23:22:52.213  2384  2384 I MPEG4Writer: limits: 4503599627370495/0 bytes/us, bit rate: -1 bps and the estimated moov size 3192 bytes
+12-22 23:22:52.213  2384  2398 D MPEG4Writer: kWhatNoIOErrorSoFar
+12-22 23:22:52.271   298   323 D goldfish-address-space: claimShared: Ask to claim region [0x3fd3c8000 0x3fddac000]
+12-22 23:22:52.340   298   323 D goldfish-address-space: claimShared: Ask to claim region [0x3fddac000 0x3fe790000]
+12-22 23:22:52.806  2384  2399 I MPEG4Writer: setStartTimestampUs: 46584320
+12-22 23:22:52.806  2384  2399 I MPEG4Writer: Earliest track starting time: 46584320
+12-22 23:22:53.054   506   546 I ActivityManager: Killing 1292:com.android.cellbroadcastreceiver/u0a64 (adj 985): empty #17
+12-22 23:22:53.093   281   281 I Zygote  : Process 1292 exited due to signal 9 (Killed)
+12-22 23:22:53.099   506   549 I libprocessgroup: Successfully killed process cgroup uid 10064 pid 1292 in 45ms
+12-22 23:22:53.118  2335  2335 I DAFTARI_ADHAN: swap=1 main_ms=9 bytes=8294400 ready_bytes=0 at_ms=9238 prefetched=true
+12-22 23:22:53.698  2335  2371 I DAFTARI_ADHAN: decode slot=2 ms=578
+12-22 23:22:53.830   506   652 E WifiHealthMonitor:  Hit PackageManager exception
+12-22 23:22:53.830   506   652 E WifiHealthMonitor: android.content.pm.PackageManager$NameNotFoundException: com.google.android.wifi
+12-22 23:22:53.830   506   652 E WifiHealthMonitor: 	at android.app.ApplicationPackageManager.getPackageInfoAsUser(ApplicationPackageManager.java:206)
+12-22 23:22:53.830   506   652 E WifiHealthMonitor: 	at android.app.ApplicationPackageManager.getPackageInfo(ApplicationPackageManager.java:178)
+12-22 23:22:53.830   506   652 E WifiHealthMonitor: 	at com.android.server.wifi.WifiHealthMonitor.extractCurrentSoftwareBuildInfo(WifiHealthMonitor.java:545)
+12-22 23:22:53.830   506   652 E WifiHealthMonitor: 	at com.android.server.wifi.WifiHealthMonitor.postBootSwBuildCheck(WifiHealthMonitor.java:477)
+12-22 23:22:53.830   506   652 E WifiHealthMonitor: 	at com.android.server.wifi.WifiHealthMonitor.postBootDetectionHandler(WifiHealthMonitor.java:468)
+12-22 23:22:53.830   506   652 E WifiHealthMonitor: 	at com.android.server.wifi.WifiHealthMonitor.access$200(WifiHealthMonitor.java:70)
+12-22 23:22:53.830   506   652 E WifiHealthMonitor: 	at com.android.server.wifi.WifiHealthMonitor$2.onAlarm(WifiHealthMonitor.java:163)
+12-22 23:22:53.830   506   652 E WifiHealthMonitor: 	at android.app.AlarmManager$ListenerWrapper.run(AlarmManager.java:239)
+12-22 23:22:53.830   506   652 E WifiHealthMonitor: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-22 23:22:53.830   506   652 E WifiHealthMonitor: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-22 23:22:53.830   506   652 E WifiHealthMonitor: 	at android.os.Looper.loop(Looper.java:223)
+12-22 23:22:53.830   506   652 E WifiHealthMonitor: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-22 23:22:53.925   506  1017 D WifiNl80211Manager: Scan result ready event
+12-22 23:22:53.925   506  1017 D WifiNative: Scan result ready event
+12-22 23:22:56.734   506  1017 I ActivityManager: Killing 1988:com.android.quicksearchbox/u0a101 (adj 975): empty #17
+12-22 23:22:56.948   281   281 I Zygote  : Process 1988 exited due to signal 9 (Killed)
+12-22 23:22:56.949   506   549 I libprocessgroup: Successfully killed process cgroup uid 10101 pid 1988 in 214ms
+12-22 23:23:00.003   707   707 D KeyguardClockSwitch: Updating clock: 1123
+12-22 23:23:01.560   298   323 D goldfish-address-space: claimShared: Ask to claim region [0x3fe790000 0x3ff174000]
+12-22 23:23:01.810   159   159 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-22 23:23:01.810  2428  2428 I Gralloc4: mapper 4.x is not supported
+12-22 23:23:01.961  2428  2428 D HostConnection: createUnique: call
+12-22 23:23:01.962  2428  2428 D HostConnection: HostConnection::get() New Host Connection established 0x74cd8b8f7f90, tid 2428
+12-22 23:23:01.962  2428  2428 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-22 23:23:01.962  2428  2428 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f7ffe000 size 0x2000
+12-22 23:23:02.110  2428  2428 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-22 23:23:02.209  2335  2335 I DAFTARI_ADHAN: swap=2 main_ms=1 bytes=8294400 ready_bytes=0 at_ms=18338 prefetched=true
+12-22 23:23:02.766  2335  2371 I DAFTARI_ADHAN: decode slot=3 ms=555
+12-22 23:23:05.525   506   656 D ConnectivityService: handleLingerComplete for [100 CELLULAR]
+12-22 23:23:11.287  2335  2335 I DAFTARI_ADHAN: swap=3 main_ms=0 bytes=8294400 ready_bytes=0 at_ms=27416 prefetched=true
+12-22 23:23:11.760  2335  2371 I DAFTARI_ADHAN: decode slot=4 ms=472
+12-22 23:23:14.159  2384  2400 I MPEG4Writer: setStartTimestampUs: 46584320
+12-22 23:23:14.216   434  2452 W GraphicBufferSource: released unpopulated slots: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63]
+12-22 23:23:14.466   434  2392 F SimpleSoftOMXComponent: frameworks/av/media/libstagefright/omx/SimpleSoftOMXComponent.cpp:406 CHECK(mState == OMX_StateExecuting && mTargetState == mState) failed.
+12-22 23:23:14.467   274   274 I tombstoned: received crash request for pid 434
+--------- beginning of crash
+12-22 23:23:14.473   434  2392 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-22 23:23:14.473   434  2392 F DEBUG   : Build fingerprint: 'Android/sdk_phone_x86_64/generic_x86_64:11/RSR1.210722.013.A2/10067904:userdebug/test-keys'
+12-22 23:23:14.473   434  2392 F DEBUG   : Revision: '0'
+12-22 23:23:14.473   434  2392 F DEBUG   : ABI: 'x86'
+12-22 23:23:14.473   434  2392 F DEBUG   : Timestamp: 2026-12-22 23:23:14+0000
+12-22 23:23:14.473   434  2392 F DEBUG   : pid: 434, tid: 2392, name: omx@1.0-service  >>> media.codec <<<
+12-22 23:23:14.473   434  2392 F DEBUG   : uid: 1046
+12-22 23:23:14.473   434  2392 F DEBUG   : signal 6 (SIGABRT), code -1 (SI_QUEUE), fault addr --------
+12-22 23:23:14.474   434  2392 F DEBUG   : Abort message: 'frameworks/av/media/libstagefright/omx/SimpleSoftOMXComponent.cpp:406 CHECK(mState == OMX_StateExecuting && mTargetState == mState) failed.'
+12-22 23:23:14.474   434  2392 F DEBUG   :     eax 00000000  ebx 000001b2  ecx 00000958  edx 00000006
+12-22 23:23:14.474   434  2392 F DEBUG   :     edi edc9a23e  esi ea7d99d0
+12-22 23:23:14.474   434  2392 F DEBUG   :     ebp eee6ab80  esp ea7d9978  eip eee6ab89
+12-22 23:23:14.478   434  2392 F DEBUG   : 
+12-22 23:23:14.478   434  2392 F DEBUG   : backtrace:
+12-22 23:23:14.478   434  2392 F DEBUG   :       #00 pc 00000b89  [vdso] (__kernel_vsyscall+9)
+12-22 23:23:14.478   434  2392 F DEBUG   :       #01 pc 0005ae08  /apex/com.android.runtime/lib/bionic/libc.so (syscall+40) (BuildId: 57f4eb5e1df9fa8bd21032ad6be9823f)
+12-22 23:23:14.478   434  2392 F DEBUG   :       #02 pc 00076501  /apex/com.android.runtime/lib/bionic/libc.so (abort+209) (BuildId: 57f4eb5e1df9fa8bd21032ad6be9823f)
+12-22 23:23:14.478   434  2392 F DEBUG   :       #03 pc 00006245  /system/lib/liblog.so (__android_log_default_aborter+37) (BuildId: 05acd4eb10931d6a65d43f7a90f783cd)
+12-22 23:23:14.478   434  2392 F DEBUG   :       #04 pc 00006d8d  /system/lib/liblog.so (__android_log_assert+253) (BuildId: 05acd4eb10931d6a65d43f7a90f783cd)
+12-22 23:23:14.478   434  2392 F DEBUG   :       #05 pc 0000a758  /vendor/lib/libstagefright_softomx.so (android::SimpleSoftOMXComponent::onMessageReceived(android::sp<android::AMessage> const&)+1288) (BuildId: 970f9070a8bb65cc4f6faa8a19e7c795)
+12-22 23:23:14.478   434  2392 F DEBUG   :       #06 pc 0000a1bc  /vendor/lib/libstagefright_softomx.so (android::AHandlerReflector<android::SimpleSoftOMXComponent>::onMessageReceived(android::sp<android::AMessage> const&)+140) (BuildId: 970f9070a8bb65cc4f6faa8a19e7c795)
+12-22 23:23:14.478   434  2392 F DEBUG   :       #07 pc 00014453  /apex/com.android.vndk.v30/lib/libstagefright_foundation.so (android::AHandler::deliverMessage(android::sp<android::AMessage> const&)+51) (BuildId: f1f5e9736669493aa5f07f143ea70ead)
+12-22 23:23:14.478   434  2392 F DEBUG   :       #08 pc 00018752  /apex/com.android.vndk.v30/lib/libstagefright_foundation.so (android::AMessage::deliver()+130) (BuildId: f1f5e9736669493aa5f07f143ea70ead)
+12-22 23:23:14.478   434  2392 F DEBUG   :       #09 pc 0001503e  /apex/com.android.vndk.v30/lib/libstagefright_foundation.so (android::ALooper::loop()+718) (BuildId: f1f5e9736669493aa5f07f143ea70ead)
+12-22 23:23:14.478   434  2392 F DEBUG   :       #10 pc 00015b93  /apex/com.android.vndk.v30/lib/libstagefright_foundation.so (android::ALooper::LooperThread::threadLoop()+35) (BuildId: f1f5e9736669493aa5f07f143ea70ead)
+12-22 23:23:14.479   434  2392 F DEBUG   :       #11 pc 000150b3  /apex/com.android.vndk.v30/lib/libutils.so (android::Thread::_threadLoop(void*)+275) (BuildId: c0b55056a8d9ff1fd98c30009aff1f93)
+12-22 23:23:14.479   434  2392 F DEBUG   :       #12 pc 000147d9  /apex/com.android.vndk.v30/lib/libutils.so (thread_data_t::trampoline(thread_data_t const*)+457) (BuildId: c0b55056a8d9ff1fd98c30009aff1f93)
+12-22 23:23:14.479   434  2392 F DEBUG   :       #13 pc 000e42c4  /apex/com.android.runtime/lib/bionic/libc.so (__pthread_start(void*)+100) (BuildId: 57f4eb5e1df9fa8bd21032ad6be9823f)
+12-22 23:23:14.479   434  2392 F DEBUG   :       #14 pc 000785f7  /apex/com.android.runtime/lib/bionic/libc.so (__start_thread+71) (BuildId: 57f4eb5e1df9fa8bd21032ad6be9823f)
+12-22 23:23:14.566   274   274 E tombstoned: Tombstone written to: /data/tombstones/tombstone_00
+12-22 23:23:14.617   506   555 I BootReceiver: Copying /data/tombstones/tombstone_00 to DropBox (SYSTEM_TOMBSTONE)
+12-22 23:23:14.617   506   555 I DropBoxManagerService: add tag=SYSTEM_TOMBSTONE isTagEnabled=true flags=0x2
+12-22 23:23:14.887     0     0 I binder  : release 434:2395 transaction 76587 in, still active
+12-22 23:23:14.893     0     0 I init    : Service 'vendor.media.omx' (pid 434) received signal 6
+12-22 23:23:14.911     0     0 I init    : Sending signal 9 to service 'vendor.media.omx' (pid 434) process group...
+12-22 23:23:14.917     0     0 I libprocessgroup: Successfully killed process cgroup uid 1046 pid 434 in 0ms
+12-22 23:23:14.921     0     0 I init    : starting service 'vendor.media.omx'...
+12-22 23:23:14.926     0     0 I binder  : send failed reply for transaction 76587 to 2384:2390
+12-22 23:23:14.711  2384  2390 E ACodec  : signalError(omxError 0x80001001, internalError -2147483646)
+12-22 23:23:14.711  2384  2388 E MediaCodec: Codec reported err 0x80000002, actionCode 0, while in state 9
+12-22 23:23:14.711  2384  2384 D MPEG4Writer: reset()
+12-22 23:23:14.711  2384  2384 D MPEG4Writer: Video track stopping. Stop source
+12-22 23:23:14.711  2384  2384 D MPEG4Writer: Video track source stopping
+12-22 23:23:14.711  2384  2384 D MPEG4Writer: Video track source stopped
+12-22 23:23:14.711  2384  2399 V MediaWriter: Track event err/info msg:101, trackId:1, type:1000,val:-1011
+12-22 23:23:14.711  2384  2399 I MPEG4Writer: Received total/0-length (71/0) buffers and encoded 71 frames. - Video
+12-22 23:23:14.712  2384  2400 V MediaWriter: Track event err/info msg:101, trackId:2, type:1000,val:-1011
+12-22 23:23:14.712  2384  2400 W MPEG4Writer: 0-duration samples found: 1
+12-22 23:23:14.712  2384  2400 I MPEG4Writer: Received total/0-length (1/0) buffers and encoded 1 frames. - Metadata
+12-22 23:23:14.717  2384  2384 D MPEG4Writer: Video track stopped. Status:0. Stop source
+12-22 23:23:14.717  2384  2384 D MPEG4Writer: Metadata track stopping. Stop source
+12-22 23:23:14.717  2384  2384 D MPEG4Writer: Metadata track source stopping
+12-22 23:23:14.717  2384  2384 D MPEG4Writer: Metadata track source stopped
+12-22 23:23:14.748  2384  2384 D MPEG4Writer: Metadata track stopped. Status:0. Stop source
+12-22 23:23:14.748  2384  2384 D MPEG4Writer: Duration from tracks range is [0, 21775611] us
+12-22 23:23:14.748  2384  2397 D MPEG4Writer: 0 chunks are written in the last batch
+12-22 23:23:14.748  2384  2384 D MPEG4Writer: WriterThread stopped. Status:0
+12-22 23:23:14.748  2384  2384 I MPEG4Writer: Adjust the moov start time from 46584320 us -> 46584320 us
+12-22 23:23:14.748  2384  2384 I MPEG4Writer: MOOV atom was written to the file
+12-22 23:23:14.748  2384  2384 D MPEG4Writer: release()
+12-22 23:23:14.758  2384  2390 E ACodec  : OMX/mediaserver died, signalling error!
+12-22 23:23:14.758  2384  2390 E ACodec  : signalError(omxError 0x8000100d, internalError -32)
+12-22 23:23:14.758  2384  2388 E MediaCodec: Codec reported err 0xffffffe0, actionCode 0, while in state 9
+12-22 23:23:14.758  2384  2388 E AMessage: trying to post a duplicate reply
+12-22 23:23:14.837  2384  2384 D MPEG4Writer: MP4WtrCtrlHlpLooper stopped
+12-22 23:23:14.837  2384  2384 D MPEG4Writer: Top 5 write durations(microseconds): #1:36 #2:37 #3:57 #4:5360 #5:7534
+12-22 23:23:14.840  2479  2479 I android.hardware.media.omx@1.0-service: mediacodecservice starting
+12-22 23:23:14.885  2479  2479 W android.hardware.media.omx@1.0-service: Could not read additional policy file '/vendor/etc/seccomp_policy/mediacodec.policy'
+12-22 23:23:14.885  2479  2479 W android.hardware.media.omx@1.0-service: libminijail[2479]: failed to get path of fd 4: No such file or directory
+12-22 23:23:14.885  2479  2479 W android.hardware.media.omx@1.0-service: libminijail[2479]: allowing syscall: socketcall
+12-22 23:23:14.885  2479  2479 W android.hardware.media.omx@1.0-service: libminijail[2479]: allowing syscall: writev
+12-22 23:23:14.885  2479  2479 W android.hardware.media.omx@1.0-service: libminijail[2479]: allowing syscall: fcntl64
+12-22 23:23:14.885  2479  2479 W android.hardware.media.omx@1.0-service: libminijail[2479]: allowing syscall: clock_gettime
+12-22 23:23:14.885  2479  2479 W android.hardware.media.omx@1.0-service: libminijail[2479]: compile_file: <fd>(34): nonexistent syscall 'newfstatat'
+12-22 23:23:14.887  2479  2479 W android.hardware.media.omx@1.0-service: libminijail[2479]: logging seccomp filter failures
+12-22 23:23:14.888  2479  2479 D GoldfishOMXPlugin: called createOMXPlugin for Goldfish
+12-22 23:23:14.891  2479  2479 D GoldfishOMXPlugin: useAndroidGoldfishComponentInstance 73 found prop ro.kernel.qemu.hwcodec.vpxdec val 2
+12-22 23:23:14.891  2479  2479 D GoldfishOMXPlugin: found and use kComponents[i].name OMX.android.goldfish.vp8.decoder
+12-22 23:23:14.891  2479  2479 D GoldfishOMXPlugin: useAndroidGoldfishComponentInstance 73 found prop ro.kernel.qemu.hwcodec.vpxdec val 2
+12-22 23:23:14.891  2479  2479 D GoldfishOMXPlugin: found and use kComponents[i].name OMX.android.goldfish.vp9.decoder
+12-22 23:23:14.891  2479  2479 D GoldfishOMXPlugin: useAndroidGoldfishComponentInstance 73 found prop ro.kernel.qemu.hwcodec.avcdec val 2
+12-22 23:23:14.891  2479  2479 D GoldfishOMXPlugin: found and use kComponents[i].name OMX.android.goldfish.h264.decoder
+12-22 23:23:14.891  2479  2479 D GoldfishOMXPlugin: enumerate OMX.android.goldfish.vp8.decoder component
+12-22 23:23:14.891  2479  2479 D GoldfishOMXPlugin: enumerate OMX.android.goldfish.vp9.decoder component
+12-22 23:23:14.891  2479  2479 D GoldfishOMXPlugin: enumerate OMX.android.goldfish.h264.decoder component
+12-22 23:23:14.891  2479  2479 I SoftOMXPlugin: createOMXPlugin
+12-22 23:23:14.891  2479  2479 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs.xml...
+12-22 23:23:14.892  2479  2479 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 85 of /vendor/etc/media_codecs.xml
+12-22 23:23:14.892  2479  2479 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 88 of /vendor/etc/media_codecs.xml
+12-22 23:23:14.892  2479  2479 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 91 of /vendor/etc/media_codecs.xml
+12-22 23:23:14.892  2479  2479 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_google_audio.xml...
+12-22 23:23:14.892  2479  2479 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_google_telephony.xml...
+12-22 23:23:14.892  2479  2479 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_google_video.xml...
+12-22 23:23:14.893  2479  2479 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_performance.xml...
+12-22 23:23:14.894  2479  2479 D MediaCodecsXmlParser: Cannot find /data/misc/media/media_codecs_profiling_results.xml
+12-22 23:23:14.917  2479  2479 I HidlServiceManagement: Registered android.hardware.media.omx@1.0::IOmx/default (start delay of 219ms)
+12-22 23:23:14.917  2479  2479 I HidlServiceManagement: Removing namespace from process name android.hardware.media.omx@1.0-service to omx@1.0-service.
+12-22 23:23:14.917  2479  2479 I android.hardware.media.omx@1.0-service: IOmx HAL service created.
+12-22 23:23:14.917  2479  2479 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs.xml...
+12-22 23:23:14.918  2479  2479 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 85 of /vendor/etc/media_codecs.xml
+12-22 23:23:14.918  2479  2479 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 88 of /vendor/etc/media_codecs.xml
+12-22 23:23:14.918  2479  2479 D MediaCodecsXmlParser: Ignoring unrecognized tag <MediaCodec> at line 91 of /vendor/etc/media_codecs.xml
+12-22 23:23:14.918  2479  2479 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_google_audio.xml...
+12-22 23:23:14.918  2479  2479 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_google_telephony.xml...
+12-22 23:23:14.918  2479  2479 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_google_video.xml...
+12-22 23:23:14.922  2479  2479 D MediaCodecsXmlParser: parsing /vendor/etc/media_codecs_performance.xml...
+12-22 23:23:14.923  2479  2479 D MediaCodecsXmlParser: Cannot find /data/misc/media/media_codecs_profiling_results.xml
+12-22 23:23:14.923  2479  2479 I HidlServiceManagement: Registered android.hardware.media.omx@1.0::IOmxStore/default (start delay of 225ms)
+12-22 23:23:14.923  2479  2479 I HidlServiceManagement: Removing namespace from process name android.hardware.media.omx@1.0-service to omx@1.0-service.
+12-22 23:23:14.927   506  1017 I ActivityManager: Killing 2070:com.android.camera2/u0a110 (adj 985): empty #17
+12-22 23:23:14.930   506  1017 I ActivityManager: Killing 2046:com.android.calendar/u0a109 (adj 985): empty #18
+12-22 23:23:14.931  2384  2384 D ScreenRecord: success
+12-22 23:23:14.931  2384  2384 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-22 23:23:14.932  2384  2384 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-22 23:23:14.939   281   281 I Zygote  : Process 2070 exited due to signal 9 (Killed)
+12-22 23:23:14.940   281   281 I Zygote  : Process 2046 exited due to signal 9 (Killed)
+12-22 23:23:14.952  2384  2384 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+12-22 23:23:14.972   506   549 I libprocessgroup: Successfully killed process cgroup uid 10110 pid 2070 in 41ms
+12-22 23:23:14.972   506   549 I libprocessgroup: Successfully killed process cgroup uid 10109 pid 2046 in 0ms
+12-22 23:23:14.994  1449  1987 I MediaProvider: Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///sdcard/adhan.mp4 flg=0x1400010 cmp=com.android.providers.media.module/com.android.providers.media.MediaService }
+12-22 23:23:15.025  1449  1987 W ModernMediaScanner: Failed to visit /sdcard/adhan.mp4: java.nio.file.AccessDeniedException: /sdcard/adhan.mp4
+12-22 23:23:15.028  1449  1987 I MediaProvider: Scanned internal due to REASON_DEMAND, found 0 items in 4ms, 0 inserts 0 updates 0 deletes
+12-22 23:23:15.029  1449  1987 I MediaProvider: End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///sdcard/adhan.mp4 flg=0x1400010 cmp=com.android.providers.media.module/com.android.providers.media.MediaService }
+12-22 23:23:14.992  1449  1449 W com.android.providers.media.module: type=1400 audit(0.0:33): avc: denied { read } for comm=4173796E635461736B202331 name="primary" dev="tmpfs" ino=27587 scontext=u:r:mediaprovider_app:s0:c128,c256,c512,c768 tcontext=u:object_r:mnt_pass_through_file:s0 tclass=lnk_file permissive=0 app=com.android.providers.media.module
+12-22 23:23:18.760     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=300000 cc=10 chg=a
+12-22 23:23:15.024  1449  1449 I chatty  : uid=10128(com.android.providers.media.module) identical 4 lines
+12-22 23:23:15.024  1449  1449 W com.android.providers.media.module: type=1400 audit(0.0:38): avc: denied { read } for comm=4173796E635461736B202331 name="primary" dev="tmpfs" ino=27587 scontext=u:r:mediaprovider_app:s0:c128,c256,c512,c768 tcontext=u:object_r:mnt_pass_through_file:s0 tclass=lnk_file permissive=0 app=com.android.providers.media.module
+12-22 23:23:19.840   462   462 E netmgr  : qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:network' service: Invalid argument
+12-22 23:23:19.840   462   462 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+12-22 23:23:19.876   473   473 E wifi_forwarder: qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:wififorward' service: Invalid argument
+12-22 23:23:19.876   473   473 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+12-22 23:23:20.342  2335  2335 I DAFTARI_ADHAN: swap=4 main_ms=1 bytes=8294400 ready_bytes=0 at_ms=36471 prefetched=true
+12-22 23:23:20.367  2335  2371 I DAFTARI_ADHAN: decode slot=5 ms=23
+12-22 23:23:23.909   298   323 D goldfish-address-space: claimShared: Ask to claim region [0x3fa379000 0x3fad5d000]
+12-22 23:23:23.921   159   159 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-22 23:23:23.922  2490  2490 I Gralloc4: mapper 4.x is not supported
+12-22 23:23:23.930  2490  2490 D HostConnection: createUnique: call
+12-22 23:23:23.934  2490  2490 D HostConnection: HostConnection::get() New Host Connection established 0x7f4c2e32c490, tid 2490
+12-22 23:23:23.934  2490  2490 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-22 23:23:23.934  2490  2490 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f7ffe000 size 0x2000
+12-22 23:23:24.032  2490  2490 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-22 23:23:25.850   506  2492 I system_server: The ClassLoaderContext is a special shared library.
+12-22 23:23:25.874   506  2492 I chatty  : uid=1000(system) BackgroundDexOp identical 10 lines
+12-22 23:23:25.875   506  2492 I system_server: The ClassLoaderContext is a special shared library.
+12-22 23:23:25.876   506  1017 D WifiNl80211Manager: Scan result ready event
+12-22 23:23:25.876   506  1017 D WifiNative: Scan result ready event
+12-22 23:23:25.877   506  2492 I system_server: The ClassLoaderContext is a special shared library.
+12-22 23:23:25.975   506  2492 I chatty  : uid=1000(system) BackgroundDexOp identical 6 lines
+12-22 23:23:25.976   506  2492 I system_server: The ClassLoaderContext is a special shared library.
+12-22 23:23:25.992   423   579 V installd: DexInv: --- BEGIN '/apex/com.android.os.statsd/javalib/service-statsd.jar' ---
+12-22 23:23:26.562  2493  2493 W dex2oat32: Unexpected CPU variant for X86 using defaults: x86_64
+12-22 23:23:26.639  2493  2493 I dex2oat32: /apex/com.android.art/bin/dex2oat32 --input-vdex-fd=-1 --output-vdex-fd=9 --updatable-bcp-packages-file=/system/etc/updatable-bcp-packages.txt --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=verify --classpath-dir=/apex/com.android.os.statsd/javalib --class-loader-context=PCL[];PCL[/system/framework/com.android.location.provider.jar:/system/framework/services.jar:/system/framework/ethernet-service.jar:/apex/com.android.permission/javalib/service-permission.jar:/apex/com.android.wifi/javalib/service-wifi.jar:/apex/com.android.ipsec/javalib/android.net.ipsec.ike.jar] --generate-mini-debug-info --compact-dex-level=none --compilation-reason=boot
+12-22 23:23:26.650  2493  2493 I dex2oat32: setting boot class path to /apex/com.android.art/javalib/core-oj.jar:/apex/com.android.art/javalib/core-libart.jar:/apex/com.android.art/javalib/core-icu4j.jar:/apex/com.android.art/javalib/okhttp.jar:/apex/com.android.art/javalib/bouncycastle.jar:/apex/com.android.art/javalib/apache-xml.jar:/system/framework/framework.jar:/system/framework/ext.jar:/system/framework/telephony-common.jar:/system/framework/voip-common.jar:/system/framework/ims-common.jar:/system/framework/framework-atb-backward-compatibility.jar
+12-22 23:23:27.231  2493  2493 I dex2oat32: dex2oat took 672.959ms (53.451ms cpu) (threads: 2) arena alloc=0B (0B) java alloc=33KB (34600B) native alloc=1006KB (1030256B) free=1501KB (1537152B)
+12-22 23:23:27.240   423   579 V installd: DexInv: --- END '/apex/com.android.os.statsd/javalib/service-statsd.jar' (success) ---
+12-22 23:23:27.241   506  2492 I system_server: The ClassLoaderContext is a special shared library.
+12-22 23:23:27.605   506  2492 I chatty  : uid=1000(system) BackgroundDexOp identical 52 lines
+12-22 23:23:27.611   506  2492 I system_server: The ClassLoaderContext is a special shared library.
+12-22 23:23:27.613   506  2492 I PackageDexOptimizer: Running dexopt (dexoptNeeded=1) on: /data/app/~~kZmJLy3gPdDU2tJ-RJ-07A==/com.daftari.app-JFlIJQx6NwfdhSk-745qug==/base.apk pkg=com.daftari.app isa=x86_64 dexoptFlags=boot_complete,debuggable,public,enable_hidden_api_checks targetFilter=verify oatDir=/data/app/~~kZmJLy3gPdDU2tJ-RJ-07A==/com.daftari.app-JFlIJQx6NwfdhSk-745qug==/oat classLoaderContext=PCL[]{}
+12-22 23:23:27.614   423   579 V installd: DexInv: --- BEGIN '/data/app/~~kZmJLy3gPdDU2tJ-RJ-07A==/com.daftari.app-JFlIJQx6NwfdhSk-745qug==/base.apk' ---
+12-22 23:23:27.688  2497  2497 W dex2oat32: Unexpected CPU variant for X86 using defaults: x86_64
+12-22 23:23:27.688  2497  2497 I dex2oat32: /apex/com.android.art/bin/dex2oat32 --input-vdex-fd=-1 --output-vdex-fd=9 --updatable-bcp-packages-file=/system/etc/updatable-bcp-packages.txt --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=verify --debuggable --classpath-dir=/data/app/~~kZmJLy3gPdDU2tJ-RJ-07A==/com.daftari.app-JFlIJQx6NwfdhSk-745qug== --class-loader-context=PCL[]{} --generate-mini-debug-info --compact-dex-level=none --compilation-reason=boot
+12-22 23:23:27.690  2497  2497 I dex2oat32: setting boot class path to /apex/com.android.art/javalib/core-oj.jar:/apex/com.android.art/javalib/core-libart.jar:/apex/com.android.art/javalib/core-icu4j.jar:/apex/com.android.art/javalib/okhttp.jar:/apex/com.android.art/javalib/bouncycastle.jar:/apex/com.android.art/javalib/apache-xml.jar:/system/framework/framework.jar:/system/framework/ext.jar:/system/framework/telephony-common.jar:/system/framework/voip-common.jar:/system/framework/ims-common.jar:/system/framework/framework-atb-backward-compatibility.jar
+12-22 23:23:28.143  2335  2354 I com.daftari.ap: Explicit concurrent copying GC freed 4424(152KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2734KB/5469KB, paused 9us total 4.789ms
+12-22 23:23:28.699     0     0 D logd    : logdr: UID=0 GID=0 PID=2507 n tail=0 logMask=99 pid=0 start=0ns timeout=0ns
