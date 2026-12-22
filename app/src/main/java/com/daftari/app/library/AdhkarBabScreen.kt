@@ -142,6 +142,14 @@ class AdhkarBabScreen : Fragment() {
         }
         group?.entries?.forEachIndexed { idx, e ->
             val card = Ui.card(ctx)
+            // ٢٢ ديسمبر ٢٠٢٦ — **زرار التشغيل: بيظهر بس لو الذكر له مقطع مسجّل بمصدره.**
+            // اللي مالهوش مقطع (٢٥ من ١٠٩) **مفيش له زرار خالص** — لا معطّل ولا رسالة خطأ
+            // (قرار صاحب المشروع). والربط من البيانات: `adhkar_id` في `sounds/sounds.json`.
+            try {
+                if (AdhkarAudio.hasClip(ctx, e.id)) {
+                    card.addView(playRow(ctx, e.id))
+                }
+            } catch (x: Throwable) { CrashGuard.log(x) }
             // ٢٠ ديسمبر ٢٠٢٦ (قاعدة صاحب التطبيق) — متنه آية؟ يتعرض كآية: ترويسة سورة/آية،
             // والنص من `quran.db` بتشكيله مش من نص الذكر، والإحالة الحديثية «مرجع تفسير» تحته.
             val quranText = if (e.quranSurah > 0 && e.quranFrom > 0) {
@@ -480,6 +488,63 @@ class AdhkarBabScreen : Fragment() {
      * لو المتن فيه مقطع قرآني (`quran_spans`)، المقطع بيتعرض من `quran.db` بتشكيله وبرقم
      * سورته وآياته في ترويسة، والباقي نص ذكر عادي. النص المخزّن مش بيتعرض مكان الآية.
      */
+    /**
+     * ٢٢ ديسمبر ٢٠٢٦ — صف التشغيل. **MediaPlayer واحد** في الشاشة كلها (جوّه `AdhkarAudio`)،
+     * فأي ذكر تاني بيتشغّل بيوقف اللي قبله، والخروج من الشاشة بيوقّفه.
+     * الصوت المختار من البيانات: الدخين لو موجود، وإلا أول صوت متاح.
+     */
+    private fun playRow(ctx: android.content.Context, adhkarId: String): LinearLayout {
+        val clip = AdhkarAudio.clipFor(ctx, adhkarId)
+        val row = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(0, 0, 0, dp(6))
+        }
+        val btn = TextView(ctx).apply {
+            text = "\u25B6 تشغيل"
+            textSize = 12.5f
+            gravity = Gravity.CENTER
+            setTextColor(ctx.resources.getColor(R.color.cream, null))
+            setPadding(dp(12), dp(6), dp(12), dp(6))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(9).toFloat()
+                setColor(ctx.resources.getColor(R.color.accent, null))
+            }
+            contentDescription = "تشغيل صوت الذكر" + (clip?.voice?.let { " — " + it } ?: "")
+            isClickable = true
+            setOnClickListener {
+                try {
+                    if (AdhkarAudio.playingId() == adhkarId) {
+                        AdhkarAudio.stop()
+                        text = "\u25B6 تشغيل"
+                    } else {
+                        val ok = AdhkarAudio.play(ctx, adhkarId)
+                        text = if (ok) "\u25A0 إيقاف" else "\u25B6 تشغيل"
+                    }
+                } catch (x: Throwable) { CrashGuard.log(x) }
+            }
+        }
+        row.addView(btn)
+        if (clip != null) {
+            row.addView(TextView(ctx).apply {
+                text = clip.voice
+                textSize = 11f
+                gravity = Gravity.RIGHT
+                setTextColor(ctx.resources.getColor(R.color.gold_text, null))
+                setPadding(dp(8), 0, 0, 0)
+                layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+            })
+        }
+        return row
+    }
+
+    override fun onDestroyView() {
+        // القاعدة: المشغّل بيتوقف لما تخرج من الشاشة.
+        try { AdhkarAudio.stop() } catch (e: Throwable) { CrashGuard.log(e) }
+        super.onDestroyView()
+    }
+
     private fun addMatn(card: LinearLayout, ctx: android.content.Context, e: com.daftari.app.library.Adhkar2.Entry, quranText: String) {
         if (e.quranSpans.isEmpty()) {
             card.addView(matnView(ctx, if (quranText.isNotBlank()) quranText else e.displayText, true))

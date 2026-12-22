@@ -65,7 +65,13 @@ class S58Live : Fragment() {
 }
 
 /** الحديث: المحتوى في مخزن، مش في الشاشة. */
-data class Hadith(val book: String, val chapter: String, val number: Int, val text: String, val narrator: String, val takhreej: String)
+/**
+ * ٢٢ ديسمبر ٢٠٢٦ — `kind` = نوع المتن لما ميبقاش حديثًا نبويًا (`مقطوع` مثلًا).
+ * سببه: النسائي ٣٩٣٨ **قول تابعي مش قول النبي ﷺ**، وعرضه في نفس القائمة بلا تمييز
+ * بيخلي القارئ يفهمه غلط. قرار صاحب المشروع: «ده كلام ديني مش تنسيق.»
+ * المصدر: `daftari-data/hadith/nasai_36.json` · الحقل `kinds` · المفتاح `"3938"`.
+ */
+data class Hadith(val book: String, val chapter: String, val number: Int, val text: String, val narrator: String, val takhreej: String, val kind: String = "")
 interface HadithSource {
     fun get(book: String, index: Int): Hadith?
     /** (مفتاح الحزمة، العنوان العربي) — الشاشة بتبني منها التابات، مش من أسماء مكتوبة في الكود. */
@@ -114,11 +120,36 @@ class FileHadith(private val ctx: Context) : HadithSource {
         return out
     }
     // **جسم بلوك مش تعبيري:** `return` جوه `= try { … }` مش مسموح في كوتلن.
-    override fun total(book: String): Int {
-        return try {
-            val secs = idx?.optJSONObject(book)?.optJSONArray("sections") ?: return 0
+    //
+    // ٢٢ ديسمبر ٢٠٢٦ — **العدّاد بيعدّ اللي محمّل، مش اللي مكتوب في الفهرس.**
+    // قرار صاحب المشروع: «ممنوع يعرض رقم أكبر من اللي موجود فعلًا… الرقم اللي المستخدم
+    // بيشوفه لازم يكون حقيقة الشاشة، مش حقيقة الملف.»
+    // والحقيقة المقيسة على الحزمة: النسائي الفهرس بيقول ٥٧٦٠ والـ`items` فيها ٥٨١٤
+    // (لأن `nasai_36.json` الفهرس بيقول ٢٧ والملف فيه ٨١) — فالعدّاد القديم كان بيوري
+    // رقم أصغر من الموجود. بيعدّ من `items.length()` في كل ملف باب، وبيطبع الاتنين
+    // عشان الجولة تقيس الفرق.
+    private val totals = HashMap<String, Int>()
+    override fun total(book: String): Int = totals.getOrPut(book) {
+        try {
+            val secs = idx?.optJSONObject(book)?.optJSONArray("sections") ?: return@getOrPut 0
             var n = 0
-            for (i in 0 until secs.length()) n += secs.getJSONObject(i).optInt("count")
+            var idxSum = 0
+            // ٢٢ ديسمبر ٢٠٢٦ — **ملف واحد ممكن يخدم أكتر من قسم، فما يتعدّش مرتين.**
+            // المقيس: `nasai_36.json` بيخدم القسم ٣٦ (٨١ حديثًا) والقسم ٣٧ (٢٧) — عدّ
+            // الملف مرتين بيطلع ٥٨١٤ بدل ٥٧٦٠. العدّ بيتحسب لكل ملف مرة واحدة.
+            val seen = HashSet<String>()
+            for (i in 0 until secs.length()) {
+                val s = secs.getJSONObject(i)
+                idxSum += s.optInt("count")
+                val f = s.optString("file")
+                if (f.isBlank() || !seen.add(f)) continue
+                n += try {
+                    val arr = JSONObject(ctx.assets.open(f).bufferedReader(Charsets.UTF_8).use { it.readText() })
+                    arr.optJSONArray("items")?.length() ?: 0
+                } catch (e: Throwable) { CrashGuard.log(e); 0 }
+            }
+            android.util.Log.i("DAFTARI", "DAFTARI_HADITH_TOTAL book=" + book +
+                " index_sum=" + idxSum + " counted=" + n + " diff=" + (n - idxSum))
             n
         } catch (e: Throwable) { CrashGuard.log(e); 0 }
     }
@@ -164,7 +195,9 @@ class FileHadith(private val ctx: Context) : HadithSource {
                 number = num,
                 text = p.optString(1),
                 narrator = "",
-                takhreej = takhreej
+                takhreej = takhreej,
+                // ٢٢ ديسمبر ٢٠٢٦ — نوع المتن من البيانات (`kinds`)، مش مخمّن في الكود.
+                kind = arr.optJSONObject("kinds")?.optString(num.toString()).orEmpty()
             )
         } catch (e: Throwable) { CrashGuard.log(e); null }
     }
@@ -242,6 +275,16 @@ class S42Live : Fragment() {
                 if (h.chapter.isNotBlank() && h.chapter != lastChapter) {
                     lastChapter = h.chapter
                     col.addView(B2.section(ctx, h.chapter, "حديث " + Ar.n(h.number)))
+                }
+                // ٢٢ ديسمبر ٢٠٢٦ — **شارة النوع قبل المتن.** حديث ٣٩٣٨ (النسائي) قول
+                // تابعي «مقطوع»، وعرضه في نفس القائمة بلا تمييز بيخلي القارئ يفهمه
+                // كأنه قول النبي ﷺ. الشارة بتتكتب من البيانات، وبتختفي لو `kind` فاضي.
+                if (h.kind.isNotBlank()) {
+                    col.addView(B2.t(ctx, "\u26A0 " + h.kind + " — " + (if (h.kind == "مقطوع") "قول تابعي، مش حديث نبوي" else "مش حديث نبوي"),
+                        11f, B2.SUB).apply {
+                        setPadding(B2.dp(ctx, 14), B2.dp(ctx, 2), B2.dp(ctx, 14), B2.dp(ctx, 4))
+                        includeFontPadding = true
+                    })
                 }
                 val card = B2.card(ctx, 12, 12, 14)
                 card.addView(B2.quran(ctx, h.text, 15f))

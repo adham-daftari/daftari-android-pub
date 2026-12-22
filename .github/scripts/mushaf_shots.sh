@@ -608,6 +608,45 @@ echo "SHOT_VERIFIED=YES commit=$(head -1 "$OUT/SHOT_COMMIT.txt")"
 # `hisn-ch-045` «دُعَاءُ طَرْدِ الشَّيطَانِ وَوَاسْوِسِهِ» فيه صفر أذكار في المصدر (تعليمات بس)،
 # والملف فيه `note` و`links` لثلاثة أبواب. المطلوب: الشاشة تعرض الشرح واللينكات، وتقول
 # «ملاحظة» مش «٠ ذكر». الحارس بيفتح الباب ويقرا الشجرة — والعين على اللقطة.
+# ٢٢ ديسمبر ٢٠٢٦ — **حوار الرواية: قياس إلزامي.**
+# `MushafFragment.kt:1213` بيطبع `DAFTARI_RIWAYAH rows=… shown=… hidden=…` بس ولا جولة
+# فتحت الحوار وهي بتسجّل logcat، فالسطر ده مالمقاسش ولا مرة (طلب المدير ٤:٣٥م).
+# المسار موجود في الكود: `--es pick riwayah` بيفتح المنتقي مباشرة.
+echo "=== ١٠) حوار الرواية: كم رواية معروضة وكم مخفية ==="
+adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
+adb logcat -c >/dev/null 2>&1
+adb shell am start -n com.daftari.app/.MainActivity --es route MushafFragment --es pick riwayah >/dev/null 2>&1
+sleep 14
+adb exec-out screencap -p > "$OUT/riwayah-dialog.png"
+dump_ui "$OUT/riwayah-dialog.xml"
+adb logcat -d > "$OUT/riwayah-logcat.txt" 2>/dev/null
+grep "DAFTARI_RIWAYAH" "$OUT/riwayah-logcat.txt" | tail -3
+python3 .github/scripts/check_riwayah_dialog.py "$OUT/riwayah-logcat.txt" "$OUT/riwayah-dialog.xml"
+
+echo "=== ١١) عدّاد الحديث (الترمذي): الرقم المعروض = عدد السجلات المحمّلة ==="
+adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
+adb logcat -c >/dev/null 2>&1
+adb shell am start -n com.daftari.app/.MainActivity --es route S42Live --es book tirmidhi >/dev/null 2>&1
+sleep 12
+dump_ui "$OUT/hadith-tirmidhi-counter.xml"
+adb logcat -d 2>/dev/null | grep "DAFTARI_HADITH_TOTAL" | tail -2
+python3 - "$OUT/hadith-tirmidhi-counter.xml" <<'PYH'
+import re, sys
+try:
+    s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+except Exception:
+    print('HADITH_COUNTER=BLIND (مفيش شجرة)'); raise SystemExit(0)
+t = [x.strip() for x in re.findall(r'text="([^"]*)"', s) if x.strip()]
+pat = re.compile(r'([٠-٩0-9]+)\s*/\s*([٠-٩0-9]+)')
+hit = [x for x in t if pat.search(x)]
+if hit:
+    m = pat.search(hit[0])
+    print('HADITH_COUNTER=%s' % hit[0])
+    print('HADITH_COUNTER_NUMS=%s/%s' % (m.group(1), m.group(2)))
+else:
+    print('HADITH_COUNTER=NONE — مفيش عدّاد في الشجرة (النصوص: %d)' % len(t))
+PYH
+
 echo "=== ٩) باب ملاحظة فقط: الشرح واللينكات على الشاشة ==="
 adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
 adb shell am start -n com.daftari.app/.MainActivity --es route "AdhkarBabId:hisn-ch-045" >/dev/null 2>&1
