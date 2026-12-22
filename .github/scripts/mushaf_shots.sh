@@ -590,11 +590,15 @@ if [ "${landscape_failed:-0}" = "1" ]; then
   exit 1
 fi
 echo "ORIENT_LOCK=OK — الجهاز ملفوف في الجولة والمصحف فضل رأسي في كل لقطة."
+# ٢٢ ديسمبر ٢٠٢٦ — **البوابة ما تقطعش القياس.** الجولة اللي فشلت في FIT طلعت قبل ما
+# تقيس حوار الرواية وعدّاد الحديث، فضاع قياسان لسبب واحد. القاعدة: **اجمع كل الأرقام
+# الأول، وبعدين احكم**. فالفشل بيتسجّل هنا وبيتنفّذ باقي القياس، والخروج بيحصل في الآخر.
 if [ "${fit_ok:-0}" != "1" ]; then
   echo "FIT=FAILED — القياس ناقص أو فيه لقطة مقطوعة."
-  exit 1
+  GATE_FAILED=1
+else
+  echo "FIT=OK"
 fi
-echo "FIT=OK"
 # ٢٢ ديسمبر ٢٠٢٦ — **جولة بلا بصمة كوميت = UNVERIFIED، والجولة تفشل بدل ما تعدّي.**
 # الربط بين اللقطات والكود كان مصدره رسالة الكوميت بس، وده مش دليل. السطر بقى في اللوج
 # وفي `SHOT_COMMIT.txt` جوّه الـartifact.
@@ -670,4 +674,10 @@ print('ADHKAR_NOTE_ONLY note=%s links=%d/3 zero_counter=%s' % (
 print('ADHKAR_NOTE_ONLY_TEXTS=%d' % len(t))
 print('ADHKAR_NOTE_ONLY_GUARD=%s' % ('OK' if (note_ok and len(found) == 3 and not zero) else 'FAILED'))
 PYN
+# ٢٢ ديسمبر ٢٠٢٦ — الحكم النهائي بعد ما كل الأرقام اتجمعت.
+if [ "${GATE_FAILED:-0}" = "1" ]; then
+  echo "GATE=FAILED — فيه قياس فشل فوق (FIT أو غيره)، والأرقام كلها اتطبععت."
+  exit 1
+fi
+echo "GATE=OK — كل القياسات اتجمعت وعدّت."
 exit 0
