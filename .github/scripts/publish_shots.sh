@@ -30,9 +30,28 @@ cd "$D"
 git add -A
 if git diff --cached --quiet; then echo "PUBLISH_NOTHING_NEW sha=$SHA label=$LABEL"; exit 0; fi
 git -c user.email=bot@daftari.local -c user.name=daftari-bot commit -q -m "shots $SHA $LABEL"
-if git push -q origin shots 2>&1; then
+# ٢٢ ديسمبر ٢٠٢٦ — **الرفع المتوازي كان بيرمي نص اللقطات.** جولة `review2` طلعت على
+# أربع شاردات في نفس الوقت، وكل واحدة بتعمل clone للفرع و push: الشارد ٠ نجح،
+# والشارد ٢ رجع `! [rejected] shots -> shots (fetch first)` — و`git push` هنا كان
+# جوّه `if` فالفشل اتاكل والخطوة قالت success. النتيجة: `shots/a4c031c` فيه
+# `route-shots-review2-0` و`-3` بس، ومجلد شبكة المكتبة (اللي كان في شارد ١/٢) ضاع.
+# دلوقتي: ٦ محاولات، كل محاولة فاشلة بتعمل fetch + rebase على الفرع البعيد (الكوميت
+# بتاعنا بيضاف فوق الجديد)، ولو كله فشل الخطوة **تفشل** بـ`PUBLISH_FAILED` بدل ما
+# تدّي success كذاب.
+ok=0
+try=1
+while [ "$try" -le 6 ]; do
+  if git push -q origin shots 2>/dev/null; then ok=1; break; fi
+  echo "PUBLISH_RETRY try=$try sha=$SHA label=$LABEL"
+  git fetch -q origin shots 2>/dev/null || true
+  git rebase -q origin/shots 2>/dev/null || { git rebase --abort 2>/dev/null || true; }
+  sleep $((try * 3))
+  try=$((try + 1))
+done
+if [ "$ok" = "1" ]; then
   echo "PUBLISH_OK path=shots/$SHA/$LABEL files=$(find "shots/$SHA/$LABEL" -type f | wc -l)"
 else
-  echo "PUBLISH_FAILED sha=$SHA label=$LABEL"
+  echo "PUBLISH_FAILED sha=$SHA label=$LABEL — الفرع البعيد اترفض ٦ مرات"
+  exit 1
 fi
 exit 0
