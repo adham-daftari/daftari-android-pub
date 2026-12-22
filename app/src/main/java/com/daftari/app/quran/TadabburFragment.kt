@@ -76,7 +76,13 @@ class TadabburFragment : Fragment() {
         cInk = resources.getColor(R.color.ink, null)
         cHead = resources.getColor(R.color.heading, null)
         cGold = resources.getColor(R.color.gold, null)
-        cGoldText = resources.getColor(R.color.gold_text, null)
+        // ٢٢ ديسمبر ٢٠٢٦ — **زر «إزاي أستخدم التدبر؟»: ١٫٨٨:١ في الوضع الليلي.**
+        // القياس على اللقطة: نصّه دهبي #C9A227 على ورق كريمي #F0E8D4 — والورق في
+        // الشاشة دي **ثابت** (مش بيتقلب مع uiMode)، والتوكن `gold_text` هو اللي بيتقلب
+        // (#0F3D2E نهارًا / #C9A227 ليلًا). فالليل بيحط دهبي على كريمي = ١٫٩:١.
+        // نفس سبب رأس المصحف وخانات السبحة اللي اتصلحوا في `e0140a5` بـ`OnPaper`:
+        // اللون من عيلة النهار لأنه قاعد على ورق كريمي في الوضعين ⇒ ٩٫٩٦:١.
+        cGoldText = com.daftari.app.ui.design.OnPaper.color(ctx, R.color.gold_text)
         cMuted = resources.getColor(R.color.muted, null)
         cCream = resources.getColor(R.color.cream, null)
         bold = try { resources.getFont(R.font.amiri_bold) } catch (e: Throwable) { null }
