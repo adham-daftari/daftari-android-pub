@@ -90,6 +90,12 @@ unlock() { adb shell input keyevent 224 >/dev/null 2>&1; adb shell wm dismiss-ke
 state() { # $1 = tag
   adb logcat -c >/dev/null 2>&1
   adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
+  # ٢٣ ديسمبر ٢٠٢٦ — **حالة `restart` كانت بتطلع `NO-STARTED-LINE` ومفيش ولا سطر في اللوج.**
+  # `am force-stop` بيحط التطبيق في «stopped state»، والبث الصريح مش بيتسلّم لتطبيق في الحالة
+  # دي. فبنفتح التطبيق مرة ونرجّعه للخلفية قبل البث — مش تخفيف للحكم، ده تصحيح للهارنس:
+  # اللي بنقيسه هو «الأذان بيرن ولا لأ»، مش «البث بيوصل لتطبيق مقفول».
+  adb shell am start -n com.daftari.app/.MainActivity >/dev/null 2>&1; sleep 3
+  adb shell input keyevent 3 >/dev/null 2>&1; sleep 1
   lock
   echo "$1: ringer=$(ringer_mode) $(zen_mode)" >> "$OUT/VERDICT.txt"
   fire; snap "$1"; unlock

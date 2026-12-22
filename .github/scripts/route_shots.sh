@@ -92,7 +92,10 @@ for route in $LIST; do
         i=$((i+1))
       done
       [ "$ok" = "1" ] || continue
-      if [ "${#NEEDLES[@]}" -le 1 ]; then PREFIX=grid; else PREFIX=open; fi
+      # ٢٣ ديسمبر ٢٠٢٦ — الاسم بقى `open` لما يحصل ضغط (حتى لو ضغطة واحدة بعد مسار)،
+      # و`grid` لما تكون مجرد شبكة من غير ضغط. قبل كده `TAP:BooksN:20>كتاب` طلع ملف
+      # `lib5-grid-*` وهو مش شبكة — الاسم كان بيوهم.
+      if [ "$i" -gt 0 ]; then PREFIX=open; else PREFIX=grid; fi
       # ٢٣ ديسمبر ٢٠٢٦ — الشبكة ٢٥ كارت، و٤ لقطات وقفت عند ~١٥. ٨ لقطات تغطي الباقي
       # (طلب المراجعة: لقطات لآخر ١٠ تصنيفات).
       SHOTS=4; [ "$PREFIX" = "grid" ] && SHOTS=8

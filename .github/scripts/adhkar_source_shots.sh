@@ -80,8 +80,15 @@ dump adhkar-index
 
 i=0
 want_total=$(wc -l < /tmp/groups.txt 2>/dev/null || echo 0)
+# ٢٣ ديسمبر ٢٠٢٦ — **السكربت ده بياخد ~٦٦ دقيقة:** ١٣٣ باب × ~٣٠ ثانية، والخطوة ليها سقف
+# (`STEP-TIMEOUT name=adhkar_source_shots seconds=300` ثم ٦٠٠). اللفة الكاملة مش بخلص في
+# جوب إيموليتور، والسقف كان بيوقّع الجولة كلها قبل خطوة الصوت. السقف هنا **معلن ومطبوع**:
+# بنقيس أول N باب (افتراضي ١٢) والحكم بيقول كام من كام — مش صفر متسجّل كدليل.
+LIMIT="${ADHKAR_GROUPS_LIMIT:-12}"
+head -n "$LIMIT" /tmp/groups.txt > /tmp/groups_run.txt 2>/dev/null || cp /tmp/groups.txt /tmp/groups_run.txt
+echo "GROUPS_BOUNDED measuring=$(wc -l < /tmp/groups_run.txt) of=$want_total" | tee -a "$OUT/VERDICT.txt"
 # ١٩ ديسمبر ٢٠٢٦: الباب بيتفتح بمساره (`AdhkarBab:<الاسم>`) بدل السكرول في الفهرس.
-exec 3< /tmp/groups.txt
+exec 3< /tmp/groups_run.txt
 while IFS= read -r gname <&3; do
   i=$((i+1))
   [ -z "$gname" ] && continue
