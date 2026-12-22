@@ -42,6 +42,24 @@ class QpcPageScreen : Fragment() {
     override fun onCreateView(i: android.view.LayoutInflater, c: android.view.ViewGroup?, s: Bundle?): View {
         val ctx = requireContext()
         val page = arguments?.getInt("page") ?: 3
+        // ٢٢ ديسمبر ٢٠٢٦ — **صفر صفحة بيضا.** قرار صاحب المشروع (٥:٣٠م):
+        // «العيب الحقيقي مش نقص الملفات — العيب إن الصفحة الناقصة بتترسم فاضية.
+        //  لما ملف الصفحة مش موجود، يرجع للمصحف النصي… المستخدم عمره ما يشوف صفحة فاضية.»
+        // والحزمة فيها `qpc/p3.*` بس (صفحة واحدة عيّنة)، فباقي ٦٠٣ صفحة كانت بتطلع بيضا
+        // لأن الـ`try/catch` بيمسك الفشل ويسجله ويكمّل برسم فاضي.
+        // QPC الكامل بقى «طبعة تتنزّل» في تاب المصاحف، مش جزء من الحزمة.
+        if (!hasQpc(ctx, page)) {
+            android.util.Log.i("DAFTARI", "QPC_FALLBACK page=" + page + " — مفيش qpc/p" + page +
+                ".json، بنرجع للمصحف النصي بدل صفحة فاضية")
+            return android.widget.FrameLayout(ctx).apply {
+                id = android.view.View.generateViewId()
+                setBackgroundColor(Color.rgb(253, 250, 240))
+                addView(android.view.View(ctx), android.widget.FrameLayout.LayoutParams(-1, -1))
+                childFragmentManager.beginTransaction()
+                    .replace(this.id, com.daftari.app.quran.MushafFragment.new(page))
+                    .commitAllowingStateLoss()
+            }
+        }
         // ٢٠٢٦/١٢/٢٠ — الصفحة بتملا المساحة المتاحة كلها (مش العرض بس). قبل كده كانت
         // جوه ScrollView فبتاخد ارتفاع من عدد السطور ويفضل فراغ ورق تحتها.
         return android.widget.FrameLayout(ctx).apply {
@@ -49,6 +67,11 @@ class QpcPageScreen : Fragment() {
             setBackgroundColor(Color.rgb(253, 250, 240))
         }
     }
+
+    /** هل صفحة QPC موجودة في الحزمة؟ (json + ttf) */
+    private fun hasQpc(ctx: android.content.Context, page: Int): Boolean = try {
+        ctx.assets.open("qpc/p" + page + ".json").use { true }
+    } catch (e: Throwable) { false }
 }
 
 /** رمز على السطر: الرموز نفسها ونوعها من البيانات (`word`/`end`/`surah_name`/`basmala`). */

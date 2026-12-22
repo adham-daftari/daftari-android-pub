@@ -177,7 +177,18 @@ class TadabburFragment : Fragment() {
 
         if (data == null) {
             // مش بنخترع صفحة بديلة: الصفحة اللي مش موجودة بتقول إنها مش موجودة.
+            // ٢٢ ديسمبر ٢٠٢٦ — **وبتقول كام صفحة موجودة فعلًا.** قرار صاحب المشروع (٥:٣٠م):
+            // «tadabbur: صفحات ١ و١١ بس. سجّل ده كحدود معروفة، والشاشة تقولها بصراحة —
+            // متخليش حد يفتكر إن الكتاب كله موجود.» فالقايمة بتتحسب من الحزمة نفسها
+            // (`assets.list("tadabbur")`) مش مكتوبة في الكود.
             contentCol.addView(note("محتوى التدبر لصفحة " + page.toString() + " مش موجود في الحزمة.", cMuted, 14f))
+            val have = availablePages()
+            if (have.isNotEmpty()) {
+                contentCol.addView(note(
+                    "الصفحات المتاحة في هذه النسخة: " + have.joinToString(" · ") +
+                        " من " + com.daftari.app.library.Khatma.TOTAL_PAGES + " صفحة. الباقي محتاج مصدرًا نصيًا موثوقًا للكتاب.",
+                    cMuted, 12.5f))
+            }
             return sv
         }
 
@@ -367,6 +378,13 @@ class TadabburFragment : Fragment() {
     }
 
     // ---------------------------------------------------------------- المحتوى
+
+    /** الصفحات اللي عندها ملف تدبر فعلًا — بتتحسب من الحزمة، مش مكتوبة في الكود. */
+    private fun availablePages(): List<Int> = try {
+        requireContext().assets.list("tadabbur")
+            ?.mapNotNull { n -> Regex("^p(\\d{3})\\.json$").find(n)?.groupValues?.get(1)?.toIntOrNull() }
+            ?.sorted() ?: emptyList()
+    } catch (e: Throwable) { CrashGuard.log(e); emptyList() }
 
     /** يقرا صفحة التدبر من الحزمة. null = مش موجودة (مش صفر، ومش بديل مخترع). */
     private fun load(): JSONObject? = try {
