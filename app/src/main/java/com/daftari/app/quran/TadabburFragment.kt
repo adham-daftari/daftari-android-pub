@@ -18,6 +18,7 @@ import androidx.fragment.app.Fragment
 import com.daftari.app.CrashGuard
 import com.daftari.app.R
 import com.daftari.app.library.PageMap
+import com.daftari.app.ui.design.navBarPx
 import org.json.JSONObject
 
 /**
@@ -99,7 +100,18 @@ class TadabburFragment : Fragment() {
                 cornerRadius = dp(3).toFloat()
             }
         }
-        val sv = ScrollView(ctx).apply { isFillViewport = true; addView(pageBox) }
+        // ٢٢ ديسمبر ٢٠٢٦ — **نفس عيب `Ui.page` بالحرف:** الصفحة كانت بتسيب ١٢dp بس تحت،
+        // والوالد شاف في `scroll-09` إن «التوجيهات» وآخر صف في جدول «معاني الكلمات»
+        // **مقطوعين تحت شريط التابات**. الشريط بيبدأ عند **y=٢٠٣٨** (قياس المراجع).
+        // الهامش بقى **على الحاوية** (`bottomMargin` = ارتفاع شريط النظام من النظام نفسه)
+        // مش على المحتوى، فالحد الذهبي والصفحة بيقفوا فوق الشريط.
+        val sv = ScrollView(ctx).apply {
+            isFillViewport = true; addView(pageBox)
+            layoutParams = android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT
+            ).apply { bottomMargin = navBarPx(ctx) }
+        }
 
         val data = load()
         // ١) شريط الترويسة فوق العمودين: «سورة (…) الجزء (…) صفحة (…)» + زر المقدمة الدائم.
