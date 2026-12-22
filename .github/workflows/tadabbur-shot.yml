@@ -274,6 +274,11 @@ jobs:
             echo "TADABBUR_SCRIPT_EXIT=$T"
             bash .github/scripts/hadith_books_shot.sh; H=$?
             echo "HADITH_SCRIPT_EXIT=$H"
+            # ٢٢ ديسمبر ٢٠٢٦ — **ⓘ «عن الطبعة» (`info.png` + `VERDICT.txt`) كان في جولة
+            # الأذان، وما نزلش من ٦ جولات.** المهم اللقطة مش الـworkflow اللي بتطلع منه،
+            # فبقى بيتشغّل هنا على نفس الجهاز — والإقلاع أغلى خطوة، فمفيش كلفة زيادة.
+            bash .github/scripts/mushaf_selector_shots.sh; I=$?
+            echo "INFO_SCRIPT_EXIT=$I"
             # الأحمر في تدبر يفضل أحمر — لكن لقطات الحديث بتتصوّر وتترفع برضه.
             if [ "$T" -ne 0 ]; then exit 1; fi
             exit 0
@@ -286,3 +291,4 @@ jobs:
           path: |
             tadabbur-shots/
             hadith-shots/
+            mushaf-selector/
