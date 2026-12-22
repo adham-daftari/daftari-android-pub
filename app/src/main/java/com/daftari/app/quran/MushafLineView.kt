@@ -467,6 +467,23 @@ class MushafLineView(ctx: Context) : View(ctx) {
                 " textScaleX=" + paint.textScaleX + " words=" + n + " avail=" + avail + " natural=" + natural)
         }
 
+        // ٢٢ ديسمبر ٢٠٢٦ — **قياس لحظة الرسم النهائي.** قرار صاحب المشروع (٥:٥٦م):
+        // «ضيف سطر القياس اللي بيطبع nat وtextScaleX وkashida وavail_w لحظة الرسم
+        //  النهائي لكل سطر — عايز أعرف الـ٦٧px جاية منين بالرقم، مش بالترجيح.»
+        // وليه: `DAFTARI_FITFINAL` بيقول `max_line_w=946` و`max_drawn_w=1013` —
+        // فرق ٦٧px بين المُقاس والمرسوم، والاتنين من نفس الدالة بعد `7a1f46d`.
+        // السطر ده بيطبع كل مُدخل بيأثر على العرض **بعد** كل التعديلات (شد/كشيدة/SCLX)
+        // وقبل أول `drawWord` بالظبط، وكمان العرض الفعلي بعد آخر كلمة.
+        val kashidaNow = drawn.indices.sumOf { kashidaCount(drawn[it]) }
+        android.util.Log.i("DAFTARI", "DAFTARI_DRAW page=" + page + " line=" + lineIndex +
+            " avail_w=" + Math.round(avail) + " nat_before=" + Math.round(natBefore) +
+            " nat_final=" + Math.round(natural) + " sum_words=" + Math.round(sumWords) +
+            " gap=" + String.format(java.util.Locale.ROOT, "%.2f", gap) +
+            " words=" + n + " textScaleX=" + String.format(java.util.Locale.ROOT, "%.4f", paint.textScaleX) +
+            " textSize=" + String.format(java.util.Locale.ROOT, "%.2f", paint.textSize) +
+            " kashida=" + kashidaNow + " start=" + Math.round(start) +
+            " left=" + Math.round(start - natural) + " drawn_w=" + Math.round(natural) +
+            " over=" + Math.round(natural - avail))
         var x = start
         for (i in drawn.indices) {
             val word = drawn[i]
@@ -475,6 +492,10 @@ class MushafLineView(ctx: Context) : View(ctx) {
             x -= ww
             if (i < drawn.size - 1) x -= gap
         }
+        // العرض اللي اترسم فعلًا = من `start` لحد آخر نقطة وصلها `x`.
+        android.util.Log.i("DAFTARI", "DAFTARI_DRAWN page=" + page + " line=" + lineIndex +
+            " actual_w=" + Math.round(start - x) + " actual_left=" + Math.round(x) +
+            " avail_w=" + Math.round(avail) + " over=" + Math.round((start - x) - avail))
     }
 
     /** حروف ما بتتوصلش باللي بعدها — الكشيدة بعدها بتكسر الكلمة. */

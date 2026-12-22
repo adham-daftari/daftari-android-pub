@@ -181,6 +181,13 @@ dump_logs() {
   echo "=== DAFTARI_FITFINAL ==="; grep -h DAFTARI_FITFINAL "$OUT/logcat-mushaf.txt" 2>/dev/null | head -30
   echo "=== DAFTARI_ROWS ==="; grep -h DAFTARI_ROWS "$OUT/logcat-mushaf.txt" 2>/dev/null | head -30
   echo "=== DAFTARI_HEAD ==="; grep -h DAFTARI_HEAD "$OUT/logcat-mushaf.txt" 2>/dev/null | head -20
+  # ٢٢ ديسمبر ٢٠٢٦ — **الفرق بين المُقاس والمرسوم بيتقاس هنا.** كان فيه ٤٥٣ سطر
+  # `DAFTARI_LINE_GEOM` في اللوج ومحدش بيطبعهم، فأول جولة بعد توحيد `markerSlot`
+  # طلعت `bad=17` ومحدش شاف الأرقام اللي تفسّرها.
+  echo "DAFTARI_LINE_GEOM_N=$(grep -c DAFTARI_LINE_GEOM "$OUT/logcat-mushaf.txt" 2>/dev/null)"
+  echo "=== DAFTARI_DRAW (لحظة الرسم) ==="; grep -h DAFTARI_DRAW "$OUT/logcat-mushaf.txt" 2>/dev/null | grep 'page=1 ' | head -10
+  echo "=== DAFTARI_DRAWN (العرض الفعلي) ==="; grep -h DAFTARI_DRAWN "$OUT/logcat-mushaf.txt" 2>/dev/null | grep 'page=1 ' | head -10
+  echo "DAFTARI_OVER_LINES=$(grep -h DAFTARI_DRAWN "$OUT/logcat-mushaf.txt" 2>/dev/null | grep -c 'over=[1-9]')"
   local fit_n bad_n
   # ١٩ ديسمبر ٢٠٢٦ — الحكم على DAFTARI_FITFINAL (سطر واحد لكل ربط بعد آخر لفة)، مش على
   # DAFTARI_FIT: ده بيسجّل كل محاولة، والمحاولة اللي قبل التصغير خطوة مش نتيجة.
