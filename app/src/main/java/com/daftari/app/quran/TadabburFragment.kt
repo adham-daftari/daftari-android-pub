@@ -214,8 +214,17 @@ class TadabburFragment : Fragment() {
             tag = "tadabbur-stops-full"
         }
         for (v in stopsStream) stopsFull.addView(v)
-        val colsIndex = pageBox.indexOfChild(cols)
-        if (colsIndex >= 0) pageBox.addView(stopsFull, colsIndex) else pageBox.addView(stopsFull)
+        // ٢٢ ديسمبر ٢٠٢٦ — **الترتيب كان بيتغيّر حسب الحالة.** جولة التدبر طلعت
+        // `read_order_ok=1` وجولة المصحف على **نفس الكوميت** طلعت
+        // (معاني ← العمل ← الوقفات ← التوجيهات) — لأن `indexOfChild(cols)` بيرجّع -1
+        // لو الحالة اتغيّرت، و`addView(stopsFull)` من غير فهرس بيحطها **في الآخر**.
+        // الحل مش إصلاح الفهرس: الترتيب بيتبني صريح — بنشيل `cols` ونرجّعها بعد
+        // الوقفات. فمهما كانت الحالة، الوقفات الأول دايمًا.
+        pageBox.removeView(cols)
+        pageBox.addView(stopsFull)
+        pageBox.addView(cols)
+        android.util.Log.i("DAFTARI", "DAFTARI_TADABBUR_LAYOUT stops_index=" + pageBox.indexOfChild(stopsFull) +
+            " cols_index=" + pageBox.indexOfChild(cols) + " stops_children=" + stopsFull.childCount)
 
         layoutColumns(stopsCol, contentCol, stream, isStops)
         return sv
