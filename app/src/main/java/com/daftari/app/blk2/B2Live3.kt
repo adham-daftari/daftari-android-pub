@@ -148,23 +148,23 @@ class FileHadith(private val ctx: Context) : HadithSource {
             val p = pick ?: return null
             val num = p.optInt(0)
             val grades = arr.optJSONObject("grades")?.optJSONArray(num.toString())
-            val takhreej = StringBuilder()
+            // ٢٢ ديسمبر ٢٠٢٦ — **السطر ده كان بيبني التخريج بنفسه، فقواعد الوالد ما وصلتوش.**
+            // بقى بيمر على `HadithStore.gradeLine` عشان مصدر واحد للحكم في التطبيق:
+            // الصحيحان بلا سطر حكم، و«بلا حكم» للـ١٤٩ اللي مالهاش حكم، وجدول الترجمة
+            // المقفول، وفاصل « · »، وسطرين فوق ٣ درجات.
+            val pairs = ArrayList<Pair<String, String>>()
             if (grades != null) for (i in 0 until grades.length()) {
                 val g = grades.optJSONArray(i) ?: continue
-                if (takhreej.isNotEmpty()) takhreej.append(" · ")
-                // ٢١ ديسمبر ٢٠٢٦ — **اسم الدرجة مايتقسمش على سطرين.** كان «حسن لغيره»
-                // بيتقطع فيطلع «لغيره» لوحدها في أول السطر التاني. المسافات جوّه الدرجة
-                // بقت non-breaking (U+00A0) — الشكل واحد، والقطع بيحصل عند « · » بس.
-                val gradeText = g.optString(1).trim().replace(" ", "\u00A0")
-                takhreej.append(g.optString(0)).append(": ").append(gradeText)
+                pairs.add(g.optString(0) to g.optString(1))
             }
+            val takhreej = com.daftari.app.library.HadithStore.gradeLine(pairs, book)
             Hadith(
                 book = b.optString("label").ifBlank { book },
                 chapter = "باب " + s.optInt("sec"),
                 number = num,
                 text = p.optString(1),
                 narrator = "",
-                takhreej = takhreej.toString()
+                takhreej = takhreej
             )
         } catch (e: Throwable) { CrashGuard.log(e); null }
     }
