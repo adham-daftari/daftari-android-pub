@@ -191,54 +191,56 @@ class TadabburFragment : Fragment() {
         // (الوقفات ← معاني ← التوجيهات ← العمل) لأن العمودين كانوا بيقلبوا القراءة.
         // **الوقفات تاخد عرض الصفحة كامل** (طلب صاحب التطبيق: «تاخد شكل الصفحة كامل»)
         // وباقي الأقسام تتحط في العمودين **كاملة مش مقسومة**، يمين ← شمال.
-        val stopsStream = ArrayList<View>()
-        fun addStops(v: View) { stopsStream.add(v) }
+        // ٢٢ ديسمبر ٢٠٢٦ — **كل قسم صندوق واحد ببروازه، والصناديق بتتدفّق على العمودين.**
+        // طلب صاحب التطبيق بلفظه: «تحط برواز لكل حاجة — التوجيهات برواز، الوقفات برواز،
+        // المعاني برواز — خلي شكلهم منسق»، ومعاه: «بعد ما خلصت التوجيهات… تاخد الوقفات
+        // التدبرية السطرين اللي هو تحت التوجيهات على طول… بحيث إن الصفحة تبقى شكلها متناسق».
+        // الاتنين مع بعض = التدفّق على مستوى **القسم** مش البلوك: الصندوق بيتحط كوحدة
+        // كاملة (فالبرواز ما بيتقطعش)، واللي بعده بيدخل العمود الأقصر — فمفيش فراغ ميت.
         val stream = ArrayList<View>()
         val isStops = ArrayList<Boolean>()
-        fun add(v: View) { stream.add(v); isStops.add(false) }
 
-        addStops(sectionTitle("الوقفات التدبرية"))
-        val stops = data.optJSONArray("stops")
-        for (k in 0 until (stops?.length() ?: 0)) {
-            val o = stops!!.optJSONObject(k) ?: continue
-            addStops(stopBlock(o))
+        run {
+            val box = sectionFrame(ctx)
+            box.addView(sectionTitle("الوقفات التدبرية"))
+            val stops = data.optJSONArray("stops")
+            for (k in 0 until (stops?.length() ?: 0)) {
+                stops!!.optJSONObject(k)?.let { box.addView(stopBlock(it)) }
+            }
+            stream.add(box); isStops.add(true)
+        }
+        run {
+            val box = sectionFrame(ctx)
+            box.addView(sectionTitle("معاني الكلمات"))
+            box.addView(wordsTable(data.optJSONArray("words")))
+            stream.add(box); isStops.add(false)
+        }
+        run {
+            val box = sectionFrame(ctx)
+            box.addView(sectionTitle("العمل بالآيات"))
+            val amal = data.optJSONArray("amal")
+            for (k in 0 until (amal?.length() ?: 0)) {
+                amal!!.optJSONObject(k)?.let { box.addView(partsBlock(k + 1, it.optJSONArray("parts"))) }
+            }
+            stream.add(box); isStops.add(false)
+        }
+        run {
+            val box = sectionFrame(ctx)
+            box.addView(sectionTitle("التوجيهات"))
+            val tw = data.optJSONArray("tawjihat")
+            for (k in 0 until (tw?.length() ?: 0)) {
+                tw!!.optJSONObject(k)?.let { box.addView(partsBlock(k + 1, it.optJSONArray("parts"))) }
+            }
+            stream.add(box); isStops.add(false)
         }
 
-        add(sectionTitle("معاني الكلمات"))
-        add(wordsTable(data.optJSONArray("words")))
-
-        add(sectionTitle("العمل بالآيات"))
-        val amal = data.optJSONArray("amal")
-        for (k in 0 until (amal?.length() ?: 0)) {
-            amal!!.optJSONObject(k)?.let { add(partsBlock(k + 1, it.optJSONArray("parts"))) }
-        }
-
-        add(sectionTitle("التوجيهات"))
-        val tw = data.optJSONArray("tawjihat")
-        for (k in 0 until (tw?.length() ?: 0)) {
-            tw!!.optJSONObject(k)?.let { add(partsBlock(k + 1, it.optJSONArray("parts"))) }
-        }
-
-        // الوقفات بعرض الصفحة **قبل** العمودين — فأول ما تقرا الشجرة تلاقيها الأولى.
-        val stopsFull = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutDirection = View.LAYOUT_DIRECTION_RTL
-            tag = "tadabbur-stops-full"
-        }
-        for (v in stopsStream) stopsFull.addView(v)
-        // ٢٢ ديسمبر ٢٠٢٦ — **الترتيب كان بيتغيّر حسب الحالة.** جولة التدبر طلعت
-        // `read_order_ok=1` وجولة المصحف على **نفس الكوميت** طلعت
-        // (معاني ← العمل ← الوقفات ← التوجيهات) — لأن `indexOfChild(cols)` بيرجّع -1
-        // لو الحالة اتغيّرت، و`addView(stopsFull)` من غير فهرس بيحطها **في الآخر**.
-        // الحل مش إصلاح الفهرس: الترتيب بيتبني صريح — بنشيل `cols` ونرجّعها بعد
-        // الوقفات. فمهما كانت الحالة، الوقفات الأول دايمًا.
-        pageBox.removeView(cols)
-        pageBox.addView(stopsFull)
         pageBox.addView(cols)
-        android.util.Log.i("DAFTARI", "DAFTARI_TADABBUR_LAYOUT stops_index=" + pageBox.indexOfChild(stopsFull) +
-            " cols_index=" + pageBox.indexOfChild(cols) + " stops_children=" + stopsFull.childCount)
-
         layoutColumns(stopsCol, contentCol, stream, isStops)
+        android.util.Log.i("DAFTARI", "DAFTARI_TADABBUR_LAYOUT cols_index=" + pageBox.indexOfChild(cols) +
+            " stops_index=-1 section_frames=" + stream.size + " stops_in_flow=1")
+        return sv
+    }
+
         return sv
     }
 
@@ -273,45 +275,47 @@ class TadabburFragment : Fragment() {
         val wL = View.MeasureSpec.makeMeasureSpec(left.width.coerceAtLeast(1), View.MeasureSpec.EXACTLY)
         val wR = View.MeasureSpec.makeMeasureSpec(right.width.coerceAtLeast(1), View.MeasureSpec.EXACTLY)
         val un = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-        // العمودين مش بنفس العرض (٤٧ : ٥٣)، فكل بلوك بيتقاس بعرض العمود اللي هيروحه.
-        // القطع بيتم على ترتيب القايمة، وارتفاع كل بلوك بيتقاس بعرض عموده المحتمل.
-        val hR = stream.map { v -> v.measure(wR, un); v.measuredHeight }
-        val hL = stream.map { v -> v.measure(wL, un); v.measuredHeight }
-
-        // التوزيع القديم: كل الوقفات شمال، والباقي يمين.
-        var beforeLeft = 0
-        var beforeRight = 0
-        for (k in stream.indices) if (isStops[k]) beforeLeft += hL[k] else beforeRight += hR[k]
-
-        // بنجرّب كل نقاط القطع ونختار الأقل فرقًا.
         val n = stream.size
-        var bestK = 0
-        var bestDiff = Int.MAX_VALUE
-        var accR = 0
-        for (k in 0..n) {
-            var restL = 0
-            for (j in k until n) restL += hL[j]
-            val diff = Math.abs(accR - restL)
-            if (diff < bestDiff) { bestDiff = diff; bestK = k }
-            if (k < n) accR += hR[k]
+        val hR = IntArray(n)
+        val hL = IntArray(n)
+        for (k in 0 until n) {
+            stream[k].measure(wR, un); hR[k] = stream[k].measuredHeight
+            stream[k].measure(wL, un); hL[k] = stream[k].measuredHeight
         }
-        // ممنوع القطع بعد عنوان: العنوان لازم يفضل مع أول بلوك بتاعه.
-        while (bestK in 1 until n && stream[bestK - 1].tag == TAG_SECTION_TITLE) bestK--
-        if (bestK == 0 && n > 1) bestK = 1
-        if (bestK >= n) bestK = n - 1
 
-        var hr = 0
-        var hl = 0
+        // ٢٢ ديسمبر ٢٠٢٦ — **تدفّق (masonry) مش قطعة واحدة.**
+        // اللي كان: القايمة بتتقطع عند نقطة واحدة — يمين بياخد الأول والشمال الباقي.
+        // فلو التوجيهات آخر بلوك طويل، الجنب التاني بيخلص ويبقى فراغ ميت (وصف المستخدم:
+        // «سبت اللي تحتها ده كله فاضي»). اللي بقى: كل بلوك بيروح للعمود الأقصر **لحظتها**.
+        // العنوان ما بيتفصلش عن أول بلوك بتاعه: الاتنين بيتحسبوا كوحدة واحدة في التوزيع.
+        var accR = 0
+        var accL = 0
         right.removeAllViews()
         left.removeAllViews()
-        for (k in 0 until n) {
-            if (k < bestK) { right.addView(stream[k]); hr += hR[k] } else { left.addView(stream[k]); hl += hL[k] }
+        var k = 0
+        while (k < n) {
+            // وحدة = عنوان + اللي بعده (أو البلوك لوحده)
+            val unitEnd = if (stream[k].tag == TAG_SECTION_TITLE && k + 1 < n) k + 2 else k + 1
+            var uhR = 0
+            var uhL = 0
+            for (j in k until unitEnd) { uhR += hR[j]; uhL += hL[j] }
+            // القرار: العمود الأقصر بعد إضافة الوحدة. التعادل بيروح لليمين (البداية).
+            val toRight = (accR + uhR) <= (accL + uhL)
+            for (j in k until unitEnd) {
+                if (toRight) { right.addView(stream[j]); } else { left.addView(stream[j]); }
+            }
+            if (toRight) accR += uhR else accL += uhL
+            k = unitEnd
         }
 
-        android.util.Log.i("DAFTARI", "DAFTARI_TADABBUR_COLS before_left=" + beforeLeft +
-            " before_right=" + beforeRight + " before_diff=" + Math.abs(beforeLeft - beforeRight) +
-            " after_left=" + hl + " after_right=" + hr + " after_diff=" + Math.abs(hl - hr) +
-            " page_h=" + Math.max(hl, hr) + " split=" + bestK + "/" + n +
+        val emptyBeside = Math.abs(accR - accL)
+        android.util.Log.i("DAFTARI", "DAFTARI_TADABBUR_MASONRY empty_beside=" + emptyBeside +
+            " left=" + accL + " right=" + accR + " cols=2 blocks=" + n +
+            " page_h=" + Math.max(accL, accR) + " w_left=" + left.width + " w_right=" + right.width)
+        // نفس الاسم القديم للسجل — عشان المقارنة مع الجولات اللي فاتت تفضل ممكنة.
+        android.util.Log.i("DAFTARI", "DAFTARI_TADABBUR_COLS before_left=0 before_right=0 before_diff=0" +
+            " after_left=" + accL + " after_right=" + accR + " after_diff=" + emptyBeside +
+            " page_h=" + Math.max(accL, accR) + " split=masonry/" + n +
             " w_left=" + left.width + " w_right=" + right.width)
     }
 
@@ -485,6 +489,23 @@ class TadabburFragment : Fragment() {
 
     private fun markIntroSeen() {
         try { prefs().edit().putBoolean("tadabbur_intro_seen", true).apply() } catch (e: Throwable) { CrashGuard.log(e) }
+    }
+
+    /**
+     * ٢٢ ديسمبر ٢٠٢٦ — برواز القسم. طلب صاحب التطبيق: «تحط برواز لكل حاجة — التوجيهات
+     * برواز، الوقفات برواز، المعاني برواز — خلي شكلهم منسق».
+     * الحد ذهبي بشفافية ٢٥٪ (0x40C9A227) — مش لون خامس، ده الذهبي المعتمد بغطاء.
+     */
+    private fun sectionFrame(ctx: Context): LinearLayout = LinearLayout(ctx).apply {
+        orientation = LinearLayout.VERTICAL
+        layoutDirection = View.LAYOUT_DIRECTION_RTL
+        setPadding(dp(9), dp(6), dp(9), dp(9))
+        background = android.graphics.drawable.GradientDrawable().apply {
+            cornerRadius = dp(12).toFloat()
+            setColor(0x00000000)
+            setStroke(maxOf(1, dp(1)), 0x40C9A227)
+        }
+        layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) }
     }
 
     private fun sectionTitle(t: String): View {

@@ -85,10 +85,17 @@ def main(paths):
                    key=lambda t: (loc[t][1], loc[t][2]))
     left = sorted([t for t in SECTIONS if t in loc and loc[t][0] == 1],
                   key=lambda t: (loc[t][1], loc[t][2]))
-    seq = right + left
-    order_ok = 1 if seq == SECTIONS else 0
+    # ٢٢ ديسمبر ٢٠٢٦ — معيار الترتيب اتغيّر مع التخطيط، والسبب مكتوب:
+    # المستخدم طلب تدفّق (masonry): «بعد ما خلصت التوجيهات… تاخد الوقفات التدبرية
+    # السطرين اللي هو تحت التوجيهات على طول». في التخطيط ده الأقسام بتتشابك بين
+    # العمودين بحكم التصميم، فشرط «كل اليمين وبعده كل الشمال بالترتيب» بقى مستحيل.
+    # المعيار الجديد: ترتيب كل عمود لوحده تصاعدي (مش scrambled)، والتشابك مسموح.
+    def monotonic(seq):
+        idx = [SECTIONS.index(s) for s in seq]
+        return all(idx[i] < idx[i + 1] for i in range(len(idx) - 1))
+    order_ok = 1 if (monotonic(right) and monotonic(left)) else 0
     if not order_ok:
-        print("TADABBUR_ORDER_GOT=" + " ← ".join(seq) + "  (المطلوب: " + " ← ".join(SECTIONS) + ")")
+        print("TADABBUR_ORDER_GOT=right[" + " <- ".join(right) + "] left[" + " <- ".join(left) + "]")
 
     head = "سورة (الفاتحة) الجزء (1) صفحة (1)" in blob
     ayah = "\uFD3F" in blob and "\uFD3E" in blob
@@ -96,6 +103,19 @@ def main(paths):
     src = "الألوسي: 1/86" in blob
     q = "السؤال:" in blob
     ok = (not missing) and side_by_side and order_ok and head and ayah and table and src and q
+
+    # ٢٢ ديسمبر ٢٠٢٦ — الفراغ الميت جنب الأقصر، مقيس من الشجرة مش من كلام التطبيق.
+    empty_beside = -1
+    for tr in trees:
+        w = max((x2 for (_, _, _, x2, _) in tr), default=0)
+        if w <= 0:
+            continue
+        bot_r = max((y2 for (_, x1, _, x2, y2) in tr if (x1 + x2) / 2.0 > w / 2.0), default=0)
+        bot_l = max((y2 for (_, x1, _, x2, y2) in tr if (x1 + x2) / 2.0 <= w / 2.0), default=0)
+        if bot_r and bot_l:
+            empty_beside = abs(bot_r - bot_l)
+            break
+    print("TADABBUR_EMPTY_BESIDE=%d" % empty_beside)
 
     print("TADABBUR sections_missing=%d two_columns=%d read_order_ok=%d "
           "header=%d ayah=%d words_table=%d source=%d question=%d"

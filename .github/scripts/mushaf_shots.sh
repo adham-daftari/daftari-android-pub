@@ -442,8 +442,16 @@ ci = re.search(r'cols_index=(-?[0-9]+)', last)
 if not si or not ci:
     print('TADABBUR_ORDER=UNMEASURED — السطر مش كامل: ' + last[-120:]); raise SystemExit(1)
 s_i, c_i = int(si.group(1)), int(ci.group(1))
-ok = s_i >= 0 and c_i >= 0 and s_i < c_i
-print('TADABBUR_ORDER stops_index=%d cols_index=%d %s' % (s_i, c_i, 'OK' if ok else 'WRONG'))
+# ٢٢ ديسمبر ٢٠٢٦ — **التخطيط اتغيّر، فالمعيار اتغيّر معاه والسبب مكتوب.**
+# صاحب التطبيق طلب التدفّق: «بعد ما خلصت التوجيهات… تاخد الوقفات التدبرية السطرين
+# اللي هو تحت التوجيهات على طول». فالوقفات بقت **صندوق جوّه العمودين**، ومفيش بلوك
+# بعرض الصفحة قبلهم — يعني `stops_index=-1` هو الصح دلوقتي مش غلط.
+# الشرط الجديد: `cols_index >= 0`، و`stops_in_flow=1` موجود في نفس السطر،
+# و`stops_index` إما -1 (جوّه التدفّق) أو أصغر من cols_index (لو رجع برّه تاني).
+in_flow = 'stops_in_flow=1' in last
+ok = c_i >= 0 and (s_i == -1 and in_flow or 0 <= s_i < c_i)
+print('TADABBUR_ORDER stops_index=%d cols_index=%d stops_in_flow=%d %s'
+      % (s_i, c_i, 1 if in_flow else 0, 'OK' if ok else 'WRONG'))
 raise SystemExit(0 if ok else 1)
 PYTAD
 tad_rc=$?
