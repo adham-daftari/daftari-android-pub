@@ -185,6 +185,44 @@ dump_logs() {
     return 1
   fi
 
+  # ٢٢ ديسمبر ٢٠٢٦ — **حارس نسبة الحبر لكل رقم.** الوالد قاس على الصفحة: «٥» ٧٢٪ حبر
+  # مقابل «١» ٢١٪ · «٢» ٣٢٪ · «٣» ٣٩٪ · «٤» ٣٦٪ — «٥» قفلة مقفولة، الحبر بيتكبّر
+  # والفيك-بولد بيسدّ الفراغ اللي جوّاها فتبقى بقعة. القياس من التطبيق نفسه
+  # (`fill_pct` في DAFTARI_ROSE، محسوب من رسم الرقم في صورة لوحده بنفس الـpaint).
+  # النطاق ٢٠–٤٠٪ من تقرير الوالد. **رقم واحد شاذ = العيب لسه موجود بشكل تاني.**
+  echo "=== حارس نسبة الحبر لكل رقم (٢٠–٤٠٪) ==="
+  python3 - "$OUT/logcat-mushaf.txt" <<'PYFILL'
+import re, sys
+try:
+    lines = open(sys.argv[1], encoding='utf-8', errors='replace').read().splitlines()
+except Exception:
+    print('FILL_GUARD=NO_LOG'); raise SystemExit(1)
+seen = {}
+for ln in lines:
+    if 'DAFTARI_ROSE' not in ln or 'fill_pct=' not in ln:
+        continue
+    d = re.search(r' digit=([0-9\u0660-\u0669]+)', ln)
+    f = re.search(r' fill_pct=(-?[0-9]+)', ln)
+    if d and f:
+        seen.setdefault(d.group(1), int(f.group(1)))
+if not seen:
+    print('FILL_GUARD=NO_DATA — مفيش fill_pct في اللوج، القياس ما اشتغلش.')
+    raise SystemExit(1)
+bad = []
+for d, v in sorted(seen.items()):
+    mark = 'OK' if 20 <= v <= 40 else 'OUT'
+    if v < 0:
+        mark = 'UNMEASURED'
+    print('FILL digit=%s pct=%d %s' % (d, v, mark))
+    if mark != 'OK':
+        bad.append(d)
+print('FILL_GUARD=%s digits=%d bad=%s' % ('FAIL' if bad else 'OK', len(seen), ','.join(bad) if bad else '-'))
+raise SystemExit(1 if bad else 0)
+PYFILL
+  local fill_rc=$?
+  echo "FILL_GUARD_EXIT=$fill_rc"
+  if [ "$fill_rc" -ne 0 ]; then rose_rc=1; fi
+
   # ٢١ ديسمبر ٢٠٢٦ — حارس رقم الآية: من بكسل اللقطة، مش من الكود.
   # المستخدم: «الأرقام جوّه الدواير مش ظاهرة أصلًا». القياس كان ١٤٪ من قطر الوردة،
   # والهدف ٥٥٪. الحارس بيقصّ الوردة من اللقطة اللي اتصوّرت فعلًا ويقيس حبر الرقم،

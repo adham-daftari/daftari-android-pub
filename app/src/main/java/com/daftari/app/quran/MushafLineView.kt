@@ -1,8 +1,10 @@
 package com.daftari.app.quran
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.Typeface
 import android.text.TextPaint
 import android.view.View
@@ -162,21 +164,55 @@ class MushafLineView(ctx: Context) : View(ctx) {
         return ((gapEnd - gapStart + 1).toFloat() / glyphH).coerceIn(0.5f, 0.98f)
     }
 
-    /** رقم الآية بخط عريض حقيقي — رقم رفيع في وردة مزدحمة مش بيبان مهما كبّر. */
+    /** رقم الآية.
+     * ٢٢ ديسمبر ٢٠٢٦ — **العيب: «٥» طلعت بقعة مليانة، ٧٢٪ حبر مقابل ٢١–٣٩٪ لباقي الأرقام.**
+     * القياس على نفس الصفحة: «٥» ٧٢٪ · «١» ٢١٪ · «٢» ٣٢٪ · «٣» ٣٩٪ · «٤» ٣٦٪.
+     * السبب في الكود مش في المقاس: كان `amiri_bold` **و** `isFakeBoldText = true`.
+     * «٥» قفلة مقفولة — لما الحبر يتكبّر والفيك-بولد يزوّد السماكة، **الفراغ اللي جوّاها
+     * بيتسد**، فتبقى كتلة. «١–٤» خطوط مفتوحة فمش بتتأثر. والمدى: كل صفحة فيها ٥ أو ١٥
+     * أو ٢٥ … ١٠٥ … ٥٠٥ — يعني أغلب المصحف.
+     * الإصلاح بقرار الوالد: **الخط العادي بلا فيك-بولد، وهدف الحبر زي ما هو** — العيب في
+     * الجليف مش في الحجم. الحكم بعدها **نسبة الحبر لكل رقم ٠–٩ لازم تبقى متقاربة (٢٠–٤٠٪)**.
+     */
     private val digitPaint = TextPaint(TextPaint.ANTI_ALIAS_FLAG).apply {
-        try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) { }
-        isFakeBoldText = true
+        try { typeface = resources.getFont(R.font.amiri) } catch (e: Throwable) { }
+    }
+
+    /** نسبة الحبر جوّا مستطيل الرقم — نفس القياس اللي الوالد قاسه على الصفحة.
+     *  بترسم الرقم في صورة لوحده بنفس المقاس والـpaint اللي بيرسمه بيه، وتعدّ البكسلات
+     *  اللي فيها حبر ÷ مساحة المستطيل. رقم شاذ = العيب لسه موجود، بشكل تاني. */
+    private fun inkFillRatio(text: String, size: Float): Float {
+        val w = Math.ceil(digitPaint.measureText(text).toDouble()).toInt().coerceAtLeast(1)
+        val b = Rect()
+        digitPaint.getTextBounds(text, 0, text.length, b)
+        val h = (b.bottom - b.top).coerceAtLeast(1)
+        if (w < 2 || h < 2) return -1f
+        val bmp = Bitmap.createBitmap(w + 4, h + 4, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        digitPaint.color = 0xFF000000.toInt()
+        c.drawText(text, 2f - b.left, 2f - b.top, digitPaint)
+        val px = IntArray(bmp.width * bmp.height)
+        bmp.getPixels(px, 0, bmp.width, 0, 0, bmp.width, bmp.height)
+        var ink = 0
+        for (v in px) if ((v ushr 24) > 40) ink++
+        val area = w.toFloat() * h.toFloat()
+        bmp.recycle()
+        return ink / area
     }
 
     /** رقم الصفحة — بيتحط من MushafFragment عشان لوج الوردة يتطابق مع اللقطة. */
     var page: Int = -1
 
-    // ٢٢ ديسمبر ٢٠٢٦ — الشاشة بتعيد استخدام نفس الـView لما الصفحة تتغيّر، والعلامة
-    // «سجّلت» كانت بتفضل true فالصفحات اللي بعد الأولى ما كانتش بتتسجّل خالص: جولة
-    // ٣٧٢٤٢٣٧ طلعت فيها **٥ سطور وردة بس** كلهم صفحة ١، فالحارس ما لقاش رقم من
-    // خانتين ولا تلاتة. العلامة بقت **بالصفحة**، مش بالـView.
-    private var roseLogged1Page = Int.MIN_VALUE
-    private var roseLogged2Page = Int.MIN_VALUE
+    /** ٢٢ ديسمبر ٢٠٢٦ — الشاشة بتعيد استخدام نفس الـView لما الصفحة تتغيّر، والعلامة
+     * «سجّلت» كانت بتفضل true فالصفحات اللي بعد الأولى ما كانتش بتتسجّل خالص: جولة
+     * ٣٧٢٤٢٣٧ طلعت فيها **٥ سطور وردة بس** كلهم صفحة ١، فالحارس ما لقاش رقم من
+     * خانتين ولا تلاتة. العلامة بقت **بالصفحة**، مش بالـView.
+     *
+     * ٢٢ ديسمبر ٢٠٢٦ — **كل رقم بيتسجّل مرة في كل صفحة، مش أول رقم من كل عدد خانات.**
+     * الطلب من الوالد: نسبة الحبر تتقاس لكل رقم ٠–٩، لأن «٥» طلعت ٧٢٪ والباقي ٢١–٣٩٪.
+     * التسجيل القديم كان بيطلّع رقم واحد لكل عدد خانات، ف٨ و٩ و٠ ما كانوش بيتقاسوا خالص.
+     * المفتاح «صفحة:رقم» فكل رقم بيظهر مرة واحدة في الصفحة، واللوج بيفضل صغير. */
+    private val roseLoggedKeys = HashSet<String>()
 
     /** خانة العلامة = قطر الوردة.
      * ٢١ ديسمبر ٢٠٢٦ — **القياس على البكسل، مش على الـpaint.** الوردة كانت ١٫١٥× ارتفاع
@@ -276,10 +312,8 @@ class MushafLineView(ctx: Context) : View(ctx) {
         // السفلي ننزّل الحجم مش نزوّد التنزيل.
         val digitDy = slot * 0.07f
         canvas.drawText(d, cx - dw / 2f, cy - inkMid + digitDy, digitPaint)
-        val two = d.length > 1
-        val shouldLog = if (two) roseLogged2Page != page else roseLogged1Page != page
+        val shouldLog = roseLoggedKeys.add(page.toString() + ":" + d)
         if (shouldLog) {
-            if (two) roseLogged2Page = page else roseLogged1Page = page
             // ٢١ ديسمبر ٢٠٢٦ — الإحداثيات بتتقرا بعد التخطيط مش وقت الرسم. الجولة على
             // التابلت رجّعت مركز وردة الفاتحة على بُعد ٣٧px من مكانه الحقيقي، لأن
             // getLocationOnScreen وقت أول رسم بيقرا مكان قديم قبل ما الـScrollView
@@ -292,19 +326,22 @@ class MushafLineView(ctx: Context) : View(ctx) {
             val inkWV = dw
             val sizeV = dSize
             val cappedV = dw >= maxW - 0.5f
+            // ٢٢ ديسمبر ٢٠٢٦ — نسبة الحبر لكل رقم في اللوج، كل جولة. الرقم الشاذ («٥»
+            // كان ٧٢٪) بيتقفل هنا قبل ما حد يشوفه على الشاشة.
+            val fillV = inkFillRatio(d, dSize)
             // مستطيل حبر الرقم في إحداثيات الـView — الحارس بيقيس اللي اترسم جوّاه.
             val left = cxView - dw / 2f
             val baseY = cyView - inkMid + slotV * 0.03f
             val top = baseY + roseRect.top
             val right = cxView + dw / 2f
             val bottom = baseY + roseRect.bottom
-            post { logRose(d, cxView, cyView, innerV, slotV, inkHV, inkWV, cappedV, sizeV, left, top, right, bottom) }
+            post { logRose(d, cxView, cyView, innerV, slotV, inkHV, inkWV, cappedV, sizeV, fillV, left, top, right, bottom) }
         }
     }
 
     /** اللوج بعد ما التخطيط يستقر — الإحداثيات من الشاشة ساعتها. */
     private fun logRose(d: String, cxView: Float, cyView: Float, innerD: Float, slot: Float,
-                        inkH: Float, dw: Float, capped: Boolean, dSize: Float,
+                        inkH: Float, dw: Float, capped: Boolean, dSize: Float, fill: Float,
                         left: Float, top: Float, right: Float, bottom: Float) {
         if (!isAttachedToWindow) return
         val loc = IntArray(2)
@@ -320,6 +357,7 @@ class MushafLineView(ctx: Context) : View(ctx) {
                 " ratio_rose_pct=" + (if (slot > 0f) 100f * inkH / slot else 0f) +
                 " ratio_inner_pct=" + (if (innerD > 0f) 100f * inkH / innerD else 0f) +
                 " capped=" + (if (capped) 1 else 0) +
+                " fill_pct=" + (if (fill >= 0f) (fill * 100f).toInt() else -1) +
                 " size_px=" + dSize +
                 " dy=" + (slot * 0.07f).toInt() +
                 " gap_top=" + ((slot * 0.07f) - inkH / 2f + innerD / 2f).toInt() +
