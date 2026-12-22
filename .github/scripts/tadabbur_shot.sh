@@ -88,6 +88,23 @@ adb exec-out screencap -p > "$OUT/tadabbur-page1.png"
 dump_ui "$OUT/tadabbur-page1-01.xml"
 grep -q 'عن المشروع' "$OUT/tadabbur-page1-01.xml" && echo "INTRO_REPEATED=yes (غلط — لازم مرة واحدة)" || echo "INTRO_REPEATED=no"
 
+echo "=== ٢.٥) التدبر في الوضع الليلي: زر «إزاي أستخدم التدبر؟» على ورق كريمي"
+# ٢٢ ديسمبر ٢٠٢٦ — المراجع قاس الزر في النهاري ١٫٨٨:١ (ذهبي #C9A227 على #E6E3D2)،
+# والإصلاح (`gold_text`) **مش متقاس في الليلي خالص**: `gold_text` في `values-night`
+# هو #D9B44A — لو الزر فضل على خلفية كريمي في الليلي، العيب رجع ~٢٫١:١.
+# إصلاح مش متقاس = مش موجود. اللقطة دي هي المقياس.
+adb shell cmd uimode night yes >/dev/null 2>&1
+sleep 3
+adb shell am force-stop "$PKG" >/dev/null 2>&1
+sleep 1
+adb shell am start -n "$PKG/.MainActivity" --es route TadabburFragment >/dev/null 2>&1
+sleep 14
+adb exec-out screencap -p > "$OUT/tadabbur-night.png"
+dump_ui "$OUT/tadabbur-night-01.xml"
+adb shell cmd uimode night no >/dev/null 2>&1
+sleep 2
+echo "TADABBUR_NIGHT=tadabbur-night.png"
+
 # الشاشة أطول من الكادر: بنمرّر ونصوّر شجرة كل موضع، والحارس بيقرا الشجرات كلها بالترتيب.
 # ٢١ ديسمبر ٢٠٢٦ — الجولة الأولى وقعت هنا: `wm size` بيرجّع سطرين
 # («Physical size: 1080x2400» + «Override size: 1080x2340»)، فالـsed طلّع
