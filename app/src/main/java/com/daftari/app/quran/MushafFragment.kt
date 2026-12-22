@@ -1249,8 +1249,22 @@ class MushafFragment : Fragment() {
             sb.append("\nالطبعة: غير محدد (نص رقمي، مش طبعة مطبوعة مسماة)")
             val url = e.optString("source_url")
             sb.append("\nمصدر النص: ").append(if (url.isNotBlank()) url else "غير محدد")
-            sb.append("\nالترخيص: غير محدد")
-            if (e.optBoolean("has_printed_lines", false)) sb.append("\nالأسطر: مطبوعة (من الطبعة نفسها)")
+            // ٢٢ ديسمبر ٢٠٢٦ — **السطر ده كان مكتوب بالإيد «غير محدد»** والفهرس مافيهوش حقل
+            // ترخيص أصلًا. المستودع بيقول الترخيص بالنص: `riwayat/LICENSE.txt` (السطور ١–٩:
+            // «data and content under the Creative Commons Attribution 4.0 International
+            // License … third-party material keeps the licence and terms of its own rights
+            // holders») و`riwayat/NOTICE.md` (§Licence). فالسطر بقى **منقول من الفهرس**،
+            // واللي مش في الفهرس يتقال «غير محدد» — مش العكس.
+            val licNote = e.optString("license_note_ar").ifBlank { e.optString("license") }
+            sb.append("\nالترخيص: ").append(if (licNote.isNotBlank()) licNote else "غير محدد")
+            val licUrl = e.optString("license_url")
+            if (licUrl.isNotBlank()) sb.append("\n").append(licUrl)
+            // ٢٢ ديسمبر ٢٠٢٦ — «الأسطر: مطبوعة (من الطبعة نفسها)» جنب «الطبعة: غير محدد»
+            // تناقض: أسطر من طبعة مالهاش اسم. العدد من الفهرس (`line_count`) بيحلّ التناقض
+            // بالرقم بدل الوصف.
+            val lineCount = e.optInt("line_count", 0)
+            if (e.optBoolean("has_printed_lines", false))
+                sb.append("\nالأسطر: مطبوعة").append(if (lineCount > 0) " — ${com.daftari.app.U.digits(lineCount.toString(), false)} سطر" else "")
             else sb.append("\nالأسطر: محسوبة — مش أسطر طبعة مطبوعة")
             if (e.optBoolean("boundary_adjusted", false)) sb.append("\nتعديل حدود معلن: ").append(e.optString("boundary_note"))
             val en = e.optString("edition_note"); if (en.isNotBlank()) sb.append("\nملاحظة الناشر: ").append(en)
