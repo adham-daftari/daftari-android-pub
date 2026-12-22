@@ -297,3 +297,14 @@ jobs:
           path: |
             tabs-shots/
             content-readers/
+
+      # ٢٢ ديسمبر ٢٠٢٦ — **اللقطات تتشال على فرع `shots`، مش artifact بس.**
+      # نفس عيب جولة المسارات: المراجع بيقرا `shots/<sha-٧>/`، وartifacts جيتهاب
+      # مش بتتنزّل من غير توكن. فالتابات ومحتوى القراء بقوا بيتنشروا زي المصحف.
+      - name: Publish shots to public branch
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          bash .github/scripts/publish_shots.sh tabs-shots "tabs-shots"
+          bash .github/scripts/publish_shots.sh content-readers "content-readers"
