@@ -63,6 +63,9 @@ class MushafLineView(ctx: Context) : View(ctx) {
      */
     var allowKashida = false
 
+    /** ٢٢ ديسمبر ٢٠٢٦ — ترتيب السطر في الصفحة، للّوج. */
+    var lineIndex = 0
+
     /**
      * ٢١ ديسمبر ٢٠٢٦ — **مقفول بقرار صاحب التطبيق** («المصحف مش بيفرش»). الكود القديم
      * (توزيع الفرق على المسافات + الكشيدة) سايبه تحت للتجارب، بس مش مسار رسم.
@@ -413,24 +416,32 @@ class MushafLineView(ctx: Context) : View(ctx) {
         // الحل: `SCLX` الأول (زي ما هو)، وبعده كشيدة عند **حدود الكلمات** بمواضع وصل
         // صحيحة (مش جوّه «ٱللَّه» — قرار ٢٠ ديسمبر) لتقفيل الباقي.
         // **ومفيش افتراش مسافات** (قرار ٢١ ديسمبر): `gap` بيفضل `spaceW` دايمًا.
-        val needK = if (!isLastLine) avail - naturalWidth() else 0f
+        val natBefore = naturalWidth()
+        val needK = if (!isLastLine) avail - natBefore else 0f
         val drawn: List<String> = if (needK > 1f) stretchWithKashida(words, needK) else words
         var sumWords = 0f
         for (x in drawn) sumWords += wordWidth(x)
         val gap = spaceW
         val natural = sumWords + gap * (n - 1)
-        if (!isLastLine) {
-            val added = drawn.indices.sumOf { kashidaCount(drawn[it]) }
-            android.util.Log.i("DAFTARI", "DAFTARI_KASHIDA page=" + page + " need=" + Math.round(needK) +
-                " added=" + added + " after=" + Math.round(natural) + " avail=" + Math.round(avail))
-        }
+        // ٢٢ ديسمبر ٢٠٢٦ — **الهندسة من التطبيق نفسه، مش من مسح الصورة.**
+        // مسح البكسل بيقيس **حبر** الحروف، والفرق بين أعلى حبر وأعلى السطر بيتغيّر
+        // مع المحتوى (سطر فيه مدّ نازل مش زي سطر مفيهوش) — فالـpitch المقيس من الحبر
+        // بيطلع متغيّر وهو ثابت في التخطيط. الأرقام دي هي التخطيط الفعلي.
+        // آخر سطر في الصفحة: بطوله الطبيعي ومتوسّط زي المطبوع. الباقي: من حد الصفحة (RTL).
+        val start = if (isLastLine && natural < avail) (avail + natural) / 2f else avail
+        val right = start
+        val left = start - natural
+        android.util.Log.i("DAFTARI", "DAFTARI_LINE_GEOM page=" + page +
+            " line=" + lineIndex + " last=" + (if (isLastLine) 1 else 0) +
+            " left=" + Math.round(left) + " right=" + Math.round(right) +
+            " w=" + Math.round(right - left) + " avail=" + Math.round(avail) +
+            " nat=" + Math.round(natBefore) + " need=" + Math.round(needK) +
+            " baseline=" + Math.round(baseline) + " kashida=" + drawn.indices.sumOf { kashidaCount(drawn[it]) })
         if (!logged) {
             logged = true
             android.util.Log.e("DAFTARI_PAINT", "justify=" + justify + " letterSpacing=" + paint.letterSpacing +
                 " textScaleX=" + paint.textScaleX + " words=" + n + " avail=" + avail + " natural=" + natural)
         }
-        // آخر سطر في الصفحة: بطوله الطبيعي ومتوسّط زي المطبوع. الباقي: من حد الصفحة (RTL).
-        val start = if (isLastLine && natural < avail) (avail + natural) / 2f else avail
 
         var x = start
         for (i in drawn.indices) {
