@@ -171,8 +171,12 @@ class MushafLineView(ctx: Context) : View(ctx) {
     /** رقم الصفحة — بيتحط من MushafFragment عشان لوج الوردة يتطابق مع اللقطة. */
     var page: Int = -1
 
-    private var roseLogged1 = false
-    private var roseLogged2 = false
+    // ٢٢ ديسمبر ٢٠٢٦ — الشاشة بتعيد استخدام نفس الـView لما الصفحة تتغيّر، والعلامة
+    // «سجّلت» كانت بتفضل true فالصفحات اللي بعد الأولى ما كانتش بتتسجّل خالص: جولة
+    // ٣٧٢٤٢٣٧ طلعت فيها **٥ سطور وردة بس** كلهم صفحة ١، فالحارس ما لقاش رقم من
+    // خانتين ولا تلاتة. العلامة بقت **بالصفحة**، مش بالـView.
+    private var roseLogged1Page = Int.MIN_VALUE
+    private var roseLogged2Page = Int.MIN_VALUE
 
     /** خانة العلامة = قطر الوردة.
      * ٢١ ديسمبر ٢٠٢٦ — **القياس على البكسل، مش على الـpaint.** الوردة كانت ١٫١٥× ارتفاع
@@ -257,9 +261,9 @@ class MushafLineView(ctx: Context) : View(ctx) {
         val inkMid = (roseRect.top + roseRect.bottom) / 2f
         canvas.drawText(d, cx - dw / 2f, cy - inkMid + slot * 0.03f, digitPaint)
         val two = d.length > 1
-        val shouldLog = if (two) !roseLogged2 else !roseLogged1
+        val shouldLog = if (two) roseLogged2Page != page else roseLogged1Page != page
         if (shouldLog) {
-            if (two) roseLogged2 = true else roseLogged1 = true
+            if (two) roseLogged2Page = page else roseLogged1Page = page
             // ٢١ ديسمبر ٢٠٢٦ — الإحداثيات بتتقرا بعد التخطيط مش وقت الرسم. الجولة على
             // التابلت رجّعت مركز وردة الفاتحة على بُعد ٣٧px من مكانه الحقيقي، لأن
             // getLocationOnScreen وقت أول رسم بيقرا مكان قديم قبل ما الـScrollView

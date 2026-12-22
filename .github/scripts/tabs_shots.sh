@@ -26,8 +26,27 @@ print(' | '.join(ts[:8]))
 PY
 }
 
+# ٢٢ ديسمبر ٢٠٢٦ — الجولة كانت بتضغط على **اللانشر** مش على التطبيق: النوم ١٤ ثانية
+# مش كفاية، فالشجرة اللي اتقرت كانت شاشة الأندرويد الرئيسية (Gallery | Phone | ...)،
+# والتابات الخمسة كلها طلعت source=grid. الحل: نستنى لحد ما نشوف نص من التطبيق نفسه،
+# ونسجّل **زمن الإقلاع** بالثانية — ده رقم لازم يتقال في التقرير.
+adb shell am force-stop com.daftari.app >/dev/null 2>&1
+t0=$(date +%s)
 adb shell am start -n com.daftari.app/.MainActivity >/dev/null 2>&1
-sleep 14
+boot_ok=0
+for i in $(seq 1 30); do
+  sleep 3
+  dump_ui /tmp/boot.xml >/dev/null 2>&1
+  if grep -qE 'text="(اليوم|العبادة|القرآن|العلم|المزيد|دفتري)"' /tmp/boot.xml 2>/dev/null; then boot_ok=1; break; fi
+  if adb shell dumpsys activity activities 2>/dev/null | grep -q "mResumedActivity.*com.daftari.app"; then :; fi
+done
+COLD_START_S=$(( $(date +%s) - t0 ))
+echo "COLD_START_S=$COLD_START_S boot_ok=$boot_ok"
+if [ "$boot_ok" -ne 1 ]; then
+  echo "APP_NOT_UP — التطبيق ما ظهرش على الشاشة في ${COLD_START_S}s، واللقطات دي مش لقطات التطبيق."
+  exit 1
+fi
+sleep 2
 SIZE=$(adb shell wm size | tr -d '\r'); echo "DEVICE=${DEVICE:-phone} SIZE=$SIZE"
 W_PX=$(printf '%s' "$SIZE" | sed -n 's/.*: *\([0-9]*\)x\([0-9]*\).*/\1/p')
 H_PX=$(printf '%s' "$SIZE" | sed -n 's/.*: *\([0-9]*\)x\([0-9]*\).*/\2/p')
