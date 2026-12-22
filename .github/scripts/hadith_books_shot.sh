@@ -277,11 +277,24 @@ echo "=== ٣.٥٢) آخر شاشة التغطية: صورة واحدة بتحس�
 # الشاشة وبتصوّر — والحكم بالعين على المسافة بين آخر كارت والشريط.
 open_route "CoverageScreen"
 sleep 25
-for _ in 1 2 3 4 5 6 7 8; do
-  adb shell input swipe 540 1900 540 500 120 >/dev/null 2>&1
+# ٢٢ ديسمبر ٢٠٢٦ — **ثمان سوايب مش كفاية.** اللقطة الأولى وقفت في نص القايمة وآخر كارت
+# كان مقطوع عند حد الإطار، فالسؤال «آخر كارت كامل فوق الشريط؟» ما اتجاوبش. بقى
+# **بنسكرول لحد ما الشجرة تبطّل تتغيّر** (md5 ثابت مرتين) بسقف ٣٠ سوايب — والسقف
+# لوحده بيتطبع، فلو مشينا نوصلش لآخر الشاشة ده بيبان مش بيتخفي.
+_prev=""; _stable=0; _n=0
+for _ in $(seq 1 30); do
+  _n=$((_n+1))
+  adb shell input swipe 540 1900 540 500 100 >/dev/null 2>&1
   sleep 1
+  dump_ui "$OUT/.cov-probe.xml" >/dev/null 2>&1
+  _cur=$(md5_of "$OUT/.cov-probe.xml")
+  if [ "$_cur" = "$_prev" ]; then _stable=$((_stable+1)); else _stable=0; fi
+  _prev="$_cur"
+  if [ "$_stable" -ge 2 ]; then break; fi
 done
-sleep 3
+echo "COVERAGE_BOTTOM_SWIPES=$_n STABLE=$_stable"
+rm -f "$OUT/.cov-probe.xml"
+sleep 2
 adb exec-out screencap -p > "$OUT/coverage-bottom.png"
 dump_ui "$OUT/coverage-bottom.xml"
 python3 - "$OUT/coverage-bottom.xml" <<'PYB'
