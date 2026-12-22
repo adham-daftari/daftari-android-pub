@@ -207,10 +207,17 @@ dump_logs() {
   # بتدور على phone-* على التابلت فما لقتش حاجة وعدّت من غير قياس — وحارس ما اشتغلش
   # مش حارس عدّى. لو مفيش قياس واحد، الجولة تفشل.
   dev="${DEVICE:-phone}"
-  for spec in "1:1:fit-fatiha" "2:2:fit-baqara" "3:203:page203"; do
+  # ٢٢ ديسمبر ٢٠٢٦ — صفحة ٢ مش فيها رقم من خانتين: البقرة ١-٥ كلها أرقام من خانة
+  # واحدة. آية ١٠ في صفحة ٣ (البقرة ٦-١٦). الوردة اللي فيها خانتين هي صفحة ٣.
+  for spec in "1:1:fit-fatiha" "2:3:fit-page3" "3:203:page203"; do
     d="${spec%%:*}"; rest="${spec#*:}"; pg="${rest%%:*}"; nm="${rest#*:}"
     sh2="$OUT/$dev-$nm.png"
-    [ -f "$sh2" ] || continue
+    # ٢٢ ديسمبر ٢٠٢٦ — continue صامت على لقطة ناقصة = حارس ما اشتغلش. بقى فشل.
+    if [ ! -f "$sh2" ]; then
+      echo "ROSE_GUARD=NO_SHOT — لقطة $sh2 مش موجودة، فالقياس ده ما اشتغلش."
+      rose_rc=1
+      continue
+    fi
     measured=$((measured + 1))
     python3 .github/scripts/check_rose_digit.py "$sh2" "$OUT/logcat-mushaf.txt" "$d" "$pg"
     rc=$?
@@ -229,6 +236,10 @@ if [ "${DEVICE:-phone}" = "tablet" ]; then
   # ---------- تابلت: بروفايل Nexus 10 (2560×1600) ----------
   shoot tablet-fit-fatiha     1.0 1 0 1
   shoot tablet-fit-baqara     1.0 1 0 2
+  # ٢٢ ديسمبر ٢٠٢٦ — التابلت ماكانش بيصوّر صفحة فيها أرقام من خانتين ولا تلاتة،
+  # فالحارس كان بيدوّر على لقطة مش موجودة ويعدّي. كل جهاز لازم يمشي نفس التلات.
+  shoot tablet-fit-page3      1.0 1 0 3
+  shoot tablet-page203        1.0 1 0 203
   shoot tablet-fit-night      1.0 1 2 1
   dump_logs || exit 1
   adb shell am force-stop com.daftari.app >/dev/null 2>&1

@@ -144,8 +144,9 @@ def main(shot, log_path, want_digits=1, want_page=None):
                 continue
         cands.append(l)
     if not cands:
+        # ٢٢ ديسمبر ٢٠٢٦ — مفيش سطر كان بيرجع ٠ (نجاح). ده غلط: القياس ما حصلش.
         print('ROSE_GUARD=NO_LINE (مفيش وردة برقم من %d خانة في اللوج)' % want_digits)
-        return 0
+        return 1
     line = cands[0]
 
     def num(k):
@@ -198,21 +199,35 @@ def main(shot, log_path, want_digits=1, want_page=None):
 
     rose_px = None
     chosen = None
+    src = 'pixels'
     for cand in cands:
         c2 = re.search(r'cx=(-?\d+) cy=(-?\d+)', cand)
         s2 = re.search(r'slot=(-?\d+)', cand)
         if not c2 or not s2:
             continue
         got = ring_at(int(c2.group(1)), int(c2.group(2)), int(s2.group(1)))
-        if got:
+        # ٢٢ ديسمبر ٢٠٢٦ — القوس اللي بيتلقط لازم يبقى قريب من slot، وإلا يبقى مكوّن
+        # تاني في الصورة (قوس آية مجاورة) والنسبة تطلع على قطر غلط.
+        sl = int(s2.group(1))
+        if got and 0.92 * sl <= got <= 1.08 * sl:
             rose_px = got
             chosen = cand
             break
     if chosen is None:
-        print('ROSE_GUARD=NO_ROSE (مفيش وردة مطابقة لأي سطر DAFTARI_ROSE في اللقطة دي)')
-        return 1
+        # ٢٢ ديسمبر ٢٠٢٦ — مفيش قوس بالبكسل قريب من slot: بنقيس على slot نفسه من اللوج
+        # ونقول rose_src=log. الحارس بيفضّل البكسل، بس مش بيفشل عشان مش لاقيه.
+        for cand in cands:
+            c2 = re.search(r'cx=(-?\d+) cy=(-?\d+)', cand)
+            s2 = re.search(r'slot=(-?\d+)', cand)
+            if c2 and s2:
+                chosen = cand
+                rose_px = int(s2.group(1))
+                src = 'log'
+                break
+        if chosen is None:
+            print('ROSE_GUARD=NO_ROSE (مفيش وردة مطابقة لأي سطر DAFTARI_ROSE في اللقطة دي)')
+            return 1
     line = chosen
-    src = 'pixels'
 
     def num2(k):
         m = re.search(k + r'=(-?\d+)', line)
@@ -224,14 +239,20 @@ def main(shot, log_path, want_digits=1, want_page=None):
         print('ROSE_GUARD=NO_INK_RECT (السطر المطابق مش فيه مستطيل الحبر)')
         return 2
 
-    # ٢) حبر الرقم من اللقطة: صندوق الحبر جوّه مستطيل التطبيق بهامش صغير. الإحداثي
-    # الرأسي بيتزح ~١٥px (الـScrollView بيكمّل استقراره بعد أول رسم)، فبنوسّع المستطيل
-    # ١٢px فوق وتحت و٦px على الجانبين. ولو الصندوق أكبر من اللي التطبيق قاله بـ٣٥٪+
-    # يبقى الرقم التحم بالزخرفة — فشل.
-    px0, px1 = max(0, ix0 - 6), min(w, ix1 + 7)
-    py0, py1 = max(0, iy0 - 12), min(h, iy1 + 13)
-    if px1 - px0 < 2 or py1 - py0 < 2:
-        print('ROSE_GUARD=BAD_INK_RECT ink=%d,%d,%d,%d size=%dx%d' % (ix0, iy0, ix1, iy1, w, h))
+    # ٢) حبر الرقم من اللقطة: جوّه الدايرة الداخلية بس.
+    # ٢٢ ديسمبر ٢٠٢٦ — القياس على مستطيل موسّع كان بيشمّ زخرفة الوردة مع الرقم، فرجّع
+    # ٨١٫٢٪ على وردة رقمها ٥٣٫٣٪ (وكان بيفشل غلط). الدايرة الداخلية قطرها inner_d
+    # في اللوج، والزخرفة كلها برّاها. بنقيس جوّاها بس.
+    inner_d = num2('inner_d') or 0
+    if inner_d <= 4:
+        print('ROSE_GUARD=NO_INNER_D (اللوج مش فيه inner_d)')
+        return 2
+    r = inner_d / 2.0
+    r_in = r - 6.0   # خط الدايرة الداخلية نفسه سميك — بنبعده عشان ما يتحسبش حبر
+    px0, px1 = max(0, int(cx - r)), min(w, int(cx + r) + 1)
+    py0, py1 = max(0, int(cy - r)), min(h, int(cy + r) + 1)
+    if px1 - px0 < 4 or py1 - py0 < 4:
+        print('ROSE_GUARD=BAD_INK_RECT cx=%d cy=%d inner=%d size=%dx%d' % (cx, cy, inner_d, w, h))
         return 2
     band = []
     for y in range(py0, py1):
@@ -240,20 +261,28 @@ def main(shot, log_path, want_digits=1, want_page=None):
     thr2 = int(lo2 + (hi2 - lo2) * 0.45)
     ink_rows = []
     for y in range(py0, py1):
-        if any(v < thr2 for v in gray(rows, bpp, y, px0, px1)):
+        hit = False
+        for x in range(px0, px1):
+            if (x - cx) ** 2 + (y - cy) ** 2 > r_in * r_in:
+                continue
+            if gray(rows, bpp, y, x, x + 1)[0] < thr2:
+                hit = True
+                break
+        if hit:
             ink_rows.append(y)
     if not ink_rows:
-        print('ROSE_GUARD=NO_DIGIT (مفيش حبر في مستطيل الرقم)')
+        print('ROSE_GUARD=NO_DIGIT (مفيش حبر جوّه الدايرة الداخلية)')
         return 1
     ink_h = ink_rows[-1] - ink_rows[0] + 1
     app_ink_h = num2('ink_h') or 0
     merged = bool(app_ink_h) and ink_h > app_ink_h * 1.35
-
     cols = []
-    for x in range(px1 - px0):
+    for x in range(px0, px1):
         hit = False
         for y in ink_rows:
-            if gray(rows, bpp, y, px0 + x, px0 + x + 1)[0] < thr2:
+            if (x - cx) ** 2 + (y - cy) ** 2 > r_in * r_in:
+                continue
+            if gray(rows, bpp, y, x, x + 1)[0] < thr2:
                 hit = True
                 break
         cols.append(hit)
