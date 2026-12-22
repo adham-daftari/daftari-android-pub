@@ -86,7 +86,11 @@ object B4 {
         val col = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(c, 14), dp(c, 14), dp(c, 14), dp(c, 40))
+            // ٢٢ ديسمبر ٢٠٢٦ — نفس عيب `Ui.page`: dp(40) = ١٢٠px والناف بار ١٧١px،
+            // فآخر كارت (Quran46Games) كان بيتقصّ تحت شريط التابات. الرقم من النظام.
+            setPadding(dp(c, 14), dp(c, 14), dp(c, 14),
+                (try { val id = c.resources.getIdentifier("navigation_bar_height", "dimen", "android")
+                       if (id > 0) c.resources.getDimensionPixelSize(id) else 0 } catch (e: Throwable) { 0 }) + dp(c, 24))
         }
         val sv = ScrollView(c).apply {
             isVerticalScrollBarEnabled = false; isFillViewport = true

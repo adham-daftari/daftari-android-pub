@@ -68,7 +68,7 @@ class Quran46Games : Fragment() {
         if (w.size < 2) {
             S.note(c, s1, "الآية كلمة واحدة — مش صالحة للعبة دي.")
         } else {
-            S.kv(c, s1, "اللي جمعته", if (picked.isEmpty()) "—" else picked.joinToString(" "))
+            S.kv(c, s1, "اللي جمعته", if (picked.isEmpty()) "لسه ما اخترتش كلمة" else picked.joinToString(" "))
             val r = B4.hrow(c)
             for (word in scramble(w, sura * 100 + ayah)) {
                 val b = B4.button(c, word, false) {

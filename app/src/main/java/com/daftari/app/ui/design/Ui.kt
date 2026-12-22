@@ -11,10 +11,22 @@ import android.widget.TextView
 import com.daftari.app.R
 
 /** مكوّنات واجهة مشتركة للشاشات البرمجية: بطاقات بعمق وظل، عناوين بخط أميري، أزرار ذهبية. */
+/** ٢٢ ديسمبر ٢٠٢٦ — ارتفاع شريط تنقّل النظام بالبكسل، من النظام مش رقم مكتوب. */
+fun navBarPx(ctx: android.content.Context): Int = try {
+    val id = ctx.resources.getIdentifier("navigation_bar_height", "dimen", "android")
+    if (id > 0) ctx.resources.getDimensionPixelSize(id) else 0
+} catch (e: Throwable) { 0 }
+
 object Ui {
     private fun dp(ctx: Context, v: Int) = (v * ctx.resources.displayMetrics.density).toInt()
     fun page(ctx: Context): Pair<ScrollView, LinearLayout> {
-        val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(ctx, 14), dp(ctx, 14), dp(ctx, 14), dp(ctx, 56)) }
+        // ٢٢ ديسمبر ٢٠٢٦ — **آخر كارت كان بيروح تحت شريط التابات.** الـpadding كان
+        // dp(56) = ١٦٨px والناف بار ١٧١px → المحتوى بيمتد تحت الشريط. الرقم بقى
+        // **من النظام** (navigation_bar_height) + هامش، مش تقدير.
+        val col = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(ctx, 14), dp(ctx, 14), dp(ctx, 14), navBarPx(ctx) + dp(ctx, 24))
+        }
         val sv = ScrollView(ctx).apply { isVerticalScrollBarEnabled = false; clipToPadding = false; addView(col); setBackgroundColor(ctx.resources.getColor(R.color.cream, null)); isFillViewport = true
             // نسيج «المشربية» (ضياء، بند ٣): نفس العنصر في كل الشاشات، بنفس المقاس والشفافية
             try {
