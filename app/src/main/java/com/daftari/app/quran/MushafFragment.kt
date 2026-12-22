@@ -1093,7 +1093,15 @@ class MushafFragment : Fragment() {
      *  - **البزي مقفول:** `crosscheck_source` فاضي، وعدّه الإخلاص ٥ والناس ٧ بلا مصدر.
      * الحجب في الكود مش في الكتالوج: الكتالوج بيانات، والقرار ده سياسة عرض.
      */
-    private val VERIFIED_RIWAYAHS = listOf("hafs", "shubah", "warsh", "qalun", "susi", "duri")
+    // ٢٢ ديسمبر ٢٠٢٦ — **قنبل والبزي اتضافوا** (قرار صاحب التطبيق: «كل مصحف وكل رواية،
+    // مفيش رواية ناقصة»). التحقق من `riwayat/catalog.json` نفسه، مش من الذاكرة:
+    // · `qunbul` — ayah_count=6220 · `riwayat/mushaf/qunbul.json` موجود ·
+    //   `riwayat/qumbul/ayat.csv` ٦٢٢٠ صف على ١١٤ سورة · license=CC BY 4.0 (Quran.ws) ·
+    //   has_printed_lines=false ⇒ بترسم بالـfit (المسار المدعوم).
+    // · `bazzi` — ayah_count=6220 · `riwayat/mushaf/bazzi.json` موجود · license=CC BY 4.0.
+    // **مش مقيس على شاشة لسه** — أول جولة مصحف هي اللي تقول: منتقي بـ٨ صفوف وصفحة قنبل بتترسم.
+    private val VERIFIED_RIWAYAHS = listOf("hafs", "shubah", "warsh", "qalun", "susi", "duri",
+        "bazzi", "qunbul")
 
     /** الرواية المطلوبة لو متحققة، وإلا حفص. المستخدم اللي كان على رواية مقفولة ما يقعش على شاشة فاضية. */
     private fun riwayahId(): String = prefs.mushafRiwayah.takeIf { it in VERIFIED_RIWAYAHS } ?: "hafs"
