@@ -58,6 +58,17 @@ jobs:
           path: app/src/main/assets
           key: assets-${{ steps.content.outputs.sha }}
 
+      # ٢٢ ديسمبر ٢٠٢٦ — **حتى لو المحتوى جاي من الكاش.** النسخة اللي فاتت كانت بتمسح
+      # reference جوّه خطوة "Fetch content" المشروطة بـcache-miss، فمع cache hit المجلد
+      # فضل في الحزمة والحارس طلع `ASSET_EXCLUDED reference=NO`. الخطوة دي بتشتغل دايمًا.
+      - name: Exclude reference from package
+        run: |
+          if [ -d app/src/main/assets/reference ]; then
+            rm -rf app/src/main/assets/reference
+            echo "ASSET_EXCLUDED reference=YES — مراجع تخطيط، متشالة عن قصد مش ناسية"
+          else
+            echo "ASSET_EXCLUDED reference=YES — مش في الحزمة"
+          fi
       - name: Fetch content (private daftari-data)
         if: steps.cc.outputs.cache-hit != 'true'
         run: |
