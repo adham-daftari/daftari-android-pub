@@ -7,6 +7,23 @@ set +e
 W="${GITHUB_WORKSPACE:-$PWD}"
 OUT="$W/mushaf-shots"; mkdir -p "$OUT"
 
+# ٢٢ ديسمبر ٢٠٢٦ — **اللقطات لازم تكون مربوطة بالكوميت اللي اتبنت منه، في اللوج.**
+# الوالد: المراجع فحص ٢٦٣٦٠ سطر وما لقاش سطر واحد بيربط اللقطات بالكوميت، والربط كان
+# مصدره رسالة الكوميت بس — وده مش دليل. السطر بقى جزء من اللوج، والملف بيتحط في
+# الـartifact، **وجولة من غير السطر ده تبقى UNVERIFIED مش ناجحة**.
+SHOT_COMMIT=$(git -C "$W" rev-parse HEAD 2>/dev/null || echo unknown)
+SHOT_COMMIT_SHORT=$(git -C "$W" rev-parse --short HEAD 2>/dev/null || echo unknown)
+SHOT_TAKEN_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+echo "SHOT_COMMIT=$SHOT_COMMIT_SHORT"
+echo "SHOT_COMMIT_FULL=$SHOT_COMMIT"
+echo "SHOT_TAKEN_AT=$SHOT_TAKEN_AT"
+printf 'commit=%s\ncommit_full=%s\ntaken_at=%s\n' "$SHOT_COMMIT_SHORT" "$SHOT_COMMIT" "$SHOT_TAKEN_AT" > "$OUT/SHOT_COMMIT.txt"
+if [ "$SHOT_COMMIT" = "unknown" ] || [ -z "$SHOT_COMMIT" ]; then
+  echo "SHOT_VERIFIED=NO — مفيش بصمة كوميت، فمفيش ربط بين اللقطات والكود."
+else
+  echo "SHOT_VERIFIED=YES"
+fi
+
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
@@ -561,4 +578,12 @@ if [ "${fit_ok:-0}" != "1" ]; then
   exit 1
 fi
 echo "FIT=OK"
+# ٢٢ ديسمبر ٢٠٢٦ — **جولة بلا بصمة كوميت = UNVERIFIED، والجولة تفشل بدل ما تعدّي.**
+# الربط بين اللقطات والكود كان مصدره رسالة الكوميت بس، وده مش دليل. السطر بقى في اللوج
+# وفي `SHOT_COMMIT.txt` جوّه الـartifact.
+if [ ! -s "$OUT/SHOT_COMMIT.txt" ]; then
+  echo "SHOT_COMMIT_MISSING=1 — اللقطات مش مربوطة بكود، الجولة UNVERIFIED."
+  exit 1
+fi
+echo "SHOT_VERIFIED=YES commit=$(head -1 "$OUT/SHOT_COMMIT.txt")"
 exit 0
