@@ -177,6 +177,12 @@ jobs:
             step mushaf_selector_shots 300
             step adhkar_source_shots 300
 
+      # ٢٢ ديسمبر ٢٠٢٦ — **كان بيرفع الفيديو بس، والدليل الضايع هو المهم.**
+      # `adhan_audio_check` بيطبع `ADHAN_PLAY state=started` لكل حالة من الست في
+      # `audio-check/VERDICT.txt`، و`adhkar_source_shots` بيطبع `DAFTARI_SOUND` في
+      # `adhkar-sources/VERDICT.txt` — والاتنين ما كانوش بيتنزّلوا ولا بيتنشروا،
+      # فالحكم على الصوت كان بيتبني على كلام مش على أرتيفاكت. بقوا في الـartifact،
+      # وبيتنشروا على فرع `shots` زي باقي الجولات.
       - name: Upload recording
         if: always()
         uses: actions/upload-artifact@v4
@@ -184,6 +190,19 @@ jobs:
           name: adhan-screen
           path: |
             adhan-shot/*.mp4
+            audio-check/**
+            adhkar-sources/**
+            mushaf-selector/**
+
+      - name: Publish evidence to public branch
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          bash .github/scripts/publish_shots.sh adhan-shot "adhan-screen"
+          bash .github/scripts/publish_shots.sh audio-check "adhan-audio-check"
+          bash .github/scripts/publish_shots.sh adhkar-sources "adhkar-sources"
+          bash .github/scripts/publish_shots.sh mushaf-selector "mushaf-selector"
             adhan-shot/*.png
             # ٢٢ ديسمبر ٢٠٢٦ — **دليل الصوت لازم يتسجّل مع الجولة.** `audio-check/` فيه
             # `<حالة>-log.txt` (سطور ADHAN_PLAY) و`<حالة>-audio.txt` (dumpsys audio)
