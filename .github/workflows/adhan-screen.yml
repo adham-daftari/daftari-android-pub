@@ -178,6 +178,10 @@ jobs:
           path: |
             adhan-shot/*.mp4
             adhan-shot/*.png
+            # ٢٢ ديسمبر ٢٠٢٦ — **دليل الصوت لازم يتسجّل مع الجولة.** `audio-check/` فيه
+            # `<حالة>-log.txt` (سطور ADHAN_PLAY) و`<حالة>-audio.txt` (dumpsys audio)
+            # و`VERDICT.txt`. كان مش مرفوع، فالحكم كان بيتقرا من اللوج بس.
+            audio-check/*
             adhan-shot/logcat-adhan.txt
             adhan-shot/logcat-topic.txt
             adhan-shot/meminfo-live.txt
