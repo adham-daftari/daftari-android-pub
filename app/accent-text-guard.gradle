@@ -36,6 +36,21 @@ tasks.register('verifyAccentText') {
     group = 'verification'
     description = 'حارس لون التمييز: نص بلون accent من غير تسجيل = فشل.'
     doLast {
+        // ٢٢ ديسمبر ٢٠٢٦ — **سيلف تست في الحمرة.** حارس اتجرّبش إنه بيفشل = حارس مش
+        // موجود. السطور اللي تحت بتتأكد إن الكاشف شايف `R.color.accent` كنص، وإنه
+        // **مش** شايف `OnPaper.color(...)` مخالفة، وإن أي مدخل جديد فعلاً بيرمي.
+        String bad  = 'tv.setTextColor(resources.getColor(R.color.accent, null))'
+        String good = 'tv.setTextColor(OnPaper.color(ctx, R.color.accent_text))'
+        if (!aIsHit(bad))  throw new GradleException('حارس التمييز سيلف تست: مش شايف accent كنص — الحارس أعمى.')
+        if (aIsHit(good))  throw new GradleException('حارس التمييز سيلف تست: بيعتبر OnPaper.color مخالفة — هيمنع الإصلاح.')
+        // والمخرج: مدخل جديد مقابل بيسلاين فاضي لازم يرمي.
+        List simBaseline = []
+        List simFound = ['TEXT|X.kt|' + bad]
+        if (simFound.findAll { !simBaseline.contains(it) }.isEmpty()) {
+            throw new GradleException('حارس التمييز سيلف تست: مدخل جديد مش بيرمي — الحارس مش بيفشل.')
+        }
+        println 'حارس التمييز سيلف تست: سليم — بيفشل في الحمرة وبيعدّي OnPaper.'
+
         List fs = aWalk(A_ROOT)
         if (fs.isEmpty()) {
             throw new GradleException("حارس التمييز: مفيش مصادر تحت ${A_ROOT} — الحارس مش قادر يفحص.")
