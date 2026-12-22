@@ -1,0 +1,14 @@
+new-muslim: mode=count total=40 expected=٤٠ shown=YES empty=NO
+tibb: mode=names total=13 missing=0 empty=NO
+tibb: warning_title=YES warning_body=YES data_disclaimer_visible=YES
+topics: mode=count total=20 expected=٢٠ shown=YES empty=NO
+pray-05: mode=names total=18 missing=0 empty=NO
+pray-16: mode=names total=7 missing=0 empty=NO
+praywater: hadith_verbatim=YES bukhari_201=YES no_unverified_line=YES minus_button=YES
+dua: plural_bad=0
+hadith-index: incomplete_mark=YES
+hadith-book: notice_visible=YES arabic_digits=YES no_latin_digits=YES
+hadith-book: latin_digits=0
+hadith-babs: latin_digits=0
+hadith-babs: named_babs=1 no_bab_label=NO
+CONTENT_READERS=OK
