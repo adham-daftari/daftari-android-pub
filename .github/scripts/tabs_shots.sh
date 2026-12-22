@@ -37,7 +37,7 @@ boot_ok=0
 for i in $(seq 1 30); do
   sleep 3
   dump_ui /tmp/boot.xml >/dev/null 2>&1
-  if grep -qE 'text="(اليوم|العبادة|القرآن|العلم|المزيد|دفتري)"' /tmp/boot.xml 2>/dev/null; then boot_ok=1; break; fi
+  if grep -qE 'text="(الرئيسية|السبحة|المصحف|الأذكار|المزيد|دفتري)"' /tmp/boot.xml 2>/dev/null; then boot_ok=1; break; fi
   if adb shell dumpsys activity activities 2>/dev/null | grep -q "mResumedActivity.*com.daftari.app"; then :; fi
 done
 COLD_START_S=$(( $(date +%s) - t0 ))
@@ -60,7 +60,14 @@ echo "TAP_GRID w=$W_PX h=$H_PX"
 prev_md5=""
 tab_failed=0
 i=0
-for pair in day:اليوم worship:العبادة quran:القرآن knowledge:العلم more:المزيد; do
+# ٢٢ ديسمبر ٢٠٢٦ — **أسماء التابات كانت قديمة**: السكربت بيدوّر على
+# اليوم/العبادة/القرآن/العلم، والشريط الحقيقي (من شجرة uiautomator) هو
+# الرئيسية · المصحف · الأذكار · السبحة · المزيد — فما لاقاش ولا واحد، ورجع للشبكة،
+# والشبكة كانت بتحسب y = H − H/40 = ٢٣٤٠، وده **جوّه شريط تنقّل النظام** مش شريط
+# التطبيق (الشريط عند y≈٢٢٠٢–٢٢٤٩). يعني الجولة كانت بتضغط «رجوع/هوم/ريكانتس»
+# وبتصوّر **اللانشر** وتقول «التطبيق ما اتغيّرش». ده مش عيب تطبيق.
+TABBAR_Y=$(( H_PX * 93 / 100 ))
+for pair in home:الرئيسية mushaf:المصحف adhkar:الأذكار sibha:السبحة more:المزيد; do
   name="${pair%%:*}"; label="${pair#*:}"
   dump_ui "$OUT/before-$name.xml"
   coords=$(python3 - "$OUT/before-$name.xml" "$label" <<'PYP'
@@ -84,7 +91,8 @@ PYP
   if [ -n "$coords" ]; then
     x="${coords% *}"; y="${coords#* }"; src=label
   else
-    x=$(( W_PX * (2*i + 1) / 10 )); y=$(( H_PX - H_PX/40 )); src=grid
+    # شبكة احتياطية **بالعربي**: الخانة الأولى على اليمين، وy جوّه شريط التطبيق.
+    x=$(( W_PX - W_PX * (2*i + 1) / 10 )); y=$TABBAR_Y; src=grid
   fi
   adb shell input tap "$x" "$y" >/dev/null 2>&1
   sleep 6
@@ -139,6 +147,10 @@ print('TADABBUR_TEXTS=' + ' | '.join(order[:12]))
 PYX
 
 adb logcat -d -t 4000 2>/dev/null | grep -E "MISSING_CONTENT|CONTENT_MISSING|NADA|مفيش محتوى|DAFTARI_" | head -20 > "$OUT/logcat-tabs.txt"
+# ٢٢ ديسمبر ٢٠٢٦ — من غير السطور دي، «الشاشة ما اتغيّرتش» مش قابلة للتشخيص: مش عارف
+# التطبيق وقع، ولا رجع ورا، ولا الشاشة اتقفلت. أي جولة تابات لازم تسيب أثر.
+adb logcat -d -t 6000 2>/dev/null | grep -E "AndroidRuntime|FATAL EXCEPTION|DAFTARI_CRASH|Displayed com.daftari|Start proc.*daftari|Force finishing" | head -40 > "$OUT/logcat-crash.txt"
+echo "CRASH_LINES=$(wc -l < "$OUT/logcat-crash.txt")"
 echo "LOGCAT_LINES=$(wc -l < "$OUT/logcat-tabs.txt")"
 echo "TAB_SHOTS=$(ls "$OUT"/*.png | wc -l) TAB_FAILED=$tab_failed"
 [ "$tab_failed" -eq 0 ] || exit 1
