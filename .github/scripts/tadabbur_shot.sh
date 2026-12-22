@@ -105,6 +105,30 @@ adb shell cmd uimode night no >/dev/null 2>&1
 sleep 2
 echo "TADABBUR_NIGHT=tadabbur-night.png"
 
+echo "=== ٢.٤) لقطة الأقسام بعد السكرول (اللي المستخدم بيشوفها فعلًا)"
+# ٢٢ ديسمبر ٢٠٢٦ — المراجع: «لقطة التدبر مش بتثبت حاجة — الصفحة واقفة على المصحف،
+# وأول قسم رأسه بس باين عند الحد السفلي». `read_order_ok=1` جاي من الشجرة، واللقطة
+# لازم توري التخطيط: الوقفات بعرض الصفحة كامل، وبعدها العمودين.
+adb shell input swipe 540 1800 540 700 500 >/dev/null 2>&1
+sleep 3
+adb shell input swipe 540 1800 540 900 500 >/dev/null 2>&1
+sleep 3
+adb exec-out screencap -p > "$OUT/tadabbur-sections.png"
+dump_ui "$OUT/tadabbur-sections.xml"
+python3 - "$OUT/tadabbur-sections.xml" <<'PY2'
+import re, sys
+try:
+    s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+except Exception:
+    print('SECTIONS_SHOT=unknown (مفيش شجرة)'); raise SystemExit
+ts = [t.strip() for t in re.findall(r'text="([^"]*)"', s) if t.strip()]
+want = ['الوقفات التدبرية', 'معاني الكلمات', 'العمل بالآيات', 'التوجيهات']
+seen = [w for w in want if any(w in t for t in ts)]
+print('SECTIONS_VISIBLE=%d/4 %s' % (len(seen), ' | '.join(seen)))
+print('SECTIONS_TEXTS=%d' % len(ts))
+PY2
+echo "SECTIONS_SHOT=tadabbur-sections.png"
+
 # الشاشة أطول من الكادر: بنمرّر ونصوّر شجرة كل موضع، والحارس بيقرا الشجرات كلها بالترتيب.
 # ٢١ ديسمبر ٢٠٢٦ — الجولة الأولى وقعت هنا: `wm size` بيرجّع سطرين
 # («Physical size: 1080x2400» + «Override size: 1080x2340»)، فالـsed طلّع
