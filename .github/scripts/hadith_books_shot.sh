@@ -416,7 +416,13 @@ texts = [t for t in re.findall(r'text="([^"]*)"', s) if t.strip()]
 # `riwayat/catalog.json` (ayah_count=6220 لكل واحدة) و`VERIFIED_RIWAYAHS` في MushafFragment.
 want = ['حفص', 'شعبة', 'ورش', 'قالون', 'الدوري', 'السوسي', 'قنبل', 'البزي']
 hidden = ['قنبل', 'البزي']
-rows = [t for t in texts if any(w in t for w in want) and ('آية' in t or 'آيات' in t)]
+# ٢٢ ديسمبر ٢٠٢٦ — **الصف = عقدة فيها «آية» ورقم، مش عقدة فيها الاسم والرقم مع بعض.**
+# الجولة 51073738493: الـgrep الخام لقى ٨ صفوف في الشجرة، والحارس طلع `RIWAYAH_ROWS=0`
+# و`BLIND` لأنه كان بيطلب اسم الرواية وكلمة «آية» **في نفس عقدة النص** — والاسم في
+# خانة والعدد في خانة تانية. الحارس كان بيكدب في اتجاه «مفيش قياس».
+def has_digit(t):
+    return any(ch.isdigit() or '\u0660' <= ch <= '\u0669' for ch in t)
+rows = [t for t in texts if ('آية' in t or 'آيات' in t) and has_digit(t)]
 found = [w for w in want if any(w in t for t in rows)]
 print('RIWAYAH_ROWS=%d' % len(rows))
 print('RIWAYAH_FOUND=%d/%d %s' % (len(found), len(want), ' | '.join(found)))
