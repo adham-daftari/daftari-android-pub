@@ -476,7 +476,7 @@ class MainActivity : AppCompatActivity() {
         paintTabs(i)
         val f: Fragment = when (i) {
             0 -> com.daftari.app.ui.design.AstrolabePrayerPanel.open(false)   // الرئيسية
-            1 -> com.daftari.app.quran.MushafFragment()                        // المصحف
+            1 -> com.daftari.app.quran.MushafatCardsFragment()               // المصحف: كروت الروايات
             2 -> com.daftari.app.ui.adhkar.AdhkarFragment()                    // الأذكار
             3 -> com.daftari.app.ui.misc.SabhaFragment()                       // السبحة
             else -> com.daftari.app.ui.misc.ReviewedMoreScreen()               // المزيد

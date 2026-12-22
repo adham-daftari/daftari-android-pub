@@ -443,6 +443,7 @@ object Routes {
         "Quran44A11y" to "قراءة بقارئ الشاشة",
         "Quran44Marks" to "تظليل وملاحظات ومجموعات",
         "Quran45Words" to "كلماتي الجديدة",
+        "MushafatCards" to "المصاحف",
         "Quran46Dash" to "لوحات القرآن",
         "Quran46Games" to "ألغاز من مفردات القرآن",
         "Quran46Stat" to "إحصاءات القرآن",
@@ -1009,6 +1010,7 @@ object Routes {
             "Quran44A11y" -> com.daftari.app.build.sys.Quran44A11y()
             "Quran44Marks" -> com.daftari.app.build.sys.Quran44Marks()
             "Quran45Words" -> com.daftari.app.build.sys.Quran45Words()
+            "MushafatCards" -> com.daftari.app.quran.MushafatCardsFragment()
             "Quran46Dash" -> com.daftari.app.build.sys.Quran46Dash()
             "Quran46Games" -> com.daftari.app.build.sys.Quran46Games()
             "Quran46Stat" -> com.daftari.app.build.sys.Quran46Stat()
