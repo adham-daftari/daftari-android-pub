@@ -864,7 +864,7 @@ class MushafFragment : Fragment() {
             }
             // ٢١ ديسمبر ٢٠٢٦ — تمديد بالحرف: لكل سطر قيمة `SCLX` بتوصّله عرض الصفحة
             // بالظبط (بحث ثنائي ٥٠–٢٠٠، تسامح ~١٪). آخر سطر بيتساب طبيعي ومتوسّط.
-            val stretch = if (idx == display.size - 1) 100f else stretchFor(l, px)
+            var stretch = if (idx == display.size - 1) 100f else stretchFor(l, px)
             val lv = MushafLineView(ctx())
             // ٢٢ ديسمبر ٢٠٢٦ — رقم الصفحة في لوج الوردة: الحارس بيطابق اللقطة بالصفحة
             // بدل ما يخمّن أي سطر في اللوج يخص أي شاشة.
@@ -876,7 +876,22 @@ class MushafFragment : Fragment() {
             lv.allowKashida = false
             lv.setLine(l, px, face, ink, idx == display.size - 1, stretch)
             try {
-                val dw = lv.naturalWidth()
+                // ٢٢ ديسمبر ٢٠٢٦ — **الحكم بمقاس الشاشة اللي بترسم، مش بمقاس تاني.**
+                // القياس من جولة اللوحي (run 51116864307 · صفحة ١): `max_line_w=1334`
+                // (دالة قياس ثابتة) و`max_drawn_w=1337` (naturalWidth بتاعة الـView)
+                // على نفس السطر — قياسين لنفس الحاجة بفرق ٣px. والفرق ده هو اللي
+                // خلّى `fits=false` والتصغير ما يشتغلش، فالصفحة تطلع «مقطوعة» على ٢px.
+                // الشد بينزل خطوة خطوة لحد ما الشاشة نفسها تقول إن السطر دخل.
+                var dw = lv.naturalWidth()
+                if (idx != display.size - 1) {
+                    var guard = 0
+                    while (dw > w && stretch > 50f && guard < 40) {
+                        stretch -= 1f
+                        lv.setLine(l, px, face, ink, false, stretch)
+                        dw = lv.naturalWidth()
+                        guard++
+                    }
+                }
                 if (dw > maxDrawn) maxDrawn = dw
             } catch (e: Throwable) { CrashGuard.log(e) }
             if (idx < 2) android.util.Log.e("DAFTARI_LINE_STRETCH",
@@ -955,7 +970,10 @@ class MushafFragment : Fragment() {
                 if (!fits && depth < 3 && canShrink) {
                     var r = 1f
                     if (drawn > colH && drawn > 0) r = Math.min(r, colH.toFloat() / drawn.toFloat())
-                    if (fitLineW > w && fitLineW > 0f) r = Math.min(r, w / fitLineW)
+                    // ٢٢ ديسمبر ٢٠٢٦ — النسبة من **العرض اللي اترسم** (maxDrawn) مش من
+                    // `fitLineW`. الشرط القديم كان على قياس تاني، فالتصغير ما كانش
+                    // بيشتغل أصلًا والسطر يفضل ١–٣px بره الإطار (اللوحي، صفحة ١).
+                    if (maxDrawn > w && maxDrawn > 0f) r = Math.min(r, w / maxDrawn)
                     if (r < 0.995f) {
                         retried = true
                         val next = shrink * r * 0.985f
