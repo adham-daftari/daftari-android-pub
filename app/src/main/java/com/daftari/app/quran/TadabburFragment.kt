@@ -16,6 +16,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import com.daftari.app.CrashGuard
+import com.daftari.app.U
 import com.daftari.app.R
 import com.daftari.app.library.PageMap
 import com.daftari.app.ui.design.navBarPx
