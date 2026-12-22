@@ -150,32 +150,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: false
-          script: |
-            # ٢٢ ديسمبر ٢٠٢٦ — **الخطوة كانت بتقع قبل ما تنفّذ أي سكربت.**
-            # اللوج الحرفي: `/usr/bin/sh: 1: Syntax error: end of file unexpected (expecting "}")`.
-            # السبب: تعليق **جوّه** جسم الدالة على نفس سطر `{` — `step() { # $1=اسم · $2=ثواني`.
-            # الشل بياخد السكربت كسطر واحد (رقم `1:` في الرسالة)، فالتعليق بيبلع باقي
-            # السكربت و`{` بيفضل مفتوح. الحل: **مفيش تعليق على سطر `{`**، والسكربت
-            # بيتنفّذ بـsh. القاعدة: أي تعليق جوّه جسم دالة = السطر اللي بعده يضيع.
-            # `pipefail` مش مدعوم في dash، والـaction بيشغّل السكربت بـsh. الباقي POSIX.
-            set -u
-            step() {
-              echo "--- STEP $1 (timeout $2s) ---"
-              timeout --signal=KILL "$2" bash ".github/scripts/$1.sh"
-              code=$?
-              if [ "$code" = "124" ] || [ "$code" = "137" ]; then
-                echo "STEP-TIMEOUT name=$1 seconds=$2"
-                exit 1
-              elif [ "$code" != "0" ]; then
-                echo "STEP-FAILED name=$1 code=$code"
-                exit "$code"
-              fi
-              echo "--- STEP $1 OK ---"
-            }
-            step adhan_screen 300
-            step adhan_audio_check 420
-            step mushaf_selector_shots 300
-            step adhkar_source_shots 300
+          script: bash .github/scripts/adhan_emulator.sh
 
       # ٢٢ ديسمبر ٢٠٢٦ — **كان بيرفع الفيديو بس، والدليل الضايع هو المهم.**
       # `adhan_audio_check` بيطبع `ADHAN_PLAY state=started` لكل حالة من الست في
@@ -203,21 +178,3 @@ jobs:
           bash .github/scripts/publish_shots.sh audio-check "adhan-audio-check"
           bash .github/scripts/publish_shots.sh adhkar-sources "adhkar-sources"
           bash .github/scripts/publish_shots.sh mushaf-selector "mushaf-selector"
-            adhan-shot/*.png
-            # ٢٢ ديسمبر ٢٠٢٦ — **دليل الصوت لازم يتسجّل مع الجولة.** `audio-check/` فيه
-            # `<حالة>-log.txt` (سطور ADHAN_PLAY) و`<حالة>-audio.txt` (dumpsys audio)
-            # و`VERDICT.txt`. كان مش مرفوع، فالحكم كان بيتقرا من اللوج بس.
-            audio-check/*
-            adhan-shot/logcat-adhan.txt
-            adhan-shot/logcat-topic.txt
-            adhan-shot/meminfo-live.txt
-            adhan-shot/meminfo-after.txt
-            adhan-shot/gfxinfo-live.txt
-            adhan-shot/*.xml
-            prayer-shots/*.png
-            prayer-shots/*.xml
-            audio-check/*
-            mushaf-selector/*
-            adhkar-sources/*
-          if-no-files-found: warn
-          retention-days: 7
