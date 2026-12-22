@@ -82,10 +82,13 @@ class AdhkarBabScreen : Fragment() {
         })
         if (group != null && group.entries.isEmpty() && group.note.isNotBlank()) {
             // باب ملاحظة فقط (hisn-ch-045): كلمة «ملاحظة» بدل عدّاد «٠ أذكار».
+            // ٢٢ ديسمبر ٢٠٢٦ — **التباين:** `muted` (#6F727A) على `paper` (#F8F1E0)
+            // = ٢٫١٢:١، والحد ٤٫٥ للنص العادي. الكلمة ١١sp (٢١px على الشاشة) فمش نص كبير.
+            // بقت `heading` (#0F3D2E) = ١٠٫٨:١ على نفس الخلفية، وزيها زي العدّاد تحت.
             bar.addView(TextView(ctx).apply {
                 text = "ملاحظة"
                 textSize = 11f
-                setTextColor(ctx.resources.getColor(R.color.muted, null))
+                setTextColor(ctx.resources.getColor(R.color.heading, null))
                 setPaddingRelative(dp(8), 0, 0, 0)
             })
         }
@@ -93,7 +96,8 @@ class AdhkarBabScreen : Fragment() {
             bar.addView(TextView(ctx).apply {
                 text = U.digits(AdhkarCounts.position(1, group.entries.size), prefs.arabicDigits)
                 textSize = 11f
-                setTextColor(ctx.resources.getColor(R.color.muted, null))
+                // ٢٢ ديسمبر ٢٠٢٦ — نفس عيب التباين: العدّاد ١١sp بـ`muted` = ٢٫١٢:١.
+                setTextColor(ctx.resources.getColor(R.color.heading, null))
                 setPaddingRelative(dp(8), 0, 0, 0)
             })
         }
@@ -480,6 +484,12 @@ class AdhkarBabScreen : Fragment() {
         return ScrollView(ctx).apply {
             // مساحة سفلية: من غير clipToPadding=false الحشو بيتقص مع الـclip وآخر سطر بيغرق تحت شريط التابات.
             clipToPadding = false
+            // ٢٢ ديسمبر ٢٠٢٦ — **٤٧٪ من الشاشة كانت سودة مسطحة في باب «ملاحظة فقط»**
+            // (hisn-ch-045، لقطة `adhkar-note-only`: من y=958 لـ2080 بلون `#12100E`).
+            // السبب: `col` لونها `paper` بس ارتفاعها wrap_content، فالمساحة اللي تحتها
+            // بتاخد خلفية الحاوية (navy). الخلفية بقت على الـScrollView نفسه — أي شاشة
+            // محتواها أقصر من الشاشة بتطلع ورقة كاملة، مش نص فوق فراغ أسود.
+            setBackgroundColor(ctx.resources.getColor(R.color.paper, null))
             setPadding(paddingLeft, paddingTop, paddingRight, (26 * resources.displayMetrics.density + 0.5f).toInt()); addView(col) }
     }
 

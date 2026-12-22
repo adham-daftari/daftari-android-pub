@@ -82,6 +82,8 @@ data class QpcWord(val line: Int, val index: Int, val x0: Float, val x1: Float, 
 
 class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(20, 30, 50) }
+    /** إطار الصفحة الدهبي — نفس مواصفة `MushafFragment` (١٫٤dp · 0xFFC9A227 · استدارة ٢dp). */
+    private val framePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private var lines: List<List<QpcTok>> = emptyList()
     private val words = ArrayList<QpcWord>()
     private var size = 0f
@@ -114,8 +116,7 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
     }
 
-    /** ارتفاع السطر من مقاييس الخط نفسه — مفيش رقم مكتوب بالإيد. */
-    private fun lineHeight(): Float {
+    /** ارتفاع السطر من مقاييس الخط نفسه — مفيش رقم مكتوب بالإيد. */    private fun lineHeight(): Float {
         val fm = paint.fontMetrics
         return fm.descent - fm.ascent
     }
@@ -154,6 +155,20 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        // ٢٢ ديسمبر ٢٠٢٦ — **إطار الصفحة الدهبي، نفس مواصفة `MushafFragment` بالحرف.**
+        // قرار صاحب المشروع على لقطة `qpc-p3`: «صفر إطار — لا دهبي ولا مطبوع ولا أي حد
+        // للصفحة. ضيف الإطار الدهبي بنفس 0xFFC9A227 وسُمك MushafFragment.»
+        // المواصفة المأخوذة من هناك (`MushafFragment.kt` — `gd.setStroke`): سُمك ١٫٤dp،
+        // لون `0xFFC9A227`، استدارة ٢dp، ومسافة ٣dp من الحد (زي `border` margin).
+        // بيترسم قبل المحتوى وقبل أي `return` عشان الصفحة تبقى مؤطّرة حتى لو مفيش سطور.
+        try {
+            val d = resources.displayMetrics.density
+            val inset = 3f * d
+            framePaint.strokeWidth = (1.4f * d).coerceAtLeast(1f)
+            framePaint.color = 0xFFC9A227.toInt()
+            val r = 2f * d
+            canvas.drawRoundRect(inset, inset, width - inset, height - inset, r, r, framePaint)
+        } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
         if (lines.isEmpty()) return
         val inner = (width - 2 * pad).toFloat()
         if (inner <= 0f) return
