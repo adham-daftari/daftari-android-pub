@@ -202,7 +202,8 @@ class PlayerFragment : Fragment() {
         if (PlayerService.isPlaying && timing.isNotEmpty()) {
             val a = AyahTiming.ayahAt(timing, PlayerService.position())
             val t = ayahs.firstOrNull { it.first == a }?.second
-            if (t != null) tvAyah.text = t + " ﴿$a﴾"
+            // رقم الآية جوّه ﴿﴾ عربي-هندي دايمًا (قرار ٦:٤٧م)
+            if (t != null) tvAyah.text = t + " ﴿" + com.daftari.app.U.ayahNum(a) + "﴾"
         }
     }
     override fun onDestroyView() { alive = false; h.removeCallbacksAndMessages(null); super.onDestroyView() }

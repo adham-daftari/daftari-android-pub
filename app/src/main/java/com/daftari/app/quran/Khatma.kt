@@ -66,7 +66,7 @@ object Khatma {
         channels(ctx)
         val idx = indexOf(s, a)
         val pi = PendingIntent.getActivity(ctx, 55, Intent(ctx, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val title = "سورة " + QuranDb.SURA_NAMES[s - 1] + " ﴿" + U.digits("$a") + "﴾"
+        val title = "سورة " + QuranDb.SURA_NAMES[s - 1] + " ﴿" + U.ayahNum(a) + "﴾"   // قرار ٦:٤٧م
         val sub = "الختمة " + U.digits("${p.khatmaCount + 1}") + " • " + U.digits("$idx") + " من " + U.digits("$TOTAL")
         val ci = Intent(ctx, AyahCardActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK).putExtra("s", s).putExtra("a", a).putExtra("t", text).putExtra("c", p.khatmaCount + 1)
         val fsi = PendingIntent.getActivity(ctx, 57, ci, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)

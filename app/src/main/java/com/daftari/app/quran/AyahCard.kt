@@ -65,7 +65,7 @@ object AyahCard {
         }
         card.addView(ay)
         root.addView(card)
-        root.addView(tv("سورة " + QuranDb.SURA_NAMES[s - 1] + "  ﴿" + U.digits("$a") + "﴾", 22f, gold, true, R.font.amiri_bold))
+        root.addView(tv("سورة " + QuranDb.SURA_NAMES[s - 1] + "  ﴿" + U.ayahNum(a) + "﴾", 22f, gold, true, R.font.amiri_bold))   // قرار ٦:٤٧م
         root.addView(tv("الختمة رقم " + U.digits("$count") + "\nالآية " + U.digits("${Khatma.indexOf(s, a)}") + " من " + U.digits("${Khatma.TOTAL}"), 13f, Color.parseColor("#B8C4D6")))
         root.addView(tv("اضغط الشاشة للإغلاق", 12f, Color.parseColor("#8FA0B8")).apply { setPadding(0, dp(10), 0, 0) })
         return root

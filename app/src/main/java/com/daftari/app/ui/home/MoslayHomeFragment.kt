@@ -710,7 +710,7 @@ class MoslayHomeFragment : HomeFragment() {
                         // ٢٢ ديسمبر ٢٠٢٦ (٦:٤٧م) — قرار صاحب التطبيق: رقم الآية جوّه علامة
                         // الآية عربي-هندي زي المصحف. الثابت `true` مقصود — شكل العلامة مش
                         // إعداد أرقام الشاشة.
-                        text = a.second + "  \uFD3F" + com.daftari.app.U.digits(a.first.toString(), true) + "\uFD3E"
+                        text = a.second + "  \uFD3F" + com.daftari.app.U.ayahNum(a.first) + "\uFD3E"
                         textSize = 14f
                         gravity = android.view.Gravity.RIGHT or android.view.Gravity.CENTER_VERTICAL
                         setLineSpacing(dp(2).toFloat(), 1f)

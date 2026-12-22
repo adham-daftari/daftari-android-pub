@@ -554,7 +554,7 @@ class MushafFragment : Fragment() {
             // بالظبط — فمش بنضيفها. أول نسخة ضافتها فطلعت «۩ ۩» مرتين (قِسناها: count=2).
             val ns = sb.length
             val ss = s; val aa = a
-            sb.append(" ﴿" + U.digits("$a") + "﴾ ")
+            sb.append(" ﴿" + U.ayahNum(a) + "﴾ ")   // عربي-هندي دايمًا (قرار ٦:٤٧م)
             sb.setSpan(object : ClickableSpan() {
                 override fun onClick(w: View) { AyahSheet.show(requireContext(), ss, aa) { rv?.adapter?.notifyDataSetChanged() } }
                 override fun updateDrawState(ds: android.text.TextPaint) { ds.isUnderlineText = false }

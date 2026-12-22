@@ -455,7 +455,7 @@ class LibScreenFragment : Fragment() {
                                 val e = Tafsir3.entry(ctx, "muyassar", a, n) ?: continue
                                 if (e.ayahStart != n) continue // مقطع مجمَّع: اتعرض عند أول آية فيه
                                 val end = if (e.ayahEnd in n..last) e.ayahEnd else n
-                                val verse = (n..end).joinToString(" ") { k -> (quran[k] ?: "") + " ﴿$k﴾" }
+                                val verse = (n..end).joinToString(" ") { k -> (quran[k] ?: "") + " ﴿" + U.ayahNum(k) + "﴾" }   // رقم الآية عربي-هندي (قرار ٦:٤٧م)
                                 out.add(LibRow(3, verse))
                                 if (e.isMissing) out.add(LibRow(1, Tafsir3.missingLabel(ctx, "muyassar")))
                                 else paras(e.paragraphs.joinToString("\n\n"), out)
@@ -590,7 +590,7 @@ class LibScreenFragment : Fragment() {
                 for (k in 0 until v.length()) { val o = v.getJSONObject(k); val s = o.getInt("s")
                     val ay = QuranDb.ayahs(ctx, s).filter { it.first in o.getInt("a")..o.getInt("b") }
                     rows.add(LibRow(3, o.getString("t"), "سورة " + QuranDb.SURA_NAMES[s - 1] + "، الآيات " + o.getInt("a") + " إلى " + o.getInt("b") + " (نص Tanzil)"))
-                    rows.add(LibRow(4, ay.joinToString(" ") { it.second + " ﴿" + it.first + "﴾" })); rows.add(LibRow(5, "")) }
+                    rows.add(LibRow(4, ay.joinToString(" ") { it.second + " ﴿" + U.ayahNum(it.first) + "﴾" })); rows.add(LibRow(5, "")) }   // رقم الآية عربي-هندي (قرار ٦:٤٧م)
                 rows.add(LibRow(3, "من السنة"))
                 val h = js.getJSONArray("hadith")
                 for (k in 0 until h.length()) { val o = h.getJSONObject(k); val r = HadithStore.find(ctx, o.getString("book"), o.getInt("n").toString()) ?: continue

@@ -139,7 +139,7 @@ class SuraReaderFragment : Fragment() {
             h.ib.tvAyah.gravity = (h.ib.tvAyah.tag as? Int) ?: h.ib.tvAyah.gravity
             h.ib.tvBookmark.visibility = View.VISIBLE
             h.ib.tvAyah.textSize = fontSize
-            val num = U.digits("$n")
+            val num = U.ayahNum(n)   // رقم الآية جوّه ﴿﴾ عربي-هندي دايمًا (قرار ٦:٤٧م)
             val suffix = " ﴿" + num + "﴾"
             if (prefs.tajweedColors) {
                 val taj = tajList?.getOrNull(i)

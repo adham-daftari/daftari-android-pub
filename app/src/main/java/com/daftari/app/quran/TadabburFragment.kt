@@ -612,7 +612,7 @@ class TadabburFragment : Fragment() {
             // عربي-هندي زي المصحف (١٢٣)، وباقي أرقام الشاشة لاتينية. السبب: العلامة جزء
             // من النص القرآني، والرقم اللاتيني جوّاها بيكسر شكله في الطبعة. الثابت `true`
             // مقصود: ده مش إعداد المستخدم، ده شكل العلامة.
-            text = "﴿" + body + " " + U.digits(ayah.toString(), true) + "﴾"
+            text = "﴿" + body + " " + U.ayahNum(ayah) + "﴾"
             // ٢١ ديسمبر ٢٠٢٦ — الآية أكبر من الشرح بخطوة كاملة (كانت ١٣٫٥ والشرح ١٢٫٥).
             textSize = AYAH_SP
             setTextColor(cInk)
@@ -769,7 +769,7 @@ class TadabburFragment : Fragment() {
                 val body = ayahText(sura, ayah) ?: ""
                 val st = sb.length
                 // رقم الآية عربي-هندي زي المصحف — نفس قرار ٦:٤٧م فوق (الثابت `true` مقصود).
-                sb.append("\uFD3F").append(body).append(" ").append(U.digits(ayah.toString(), true)).append("\uFD3E")
+                sb.append("\uFD3F").append(body).append(" ").append(U.ayahNum(ayah)).append("\uFD3E")
                 sb.setSpan(android.text.style.ForegroundColorSpan(cHead), st, sb.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 sb.setSpan(android.text.style.StyleSpan(Typeface.BOLD), st, sb.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 // ٢١ ديسمبر ٢٠٢٦ — جوّه الفقرة كانت الآية بنفس مقاس الشرح بالظبط (١٢٫٥sp
