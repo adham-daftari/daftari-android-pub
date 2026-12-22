@@ -208,3 +208,13 @@ jobs:
             route-shots/*.png
             route-shots/*.xml
             route-shots/VERDICT.txt
+
+      # ٢٢ ديسمبر ٢٠٢٦ — **اللقطات تتشال على فرع `shots` كمان، مش artifact بس.**
+      # المراجع فتح `shots/be9f599` ومالقاش غير المصحف: مسارات الجولة (١٠ مسارات)
+      # كانت artifact بس، وartifacts جيتهاب مش بتتنزّل من غير توكن. النتيجة إن
+      # «المراجعة» ما كانش عندها دليل. نفس خطوة المصحف (`publish_shots.sh`).
+      - name: Publish shots to public branch
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/publish_shots.sh route-shots "route-shots-${{ inputs.tag }}-${{ matrix.shard }}"

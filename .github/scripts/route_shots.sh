@@ -59,7 +59,9 @@ for route in $LIST; do
   # بيورّي الصفوف اللي بعد الشاشة الأولى (طلب المراجعة: صف cover-10/11).
   case "$route" in
     TAP:*)
-      needle="${route#TAP:}"
+      # ٢٢ ديسمبر ٢٠٢٦ — الشرطة السفلية بتتحوّل مسافة: قايمة ROUTES بتتقسم على المسافات،
+      # فـ`TAP:تصنيفات_المكتبة` معناها العنصر اللي نصّه «تصنيفات المكتبة».
+      needle="${route#TAP:}"; needle="${needle//_/ }"
       adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
       adb shell am start -n com.daftari.app/.MainActivity --es route LibraryFragment >/dev/null 2>&1
       echo "TAP_SENT $needle"
