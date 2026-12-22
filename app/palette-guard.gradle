@@ -5,6 +5,13 @@
 // الأداة: tools/verify/palette_guard.py — والـselftest بتاعها بيشتغل **جوه كل بناء**،
 // لأن الحارس اللي ما بيتحققش من نفسه بيموت بصمت (زي checkArabicGuard قبل ٢٠ ديسمبر).
 //
+// ⚠ الاسم **`verifyPaletteGuard`** مش `verifyPalette` عن قصد: `verifyGuardManifest`
+// (app/digits-guard.gradle:250) بيمسك أسماء بالنمط
+//   ^(verify[A-Za-z]*(Guard|Leak|Text|Placement|Manifest|Selftest|WriteOnly)|checkArabicGuard)$
+// و`verifyPalette` مش مطابق، فالبوابة فشلت البناء بالحرف:
+//   «حارس الحوارس: 1 سطر في guards.txt مالوش task: verifyPalette»
+// (جولة 51022874071، خطوة ١٢ Assemble debug). الاسم الغلط مش تفصيلة — هو اللي بيمنع الحارس يتسجّل.
+//
 // ٢٢ ديسمبر ٢٠٢٦ — **بوابة دلوقتي.** العشرة اتخلصوا والأرقام من نفس التشغيل:
 //   PALETTE_FILES_CLEAN=10/10 · PALETTE_OFFENDERS_TARGET=0 · PALETTE_OFFENDERS_TREE=570
 // (كانوا 1/10 · 71 · 983 قبل إصلاح Tokens.kt وملفات الموارد.)
@@ -14,7 +21,7 @@
 // قبل الإصلاح كان الحارس في وضع قياس، لأن البوابة اللي بتقفل قبل الإصلاح بتوقف كل بناء
 // (نفس درس checkArabicGuard في build.gradle سطر ٣٤٦). دلوقتي بيفشل فعلًا.
 // لو احتجت قياس بس: -PpaletteMeasure
-tasks.register('verifyPalette') {
+tasks.register('verifyPaletteGuard') {
     group = 'verification'
     description = 'كل شاشة على الأربعة: كحلي · كريمي · ذهبي · زمردي.'
     doLast {
@@ -38,4 +45,4 @@ tasks.register('verifyPalette') {
         if (res.code != 0) throw new GradleException("حارس اللوحة: فيه لون برّة الأربعة في ملفات الهدف.\n${res.text}")
     }
 }
-tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'verifyPalette' }
+tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'verifyPaletteGuard' }

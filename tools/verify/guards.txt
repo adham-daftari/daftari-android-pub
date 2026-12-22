@@ -13,4 +13,4 @@ verifyStreamBQuranGuard
 verifyContentReaderGuard
 verifyAdjacentCountsGuard
 verifyTafsirPacksGuard
-verifyPalette
+verifyPaletteGuard
