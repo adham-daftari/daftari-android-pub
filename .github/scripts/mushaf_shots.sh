@@ -627,7 +627,19 @@ echo "SHOT_VERIFIED=YES commit=$(head -1 "$OUT/SHOT_COMMIT.txt")"
 # بصمة = متعرضهاش كـ«متحققة».» وكان مفيش أي `RIWAYAH_SHA` في أي سكربت، والكتالوج
 # نفسه كان غلط على قنبل والدوري (اتصلح ٦bf441a في ريبو المحتوى).
 echo "=== ٩ب) بصمة الروايات الثمانية ==="
-python3 .github/scripts/check_riwayah_sha.py app/src/main/assets/riwayat || RIWAYAH_SHA_FAILED=1
+# ٢٢ ديسمبر ٢٠٢٦ — الحارس كان بيقرا `app/src/main/assets/riwayat/catalog.json`، والمجلد ده
+# مش موجود في وظيفة اللقطات أصلًا (المحتوى بيتسحب في وظيفة البناء بس، والرحلة هنا بتنزّل
+# الـAPK). فطلع `UNKNOWN` وبعدها `GATE=FAILED` على مسار مش موجود — حكم كاذب. المصدر الحقيقي
+# هو الـAPK اللي بنسطبه تحت: `assets/riwayat/catalog.json` جوّاه. ومفيش كتالوج = BLIND (٢)
+# مش FAILED (١)، عشان «القياس ما اشتغلش» ما يتلخبطش مع «القياس قال غلط».
+python3 .github/scripts/check_riwayah_sha.py app/src/main/assets/riwayat --apk apk/app-debug.apk
+RIWAYAH_SHA_RC=$?
+case "$RIWAYAH_SHA_RC" in
+  0) ;;
+  1) RIWAYAH_SHA_FAILED=1 ;;
+  2) RIWAYAH_SHA_BLIND=1 ;;
+  *) RIWAYAH_SHA_BLIND=1; echo "RIWAYAH_SHA_RC=$RIWAYAH_SHA_RC — خروج غير متوقع، بيتعامل كـBLIND" ;;
+esac
 
 echo "=== ١٠) حوار الرواية: كم رواية معروضة وكم مخفية ==="
 adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
@@ -691,6 +703,8 @@ PYN
 if [ "${RIWAYAH_SHA_FAILED:-0}" = "1" ]; then
   echo "RIWAYAH_SHA_GATE=FAILED — رواية بصمتها مش مطابقة، ومينفعش تتعرض كـمتحققة."
   GATE_FAILED=1
+elif [ "${RIWAYAH_SHA_BLIND:-0}" = "1" ]; then
+  echo "RIWAYAH_SHA_GATE=BLIND — القياس ما اشتغلش (مفيش كتالوج مقروء)، وده مش دليل على رواية غلط."
 fi
 if [ "${GATE_FAILED:-0}" = "1" ]; then
   echo "GATE=FAILED — فيه قياس فشل فوق (FIT أو غيره)، والأرقام كلها اتطبععت."

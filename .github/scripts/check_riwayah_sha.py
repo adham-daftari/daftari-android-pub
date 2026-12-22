@@ -6,37 +6,96 @@
 وهو فعلًا ١٬٩١٥٬١٥٤، و`duri` ٢٬٠٥٤٬٣٢٦ وهو ٢٬٠٥٤٬٣٣٥ — يعني التحقق بالبصمة كان
 بيفشل على روايتين ومحدش كان بيقيسه أصلًا (مفيش أي `RIWAYAH_SHA` في أي سكربت).
 
-السكربت بيقارن كل ملف `riwayat/mushaf/<key>.json` في الحزمة بـ`bytes` و`sha256`
-في `riwayat/catalog.json`، ويطبع سطرًا لكل رواية، والفشل بيوقّف.
+السكربت بيقارن كل ملف `riwayat/mushaf/<key>.json` بـ`bytes` و`sha256` في
+`riwayat/catalog.json`، ويطبع سطرًا لكل رواية، والفشل بيوقّف.
 
-الاستخدام: check_riwayah_sha.py [مجلد riwayat]
+**٢٢ ديسمبر ٢٠٢٦ — الحارس كان أعمى في وظيفة اللقطات:**
+كان بيقرا `app/src/main/assets/riwayat/catalog.json`، والمجلد ده **مش في الشجرة**
+(`app/src/main/assets/*` مستثنى من git) ووظيفة اللقطات **مش بتسحب المحتوى** (بتنزّل
+الـAPK بس). فالجولة `51116864307` طلعت `RIWAYAH_SHA=UNKNOWN` و`RIWAYAH_SHA_GATE=FAILED`
+على مسار مش موجود — و`FAILED` معناها «رواية بصمتها غلط»، وده كان حكم كاذب.
+
+**القاعدة الجديدة:** المصدر الحقيقي للكتالوج هو **الـAPK** اللي الرحلة بتسطبه
+(`unzip` على `assets/riwayat/catalog.json`) — نفس الملف اللي التطبيق بيقراه وقت التشغيل.
+ولما مفيش كتالوج لا في المجلد ولا في الـAPK: السكربت بيطلع **`BLIND`** (خروج ٢) مش
+`FAILED` (خروج ١)، عشان «القياس ما اشتغلش» ما يتلخبطش مع «القياس قال غلط».
+
+أكواد الخروج: ٠ = OK · ١ = FAILED (mismatch أو missing) · ٢ = BLIND (مفيش كتالوج يُقرا).
+
+الاستخدام: check_riwayah_sha.py [مجلد riwayat] [--apk path/to/app-debug.apk]
 """
+import argparse
 import hashlib
 import json
 import os
 import sys
+import zipfile
+
+APK_CATALOG = "assets/riwayat/catalog.json"
+APK_RIWAYAT_DIR = "assets/riwayat"
 
 
-def main(root):
+def open_source(root, apk):
+    """يرجّع (اسم_المصدر, دالة_قراءة) أو None لو مفيش كتالوج يُقرا."""
     cat_p = os.path.join(root, "catalog.json")
+    if os.path.isfile(cat_p):
+        def read(name):
+            with open(os.path.join(root, name), "rb") as fh:
+                return fh.read()
+        return ("dir:%s" % root, read)
+
+    if apk and os.path.isfile(apk):
+        try:
+            zf = zipfile.ZipFile(apk)
+            names = set(zf.namelist())
+        except Exception as e:
+            print("RIWAYAH_SHA_APK=UNREADABLE — مش قادر أفتح الـAPK: %s" % e)
+            return None
+        if APK_CATALOG not in names:
+            print("RIWAYAH_SHA_APK=NO_CATALOG — الـAPK مش جواه %s" % APK_CATALOG)
+            return None
+
+        def read(name):
+            return zf.read("%s/%s" % (APK_RIWAYAT_DIR, name))
+        return ("apk:%s" % apk, read)
+
+    return None
+
+
+def main():
+    ap = argparse.ArgumentParser(add_help=True)
+    ap.add_argument("root", nargs="?", default="app/src/main/assets/riwayat")
+    ap.add_argument("--apk", default=None, help="APK اللي الرحلة بتسطبه (مصدر الكتالوج لو المجلد مش موجود)")
+    args = ap.parse_args()
+
+    src = open_source(args.root, args.apk)
+    if src is None:
+        print("RIWAYAH_SHA=BLIND — مفيش catalog.json لا في %s ولا في %s — "
+              "القياس ما اشتغلش، وده مش دليل على رواية غلط."
+              % (args.root, args.apk or "(مفيش --apk)"))
+        return 2
+    src_name, read = src
+    print("RIWAYAH_SHA_SOURCE=%s" % src_name)
+
     try:
-        cat = json.load(open(cat_p, encoding="utf-8"))
+        cat = json.loads(read("catalog.json").decode("utf-8"))
     except Exception as e:
-        print("RIWAYAH_SHA=UNKNOWN — مش قادر أقرا catalog.json: %s" % e)
-        return 1
+        print("RIWAYAH_SHA=BLIND — الكتالوج مش مقروء من %s: %s" % (src_name, e))
+        return 2
     rows = cat.get("riwayahs") or []
     if not rows:
-        print("RIWAYAH_SHA=UNKNOWN — الكتالوج مفيهوش riwayahs")
-        return 1
+        print("RIWAYAH_SHA=BLIND — الكتالوج مفيهوش riwayahs (المصدر %s)" % src_name)
+        return 2
+
     ok = bad = missing = 0
     for r in rows:
         key = r.get("key")
-        p = os.path.join(root, "mushaf", "%s.json" % key)
-        if not os.path.isfile(p):
+        try:
+            data = read("mushaf/%s.json" % key)
+        except Exception:
             print("RIWAYAH_SHA %-8s MISSING" % key)
             missing += 1
             continue
-        data = open(p, "rb").read()
         size = len(data)
         sha = hashlib.sha256(data).hexdigest()
         size_ok = (size == r.get("bytes"))
@@ -54,4 +113,4 @@ def main(root):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1] if len(sys.argv) > 1 else "app/src/main/assets/riwayat"))
+    sys.exit(main())
