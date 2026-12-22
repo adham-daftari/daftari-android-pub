@@ -65,10 +65,33 @@ class CoverageTest {
 
     @Test
     fun cardTitlesCarryNoBareNumbers() {
+        // ٢٢ ديسمبر ٢٠٢٦ — **الرقم بلا وصف هو الممنوع، مش أي رقم.** الوالد طلب إن كل كارت
+        // يتفرّق عن اللي زيه (تلات كروت «تفسير ابن كثير» بأرقام مختلفة بلا فرق = قايمة
+        // مش مفهومة)، فالعنوان بقى «… — سورة البقرة» و«… — باب 43». الاتنين **رقم بوصفه**،
+        // والاختبار القديم كان بيمنع أي رقم فكان بيرفض الإصلاح نفسه.
+        // الممنوع: رقم **ملزوق** بغير وصف — «43» لوحدها أو «… 43» في الآخر بلا كلمة قبله.
+        val descBefore = Regex("(باب|سورة|جزء|مجلد|الجزء|المجلد)\\s*$")
         for (f in listOf("hadith/tirmidhi_43.json", "tafsir3/muyassar.json", "books/w_zad5.json", "adhkar.json")) {
             val l = Coverage.label(f)
-            assertTrue("عنوان فيه رقم بلا وصف: $l", !Regex("[0-9٠-٩]").containsMatchIn(l))
+            val bare = Regex("[0-9٠-٩]+").findAll(l).any { m ->
+                !descBefore.containsMatchIn(l.substring(0, m.range.first))
+            }
+            assertTrue("عنوان فيه رقم بلا وصف: $l", !bare)
         }
+    }
+
+    @Test
+    fun cardTitlesTellApartRepeatedFamilies() {
+        // ٢٢ ديسمبر ٢٠٢٦ — تلات كروت «تفسير: تفسير ابن كثير» كانت بتظهر بأرقام مختلفة
+        // وبلا أي فرق. لازم كل واحد يقول سورته.
+        val a = Coverage.label("tafsir/ik_001.json")
+        val b = Coverage.label("tafsir/ik_002.json")
+        assertTrue("التفسير مش متفرّق: $a / $b", a != b)
+        assertTrue("التفسير مش بيقول السورة: $a", a.contains("الفاتحة"))
+        assertTrue("التفسير مش بيقول السورة: $b", b.contains("البقرة"))
+        val h1 = Coverage.label("hadith/tirmidhi_43.json")
+        val h2 = Coverage.label("hadith/tirmidhi_44.json")
+        assertTrue("الحديث مش متفرّق: $h1 / $h2", h1 != h2)
     }
 
 
