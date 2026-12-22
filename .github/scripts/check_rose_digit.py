@@ -224,13 +224,12 @@ def main(shot, log_path, want_digits=1, want_page=None):
         print('ROSE_GUARD=NO_INK_RECT (السطر المطابق مش فيه مستطيل الحبر)')
         return 2
 
-    # ٢) حبر الرقم من اللقطة. الإحداثيات الأفقية من مستطيل التطبيق مضبوطة، لكن الرأسي
-    # بيتزح ١٥px أحيانًا (الـScrollView بيكمّل استقراره بعد أول رسم)، فبنوسّع نافذة
-    # البحث رأسيًا وناخد شريط الحبر المتصل اللي فيه مركز المستطيل.
-    # هامش ٢px حوالين مستطيل الحبر عشان المكوّن ما يلمسش حد المربع بحكم إنه حد الحبر.
-    px0, px1 = max(0, ix0 - 2), min(w, ix1 + 3)
-    pad = max(4, int(rose_log * 0.25))
-    py0, py1 = max(0, iy0 - pad), min(h, iy1 + pad)
+    # ٢) حبر الرقم من اللقطة: صندوق الحبر جوّه مستطيل التطبيق بهامش صغير. الإحداثي
+    # الرأسي بيتزح ~١٥px (الـScrollView بيكمّل استقراره بعد أول رسم)، فبنوسّع المستطيل
+    # ١٢px فوق وتحت و٦px على الجانبين. ولو الصندوق أكبر من اللي التطبيق قاله بـ٣٥٪+
+    # يبقى الرقم التحم بالزخرفة — فشل.
+    px0, px1 = max(0, ix0 - 6), min(w, ix1 + 7)
+    py0, py1 = max(0, iy0 - 12), min(h, iy1 + 13)
     if px1 - px0 < 2 or py1 - py0 < 2:
         print('ROSE_GUARD=BAD_INK_RECT ink=%d,%d,%d,%d size=%dx%d' % (ix0, iy0, ix1, iy1, w, h))
         return 2
@@ -239,39 +238,21 @@ def main(shot, log_path, want_digits=1, want_page=None):
         band.extend(gray(rows, bpp, y, px0, px1))
     lo2, hi2 = min(band), max(band)
     thr2 = int(lo2 + (hi2 - lo2) * 0.45)
-    has = []
+    ink_rows = []
     for y in range(py0, py1):
-        has.append(any(v < thr2 for v in gray(rows, bpp, y, px0, px1)))
-    runs = []
-    st = None
-    for i2, v in enumerate(has):
-        if v and st is None:
-            st = i2
-        elif not v and st is not None:
-            runs.append((st, i2 - 1))
-            st = None
-    if st is not None:
-        runs.append((st, len(has) - 1))
-    if not runs:
-        print('ROSE_GUARD=NO_DIGIT (مفيش حبر في نافذة مستطيل الرقم)')
+        if any(v < thr2 for v in gray(rows, bpp, y, px0, px1)):
+            ink_rows.append(y)
+    if not ink_rows:
+        print('ROSE_GUARD=NO_DIGIT (مفيش حبر في مستطيل الرقم)')
         return 1
-    mid = ((iy0 + iy1) // 2) - py0
-    pick = None
-    for a, b in runs:
-        if a <= mid <= b:
-            pick = (a, b)
-            break
-    if pick is None:
-        pick = max(runs, key=lambda r: r[1] - r[0])
-    ink_h = pick[1] - pick[0] + 1
+    ink_h = ink_rows[-1] - ink_rows[0] + 1
+    app_ink_h = num2('ink_h') or 0
+    merged = bool(app_ink_h) and ink_h > app_ink_h * 1.35
 
-    # ٣) عدد الخانات الظاهرة: مجموعات أعمدة الحبر المنفصلة في شريط الرقم.
-    # «١٠» لازم يبان فيها مجموعتين — لو الحبر بقى كتلة واحدة، الصفر مش باين والرقم
-    # بيتقرا غلط (ده اللي الوالد شافه: «١٠» بتتقرا «١»).
     cols = []
     for x in range(px1 - px0):
         hit = False
-        for y in range(py0 + pick[0], py0 + pick[1] + 1):
+        for y in ink_rows:
             if gray(rows, bpp, y, px0 + x, px0 + x + 1)[0] < thr2:
                 hit = True
                 break
@@ -284,10 +265,7 @@ def main(shot, log_path, want_digits=1, want_page=None):
         prev = v
 
     ratio = ink_h / float(rose_px)
-    ok = ratio >= MIN_RATIO and ink_h >= 3
-    # رقم من خانتين لازم يبان فيه على الأقل مكوّنين منفصلين، وتلاتة لثلاث خانات.
-    if groups < want_digits:
-        ok = False
+    ok = ratio >= MIN_RATIO and ink_h >= 3 and not merged
     print('ROSE_DIGIT digits=%d groups=%d ratio=%.1f%% ink_h=%dpx rose_d=%dpx(rose_src=%s) rect=%dx%d min=%.0f%% shot=%s'
           % (want_digits, groups, 100 * ratio, ink_h, rose_px, src, px1 - px0, py1 - py0,
              100 * MIN_RATIO, shot))

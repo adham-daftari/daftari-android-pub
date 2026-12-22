@@ -202,16 +202,25 @@ dump_logs() {
   # ٢٢ ديسمبر ٢٠٢٦ — تلات قياسات، واحدة لكل عدد خانات (قرار الوالد): أول وردة برقم
   # من خانة (صفحة ١)، وأول واحدة من خانتين (صفحة ٢)، وأول واحدة من تلات (صفحة ٢٠٣).
   # والرقم لازم يبان خانات منفصلة — مش نسبة ارتفاع بس.
-  local rose_rc=0 d pg nm sh2 rc rest spec
-  for spec in "1:1:phone-fit-fatiha" "2:2:phone-fit-baqara" "3:203:phone-page203"; do
+  local rose_rc=0 d pg nm sh2 rc rest spec dev measured=0
+  # ٢٢ ديسمبر ٢٠٢٦ — اسم الملف بيبدأ بجهاز الجولة (phone/tablet). النسخة الأولى كانت
+  # بتدور على phone-* على التابلت فما لقتش حاجة وعدّت من غير قياس — وحارس ما اشتغلش
+  # مش حارس عدّى. لو مفيش قياس واحد، الجولة تفشل.
+  dev="${DEVICE:-phone}"
+  for spec in "1:1:fit-fatiha" "2:2:fit-baqara" "3:203:page203"; do
     d="${spec%%:*}"; rest="${spec#*:}"; pg="${rest%%:*}"; nm="${rest#*:}"
-    sh2="$OUT/$nm.png"
+    sh2="$OUT/$dev-$nm.png"
     [ -f "$sh2" ] || continue
+    measured=$((measured + 1))
     python3 .github/scripts/check_rose_digit.py "$sh2" "$OUT/logcat-mushaf.txt" "$d" "$pg"
     rc=$?
     echo "ROSE_GUARD_EXIT digits=$d page=$pg rc=$rc"
     if [ "$rc" -ne 0 ]; then rose_rc=$rc; fi
   done
+  if [ "$measured" -eq 0 ]; then
+    echo "ROSE_GUARD=NO_SHOT — مفيش ولا قياس اشتغل على $dev (حارس ما اشتغلش مش حارس عدّى)."
+    return 1
+  fi
   if [ "$rose_rc" -ne 0 ]; then return 1; fi
   return 0
 }
