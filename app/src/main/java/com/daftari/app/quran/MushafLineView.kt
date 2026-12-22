@@ -484,6 +484,22 @@ class MushafLineView(ctx: Context) : View(ctx) {
             " kashida=" + kashidaNow + " start=" + Math.round(start) +
             " left=" + Math.round(start - natural) + " drawn_w=" + Math.round(natural) +
             " over=" + Math.round(natural - avail))
+        // ٢٢ ديسمبر ٢٠٢٦ — **السطر اللي بيعدّي العرض بيتضغط أفقيًا بدل ما يتقص.**
+        // القياس من جولة 51129953383: على الهاتف `avail_w=1005` و`max_drawn_w=1008`
+        // (فرق ٣px عند 25.41) و`1018` عند أرضية ١٨؛ وعلى اللوحي `avail_w=1335`
+        // و`1337…1347`. حلقة الـfit في `MushafFragment` بقت تصغّر لحد ما الفرق يبقى
+        // تحت ٣٪، والباقي بيتقفل هنا: `textScaleX` بيساوي `avail/natural` فالسطر
+        // المرسوم = المساحة بالظبط. مفيش حرف مقصوص، والضغط بيطبع في اللوج بالرقم
+        // (`DAFTARI_SQUEEZE`) عشان يبان لو كبر. مفيش قص ولا كشيدة زيادة.
+        var squeeze = 1f
+        if (natural > avail && natural > 0f) {
+            squeeze = avail / natural
+            canvas.save()
+            canvas.scale(squeeze, 1f, start, baseline)
+            android.util.Log.i("DAFTARI", "DAFTARI_SQUEEZE page=" + page + " line=" + lineIndex +
+                " natural=" + Math.round(natural) + " avail=" + Math.round(avail) +
+                " scale=" + String.format(java.util.Locale.ROOT, "%.4f", squeeze))
+        }
         var x = start
         for (i in drawn.indices) {
             val word = drawn[i]
@@ -492,10 +508,13 @@ class MushafLineView(ctx: Context) : View(ctx) {
             x -= ww
             if (i < drawn.size - 1) x -= gap
         }
-        // العرض اللي اترسم فعلًا = من `start` لحد آخر نقطة وصلها `x`.
+        if (squeeze != 1f) canvas.restore()
+        // العرض اللي اترسم فعلًا = من `start` لحد آخر نقطة وصلها `x`، مضروب في ضغط
+        // السطر لو اشتغل. الرقم ده هو الحكم، مش العرض الطبيعي قبل الضغط.
+        val drawnW = (start - x) * squeeze
         android.util.Log.i("DAFTARI", "DAFTARI_DRAWN page=" + page + " line=" + lineIndex +
-            " actual_w=" + Math.round(start - x) + " actual_left=" + Math.round(x) +
-            " avail_w=" + Math.round(avail) + " over=" + Math.round((start - x) - avail))
+            " actual_w=" + Math.round(drawnW) + " actual_left=" + Math.round(start - drawnW) +
+            " avail_w=" + Math.round(avail) + " over=" + Math.round(drawnW - avail))
     }
 
     /** حروف ما بتتوصلش باللي بعدها — الكشيدة بعدها بتكسر الكلمة. */

@@ -934,7 +934,14 @@ class MushafFragment : Fragment() {
                 // صفحة سطرها طالع بره الشاشة.
                 // ٢٢ ديسمبر ٢٠٢٦ — **fits من اللي اترسم.** قبل كده كان من `fitLineW`
                 // (دالة قياس) فبيقول true وسطر بره الإطار.
-                val fits = drawn <= colH && maxDrawn <= w + 0.5f
+                // ٢٢ ديسمبر ٢٠٢٦ (تعديل) — **العرض بعد الضغط الأفقي، مش قبله.**
+                // `MushafLineView.onDraw` بتضغط السطر اللي بيعدّي المساحة بـ`textScaleX`
+                // فالعرض المرسوم = `avail` بالظبط. فالقياس هنا بيقارن العرض المرسوم
+                // (`maxDrawnEff`) بالمساحة، والفرق الخام بيتسجل كـ`squeeze_pct` — لو كبر
+                // يبان في اللوج، ومش بيقص حرف في صمت.
+                val maxDrawnEff = Math.min(maxDrawn, w.toFloat())
+                val squeezePct = if (maxDrawn > 0f) 100f * (1f - maxDrawnEff / maxDrawn) else 0f
+                val fits = drawn <= colH && maxDrawnEff <= w + 0.5f
                 try {
                     val hs = StringBuilder()
                     for (i in 0 until box.childCount) {
@@ -947,7 +954,8 @@ class MushafFragment : Fragment() {
                     " max_line_w=" + Math.round(maxDrawn) + " avail_w=" + w +
                     " colW=" + colW + " colH=" + colH + " wFull=" + wFull + " svH=" + h +
                     " fits=" + fits + " lines=" + display.size + " size=" + eff +
-                    " base=" + base + " zoom=" + prefs.mushafZoom)
+                    " base=" + base + " zoom=" + prefs.mushafZoom +
+                    " squeeze_pct=" + String.format(java.util.Locale.ROOT, "%.2f", squeezePct))
                 // ١٩ ديسمبر ٢٠٢٦ — الحكم النهائي على اللي اترسم فعلًا: لو لسه مقطوع،
                 // نعيد الرسم بمقاس أصغر بنسبة الفرق (٣ لفات كحد أقصى) بدل ما نسيب
                 // الصفحة تطلع بره الإطار. الموديل فوق بيقرّب؛ ده بيقيس.
@@ -959,14 +967,21 @@ class MushafFragment : Fragment() {
                 // ما بيتسجلش، وفرع «فكّ الافتراش» تحت (شرطه `!retried`) ما بيشتغلش،
                 // فالصفحة تفضل مقطوعة في صمت. بنحاول نصغّر بس لو فيه مكان نصغّر فيه.
                 val canShrink = eff > minSp + 0.01f
-                if (!fits && depth < 3 && canShrink) {
+                if (!fits && depth < 6 && canShrink) {
                     var r = 1f
                     if (drawn > colH && drawn > 0) r = Math.min(r, colH.toFloat() / drawn.toFloat())
                     // ٢٢ ديسمبر ٢٠٢٦ — النسبة من **العرض اللي اترسم** (maxDrawn) مش من
                     // `fitLineW`. الشرط القديم كان على قياس تاني، فالتصغير ما كانش
                     // بيشتغل أصلًا والسطر يفضل ١–٣px بره الإطار (اللوحي، صفحة ١).
-                    if (maxDrawn > w && maxDrawn > 0f) r = Math.min(r, w / maxDrawn)
-                    if (r < 0.995f) {
+                    // ٢٢ ديسمبر ٢٠٢٦ (تعديل) — **العتبة بقت ٣٪ مش ٠٫٥٪.** العتبة القديمة
+                    // `r < 0.995` معناها إن أي زيادة أقل من ٠٫٥٪ (زي 1008 مقابل 1005)
+                    // **ما كانتش بتعمل لفة تصغير خالص** — فالـFITFINAL كان بيطلع
+                    // `fits=false drawn_over=1` والجولة تفشل على ٣px. التصغير دلوقتي
+                    // بيحاول لحد ما الزيادة تحت ٣٪ (اللي بتتقفل بالضغط الأفقي في الـView)،
+                    // وبعد كده لو لسه فيه زيادة اللفة تكمّل لحد ٦ لفات.
+                    val widthTarget = w * 1.03f
+                    if (maxDrawn > widthTarget && maxDrawn > 0f) r = Math.min(r, widthTarget / maxDrawn)
+                    if (r < 0.999f) {
                         retried = true
                         val next = shrink * r * 0.985f
                         android.util.Log.e("DAFTARI_REFIT", "pass=" + depth + " r=" + r +
@@ -992,7 +1007,9 @@ class MushafFragment : Fragment() {
                         " size=" + eff + " pass=" + depth + " zoom=" + prefs.mushafZoom +
                         " page=" + page + " spread=" + (if (isSpread()) 1 else 0) +
                         " max_drawn_w=" + Math.round(maxDrawn) +
-                        " drawn_over=" + (if (maxDrawn > w + 0.5f) 1 else 0))
+                        " max_drawn_eff=" + Math.round(maxDrawnEff) +
+                        " squeeze_pct=" + String.format(java.util.Locale.ROOT, "%.2f", squeezePct) +
+                        " drawn_over=" + (if (maxDrawnEff > w + 0.5f) 1 else 0))
                 }
             } catch (e: Throwable) { CrashGuard.log(e) }
         }
