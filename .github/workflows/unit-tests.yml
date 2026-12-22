@@ -173,6 +173,12 @@ jobs:
       - name: Unit tests
         run: gradle --no-daemon --stacktrace :app:testDebugUnitTest -PskipGuards
 
+      # ٢٢ ديسمبر ٢٠٢٦ — نجاح `testDebugUnitTest` مش دليل إن اختبارًا بعينه اشتغل.
+      # الخطوة دي بتطبع اسم كل فئة اختبار من تقارير JUnit، فالاسم يبقى مقتبسًا.
+      - name: Name every test class
+        if: always()
+        run: python3 .github/scripts/name_tests.py
+
       - name: Save Robolectric cache
         if: always()
         uses: actions/cache/save@v4
