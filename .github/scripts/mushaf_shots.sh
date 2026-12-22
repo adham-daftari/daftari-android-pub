@@ -623,6 +623,12 @@ echo "SHOT_VERIFIED=YES commit=$(head -1 "$OUT/SHOT_COMMIT.txt")"
 # `MushafFragment.kt:1213` بيطبع `DAFTARI_RIWAYAH rows=… shown=… hidden=…` بس ولا جولة
 # فتحت الحوار وهي بتسجّل logcat، فالسطر ده مالمقاسش ولا مرة (طلب المدير ٤:٣٥م).
 # المسار موجود في الكود: `--es pick riwayah` بيفتح المنتقي مباشرة.
+# ٢٢ ديسمبر ٢٠٢٦ — **بصمة كل رواية قبل أي عرض.** قرار المدير: «أي رواية بلا تحقق
+# بصمة = متعرضهاش كـ«متحققة».» وكان مفيش أي `RIWAYAH_SHA` في أي سكربت، والكتالوج
+# نفسه كان غلط على قنبل والدوري (اتصلح ٦bf441a في ريبو المحتوى).
+echo "=== ٩ب) بصمة الروايات الثمانية ==="
+python3 .github/scripts/check_riwayah_sha.py app/src/main/assets/riwayat || RIWAYAH_SHA_FAILED=1
+
 echo "=== ١٠) حوار الرواية: كم رواية معروضة وكم مخفية ==="
 adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
 adb logcat -c >/dev/null 2>&1
@@ -682,6 +688,10 @@ print('ADHKAR_NOTE_ONLY_TEXTS=%d' % len(t))
 print('ADHKAR_NOTE_ONLY_GUARD=%s' % ('OK' if (note_ok and len(found) == 3 and not zero) else 'FAILED'))
 PYN
 # ٢٢ ديسمبر ٢٠٢٦ — الحكم النهائي بعد ما كل الأرقام اتجمعت.
+if [ "${RIWAYAH_SHA_FAILED:-0}" = "1" ]; then
+  echo "RIWAYAH_SHA_GATE=FAILED — رواية بصمتها مش مطابقة، ومينفعش تتعرض كـمتحققة."
+  GATE_FAILED=1
+fi
 if [ "${GATE_FAILED:-0}" = "1" ]; then
   echo "GATE=FAILED — فيه قياس فشل فوق (FIT أو غيره)، والأرقام كلها اتطبععت."
   exit 1
