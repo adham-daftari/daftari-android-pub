@@ -51,6 +51,41 @@ PY
 
 fails=0
 for route in $LIST; do
+  # ٢٢ ديسمبر ٢٠٢٦ — **شاشة مش ليها مسار: `TAP:<نص>`.**
+  # `LibraryCatsScreen` (شبكة المكتبة بالكروت) مش في `Routes.open`، وبتتفتح بس
+  # بالضغط على كارت «تصنيفات المكتبة» جوه `LibraryFragment`. فبدل ما نخترع مسار
+  # ونكسر `verifyRoutesPlacement`، الرمز `TAP:<نص>` بيفتح المكتبة، بيلاقي العنصر
+  # بالـ`content-desc`/النص، بيضغطه، وبيصوّر أربع لقطات بتمرير بينها — ده اللي
+  # بيورّي الصفوف اللي بعد الشاشة الأولى (طلب المراجعة: صف cover-10/11).
+  case "$route" in
+    TAP:*)
+      needle="${route#TAP:}"
+      adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
+      adb shell am start -n com.daftari.app/.MainActivity --es route LibraryFragment >/dev/null 2>&1
+      echo "TAP_SENT $needle"
+      sleep 10
+      dump_ui "$OUT/$TAG-tap0.xml"
+      COORDS=$(python3 "$(dirname "$0")/ui_find.py" "$OUT/$TAG-tap0.xml" "$needle" 2>/dev/null)
+      if [ -z "$COORDS" ]; then
+        echo "VERDICT $route TAP_NOT_FOUND — مفيش عنصر فيه «$needle» في شجرة المكتبة" | tee -a "$OUT/VERDICT.txt"
+        fails=$((fails+1))
+        continue
+      fi
+      echo "TAP_AT $COORDS"
+      adb shell input tap $COORDS >/dev/null 2>&1
+      sleep 8
+      for k in 0 1 2 3; do
+        adb exec-out screencap -p > "$OUT/$TAG-grid-$k.png"
+        dump_ui "$OUT/$TAG-grid-$k.xml"
+        echo "GRID_SHOT k=$k texts=$(texts_of "$OUT/$TAG-grid-$k.xml")"
+        adb shell input swipe 540 1800 540 700 350 >/dev/null 2>&1
+        sleep 3
+      done
+      LAST=$(texts_of "$OUT/$TAG-grid-3.xml")
+      echo "VERDICT $route TEXTS=[$LAST]" | tee -a "$OUT/VERDICT.txt"
+      continue
+      ;;
+  esac
   adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
   adb shell am start -n com.daftari.app/.MainActivity --es route "$route" >/dev/null 2>&1
   echo "ROUTE_SENT $route"
