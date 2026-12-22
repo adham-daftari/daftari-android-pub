@@ -5,7 +5,10 @@
 # الاستخدام: tools/check_delivery_apk.sh app/build/outputs/apk/release/app-release.apk
 set -uo pipefail
 APK="${1:?usage: check_delivery_apk.sh <apk>}"
-EXPECTED_SHA1="a0250b653249ca3a8d086337b0b3868996e78759"
+# ٢٢ ديسمبر ٢٠٢٦ — البصمة دي كانت **مختلفة** عن اللي في gradle.properties
+# (a0250b65… مقابل E5:4E:03…)؛ الاتنين بقوا قيمة واحدة من مصدر واحد:
+# `keytool -list -v -keystore daftari-release.jks -alias daftari` → سطر SHA1.
+EXPECTED_SHA1="f818da84d51b96e390c9bba702774f700542f004"
 MIN_ASSETS=1000
 fail=0
 
