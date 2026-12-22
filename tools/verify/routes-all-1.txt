@@ -17,6 +17,7 @@ IllustrationsScreen
 MosquesScreen
 FastScreen
 QuranFragment
+MushafatCards
 MushafFragment
 PdfMushafFragment
 SuraReaderFragment
