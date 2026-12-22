@@ -39,9 +39,16 @@ REGISTRY_REL = 'design/asset_registry.json'
 # الامتدادات اللي بتتعامل كملف أصل. مش بنلمّ النص العربي ولا الـJSON اللي بيتكتب في الكود.
 EXT = ('.json', '.jpg', '.jpeg', '.png', '.webp', '.csv', '.txt', '.db', '.mp3', '.ttf', '.otf', '.woff')
 
-# مسار أصل = سلسلة نصية فيها `/` وبامتداد من اللي فوق. الشكل ده هو اللي بيتقرا من
-# assets.open("...") أو من CoverPaths. أي سلسلة مفيهاش `/` مش مسار أصل (زي "bukhari").
+# مسار أصل = سلسلة نصية بامتداد من اللي فوق، **وبس لو السطر بيقرا من الحزمة**.
+# ٢٢ ديسمبر ٢٠٢٦ — النسخة الأولى كانت بتاخد أي سلسلة بامتداد، فطلعت ٢١ «مسار ناقص»
+# وكلهم **ملفات التطبيق بيكتبها** (`daftari.db` · `backup.json` · `daftari-crash.txt` ·
+# `fts.db` · `review.db` · `packs-index.json`). ده بالحرف عيب «أداة بتدّي رقم واثق
+# وهي بتقيس حاجة تانية» — الرقم كان بيقيس مخرجات التطبيق مش أصول الحزمة.
+# القاعدة: لازم سطر فيه دليل قراءة من الحزمة (assets/open/AssetManager/assetPath)،
+# وأي دليل كتابة (filesDir · cacheDir · getDatabasePath · OutputStream · File() ) بيستبعده.
 PATH_RE = re.compile(r'"([A-Za-z0-9_][A-Za-z0-9_./\-]{2,120}\.(?:json|jpg|jpeg|png|webp|csv|txt|db|mp3|ttf|otf|woff))"')
+ASSET_CTX = re.compile(r'assets|AssetManager|getAssets|\.open\(|assetPath|asset\(')
+WRITE_CTX = re.compile(r'filesDir|cacheDir|getDatabasePath|openOrCreateDatabase|FileOutputStream|outputStream|\.write\(|File\(')
 
 # مسارات بتتبني وقت التشغيل من أجزاء (اسم الكتاب + امتداد) — مش مسار حرفي، فمش بنحكم
 # عليها. مكتوبة هنا بالاسم عشان اللي يقرا الأرقام يعرف إيه اللي **بره** الفحص.
@@ -69,6 +76,10 @@ def kotlin_paths():
                     rel = m.group(1)
                     # مكتبة/اسم بارز مش مسار أصل: XML/Layout بيتبني من R.* ومش ملف في assets.
                     if rel.startswith(('android/', 'http')):
+                        continue
+                    if not ASSET_CTX.search(line):
+                        continue
+                    if WRITE_CTX.search(line) and not rel.startswith(('library2/', 'covers/', 'quran/', 'sysa/')):
                         continue
                     out.setdefault(rel, []).append('%s:%d' % (os.path.relpath(p, ROOT), i))
     return out
@@ -202,11 +213,16 @@ def selftest():
         if not good:
             ok = False
 
-    case('مسار موجود = أخضر', 0, False, 'val p = "library2/masarif.json"\n', ['library2/masarif.json'])
-    case('مسار ناقص = أحمر', 1, False, 'val p = "library2/missing.json"\n', [])
-    case('مفيش assets = BLIND', 0, True, 'val p = "library2/missing.json"\n', [], no_assets=True)
-    case('سجل ناقص = يتلقط', 0, False, 'val p = "library2/masarif.json"\n',
+    case('مسار موجود = أخضر', 0, False, 'val s = assets.open("library2/masarif.json")\n', ['library2/masarif.json'])
+    case('مسار ناقص = أحمر', 1, False, 'val s = assets.open("library2/missing.json")\n', [])
+    case('مفيش assets = BLIND', 0, True, 'val s = assets.open("library2/missing.json")\n', [], no_assets=True)
+    case('سجل ناقص = يتلقط', 0, False, 'val s = assets.open("library2/masarif.json")\n',
          ['library2/masarif.json', 'library2/noreg.json'], registry=['library2/masarif.json'])
+    # ٢٢ ديسمبر ٢٠٢٦ — **ملف التطبيق بيكتبه مش أصل.** ده اللي كان بيطلّع ٢١ «ناقص» كذّاب.
+    case('ملف كتابة مش أصل = مش ناقص', 0, False,
+         'val f = File(filesDir, "daftari.db")\nval c = File(cacheDir, "backup.json")\n', [])
+    case('قراءة من الحزمة = ناقص لو مش موجود', 1, False,
+         'val s = assets.open("library2/missing.json")\n', [])
     print('ASSET_GUARD_SELFTEST=%s' % ('PASS' if ok else 'FAIL'))
     return 0 if ok else 1
 
