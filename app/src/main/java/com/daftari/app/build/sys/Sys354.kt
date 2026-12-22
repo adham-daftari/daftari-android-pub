@@ -30,7 +30,8 @@ class Sys354 : Fragment() {
 
     private fun fonts() = S.store(requireContext(), "s354_fonts").list()
 
-    private fun active(): String = S.prefs(requireContext()).get("s354_active", "")
+    // ٢٢ ديسمبر ٢٠٢٦ — `active()` اتشالت: كانت بتقرا `s354_active` ومحدش بيكتبه،
+    // والزرار اللي كان بيكتبه اتشال. المفتاح بقى مش موجود في التطبيق خالص.
 
     private fun copyIn(uri: android.net.Uri) {
         val c = requireContext()
@@ -60,7 +61,9 @@ class Sys354 : Fragment() {
         col.removeAllViews()
         val s = S.section(c, col, "خطوط عربية", "استيراد وتفعيل ومعاينة", "◈")
         S.kv(c, s, "خطوط مضافة", S2.n(fonts().size), bold = true)
-        S.kv(c, s, "الخط المفعّل", if (active().isBlank()) "الافتراضي" else active(), bold = true)
+        // ٢٢ ديسمبر ٢٠٢٦ — «الخط المفعّل» كان بيقرا `s354_active` اللي محدش بيكتبه،
+        // فبيفضل «الافتراضي» للأبد. السطر اتشال وبقى مكانه تعليق صادق.
+        S.note(c, s, "الخطوط اللي بتضيفها هنا للمعاينة بس — اختيار خط للتطبيق كله لسه مش مبني.")
         S.note(c, s, "التطبيق ما بينزّلش خط من الإنترنت. الملف بييجي من جهازك، وأنت المسؤول عن ترخيصه.")
 
         val add = B4.card(c, col)
@@ -83,10 +86,11 @@ class Sys354 : Fragment() {
                 if (File(path).exists()) sample.typeface = Typeface.createFromFile(path)
             } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
             list.addView(sample, LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 4) })
+            // ٢٢ ديسمبر ٢٠٢٦ — **زرار «فعّل» اتشال.** كان جسمه فاضي من ٢٠ ديسمبر (النص
+            // مش بيقرا الخط)، فبقى كنترول شكله شغّال ومش بيعمل حاجة — وده أسوأ من
+            // إنه مش موجود. النص اللي جنبه بيقول الحقيقة، واللي محتاج الخط يشوفه في
+            // المعاينة بس.
             val row = B4.hrow(c)
-            row.addView(B4.button(c, if (active() == name) "مفعّل" else "فعّل", filled = false) {
-                // ٢٠ ديسمبر ٢٠٢٦ — ما بنكتبش المفتاح: النص مش بيقرا الخط، فالاختيار كان وعد بلا مستهلك.
-            }, LinearLayout.LayoutParams(0, -2, 1f))
             row.addView(B4.button(c, "مسح", filled = false) {
                 try { File(path).delete() } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
                 S.store(requireContext(), "s354_fonts").remove(o.optString("id"))
