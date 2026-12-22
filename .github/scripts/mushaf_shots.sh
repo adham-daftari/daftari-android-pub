@@ -600,4 +600,32 @@ if [ ! -s "$OUT/SHOT_COMMIT.txt" ]; then
   exit 1
 fi
 echo "SHOT_VERIFIED=YES commit=$(head -1 "$OUT/SHOT_COMMIT.txt")"
+
+# ٢٢ ديسمبر ٢٠٢٦ — **باب `note_only` بيتقاس على الشاشة مش بالكود.**
+# `hisn-ch-045` «دُعَاءُ طَرْدِ الشَّيطَانِ وَوَاسْوِسِهِ» فيه صفر أذكار في المصدر (تعليمات بس)،
+# والملف فيه `note` و`links` لثلاثة أبواب. المطلوب: الشاشة تعرض الشرح واللينكات، وتقول
+# «ملاحظة» مش «٠ ذكر». الحارس بيفتح الباب ويقرا الشجرة — والعين على اللقطة.
+echo "=== ٩) باب ملاحظة فقط: الشرح واللينكات على الشاشة ==="
+adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
+adb shell am start -n com.daftari.app/.MainActivity --es route "AdhkarBabId:hisn-ch-045" >/dev/null 2>&1
+sleep 14
+adb exec-out screencap -p > "$OUT/adhkar-note-only.png"
+dump_ui "$OUT/adhkar-note-only.xml"
+python3 - "$OUT/adhkar-note-only.xml" <<'PYN'
+import re, sys
+try:
+    s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+except Exception:
+    print('ADHKAR_NOTE_ONLY=BLIND (مفيش شجرة)'); raise SystemExit(0)
+t = [x.strip() for x in re.findall(r'text="([^"]*)"', s) if x.strip()]
+joined = ' | '.join(t)
+note_ok = 'مما يطرد الشيطان' in joined
+links = ['الاستعاذة', 'الأذان', 'الصباح والمساء']
+found = [l for l in links if l in joined]
+zero = any(re.fullmatch(r'[٠0] ?(ذكر|أذكار|من \d+)', x) or x in ('٠ ذكر', '0 ذكر') for x in t)
+print('ADHKAR_NOTE_ONLY note=%s links=%d/3 zero_counter=%s' % (
+    'YES' if note_ok else 'NO', len(found), 'YES' if zero else 'NO'))
+print('ADHKAR_NOTE_ONLY_TEXTS=%d' % len(t))
+print('ADHKAR_NOTE_ONLY_GUARD=%s' % ('OK' if (note_ok and len(found) == 3 and not zero) else 'FAILED'))
+PYN
 exit 0
