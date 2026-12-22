@@ -614,7 +614,12 @@ else:
     if "catalog()" not in seg42:
         b42.append("القايمة مش من الكتالوج")
     # والخمسة المتحققين بالتحديد: لو حد زوّد أو شال بلا قرار، الحارس يبقى أحمر.
-    want = ["hafs", "shubah", "warsh", "qalun", "susi", "duri"]
+    # ٢٢ ديسمبر ٢٠٢٦ — **قنبل والبزي اتضافوا بقرار صاحب التطبيق** («كل مصحف وكل رواية،
+    # مفيش رواية ناقصة»). مصدر كل قيمة: `daftari-data:riwayat/catalog.json` —
+    # `qunbul` و`bazzi` كل واحدة `ayah_count=6220`، و`riwayat/mushaf/<key>.json` موجود،
+    # و`license=CC BY 4.0 · license_holder=Quran.ws`. القايمة دي **مرآة** لـ`VERIFIED_RIWAYAHS`
+    # في `MushafFragment.kt`؛ أي زيادة أو نقص في أي واحدة منهم بلا قرار = أحمر.
+    want = ["hafs", "shubah", "warsh", "qalun", "susi", "duri", "bazzi", "qunbul"]
     m42 = re.search(r'VERIFIED_RIWAYAHS\s*=\s*listOf\(([^)]*)\)', mf)
     got = re.findall(r'"([a-z]+)"', m42.group(1)) if m42 else []
     if got != want:

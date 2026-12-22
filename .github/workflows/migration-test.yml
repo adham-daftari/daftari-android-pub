@@ -97,6 +97,9 @@ jobs:
             git clone --depth 1 --quiet git@github.com:adham-daftari/daftari-data.git /tmp/daftari-data
           mkdir -p app/src/main/assets
           cp -a /tmp/daftari-data/. app/src/main/assets/
+          # ٢٢ ديسمبر ٢٠٢٦ — `reference/` مراجع تخطيط (١٧ ميجا) مش محتوى حزمة:
+          # مش بنشحنها في الـAPK ومش بنحتاج قارئ ليها. الحارس بيمسكها لو رجعت.
+          rm -rf app/src/main/assets/reference
           rm -rf app/src/main/assets/.git
 
       - uses: actions/setup-java@v4

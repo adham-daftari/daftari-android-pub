@@ -412,7 +412,9 @@ texts = [t for t in re.findall(r'text="([^"]*)"', s) if t.strip()]
 # `MushafFragment.VERIFIED_RIWAYAHS = [hafs, shubah, warsh, qalun, susi, duri]`
 # وتعليقه فوقها. الحارس كان لسه بيعتبره مخفي → `HIDDEN=OK` كدبة، واللقطة وراته ظاهر.
 # **الحارس الغلط هو اللي اتصلح، مش التطبيق.**
-want = ['حفص', 'شعبة', 'ورش', 'قالون', 'الدوري', 'السوسي']
+# ٢٢ ديسمبر ٢٠٢٦ — التمانية: قنبل والبزي اتضافوا بقرار صاحب التطبيق. المصدر
+# `riwayat/catalog.json` (ayah_count=6220 لكل واحدة) و`VERIFIED_RIWAYAHS` في MushafFragment.
+want = ['حفص', 'شعبة', 'ورش', 'قالون', 'الدوري', 'السوسي', 'قنبل', 'البزي']
 hidden = ['قنبل', 'البزي']
 rows = [t for t in texts if any(w in t for w in want) and ('آية' in t or 'آيات' in t)]
 found = [w for w in want if any(w in t for t in rows)]
