@@ -118,7 +118,15 @@ class LibraryCatsScreen : Fragment() {
             })
 
             card.addView(TextView(ctx).apply {
-                text = if (c.ready) LibraryCatalog.entriesCount(c.entries) else "قيد التجهيز · " + LibraryCatalog.entriesCount(c.entries)
+                // ٢٢ ديسمبر ٢٠٢٦ — **الوعد الفاضي أسوأ من الغياب.** تصنيف مالوش أي كتاب
+                // مربوط مكان يقول «قيد التجهيز» (اللي معناها «قريب»)، بيقول الحقيقة:
+                // «مش متاح في النسخة دي». التصنيف اللي له كتاب ومتنه لسه مش في الحزمة
+                // بيفضل «قيد التجهيز» لأنه فعلًا بيتجهّز.
+                text = when {
+                    c.ready -> LibraryCatalog.entriesCount(c.entries)
+                    c.bookIds.isEmpty() -> "مش متاح في النسخة دي"
+                    else -> "قيد التجهيز · " + LibraryCatalog.entriesCount(c.entries)
+                }
                 textSize = 11f
                 gravity = Gravity.RIGHT
                 setTextColor(ctx.resources.getColor(R.color.muted, null))
