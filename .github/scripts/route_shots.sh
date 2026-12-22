@@ -92,9 +92,13 @@ for route in $LIST; do
   adb shell am start -n com.daftari.app/.MainActivity --es route "$route" >/dev/null 2>&1
   echo "ROUTE_SENT $route"
   sleep 10
-  adb exec-out screencap -p > "$OUT/$TAG-$route.png"
-  dump_ui "$OUT/$TAG-$route.xml"
-  TXT=$(texts_of "$OUT/$TAG-$route.xml")
+  # ٢٢ ديسمبر ٢٠٢٦ — **اسم الملف مينفعش فيه نقطتين.** `BooksN:20` طلع ملف
+  # `lib2-BooksN:20.png`، و`upload-artifact` بيرفض النقطتين (قيد أنظمة الملفات)،
+  # فالجوب فشل بعد ما الصور اتصوّرت. الاسم بيتنضّف، والمسار الأصلي بيفضل في الـVERDICT.
+  SAFE=$(printf '%s' "$route" | tr ':' '-')
+  adb exec-out screencap -p > "$OUT/$TAG-$SAFE.png"
+  dump_ui "$OUT/$TAG-$SAFE.xml"
+  TXT=$(texts_of "$OUT/$TAG-$SAFE.xml")
   # الشاشة الفاضية بتفضل شجرة من غير أي نص؛ الشاشة اللي فيها رسالة بتختلف عن كده.
   if [ -z "$TXT" ]; then
     echo "VERDICT $route EMPTY — مفيش ولا نص في الشجرة" | tee -a "$OUT/VERDICT.txt"; fails=$((fails+1))
