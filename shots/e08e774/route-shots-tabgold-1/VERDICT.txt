@@ -1,0 +1,5 @@
+VERDICT TasmeeVoiceScreen ok TEXTS=[سمّع بالصوت | اقرا والتطبيق يسمعك ويقولك إنت عند أنهي آية. الميك بيتفتح لما تضغط «ابدأ التسميع»، وبيقفل لما تسيب الشاشة. | المحرك مش جاهز | محرّك التسميع بيتنزّل مرة واحدة أول استخدام، وبعدها بيشتغل من غير إنترنت. | نزّل المحرك | الرئيسية | المصحف | الأذكار | السبحة | المزيد]
+COVERAGE routes=1 ok=1 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=1 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=1 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=1 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=1 LAYOUT_FILES=1
+TAB_ACTIVE checked=1 gold=1 lapis=0 other=0 skipped=0
