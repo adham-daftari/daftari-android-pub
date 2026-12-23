@@ -1723,7 +1723,7 @@ class Quran435 : Fragment() {
      */
     private fun peakHint(): String = when {
         peak <= 0 -> "مفيش إشارة من الميكروفون — اتأكد إن الميك مش مشغول أو مسدود"
-        peak < LOW_PEAK -> "الصوت واطي (الذروة " + com.daftari.app.tools.U.digits("$peak") + " من " + com.daftari.app.tools.U.digits("32767") + ") — قرّب من الميكروفون"
+        peak < LOW_PEAK -> "الصوت واطي (الذروة " + com.daftari.app.U.digits("$peak") + " من " + com.daftari.app.U.digits("32767") + ") — قرّب من الميكروفون"
         else -> "خلصت التسجيل — اسمعه وقارن"
     }
 
