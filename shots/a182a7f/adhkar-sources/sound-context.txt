@@ -1,0 +1,4 @@
+BAB=[الدُّعَاءُ بَعْدَ التَّشَهُّدِ الأَخِيرِ قَبْلَ السَّلَامِ] clipped_entries=8
+VOICES: {'—': 4, 'حمد الدريهم': 84}
+CLIP_FILES_IN_APK: 126
+MUHAMMAD_JUMA_CLIPS: 0

@@ -1,0 +1,3 @@
+SOUND_BUTTON scroll=0 coords=901 1586
+DAFTARI_SOUND_LINES=1
+12-23 05:39:28.166  2486  2486 I DAFTARI_SOUND: DAFTARI_SOUND id=hisn-058 file=sounds/adhkar/entry-000058_durahim.mp3 voice=حمد الدريهم state=started duration_ms=23014

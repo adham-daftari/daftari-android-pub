@@ -1,0 +1,2 @@
+-rw-r--r-- 1 runner runner 816700 Dec 23 05:39 /tmp/adhkar.json
+-rw-r--r-- 1 runner runner 121809 Dec 23 05:39 /tmp/adhkar_sources.json
