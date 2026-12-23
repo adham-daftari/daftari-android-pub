@@ -27,6 +27,7 @@ on:
 # | verifyTafsirPacksGuard | ١١٤ سورة · ٦٢٣٦ آية · صفر فاضية | `quran/madinah-604.json` (عدد الآيات) — **رقم من الملف مش من الذاكرة** |
 # | verifyContentReaderGuard | كل ملف محتوى له قارئ في الكود | قاعدة الوالد: «محتوى بلا قارئ = مش موجود» |
 # | verifyCodeLeak | صفر تسريب كود | البيسلاين |
+# | audit_library.py | صفر سجل وسخ/لاتيني/FFFD/JSON فاسد/قصير في كل متن | `tools/verify/audit_library.py` نفسه (القواعد موثّقة فيه) — مفيش رقم مكتوب بالإيد |
 # | check_catalog_files.py | كل كتاب في الكتالوج له ملف متن · كل تصنيف له كتب | `library2/catalog.json` + `library/books/` نفسها (صفر قيمة مكتوبة بالإيد) |
 # ⛔ **قاعدة الرفع (الوالد، ٦:٤٨ص ٢٢ ديسمبر ٢٠٢٦): مفيش push وجولة لقطات pending أو شغالة.**
 # السبب مقيس: مجموعة `emulator-5554` بتسمح بجولة واحدة pending، والجولة الجديدة **بتلغي
@@ -160,6 +161,16 @@ jobs:
           python3 tools/verify/check_catalog_files.py --selftest
           python3 tools/verify/check_catalog_files.py
           echo "CATALOG_FILES_GATE=OK"
+
+      # ٢٣ ديسمبر ٢٠٢٦ — **«٢٤/٢٤ بيرسموا متن» مش دليل نضافة.** عشرين ملف متن دخلوا
+      # المكتبة وفيهم `ms####` و`@QB@` و`PageV01P213` وHTML في كل سجل، والجولة عدّت
+      # لأنها بتقيس وجود نص مش نضافته. الحارس ده بيقيس النضافة على كل ملف متن.
+      - name: Library text audit guard (red selftest + scan)
+        run: |
+          set -e
+          python3 tools/verify/audit_library.py --selftest
+          python3 tools/verify/audit_library.py --guard app/src/main/assets/library/books
+          echo "AUDIT_GATE=OK"
 
       # ٢٠٢٦/١٢/٢٠ — دلتا تصحيحات الأذكار (١١ تصحيحًا). ما بتعدّيش بصمت: معرّف ناقص أو قيمة
       # قديمة اتغيرت = فشل. مسجّلة في tools/DELTAS.md لحد ما مفتاح daftari-data يوصل.

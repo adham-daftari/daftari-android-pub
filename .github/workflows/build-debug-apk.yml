@@ -101,6 +101,10 @@ jobs:
       - name: Library catalog files guard
         run: python3 tools/verify/check_catalog_files.py
 
+      # ٢٣ ديسمبر ٢٠٢٦ — متن فيه بقايا ترميز = الحزمة ما تتبنيش.
+      - name: Library text audit guard
+        run: python3 tools/verify/audit_library.py --guard app/src/main/assets/library/books
+
       - name: Assemble debug
         env:
           LANG: C.UTF-8

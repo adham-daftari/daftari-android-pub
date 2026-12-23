@@ -110,6 +110,10 @@ jobs:
       - name: Library catalog files guard
         run: python3 tools/verify/check_catalog_files.py
 
+      # ٢٣ ديسمبر ٢٠٢٦ — متن فيه بقايا ترميز = الحزمة ما تتبنيش.
+      - name: Library text audit guard
+        run: python3 tools/verify/audit_library.py --guard app/src/main/assets/library/books
+
       # ٢١ ديسمبر ٢٠٢٦ — **الفشل الصريح قبل أي بناء**: لو سر واحد ناقص، البناء يقف
       # برسالة اسمها، مش يبني release من غير توقيع ويسلّم نسخة مش هتركب.
       - name: Check signing secrets present
