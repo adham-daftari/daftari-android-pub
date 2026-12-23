@@ -411,11 +411,15 @@ class MainActivity : AppCompatActivity() {
             bar.setBackgroundColor(if (old) android.graphics.Color.WHITE else com.daftari.app.ui.design.DesignTokens.BG)
             tabViews.forEachIndexed { i, col ->
                 col.isSelected = i == sel
+                // ٢٣ ديسمبر ٢٠٢٦ — **التاب النشط: مربّع ذهبي، والأيقونة والنص بحبر غامق.**
+                // كان `LAPIS` (أزرق #1E3A6E) جوّه حدّ ذهبي — وده اللازوردي اللي اتشال من
+                // الثيم في `0f2ddd7` ورجع هنا من توكن تاني. قاعدة صاحب المشروع:
+                // «كحلي الصفحة · كريمي الكروت · ذهبي الحدود · والتاب النشط في مربّع ذهبي».
                 val c = if(old) (if (i == sel) ContextCompat.getColor(this, R.color.main_color_dark) else AppColors.c_33546b)
-                        else if (i == sel) com.daftari.app.ui.design.DesignTokens.CREAM else com.daftari.app.ui.design.DesignTokens.MUTED
+                        else if (i == sel) com.daftari.app.ui.design.DesignTokens.INK else com.daftari.app.ui.design.DesignTokens.MUTED
                 val inset = (3f * resources.displayMetrics.density).toInt()
                 col.background = if (!old && i == sel) android.graphics.drawable.InsetDrawable(android.graphics.drawable.GradientDrawable().apply {
-                    setColor(com.daftari.app.ui.design.DesignTokens.LAPIS);cornerRadius=12f*resources.displayMetrics.density
+                    setColor(com.daftari.app.ui.design.DesignTokens.GOLD);cornerRadius=12f*resources.displayMetrics.density
                     setStroke(inset.coerceAtLeast(1)/2+1,com.daftari.app.ui.design.DesignTokens.GOLD)
                 },inset,0,inset,0) else null
                 (col.getChildAt(0) as? ImageView)?.setColorFilter(c)

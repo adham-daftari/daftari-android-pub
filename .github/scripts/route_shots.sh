@@ -281,6 +281,16 @@ else
   echo "LAYOUT_OVERFLOW_GATE=FAIL"
   exit 1
 fi
+# ٢٣ ديسمبر ٢٠٢٦ — **التاب النشط ذهبي، مقيس بالبكسل.** اللون كان جاي من توكن
+# (`DesignTokens.LAPIS`) مش من حرفي في شاشة، فحارس اللوحة عدّاه؛ القياس على اللقطة بيمسكه.
+if python3 tools/verify/tab_active_color.py "$OUT" --enforce > /tmp/tabcolor.out 2>&1; then
+  cat /tmp/tabcolor.out | tee -a "$OUT/VERDICT.txt"
+  echo "TAB_ACTIVE_GATE=PASS"
+else
+  cat /tmp/tabcolor.out | tee -a "$OUT/VERDICT.txt"
+  echo "TAB_ACTIVE_GATE=FAIL"
+  exit 1
+fi
 python3 tools/verify/shard_gate.py "$OUT" || exit 1
 [ "$fails" -eq 0 ] || exit 1
 exit 0
