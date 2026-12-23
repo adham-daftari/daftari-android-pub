@@ -313,10 +313,13 @@ for prefix, asset, mode in SCREENS:
             fails.append('hadith-index مفيش علامة «ناقص» على الكتاب')
     if prefix == 'hadith-book':
         joined = ' '.join(lines)
+        # ٢٣ ديسمبر ٢٠٢٦ — **التوقع كان مقلوب.** القاعدة: أرقام لاتينية 1234 في كل الشجرة،
+        # والهندي في علامات الآية جوّه المصحف بس. الهارنس كان بيطلب هندي في صفحات الحديث
+        # ويفشل على اللاتيني — يعني كان بيطلب كسر القاعدة. التوقع بقى: لاتيني مطلوب، هندي فشل.
         checks = {
             'notice_visible': 'الكتاب ناقص' in joined,
-            'arabic_digits': ('٧٥٨٩' in joined) or ('٧٥٦٣' in joined),
-            'no_latin_digits': not re.search(r'(?<![0-9])(7589|7563|203)(?![0-9])', joined),
+            'latin_digits': ('7589' in joined) or ('7563' in joined) or ('203' in joined),
+            'no_hindi_digits': not re.search(r'[٠-٩]', joined),
         }
         print('hadith-book: ' + ' '.join('%s=%s' % (k, 'YES' if v else 'NO') for k, v in checks.items()))
         if not all(checks.values()):
@@ -325,10 +328,12 @@ for prefix, asset, mode in SCREENS:
         # ٢١ ديسمبر ٢٠٢٦ — الحكم كان بيقول arabic_digits=YES على إشعار واحد بس، والباقي
         # مش مفحوص. الشاشة كلها لازم تكون بأرقام عربية: أي رقم لاتيني = FAIL.
         joined = ' '.join(lines)
+        # ٢٣ ديسمبر ٢٠٢٦ — القاعدة: لاتيني في الشجرة كلها، هندي في المصحف بس. الحكم اتقلب.
+        hindi = re.findall(r'[٠-٩]', joined)
         latin = re.findall(r'[0-9]', joined)
-        print('%s: latin_digits=%d' % (prefix, len(latin)))
-        if latin:
-            fails.append('%s أرقام لاتينية على الشاشة (%d)' % (prefix, len(latin)))
+        print('%s: latin_digits=%d hindi_digits=%d' % (prefix, len(latin), len(hindi)))
+        if hindi:
+            fails.append('%s أرقام هندية على الشاشة (%d) — القاعدة لاتيني' % (prefix, len(hindi)))
     if prefix == 'hadith-babs':
         # الدليل: أسماء أبواب حقيقية بترتيبها، مش «بلا باب».
         named = [l for l in lines if l.startswith('باب')]

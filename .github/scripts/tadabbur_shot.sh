@@ -78,15 +78,45 @@ echo "GUARD_INTRO_EXIT=$? (المتوقع 1 = أحمر)"
 cat "$OUT/guard-intro.txt"
 
 echo "=== ٢) قفل المقدمة، ثم الصفحة بالنص الكامل"
-tap_text "$OUT/tadabbur-intro-01.xml" "تم"
-sleep 4
+# ٢٣ ديسمبر ٢٠٢٦ — **اللقطة طلعت الديالوج تلات مرات.** السبب: الضغط على «تم» مرة واحدة
+# بلا تحقق — لو الزر اسمه غير كده أو الضغطة جت قبل ما الديالوج يترسم، الديالوج بيفضل،
+# واللقطة اللي اسمها «الصفحة» بتطلع الديالوج، والرقم اللي جنبها بيبقى بلا عنصر.
+# القاعدة: **الديالوج يتقفل الأول ويتأكد إنه اتقفل، وبعدين تتاخد اللقطة.**
+dismiss_intro() {
+  local tree="$1"
+  for label in "تم" "حسناً" "حسنا" "موافق" "فهمت" "إغلاق" "ابدأ"; do
+    if grep -q "$label" "$tree" 2>/dev/null; then
+      tap_text "$tree" "$label" >/dev/null 2>&1 && { sleep 3; return 0; }
+    fi
+  done
+  # آخر حل: زرار الرجوع بيقفل أي ديالوج.
+  adb shell input keyevent 4 >/dev/null 2>&1; sleep 2
+  return 0
+}
+dismiss_intro "$OUT/tadabbur-intro-01.xml"
+dump_ui "$OUT/tadabbur-after-dismiss.xml"
+if grep -q 'عن المشروع' "$OUT/tadabbur-after-dismiss.xml" 2>/dev/null; then
+  echo "INTRO_DISMISS=FAILED — الديالوج لسه موجود بعد كل المحاولات"
+else
+  echo "INTRO_DISMISS=OK"
+fi
+sleep 2
 adb shell am force-stop "$PKG" >/dev/null 2>&1
 # إعادة الفتح: المقدمة اتسجلت إنها اتشافت، فلازم تفتح على المحتوى مباشرة.
 adb shell am start -n "$PKG/.MainActivity" --es route TadabburFragment >/dev/null 2>&1
 sleep 12
 adb exec-out screencap -p > "$OUT/tadabbur-page1.png"
 dump_ui "$OUT/tadabbur-page1-01.xml"
-grep -q 'عن المشروع' "$OUT/tadabbur-page1-01.xml" && echo "INTRO_REPEATED=yes (غلط — لازم مرة واحدة)" || echo "INTRO_REPEATED=no"
+# ٢٣ ديسمبر ٢٠٢٦ — **لقطة بلا الشاشة = رقم بلا عنصر.** لو الشجرة فيها الديالوج، اللقطة
+# مش شاشة التدبر، والقياس اللي بعدها (TADABBUR_BALANCE) بيتحسب على الهوا. الحكم يفشل.
+if grep -q 'عن المشروع' "$OUT/tadabbur-page1-01.xml" 2>/dev/null; then
+  echo "INTRO_REPEATED=yes (غلط — لازم مرة واحدة)"
+  echo "TADABBUR_P1=DIALOG — اللقطة ديالوج مش الشاشة، القياس باطل"
+  GATE_FAILED=1
+else
+  echo "INTRO_REPEATED=no"
+  echo "TADABBUR_P1=SCREEN"
+fi
 
 echo "=== ٢.٥) التدبر في الوضع الليلي: زر «إزاي أستخدم التدبر؟» على ورق كريمي"
 # ٢٢ ديسمبر ٢٠٢٦ — المراجع قاس الزر في النهاري ١٫٨٨:١ (ذهبي #C9A227 على #E6E3D2)،
@@ -237,4 +267,9 @@ cat "$OUT/guard-page.txt"
 echo "TADABBUR_SHOTS=$(ls "$OUT"/*.png 2>/dev/null | wc -l) TREES=$(ls "$OUT"/*.xml 2>/dev/null | wc -l)"
 # العمودين المتوازنين شرط من المستخدم، مش زينة: فراغ ميت = أحمر.
 if [ "$COLS_RC" -ne 0 ]; then exit "$COLS_RC"; fi
+# ٢٣ ديسمبر ٢٠٢٦ — لقطة الصفحة وهي ديالوج = القياس كله باطل. تفشل الجولة.
+if [ "${GATE_FAILED:-0}" = "1" ]; then
+  echo "TADABBUR_GATE=FAILED — لقطة الصفحة مش الشاشة"
+  exit 1
+fi
 exit "$GRC"
