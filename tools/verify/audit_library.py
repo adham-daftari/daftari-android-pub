@@ -106,7 +106,13 @@ def audit_file(path):
     }
 
 
-GUARD_COLUMNS = ("empty", "short", "dirty", "latin", "replacement_char", "bad_json", "trunc")
+# ٢٣ ديسمبر ٢٠٢٦ — **`trunc` بقى بلاغ مش بوابة** (قرار المالك).
+# البوابة اللي بتفشل على حالة معروفة ومقبولة (٦٠ عنوان باب مقطوع في المصدر) بتتشال أو
+# بتتعطّل بعد أول أسبوع، والحارس المعطّل أسوأ من مفيش حارس. اللي بيفشل: أعراض الفساد بس.
+# `trunc` بيتطبع كل مرة (`AUDIT_TRUNC files= titles=`) ويفشل **بس لو زاد** عن السقف —
+# يعني ملف جديد اتلوّث، مش القديم المعروف.
+GUARD_COLUMNS = ("empty", "short", "dirty", "latin", "replacement_char", "bad_json")
+TRUNC_MAX = 60
 
 
 def guard(d):
@@ -128,8 +134,16 @@ def guard(d):
         print(f"  DIRTY file={r['file']} empty={r['empty']} short={r['short']} dirty={r['dirty']} "
               f"latin={r['latin']} fffd={r['replacement_char']} badjson={r['bad_json']} "
               f"sample={r['dirty_sample'][:60] or r['latin_sample'][:60]}")
+    trunc_files = [r for r in rows if r["trunc"]]
+    trunc_titles = sum(r["trunc"] for r in rows)
+    print(f"AUDIT_TRUNC files={len(trunc_files)} titles={trunc_titles} (بلاغ — مش بوابة)")
+    for r in trunc_files:
+        print(f"  TRUNC file={r['file']} titles={r['trunc']}")
     if bad:
         print(f"AUDIT_GUARD FAIL — {len(bad)} ملف فيه عيب")
+        return 1
+    if trunc_titles > TRUNC_MAX:
+        print(f"AUDIT_GUARD FAIL — عناوين مقطوعة زادت عن السقف: {trunc_titles} > {TRUNC_MAX}")
         return 1
     print("AUDIT_GUARD OK — صفر سجل وسخ · صفر لاتيني · صفر FFFD · صفر JSON فاسد · صفر سجل قصير")
     return 0
@@ -168,6 +182,20 @@ def selftest():
             fh.write(json.dumps({"book": "رأس"}, ensure_ascii=False) + "\n")
             fh.write(json.dumps({"text": "١٢٣"}, ensure_ascii=False) + "\n")
         cases.append(("أحمر: سجل أقل من ١٠ حروف", short_dir, 1))
+
+        # ٢٣ ديسمبر ٢٠٢٦ — **قرار المالك: `trunc` بلاغ مش بوابة.** الحالتين دول بيثبّتوا
+        # السلوك الجديد: عناوين مقطوعة معروفة = أخضر، وعناوين فوق السقف = أحمر.
+        def trunc_dir(name, n):
+            d = os.path.join(root, name); os.makedirs(d)
+            with open(os.path.join(d, "b.001.jsonl"), "w", encoding="utf-8") as fh:
+                fh.write(json.dumps({"book": "رأس"}, ensure_ascii=False) + "\n")
+                for i in range(n):
+                    fh.write(json.dumps({"text": "بسم الله الرحمن الرحيم وبه نستعين",
+                                         "chapter": "باب الصبر (٣"}, ensure_ascii=False) + "\n")
+            return d
+
+        cases.append(("أخضر: عناوين مقطوعة تحت السقف (بلاغ مش بوابة)", trunc_dir("trunc_ok", 5), 0))
+        cases.append(("أحمر: عناوين مقطوعة فوق السقف", trunc_dir("trunc_over", TRUNC_MAX + 5), 1))
 
         bad = 0
         for label, path, want in cases:
