@@ -135,7 +135,11 @@ object LibraryCatalogLoader {
         js.optJSONObject("books")?.let { bo ->
             for (id in bo.keys()) {
                 val o = bo.optJSONObject(id) ?: continue
-                val file = o.optString("_file")
+                // ٢٣ ديسمبر ٢٠٢٦ — **الكتالوج بيكتب اسم الملف في `file`، والكود كان بيقرا `_file`.**
+                // المقيس: ٢٤ كتاب عندهم `file` و٨ عندهم `_file` — يعني ٢٤ كتاب كانوا بيتقروا
+                // كأنهم «مش في الحزمة»: التصنيف يفضل «قيد التجهيز» ومتنهم موجود، والقارئ
+                // مايلاقيش ملفه. بنقرا الاتنين، والـ`_file` الأول زي ما كان.
+                val file = o.optString("_file").ifBlank { o.optString("file") }
                 books.add(
                     CatalogBook(
                         id = id,
