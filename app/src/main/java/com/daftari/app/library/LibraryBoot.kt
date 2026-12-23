@@ -87,6 +87,7 @@ object LibraryBoot {
                 val db = dbFile(app)
                 if (!db.exists()) copyPrebuilt(app, db)
                 val store = LibraryStore(app, db.name)
+                val tStart = System.currentTimeMillis()
                 val already = db.exists() && store.isBuilt()
                 if (!already) {
                     val books = readBookRefs(app)
@@ -109,7 +110,7 @@ object LibraryBoot {
                     val (b, n, c) = store.counts()
                     // فهرس جاهز (prebuilt) — المفروض الرقم ده يبقى قريب من الصفر.
                     android.util.Log.e("LIBRARY_BOOT", "prebuilt_ms=" +
-                        (System.currentTimeMillis() - t0) + " books=" + b + " records=" + n)
+                        (System.currentTimeMillis() - tStart) + " books=" + b + " records=" + n)
                     state = State.Ready(b, n, c)
                 }
                 onReady(state)
