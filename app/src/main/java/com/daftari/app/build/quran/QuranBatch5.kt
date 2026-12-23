@@ -33,7 +33,12 @@ class Quran02 : Fragment() {
     private class Cat(val id: String, val name: String, val sub: String, val route: String?)
 
     private val cats = listOf(
-        Cat("tafsir", "التفسير", "الميسر · المختصر · الجلالين", null),
+        // ٢٣ ديسمبر ٢٠٢٦ — **العنوان الفرعي كان مكتوب بالإيد «الميسر · المختصر · الجلالين».**
+        // المراجع البصري لقى ٣ أسماء في الـ٤٩٤، والحزمة فيها **٩ تفاسير** (`Tafsir3.BOOKS`:
+        // طبري مش منهم، بس البغوي والقرطبي وابن كثير والوسيط والسعدي والتحرير والتنوير
+        // موجودين وقارئهم شغال). الرقم والأسماء بيتحسبوا من القايمة نفسها في `reload`،
+        // مش سطر ثابت بيتقادم — نفس قاعدة «مفيش رقم مكتوب بيقيس محتوى».
+        Cat("tafsir", "التفسير", "", null),
         Cat("asbab", "أسباب النزول", "من كتب أسباب النزول الموثّقة", null),
         Cat("ulum", "علوم القرآن", "النزول · الجمع · القراءات · الإعجاز", null),
         Cat("tajwid", "التجويد", "أحكام النون · المدود · المخارج", "CourseFragment"),
@@ -57,6 +62,12 @@ class Quran02 : Fragment() {
 
     private fun entries(c: Context): List<JSONObject> = Q2.store(c, "q02").list()
 
+    /** عدد التفاسير وأسماؤها من `Tafsir3.BOOKS` — مش سطر مكتوب بيتقادم. */
+    private fun tafsirSub(c: Context): String {
+        val books = com.daftari.app.library.Tafsir3.BOOKS
+        return Q2.n(c, books.size) + " تفاسير · " + books.take(3).joinToString(" · ") { com.daftari.app.library.Tafsir3.label(c, it) } + " …"
+    }
+
     private fun reload() {
         val c = requireContext(); col.removeAllViews()
         val all = entries(c)
@@ -72,8 +83,11 @@ class Quran02 : Fragment() {
         cats.forEachIndexed { i, cat ->
             if (i > 0) B4.hr(c, box, 3, 3)
             val mine = byCat[cat.id] ?: 0
-            Q2.tapRow(c, box, cat.name, cat.sub, if (mine > 0) Q2.n(c, mine) else "", {
-                if (cat.route != null) Q2.open(this, cat.route) else askAdd(cat)
+            val sub = if (cat.id == "tafsir") tafsirSub(c) else cat.sub
+            Q2.tapRow(c, box, cat.name, sub, if (mine > 0) Q2.n(c, mine) else "", {
+                if (cat.route != null) Q2.open(this, cat.route)
+                else if (cat.id == "tafsir") showTafsirs(c)
+                else askAdd(cat)
             })
         }
 
@@ -101,6 +115,16 @@ class Quran02 : Fragment() {
             }
         }
         B4.footer(c, col, "التصنيفات ثابتة · المحتوى من المصادر ومن إدخالك")
+    }
+
+    /** كل التفاسير اللي في الحزمة، بأسمائها — من `Tafsir3.BOOKS` نفسه.
+     *  قبل كده العنوان الفرعي كان بيقول ٣ أسماء والباقي **مش بيتشاف** من الشاشة دي أصلًا. */
+    private fun showTafsirs(c: Context) {
+        val books = com.daftari.app.library.Tafsir3.BOOKS
+        val body = books.mapIndexed { i, id -> Q2.n(c, i + 1) + ". " + com.daftari.app.library.Tafsir3.label(c, id) }
+            .joinToString("\n") +
+            "\n\nكل تفسير بيقرا من ملفه وبمصدره في السجل. القايمة محسوبة من Tafsir3.BOOKS مش مكتوبة بالإيد."
+        Q2.say(c, Q2.n(c, books.size) + " تفاسير", body)
     }
 
     private fun askAdd(cat: Cat) {
