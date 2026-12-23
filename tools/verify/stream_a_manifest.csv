@@ -85,3 +85,4 @@ SYS-487,Sys487,Sys487,com/daftari/app/build/sys/Sys487.kt,أعد الكلمة,ا
 SYS-501,Sys501,Sys501,com/daftari/app/build/sys/Sys501.kt,طريقة النظر,العبادة,,,PrayerEngine
 SYS-505,Sys505,Sys505,com/daftari/app/build/sys/Sys505.kt,تصدير السجل,النظام,,,saver
 SYS-620,Sys620,Sys620,com/daftari/app/build/sys/Sys620.kt,قبل وبعد,النظام,,,Content.audit
+SYS-27,Sys27,Sys27,com/daftari/app/build/sys/Sys27.kt,الاختصارات,الرئيسية,,,SysAHome.allLabels
