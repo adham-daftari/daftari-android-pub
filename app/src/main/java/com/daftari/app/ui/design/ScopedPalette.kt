@@ -14,9 +14,11 @@ internal object ScopedPalette {
     const val CREAM = 0xFFF8F1E0.toInt()
     const val GOLD = AppColors.c_c9a227
     const val EMERALD = AppColors.c_0f3d2e
+    /** ٢٣ ديسمبر ٢٠٢٦ — دور الإبراز (مكان #24446E القديم). */
+    const val ACCENT = 0xFF14533E.toInt()
 
     private val b4Roles = mapOf(
-        "c_0b1b3a" to NAVY, "c_fbf6e9" to CREAM, "c_24446e" to NAVY,
+        "c_0b1b3a" to NAVY, "c_fbf6e9" to CREAM, "c_24446e" to ACCENT,
         "c_10253f" to NAVY, "c_6b7280" to EMERALD, "c_e8e1d4" to GOLD,
         "c_f2ede3" to CREAM, "c_2e7d4f" to EMERALD, "c_9b2c2c" to NAVY,
         "c_9fcbe4" to CREAM, "c_c9a227" to GOLD

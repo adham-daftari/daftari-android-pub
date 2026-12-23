@@ -50,11 +50,15 @@ class SabhaLog(ctx: Context) {
     /** آخر ٧ أيام من الأقدم للأحدث: (اسم اليوم المختصر، العدد) */
     fun week(): List<Pair<String, Int>> {
         val m = read()
-        val names = arrayOf("س", "ح", "ن", "ث", "ر", "خ", "ج") // الأحد … السبت
+        // ٢٣ ديسمبر ٢٠٢٦ — **كل حرف كان بيشاور على يوم غلط.** الترتيب سبت→جمعة
+        // (س ح ن ث ر خ ج)، و`DayOfWeek.value` بيبدأ من الاثنين = ١ … الأحد = ٧.
+        // فـ`value % 7` كان بيطلع: السبت → «ج»، والأحد → «س»، والاثنين → «ح» — إزاحة
+        // يوم كامل في الاتجاه الغلط، على شاشة بتعدّ عبادة. الصح: `(value + 1) % 7`.
+        val names = arrayOf("س", "ح", "ن", "ث", "ر", "خ", "ج") // السبت … الجمعة
         val today = LocalDate.now()
         return (6 downTo 0).map { back ->
             val d = today.minusDays(back.toLong())
-            names[(d.dayOfWeek.value % 7)] to (m[d.toEpochDay()] ?: 0)
+            names[(d.dayOfWeek.value + 1) % 7] to (m[d.toEpochDay()] ?: 0)
         }
     }
 
