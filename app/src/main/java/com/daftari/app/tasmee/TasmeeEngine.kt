@@ -156,7 +156,8 @@ object TasmeeEngine {
         val cache = HashMap<Int, List<String>>()
         fun ayahsOf(s: Int): List<String> = cache.getOrPut(s) {
             try {
-                QuranDb.ayahs(context, s).map { it.second }
+                // البسملة في أول آية من قاعدة التطبيق مش جزء من السورة (شوف stripBasmala)
+                QuranDb.ayahs(context, s).map { SurahPosition.stripBasmala(it.second) }
             } catch (e: Throwable) {
                 Log.e(TAG, "TASMEE_QURAN ok=false sura=$s ${e.javaClass.simpleName}")
                 emptyList()

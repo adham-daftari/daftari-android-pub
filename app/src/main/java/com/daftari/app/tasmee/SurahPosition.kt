@@ -53,6 +53,30 @@ object SurahPosition {
         return out.toString()
     }
 
+    /**
+     * ٢٣ ديسمبر ٢٠٢٦ — **البسملة مش جزء من السورة اللي بتتقرا.**
+     * قاعدة التطبيق (`quran.db`) بتحط «بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ» في أول آية من كل سورة.
+     * القارئ بيقرا السورة مش البسملة، فحروفها الزيادة بتنزّل تغطية الآية ١ تحت الحدّ،
+     * والنتيجة على الجهاز طلعت «من الآية ٢» — والاختبار في الساندبوكس ما مسكش العيب
+     * لأنه بيستخدم نص نضيف من غير بسملة.
+     */
+    fun stripBasmala(ayah: String): String {
+        val n = normalize(ayah)
+        if (!n.startsWith(BASMALA)) return ayah
+        val rest = ayah.trimStart()
+        var i = 0
+        var words = 0
+        while (i < rest.length && words < BASMALA_WORDS) {
+            while (i < rest.length && rest[i] != ' ') i++
+            while (i < rest.length && rest[i] == ' ') i++
+            words++
+        }
+        return if (i >= rest.length) ayah else rest.substring(i)
+    }
+
+    private const val BASMALA_WORDS = 4
+    private val BASMALA = "بسماللهالرحمنالرحيم"
+
     /** أطوال الحروف المطبَّعة لكل آية، بالترتيب. */
     private fun ayahLengths(ayahs: List<String>): IntArray = IntArray(ayahs.size) { normalize(ayahs[it]).length }
 

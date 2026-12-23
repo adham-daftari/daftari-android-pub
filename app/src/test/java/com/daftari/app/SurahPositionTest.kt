@@ -77,6 +77,29 @@ class SurahPositionTest {
         assertEquals(6, hit.toAyah)
     }
 
+    /**
+     * ٢٣ ديسمبر ٢٠٢٦ — نفس الآيات بخط قاعدة التطبيق: بسملة في أول آية و`ٱ`.
+     * الجهاز طلع «من الآية ٢» على الكوثر قبل الإصلاح، والاختبار ده بيثبت العيب
+     * وبعدين يثبت إن `stripBasmala` بيرجّعه لـ١.
+     */
+    @Test
+    fun dbStyleBasmalaDoesNotPushTheStartToAyahTwo() {
+        val raw = listOf(
+            "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ إِنَّآ أَعْطَيْنَٰكَ ٱلْكَوْثَرَ",
+            "فَصَلِّ لِرَبِّكَ وَٱنْحَرْ",
+            "إِنَّ شَانِئَكَ هُوَ ٱلْأَبْتَرُ"
+        )
+        val before = SurahPosition.locate(hypKawthar, listOf(listOf(108))) { if (it == 108) raw else emptyList() }
+        assertNotNull("قبل الإصلاح: المفروض المحاذاة تلاقي سورة", before)
+        assertEquals("العيب اللي اتشاف على الجهاز", 2, before!!.fromAyah)
+        val after = SurahPosition.locate(hypKawthar, listOf(listOf(108))) { s ->
+            if (s == 108) raw.map { SurahPosition.stripBasmala(it) } else emptyList()
+        }
+        assertNotNull(after)
+        assertEquals(1, after!!.fromAyah)
+        assertEquals(3, after.toAyah)
+    }
+
     @Test
     fun normalizationCollapsesEngineArtefacts() {
         val n = SurahPosition.normalize("ءِننننَااطَينَااكَلكَوثَر")
