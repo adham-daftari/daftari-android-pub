@@ -1,3 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ٢٣ ديسمبر ٢٠٢٦ — شيلنا مجس ONNX بعد ما اعتمدنا sherpa-onnx؛ الـdebug مابقاش فيه نشاط زيادة. -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" />
+<!-- ٢٣ ديسمبر ٢٠٢٦ — نشاط تيست التسميع في بناء الـdebug بس (ملف WAV جاهز بدل الميك). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity
+            android:name=".tasmee.TasmeeProbeActivity"
+            android:exported="true"
+            android:label="Tasmee probe" />
+    </application>
+</manifest>
