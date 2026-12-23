@@ -351,8 +351,8 @@ object B2 {
      */
     fun moreNote(ctx: Context, shown: Int, total: Int): TextView? {
         if (total <= shown) return null
-        val a = com.daftari.app.U.digits(shown.toString(), false)
-        val b = com.daftari.app.U.digits(total.toString(), false)
+        val a = com.daftari.app.U.digits(shown.toString())
+        val b = com.daftari.app.U.digits(total.toString())
         return note(ctx, "معروض " + a + " من " + b)
     }
 

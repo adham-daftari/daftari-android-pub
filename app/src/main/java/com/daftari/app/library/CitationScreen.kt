@@ -100,7 +100,7 @@ class CitationScreen : Fragment() {
         val k = kitab
         if (k == null) {
             for ((name, n) in all.groupBy { it.kitab }.mapValues { it.value.size }.toSortedMap()) {
-                col.addView(Ui.button(ctx, "$name  (${U.digits("$n", false)})") { kitab = name; rec = null; draw() })
+                col.addView(Ui.button(ctx, "$name  (${U.digits("$n")})") { kitab = name; rec = null; draw() })
             }
             return
         }
@@ -112,8 +112,8 @@ class CitationScreen : Fragment() {
             val inKitab = all.filter { it.kitab == k }.sortedBy { it.number }
             if (inKitab.isEmpty()) { col.addView(Ui.muted(ctx, "مفيش أحاديث معروضة في الكتاب ده.")); return }
             for (x in inKitab) {
-                val numLabel = HadithMap.label(ctx, x.book, x.number) { U.digits(it, false) }
-                    ?: ("حديث " + U.digits("${x.number}", false))
+                val numLabel = HadithMap.label(ctx, x.book, x.number) { U.digits(it) }
+                    ?: ("حديث " + U.digits("${x.number}"))
                 val head = numLabel + " · " + com.daftari.app.U.clipAtWord(x.text, 48)
                 col.addView(Ui.button(ctx, head) { rec = x; draw() })
             }
@@ -141,7 +141,7 @@ class CitationScreen : Fragment() {
             v?.trim()?.removePrefix(prefix)?.trim()?.takeIf { it.isNotEmpty() }
         val ref = CitationFormat.Ref(
             collection = Hadith2.bookTitle(r.book),
-            number = if (mapped) U.digits(map!!.number!!, false) else "",
+            number = if (mapped) U.digits(map!!.number!!) else "",
             kitab = strip(map?.kitab, "كتاب "),
             bab = strip(map?.bab, "باب "),
             continuousNo = null,

@@ -65,7 +65,7 @@ class DuaScreen : ToolScreen() {
                 val ayahs = QuranDb.ayahs(ctx, sura).filter { it.first in from..to }
                 for (a in ayahs) rq.addView(ScopedPalette.creamText(Ui.quran(ctx, "﴿" + a.second + "﴾", 17f)))
                 rq.addView(source("سورة " + QuranDb.SURA_NAMES[sura - 1] + " — الآية " +
-                    U.digits(if (from == to) "$from" else "$from-$to", false)))
+                    U.digits(if (from == to) "$from" else "$from-$to")))
                 rq.addView(source("\u2066Tanzil (CC BY 3.0)\u2069"))
                 rq.addView(Ui.divider(ctx))
             }
@@ -90,7 +90,7 @@ class DuaScreen : ToolScreen() {
                 row.addView(body(t.optString("t"), 14f), LinearLayout.LayoutParams(0, -2, 1f))
                 // ٢٠ ديسمبر ٢٠٢٦ — «٧ آية» عربي غلط: ٣–١٠ بياخدوا جمع (آيات)، والباقي مفرد.
                 val n = t.optInt("n")
-                row.addView(source(U.digits(n.toString(), false) + if (n in 3..10) " آيات" else " آية"))
+                row.addView(source(U.digits(n.toString()) + if (n in 3..10) " آيات" else " آية"))
                 val idx = i
                 row.isClickable = true
                 row.setOnClickListener {
@@ -116,7 +116,7 @@ class DuaScreen : ToolScreen() {
                 val found = try { HadithStore.find(ctx, key, n) } catch (e: Throwable) { CrashGuard.log(e); null }
                 if (found != null) sn.addView(ScopedPalette.creamText(Depth.naskhText(ctx, found.second, 15f)))
                 // المصدر في حبّة ذهبية زي «رواه البخاري» في المرجع — بدل سطر رمادي بيضيع.
-                sn.addView(Depth.goldPill(ctx, (if (key == "bukhari") "صحيح البخاري" else key) + "، رقم " + U.digits(n, false)).apply {
+                sn.addView(Depth.goldPill(ctx, (if (key == "bukhari") "صحيح البخاري" else key) + "، رقم " + U.digits(n)).apply {
                     layoutParams = LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
                     ).apply { topMargin = T.dp(ctx, 6) }

@@ -86,13 +86,13 @@ class MuhasabaScreen : ToolScreen() {
                 auto.removeAllViews()
                 val r0 = rows.firstOrNull()
                 if (r0 != null) {
-                    auto.addView(Ui.body(ctx, "صلوات مسجّلة: " + U.digits(r0.second.toString(), false) + " من " + U.digits("${com.daftari.app.prayer.PrayerEngine.FIVE.size}", false), 16f))
-                    auto.addView(Ui.body(ctx, "أعمال مسجّلة (ورد، تسبيح، بطاقات، قضاء، أذكار): " + U.digits(r0.third.toString(), false), 15f))
+                    auto.addView(Ui.body(ctx, "صلوات مسجّلة: " + U.digits(r0.second.toString()) + " من " + U.digits("${com.daftari.app.prayer.PrayerEngine.FIVE.size}"), 16f))
+                    auto.addView(Ui.body(ctx, "أعمال مسجّلة (ورد، تسبيح، بطاقات، قضاء، أذكار): " + U.digits(r0.third.toString()), 15f))
                 }
                 box.removeAllViews()
                 for ((d, p, e) in rows) {
                     val row = TextView(ctx).apply {
-                        text = U.gregorian(LocalDate.parse(d), false) + "   —   صلوات " + U.digits(p.toString(), false) + "   •   أعمال " + U.digits(e.toString(), false)
+                        text = U.gregorian(LocalDate.parse(d), false) + "   —   صلوات " + U.digits(p.toString()) + "   •   أعمال " + U.digits(e.toString())
                         textSize = 13.5f; setPadding(0, T.dp(ctx, 6), 0, T.dp(ctx, 6))
                         setTextColor(ctx.resources.getColor(com.daftari.app.R.color.ink, null))
                     }

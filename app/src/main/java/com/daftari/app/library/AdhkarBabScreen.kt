@@ -94,7 +94,7 @@ class AdhkarBabScreen : Fragment() {
         }
         if (group != null && group.entries.isNotEmpty()) {
             bar.addView(TextView(ctx).apply {
-                text = U.digits(AdhkarCounts.position(1, group.entries.size), false)
+                text = U.digits(AdhkarCounts.position(1, group.entries.size))
                 textSize = 11f
                 // ٢٢ ديسمبر ٢٠٢٦ — نفس عيب التباين: العدّاد ١١sp بـ`muted` = ٢٫١٢:١.
                 setTextColor(ctx.resources.getColor(R.color.heading, null))
@@ -263,7 +263,7 @@ class AdhkarBabScreen : Fragment() {
                         setTextColor(ctx.resources.getColor(R.color.ink, null))
                         setPadding(0, dp(4), 0, 0)
                     })
-                    val numTxt = v.number?.let { U.digits(it.toString(), false) } ?: ""
+                    val numTxt = v.number?.let { U.digits(it.toString()) } ?: ""
                     val line = listOf(v.source, numTxt).filter { it.isNotBlank() }.joinToString(" · ")
                     if (line.isNotBlank()) card.addView(TextView(ctx).apply {
                         text = line
@@ -400,7 +400,7 @@ class AdhkarBabScreen : Fragment() {
                         val gi = com.daftari.app.library.Adhkar2.groups(ctx).indexOfFirst { it.name == group?.name }
                         if (gi < 0) return@forEachIndexed
                         val sp = com.daftari.app.tools.T.sp(ctx)
-                        val digits: (String) -> String = { v -> U.digits(v, false) }
+                        val digits: (String) -> String = { v -> U.digits(v) }
                         phrases.forEachIndexed { k, phrase ->
                             val dRow = derived[k]
                             val dKind = com.daftari.app.library.DhikrCount.kindOf(dRow.kind)
@@ -443,7 +443,7 @@ class AdhkarBabScreen : Fragment() {
                 // مش عدد جلسة. العدد من `DhikrCounts` (جدول صريح)؛ واللي مش في الجدول
                 // أو عدده مش رقم واحد → عدّ مفتوح.
                 val cap = row.cap ?: 0
-                val digits: (String) -> String = { v -> U.digits(v, false) }
+                val digits: (String) -> String = { v -> U.digits(v) }
                 val counter = TextView(ctx).apply {
                     text = com.daftari.app.library.DhikrCount.label(sp.getInt(ck, 0), cap, kind, digits)
                     textSize = 12f

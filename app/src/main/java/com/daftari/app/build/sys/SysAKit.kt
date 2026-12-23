@@ -31,7 +31,7 @@ object SA {
 
     /** الأرقام بتمرّ من منسّق التطبيق الوحيد، مش من `toString` لاتيني. */
     fun d(c: Context, s: String): String =
-        com.daftari.app.U.digits(s, false)
+        com.daftari.app.U.digits(s)
 
     fun list(c: Context, k: String): MutableList<String> {
         val out = ArrayList<String>()

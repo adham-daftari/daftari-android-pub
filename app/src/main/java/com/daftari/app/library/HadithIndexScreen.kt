@@ -68,7 +68,7 @@ class HadithIndexScreen : Fragment() {
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
-    private fun n(v: Int, prefs: Prefs) = U.digits("$v", false)
+    private fun n(v: Int, prefs: Prefs) = U.digits("$v")
 
     private fun draw() {
         val ctx = requireContext()
@@ -95,7 +95,7 @@ class HadithIndexScreen : Fragment() {
         col.addView(Ui.headingOnDark(ctx, Hadith2.bookTitle(b)))
         // ٢٠ ديسمبر ٢٠٢٦ — نفس إصلاح Hadith2Screen: الإشعار بأرقام لاتينية من `flags.json`.
         Hadith2.status(ctx, b)?.let { st ->
-            if (!st.complete) col.addView(Ui.mutedOnDark(ctx, U.digits(st.notice, false)))
+            if (!st.complete) col.addView(Ui.mutedOnDark(ctx, U.digits(st.notice)))
         }
         col.addView(Ui.buttonSecondaryOnDark(ctx, "رجوع إلى الكتب") { book = null; kitab = null; bab = null; draw() })
 
@@ -141,7 +141,7 @@ class HadithIndexScreen : Fragment() {
         for (r in inBab.sortedWith(compareBy({ it.number }, { it.variant }))) {
             val card = Ui.card(ctx)
             // ٢٠ ديسمبر ٢٠٢٦ — رقم سنّة.كوم من `HadithMap`، والرقم غير المربوط بيقول إنه مش في المصدر.
-            val numLabel = HadithMap.label(ctx, r.book, r.number) { U.digits(it, false) }
+            val numLabel = HadithMap.label(ctx, r.book, r.number) { U.digits(it) }
                 ?: ("رقم " + n(r.number, prefs))
             card.addView(Ui.muted(ctx, numLabel + (if (r.variant > 1) " • رواية " + n(r.variant, prefs) else "")))
             card.addView(Ui.body(ctx, r.text, 15f))

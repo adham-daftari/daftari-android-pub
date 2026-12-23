@@ -45,7 +45,7 @@ class Sys55 : Fragment() {
         S.note(c, m, "العزل بيحط علامات اتجاه حول المقطع اللاتيني، فالرقم والكلمة ما يتفصلوش ولا يتقلبوا. الفرق بيبان أوضح لما الرقم يلتصق بعلامة ترقيم أو قوس.")
 
         val d = S.section(c, col, "الأرقام في النص المختلط", "نفس الرقم بالنظامين", "▦")
-        val latin = com.daftari.app.U.digits("1234567890", false) // digits-ok: عرض مقصود للنظامين جنب بعضه
+        val latin = com.daftari.app.U.digits("1234567890") // digits-ok: عرض مقصود للنظامين جنب بعضه
         val hindi = com.daftari.app.U.digits("1234567890", true) // digits-ok: عرض مقصود للنظامين جنب بعضه
         SB.kv(c, d, "غربية", latin)
         SB.kv(c, d, "هندية", hindi)

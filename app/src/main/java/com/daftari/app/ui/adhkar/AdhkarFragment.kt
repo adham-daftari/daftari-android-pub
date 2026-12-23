@@ -76,7 +76,7 @@ class AdhkarFragment : Fragment() {
             }
             if (prefs.getB("adh_counter", true)) {
                 h.ib.tvSectionCount.visibility = View.VISIBLE
-                h.ib.tvSectionCount.text = U.digits("$done", false) + " من " + U.digits("${s.items.size}", false) + " مكتمل"
+                h.ib.tvSectionCount.text = U.digits("$done") + " من " + U.digits("${s.items.size}") + " مكتمل"
             } else h.ib.tvSectionCount.visibility = View.GONE
             h.ib.root.setOnClickListener { onClick(s) }
         }

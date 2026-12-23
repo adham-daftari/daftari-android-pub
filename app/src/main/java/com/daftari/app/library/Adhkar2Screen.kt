@@ -63,7 +63,7 @@ class Adhkar2Screen : Fragment() {
         if (allItems > 0) {
             col.addView(Sys.section(ctx, "ورد اليوم"))
             val head = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-            head.addView(Sys.text(ctx, U.digits("$doneItems", false) + " من " + U.digits("$allItems", false), 12f, 0xFFCBBE9A.toInt(), bold = true).apply {
+            head.addView(Sys.text(ctx, U.digits("$doneItems") + " من " + U.digits("$allItems"), 12f, 0xFFCBBE9A.toInt(), bold = true).apply {
                 layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
             })
             // مفيش عدّاد تاني على الشاشة: الرقم ده ومنه الشريط، والاتنين من نفس المصدر

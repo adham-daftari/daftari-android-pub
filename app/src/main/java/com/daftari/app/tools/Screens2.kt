@@ -204,7 +204,7 @@ class RakatScreen : ToolScreen() {
 
     /** الأرقام بتحترم إعداد المستخدم — كانت بتتطبع غربية ٦٤sp وسط واجهة عربية. */
     private fun digits(ctx: Context, n: Int): String =
-        com.daftari.app.U.digits(n.toString(), false)
+        com.daftari.app.U.digits(n.toString())
     private fun toggleProx(ctx: Context) {
         val rp = com.daftari.app.data.Prefs(ctx)
         if (prox) { sm?.unregisterListener(listener); prox = false; rp.rakatProximity = false } else {
@@ -300,7 +300,7 @@ class MosquesScreen : ToolScreen() {
         col.addView(Ui.muted(ctx, "© مساهمو OpenStreetMap، الرخصة ODbL: https://www.openstreetmap.org/copyright"))
     }
     private fun show(ctx: Context, col: LinearLayout, l: List<Mosque>, head: String) {
-        col.addView(Ui.heading(ctx, head + " (" + com.daftari.app.U.digits(l.size.toString(), false) + ")"))
+        col.addView(Ui.heading(ctx, head + " (" + com.daftari.app.U.digits(l.size.toString()) + ")"))
         l.take(40).forEach { m -> col.addView(lineRow(ctx, m.name, "على بعد " + (if (m.meters >= 1000) com.daftari.app.U.digits(String.format(java.util.Locale.ROOT, "%.1f", m.meters / 1000.0)) + " كم" else com.daftari.app.U.digits("${m.meters}") + " م") + " • اضغط لفتحه في الخرائط", {
             try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:${m.lat},${m.lon}?q=${m.lat},${m.lon}(" + Uri.encode(m.name) + ")") /* digits-ok: URI لخريطة مش نص معروض */)) } catch (e: Throwable) { T.toast(ctx, "لا يوجد تطبيق خرائط") } })) }
     }
@@ -435,7 +435,7 @@ class NahyScreen : ToolScreen() {
         col.addView(Ui.muted(ctx, "محسوبة آليًا من مواقيت يومك في التطبيق (الفجر والشروق والظهر والعصر والمغرب). هذا تذكير زمني حسابي، وليس فتوى؛ لتفاصيل الحكم راجع عالمًا موثوقًا."))
         for (w in Nahy.windows(t)) {
             val c = Ui.card(ctx); c.addView(Ui.heading(ctx, w.title))
-            c.addView(Ui.body(ctx, "من " + com.daftari.app.U.digits(Nahy.hm(w.from), false) + " إلى " + com.daftari.app.U.digits(Nahy.hm(w.to), false), 16f))
+            c.addView(Ui.body(ctx, "من " + com.daftari.app.U.digits(Nahy.hm(w.from)) + " إلى " + com.daftari.app.U.digits(Nahy.hm(w.to)), 16f))
             val now = Date()
             if (now in w.from..w.to) c.addView(Ui.body(ctx, "أنت الآن داخل هذه الفترة.", 13f))
             col.addView(c)

@@ -125,7 +125,7 @@ class HifzFragment : Fragment() {
                 2 -> pickJuz { juz ->
                     val (ss, sa) = JuzTable.start(juz)
                     val (es, ea) = if (juz == com.daftari.app.library.Khatma.TOTAL_JUZ) com.daftari.app.quran.QuranDb.SURA_NAMES.size to 6 else JuzTable.start(juz + 1).let { (ns, na) -> if (na == 1) (ns - 1) to QuranDb.SURA_AYAH_COUNTS[ns - 2] else ns to (na - 1) }
-                    pickDaily { d -> addPlan("الجزء " + U.digits("$juz", false), ss, sa, es, ea, d) }
+                    pickDaily { d -> addPlan("الجزء " + U.digits("$juz"), ss, sa, es, ea, d) }
                 }
             }
         }.show()
@@ -135,7 +135,7 @@ class HifzFragment : Fragment() {
             .setItems(QuranDb.SURA_NAMES) { _, w -> cb(w + 1) }.show()
     }
     private fun pickJuz(cb: (Int) -> Unit) {
-        val names = (1..30).map { "الجزء " + U.digits("$it", false) }.toTypedArray()
+        val names = (1..30).map { "الجزء " + U.digits("$it") }.toTypedArray()
         AlertDialog.Builder(requireContext()).setTitle("اختر الجزء").setItems(names) { _, w -> cb(w + 1) }.show()
     }
     private fun pickRange(sura: Int, cb: (Int, Int) -> Unit) {
@@ -260,7 +260,7 @@ class HifzFragment : Fragment() {
         val vals = intArrayOf(7, 15, 30, 60, 90)
         AlertDialog.Builder(requireContext()).setTitle("مدة الختمة").setItems(opts) { _, w ->
             val input = EditText(requireContext()).apply {
-                setText("ختمة " + U.digits("${vals[w]}", false) + " يوم")
+                setText("ختمة " + U.digits("${vals[w]}") + " يوم")
                 inputType = InputType.TYPE_CLASS_TEXT
             }
             AlertDialog.Builder(requireContext()).setTitle("اسم الختمة").setView(input)

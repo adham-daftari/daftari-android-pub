@@ -49,7 +49,7 @@ class AdhkarSectionFragment : Fragment() {
                 val d = sec.items[pos]
                 ib.tvDhikrText.text = if (com.daftari.app.data.Prefs(requireContext()).getB("adh_tashkeel", true)) d.text else stripTashkeel(d.text)
                 ib.tvDhikrNote.text = d.note; ib.tvDhikrNote.visibility = if (d.note.isBlank()) View.GONE else View.VISIBLE
-                fun label() = if (d.repeat <= 1) "تم" else U.digits("${counts[pos]}", false) + " / " + U.digits("${d.repeat}", false)
+                fun label() = if (d.repeat <= 1) "تم" else U.digits("${counts[pos]}") + " / " + U.digits("${d.repeat}")
                 ib.btnCount.text = label()
                 if (counts[pos] >= d.repeat) ib.btnCount.isEnabled = false
                 ib.btnCount.setOnClickListener {

@@ -76,7 +76,7 @@ class Hadith2Screen : Fragment() {
             // ٢٠ ديسمبر ٢٠٢٦ — الجملة كانت بتقول «الترقيم متصل داخل الصحيح» وتوهم إنه ترقيم
             // الكتاب المطبوع. ده **ترتيب الملف** مش ترقيم الكتاب؛ ترقيم سنّة.كوم بيظهر في
             // كارت الحديث نفسه من `HadithMap`.
-            "والترتيب الداخلي للملف متصل من " + U.digits("$lo", false) + " إلى " + U.digits("$hi", false) +
+            "والترتيب الداخلي للملف متصل من " + U.digits("$lo") + " إلى " + U.digits("$hi") +
                 (if (shared > 0) "، و" + com.daftari.app.ArCount.count(shared.toLong(), "حديث واحد", "حديثان", "أحاديث", "حديثًا", false) + " بأكثر من نصّ لنفس الرقم" else "") +
                 (if (missing > 0) "، و" + com.daftari.app.ArCount.count(missing.toLong(), "رقم واحد", "رقمان", "أرقام", "رقمًا", false) + " غير موجود" else "")
         }
@@ -102,10 +102,10 @@ class Hadith2Screen : Fragment() {
             Hadith2.status(ctx, bookId)?.let { st ->
                 // ٢٠ ديسمبر ٢٠٢٦ — الإشعار جاي من `flags.json` بأرقام لاتينية («9 من 7589»)
                 // وبيتعرض خام في واجهة عربية. الأرقام تمر على U.digits زي أي رقم مرئي.
-                if (!st.complete) col.addView(Ui.mutedOnDark(ctx, U.digits(st.notice, false)))
+                if (!st.complete) col.addView(Ui.mutedOnDark(ctx, U.digits(st.notice)))
             }
             for ((name, n) in Hadith2.kitabs(ctx, bookId)) {
-                col.addView(Ui.button(ctx, name + "  (" + U.digits("$n", false) + ")") {
+                col.addView(Ui.button(ctx, name + "  (" + U.digits("$n") + ")") {
                     kitab = name; draw()
                 })
             }
@@ -133,10 +133,10 @@ class Hadith2Screen : Fragment() {
         val map = HadithMap.entry(ctx, r.book, r.number)
         val mapped = map != null && map.mapped && map.number != null
         val headText = when {
-            mapped -> Hadith2.bookTitle(r.book) + " · حديث " + U.digits(map!!.number!!, false)
+            mapped -> Hadith2.bookTitle(r.book) + " · حديث " + U.digits(map!!.number!!)
             HadithMap.available(ctx, r.book) -> "الرقم ده مش موجود في المصدر — ما بنطبعش رقم من عندنا"
-            else -> "رقم " + U.digits("${r.number}", false)
-        } + (if (r.variant > 1) " • رواية " + U.digits("${r.variant}", false) else "")
+            else -> "رقم " + U.digits("${r.number}")
+        } + (if (r.variant > 1) " • رواية " + U.digits("${r.variant}") else "")
         val head = TextView(ctx).apply {
             text = headText
             textSize = 12f

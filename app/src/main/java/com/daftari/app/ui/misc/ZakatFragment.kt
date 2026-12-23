@@ -82,7 +82,7 @@ class ZakatFragment : Fragment() {
             val r = Zakat.compute(wealth, d, n, hawl.isChecked)
             b.tvZakatResult.text = when (r.status) {
                 Zakat.Status.DUE -> "الزكاة المستحقة: " + U.digits(
-                    String.format(Locale.ROOT, "%.2f", r.due), false) + " جنيه"
+                    String.format(Locale.ROOT, "%.2f", r.due)) + " جنيه"
                 Zakat.Status.BELOW_NISAB -> "المال بعد الديون أقل من النصاب — مفيش زكاة"
                 Zakat.Status.NO_HAWL -> "بلغ النصاب، والحول لسه ما مرّش — مفيش زكاة دلوقتي"
                 Zakat.Status.NO_WEALTH -> "مفيش مال صافي بعد الديون — مفيش زكاة"

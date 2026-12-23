@@ -105,7 +105,7 @@ class DhikrOccasions : Fragment() {
                 TodoStore.add(ctx, Todo("occ" + System.currentTimeMillis().toString(36),
                     r.optString("t") + " بعد " + DK.n(ctx, before) + " يوم", at.toString(), 9 * 60, 1, false, LocalDate.now().toString()))
                 try { AdhanScheduler.scheduleTodos(ctx) } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
-                Toast.makeText(ctx, "التذكير اتجدول " + U.digits(at.toString(), false) + " الساعة 9 ص", Toast.LENGTH_LONG).show()
+                Toast.makeText(ctx, "التذكير اتجدول " + U.digits(at.toString()) + " الساعة 9 ص", Toast.LENGTH_LONG).show()
             }, 1.2f, 0)
             DK.addW(btn, B2.button(ctx, "احذف", primary = false) {
                 DK.dropRow(ctx, "occ", r.optString("id"))

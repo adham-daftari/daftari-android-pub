@@ -135,17 +135,17 @@ object M {
      * والتحويل بيحصل بس لو المستخدم شغّل `arabicDigits` و`U.arabicMode`.
      */
     fun money(c: Context, v: Double): String =
-        com.daftari.app.U.digits(money(v), false)
+        com.daftari.app.U.digits(money(v))
 
     fun pct(v: Double): String = String.format(Locale.US, "%.1f%%", v) // digits-ok: Locale.US = لاتيني صريح
 
     /** نسبة مع احترام إعداد الأرقام. الافتراضي زي ما هو. */
     fun pct(c: Context, v: Double): String =
-        com.daftari.app.U.digits(pct(v), false)
+        com.daftari.app.U.digits(pct(v))
 
     /** أي رقم منسّق بنمط، بمرور على إعداد الأرقام. */
     fun fmt(c: Context, pattern: String, v: Double): String =
-        com.daftari.app.U.digits(String.format(Locale.US, pattern, v), false)
+        com.daftari.app.U.digits(String.format(Locale.US, pattern, v))
 
     fun today(): LocalDate = LocalDate.now()
 

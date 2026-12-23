@@ -120,7 +120,7 @@ class PrayerFragment : Fragment() {
             val name = PrayerEngine.PRAYERS[pos]
             val d = todayTimes[name] ?: return
             h.ib.tvPName.text = name
-            h.ib.tvPTime.text = U.digits(PrayerEngine.fmt(prefs, name, d), false)
+            h.ib.tvPTime.text = U.digits(PrayerEngine.fmt(prefs, name, d))
             if (name == "الشروق") { h.ib.btnPMode.visibility = View.INVISIBLE }
             else {
                 h.ib.btnPMode.visibility = View.VISIBLE

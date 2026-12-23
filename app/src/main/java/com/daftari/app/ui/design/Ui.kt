@@ -198,7 +198,7 @@ object Ui {
             n in 2..10 -> few
             else -> many
         }
-        val digits = try { com.daftari.app.U.digits(n.toString(), false) } catch (e: Throwable) { n.toString() }
+        val digits = try { com.daftari.app.U.digits(n.toString()) } catch (e: Throwable) { n.toString() }
         return digits + " " + unit
     }
 

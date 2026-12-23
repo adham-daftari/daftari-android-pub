@@ -136,7 +136,7 @@ class DayFragment : Fragment() {
         dao = AppDb.get(requireContext()).dao()
         prefs = Prefs(requireContext())
         tasksAdapter = FixedTasksAdapter { id, done -> onTaskToggle(id, done) }
-        prayersAdapter = PrayersAdapter({ name, done -> onPrayerToggle(name, done) }, { name, time -> onPrayerTime(name, time) }, { t -> U.digits(t, false) })
+        prayersAdapter = PrayersAdapter({ name, done -> onPrayerToggle(name, done) }, { name, time -> onPrayerTime(name, time) }, { t -> U.digits(t) })
         hoursAdapter = HoursAdapter({ hour, task, done -> onHourChange(hour, task, done) }, { h -> U.hourLabel(h, false) })
         b.rvTasks.layoutManager = LinearLayoutManager(requireContext()); b.rvTasks.adapter = tasksAdapter
         b.rvPrayers.layoutManager = LinearLayoutManager(requireContext()); b.rvPrayers.adapter = prayersAdapter
@@ -271,7 +271,7 @@ class DayFragment : Fragment() {
             val done = prayers.filterValues { it.done }.keys
             val now = System.currentTimeMillis()
             val l = DayLine.build(times, now, done)
-            val d = { x: String -> U.digits(x, false) }
+            val d = { x: String -> U.digits(x) }
             val status = if (l == null) "" else DayLine.phaseText(l, now, d) + " · " + DayLine.windowText(l, now, d)
             v.show(l, now, status.trim().removeSuffix("·").trim())
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
@@ -385,7 +385,7 @@ class DayFragment : Fragment() {
         day.progress = pct
         if (_b != null) {
             b.pbDay.progress = pct
-            b.tvProgress.text = U.digits("$pct", false) + "٪"
+            b.tvProgress.text = U.digits("$pct") + "٪"
         }
     }
 

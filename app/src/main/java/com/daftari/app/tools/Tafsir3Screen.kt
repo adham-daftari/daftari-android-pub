@@ -38,7 +38,7 @@ class Tafsir3Screen : ToolScreen() {
 
     override fun render(ctx: Context, col: LinearLayout) {
         val prefs = Prefs(ctx)
-        col.addView(Ui.muted(ctx, "سورة " + QuranDb.SURA_NAMES[sura - 1] + " • الآية " + U.digits("$ayah", false)))
+        col.addView(Ui.muted(ctx, "سورة " + QuranDb.SURA_NAMES[sura - 1] + " • الآية " + U.digits("$ayah")))
 
         // ١) نص الآية: من قاعدة المصحف فقط
         val ayahCard = Ui.card(ctx, true)

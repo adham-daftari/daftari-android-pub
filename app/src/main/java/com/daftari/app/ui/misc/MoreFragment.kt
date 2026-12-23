@@ -219,7 +219,7 @@ class MoreFragment : Fragment() {
         val h = Math.abs(off) / 60
         val m = Math.abs(off) % 60
         val raw = sign + h + if (m > 0) ":" + String.format(java.util.Locale.ROOT, "%02d", m) else ""
-        U.digits(raw, false)
+        U.digits(raw)
     } catch (e: Throwable) { "" }
 
     private fun pickButton(label: String, onClick: () -> Unit): android.widget.TextView =
@@ -276,7 +276,7 @@ class MoreFragment : Fragment() {
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); "" }
         return Sys.text(
             requireContext(),
-            "نسخة " + U.isolate(U.digits(name, false)),
+            "نسخة " + U.isolate(U.digits(name)),
             11f, 0xFF8E96AA.toInt(), gravity = android.view.Gravity.CENTER
         ).apply {
             layoutParams = LinearLayout.LayoutParams(

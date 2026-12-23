@@ -1315,8 +1315,8 @@ class MushafFragment : Fragment() {
             // ٢١ ديسمبر ٢٠٢٦ — كانت `U.digits(s)` من غير الوسيط، فبتتبع إعداد
             // `arabicDigits` بتاع المستخدم. قاعدة صاحب التطبيق: لاتيني في كل الشجرة
             // إلا داخل رسم المصحف نفسه — فالحوار هنا مثبّت لاتيني زي المنتقي.
-            sb.append("\nعدد الآيات: ").append(com.daftari.app.U.digits(e.optInt("ayah_count", 0).toString(), false))
-            sb.append("\nعدد الصفحات: ").append(com.daftari.app.U.digits(e.optInt("page_count", 0).toString(), false))
+            sb.append("\nعدد الآيات: ").append(com.daftari.app.U.digits(e.optInt("ayah_count", 0).toString()))
+            sb.append("\nعدد الصفحات: ").append(com.daftari.app.U.digits(e.optInt("page_count", 0).toString()))
             // ٢٠ ديسمبر ٢٠٢٦ — «المصدر: UthmanicWarsh-v3.0.zip» اسم ملف مش مصدر،
             // و«في riwayat/LICENSE.txt» مش معلومة للمستخدم. اللي مش معروف يتقال «غير محدد».
             sb.append("\nالطبعة: غير محدد (نص رقمي، مش طبعة مطبوعة مسماة)")
@@ -1343,7 +1343,7 @@ class MushafFragment : Fragment() {
             // بالرقم بدل الوصف.
             val lineCount = e.optInt("line_count", 0)
             if (e.optBoolean("has_printed_lines", false))
-                sb.append("\nالأسطر: مطبوعة").append(if (lineCount > 0) " — ${com.daftari.app.U.digits(lineCount.toString(), false)} سطر" else "")
+                sb.append("\nالأسطر: مطبوعة").append(if (lineCount > 0) " — ${com.daftari.app.U.digits(lineCount.toString())} سطر" else "")
             else sb.append("\nالأسطر: محسوبة — مش أسطر طبعة مطبوعة")
             if (e.optBoolean("boundary_adjusted", false)) sb.append("\nتعديل حدود معلن: ").append(e.optString("boundary_note"))
             val en = e.optString("edition_note"); if (en.isNotBlank()) sb.append("\nملاحظة الناشر: ").append(en)

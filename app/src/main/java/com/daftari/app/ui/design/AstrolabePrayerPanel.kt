@@ -172,7 +172,7 @@ class AstrolabePrayerPanel : Fragment() {
             // قبل ما السجل يوصل بنكتب شرطة، مش صفر ومش نقاط.
             // ١٥ ديسمبر ٢٠٢٦: فشل القراءة بيتقال. قبل كده كان بيقع على «…» ويبان كأنه حالة عادية.
             countLabel.text=if(readFailed) "تعذّر قراءة السجل"
-                else "صلوات اليوم " + (if(!doneLoaded) "—" else U.digits("${doneKeys.size}",false)) + " / " + U.digits("5",false)
+                else "صلوات اليوم " + (if(!doneLoaded) "—" else U.digits("${doneKeys.size}")) + " / " + U.digits("5")
             rowsBox.removeAllViews()
             rowsBox.isClickable=false
             for(n in PrayerEngine.PRAYERS){

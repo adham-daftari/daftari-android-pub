@@ -47,7 +47,7 @@ class P12Medication : Fragment() {
 
         val card = B2.card(ctx, 12, 14, 14)
         card.addView(B2.t(ctx, if (meds.isEmpty()) "مفيش دوا مسجّل"
-            else U.digits(meds.size.toString(), false) + " جرعة مسجّلة", 14f, B2.INK, bold = true))
+            else U.digits(meds.size.toString()) + " جرعة مسجّلة", 14f, B2.INK, bold = true))
         card.addView(B2.t(ctx, "النهارده " + today + " · " + (if (fasting) "مسجّل يوم صيام" else "مش مسجّل يوم صيام"), 11f, B2.MUTED).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                 topMargin = B2.dp(ctx, 4)

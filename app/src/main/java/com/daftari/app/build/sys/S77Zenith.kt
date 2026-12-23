@@ -33,7 +33,7 @@ class S77Zenith : Fragment() {
     private lateinit var col: LinearLayout
     private var note = ""
 
-    private fun num(c: Context, v: Int): String = U.digits(v.toString(), false)
+    private fun num(c: Context, v: Int): String = U.digits(v.toString())
 
     private fun hm(d: Date): String = com.daftari.app.tools.Nahy.hm(d)
 

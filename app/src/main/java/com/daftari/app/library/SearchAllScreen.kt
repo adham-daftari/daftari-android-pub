@@ -81,12 +81,12 @@ class SearchAllScreen : Fragment() {
             val ok = res as SearchAll.Result.Ok
             val hits = ok.hits
             val more = ok.more
-            results.addView(Ui.muted(ctx, if (more) "أكثر من 100 نتيجة — ضيّق البحث" else "النتائج: " + U.digits("${hits.size}", false)))
+            results.addView(Ui.muted(ctx, if (more) "أكثر من 100 نتيجة — ضيّق البحث" else "النتائج: " + U.digits("${hits.size}")))
             if (SearchAll.reportsNoResults(ok)) { results.addView(Ui.muted(ctx, "لا توجد نتائج.")); return@launch }
             for (h in hits) {
                 val card = Ui.card(ctx)
                 // الهيد من المفتاح الطبيعي: كتاب الكتاب البابي والرقم. المفتاح الخام مكان بيظهرش.
-                val head = SearchAll.headLine(h) { U.digits(it, false) }
+                val head = SearchAll.headLine(h) { U.digits(it) }
                 card.addView(Ui.muted(ctx, head))
                 card.addView(TextView(ctx).apply {
                     text = h.text.take(400) + if (h.text.length > 400) "…" else ""

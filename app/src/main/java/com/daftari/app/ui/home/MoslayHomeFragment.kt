@@ -198,8 +198,8 @@ class MoslayHomeFragment : HomeFragment() {
                 var h = left / 3_600_000L
                 var m = (left % 3_600_000L) / 60_000L
                 if (m == 60L) { h += 1; m = 0 }
-                "بعد " + U.digits(h.toString(), false) + " س " +
-                    U.digits(m.toString(), false) + " د"
+                "بعد " + U.digits(h.toString()) + " س " +
+                    U.digits(m.toString()) + " د"
             }
             if (plate != null && now - lastPlate > 30_000L) {
                 lastPlate = now
@@ -318,8 +318,8 @@ class MoslayHomeFragment : HomeFragment() {
             if (rise != null && maghrib != null && maghrib > rise) {
                 val len = maghrib - rise
                 root.findViewById<TextView>(R.id.mh_daylen)?.text =
-                    U.digits((len / 3_600_000L).toString(), false) + " س " +
-                        U.digits(((len % 3_600_000L) / 60_000L).toString(), false) + " د"
+                    U.digits((len / 3_600_000L).toString()) + " س " +
+                        U.digits(((len % 3_600_000L) / 60_000L).toString()) + " د"
             }
         } catch (e: Throwable) { CrashGuard.log(e) }
 
@@ -472,8 +472,8 @@ class MoslayHomeFragment : HomeFragment() {
         val doneT = todos.count { it.done }
         // «فاضل» أنفع من «عملت» — الرقم اللي بيفيد القرار هو الباقي مش المنجَز
         val tasksLine = if (todos.isEmpty()) "المهام: لا مهام مضافة"
-            else "فاضل " + U.digits((todos.size - doneT).toLong().toString(), false) + " مهام"
-        pr.addView(Ui.muted(ctx, tasksLine + "   •   السبحة: " + U.digits(prefs.sabhaCount.toLong().toString(), false)))
+            else "فاضل " + U.digits((todos.size - doneT).toLong().toString()) + " مهام"
+        pr.addView(Ui.muted(ctx, tasksLine + "   •   السبحة: " + U.digits(prefs.sabhaCount.toLong().toString())))
         col.addView(pr, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -483,8 +483,8 @@ class MoslayHomeFragment : HomeFragment() {
                 val states = withContext(Dispatchers.IO) { AppDb.get(ctx).dao().prayerStates(today.toString()) }
                 val done = states.count { it.done }
                 if (!isAdded) return@launch
-                prayersTv.text = "الصلوات المسجّلة: " + U.digits(done.toLong().toString(), false) +
-                    " من " + U.digits("${com.daftari.app.prayer.PrayerEngine.FIVE.size}", false)
+                prayersTv.text = "الصلوات المسجّلة: " + U.digits(done.toLong().toString()) +
+                    " من " + U.digits("${com.daftari.app.prayer.PrayerEngine.FIVE.size}")
                 bar.progress = done
                 val doneKeys = states.filter { it.done }.map { it.prayer }
                 // بلا مدينة محددة مفيش صفوف مواقيت تتحدّث — الكارت بيفضل على حالة «حدد مدينتك»
@@ -512,7 +512,7 @@ class MoslayHomeFragment : HomeFragment() {
             val pick = ayahs[(dayOfYear / 7) % ayahs.size]
             ac.addView(Ui.quran(ctx, "﴿" + pick.second + "﴾", 22f, 1.8f))
             ac.addView(Ui.source(ctx, "سورة " + QuranDb.SURA_NAMES[sura - 1]))
-            ac.addView(Ui.source(ctx, "الآية " + U.digits(pick.first.toString(), false)))
+            ac.addView(Ui.source(ctx, "الآية " + U.digits(pick.first.toString())))
             ac.addView(Ui.source(ctx, "\u2066Tanzil (CC BY 3.0)\u2069"))
         } catch (e: Throwable) { CrashGuard.log(e); ac.addView(Ui.muted(ctx, "تعذّر عرض آية اليوم.")) }
         ac.addView(Ui.divider(ctx))
@@ -531,7 +531,7 @@ class MoslayHomeFragment : HomeFragment() {
             if (items.isEmpty()) throw IllegalStateException("no short hadith")
             val h = items[dayOfYear % items.size]
             ac.addView(Ui.body(ctx, h.second, 14f))
-            ac.addView(Ui.source(ctx, "صحيح البخاري، رقم " + U.digits(h.first.substringBefore('.'), false)))
+            ac.addView(Ui.source(ctx, "صحيح البخاري، رقم " + U.digits(h.first.substringBefore('.'))))
         } catch (e: Throwable) { CrashGuard.log(e); ac.addView(Ui.muted(ctx, "تعذّر عرض حديث اليوم.")) }
         col.addView(ac, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
     }

@@ -85,14 +85,14 @@ class CardsQuizScreen : Fragment() {
                 col.addView(Ui.muted(ctx, "مفيش بطاقات متاحة للاختبار دلوقتي."))
                 return
             }
-            col.addView(Ui.button(ctx, "ابدأ اختبار (${U.digits("${minOf(COUNT, pool.size)}", false)})") { start(ctx) })
+            col.addView(Ui.button(ctx, "ابدأ اختبار (${U.digits("${minOf(COUNT, pool.size)}")})") { start(ctx) })
             return
         }
 
         if (at >= session.size) { result(ctx); return }
 
         val item = session[at]
-        col.addView(Ui.muted(ctx, "سؤال " + U.digits("${at + 1}", false) + " من " + U.digits("${session.size}", false)))
+        col.addView(Ui.muted(ctx, "سؤال " + U.digits("${at + 1}") + " من " + U.digits("${session.size}")))
         val q = Ui.card(ctx)
         q.addView(Ui.body(ctx, item.asked, 16f))
         col.addView(q)
@@ -123,7 +123,7 @@ class CardsQuizScreen : Fragment() {
         val prefs = Prefs(ctx)
         val card = Ui.card(ctx)
         card.addView(Ui.heading(ctx, "خلصت"))
-        card.addView(Ui.body(ctx, "مطابق: " + U.digits("$matched", false) + " · محتاج مراجعة: " + U.digits("$reviewed", false), 15f))
+        card.addView(Ui.body(ctx, "مطابق: " + U.digits("$matched") + " · محتاج مراجعة: " + U.digits("$reviewed"), 15f))
         col.addView(card)
         col.addView(Ui.button(ctx, "اختبار جديد") { start(ctx) })
     }
