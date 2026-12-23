@@ -1,0 +1,20 @@
+12-23 07:34:42.068  2307  2307 I READER_DIRECT_WINDOW: bookId=nasikh drawn=0 offset=0
+12-23 07:34:54.842  2428  2428 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 07:34:54.863  2428  2428 I READER_ID: not_indexed bookId=nasikh title=الناسخ والمنسوخ للقاسم بن سلام
+12-23 07:34:54.863  2428  2428 I READER_TITLE: bookId=nasikh title=الناسخ والمنسوخ للقاسم بن سلام total=0
+12-23 07:34:54.863  2428  2428 I READER_DIRECT: bookId=nasikh file=0224QasimIbnSallam.NasikhWaMansukh.JK011442-ara1-fddd05ec.json title=الناسخ والمنسوخ للقاسم بن سلام
+12-23 07:34:54.865  2428  2428 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 07:34:54.873  2428  2428 I READER_ID: not_indexed bookId=0403_icjaz-quran title=إعجاز القرآن للباقلاني
+12-23 07:34:54.873  2428  2428 I READER_TITLE: bookId=0403_icjaz-quran title=إعجاز القرآن للباقلاني total=0
+12-23 07:34:54.873  2428  2428 I READER_DIRECT: bookId=0403_icjaz-quran file=0403_icjaz-quran.001.jsonl title=إعجاز القرآن للباقلاني
+12-23 07:34:55.382  2428  2428 I READER_FIRST: bookId=0403_icjaz-quran first_text_ms=509 drawn=39 mode=direct
+12-23 07:34:55.382  2428  2428 I READER_DIRECT_WINDOW: bookId=0403_icjaz-quran drawn=39 offset=40
+12-23 07:35:09.220  2547  2547 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 07:35:09.255  2547  2547 I READER_ID: not_indexed bookId=0403_icjaz-quran title=إعجاز القرآن للباقلاني
+12-23 07:35:09.255  2547  2547 I READER_TITLE: bookId=0403_icjaz-quran title=إعجاز القرآن للباقلاني total=0
+12-23 07:35:09.256  2547  2547 I READER_DIRECT: bookId=0403_icjaz-quran file=0403_icjaz-quran.001.jsonl title=إعجاز القرآن للباقلاني
+12-23 07:35:09.258  2547  2547 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 07:35:09.266  2547  2547 I READER_ID: not_indexed bookId=tafsir title=تفسير القرآن العظيم
+12-23 07:35:09.266  2547  2547 I READER_TITLE: bookId=tafsir title=تفسير القرآن العظيم total=0
+12-23 07:35:09.266  2547  2547 I READER_DIRECT: bookId=tafsir file=0774IbnKathir.TafsirQuran.Shamela0008473-ara1.mARkdown-591b9563.json title=تفسير القرآن العظيم
+12-23 07:35:09.683  2547  2547 I READER_DIRECT_WINDOW: bookId=tafsir drawn=0 offset=0

@@ -1,0 +1,20 @@
+12-23 07:34:55.382  2428  2428 I READER_FIRST: bookId=0403_icjaz-quran first_text_ms=509 drawn=39 mode=direct
+12-23 07:34:55.382  2428  2428 I READER_DIRECT_WINDOW: bookId=0403_icjaz-quran drawn=39 offset=40
+12-23 07:35:09.220  2547  2547 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 07:35:09.255  2547  2547 I READER_ID: not_indexed bookId=0403_icjaz-quran title=إعجاز القرآن للباقلاني
+12-23 07:35:09.255  2547  2547 I READER_TITLE: bookId=0403_icjaz-quran title=إعجاز القرآن للباقلاني total=0
+12-23 07:35:09.256  2547  2547 I READER_DIRECT: bookId=0403_icjaz-quran file=0403_icjaz-quran.001.jsonl title=إعجاز القرآن للباقلاني
+12-23 07:35:09.258  2547  2547 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 07:35:09.266  2547  2547 I READER_ID: not_indexed bookId=tafsir title=تفسير القرآن العظيم
+12-23 07:35:09.266  2547  2547 I READER_TITLE: bookId=tafsir title=تفسير القرآن العظيم total=0
+12-23 07:35:09.266  2547  2547 I READER_DIRECT: bookId=tafsir file=0774IbnKathir.TafsirQuran.Shamela0008473-ara1.mARkdown-591b9563.json title=تفسير القرآن العظيم
+12-23 07:35:09.683  2547  2547 I READER_DIRECT_WINDOW: bookId=tafsir drawn=0 offset=0
+12-23 07:35:23.739  2649  2649 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 07:35:23.774  2649  2649 I READER_ID: not_indexed bookId=tafsir title=تفسير القرآن العظيم
+12-23 07:35:23.774  2649  2649 I READER_TITLE: bookId=tafsir title=تفسير القرآن العظيم total=0
+12-23 07:35:23.774  2649  2649 I READER_DIRECT: bookId=tafsir file=0774IbnKathir.TafsirQuran.Shamela0008473-ara1.mARkdown-591b9563.json title=تفسير القرآن العظيم
+12-23 07:35:23.777  2649  2649 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 07:35:23.785  2649  2649 I READER_ID: not_indexed bookId=shamail title=الشمائل المحمدية
+12-23 07:35:23.785  2649  2649 I READER_TITLE: bookId=shamail title=الشمائل المحمدية total=0
+12-23 07:35:23.785  2649  2649 I READER_DIRECT: bookId=shamail file=0279Tirmidhi.ShamailMuhammadiyya.Shamela0023647-ara1-b612fe9a.json title=الشمائل المحمدية
+12-23 07:35:24.229  2649  2649 I READER_DIRECT_WINDOW: bookId=shamail drawn=0 offset=0
