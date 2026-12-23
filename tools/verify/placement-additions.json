@@ -1,5 +1,5 @@
 {
- "note": "٧ مسارات أضافها Stream A ومكانها في design/placement.json (ريبو المحتوى) لسه مش موجود. الحارس بيفشل عليها في CI. الملف ده هو الباتش اللي لازم يتطبّق على المحتوى.",
+ "note": "٧ مسارات أضافها Stream A ومكانها في design/placement.json (ريبو المحتوى) لسه مش موجود. الحارس بيفشل عليها في CI. الملف ده هو الباتش اللي لازم يتطبّق على المحتوى. · ٢٣ ديسمبر ٢٠٢٦: TasmeeVoiceScreen (سمّع بالصوت) جنب TasmeeScreen في باب القرآن.",
  "why": "placement.json مش في الريبو ده (assets من ريبو daftari-data)، فالإصلاح مش ممكن من هنا.",
  "screens": [
   {
@@ -36,6 +36,16 @@
    "id": "Quran442",
    "door": "quran",
    "order": 1240
+  },
+  {
+   "id": "TasmeeVoiceScreen",
+   "door": "quran",
+   "doorLabel": "القرآن",
+   "order": 95,
+   "level": "common",
+   "shortcut": false,
+   "icon": "quran",
+   "since": "3.68.0"
   }
  ]
 }
