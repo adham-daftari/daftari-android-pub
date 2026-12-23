@@ -15,21 +15,19 @@
     <color name="c_cream">#F8F1E0</color>
     <color name="c_cream2">#EFE3C9</color>
     <color name="c_gold">#C9A227</color>
-    <color name="c_gold2">#C9A227</color>
     <color name="c_gold_dim">#8D6A18</color>
     <color name="c_ink">#1B2436</color>
     <color name="c_ink2">#4A5570</color>
     <color name="c_muted">#A8B0C4</color>
-    <color name="c_sub">#A8B0C4</color>
     <color name="c_lapis">#1E3A6E</color>
     <!-- ٢٣ ديسمبر ٢٠٢٦ — الزمردي: خلفيات غامقة ووضع ليلي. -->
-    <color name="c_emerald">#0F3D2E</color>
     <!-- ٢٣ ديسمبر ٢٠٢٦ — الإبراز: مكان الأزرق القديم #24446E. زمردي أفتح درجة من c_emerald
          عشان يفصل عن الكحلي ويتقري على الكريمي. مش درجة على خط بين الأربعة (أقرب خط
          CARD→EMERALD عند t=0.908 بيدي #244E3E بفرق ٢١) — فمتسجّل توكن معتمد بخمسة،
          والحارس check_tokens.py بيتحقق منه زي الباقي. -->
     <color name="c_accent">#14533E</color>
-    <color name="c_green">#1E3A6E</color>
+    <!-- ٢٣ ديسمبر ٢٠٢٦ — الزمردي الغامق: خلفيات غامقة ووضع ليلي. توكن لوحة معتمد. -->
+    <color name="c_emerald">#0F3D2E</color>
     <color name="c_hair">#38C9A227</color>
 
     <!--
@@ -39,14 +37,8 @@
         مرة واحدة في `Depth`. `DepthTokensTest` بيقارن القيم دي بالكوتلن، فأي تبديل في
         مكان واحد بيفشل الفحص — مش بيسيب مصدرين للحقيقة.
     -->
-    <color name="c_card_top">#FBF8F1</color>
-    <color name="c_card_bottom">#DACFAF</color>
-    <color name="c_card_light_top">#FDFCFA</color>
-    <color name="c_card_light_bottom">#F2E7C9</color>
     <color name="c_bg_top">#0E1A32</color>
     <color name="c_bg_bottom">#050913</color>
-    <color name="c_ring_core">#122241</color>
-    <color name="c_ring_light">#4D6287</color>
 
     <dimen name="d_frame_inset">6dp</dimen>
     <dimen name="d_frame_stroke">1dp</dimen>

@@ -102,6 +102,31 @@ def selftest():
     return ok
 
 
+
+
+# ٢٣ ديسمبر ٢٠٢٦ — الفحص على `colors.xml` (الملف اللي اللوحة القديمة كانت متكدّسة فيه).
+# `design_tokens.xml` هو **مصدر** اللوحة، وبيغطيه حارس المطابقة فوق — مش فحص الميت.
+RES_FILES = ['app/src/main/res/values/colors.xml',
+             'app/src/main/res/values-night/colors.xml']
+
+
+def dead_tokens():
+    """٢٣ ديسمبر ٢٠٢٦ — **التوكن الميت لون مستني حد يستخدمه بالغلط.**
+    اللون المخفي في `colors.xml` هو اللي خلّى ٢٣٣ شاشة ترجع للقديم بلا ما حد ياخد باله.
+    القاعدة: أي `<color>` مش مستخدم في `R.color.X` ولا `@color/X` = بيتشال.
+    (مفيش `getIdentifier` لأي لون في الشجرة، فالمطابقة بالاسم كافية.)"""
+    import glob
+    names = set()
+    for f in RES_FILES:
+        try:
+            names |= set(re.findall(r'<color name="([^"]+)">', open(f, encoding='utf-8').read()))
+        except FileNotFoundError:
+            pass
+    kt = ' '.join(open(p, encoding='utf-8').read() for p in glob.glob('app/src/main/java/**/*.kt', recursive=True))
+    xmls = ' '.join(open(p, encoding='utf-8').read() for p in glob.glob('app/src/main/res/**/*.xml', recursive=True))
+    return sorted(n for n in names if ('R.color.' + n) not in kt and ('@color/' + n) not in xmls)
+
+
 if __name__ == '__main__':
     if '--selftest' in sys.argv:
         sys.exit(0 if selftest() else 1)
@@ -111,4 +136,9 @@ if __name__ == '__main__':
             print('TOKENS_MISMATCH ' + b)
         print('TOKENS_GATE=FAILED — الأربعة مش متطابقين بين الملفات')
         sys.exit(1)
-    print('TOKENS_GATE=OK — design_tokens.xml هو المصدر، وDesignTokens وTokens مطابقين')
+    dead = dead_tokens()
+    print('TOKENS_DEAD n=%d%s' % (len(dead), (' ' + ' '.join(dead[:10])) if dead else ''))
+    if dead:
+        print('TOKENS_GATE=FAILED — توكنات لون مش مستخدمة (%d)' % len(dead))
+        sys.exit(1)
+    print('TOKENS_GATE=OK — design_tokens.xml هو المصدر، وDesignTokens وTokens مطابقين، وصفر توكن ميت')
