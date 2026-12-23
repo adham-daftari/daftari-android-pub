@@ -455,11 +455,19 @@ class MushafLineView(ctx: Context) : View(ctx) {
         val start = if (isLastLine && natural < avail) (avail + natural) / 2f else avail
         val right = start
         val left = start - natural
+        // ٢٣ ديسمبر ٢٠٢٦ — **الأرقام دي قبل الضغط، واسمها بقى بيقول كده.**
+        // المراجع قاس `left=-5` و`need=-5` على `page=1 line=3` ووصفها «السطر بيطلع بره
+        // الإطار». القياس الفعلي من نفس الجولة (`DAFTARI_DRAWN page=1 line=3
+        // actual_w=998 actual_left=7 avail_w=1005 over=-7`) و`DAFTARI_FITFINAL
+        // drawn_over=0` بيقول إن السطر مرسوم **جوّه** الإطار بفارق ٧px.
+        // السبب: `left/right/w` هنا محسوبين من `natural` **قبل** ضغط `textScaleX`،
+        // فالاسم كان بيوهم إنه الوضع النهائي. الأسماء بقت `nat_*`، والوضع المرسوم
+        // بيتقرا من `DAFTARI_DRAWN` (`actual_left` و`over`).
         android.util.Log.i("DAFTARI", "DAFTARI_LINE_GEOM page=" + page +
             " line=" + lineIndex + " last=" + (if (isLastLine) 1 else 0) +
-            " left=" + Math.round(left) + " right=" + Math.round(right) +
-            " w=" + Math.round(right - left) + " avail=" + Math.round(avail) +
-            " nat=" + Math.round(natBefore) + " need=" + Math.round(needK) +
+            " nat_left=" + Math.round(left) + " nat_right=" + Math.round(right) +
+            " nat_w=" + Math.round(right - left) + " avail=" + Math.round(avail) +
+            " nat=" + Math.round(natBefore) + " nat_need=" + Math.round(needK) +
             " baseline=" + Math.round(baseline) + " kashida=" + drawn.indices.sumOf { kashidaCount(drawn[it]) })
         if (!logged) {
             logged = true
