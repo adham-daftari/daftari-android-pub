@@ -53,7 +53,11 @@ class QuranSourceTest {
         try {
             fun one(q: String): String = c.rawQuery(q, null).use { r -> if (r.moveToFirst()) r.getString(0) else "" }
             assertTrue("1:1 لازم تكون البسملة", one("select text from ayahs where sura=1 and ayah=1").contains("بِسْمِ"))
-            assertTrue("2:1 لازم تكون الحروف المقطعة بلا بسملة", !one("select text from ayahs where sura=2 and ayah=1").contains("بِسْمِ"))
+            // ٢٣ ديسمبر ٢٠٢٦ — **التست كان بيقفل العيب مش بيحرسه.** كان بيفرض إن ٢:١
+            // «بلا بسملة»، وده كان تعديل على النص المنشور (١١٢ آية). النص ردّ زي مصدر
+            // تنزيل بالحرف، فالتست بقى بيفرض **وجود** البسملة — والفصل في العرض بس.
+            assertTrue("2:1 لازم تبدأ بالبسملة زي المصدر", one("select text from ayahs where sura=2 and ayah=1").startsWith("بِسْمِ ٱللَّهِ"))
+            assertTrue("2:1 لازم تحتوي الحروف المقطعة بعد البسملة", one("select text from ayahs where sura=2 and ayah=1").contains("الٓمٓ"))
             assertTrue("9:1 لازم تبدأ ببراءة", one("select text from ayahs where sura=9 and ayah=1").startsWith("بَرَ"))
             assertEquals("آيات البقرة", "286", one("select count(*) from ayahs where sura=2"))
             assertEquals("آيات الكهف", "110", one("select count(*) from ayahs where sura=18"))
