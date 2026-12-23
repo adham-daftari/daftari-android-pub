@@ -131,7 +131,9 @@ class BookReaderFragment : Fragment() {
             )
             isClickable = false
             isFocusable = false
-        }, android.widget.FrameLayout.LayoutParams(-1, dp(24), android.view.Gravity.BOTTOM))
+        // ٢٣ ديسمبر ٢٠٢٦ — **التلاشي كان بياكل آخر سطرين.** ٢٤dp بتغطي أكتر من سطر من نص
+        // القراية، والنص الباهت بيتقرا كأنه ضايع — وده نص كتاب مش زينة. بقى سطر واحد (١٤dp).
+        }, android.widget.FrameLayout.LayoutParams(-1, dp(14), android.view.Gravity.BOTTOM))
         root.addView(svWrap, LinearLayout.LayoutParams(-1, 0, 1f))
         // ٢٠٢٦/١٢/٢٠ — مفتاح الألوان تحت الصفحة: كل نوع نص ولونه، بنفس الألوان المستخدمة.
         root.addView(colorKey())

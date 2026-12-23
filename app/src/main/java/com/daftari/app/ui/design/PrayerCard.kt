@@ -126,7 +126,10 @@ object PrayerCard {
             val sweep = if (done == 0) 12f else (360f * done / total).coerceAtLeast(12f)
             canvas.drawArc(box, -90f, sweep, false, arc)
             val cx = width / 2f
-            canvas.drawText(U.digits("$done/$total"), cx, height / 2f + 4f, big)
+            // ٢٣ ديسمبر ٢٠٢٦ — **كان بيرسم «0/5» وبان على الشاشة «5 / 0».** الشرطة المايلة
+            // محايدة اتجاهيًا، والكانفاس بيرسم في سياق RTL، فالبيدي بيعكس الترتيب — والمستخدم
+            // قراها «صليت خمسة». الرقم الديني لازم يتقرا صح، فالصيغة بقت «0 من 5».
+            canvas.drawText(U.digits("$done من $total"), cx, height / 2f + 4f, big)
             canvas.drawText("صلوات اليوم", cx, height / 2f + 26f, small)
         }
     }
