@@ -1697,13 +1697,39 @@ class Quran435 : Fragment() {
     private var rec: android.media.MediaRecorder? = null
     private var recording = false
     private var playing = false
+    // ٢٣ ديسمبر ٢٠٢٦ — **أعلى سعة اتقاست أثناء التسجيل** (`MediaRecorder.maxAmplitude`، من ٠ لـ٣٢٧٦٧).
+    // السبب: تسجيلات وصلت ستيريو والقناة الشمال شبه فاضية، والأداة قالت «مفيش كلام» على
+    // ملف فيه ٢٧ ثانية كلام. الرقم ده بيخلّي التطبيق يقول للمستخدم «قرّب من الميكروفون»
+    // بدل ما يسيب ملف واطي يمشي. الحد ٢٥٠٠ ≈ ٧٫٦٪ من المدى الكامل — تحت كده الإشارة
+    // بعيدة عن الميكروفون، مش ساكتة.
+    private var peak = 0
+    private var peakTick: Runnable? = null
     private var mp: MediaPlayer? = null
     private var lastFile = ""
 
     private fun stopRec() {
+        try { rec?.maxAmplitude?.let { if (it > peak) peak = it } } catch (e: Throwable) { }
         try { rec?.stop() } catch (e: Throwable) { }
         try { rec?.release() } catch (e: Throwable) { }
         rec = null; recording = false
+        peakTick?.let { android.os.Handler(android.os.Looper.getMainLooper()).removeCallbacks(it) }
+        peakTick = null
+    }
+
+    /**
+     * ٢٣ ديسمبر ٢٠٢٦ — **«مفيش كلام» مش تشخيص.** الأداة قالت «مفيش كلام» على تسجيل فيه
+     * ٢٧ ثانية كلام، والسبب إن الإشارة واطية مش ساكتة. الرسالة اللي بتوصل للمستخدم
+     * لازم تفرّق بين الحالتين: تحت [LOW_PEAK] = قرّب من الميكروفون، وفوقه = تمام.
+     */
+    private fun peakHint(): String = when {
+        peak <= 0 -> "مفيش إشارة من الميكروفون — اتأكد إن الميك مش مشغول أو مسدود"
+        peak < LOW_PEAK -> "الصوت واطي (الذروة " + com.daftari.app.tools.U.digits("$peak") + " من " + com.daftari.app.tools.U.digits("32767") + ") — قرّب من الميكروفون"
+        else -> "خلصت التسجيل — اسمعه وقارن"
+    }
+
+    companion object {
+        /** ذروة أقل من كده = الميك بعيد. ٢٥٠٠ من ٣٢٧٦٧ ≈ ٧٫٦٪ من المدى. */
+        private const val LOW_PEAK = 2500
     }
 
     private fun stopPlay() {
@@ -1735,7 +1761,7 @@ class Quran435 : Fragment() {
         val row = B4.hrow(c)
         row.addView(B4.button(c, if (recording) "وقّف التسجيل" else "سجّل صوتك", !recording) {
             if (recording) {
-                stopRec(); status = "خلصت التسجيل — اسمعه وقارن"; reload()
+                stopRec(); status = peakHint(); reload()
             } else {
                 try {
                     val f = File(Qa435.dir(c), "echo_" + System.currentTimeMillis() + ".m4a")
@@ -1743,11 +1769,29 @@ class Quran435 : Fragment() {
                         setAudioSource(android.media.MediaRecorder.AudioSource.MIC)
                         setOutputFormat(android.media.MediaRecorder.OutputFormat.MPEG_4)
                         setAudioEncoder(android.media.MediaRecorder.AudioEncoder.AAC)
+                        // ٢٣ ديسمبر ٢٠٢٦ — **الإعدادات كانت ضمنية.** الكود كان بيحدد المصدر
+                        // والوعاء والمشفّر بس، فمعدل العينات وعدد القنوات كانوا بتيجي من
+                        // الجهاز: أغلب الأجهزة بتطلع ٤٤٫١/٤٨ كيلو هرتز، وبعضها **ستيريو**.
+                        // والتسجيلات اللي وصلت كانت ستيريو والقناة الشمال شبه فاضية.
+                        // المطلوب صريح: مونو · ١٦ كيلو هرتز · ١٦ بت (AAC ٣٢ كيلو بت/ث).
+                        setAudioSamplingRate(16000)
+                        setAudioChannels(1)
+                        setAudioEncodingBitRate(32000)
                         setOutputFile(f.absolutePath)
                         prepare()
                         start()
                     }
-                    recording = true; lastFile = f.name; status = "بيسجّل…"; reload()
+                    recording = true; peak = 0; lastFile = f.name; status = "بيسجّل…"; reload()
+                    // قياس السعة كل ٢٠٠ مللي ثانية — `maxAmplitude` بترجع أعلى قيمة من آخر
+                    // نداء، فالتقاطها بانتظام هو اللي بيطلّع الذروة الحقيقية.
+                    val h = android.os.Handler(android.os.Looper.getMainLooper())
+                    peakTick = object : Runnable {
+                        override fun run() {
+                            try { val a = rec?.maxAmplitude ?: 0; if (a > peak) peak = a } catch (e: Throwable) { }
+                            if (recording) h.postDelayed(this, 200)
+                        }
+                    }
+                    h.postDelayed(peakTick!!, 200)
                 } catch (e: Throwable) {
                     stopRec(); status = "تعذّر التسجيل: " + (e.message ?: ""); reload()
                 }
