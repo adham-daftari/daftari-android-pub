@@ -1,0 +1,2 @@
+12-23 19:04:58.569  2434  2434 E DAFTARI_MUSHAF: page=22 juz=2
+12-23 19:04:59.221  2434  2434 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
