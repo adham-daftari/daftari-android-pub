@@ -35,11 +35,32 @@ JAVA = MAIN / 'java'
 # ٢٣ ديسمبر ٢٠٢٦ — **القائمة = توكنات `design_tokens.xml` نفسها، مش أربعة محدش يعرف باقيهم.**
 # الحارس كان بيعدّ `#A8B0C4` (توكن `c_muted` المعتمد) مخالفة، وده حكم غلط: اللون من اللوحة.
 # اللي بيمنع التسريب هو إن أي لون **برّه التوكنات** يفشل — مش إن التوكنات نفسها تفشل.
+# ٢٣ ديسمبر ٢٠٢٦ — **التوكن مش تصريح مرور** (قرار الوالد من مراجعة الـ٦٧ لقطة).
+#
+# العيب اللي كان: `1E3A6E` كان مسجّل هنا باسم «لازوردي»، وهو توكن (`c_lapis` في
+# `design_tokens.xml` / `DesignTokens.LAPIS`). فالحارس كان بيسأل «هل اللون من التوكنات؟»
+# بدل «هل اللون من الأربعة؟» — وأي توكن جديد كان بيمشي عليه. النتيجة: ٦٧ شاشة بلون
+# برّه اللوحة والحارس بيقول `PALETTE_FILES_CLEAN`.
+#
+# القاعدة دلوقتي: الأربعة + دور الإبراز (`14533E`، قرار المالك) + أسود/أبيض،
+# و**درجات مشتقّة مسجّلة بسببها** (نص/باهت/حبر) — مش أي توكن. أي لون تاني، حتى لو
+# توكن، = مخالفة.
 CANON = {
-    '0A1224': 'كحلي', 'F8F1E0': 'كريمي', 'EFE3C9': 'كريمي٢', 'C9A227': 'ذهبي',
-    '8D6A18': 'ذهبي-نص', '0F3D2E': 'زمردي', '14533E': 'إبراز', '1E3A6E': 'لازوردي',
-    '1B2436': 'حبر', '4A5570': 'حبر٢', 'A8B0C4': 'باهت',
+    '0A1224': 'كحلي', 'F8F1E0': 'كريمي', 'C9A227': 'ذهبي', '14533E': 'زمردي (دور الإبراز)',
+    # درجات مشتقّة مسجّلة بسببها:
+    'EFE3C9': 'كريمي٢ — درجة على خط كريمي↔ذهبي (أسطح)',
+    '8D6A18': 'ذهبي-نص — ذهبي مغمّق لنص على ورق (تباين ٤٫٥+)',
+    '1B2436': 'حبر — نص على ورق كريمي',
+    '4A5570': 'حبر٢ — نص ثانوي',
+    'A8B0C4': 'باهت — نص على كحلي',
+    # ٢٣ ديسمبر ٢٠٢٦ — قرار الوالد: «الزمردي = 14533E، و0F3D2E يتشال **أو يبقى ظل مشروح**».
+    # اخترت الظل المشروح: `0F3D2E` فاضي أغمق للزمردي (خلفيات غامقة ووضع ليلي)، مش لون هوية
+    # تاني — والدليل إنه مش نقطة على خط بين الأربعة، فهو مشتق مقصود مش تسريب.
+    '0F3D2E': 'زمردي-غامق — ظل مشروح للزمردي (خلفيات/ليلي)، مش لون هوية',
 }
+# ٢٣ ديسمبر ٢٠٢٦ — الألوان اللي **اتشالت** من اللوحة، بتتطبع بالاسم عشان تتعرف في اللوج
+# حتى لو لسه في الشجرة: `PALETTE_RETIRED <hex> <الاسم> <عدد>`.
+RETIRED = {'1E3A6E': 'لازوردي (كان c_lapis)',            '9FCBE4': 'فواصل — تباين ١٫٥٤', 'A9A59A': 'ظل كروت المصاحف'}
 
 # الشاشات العشرة — الهدف المعلن (todo-01MA2KK5HBV5VPVQ2MWHMJD326)
 TARGETS = [
@@ -67,6 +88,17 @@ def load_appcolors():
     for m in re.finditer(r'const\s+val\s+(c_[A-Za-z0-9_]+)\s*=\s*0x[fF]{2}([0-9A-Fa-f]{6})', f.read_text('utf-8')):
         out[m.group(1)] = m.group(2).upper()
     return out
+
+def load_design_tokens():
+    """`DesignTokens.X` → القيمة (ستة أرقام) من `DesignTokens.kt`."""
+    f = JAVA / 'com/daftari/app/ui/design/DesignTokens.kt'
+    out = {}
+    if not f.is_file():
+        return out
+    for m in re.finditer(r'val\s+([A-Z][A-Z0-9_]*)\s*=\s*0x[fF]{2}([0-9A-Fa-f]{6})', f.read_text('utf-8')):
+        out[m.group(1)] = m.group(2).upper()
+    return out
+
 
 def load_res_colors():
     """اسم لون في res → {day, night}."""
@@ -177,6 +209,7 @@ def verdict(rgb, alpha='FF'):
 def scan_file(path, ctx):
     """ترجّع list of (line_no, text, rgb, alpha, reason)."""
     colors, tokens, rescolors = ctx['colors'], ctx['tokens'], ctx['rescolors']
+    designtokens = ctx.get('designtokens', {})
     hits = []
     for i, line in enumerate(path.read_text('utf-8', errors='ignore').splitlines(), 1):
         for m in re.finditer(r'0x([0-9A-Fa-f]{2})?([0-9A-Fa-f]{6})\b', line):
@@ -230,6 +263,18 @@ def scan_file(path, ctx):
             ok, why = verdict(rgb)
             if not ok:
                 hits.append((i, line.strip()[:110], rgb, 'FF', 'Tokens.' + name + ' = #' + rgb, 'Tokens.'))
+        # ٢٣ ديسمبر ٢٠٢٦ — **الثقب اللي خلّى ٦٧ شاشة تعدّي: `DesignTokens.LAPIS`.**
+        # الحارس كان بيحل `Tokens.X` بس، مش `DesignTokens.X` — فاللازوردي كان بيدخل من
+        # الباب ده والحارس ما بيشوفهوش. دلوقتي بيتحل ويتحاكم زي أي لون.
+        for m in re.finditer(r'DesignTokens\.([A-Z][A-Z0-9_]*)', line):
+            rgb = designtokens.get(m.group(1))
+            if not rgb:
+                hits.append((i, line.strip()[:110], 'UNRESOLVED:DesignTokens.' + m.group(1), 'FF',
+                             'ثابت مش محلول في DesignTokens', 'DesignTokens.'))
+                continue
+            ok, why = verdict(rgb)
+            if not ok:
+                hits.append((i, line.strip()[:110], rgb, 'FF', 'DesignTokens.' + m.group(1) + ' = #' + rgb, 'DesignTokens.'))
         for m in re.finditer(r'(?:R\.color\.|@color/)([A-Za-z0-9_]+)', line):
             vals = rescolors.get(m.group(1))
             if not vals:
@@ -274,7 +319,8 @@ def selftest():
 def main():
     if '--selftest' in sys.argv:
         return selftest()
-    ctx = {'colors': load_appcolors(), 'tokens': load_tokens(), 'rescolors': load_res_colors()}
+    ctx = {'colors': load_appcolors(), 'tokens': load_tokens(), 'rescolors': load_res_colors(),
+           'designtokens': load_design_tokens()}
     if not ctx['colors']:
         print('PALETTE_FAIL: AppColors.kt مش مقروء — الحارس مش قادر يفحص.')
         return 1
@@ -312,6 +358,22 @@ def main():
             via[m] += 1
             via_files[m].add(relp)
 
+    # ٢٣ ديسمبر ٢٠٢٦ — **تلات أرقام منفصلة، مش رقم واحد** (قرار الوالد):
+    # (١) شاشات كل ألوانها من الأربعة+الظل المشروح  (٢) شاشات فيها لون مسحوب (lapis وأخواته)
+    # (٣) مواضع في الشجرة لسه بلون برّه الأربعة. الرقم الواحد كان بيدّي طمأنينة كاذبة.
+    retired_files = set()
+    for p2 in JAVA.rglob('*.kt'):
+        txt = p2.read_text('utf-8', errors='ignore')
+        for hx in RETIRED:
+            if hx in txt:
+                retired_files.add(str(p2).split('com/daftari/app/')[-1])
+                break
+    total_files = sum(1 for _ in JAVA.rglob('*.kt'))
+    print('PALETTE_SCREENS_TOTAL=%d' % total_files)
+    print('PALETTE_SCREENS_CLEAN=%d' % (total_files - off_files))
+    print('PALETTE_SCREENS_OFF=%d' % off_files)
+    print('PALETTE_SCREENS_WITH_RETIRED=%d' % len(retired_files))
+    print('PALETTE_RETIRED_USES=%s' % ','.join(sorted(RETIRED)))
     print('PALETTE_CANON=0A1224·F8F1E0·C9A227·0F3D2E·14533E')
     print('PALETTE_FILES_CLEAN=%d/%d' % (clean, len(TARGETS)))
     print('PALETTE_OFFENDERS_TARGET=%d' % offenders_target)
