@@ -198,6 +198,14 @@ jobs:
           { env | grep -i '^ANDROID' || echo 'ANDROID_ENV=none'; } | sed 's/=.*/=<set>/'
           exit 0
 
+      # ٢٣ ديسمبر ٢٠٢٦ — حارس `CLIP_RISK` بيقيس بكسلات اللقطة، والـrunner ماعندوش PIL
+      # ولا ImageMagick، فالجولة الأولى طلعت `LAYOUT_PIXELS=0` (حارس أعمى). السطر ده
+      # بيخلّي القياس حقيقي في CI بدل ما يعدّي بالتحذير.
+      - name: Imaging backend for the layout pixel probe
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 -c "from PIL import Image; print('PIL_OK', Image.__name__)"
+
       - name: Emulator
         uses: reactivecircus/android-emulator-runner@v2
         env:

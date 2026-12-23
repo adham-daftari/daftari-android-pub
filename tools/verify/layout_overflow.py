@@ -407,7 +407,11 @@ def main(argv):
           % (len(files), over, edge, clip, boxhug, noframe, unmeasured,
              measured_screens, len(bad_files)))
     if files and measured_screens == 0:
-        print('LAYOUT_CLIP_BLIND: في XML ومفيش لقطات — CLIP_RISK ما اتقاسش.')
+        # ٢٣ ديسمبر ٢٠٢٦ — **الحارس الأعمى مش حارس.** جولة `tasmeevoice` على الـCI طلعت
+        # `LAYOUT_PIXELS=0`: الـrunner ماعندوش PIL ولا ImageMagick، فـCLIP_RISK ما اتقاسش
+        # خالص. سطر تحذير بيعدّي = بوابة بتقول «نضيف» وهي ما بصّتش.
+        print('LAYOUT_CLIP_BLIND: في XML ومفيش لقطات مقروءة — CLIP_RISK ما اتقاسش '
+              '(محتاج PIL أو ImageMagick على الـrunner).')
     for name, text, nb, pb, ink in clip_rows:
         print('  CLIP_RISK %-28s %-34s ink=%dpx node=%s parent=%s' % (name, text, ink, nb, pb))
     for f, hits in bad_files[:40]:
@@ -419,6 +423,9 @@ def main(argv):
         fail = False
         if over:
             print('LAYOUT_FAIL: %d نص بيعدّي حدود أبوه.' % over)
+            fail = True
+        if files and measured_screens == 0:
+            print('LAYOUT_FAIL: الحارس أعمى — مفيش صورة اتقرت، فمفيش قياس.')
             fail = True
         if clip > CLIP_BASELINE:
             print('LAYOUT_FAIL: CLIP_RISK زاد %d > %d.' % (clip, CLIP_BASELINE))
