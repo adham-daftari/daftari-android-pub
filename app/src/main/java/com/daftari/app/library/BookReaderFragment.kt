@@ -37,6 +37,7 @@ class BookReaderFragment : Fragment() {
     private var viewCreatedMs = 0L
     private var firstTextLogged = false
     private var directMode = false
+    private var directFile = ""
     private var loading = false
     private var done = false
     private var lastChapter = ""
@@ -177,6 +178,7 @@ class BookReaderFragment : Fragment() {
             } catch (e: Throwable) { CrashGuard.log(e); null }
             if (cb != null && cb.file.isNotBlank()) {
                 directMode = true
+                directFile = cb.file
                 total = -1
                 if (bookTitle.isBlank() || bookTitle == bookId) bookTitle = cb.title
                 android.util.Log.e("READER_DIRECT", "bookId=" + bookId + " file=" + cb.file + " title=" + bookTitle)
@@ -249,14 +251,34 @@ class BookReaderFragment : Fragment() {
         loading = true
         try {
             if (directMode) {
+                // ٢٣ ديسمبر ٢٠٢٦ — **قراءة مباشرة من ملف الكتاب في الحزمة** (`assets/library/books/<file>`)
+                // بدل المرور على `bodyReader` اللي بيرجّع null لو الحزمة مش مثبّتة أو الاسم مش مطابق.
+                // المقيس: الملف `1681_bukhari.001.jsonl` أول سطر فيه `header` وبعده سجلات `text`.
                 var i = offset
                 var drawnD = 0
-                while (drawnD < PAGE) {
-                    val rawD = bodyOf?.invoke(bookId, i) ?: break
-                    val tD = rawD.trim()
-                    if (tD.isNotEmpty()) { col.addView(recordView(tD)); drawnD++ }
+                val lines = try {
+                    requireContext().assets.open("library/books/" + directFile)
+                        .bufferedReader(Charsets.UTF_8).use { r ->
+                            val out = ArrayList<String>()
+                            var n = 0
+                            while (n < offset + PAGE) {
+                                val line = r.readLine() ?: break
+                                if (n >= offset) out.add(line)
+                                n++
+                            }
+                            out
+                        }
+                } catch (e: Throwable) { CrashGuard.log(e); ArrayList<String>() }
+                for (line in lines) {
+                    val tD = try {
+                        org.json.JSONObject(line).optString("text").trim()
+                    } catch (e: Throwable) { "" }
+                    if (tD.isEmpty()) { i++; continue }
+                    if (drawnD >= PAGE) break
+                    col.addView(recordView(tD)); drawnD++
                     i++
                 }
+                if (lines.isNotEmpty()) i = offset + lines.size
                 offset = i
                 if (drawnD == 0) done = true
                 if (!firstTextLogged && drawnD > 0) {
