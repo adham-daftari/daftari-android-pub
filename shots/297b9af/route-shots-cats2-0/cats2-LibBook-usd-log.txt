@@ -1,0 +1,6 @@
+12-23 08:15:08.940  2339  2339 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 08:15:09.002  2339  2339 I READER_ID: not_indexed bookId=usd title=أسد الغابة
+12-23 08:15:09.002  2339  2339 I READER_TITLE: bookId=usd title=أسد الغابة total=0
+12-23 08:15:09.003  2339  2339 I READER_DIRECT: bookId=usd file=usd.001.jsonl title=أسد الغابة
+12-23 08:15:10.395  2339  2339 I READER_FIRST: bookId=usd first_text_ms=1392 drawn=39 mode=direct
+12-23 08:15:10.395  2339  2339 I READER_DIRECT_WINDOW: bookId=usd drawn=39 offset=40
