@@ -2,7 +2,9 @@
 """سجل التغطية: كل مسار في `Routes.open` → لقطة؟ حكم؟ ملف؟
 
 ٢٣ ديسمبر ٢٠٢٦ — المطلوب مش تقرير تاني، ده **نفس مخرجات جولة الشاشات بجدول**:
-`route_id · file · in_routes(1/0) · shot(ok/fail/missing) · verdict(new/old/unknown) · notes`
+`route · file · status · note` — و`status` واحدة من `ok · empty · error · needs-data`.
+٢٣ ديسمبر ٢٠٢٦ — الشكل ده قرار الوالد: الـCSV هو قايمة «خلص / لسه» اللي بتتبعت للمستخدم،
+فالمسار الفاضي بيتكتب `empty` (رقم حقيقي) ومش بيتحسب خلص.
 
 قواعد الحكم:
 - **`shot=fail`** = الشجرة مفيش فيها نص (شاشة فاضية) أو المسار مالوش لقطة → **`verdict=unknown`**،
@@ -66,38 +68,49 @@ def main(argv):
 
     rm = routes_map()
     shots = {f for f in os.listdir(out_dir) if f.endswith('.png')} if os.path.isdir(out_dir) else set()
-    n_ok = n_fail = n_missing = n_new = n_old = n_unknown = 0
+    n_ok = n_empty = n_error = n_need = 0
     rows = []
     for rid, fqn in sorted(rm.items()):
         f = file_of(fqn)
-        v, why = verdict_of(f)
         safe = rid.replace(':', '-')
-        has_shot = any(s.endswith('-' + safe + '.png') for s in shots)
+        has_shot = (safe + '.png') in shots
+        note = ''
         if rid in verdicts:
-            shot, note = verdicts[rid]
+            v, why = verdicts[rid]
+            note = why
+            if v == 'fail':
+                status = 'empty'
+            elif any(k in why for k in ('لسه ما بدأش', 'بيتبني', 'محتاج بيانات', 'نسخة مختصرة')):
+                status = 'needs-data'
+            else:
+                status = 'ok'
         elif has_shot:
-            shot, note = 'ok', ''
-        elif any(s.endswith('-' + safe + '.png') for s in failed):
-            shot, note = 'fail', failed.get(safe, '')
+            status, note = 'ok', ''
+        elif safe in failed:
+            status, note = 'error', failed.get(safe, '')
         else:
-            shot, note = 'missing', 'مفيش لقطة ولا VERDICT'
-        if shot != 'ok':
-            v = 'unknown'
-            note = (note + ' · ' if note else '') + 'لقطة %s ⇒ مش متحقق' % shot
-        rows.append([rid, f, 1, shot, v, note])
-        if shot == 'ok': n_ok += 1
-        elif shot == 'fail': n_fail += 1
-        else: n_missing += 1
-        if v == 'new': n_new += 1
-        elif v == 'old': n_old += 1
-        else: n_unknown += 1
+            status, note = 'error', 'مفيش لقطة ولا VERDICT'
+        if status == 'ok' and not has_shot:
+            status = 'error'
+            note = (note + ' · ' if note else '') + 'VERDICT=ok بس مفيش صورة'
+        # ٢٣ ديسمبر ٢٠٢٦ — أرقام البنود من **الكود نفسه** (`QURAN-xx`/`ITM-xxxx` في
+        # تعليقات الملف)، مش من جدول مكتوب بالإيد. البند اللي مالهوش رقم في الكود
+        # بيفضل من غير رقم في الـnote.
+        ids = sorted(set(re.findall(r'(?:QURAN|ITM)-\d+', open(f, encoding='utf-8').read()))) if f else []
+        if ids:
+            note = (note + ' · ' if note else '') + 'بنود: ' + ' '.join(ids)
+        rows.append([rid, f, status, note])
+        if status == 'ok': n_ok += 1
+        elif status == 'empty': n_empty += 1
+        elif status == 'needs-data': n_need += 1
+        else: n_error += 1
 
     with open(csv_path, 'w', encoding='utf-8', newline='') as fh:
         w = csv.writer(fh)
-        w.writerow(['route_id', 'file', 'in_routes', 'shot', 'verdict', 'notes'])
+        w.writerow(['route', 'file', 'status', 'note'])
         w.writerows(rows)
-    print('COVERAGE routes=%d shots_ok=%d shots_fail=%d missing=%d new=%d old=%d unknown=%d'
-          % (len(rows), n_ok, n_fail, n_missing, n_new, n_old, n_unknown))
+    print('COVERAGE routes=%d ok=%d empty=%d error=%d needs-data=%d'
+          % (len(rows), n_ok, n_empty, n_error, n_need))
     print('COVERAGE_CSV=%s' % csv_path)
     return 0
 
