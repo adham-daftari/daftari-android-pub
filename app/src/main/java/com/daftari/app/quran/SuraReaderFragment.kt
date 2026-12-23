@@ -75,6 +75,19 @@ class SuraReaderFragment : Fragment() {
             if (sura != 1 && sura != 9) basmalaText = withContext(Dispatchers.IO) {
                 QuranDb.ayahs(requireContext(), 1).firstOrNull()?.second
             }
+            // ٢٣ ديسمبر ٢٠٢٦ — **البسملة بقت جوّه الآية في التخزين** (زي مصدر تنزيل بالحرف،
+            // بعد ما ردّينا `quran.db` لمرجعه). فالعرض بيشيلها من أول آية ويعرضها في السطر
+            // غير المرقّم اللي فوق — وإلا كانت هتظهر مرتين: سطر وسطر.
+            if (sura != 1 && sura != 9) {
+                val b0 = basmalaText ?: ""
+                if (b0.isNotBlank() && ayahs.isNotEmpty()) {
+                    val first = ayahs.first()
+                    if (first.second.startsWith(b0)) {
+                        ayahs = listOf(first.first to first.second.removePrefix(b0).trimStart()) +
+                            ayahs.drop(1)
+                    }
+                }
+            }
             if (!isAdded || _b == null) return@launch
             b.rvAyahs.adapter = AyahAdapter(sura)
             if (startAyah > 1) lm.scrollToPositionWithOffset(startAyah - 1 + headOffset(sura), 0)
