@@ -1,0 +1,20 @@
+12-23 07:35:23.100  2640  2640 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 07:35:23.132  2640  2640 I READER_ID: not_indexed bookId=12031_sifat-al-safwa title=صفة الصفوة
+12-23 07:35:23.132  2640  2640 I READER_TITLE: bookId=12031_sifat-al-safwa title=صفة الصفوة total=0
+12-23 07:35:23.132  2640  2640 I READER_DIRECT: bookId=12031_sifat-al-safwa file=12031_sifat-al-safwa.001.jsonl title=صفة الصفوة
+12-23 07:35:23.135  2640  2640 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 07:35:23.146  2640  2640 I READER_ID: not_indexed bookId=21713_zad-al-maad title=زاد المعاد في هدي خير العباد - ت الرسالة الثاني
+12-23 07:35:23.146  2640  2640 I READER_TITLE: bookId=21713_zad-al-maad title=زاد المعاد في هدي خير العباد - ت الرسالة الثاني total=0
+12-23 07:35:23.146  2640  2640 I READER_DIRECT: bookId=21713_zad-al-maad file=21713_zad-al-maad.001.jsonl title=زاد المعاد في هدي خير العباد - ت الرسالة الثاني
+12-23 07:35:23.787  2640  2640 I READER_FIRST: bookId=21713_zad-al-maad first_text_ms=642 drawn=39 mode=direct
+12-23 07:35:23.787  2640  2640 I READER_DIRECT_WINDOW: bookId=21713_zad-al-maad drawn=39 offset=40
+12-23 07:35:37.671  2744  2744 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 07:35:37.734  2744  2744 I READER_ID: not_indexed bookId=21713_zad-al-maad title=زاد المعاد في هدي خير العباد - ت الرسالة الثاني
+12-23 07:35:37.734  2744  2744 I READER_TITLE: bookId=21713_zad-al-maad title=زاد المعاد في هدي خير العباد - ت الرسالة الثاني total=0
+12-23 07:35:37.735  2744  2744 I READER_DIRECT: bookId=21713_zad-al-maad file=21713_zad-al-maad.001.jsonl title=زاد المعاد في هدي خير العباد - ت الرسالة الثاني
+12-23 07:35:37.741  2744  2744 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 07:35:37.757  2744  2744 I READER_ID: not_indexed bookId=0774_nihaya-fitan title=النهاية في الفتن والملاحم
+12-23 07:35:37.757  2744  2744 I READER_TITLE: bookId=0774_nihaya-fitan title=النهاية في الفتن والملاحم total=0
+12-23 07:35:37.757  2744  2744 I READER_DIRECT: bookId=0774_nihaya-fitan file=0774_nihaya-fitan.001.jsonl title=النهاية في الفتن والملاحم
+12-23 07:35:38.406  2744  2744 I READER_FIRST: bookId=0774_nihaya-fitan first_text_ms=649 drawn=39 mode=direct
+12-23 07:35:38.406  2744  2744 I READER_DIRECT_WINDOW: bookId=0774_nihaya-fitan drawn=39 offset=40

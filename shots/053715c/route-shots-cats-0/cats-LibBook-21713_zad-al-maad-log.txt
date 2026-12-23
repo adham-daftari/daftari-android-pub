@@ -1,0 +1,20 @@
+12-23 07:35:08.497  2533  2533 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 07:35:08.519  2533  2533 I READER_ID: not_indexed bookId=usd title=أسد الغابة
+12-23 07:35:08.519  2533  2533 I READER_TITLE: bookId=usd title=أسد الغابة total=0
+12-23 07:35:08.520  2533  2533 I READER_DIRECT: bookId=usd file=0630IbnAthirCizzDin.UsdGhaba.Shamela0023700-ara1.completed-b51ea14e.json title=أسد الغابة
+12-23 07:35:08.522  2533  2533 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 07:35:08.532  2533  2533 I READER_ID: not_indexed bookId=12031_sifat-al-safwa title=صفة الصفوة
+12-23 07:35:08.532  2533  2533 I READER_TITLE: bookId=12031_sifat-al-safwa title=صفة الصفوة total=0
+12-23 07:35:08.532  2533  2533 I READER_DIRECT: bookId=12031_sifat-al-safwa file=12031_sifat-al-safwa.001.jsonl title=صفة الصفوة
+12-23 07:35:09.207  2533  2533 I READER_FIRST: bookId=12031_sifat-al-safwa first_text_ms=674 drawn=39 mode=direct
+12-23 07:35:09.207  2533  2533 I READER_DIRECT_WINDOW: bookId=12031_sifat-al-safwa drawn=39 offset=40
+12-23 07:35:23.100  2640  2640 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 07:35:23.132  2640  2640 I READER_ID: not_indexed bookId=12031_sifat-al-safwa title=صفة الصفوة
+12-23 07:35:23.132  2640  2640 I READER_TITLE: bookId=12031_sifat-al-safwa title=صفة الصفوة total=0
+12-23 07:35:23.132  2640  2640 I READER_DIRECT: bookId=12031_sifat-al-safwa file=12031_sifat-al-safwa.001.jsonl title=صفة الصفوة
+12-23 07:35:23.135  2640  2640 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 07:35:23.146  2640  2640 I READER_ID: not_indexed bookId=21713_zad-al-maad title=زاد المعاد في هدي خير العباد - ت الرسالة الثاني
+12-23 07:35:23.146  2640  2640 I READER_TITLE: bookId=21713_zad-al-maad title=زاد المعاد في هدي خير العباد - ت الرسالة الثاني total=0
+12-23 07:35:23.146  2640  2640 I READER_DIRECT: bookId=21713_zad-al-maad file=21713_zad-al-maad.001.jsonl title=زاد المعاد في هدي خير العباد - ت الرسالة الثاني
+12-23 07:35:23.787  2640  2640 I READER_FIRST: bookId=21713_zad-al-maad first_text_ms=642 drawn=39 mode=direct
+12-23 07:35:23.787  2640  2640 I READER_DIRECT_WINDOW: bookId=21713_zad-al-maad drawn=39 offset=40

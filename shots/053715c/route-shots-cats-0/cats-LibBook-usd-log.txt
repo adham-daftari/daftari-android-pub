@@ -1,0 +1,5 @@
+12-23 07:34:54.749  2418  2418 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 07:34:54.775  2418  2418 I READER_ID: not_indexed bookId=usd title=أسد الغابة
+12-23 07:34:54.775  2418  2418 I READER_TITLE: bookId=usd title=أسد الغابة total=0
+12-23 07:34:54.775  2418  2418 I READER_DIRECT: bookId=usd file=0630IbnAthirCizzDin.UsdGhaba.Shamela0023700-ara1.completed-b51ea14e.json title=أسد الغابة
+12-23 07:34:55.764  2418  2418 I READER_DIRECT_WINDOW: bookId=usd drawn=0 offset=0
