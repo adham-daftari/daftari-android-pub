@@ -106,7 +106,9 @@ object SurahPosition {
             if (rg.isEmpty()) continue
             var hit = 0
             for (p in rg) if (matched[p]) hit++
-            cov[k] = hit.toDouble() / rg.size
+            // ٢٣ ديسمبر ٢٠٢٦ — `IntRange` مفيهاش `.size` (مش Collection)؛ البناء وقع
+            // بـ«Unresolved reference: size» في CI. الطول = آخر − أول + ١.
+            cov[k] = hit.toDouble() / (rg.last - rg.first + 1)
         }
         val denom = maxOf(1, maxOf(n, m))
         return prev[m].toDouble() / denom to cov
