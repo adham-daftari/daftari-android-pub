@@ -1,0 +1,20 @@
+12-23 08:16:10.809  2762  2762 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 08:16:10.845  2762  2762 I READER_ID: not_indexed bookId=0911_habaik title=الحبائك في أخبار الملائك
+12-23 08:16:10.845  2762  2762 I READER_TITLE: bookId=0911_habaik title=الحبائك في أخبار الملائك total=0
+12-23 08:16:10.845  2762  2762 I READER_DIRECT: bookId=0911_habaik file=0911_habaik.001.jsonl title=الحبائك في أخبار الملائك
+12-23 08:16:10.851  2762  2762 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 08:16:10.872  2762  2762 I READER_ID: not_indexed bookId=1681_bukhari title=صحيح البخاري - ط السلطانية
+12-23 08:16:10.872  2762  2762 I READER_TITLE: bookId=1681_bukhari title=صحيح البخاري - ط السلطانية total=0
+12-23 08:16:10.872  2762  2762 I READER_DIRECT: bookId=1681_bukhari file=1681_bukhari.001.jsonl title=صحيح البخاري - ط السلطانية
+12-23 08:16:11.544  2762  2762 I READER_FIRST: bookId=1681_bukhari first_text_ms=671 drawn=39 mode=direct
+12-23 08:16:11.544  2762  2762 I READER_DIRECT_WINDOW: bookId=1681_bukhari drawn=39 offset=40
+12-23 08:16:25.261  2868  2868 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 08:16:25.322  2868  2868 I READER_ID: not_indexed bookId=1681_bukhari title=صحيح البخاري - ط السلطانية
+12-23 08:16:25.322  2868  2868 I READER_TITLE: bookId=1681_bukhari title=صحيح البخاري - ط السلطانية total=0
+12-23 08:16:25.322  2868  2868 I READER_DIRECT: bookId=1681_bukhari file=1681_bukhari.001.jsonl title=صحيح البخاري - ط السلطانية
+12-23 08:16:25.330  2868  2868 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 08:16:25.353  2868  2868 I READER_ID: not_indexed bookId=10495_hilyat-al-awliya title=حلية الأولياء وطبقات الأصفياء - ط السعادة
+12-23 08:16:25.353  2868  2868 I READER_TITLE: bookId=10495_hilyat-al-awliya title=حلية الأولياء وطبقات الأصفياء - ط السعادة total=0
+12-23 08:16:25.353  2868  2868 I READER_DIRECT: bookId=10495_hilyat-al-awliya file=10495_hilyat-al-awliya.001.jsonl title=حلية الأولياء وطبقات الأصفياء - ط السعادة
+12-23 08:16:26.079  2868  2868 I READER_FIRST: bookId=10495_hilyat-al-awliya first_text_ms=726 drawn=39 mode=direct
+12-23 08:16:26.079  2868  2868 I READER_DIRECT_WINDOW: bookId=10495_hilyat-al-awliya drawn=39 offset=40
