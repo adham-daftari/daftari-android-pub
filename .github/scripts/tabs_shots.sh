@@ -98,6 +98,15 @@ PYP
   sleep 6
   adb exec-out screencap -p > "$OUT/tab-$name.png"
   dump_ui "$OUT/tab-$name.xml"
+  # ٢٣ ديسمبر ٢٠٢٦ — **لقطة تانية بعد التمرير.** تاب الأذكار كان بيبان فاضي تحت
+  # كارت «أدوات»، ومش عارفين إذا كان فيه محتوى تحت الطية. بنمرّر ونصوّر.
+  adb shell input swipe 540 1500 540 500 300 >/dev/null 2>&1
+  sleep 2
+  adb shell input swipe 540 1500 540 500 300 >/dev/null 2>&1
+  sleep 3
+  adb exec-out screencap -p > "$OUT/tab-$name-scrolled.png"
+  dump_ui "$OUT/tab-$name-scrolled.xml"
+  echo "TAB_SCROLLED $name texts=[$(texts_of "$OUT/tab-$name-scrolled.xml")]"
   md5=$(md5sum "$OUT/tab-$name.png" | cut -d' ' -f1)
   echo "TAB $name label=$label tap=$x,$y source=$src md5=$md5 texts=[$(texts_of "$OUT/tab-$name.xml")]"
   if [ "$md5" = "$prev_md5" ]; then echo "TAB_SAME $name — نفس صورة التاب اللي قبله، الضغط ما غيّرش الشاشة."; tab_failed=1; fi
