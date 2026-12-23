@@ -1,0 +1,20 @@
+12-23 09:55:07.704  2583  2583 E BODY_NAMES: count=51 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 09:55:07.752  2583  2583 I READER_ID: not_indexed bookId=tibb title=الطب النبوي
+12-23 09:55:07.752  2583  2583 I READER_TITLE: bookId=tibb title=الطب النبوي total=0
+12-23 09:55:07.752  2583  2583 I READER_DIRECT: bookId=tibb file=tibb.001.jsonl title=الطب النبوي
+12-23 09:55:07.756  2583  2583 E BODY_NAMES: count=51 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 09:55:07.773  2583  2583 I READER_ID: not_indexed bookId=cuyun title=عيون الأخبار
+12-23 09:55:07.773  2583  2583 I READER_TITLE: bookId=cuyun title=عيون الأخبار total=0
+12-23 09:55:07.773  2583  2583 I READER_DIRECT: bookId=cuyun file=cuyun.001.jsonl title=عيون الأخبار
+12-23 09:55:08.563  2583  2583 I READER_FIRST: bookId=cuyun first_text_ms=790 drawn=39 mode=direct
+12-23 09:55:08.563  2583  2583 I READER_DIRECT_WINDOW: bookId=cuyun drawn=39 offset=40
+12-23 09:55:22.457  2687  2687 E BODY_NAMES: count=51 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 09:55:22.510  2687  2687 I READER_ID: not_indexed bookId=cuyun title=عيون الأخبار
+12-23 09:55:22.510  2687  2687 I READER_TITLE: bookId=cuyun title=عيون الأخبار total=0
+12-23 09:55:22.510  2687  2687 I READER_DIRECT: bookId=cuyun file=cuyun.001.jsonl title=عيون الأخبار
+12-23 09:55:22.515  2687  2687 E BODY_NAMES: count=51 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 09:55:22.538  2687  2687 I READER_ID: not_indexed bookId=0458_asama-wa-sifat title=الأسماء والصفات للبيهقي
+12-23 09:55:22.538  2687  2687 I READER_TITLE: bookId=0458_asama-wa-sifat title=الأسماء والصفات للبيهقي total=0
+12-23 09:55:22.539  2687  2687 I READER_DIRECT: bookId=0458_asama-wa-sifat file=0458_asama-wa-sifat.001.jsonl title=الأسماء والصفات للبيهقي
+12-23 09:55:23.483  2687  2687 I READER_FIRST: bookId=0458_asama-wa-sifat first_text_ms=944 drawn=39 mode=direct
+12-23 09:55:23.483  2687  2687 I READER_DIRECT_WINDOW: bookId=0458_asama-wa-sifat drawn=39 offset=40

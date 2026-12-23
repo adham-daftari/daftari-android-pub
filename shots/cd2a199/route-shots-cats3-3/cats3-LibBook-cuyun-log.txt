@@ -1,0 +1,20 @@
+12-23 09:54:52.894  2479  2479 E BODY_NAMES: count=51 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 09:54:52.941  2479  2479 I READER_ID: not_indexed bookId=0900_wasaya-muntaqat title=وصايا النبي ﷺ — منتقاة من الصحيحين والسنن
+12-23 09:54:52.941  2479  2479 I READER_TITLE: bookId=0900_wasaya-muntaqat title=وصايا النبي ﷺ — منتقاة من الصحيحين والسنن total=0
+12-23 09:54:52.941  2479  2479 I READER_DIRECT: bookId=0900_wasaya-muntaqat file=0900_wasaya-muntaqat.001.jsonl title=وصايا النبي ﷺ — منتقاة من الصحيحين والسنن
+12-23 09:54:52.944  2479  2479 E BODY_NAMES: count=51 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 09:54:52.962  2479  2479 I READER_ID: not_indexed bookId=tibb title=الطب النبوي
+12-23 09:54:52.962  2479  2479 I READER_TITLE: bookId=tibb title=الطب النبوي total=0
+12-23 09:54:52.962  2479  2479 I READER_DIRECT: bookId=tibb file=tibb.001.jsonl title=الطب النبوي
+12-23 09:54:53.697  2479  2479 I READER_FIRST: bookId=tibb first_text_ms=735 drawn=39 mode=direct
+12-23 09:54:53.697  2479  2479 I READER_DIRECT_WINDOW: bookId=tibb drawn=39 offset=40
+12-23 09:55:07.704  2583  2583 E BODY_NAMES: count=51 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 09:55:07.752  2583  2583 I READER_ID: not_indexed bookId=tibb title=الطب النبوي
+12-23 09:55:07.752  2583  2583 I READER_TITLE: bookId=tibb title=الطب النبوي total=0
+12-23 09:55:07.752  2583  2583 I READER_DIRECT: bookId=tibb file=tibb.001.jsonl title=الطب النبوي
+12-23 09:55:07.756  2583  2583 E BODY_NAMES: count=51 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 09:55:07.773  2583  2583 I READER_ID: not_indexed bookId=cuyun title=عيون الأخبار
+12-23 09:55:07.773  2583  2583 I READER_TITLE: bookId=cuyun title=عيون الأخبار total=0
+12-23 09:55:07.773  2583  2583 I READER_DIRECT: bookId=cuyun file=cuyun.001.jsonl title=عيون الأخبار
+12-23 09:55:08.563  2583  2583 I READER_FIRST: bookId=cuyun first_text_ms=790 drawn=39 mode=direct
+12-23 09:55:08.563  2583  2583 I READER_DIRECT_WINDOW: bookId=cuyun drawn=39 offset=40
