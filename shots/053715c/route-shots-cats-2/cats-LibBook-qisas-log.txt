@@ -1,0 +1,20 @@
+12-23 07:35:00.560  2394  2394 I READER_DIRECT_WINDOW: bookId=0911_tarikh-khulafa drawn=39 offset=40
+12-23 07:35:13.300  2511  2511 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 07:35:13.339  2511  2511 I READER_ID: not_indexed bookId=0911_tarikh-khulafa title=تاريخ الخلفاء
+12-23 07:35:13.340  2511  2511 I READER_TITLE: bookId=0911_tarikh-khulafa title=تاريخ الخلفاء total=0
+12-23 07:35:13.340  2511  2511 I READER_DIRECT: bookId=0911_tarikh-khulafa file=0911_tarikh-khulafa.001.jsonl title=تاريخ الخلفاء
+12-23 07:35:13.344  2511  2511 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 07:35:13.358  2511  2511 I READER_ID: not_indexed bookId=0852_isaba title=الإصابة في تمييز الصحابة
+12-23 07:35:13.358  2511  2511 I READER_TITLE: bookId=0852_isaba title=الإصابة في تمييز الصحابة total=0
+12-23 07:35:13.358  2511  2511 I READER_DIRECT: bookId=0852_isaba file=0852_isaba.001.jsonl title=الإصابة في تمييز الصحابة
+12-23 07:35:14.219  2511  2511 I READER_FIRST: bookId=0852_isaba first_text_ms=861 drawn=39 mode=direct
+12-23 07:35:14.219  2511  2511 I READER_DIRECT_WINDOW: bookId=0852_isaba drawn=39 offset=40
+12-23 07:35:27.956  2617  2617 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 07:35:27.993  2617  2617 I READER_ID: not_indexed bookId=0852_isaba title=الإصابة في تمييز الصحابة
+12-23 07:35:27.993  2617  2617 I READER_TITLE: bookId=0852_isaba title=الإصابة في تمييز الصحابة total=0
+12-23 07:35:27.993  2617  2617 I READER_DIRECT: bookId=0852_isaba file=0852_isaba.001.jsonl title=الإصابة في تمييز الصحابة
+12-23 07:35:27.997  2617  2617 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 07:35:28.011  2617  2617 I READER_ID: not_indexed bookId=qisas title=قصص الأنبياء
+12-23 07:35:28.011  2617  2617 I READER_TITLE: bookId=qisas title=قصص الأنبياء total=0
+12-23 07:35:28.011  2617  2617 I READER_DIRECT: bookId=qisas file=0774IbnKathir.QisasAnbiya.Shamela0000932-ara1-b5428bdd.json title=قصص الأنبياء
+12-23 07:35:28.808  2617  2617 I READER_DIRECT_WINDOW: bookId=qisas drawn=0 offset=0
