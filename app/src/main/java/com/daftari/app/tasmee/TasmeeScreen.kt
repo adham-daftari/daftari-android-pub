@@ -275,7 +275,8 @@ class TasmeeScreen : Fragment() {
             setPadding(dp(14), dp(7), dp(14), dp(7))
             background = android.graphics.drawable.GradientDrawable().apply {
                 cornerRadius = Sys.dpf(ctx, 18f)
-                setColor(if (primary) DesignTokens.LAPIS else DesignTokens.CREAM2)
+                // ٢٣ ديسمبر ٢٠٢٦ — زر «فهمت» بقى ذهبي زي التاب النشط (قرار الوالد: اللازوردي برّه اللوحة).
+                setColor(if (primary) DesignTokens.GOLD else DesignTokens.CREAM2)
             }
             isClickable = true
             setOnClickListener { try { onClick() } catch (e: Throwable) { CrashGuard.log(e) } }

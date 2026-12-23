@@ -39,7 +39,8 @@ object Deep {
     /** مسار المجموعة المقسّمة (segmented) */
     const val TRACK = 0xFFEBE4D5.toInt()
     /** دائرة الشارة الزرقاء */
-    val BADGE = com.daftari.app.ui.design.DesignTokens.LAPIS
+    // ٢٣ ديسمبر ٢٠٢٦ — الشارة ذهبية: اللازوردي اتشال من اللوحة (قرار الوالد).
+    val BADGE = com.daftari.app.ui.design.DesignTokens.GOLD
     /** الذهبي */
     val GOLD = com.daftari.app.ui.design.DesignTokens.GOLD
     /** نص أساسي على الكريمي */

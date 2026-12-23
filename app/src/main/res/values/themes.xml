@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.Daftari" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/c_lapis</item>
-        <item name="colorPrimaryVariant">@color/c_lapis</item>
+        <item name="colorPrimary">@color/c_gold</item>
+        <item name="colorPrimaryVariant">@color/c_gold</item>
         <item name="colorSecondary">@color/c_gold</item>
         <item name="colorSurface">@color/c_card</item>
         <item name="colorOnSurface">@color/c_ink</item>
@@ -21,9 +21,9 @@
 
         <!-- لون التمييز: كان غير محدَّد، فكل عنصر AppCompat (أزرار الحوارات، خطوط الحقول،
              الـripple، الاختيارات) كان بياخد التيل الافتراضي من Material — لون مش في اللوحة أصلاً. -->
-        <item name="colorAccent">@color/c_lapis</item>
+        <item name="colorAccent">@color/c_gold</item>
         <item name="colorControlNormal">@color/c_gold</item>
-        <item name="colorControlActivated">@color/c_lapis</item>
+        <item name="colorControlActivated">@color/c_gold</item>
         <item name="colorControlHighlight">@color/c_hair</item>
 
         <!-- الحوارات: كل AlertDialog.Builder في التطبيق (٩٥ موضع + مساعدات L.ask وغيرها)
@@ -41,13 +41,13 @@
         <item name="colorSurface">@color/c_card</item>
         <item name="colorOnSurface">@color/c_ink</item>
         <item name="android:colorBackground">@color/c_card</item>
-        <item name="colorPrimary">@color/c_lapis</item>
+        <item name="colorPrimary">@color/c_gold</item>
         <item name="colorOnPrimary">@color/c_cream</item>
         <item name="colorSecondary">@color/c_gold</item>
         <item name="colorOnSecondary">@color/c_ink</item>
-        <item name="colorAccent">@color/c_lapis</item>
+        <item name="colorAccent">@color/c_gold</item>
         <item name="colorControlNormal">@color/c_gold</item>
-        <item name="colorControlActivated">@color/c_lapis</item>
+        <item name="colorControlActivated">@color/c_gold</item>
         <item name="colorControlHighlight">@color/c_hair</item>
         <item name="colorError">@color/error</item>
         <item name="android:textColorPrimary">@color/c_ink</item>
