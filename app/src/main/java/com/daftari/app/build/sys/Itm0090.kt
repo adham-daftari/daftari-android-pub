@@ -54,11 +54,11 @@ class Itm0090 : Fragment() {
         } else {
             for (i in 0 until aid.length()) {
                 val o = aid.getJSONObject(i)
-                a.addView(B4.text(c, o.optString("title"), 13.5f, B4.ink(c)), bold = true).apply {
+                a.addView(B4.text(c, o.optString("title"), 13.5f, B4.ink(c), bold = true).apply {
                     setPadding(0, B4.dp(c, 8), 0, 0)
                 })
                 o.optString("steps").split("\n").filter { it.isNotBlank() }.forEachIndexed { idx, line ->
-                    a.addView(B4.text(c, SA.d(c, (idx + 1).toString()) + ". " + line, 12f, B4.muted(c))))
+                    a.addView(B4.text(c, SA.d(c, (idx + 1).toString()) + ". " + line, 12f, B4.muted(c)))
                 }
                 val src = o.optString("source")
                 a.addView(B4.text(c, if (src.isBlank()) "بلا مصدر" else "المصدر: " + src, 10.5f,

@@ -50,7 +50,7 @@ class Sys427 : Fragment() {
                 B4.cardHead(c, card, "الحروف المفردة", "28 حرفًا", "◇")
                 val row = B4.hrow(c)
                 for (t in letters) {
-                    val cell = B4.text(c, t.first, 22f, B4.ink(c)), bold = true)
+                    val cell = B4.text(c, t.first, 22f, B4.ink(c), bold = true)
                     cell.setPadding(B4.dp(c, 6), B4.dp(c, 4), B4.dp(c, 6), B4.dp(c, 4))
                     row.addView(cell, LinearLayout.LayoutParams(-2, -2))
                 }
@@ -68,49 +68,49 @@ class Sys427 : Fragment() {
                 val forms = com.daftari.app.build.pray.Content.ofTag(c, "letters", "أشكال الحروف")
                 if (forms.isEmpty()) S2.empty(c, card, "أشكال الحروف", "letters")
                 for (e in forms) {
-                    card.addView(B4.text(c, e.title + ": " + e.body, 18f, B4.ink(c)), bold = true))
-                    card.addView(B4.text(c, "المصدر: " + e.source, 10.5f, B4.muted(c))))
+                    card.addView(B4.text(c, e.title + ": " + e.body, 18f, B4.ink(c), bold = true))
+                    card.addView(B4.text(c, "المصدر: " + e.source, 10.5f, B4.muted(c)))
                 }
             }
             2 -> {
                 B4.cardHead(c, card, "الحركات", "الشكل واسمه", "◇")
                 for (h in harakat) {
                     val row = B4.hrow(c)
-                    row.addView(B4.text(c, h.first, 13f, B4.ink(c))), LinearLayout.LayoutParams(0, -2, 1f))
-                    row.addView(B4.text(c, "ـ" + h.second, 20f, B4.ink(c)), bold = true))
+                    row.addView(B4.text(c, h.first, 13f, B4.ink(c)), LinearLayout.LayoutParams(0, -2, 1f))
+                    row.addView(B4.text(c, "ـ" + h.second, 20f, B4.ink(c), bold = true))
                     card.addView(row)
                     B4.hr(c, card, 2, 2)
                 }
             }
             3 -> {
                 B4.cardHead(c, card, "السكون والشدة", "الحرف الساكن والمضعّف", "◇")
-                card.addView(B4.text(c, "السكون: حرف بلا حركة — مَـنْ", 15f, B4.ink(c))))
-                card.addView(B4.text(c, "الشدة: حرفان في حرف — رَبّ = رَبْب", 15f, B4.ink(c))))
+                card.addView(B4.text(c, "السكون: حرف بلا حركة — مَـنْ", 15f, B4.ink(c)))
+                card.addView(B4.text(c, "الشدة: حرفان في حرف — رَبّ = رَبْب", 15f, B4.ink(c)))
                 S.note(c, card, "أمثلة توضيحية للحرف، مش نص شرعي.")
             }
             4 -> {
                 B4.cardHead(c, card, "التنوين", "فتح · ضم · كسر", "◇")
-                card.addView(B4.text(c, "تنوين الفتح: كِتَابًا", 15f, B4.ink(c))))
-                card.addView(B4.text(c, "تنوين الضم: كِتَابٌ", 15f, B4.ink(c))))
-                card.addView(B4.text(c, "تنوين الكسر: كِتَابٍ", 15f, B4.ink(c))))
+                card.addView(B4.text(c, "تنوين الفتح: كِتَابًا", 15f, B4.ink(c)))
+                card.addView(B4.text(c, "تنوين الضم: كِتَابٌ", 15f, B4.ink(c)))
+                card.addView(B4.text(c, "تنوين الكسر: كِتَابٍ", 15f, B4.ink(c)))
             }
             5 -> {
                 B4.cardHead(c, card, "المدود", "ألف · واو · ياء", "◇")
-                card.addView(B4.text(c, "مد بالألف: قَالَ", 15f, B4.ink(c))))
-                card.addView(B4.text(c, "مد بالواو: يَقُولُ", 15f, B4.ink(c))))
-                card.addView(B4.text(c, "مد بالياء: قِيلَ", 15f, B4.ink(c))))
+                card.addView(B4.text(c, "مد بالألف: قَالَ", 15f, B4.ink(c)))
+                card.addView(B4.text(c, "مد بالواو: يَقُولُ", 15f, B4.ink(c)))
+                card.addView(B4.text(c, "مد بالياء: قِيلَ", 15f, B4.ink(c)))
             }
             6 -> {
                 B4.cardHead(c, card, "التاء المربوطة", "تُنطق هاءً في الوقف", "◇")
-                card.addView(B4.text(c, "رَحْمَة · جَنَّة · صَلَاة", 18f, B4.ink(c))))
+                card.addView(B4.text(c, "رَحْمَة · جَنَّة · صَلَاة", 18f, B4.ink(c)))
                 S.note(c, card, "الفرق بين التاء المربوطة (ة) والهاء (ه) في آخر الكلمة.")
             }
             7 -> {
                 B4.cardHead(c, card, "أل الشمسية والقمرية", "الحرف اللي بعد «ال»", "◇")
                 val sun = letters.filter { it.third }.joinToString(" ") { it.first }
                 val moon = letters.filter { !it.third }.joinToString(" ") { it.first }
-                card.addView(B4.text(c, "الشمسية (تُدغم): " + sun, 16f, B4.ink(c)), bold = true))
-                card.addView(B4.text(c, "القمرية (تُظهر): " + moon, 16f, B4.ink(c)), bold = true))
+                card.addView(B4.text(c, "الشمسية (تُدغم): " + sun, 16f, B4.ink(c), bold = true))
+                card.addView(B4.text(c, "القمرية (تُظهر): " + moon, 16f, B4.ink(c), bold = true))
                 S.note(c, card, "الشمسية 14 والقمرية 14 — من نفس جدول الحروف فوق.")
             }
             else -> {
@@ -120,8 +120,8 @@ class Sys427 : Fragment() {
                 val ayat = com.daftari.app.build.pray.Content.ofTag(c, "letters", "آيات قصيرة")
                 if (ayat.isEmpty()) S2.empty(c, card, "نصوص الآيات القصيرة", "letters")
                 for (e in ayat) {
-                    card.addView(B4.text(c, e.title + ": " + e.body, 18f, B4.ink(c)), bold = true))
-                    card.addView(B4.text(c, "المصدر: " + e.source, 10.5f, B4.muted(c))))
+                    card.addView(B4.text(c, e.title + ": " + e.body, 18f, B4.ink(c), bold = true))
+                    card.addView(B4.text(c, "المصدر: " + e.source, 10.5f, B4.muted(c)))
                 }
                 S.note(c, card, "الآيات بتيجي من مصحف التطبيق نفسه بمصدرها، مش مكتوبة هنا.")
             }

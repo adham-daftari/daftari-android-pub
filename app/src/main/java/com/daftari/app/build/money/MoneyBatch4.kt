@@ -36,20 +36,20 @@ class Money28 : Fragment() {
             B4.hr(c, list, 5, 4)
             val h = B4.hrow(c)
             h.addView(B4.text(c, (if (o.optString("dir") == "mine") "عندي ← " else "عند غيري ← ") + o.optString("person"),
-                13.5f, if (done) B4.muted(c)) else B4.ink(c)), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+                13.5f, if (done) B4.muted(c) else B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             val amt = M.num(o.optString("amount"))
-            if (amt > 0) h.addView(B4.text(c, M.money(c, amt), 13.5f, if (done) B4.muted(c)) else B4.ink(c)), bold = true))
+            if (amt > 0) h.addView(B4.text(c, M.money(c, amt), 13.5f, if (done) B4.muted(c) else B4.ink(c), bold = true))
             list.addView(h)
             val days = try { ChronoUnit.DAYS.between(LocalDate.parse(o.optString("date")), LocalDate.now()) } catch (e: Throwable) { 0L }
             list.addView(B4.text(c, o.optString("desc") + " · من $days يوم" + (if (done) " · مسلَّمة" else ""), 11f,
-                if (done) B4.ok(c) else B4.muted(c))))
+                if (done) B4.ok(c) else B4.muted(c)))
             val acts = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 4) } }
             B4.addW(acts, B4.text(c, if (done) "رجّعها للمفتوح" else "تم التسليم", 11.5f, B4.gold(c), bold = true).apply {
-                background = B4.rounded(c, B4.soft(c)), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5)); isClickable = true
+                background = B4.rounded(c, B4.soft(c), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5)); isClickable = true
                 setOnClickListener { st.update(o.optString("id")) { it.put("done", !done) }; reload() }
             }, 1f, 0)
             B4.addW(acts, B4.text(c, "حذف", 11.5f, B4.bad(c), bold = true).apply {
-                background = B4.rounded(c, B4.soft(c)), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5)); isClickable = true
+                background = B4.rounded(c, B4.soft(c), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5)); isClickable = true
                 setOnClickListener { M.confirm(requireContext(), "تحذف الأمانة؟") { st.remove(o.optString("id")); reload() } }
             }, 1f, 8)
             list.addView(acts)
@@ -102,11 +102,11 @@ class Money29 : Fragment() {
             val amt = M.num(o.optString("amount"))
             B4.hr(c, list, 5, 4)
             val h = B4.hrow(c)
-            h.addView(B4.text(c, o.optString("name"), 14f, B4.ink(c)), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
-            h.addView(B4.text(c, M.money(c, amt), 14f, B4.ink(c)), bold = true))
+            h.addView(B4.text(c, o.optString("name"), 14f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            h.addView(B4.text(c, M.money(c, amt), 14f, B4.ink(c), bold = true))
             list.addView(h)
             list.addView(B4.text(c, "استحقاق " + o.optString("due") + " · باقي $m شهر · محتاج " +
-                M.money(c, com.daftari.app.build.money.MoneyMath.monthlyNeeded(amt, m.toInt(), com.daftari.app.build.money.MoneyMath.savedShare(saved, amt, total))) + " شهريًا", 11f, B4.muted(c))))
+                M.money(c, com.daftari.app.build.money.MoneyMath.monthlyNeeded(amt, m.toInt(), com.daftari.app.build.money.MoneyMath.savedShare(saved, amt, total))) + " شهريًا", 11f, B4.muted(c)))
             h.setOnLongClickListener {
                 M.confirm(requireContext(), "تحذف «" + o.optString("name") + "»؟") { items.remove(o.optString("id")); reload() }; true
             }
@@ -160,16 +160,16 @@ class Money30 : Fragment() {
         soon.forEach { (o, days) ->
             B4.hr(c, list, 5, 4)
             val h = B4.hrow(c)
-            h.addView(B4.text(c, o.optString("name"), 14f, B4.ink(c)), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            h.addView(B4.text(c, o.optString("name"), 14f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             h.addView(B4.text(c, M.money(c, M.num(o.optString("amount"))) + (if (o.optString("cycle") == "سنوي") " / سنة" else " / شهر"),
-                13.5f, B4.ink(c)), bold = true))
+                13.5f, B4.ink(c), bold = true))
             list.addView(h)
             list.addView(B4.text(c, "التجديد " + o.optString("next") + " · " +
                 (if (days < 0) "فات " + com.daftari.app.ArCount.count(-days, "يوم", "يومين", "أيام", "يومًا") else "باقي " + com.daftari.app.ArCount.count(days, "يوم", "يومين", "أيام", "يومًا")), 11f,
-                if (days <= 7) B4.bad(c) else B4.muted(c))))
+                if (days <= 7) B4.bad(c) else B4.muted(c)))
             val acts = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 4) } }
             B4.addW(acts, B4.text(c, "جدّد", 11.5f, B4.gold(c), bold = true).apply {
-                background = B4.rounded(c, B4.soft(c)), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5)); isClickable = true
+                background = B4.rounded(c, B4.soft(c), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5)); isClickable = true
                 setOnClickListener {
                     try {
                         val d = LocalDate.parse(o.optString("next"))
@@ -179,7 +179,7 @@ class Money30 : Fragment() {
                 }
             }, 1f, 0)
             B4.addW(acts, B4.text(c, "حذف", 11.5f, B4.bad(c), bold = true).apply {
-                background = B4.rounded(c, B4.soft(c)), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5)); isClickable = true
+                background = B4.rounded(c, B4.soft(c), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5)); isClickable = true
                 setOnClickListener { M.confirm(requireContext(), "تحذف «" + o.optString("name") + "»؟") { st.remove(o.optString("id")); reload() } }
             }, 1f, 8)
             list.addView(acts)
@@ -210,17 +210,17 @@ class Money09 : Fragment() {
     override fun onCreateView(i: LayoutInflater, p: ViewGroup?, s: android.os.Bundle?): View {
         val c = requireContext(); val (sv, col) = M.page(c, "المعاملات المالية", "MONEY-09 · 15 بابًا")
         val warn = B4.card(c, col, goldBorder = true)
-        warn.addView(B4.text(c, "15 بابًا بدون نص", 16f, B4.ink(c)), bold = true))
-        warn.addView(B4.text(c, "الشاشة دي هيكل أبواب بس. مفيش فيها حكم ولا تعريف ولا شرط مكتوب من عندي — كل باب محتاج مصدر معتمد يتحط بنصّه. لحد ما المصدر يوصل، الباب بيفتح على «محتاج مصدر».", 11.5f, B4.ink(c))).apply { setPadding(0, B4.dp(c, 6), 0, 0) })
+        warn.addView(B4.text(c, "15 بابًا بدون نص", 16f, B4.ink(c), bold = true))
+        warn.addView(B4.text(c, "الشاشة دي هيكل أبواب بس. مفيش فيها حكم ولا تعريف ولا شرط مكتوب من عندي — كل باب محتاج مصدر معتمد يتحط بنصّه. لحد ما المصدر يوصل، الباب بيفتح على «محتاج مصدر».", 11.5f, B4.ink(c)).apply { setPadding(0, B4.dp(c, 6), 0, 0) })
         M.note(c, warn, "اللي أقدر أعمله من غير مصدر: الفهرس والبحث والتنقّل. اللي مش هعمله: أي نص شرعي بالتأليف.")
 
         val card = M.section(c, col, "الأبواب", com.daftari.app.ArCount.count(chapters.size.toLong(), "باب واحد", "بابان", "أبواب", "بابًا", com.daftari.app.U.arabicMode), "▤")
         chapters.forEachIndexed { n, title ->
             B4.hr(c, card, 5, 4)
             val r = B4.hrow(c).apply { setPadding(0, B4.dp(c, 8), 0, B4.dp(c, 8)); isClickable = true }
-            r.addView(B4.text(c, "${n + 1}. $title", 14f, B4.ink(c)), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            r.addView(B4.text(c, "${n + 1}. $title", 14f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             r.addView(B4.text(c, "محتاج مصدر", 10.5f, B4.gold(c), bold = true).apply {
-                background = B4.rounded(c, B4.soft(c)), 10); setPadding(B4.dp(c, 8), B4.dp(c, 4), B4.dp(c, 8), B4.dp(c, 4))
+                background = B4.rounded(c, B4.soft(c), 10); setPadding(B4.dp(c, 8), B4.dp(c, 4), B4.dp(c, 8), B4.dp(c, 4))
             })
             r.setOnClickListener {
                 AlertDialog.Builder(requireContext())

@@ -92,8 +92,8 @@ class Sys101 : Fragment() {
             gravity = Gravity.CENTER_HORIZONTAL
             layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { topMargin = B4.dp(c, 10) }
         }
-        v.addView(SysBShellView(c, id, B4.ink(c))), LinearLayout.LayoutParams(-1, B4.dp(c, 108)))
-        v.addView(B4.text(c, SysBShells.label(id), 10.5f, B4.muted(c))).apply {
+        v.addView(SysBShellView(c, id, B4.ink(c)), LinearLayout.LayoutParams(-1, B4.dp(c, 108)))
+        v.addView(B4.text(c, SysBShells.label(id), 10.5f, B4.muted(c)).apply {
             gravity = Gravity.CENTER; setPadding(0, B4.dp(c, 4), 0, 0)
         })
         return v
@@ -103,7 +103,7 @@ class Sys101 : Fragment() {
         val c = requireContext(); col.removeAllViews()
 
         val sub = SB.n(c, SysBShells.ids.size.toLong()) + " قشرة على هيكل واحد"
-        SB.banner(c, col, sub, B4.blue(c)))
+        SB.banner(c, col, sub, B4.blue(c))
 
         val s = S.section(c, col, "القشور", "إطار مزدوج · أربع وريدات · أيقونة الباب", "◧")
         var row = B4.hrow(c)
@@ -115,9 +115,9 @@ class Sys101 : Fragment() {
         if (i % 2 != 0) s.addView(row)
 
         val w = S.section(c, col, "المقاس", "نفس القشرة على عرضين", "▦")
-        val wide = SysBShellView(c, "quran", B4.ink(c)))
+        val wide = SysBShellView(c, "quran", B4.ink(c))
         w.addView(wide, LinearLayout.LayoutParams(-1, B4.dp(c, 150)))
-        val narrow = SysBShellView(c, "quran", B4.ink(c)))
+        val narrow = SysBShellView(c, "quran", B4.ink(c))
         w.addView(narrow, LinearLayout.LayoutParams(B4.dp(c, 140), B4.dp(c, 100)).apply { topMargin = B4.dp(c, 10) })
         S.note(c, w, "القشرة بتتحسب من العرض والارتفاع وقت الرسم (strokeWidth نسبة من العرض)، فمفيش سماكة بتغلظ على الشاشات الكبيرة.")
 

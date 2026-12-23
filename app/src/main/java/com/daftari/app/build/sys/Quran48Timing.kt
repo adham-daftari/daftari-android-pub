@@ -280,7 +280,7 @@ class Quran48Timing : Fragment() {
         } else {
             for ((n, ms) in starts) {
                 val r = B4.hrow(c)
-                r.addView(B4.text(c, "آية " + SA.d(c, n.toString()) + " · " + mmss(ms), 13f, B4.ink(c)), true))
+                r.addView(B4.text(c, "آية " + SA.d(c, n.toString()) + " · " + mmss(ms), 13f, B4.ink(c), true))
                 r.addView(B4.button(c, "عدّل", false) {
                     S.ask(c, "توقيت الآية " + SA.d(c, n.toString()), listOf("البداية بالمللي ثانية" to ms.toString()), setOf(0)) { v ->
                         starts[n] = S.num(v.getOrElse(0) { ms.toString() }).toLong(); lastAyah = n; save(); reload()

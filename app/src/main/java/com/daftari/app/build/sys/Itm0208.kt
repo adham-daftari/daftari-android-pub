@@ -48,13 +48,13 @@ class Itm0208 : Fragment() {
                 else -> "نائمة — ترجع بالرجوع"
             }
             val row = B4.hrow(c).apply { setPadding(0, B4.dp(c, 7), 0, B4.dp(c, 7)) }
-            row.addView(B4.text(c, deed, 13.5f, B4.ink(c)), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            row.addView(B4.text(c, deed, 13.5f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             row.addView(B4.pill(c, state, on = streak >= 1, small = true))
             s.addView(row)
             s.addView(B4.bar(c, (streak / 30f).coerceIn(0f, 1f), 5).apply {
                 layoutParams = LinearLayout.LayoutParams(-1, B4.dp(c, 5)).apply { bottomMargin = B4.dp(c, 4) }
             })
-            S.kv(c, s, "أيام متصلة", SA.d(c, streak.toString()), color = if (streak > 0) B4.ok(c) else B4.muted(c)))
+            S.kv(c, s, "أيام متصلة", SA.d(c, streak.toString()), color = if (streak > 0) B4.ok(c) else B4.muted(c))
             B4.hr(c, s, 0, 0)
         }
         s.addView(B4.button(c, "افتح الحديقة", filled = false) { SA.push(this, Itm0209()) }

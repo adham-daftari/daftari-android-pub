@@ -14,13 +14,13 @@ class Sys25 : Fragment() {
     private lateinit var col: LinearLayout
 
     private fun fillOf(c: android.content.Context, key: String): Int = when (key) {
-        "cream" -> B4.cream(c))
-        "soft" -> B4.soft(c))
-        "navy" -> B4.navy(c))
-        else -> B4.cream(c))
+        "cream" -> B4.cream(c)
+        "soft" -> B4.soft(c)
+        "navy" -> B4.navy(c)
+        else -> B4.cream(c)
     }
 
-    private fun inkOf(c: android.content.Context, key: String): Int = if (key == "navy") B4.cream(c)) else B4.ink(c))
+    private fun inkOf(c: android.content.Context, key: String): Int = if (key == "navy") B4.cream(c) else B4.ink(c)
 
     private fun reload() {
         val c = requireContext(); col.removeAllViews()
@@ -57,7 +57,7 @@ class Sys25 : Fragment() {
             }
             box.addView(B4.text(c, if (n == 0) "بطاقة تجريبية" else "بطاقة تانية", 15f, inkOf(c, fill), bold = true))
             box.addView(B4.text(c, "الشكل ده هو اللي هيتطبق على كروت الشاشات.", 11.5f,
-                if (fill == "navy") B4.onNavySoft(c) else B4.muted(c))).apply { setPadding(0, B4.dp(c, 4), 0, 0) })
+                if (fill == "navy") B4.onNavySoft(c) else B4.muted(c)).apply { setPadding(0, B4.dp(c, 4), 0, 0) })
             p.addView(box)
         }
         S.kv(c, p, "الاستدارة بالبكسل", SA.d(c, B4.dp(c, r).toString()) + " بكسل", bold = true)

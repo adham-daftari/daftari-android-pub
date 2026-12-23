@@ -86,8 +86,8 @@ class Quran02 : Fragment() {
                     orientation = LinearLayout.VERTICAL
                     layoutDirection = View.LAYOUT_DIRECTION_RTL
                 }
-                box2.addView(B4.text(c, o.optString("title"), 13.5f, B4.ink(c)), bold = true))
-                box2.addView(B4.text(c, o.optString("source"), 11f, B4.muted(c))))
+                box2.addView(B4.text(c, o.optString("title"), 13.5f, B4.ink(c), bold = true))
+                box2.addView(B4.text(c, o.optString("source"), 11f, B4.muted(c)))
                 h.addView(box2, LinearLayout.LayoutParams(0, -2, 1f))
                 h.addView(B4.text(c, "حذف", 11.5f, B4.bad(c), bold = true).apply {
                     isClickable = true
@@ -153,25 +153,25 @@ class Quran03 : Fragment() {
 
         all.reversed().forEach { o ->
             B4.hr(c, s, 6, 6)
-            s.addView(B4.text(c, o.optString("text"), 14f, B4.ink(c)), amiri = true).apply {
+            s.addView(B4.text(c, o.optString("text"), 14f, B4.ink(c), amiri = true).apply {
                 setPadding(0, B4.dp(c, 4), 0, B4.dp(c, 4))
             })
             s.addView(B4.text(c, o.optString("ref") + " · " + o.optString("ts"), 11f, B4.gold(c), bold = true))
             if (o.optString("note").isNotBlank())
-                s.addView(B4.text(c, o.optString("note"), 11.5f, B4.muted(c))).apply { setPadding(0, B4.dp(c, 3), 0, 0) })
+                s.addView(B4.text(c, o.optString("note"), 11.5f, B4.muted(c)).apply { setPadding(0, B4.dp(c, 3), 0, 0) })
             val acts = B4.hrow(c).apply { setPadding(0, B4.dp(c, 6), 0, 0) }
-            acts.addView(B4.text(c, "نسخ", 11.5f, B4.ink(c)), bold = true).apply {
-                background = B4.rounded(c, B4.soft(c)), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5))
+            acts.addView(B4.text(c, "نسخ", 11.5f, B4.ink(c), bold = true).apply {
+                background = B4.rounded(c, B4.soft(c), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5))
                 isClickable = true
                 setOnClickListener { Q2.copy(requireContext(), o.optString("text") + " — " + o.optString("ref")) }
             })
-            B4.addW(acts, B4.text(c, "مشاركة", 11.5f, B4.ink(c)), bold = true).apply {
-                background = B4.rounded(c, B4.soft(c)), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5))
+            B4.addW(acts, B4.text(c, "مشاركة", 11.5f, B4.ink(c), bold = true).apply {
+                background = B4.rounded(c, B4.soft(c), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5))
                 isClickable = true
                 setOnClickListener { Q2.share(requireContext(), "اقتباس", o.optString("text") + "\n" + o.optString("ref")) }
             }, 1f)
             B4.addW(acts, B4.text(c, "حذف", 11.5f, B4.bad(c), bold = true).apply {
-                background = B4.rounded(c, B4.soft(c)), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5))
+                background = B4.rounded(c, B4.soft(c), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5))
                 isClickable = true
                 setOnClickListener {
                     Q2.confirm(requireContext(), "تحذف الاقتباس؟") {
@@ -250,12 +250,12 @@ class Quran04 : Fragment() {
                 orientation = LinearLayout.VERTICAL
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
             }
-            box.addView(B4.text(c, o.optString("title"), 13.5f, B4.ink(c)), bold = true))
+            box.addView(B4.text(c, o.optString("title"), 13.5f, B4.ink(c), bold = true))
             val sub = ArrayList<String>()
             if (o.optString("when").isNotBlank()) sub.add(o.optString("when"))
             if (o.optString("amount").isNotBlank()) sub.add(Q.money(c, Q.num(o.optString("amount"))))
             if (o.optString("note").isNotBlank()) sub.add(o.optString("note"))
-            if (sub.isNotEmpty()) box.addView(B4.text(c, sub.joinToString(" · "), 11f, B4.muted(c))))
+            if (sub.isNotEmpty()) box.addView(B4.text(c, sub.joinToString(" · "), 11f, B4.muted(c)))
             r.addView(box, LinearLayout.LayoutParams(0, -2, 1f))
             r.addView(B4.text(c, if (o.optBoolean("done")) "تم" else "حذف", 11.5f,
                 if (o.optBoolean("done")) B4.ok(c) else B4.bad(c), bold = true).apply {
@@ -381,7 +381,7 @@ class Quran05 : Fragment() {
         all.reversed().take(10).forEach { o ->
             B4.hr(c, hist, 3, 3)
             B4.row(c, hist, o.optString("kind"), o.optString("day"),
-                B4.text(c, Q2.n(c, Q.num(o.optString("sec")).toLong() / 60) + " دقيقة", 12f, B4.ink(c)), bold = true))
+                B4.text(c, Q2.n(c, Q.num(o.optString("sec")).toLong() / 60) + " دقيقة", 12f, B4.ink(c), bold = true))
         }
         B4.footer(c, col, "المؤقت بيوقف لما تسيب الشاشة — الجلسة بتتحفظ بإنهاء صريح")
     }
@@ -460,8 +460,8 @@ class Quran10 : Fragment() {
                 orientation = LinearLayout.VERTICAL
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
             }
-            box.addView(B4.text(c, o.optString("front"), 13.5f, B4.ink(c)), bold = true))
-            box.addView(B4.text(c, o.optString("back"), 11.5f, B4.muted(c))))
+            box.addView(B4.text(c, o.optString("front"), 13.5f, B4.ink(c), bold = true))
+            box.addView(B4.text(c, o.optString("back"), 11.5f, B4.muted(c)))
             r.addView(box, LinearLayout.LayoutParams(0, -2, 1f))
             r.addView(B4.text(c, "حذف", 11.5f, B4.bad(c), bold = true).apply {
                 isClickable = true
@@ -596,7 +596,7 @@ class Quran13 : Fragment() {
         } else {
             val q = items[at]
             val card = Q.section(c, col, "السؤال", "سؤال " + Q2.n(c, at + 1) + " من " + Q2.c(c, items), "؟")
-            card.addView(B4.text(c, q.q, 16f, B4.ink(c)), bold = true).apply {
+            card.addView(B4.text(c, q.q, 16f, B4.ink(c), bold = true).apply {
                 setPadding(0, B4.dp(c, 8), 0, B4.dp(c, 8))
             })
             // ٢١ ديسمبر ٢٠٢٦ — عدّاد ظاهر: خيار «الوقت» كان في الإعدادات وما كانش بيتطبّق.
@@ -609,13 +609,13 @@ class Quran13 : Fragment() {
             q.opts.forEachIndexed { i, opt ->
                 val isOk = i == q.ok
                 val col2 = when {
-                    picked < 0 -> B4.ink(c))
+                    picked < 0 -> B4.ink(c)
                     isOk -> B4.ok(c)
                     i == picked -> B4.bad(c)
-                    else -> B4.muted(c))
+                    else -> B4.muted(c)
                 }
                 card.addView(B4.text(c, opt, 14f, col2, bold = isOk && picked >= 0).apply {
-                    background = B4.rounded(c, B4.soft(c)), 12)
+                    background = B4.rounded(c, B4.soft(c), 12)
                     setPadding(B4.dp(c, 12), B4.dp(c, 9), B4.dp(c, 12), B4.dp(c, 9))
                     isClickable = true
                     setOnClickListener {
@@ -664,7 +664,7 @@ class Quran13 : Fragment() {
         hist.reversed().take(8).forEach { o ->
             B4.hr(c, log, 3, 3)
             B4.row(c, log, o.optString("type"), o.optString("day"),
-                B4.text(c, Q2.n(c, o.optInt("right")) + "/" + Q2.n(c, o.optInt("total")), 12f, B4.ink(c)), bold = true))
+                B4.text(c, Q2.n(c, o.optInt("right")) + "/" + Q2.n(c, o.optInt("total")), 12f, B4.ink(c), bold = true))
         }
         B4.footer(c, col, "الأسئلة من بيانات المصحف أو من بنكك — والإجابة الصح معلَّمة بمصدرها")
     }
@@ -839,9 +839,9 @@ class Quran15 : Fragment() {
                 orientation = LinearLayout.VERTICAL
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
             }
-            box.addView(B4.text(c, o.optString("subject"), 13.5f, B4.ink(c)), bold = true))
+            box.addView(B4.text(c, o.optString("subject"), 13.5f, B4.ink(c), bold = true))
             box.addView(B4.text(c, days[o.optInt("day", 0).coerceIn(0, 6)] + " · " + o.optString("time") +
-                (if (o.optString("place").isNotBlank()) " · " + o.optString("place") else ""), 11f, B4.muted(c))))
+                (if (o.optString("place").isNotBlank()) " · " + o.optString("place") else ""), 11f, B4.muted(c)))
             r.addView(box, LinearLayout.LayoutParams(0, -2, 1f))
             r.addView(B4.text(c, "حذف", 11.5f, B4.bad(c), bold = true).apply {
                 isClickable = true
@@ -941,7 +941,7 @@ class Quran16 : Fragment() {
             B4.hr(c, grid, 3, 3)
             B4.row(c, grid, title, target,
                 B4.text(c, if (open) "مفتوح" else Q2.n(c, have) + "/" + Q2.n(c, need), 12f,
-                    if (open) B4.ok(c) else B4.muted(c)), bold = true))
+                    if (open) B4.ok(c) else B4.muted(c), bold = true))
             grid.addView(B4.bar(c, (have.toFloat() / need.toFloat()).coerceIn(0f, 1f), 5).apply {
                 layoutParams = LinearLayout.LayoutParams(-1, B4.dp(c, 5)).apply { topMargin = B4.dp(c, 4) }
             })
@@ -987,9 +987,9 @@ class Quran21 : Fragment() {
                 orientation = LinearLayout.VERTICAL
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
             }
-            box.addView(B4.text(c, o.optString("title"), 13.5f, B4.ink(c)), bold = true))
+            box.addView(B4.text(c, o.optString("title"), 13.5f, B4.ink(c), bold = true))
             if (o.optString("ref").isNotBlank()) box.addView(B4.text(c, o.optString("ref"), 11f, B4.gold(c)))
-            if (o.optString("note").isNotBlank()) box.addView(B4.text(c, o.optString("note"), 11f, B4.muted(c))))
+            if (o.optString("note").isNotBlank()) box.addView(B4.text(c, o.optString("note"), 11f, B4.muted(c)))
             r.addView(box, LinearLayout.LayoutParams(0, -2, 1f))
             r.addView(B4.text(c, "حذف", 11.5f, B4.bad(c), bold = true).apply {
                 isClickable = true

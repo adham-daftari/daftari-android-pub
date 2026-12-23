@@ -60,10 +60,10 @@ class Sys546 : Fragment() {
 
         val r = B4.card(c, col)
         B4.cardHead(c, r, "قواعد إلزامية", "لأي إضافة", "◇")
-        r.addView(B4.text(c, "· النوع content فقط — أي code مرفوض.", 12.5f, B4.ink(c))))
-        r.addView(B4.text(c, "· كل مدخل لازم مصدر، وإلا بيظهر معلَّم «غير موثّق».", 12.5f, B4.ink(c))))
-        r.addView(B4.text(c, "· مفيش وصول لبيانات المستخدم من الإضافة.", 12.5f, B4.ink(c))))
-        r.addView(B4.text(c, "· مفيش تحميل ملفات خارجية ولا شبكة من داخل الإضافة.", 12.5f, B4.ink(c))))
+        r.addView(B4.text(c, "· النوع content فقط — أي code مرفوض.", 12.5f, B4.ink(c)))
+        r.addView(B4.text(c, "· كل مدخل لازم مصدر، وإلا بيظهر معلَّم «غير موثّق».", 12.5f, B4.ink(c)))
+        r.addView(B4.text(c, "· مفيش وصول لبيانات المستخدم من الإضافة.", 12.5f, B4.ink(c)))
+        r.addView(B4.text(c, "· مفيش تحميل ملفات خارجية ولا شبكة من داخل الإضافة.", 12.5f, B4.ink(c)))
 
         col.addView(B4.button(c, "شارك التوثيق") {
             try {

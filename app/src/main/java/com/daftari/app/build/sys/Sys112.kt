@@ -51,7 +51,7 @@ class Sys112 : Fragment() {
         val r = report
 
         if (r == null) {
-            SB.banner(c, col, "اضغط «افحص» — الفحص بيقرا الحزمة المحلية ويعدّ المسارات المحروسة.", B4.muted(c)))
+            SB.banner(c, col, "اضغط «افحص» — الفحص بيقرا الحزمة المحلية ويعدّ المسارات المحروسة.", B4.muted(c))
         } else {
             val guarded = r.optInt("guarded", 0)
             val total = r.optInt("paths", 0)

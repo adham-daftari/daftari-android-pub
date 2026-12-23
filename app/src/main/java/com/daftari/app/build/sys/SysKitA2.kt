@@ -46,7 +46,7 @@ object S2 {
         e.setText(value)
         e.textSize = 14f
         e.layoutDirection = View.LAYOUT_DIRECTION_RTL
-        e.background = B4.rounded(c, B4.soft(c)), 12)
+        e.background = B4.rounded(c, B4.soft(c), 12)
         e.setPadding(B4.dp(c, 10), B4.dp(c, 8), B4.dp(c, 10), B4.dp(c, 8))
         e.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c2: Int) {}
@@ -78,17 +78,17 @@ object S2 {
     fun entryBadged(c: Context, col: LinearLayout, e: ContentEntry, onTap: (() -> Unit)? = null) {
         val card = B4.card(c, col)
         val head = B4.hrow(c)
-        if (e.title.isNotBlank()) head.addView(B4.text(c, e.title, 14.5f, B4.ink(c)), bold = true),
+        if (e.title.isNotBlank()) head.addView(B4.text(c, e.title, 14.5f, B4.ink(c), bold = true),
             LinearLayout.LayoutParams(0, -2, 1f))
         if (!trusted(e)) {
             head.addView(B4.pill(c, "غير موثّق", false, small = true), LinearLayout.LayoutParams(-2, -2))
         }
         card.addView(head)
-        if (e.body.isNotBlank()) card.addView(B4.text(c, e.body, 13f, B4.ink(c))).apply {
+        if (e.body.isNotBlank()) card.addView(B4.text(c, e.body, 13f, B4.ink(c)).apply {
             setPadding(0, B4.dp(c, 5), 0, 0)
         })
         card.addView(B4.text(c, if (e.source.isBlank()) "بلا مصدر" else "المصدر: " + e.source,
-            10.5f, if (e.source.isBlank()) B4.bad(c) else B4.muted(c))).apply { setPadding(0, B4.dp(c, 5), 0, 0) })
+            10.5f, if (e.source.isBlank()) B4.bad(c) else B4.muted(c)).apply { setPadding(0, B4.dp(c, 5), 0, 0) })
         if (onTap != null) {
             card.isClickable = true
             card.setOnClickListener { onTap() }
@@ -98,11 +98,11 @@ object S2 {
     /** كارت مدخل معتمد — المصدر بيتعرض مع النص دايمًا. */
     fun entry(c: Context, col: LinearLayout, e: ContentEntry, onTap: (() -> Unit)? = null) {
         val card = B4.card(c, col)
-        if (e.title.isNotBlank()) card.addView(B4.text(c, e.title, 14.5f, B4.ink(c)), bold = true))
-        if (e.body.isNotBlank()) card.addView(B4.text(c, e.body, 13f, B4.ink(c))).apply {
+        if (e.title.isNotBlank()) card.addView(B4.text(c, e.title, 14.5f, B4.ink(c), bold = true))
+        if (e.body.isNotBlank()) card.addView(B4.text(c, e.body, 13f, B4.ink(c)).apply {
             setPadding(0, B4.dp(c, 5), 0, 0)
         })
-        card.addView(B4.text(c, "المصدر: " + e.source + (if (e.grade.isBlank()) "" else " · " + e.grade), 10.5f, B4.muted(c))).apply {
+        card.addView(B4.text(c, "المصدر: " + e.source + (if (e.grade.isBlank()) "" else " · " + e.grade), 10.5f, B4.muted(c)).apply {
             setPadding(0, B4.dp(c, 5), 0, 0)
         })
         if (onTap != null) {
@@ -117,8 +117,8 @@ object S2 {
         val box = LinearLayout(c)
         box.orientation = LinearLayout.VERTICAL
         box.layoutDirection = View.LAYOUT_DIRECTION_RTL
-        box.addView(B4.text(c, title, 13.5f, B4.ink(c)), bold = true))
-        if (sub.isNotBlank()) box.addView(B4.text(c, sub, 10.5f, B4.muted(c))))
+        box.addView(B4.text(c, title, 13.5f, B4.ink(c), bold = true))
+        if (sub.isNotBlank()) box.addView(B4.text(c, sub, 10.5f, B4.muted(c)))
         row.addView(box, LinearLayout.LayoutParams(0, -2, 1f))
         row.addView(B4.toggle(c, on), LinearLayout.LayoutParams(-2, -2))
         row.isClickable = true
@@ -131,8 +131,8 @@ object S2 {
     fun barRow(c: Context, col: LinearLayout, label: String, value: String, ratio: Float) {
         val card = B4.card(c, col)
         val head = B4.hrow(c)
-        head.addView(B4.text(c, label, 12.5f, B4.ink(c))), LinearLayout.LayoutParams(0, -2, 1f))
-        head.addView(B4.text(c, value, 12.5f, B4.ink(c)), bold = true))
+        head.addView(B4.text(c, label, 12.5f, B4.ink(c)), LinearLayout.LayoutParams(0, -2, 1f))
+        head.addView(B4.text(c, value, 12.5f, B4.ink(c), bold = true))
         card.addView(head)
         card.addView(B4.bar(c, ratio), LinearLayout.LayoutParams(-1, B4.dp(c, 6)).apply { topMargin = B4.dp(c, 6) })
     }
@@ -169,13 +169,13 @@ object S2 {
     fun empty(c: Context, col: LinearLayout, what: String, asset: String) {
         val card = B4.card(c, col)
         card.addView(B4.text(c, "المحتوى محتاج مصدر", 14f, B4.bad(c), bold = true))
-        card.addView(B4.text(c, what + " مش منشور، لأن مفيش نص مدقَّق بمصدره.", 11.5f, B4.ink(c))).apply {
+        card.addView(B4.text(c, what + " مش منشور، لأن مفيش نص مدقَّق بمصدره.", 11.5f, B4.ink(c)).apply {
             setPadding(0, B4.dp(c, 4), 0, 0)
         })
         // ٢٠٢٦/١٢/٢٠ — اسم الملف الداخلي كان بيتطبع للمستخدم («المكان الجاهز: ملف letters»)
         // في ١١ نداء / ٨ شاشات. المستخدم مالوش دعوة باسم ملف جوه التطبيق: الاسم في اللوج بس.
         android.util.Log.e("CONTENT_EMPTY", "asset=" + asset + " what=" + what)
-        card.addView(B4.text(c, "المكان جاهز، وناقصه المحتوى المعتمد بمصدره — وينزل من غير تحديث التطبيق.", 10.5f, B4.muted(c))).apply {
+        card.addView(B4.text(c, "المكان جاهز، وناقصه المحتوى المعتمد بمصدره — وينزل من غير تحديث التطبيق.", 10.5f, B4.muted(c)).apply {
             setPadding(0, B4.dp(c, 6), 0, 0)
         })
         card.addView(B4.text(c, "المحتوى لسه مش موثّق", 11f, B4.bad(c), bold = true).apply { setPadding(0, B4.dp(c, 4), 0, 0) })

@@ -28,11 +28,11 @@ object SysBStates {
         val box = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(B4.dp(c, 12), B4.dp(c, 14), B4.dp(c, 12), B4.dp(c, 14))
-            background = B4.dashed(c, B4.soft(c)))
+            background = B4.dashed(c, B4.soft(c))
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 8) }
         }
-        box.addView(B4.text(c, what, 13f, B4.ink(c)), bold = true))
-        box.addView(B4.text(c, next, 11.5f, B4.muted(c))).apply { setPadding(0, B4.dp(c, 4), 0, 0) })
+        box.addView(B4.text(c, what, 13f, B4.ink(c), bold = true))
+        box.addView(B4.text(c, next, 11.5f, B4.muted(c)).apply { setPadding(0, B4.dp(c, 4), 0, 0) })
         card.addView(box)
     }
 
@@ -41,17 +41,17 @@ object SysBStates {
         val box = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(B4.dp(c, 12), B4.dp(c, 12), B4.dp(c, 12), B4.dp(c, 12))
-            background = B4.rounded(c, B4.soft(c)), 14, B4.bad(c), 1)
+            background = B4.rounded(c, B4.soft(c), 14, B4.bad(c), 1)
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 8) }
         }
         box.addView(B4.text(c, "ما تمّش: " + what, 12.5f, B4.bad(c), bold = true))
-        box.addView(B4.text(c, fix, 11.5f, B4.ink(c))).apply { setPadding(0, B4.dp(c, 4), 0, 0) })
+        box.addView(B4.text(c, fix, 11.5f, B4.ink(c)).apply { setPadding(0, B4.dp(c, 4), 0, 0) })
         card.addView(box)
     }
 
     /** حالة تحميل: سطر واحد + مفيش دوران لا نهائي. */
     fun loading(c: Context, card: LinearLayout, what: String): View {
-        val tv = B4.text(c, "بيحمّل: " + what + "…", 12f, B4.muted(c)))
+        val tv = B4.text(c, "بيحمّل: " + what + "…", 12f, B4.muted(c))
         tv.setPadding(0, B4.dp(c, 8), 0, B4.dp(c, 8))
         card.addView(tv)
         return tv

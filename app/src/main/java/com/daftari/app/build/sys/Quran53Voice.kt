@@ -49,7 +49,7 @@ class Quran53Voice : Fragment() {
         val c = requireContext(); col.removeAllViews()
 
         val s0 = S.section(c, col, "المساحة", "اسحب في أي اتجاه", "✋")
-        val area = B4.text(c, text(sura, ayah).ifBlank { "—" }, 18f, B4.ink(c)), false, true)
+        val area = B4.text(c, text(sura, ayah).ifBlank { "—" }, 18f, B4.ink(c), false, true)
         area.setPadding(B4.dp(c, 16), B4.dp(c, 40), B4.dp(c, 16), B4.dp(c, 40))
         area.contentDescription = label()
         area.isFocusable = true

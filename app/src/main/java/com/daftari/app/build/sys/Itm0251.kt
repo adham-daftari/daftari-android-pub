@@ -29,7 +29,7 @@ class Itm0251 : Fragment() {
         )
         roles.forEach { (role, desc) ->
             S.kv(c, s, role, "", bold = true, color = B4.gold(c))
-            s.addView(B4.text(c, desc, 12f, B4.muted(c))).apply { setPadding(0, 0, 0, B4.dp(c, 6)) })
+            s.addView(B4.text(c, desc, 12f, B4.muted(c)).apply { setPadding(0, 0, 0, B4.dp(c, 6)) })
             B4.hr(c, s, 0, 0)
         }
 

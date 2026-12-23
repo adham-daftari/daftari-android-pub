@@ -96,7 +96,7 @@ class Quran44Marks : Fragment() {
                 val ci = o.optInt("color", 0).coerceIn(0, 3)
                 val dot = B4.text(c, "■", 16f, Color.parseColor(colors[ci].second), true)
                 head.addView(dot)
-                head.addView(B4.text(c, QKit.suraName(sura) + " · آية " + SA.d(c, ayah.toString()), 13f, B4.ink(c)), true))
+                head.addView(B4.text(c, QKit.suraName(sura) + " · آية " + SA.d(c, ayah.toString()), 13f, B4.ink(c), true))
                 card.addView(head)
                 S.kv(c, card, "المدى", rangeText(sura, ayah, from, to))
                 val note = o.optString("note", "")
@@ -153,7 +153,7 @@ class Quran44Marks : Fragment() {
             val o = st.getJSONObject(i)
             val items = o.optJSONArray("items") ?: JSONArray()
             val r = B4.hrow(c)
-            r.addView(B4.text(c, o.optString("name") + " (" + SA.d(c, items.length().toString()) + ")", 13f, B4.ink(c)), true))
+            r.addView(B4.text(c, o.optString("name") + " (" + SA.d(c, items.length().toString()) + ")", 13f, B4.ink(c), true))
             r.addView(B4.button(c, "ضيف تظليل", false) {
                 if (all.length() == 0) { S.note(c, col, "مفيش تظليل يتضاف."); return@button }
                 val labels = (0 until all.length()).map { k ->

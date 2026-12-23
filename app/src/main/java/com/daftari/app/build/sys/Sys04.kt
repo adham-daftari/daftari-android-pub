@@ -70,7 +70,7 @@ object SysBPatterns {
             )
         )
     } catch (e: Throwable) {
-        android.graphics.drawable.ColorDrawable(B4.navy(c)))
+        android.graphics.drawable.ColorDrawable(B4.navy(c))
     }
 
     /**
@@ -113,9 +113,9 @@ object SysBPatterns {
     /** خلفية جاهزة لأي شاشة: الكحلي + النمط بالشدّة المختارة. */
     fun background(c: Context): android.graphics.drawable.Drawable {
         val a = alphaOf(level(c))
-        if (a == 0) return android.graphics.drawable.ColorDrawable(B4.navy(c)))
+        if (a == 0) return android.graphics.drawable.ColorDrawable(B4.navy(c))
         val layers = arrayOf(
-            android.graphics.drawable.ColorDrawable(B4.navy(c))),
+            android.graphics.drawable.ColorDrawable(B4.navy(c)),
             SysBPatternDrawable(saved(c), B4.gold(c), a)
         )
         return android.graphics.drawable.LayerDrawable(layers)
@@ -286,13 +286,13 @@ class Sys04 : Fragment() {
             val id = st[0]
             val card = B4.card(c, s, id == cur)
             val head = B4.hrow(c)
-            head.addView(B4.text(c, st[1], 14f, B4.ink(c)), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            head.addView(B4.text(c, st[1], 14f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             if (id == cur) head.addView(B4.pill(c, "مختار", true))
             card.addView(head)
-            card.addView(B4.text(c, st[2], 11.5f, B4.muted(c))))
+            card.addView(B4.text(c, st[2], 11.5f, B4.muted(c)))
             val pv = SysBPatternView(c, id, B4.gold(c), 90).apply {
                 layoutParams = LinearLayout.LayoutParams(-1, B4.dp(c, 78))
-                setBackgroundColor(B4.navy(c)))
+                setBackgroundColor(B4.navy(c))
                 setPadding(B4.dp(c, 4), B4.dp(c, 4), B4.dp(c, 4), B4.dp(c, 4))
             }
             card.addView(pv)

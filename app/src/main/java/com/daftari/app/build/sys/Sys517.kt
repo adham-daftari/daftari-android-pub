@@ -50,7 +50,7 @@ class Sys517 : Fragment() {
         for (m in masarif) {
             val row = B4.hrow(c)
             val p = if (plan == null) 0 else pctOf(plan, m)
-            row.addView(B4.text(c, m + " · " + S2.n(p) + "%", 12.5f, B4.ink(c))), LinearLayout.LayoutParams(0, -2, 1f))
+            row.addView(B4.text(c, m + " · " + S2.n(p) + "%", 12.5f, B4.ink(c)), LinearLayout.LayoutParams(0, -2, 1f))
             row.addView(B4.button(c, "عدّل", filled = false) {
                 S.ask(requireContext(), m, listOf("النسبة %" to p.toString()), setOf(0)) { v ->
                     val st = S.store(requireContext(), "s517")

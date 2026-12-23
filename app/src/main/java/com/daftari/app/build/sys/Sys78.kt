@@ -44,8 +44,8 @@ class Sys78 : Fragment() {
         for (e in samples) {
             val r = SysBErrors.arabic(e)
             B4.hr(c, s, 5, 4)
-            s.addView(B4.text(c, e.javaClass.simpleName, 12f, B4.ink(c)), bold = true))
-            s.addView(B4.text(c, r.first, 11.5f, B4.muted(c))).apply { setPadding(0, B4.dp(c, 2), 0, 0) })
+            s.addView(B4.text(c, e.javaClass.simpleName, 12f, B4.ink(c), bold = true))
+            s.addView(B4.text(c, r.first, 11.5f, B4.muted(c)).apply { setPadding(0, B4.dp(c, 2), 0, 0) })
             s.addView(B4.pill(c, if (r.second) "ينفع تعيد المحاولة" else "مش هينفع تعيد", r.second))
         }
 

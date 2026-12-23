@@ -151,7 +151,7 @@ class Sys84 : Fragment() {
         all.sortedByDescending { it.optInt("v", 0) }.forEach { o ->
             B4.hr(c, list, 6, 4)
             val head = B4.hrow(c)
-            head.addView(B4.text(c, "إصدار " + SB.n(c, o.optInt("v", 0).toLong()) + " — " + o.optString("name", ""), 13f, B4.ink(c)), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            head.addView(B4.text(c, "إصدار " + SB.n(c, o.optInt("v", 0).toLong()) + " — " + o.optString("name", ""), 13f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             head.addView(B4.pill(c, SB.stamp(o.optLong("at", 0L)), true))
             list.addView(head)
             SB.kv(c, list, "البصمة", o.optString("hash", "").take(16) + "…")

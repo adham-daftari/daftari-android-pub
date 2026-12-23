@@ -114,8 +114,8 @@ object Q2 {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        box.addView(B4.text(c, title, 13.5f, B4.ink(c)), bold = true))
-        if (sub.isNotBlank()) box.addView(B4.text(c, sub, 11f, B4.muted(c))).apply { setPadding(0, B4.dp(c, 2), 0, 0) })
+        box.addView(B4.text(c, title, 13.5f, B4.ink(c), bold = true))
+        if (sub.isNotBlank()) box.addView(B4.text(c, sub, 11f, B4.muted(c)).apply { setPadding(0, B4.dp(c, 2), 0, 0) })
         r.addView(box, LinearLayout.LayoutParams(0, -2, 1f))
         if (value.isNotBlank()) r.addView(B4.text(c, value, 12.5f, B4.gold(c), bold = true))
         card.addView(r)
@@ -144,7 +144,7 @@ object Q2 {
         val row = B4.hrow(c)
         for (i in 1..5) {
             val on = i <= value
-            row.addView(B4.text(c, if (on) "★" else "☆", 19f, if (on) B4.gold(c) else B4.muted(c))).apply {
+            row.addView(B4.text(c, if (on) "★" else "☆", 19f, if (on) B4.gold(c) else B4.muted(c)).apply {
                 isClickable = true
                 setPadding(B4.dp(c, 3), 0, B4.dp(c, 3), 0)
                 setOnClickListener { onPick(i) }
@@ -165,13 +165,13 @@ object Q2 {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
             }
-            col.addView(B4.text(c, n(c, v), 10f, B4.muted(c))).apply { gravity = Gravity.CENTER })
+            col.addView(B4.text(c, n(c, v), 10f, B4.muted(c)).apply { gravity = Gravity.CENTER })
             val h = (B4.dp(c, 62) * (v.toFloat() / max.toFloat())).toInt().coerceAtLeast(if (v > 0) B4.dp(c, 4) else 0)
             col.addView(View(c).apply {
                 setBackgroundColor(if (v > 0) B4.goldFill(c) else B4.line(c))
                 layoutParams = LinearLayout.LayoutParams(B4.dp(c, 18), h)
             })
-            if (i < labels.size) col.addView(B4.text(c, labels[i], 9.5f, B4.muted(c))).apply { gravity = Gravity.CENTER })
+            if (i < labels.size) col.addView(B4.text(c, labels[i], 9.5f, B4.muted(c)).apply { gravity = Gravity.CENTER })
             wrap.addView(col, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = B4.dp(c, 3) })
         }
         return wrap
@@ -277,11 +277,11 @@ object Q2 {
         }
         rows.forEachIndexed { i, r ->
             if (i > 0) B4.hr(c, card, 5, 5)
-            card.addView(B4.text(c, r.text, 14f, B4.ink(c)), amiri = true).apply {
+            card.addView(B4.text(c, r.text, 14f, B4.ink(c), amiri = true).apply {
                 setPadding(0, B4.dp(c, 4), 0, B4.dp(c, 4))
             })
             card.addView(B4.text(c, "المصدر: " + r.source + (if (r.grade.isNotBlank()) " · " + r.grade else ""), 11f, B4.gold(c), bold = true))
-            if (r.note.isNotBlank()) card.addView(B4.text(c, r.note, 11f, B4.muted(c))))
+            if (r.note.isNotBlank()) card.addView(B4.text(c, r.note, 11f, B4.muted(c)))
         }
     }
 

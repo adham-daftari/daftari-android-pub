@@ -45,10 +45,10 @@ class Sys284 : Fragment() {
 
         val how = B4.card(c, listHost)
         B4.cardHead(c, how, "بطاقة «كيف أجيب»", "إرشاد تواصل، مش حكم شرعي", "◇")
-        how.addView(B4.text(c, "1 · اسمع الشبهة كاملة قبل ما ترد.", 12f, B4.ink(c))))
-        how.addView(B4.text(c, "2 · اطلب الدليل اللي بنى عليه كلامه.", 12f, B4.ink(c))))
-        how.addView(B4.text(c, "3 · اعرض الرد بمصدره زي ما هو مكتوب، من غير زيادة.", 12f, B4.ink(c))))
-        how.addView(B4.text(c, "4 · لو مش متأكد قول «مش متأكد، أسأل وأرد عليك» — أقوى من اختراع رد.", 12f, B4.ink(c))))
+        how.addView(B4.text(c, "1 · اسمع الشبهة كاملة قبل ما ترد.", 12f, B4.ink(c)))
+        how.addView(B4.text(c, "2 · اطلب الدليل اللي بنى عليه كلامه.", 12f, B4.ink(c)))
+        how.addView(B4.text(c, "3 · اعرض الرد بمصدره زي ما هو مكتوب، من غير زيادة.", 12f, B4.ink(c)))
+        how.addView(B4.text(c, "4 · لو مش متأكد قول «مش متأكد، أسأل وأرد عليك» — أقوى من اختراع رد.", 12f, B4.ink(c)))
     }
 
     private fun reload() {

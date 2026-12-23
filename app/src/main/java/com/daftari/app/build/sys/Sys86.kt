@@ -77,7 +77,7 @@ class Sys86 : Fragment() {
         val tocSub = SB.n(c, guide.size.toLong()) + " قسم"
         val toc = S.section(c, col, "المحتويات", tocSub, "☰")
         guide.forEachIndexed { i, pair ->
-            toc.addView(B4.text(c, SB.n(c, (i + 1).toLong()) + ". " + pair.first, 12.5f, B4.ink(c))).apply {
+            toc.addView(B4.text(c, SB.n(c, (i + 1).toLong()) + ". " + pair.first, 12.5f, B4.ink(c)).apply {
                 setPadding(0, B4.dp(c, 3), 0, B4.dp(c, 3))
             })
         }
@@ -85,7 +85,7 @@ class Sys86 : Fragment() {
         guide.forEachIndexed { i, pair ->
             val card = S.section(c, col, pair.first, "", "◈")
             pair.second.forEach { p ->
-                card.addView(B4.text(c, "• " + p, 12f, B4.ink(c))).apply { setPadding(0, B4.dp(c, 4), 0, B4.dp(c, 4)) })
+                card.addView(B4.text(c, "• " + p, 12f, B4.ink(c)).apply { setPadding(0, B4.dp(c, 4), 0, B4.dp(c, 4)) })
             }
         }
 

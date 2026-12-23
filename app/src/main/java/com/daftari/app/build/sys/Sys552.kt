@@ -46,7 +46,7 @@ class Sys552 : Fragment() {
         B4.cardHead(c, log, "سجل الجلسة", "آخر سطور", "◇")
         val text = com.daftari.app.CrashGuard.readLog()
         if (text.isBlank()) S.empty(c, log, "السجل فاضي")
-        else log.addView(B4.text(c, text.takeLast(1200), 10.5f, B4.muted(c))))
+        else log.addView(B4.text(c, text.takeLast(1200), 10.5f, B4.muted(c)))
 
         col.addView(B4.button(c, "صدّر التقرير يدويًا") {
             try {

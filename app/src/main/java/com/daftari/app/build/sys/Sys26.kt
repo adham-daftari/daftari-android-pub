@@ -40,9 +40,9 @@ class Sys26 : Fragment() {
         cur.forEachIndexed { idx, key ->
             val name = sections.firstOrNull { it.first == key }?.second ?: key
             val row = B4.hrow(c).apply { setPadding(0, B4.dp(c, 6), 0, B4.dp(c, 6)) }
-            row.addView(B4.text(c, SA.d(c, (idx + 1).toString()) + ". " + name, 13f, B4.ink(c)), bold = true),
+            row.addView(B4.text(c, SA.d(c, (idx + 1).toString()) + ". " + name, 13f, B4.ink(c), bold = true),
                 LinearLayout.LayoutParams(0, -2, 1f))
-            row.addView(B4.text(c, "ثابت", 11f, B4.muted(c))))
+            row.addView(B4.text(c, "ثابت", 11f, B4.muted(c)))
             s.addView(row)
             B4.hr(c, s, 0, 0)
         }

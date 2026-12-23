@@ -92,7 +92,7 @@ class Itm243 : Fragment() {
             c, col,
             if (all.isEmpty()) "مفيش مادة مسجّلة. ضيف مادة عشان تبدأ تتابع حالتها."
             else "معتمدة فعلًا (باسم مراجع): " + SB.n(c, n.optInt("approvedReal", 0).toLong()) + " من " + SB.n(c, all.size.toLong()),
-            if (all.isEmpty()) B4.muted(c)) else B4.ok(c)
+            if (all.isEmpty()) B4.muted(c) else B4.ok(c)
         )
 
         val s = S.section(c, col, "إضافة مادة", "بتبدأ «مسودة»", "＋")
@@ -121,8 +121,8 @@ class Itm243 : Fragment() {
                 val h = S.section(c, col, "سجل التغييرات — " + o.optString("name", ""), SB.n(c, log.length().toLong()) + " تغيير", "☰")
                 for (i in log.length() - 1 downTo 0) {
                     val e = log.optJSONObject(i) ?: continue
-                    h.addView(B4.text(c, SB.stamp(e.optLong("at", 0L)) + " · " + e.optString("from", "") + " ← " + e.optString("to", ""), 11.5f, B4.ink(c)), bold = true))
-                    h.addView(B4.text(c, (if (e.optString("by", "").isBlank()) "بدون اسم" else e.optString("by", "")) + (if (e.optString("note", "").isBlank()) "" else " — " + e.optString("note", "")), 11f, B4.muted(c))))
+                    h.addView(B4.text(c, SB.stamp(e.optLong("at", 0L)) + " · " + e.optString("from", "") + " ← " + e.optString("to", ""), 11.5f, B4.ink(c), bold = true))
+                    h.addView(B4.text(c, (if (e.optString("by", "").isBlank()) "بدون اسم" else e.optString("by", "")) + (if (e.optString("note", "").isBlank()) "" else " — " + e.optString("note", "")), 11f, B4.muted(c)))
                 }
             }
             val acts = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 8) } }

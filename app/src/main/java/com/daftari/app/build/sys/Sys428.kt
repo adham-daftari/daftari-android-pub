@@ -40,10 +40,10 @@ class Sys428 : Fragment() {
 
         val card = B4.card(c, col)
         B4.cardHead(c, card, "الحرف", "اضغط «حرف تاني» للتنقّل", "◇")
-        val big = B4.text(c, letter.first, 96f, B4.ink(c)), bold = true)
+        val big = B4.text(c, letter.first, 96f, B4.ink(c), bold = true)
         big.gravity = android.view.Gravity.CENTER
         card.addView(big, LinearLayout.LayoutParams(-1, -2))
-        val nm = B4.text(c, letter.second, 20f, B4.muted(c)), bold = true)
+        val nm = B4.text(c, letter.second, 20f, B4.muted(c), bold = true)
         nm.gravity = android.view.Gravity.CENTER
         card.addView(nm, LinearLayout.LayoutParams(-1, -2))
         card.addView(B4.text(c, if (letter.third) "حرف شمسي" else "حرف قمري", 13f, B4.gold(c)).apply {

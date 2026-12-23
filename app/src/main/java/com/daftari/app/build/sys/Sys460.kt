@@ -63,9 +63,9 @@ class Sys460 : Fragment() {
         if (query.isNotBlank() && res.isEmpty()) S2.empty(c, listHost, "نتائج البحث", "narrators")
         for (r in res.take(25)) {
             val card = B4.card(c, listHost)
-            card.addView(B4.text(c, r.text.take(180), 12.5f, B4.ink(c))))
+            card.addView(B4.text(c, r.text.take(180), 12.5f, B4.ink(c)))
             card.addView(B4.text(c, "المصدر: " + r.book + " · " + r.bab + (if (r.num > 0) " · " + S2.n(r.num) else ""),
-                10.5f, B4.muted(c))))
+                10.5f, B4.muted(c)))
         }
     }
 

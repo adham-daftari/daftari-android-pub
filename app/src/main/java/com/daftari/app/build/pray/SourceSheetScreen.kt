@@ -41,29 +41,29 @@ class SourceSheetScreen : Fragment() {
 
         val head = B4.card(c, col, goldBorder = true)
         B4.cardHead(c, head, "مصدر النص", "من أين جاء، وكيف اتحقق", "؟")
-        if (title.isNotBlank()) head.addView(B4.text(c, title, 14f, B4.ink(c)), bold = true))
+        if (title.isNotBlank()) head.addView(B4.text(c, title, 14f, B4.ink(c), bold = true))
 
         val s1 = B4.card(c, col)
         B4.cardHead(c, s1, "المصدر", "الكتاب والباب والرقم", "▤")
         if (source.isNotBlank()) {
-            s1.addView(B4.text(c, source, 13.5f, B4.ink(c))).apply { setLineSpacing(0f, 1.5f) })
+            s1.addView(B4.text(c, source, 13.5f, B4.ink(c)).apply { setLineSpacing(0f, 1.5f) })
         } else {
             s1.addView(B4.text(c, "الحقل فاضي: النص ده مش متسجّل له مصدر.", 12.5f, B4.bad(c), bold = true))
         }
         if (grade.isNotBlank()) {
-            s1.addView(B4.text(c, "الدرجة: " + grade, 12.5f, B4.ink(c))).apply { setPadding(0, B4.dp(c, 6), 0, 0) })
+            s1.addView(B4.text(c, "الدرجة: " + grade, 12.5f, B4.ink(c)).apply { setPadding(0, B4.dp(c, 6), 0, 0) })
         }
 
         val s2 = B4.card(c, col)
         B4.cardHead(c, s2, "الاعتماد", "بيظهر في الشاشات ولا لأ", "◎")
         if (verified) {
             s2.addView(B4.text(c, "النص معتمد.", 13.5f, B4.ok(c), bold = true))
-            s2.addView(B4.text(c, "الشاشات بتعرض النصوص المعتمدة اللي مصدرها مش فاضي بس.", 11.5f, B4.muted(c))).apply {
+            s2.addView(B4.text(c, "الشاشات بتعرض النصوص المعتمدة اللي مصدرها مش فاضي بس.", 11.5f, B4.muted(c)).apply {
                 setPadding(0, B4.dp(c, 4), 0, 0)
             })
         } else {
             s2.addView(B4.text(c, "النص غير معتمد.", 13.5f, B4.bad(c), bold = true))
-            s2.addView(B4.text(c, "الحارس بيرمي أي مدخل غير معتمد قبل العرض، فالنص ده ما بيوصلش للشاشات أصلًا.", 11.5f, B4.muted(c))).apply {
+            s2.addView(B4.text(c, "الحارس بيرمي أي مدخل غير معتمد قبل العرض، فالنص ده ما بيوصلش للشاشات أصلًا.", 11.5f, B4.muted(c)).apply {
                 setPadding(0, B4.dp(c, 4), 0, 0)
             })
         }
@@ -86,13 +86,13 @@ class SourceSheetScreen : Fragment() {
             s4.addView(B4.text(c, "المصدر والدرجة والاعتماد موجودين.", 12.5f, B4.ok(c), bold = true))
         } else {
             s4.addView(B4.text(c, "ناقص: " + missing.joinToString(" · "), 12.5f, B4.bad(c), bold = true))
-            s4.addView(B4.text(c, "الشاشة ما بتملاش الناقص من عندها. الحقل الفاضي بيفضل فاضي لحد ما مصدره يوصل.", 11.5f, B4.muted(c))).apply {
+            s4.addView(B4.text(c, "الشاشة ما بتملاش الناقص من عندها. الحقل الفاضي بيفضل فاضي لحد ما مصدره يوصل.", 11.5f, B4.muted(c)).apply {
                 setPadding(0, B4.dp(c, 4), 0, 0)
             })
         }
 
         val s5 = B4.card(c, col)
-        s5.addView(B4.text(c, "المصادر العامة للتطبيق كلها في «عن النصوص».", 11.5f, B4.muted(c))))
+        s5.addView(B4.text(c, "المصادر العامة للتطبيق كلها في «عن النصوص».", 11.5f, B4.muted(c)))
         val btn = B4.button(c, "افتح «عن النصوص»", false) {
             val act = activity ?: return@button
             val f = try { com.daftari.app.ui.doors.Routes.open("TextsScreen") } catch (e: Throwable) { null }
@@ -141,7 +141,7 @@ class SourceSheetScreen : Fragment() {
         fun dot(c: Context, e: ContentEntry, onClick: () -> Unit): TextView =
             B4.text(c, "؟", 13f, B4.gold(c), bold = true).apply {
                 gravity = Gravity.CENTER
-                background = B4.rounded(c, B4.navy(c)), 11, B4.gold(c), 1)
+                background = B4.rounded(c, B4.navy(c), 11, B4.gold(c), 1)
                 isClickable = true
                 setOnClickListener { onClick() }
             }

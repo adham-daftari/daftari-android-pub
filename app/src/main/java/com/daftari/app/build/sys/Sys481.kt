@@ -74,7 +74,7 @@ class Sys481 : Fragment() {
             B4.cardHead(c, card, o.optString("key"), S2.n(words.size) + " كلمة", "◆")
             for (i in words.indices) {
                 val row = B4.hrow(c)
-                row.addView(B4.text(c, words[i] + "  " + S2.n(starts[i]) + "→" + S2.n(ends[i]) + " م.ث", 12.5f, B4.ink(c))),
+                row.addView(B4.text(c, words[i] + "  " + S2.n(starts[i]) + "→" + S2.n(ends[i]) + " م.ث", 12.5f, B4.ink(c)),
                     LinearLayout.LayoutParams(0, -2, 1f))
                 row.addView(B4.button(c, "عدّل", filled = false) {
                     S.ask(requireContext(), words[i],

@@ -85,7 +85,7 @@ class Sys135 : Fragment() {
         val c = requireContext(); col.removeAllViews()
 
         val line = SB.n(c, SysBGeo.list.size.toLong()) + " بلد · القبلة محسوبة · طريقة الحساب اجتهاد غير متحقق"
-        SB.banner(c, col, line, B4.blue(c)))
+        SB.banner(c, col, line, B4.blue(c))
 
         val flow = S.section(c, col, "أول ستين ثانية", "ثلاث خطوات بس", "⏱")
         S.note(c, flow, "1. اختر بلدك من الجدول — المدينة وطريقة الحساب بيتحددوا معاه.")

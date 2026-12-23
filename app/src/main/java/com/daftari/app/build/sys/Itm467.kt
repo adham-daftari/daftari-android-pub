@@ -79,7 +79,7 @@ class Itm467 : Fragment() {
         SB.banner(
             c, col,
             "المستوى: " + SysBGame.levels[lvl] + " · الوقت: " + (if (timer) "مفعّل" else "مقفول") + " · الصوت: " + sound,
-            B4.blue(c))
+            B4.blue(c)
         )
 
         val s = S.section(c, col, "المستوى", "بيغيّر عدد الأزواج والوقت", "◉")

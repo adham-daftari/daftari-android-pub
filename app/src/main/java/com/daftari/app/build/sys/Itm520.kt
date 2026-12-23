@@ -89,7 +89,7 @@ class Itm520 : Fragment() {
         if (note.isNotBlank()) SB.banner(c, col, note, B4.ok(c))
 
         val line = SB.n(c, all.size.toLong()) + " سجل · الملف على القرص مشفّر AES-GCM"
-        SB.banner(c, col, line, if (all.isEmpty()) B4.muted(c)) else B4.ok(c))
+        SB.banner(c, col, line, if (all.isEmpty()) B4.muted(c) else B4.ok(c))
 
         val s = S.section(c, col, "سجل جديد", "اسم صاحب الحق ومكان الوثيقة", "＋")
         SB.action(c, s, "أضف سجل", true) {
@@ -110,7 +110,7 @@ class Itm520 : Fragment() {
         all.forEach { o ->
             B4.hr(c, l, 6, 4)
             val head = B4.hrow(c)
-            head.addView(B4.text(c, o.optString("person", ""), 13f, B4.ink(c)), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            head.addView(B4.text(c, o.optString("person", ""), 13f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             head.addView(B4.pill(c, o.optString("type", ""), true))
             l.addView(head)
             SB.kv(c, l, "الوصف", o.optString("what", ""))

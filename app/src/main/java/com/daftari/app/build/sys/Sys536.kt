@@ -60,7 +60,7 @@ class Sys536 : Fragment() {
             B4.cardHead(c, card, o.optString("name"), "بعد " + anchor + " بـ" + S2.n(offset) + " دقيقة", "◆")
             S.kv(c, card, "الميعاد النهارده", hm(anchorMinutes(c, anchor, offset)), bold = true)
             S.kv(c, card, "الحالة", if (done(o)) "خلصت ✓" else "لسه", bold = true,
-                color = if (done(o)) B4.ok(c) else B4.muted(c)))
+                color = if (done(o)) B4.ok(c) else B4.muted(c))
             card.addView(B4.button(c, if (done(o)) "رجّعها" else "خلصتها") {
                 val set = o.optString("done", "").split(",").filter { it.isNotBlank() }.toMutableSet()
                 val today = java.time.LocalDate.now().toString()

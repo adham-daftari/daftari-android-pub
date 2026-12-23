@@ -40,7 +40,7 @@ class Quran39 : Fragment() {
         val totalMin = all.sumOf { Q.num(it.optString("seconds")) } / 60.0
 
         val s = Q.section(c, col, "المرآة", if (NoCameraMirror.available) "الكاميرا جاهزة" else "مش متاحة في النسخة دي", "◉")
-s.addView(B4.text(c, if (NoCameraMirror.available) "الكاميرا جاهزة." else "المرآة مش متاحة في النسخة دي. الجلسات بتتسجّل بإيدك من الأزرار تحت.", 12f, B4.muted(c))).apply {
+s.addView(B4.text(c, if (NoCameraMirror.available) "الكاميرا جاهزة." else "المرآة مش متاحة في النسخة دي. الجلسات بتتسجّل بإيدك من الأزرار تحت.", 12f, B4.muted(c)).apply {
             setPadding(0, B4.dp(c, 8), 0, B4.dp(c, 8))
         })
 
@@ -76,11 +76,11 @@ s.addView(B4.text(c, if (NoCameraMirror.available) "الكاميرا جاهزة.
             all.sortedByDescending { it.optString("date") }.take(20).forEach { o ->
                 B4.hr(c, l, 4, 4)
                 val h = B4.hrow(c)
-                h.addView(B4.text(c, o.optString("zone"), 13f, B4.ink(c)), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+                h.addView(B4.text(c, o.optString("zone"), 13f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
                 h.addView(B4.text(c, (Q.num(o.optString("seconds")) / 60.0).let { Q.fmt(c, "%.1f", it) } + " د · " + o.optString("date"),
-                    10.5f, B4.muted(c))))
+                    10.5f, B4.muted(c)))
                 l.addView(h)
-                if (o.optString("note").isNotBlank()) l.addView(B4.text(c, o.optString("note"), 11f, B4.muted(c))))
+                if (o.optString("note").isNotBlank()) l.addView(B4.text(c, o.optString("note"), 11f, B4.muted(c)))
                 h.setOnLongClickListener {
                     Q.confirm(requireContext(), "تحذف الجلسة؟") { st.remove(o.optString("id")); reload() }; true
                 }

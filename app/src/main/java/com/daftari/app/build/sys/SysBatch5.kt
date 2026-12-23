@@ -28,9 +28,9 @@ class Sys139 : Fragment() {
         val tries = p.getInt("s139_tries", 0)
 
         val s = S.section(c, col, "وضع الضيف", "قفل الخروج برمز", "◉")
-        S.kv(c, s, "الحالة", if (on) "مفعّل" else "مقفول", bold = true, color = if (on) B4.gold(c) else B4.muted(c)))
+        S.kv(c, s, "الحالة", if (on) "مفعّل" else "مقفول", bold = true, color = if (on) B4.gold(c) else B4.muted(c))
         S.kv(c, s, "رمز محفوظ", if (codeHash.isBlank()) "مفيش" else "نعم (بصمة SHA-256)", bold = true)
-        S.kv(c, s, "محاولات خروج فاشلة", com.daftari.app.U.digits(tries.toString()), bold = true, color = if (tries >= 5) B4.bad(c) else B4.muted(c)))
+        S.kv(c, s, "محاولات خروج فاشلة", com.daftari.app.U.digits(tries.toString()), bold = true, color = if (tries >= 5) B4.bad(c) else B4.muted(c))
         // التهدئة محفوظة في الـprefs (s139_lock_until) — فإعادة تشغيل التطبيق مش بترجّع المحاولات.
         val lockLeft = com.daftari.app.build.sys.GuestGate.lockedFor(c)
         if (lockLeft > 0L) {
@@ -77,7 +77,7 @@ class Sys139 : Fragment() {
         }
         val hid = S.section(c, col, "اللي بيتخبّى في وضع الضيف", "أقسام شخصية", "▦")
         listOf("البطاقات والحفظ", "الالتزامات والمصاريف", "دفتر النقوط والأمانات", "سجل السجدات").forEach {
-            hid.addView(B4.text(c, "· $it", 12f, B4.ink(c))).apply { setPadding(0, B4.dp(c, 4), 0, 0) })
+            hid.addView(B4.text(c, "· $it", 12f, B4.ink(c)).apply { setPadding(0, B4.dp(c, 4), 0, 0) })
         }
         S.note(c, hid, "الأقسام دي بتتقفل فعلًا: كل شاشة مش في قايمة وضع الضيف بتطلب الرمز في MainActivity.show(). البيانات مش بتتمسح — القفل على العبور بس.")
         B4.footer(c, col, "قفل خروج محلي ببصمة رمز — مش تشفير")
@@ -119,9 +119,9 @@ class Sys143 : Fragment() {
             B4.hr(c, l, 5, 4)
             val h = B4.hrow(c)
             h.addView(B4.text(c, o.optString("kind"), 12f, B4.gold(c), bold = true))
-            h.addView(B4.text(c, o.optString("date"), 10.5f, B4.muted(c))))
+            h.addView(B4.text(c, o.optString("date"), 10.5f, B4.muted(c)))
             l.addView(h)
-            l.addView(B4.text(c, o.optString("text").take(160), 12f, B4.ink(c))))
+            l.addView(B4.text(c, o.optString("text").take(160), 12f, B4.ink(c)))
             h.setOnLongClickListener { S.confirm(requireContext(), "تحذف العنصر؟") { st.remove(o.optString("id")); reload() }; true }
         }
         S.kv(c, l, "عدد النصوص", com.daftari.app.U.digits(all.count { it.optString("kind").startsWith("نص") }.toString()))
@@ -205,7 +205,7 @@ class Sys144 : Fragment() {
         all.take(30).forEach { o ->
             B4.hr(c, l, 4, 4)
             val keys = o.keys().asSequence().filter { it != "id" && it != "from" }.take(3).joinToString(" · ") { k -> k + ": " + o.optString(k) }
-            l.addView(B4.text(c, "[" + o.optString("from") + "] " + keys, 11.5f, B4.ink(c))))
+            l.addView(B4.text(c, "[" + o.optString("from") + "] " + keys, 11.5f, B4.ink(c)))
         }
         col.addView(B4.button(c, "مسح المستورد", filled = false) {
             S.confirm(requireContext(), "تمسح كل المستورد؟") { st.clear(); reload() }

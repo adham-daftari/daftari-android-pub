@@ -83,7 +83,7 @@ class Itm79 : Fragment() {
 
         val next = prayers.firstOrNull { it.third > now }
         val line = if (next == null) "خلصت مواقيت اليوم" else "الجاي: " + next.first + " " + next.second
-        SB.banner(c, col, line, B4.blue(c)))
+        SB.banner(c, col, line, B4.blue(c))
 
         val s = S.section(c, col, "الخط الزمني", "مواقيت + بنودك بالساعة", "▦")
         val rows = ArrayList<Triple<String, String, Int>>()
@@ -100,8 +100,8 @@ class Itm79 : Fragment() {
             B4.hr(c, s, 4, 4)
             val row = B4.hrow(c)
             val isNext = next != null && r.first == next.first
-            row.addView(B4.text(c, r.second, 12.5f, if (r.third <= now) B4.muted(c)) else B4.ink(c)), bold = true), LinearLayout.LayoutParams(B4.dp(c, 52), -2))
-            row.addView(B4.text(c, r.first, 12.5f, if (isNext) B4.gold(c) else B4.ink(c)), bold = isNext), LinearLayout.LayoutParams(0, -2, 1f))
+            row.addView(B4.text(c, r.second, 12.5f, if (r.third <= now) B4.muted(c) else B4.ink(c), bold = true), LinearLayout.LayoutParams(B4.dp(c, 52), -2))
+            row.addView(B4.text(c, r.first, 12.5f, if (isNext) B4.gold(c) else B4.ink(c), bold = isNext), LinearLayout.LayoutParams(0, -2, 1f))
             if (isNext) row.addView(B4.pill(c, "الجاي", true))
             if (r.third <= now) row.addView(B4.pill(c, "فات", false))
             s.addView(row)

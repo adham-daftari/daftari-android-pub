@@ -63,7 +63,7 @@ class Itm113 : Fragment() {
 
         val p = S.section(c, col, "السياسة", "القواعد الخمس", "⚖")
         rules.forEach { r ->
-            p.addView(B4.text(c, r, 12f, B4.ink(c))).apply { setPadding(0, B4.dp(c, 4), 0, B4.dp(c, 4)) })
+            p.addView(B4.text(c, r, 12f, B4.ink(c)).apply { setPadding(0, B4.dp(c, 4), 0, B4.dp(c, 4)) })
         }
 
         val rule = S.section(c, col, "القاعدة على أمثلة", "بلا كتابة في الجدول", "▤")
@@ -97,15 +97,15 @@ class Itm113 : Fragment() {
         if (warns.isEmpty()) S.empty(c, w, "مفيش تحذير مسجّل.")
         else {
             warns.take(10).forEach { o ->
-                w.addView(B4.text(c, SB.stamp(o.optLong("at", 0L)) + " · " + o.optString("file", ""), 11.5f, B4.ink(c)), bold = true))
-                w.addView(B4.text(c, o.optString("reason", ""), 11f, B4.muted(c))))
+                w.addView(B4.text(c, SB.stamp(o.optLong("at", 0L)) + " · " + o.optString("file", ""), 11.5f, B4.ink(c), bold = true))
+                w.addView(B4.text(c, o.optString("reason", ""), 11f, B4.muted(c)))
             }
             SB.action(c, w, "امسح التحذيرات", false) { SysBAudio.clearWarnings(c); reload() }
         }
 
         val f = S.section(c, col, "الميزات الصوتية الموجودة", "كل واحدة محتاجة تسأل البوابة قبل التشغيل", "☊")
         features.forEach { pair ->
-            SB.kv(c, f, pair.first, pair.second, B4.muted(c)))
+            SB.kv(c, f, pair.first, pair.second, B4.muted(c))
         }
         S.note(c, f, "الملفات دي ملك غيري — مش بعدّلها. البوابة موصولة في مواضع التشغيل التسعة.")
         B4.footer(c, col, "السياسة قبل الميزة — والقرار تلات حالات")

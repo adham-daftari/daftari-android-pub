@@ -40,9 +40,9 @@ object SysBDictate {
         return l?.firstOrNull()?.trim() ?: ""
     }
 
-    fun button(c: Context, onClick: () -> Unit): View = B4.text(c, "🎙", 16f, B4.ink(c))).apply {
+    fun button(c: Context, onClick: () -> Unit): View = B4.text(c, "🎙", 16f, B4.ink(c)).apply {
         setPadding(B4.dp(c, 8), B4.dp(c, 6), B4.dp(c, 8), B4.dp(c, 6))
-        background = B4.rounded(c, B4.soft(c)), 12)
+        background = B4.rounded(c, B4.soft(c), 12)
         setOnClickListener { onClick() }
         contentDescription = "إملاء صوتي"
     }
@@ -76,7 +76,7 @@ class Itm081 : Fragment() {
             hint = "اكتب هنا أو اضغط المايك"
             textSize = 15f
             setPadding(B4.dp(c, 10), B4.dp(c, 10), B4.dp(c, 10), B4.dp(c, 10))
-            background = B4.rounded(c, B4.soft(c)), 12)
+            background = B4.rounded(c, B4.soft(c), 12)
             layoutParams = LinearLayout.LayoutParams(-1, -2)
         }
         field = ed
@@ -86,7 +86,7 @@ class Itm081 : Fragment() {
             if (!avail) { last = "مفيش محرّك إملاء"; reload() }
             else try { launcher.launch(SysBDictate.intent()) } catch (e: Throwable) { last = "الإملاء مش متاح"; reload() }
         })
-        row.addView(B4.text(c, "اللغة: عربي · النتائج: 3", 11f, B4.muted(c))))
+        row.addView(B4.text(c, "اللغة: عربي · النتائج: 3", 11f, B4.muted(c)))
         s.addView(row)
 
         val r = S.section(c, col, "القواعد", "إزاي بيتطبق على الحقول", "⌘")

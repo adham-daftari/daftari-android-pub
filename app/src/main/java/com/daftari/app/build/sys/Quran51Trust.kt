@@ -54,7 +54,7 @@ class Quran51Trust : Fragment() {
 
         val s = S.section(c, col, "الصندوق", if (locked) "مقفول" else "فاضي", "🔒")
         S.kv(c, s, "الحالة", if (locked) "فيه أمانة مشفّرة" else "مفيش أمانة", bold = true,
-            color = if (locked) B4.ok(c) else B4.muted(c)))
+            color = if (locked) B4.ok(c) else B4.muted(c))
         if (locked) {
             S.kv(c, s, "عدد الأجزاء", SA.d(c, shares.split("\n").count { it.isNotBlank() }.toString()), bold = true)
             S.kv(c, s, "التشفير", "AES-GCM · مفتاح SHA-256 من كلمة القفل", bold = true)
@@ -106,7 +106,7 @@ class Quran51Trust : Fragment() {
             })
             val sh = S.section(c, col, "الأجزاء المحفوظة", "النسخة اللي في الجهاز", "▤")
             shares.split("\n").filter { it.isNotBlank() }.forEachIndexed { i, part ->
-                S.kv(c, sh, "جزء " + SA.d(c, (i + 1).toString()), part.take(24) + "…", color = B4.muted(c)))
+                S.kv(c, sh, "جزء " + SA.d(c, (i + 1).toString()), part.take(24) + "…", color = B4.muted(c))
             }
             sh.addView(B4.button(c, "امسح الصندوق والأجزاء", false) {
                 S.confirm(c, "ده هيمسح الأمانة المشفّرة والأجزاء من الجهاز نهائيًا. متأكد؟") {

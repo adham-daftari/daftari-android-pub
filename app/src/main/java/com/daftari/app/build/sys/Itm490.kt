@@ -120,7 +120,7 @@ class Itm490 : Fragment() {
         if (due.isEmpty()) S.empty(c, d, "مفيش موضع مستحق دلوقتي.")
         due.take(8).forEach { o ->
             B4.hr(c, d, 6, 4)
-            d.addView(B4.text(c, o.optString("sura", "") + " : " + SB.n(c, o.optInt("aya", 0).toLong()), 13f, B4.ink(c)), bold = true))
+            d.addView(B4.text(c, o.optString("sura", "") + " : " + SB.n(c, o.optInt("aya", 0).toLong()), 13f, B4.ink(c), bold = true))
             SB.kv(c, d, "المستوى", SysBHifz.levelNames[o.optInt("level", 0).coerceIn(0, 4)])
             val row = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 6) } }
             listOf("أعد" to 2, "صعب" to 3, "جيد" to 4, "متقن" to 5).forEach { pair ->
@@ -138,7 +138,7 @@ class Itm490 : Fragment() {
         all.forEach { o ->
             val lvl = SysBHifz.levelNames[o.optInt("level", 0).coerceIn(0, 4)]
             val isDue = o.optLong("due", 0L) <= now
-            SB.kv(c, l, o.optString("sura", "") + " : " + SB.n(c, o.optInt("aya", 0).toLong()), lvl + " · " + (if (isDue) "مستحق" else "بعد " + SB.n(c, ((o.optLong("due", 0L) - now) / 86400000L).toLong()) + " يوم"), if (isDue) B4.gold(c) else B4.muted(c)))  // counts-ok: مستوى ثم حالة — الرقم لوحده والكلمة في النص اللي بعده
+            SB.kv(c, l, o.optString("sura", "") + " : " + SB.n(c, o.optInt("aya", 0).toLong()), lvl + " · " + (if (isDue) "مستحق" else "بعد " + SB.n(c, ((o.optLong("due", 0L) - now) / 86400000L).toLong()) + " يوم"), if (isDue) B4.gold(c) else B4.muted(c))  // counts-ok: مستوى ثم حالة — الرقم لوحده والكلمة في النص اللي بعده
             SB.action(c, l, "حذف", false) { SysBHifz.remove(c, o.optString("id", "")); reload() }
         }
 

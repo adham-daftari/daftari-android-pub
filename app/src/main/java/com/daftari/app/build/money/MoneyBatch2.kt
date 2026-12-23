@@ -49,11 +49,11 @@ class Money13 : Fragment() {
             B4.hr(c, list, 6, 4)
             val head = B4.hrow(c)
             val dirIn = o.optString("dir") == "in"
-            head.addView(B4.text(c, (if (dirIn) "وارد · " else "صادر · ") + o.optString("person"), 14f, B4.ink(c)), bold = true),
+            head.addView(B4.text(c, (if (dirIn) "وارد · " else "صادر · ") + o.optString("person"), 14f, B4.ink(c), bold = true),
                 LinearLayout.LayoutParams(0, -2, 1f))
             head.addView(B4.text(c, M.money(c, M.num(o.optString("amount"))), 14f, if (dirIn) B4.ok(c) else B4.bad(c), bold = true))
             list.addView(head)
-            list.addView(B4.text(c, o.optString("occasion") + " · " + o.optString("date"), 11f, B4.muted(c))))
+            list.addView(B4.text(c, o.optString("occasion") + " · " + o.optString("date"), 11f, B4.muted(c)))
             head.setOnLongClickListener {
                 M.confirm(requireContext(), "تحذف القيد؟") { st.remove(o.optString("id")); reload() }; true
             }
@@ -154,10 +154,10 @@ class Money15 : Fragment() {
             val val0 = M.num(o.optString("qty")) * M.num(o.optString("cost"))
             B4.hr(c, inv, 4, 4)
             val head = B4.hrow(c)
-            head.addView(B4.text(c, o.optString("name"), 14f, B4.ink(c)), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
-            head.addView(B4.text(c, M.money(c, val0), 14f, B4.ink(c)), bold = true))
+            head.addView(B4.text(c, o.optString("name"), 14f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            head.addView(B4.text(c, M.money(c, val0), 14f, B4.ink(c), bold = true))
             inv.addView(head)
-            inv.addView(B4.text(c, o.optString("qty") + " × " + M.money(c, M.num(o.optString("cost"))), 11f, B4.muted(c))))
+            inv.addView(B4.text(c, o.optString("qty") + " × " + M.money(c, M.num(o.optString("cost"))), 11f, B4.muted(c)))
             head.setOnLongClickListener {
                 M.confirm(requireContext(), "تحذف «" + o.optString("name") + "»؟") { items.remove(o.optString("id")); reload() }; true
             }
@@ -187,13 +187,13 @@ class Money15 : Fragment() {
         M.kv(c, res, "الوعاء الزكوي", M.money(c, pool), bold = true)
         M.kv(c, res, "نصاب الفضة (595 جم × السعر)", M.money(c, nisab), bold = true)
         M.kv(c, res, "بلغ النصاب؟", if (silverGram > 0) (if (pool >= nisab) "نعم" else "لأ") else "حدّد سعر الفضة",
-            bold = true, color = if (silverGram > 0 && pool >= nisab) B4.ok(c) else B4.muted(c)))
+            bold = true, color = if (silverGram > 0 && pool >= nisab) B4.ok(c) else B4.muted(c))
         // بلوغ النصاب لوحده مش سبب وجوب: الزكاة بتلزم بعد حول قمري كامل. الشاشة كانت بتطلع
         // الرقم بمجرد بلوغ النصاب، والتحذير في نوته تحت — والمستخدم بياخد الرقم كأنه واجب عليه.
         val hawlSet = com.daftari.app.build.blk4.W.get(c, "m15_hawl", "")
         val hawl = hawlSet == "1"
         M.kv(c, res, "المال عدّى عليه حول قمري؟", if (hawlSet.isBlank()) "حدّد" else if (hawl) "نعم" else "لأ",
-            bold = true, color = if (hawl) B4.ok(c) else B4.muted(c)))
+            bold = true, color = if (hawl) B4.ok(c) else B4.muted(c))
         col.addView(B4.button(c, if (hawl) "الحول كمّل — اضغط لو لسه ما كملش" else "الحول ما كملش — اضغط لو كمّل", filled = false) {
             com.daftari.app.build.blk4.W.put(requireContext(), "m15_hawl", if (hawl) "0" else "1"); reload()
         })
@@ -201,7 +201,7 @@ class Money15 : Fragment() {
             silverGram <= 0 || pool < nisab -> "—"
             !hawl -> "لسه ما وجبتش — الحول ما كملش"
             else -> M.money(c, pool * 0.025)
-        }, bold = true, color = if (silverGram > 0 && pool >= nisab && hawl) B4.gold(c) else B4.muted(c)))
+        }, bold = true, color = if (silverGram > 0 && pool >= nisab && hawl) B4.gold(c) else B4.muted(c))
         M.note(c, res, "النصاب 595 جم فضة أو 85 جم ذهب، وقيمته تتحدد بسعر يوم الحول. الشاشة بتحسب على سعر الفضة اللي تدخله. والزكاة بتظهر بعد شرطين مع بعض: بلوغ النصاب، ومرور حول قمري على المال.")
         B4.footer(c, col, "تقدير حسابي للعرض — مش فتوى")
     }
@@ -241,9 +241,9 @@ class Money16 : Fragment() {
         items.forEach { s ->
             B4.hr(c, head, 4, 4)
             val r = B4.hrow(c).apply { setPadding(0, B4.dp(c, 8), 0, B4.dp(c, 8)); isClickable = true }
-            r.addView(B4.text(c, s, 13f, B4.ink(c))), LinearLayout.LayoutParams(0, -2, 1f))
+            r.addView(B4.text(c, s, 13f, B4.ink(c)), LinearLayout.LayoutParams(0, -2, 1f))
             r.addView(B4.text(c, if (s in checked) "☑" else "☐", 18f,
-                if (s in checked) B4.ok(c) else B4.muted(c))))
+                if (s in checked) B4.ok(c) else B4.muted(c)))
             r.setOnClickListener {
                 if (s in checked) st.list().filter { it.optString("item") == s }.forEach { st.remove(it.optString("id")) }
                 else st.add(JSONObject().put("item", s))
@@ -252,7 +252,7 @@ class Money16 : Fragment() {
             head.addView(r)
         }
         val gap = M.section(c, col, "البنود الشرعية", "محتاج مصدر", "⚖")
-        gap.addView(B4.text(c, "الشاشة دي قائمة تنظيم إجرائي بس: بنود العقد وشروطه الظاهرة. البنود اللي فيها حكم شرعي — الغرر، الشروط الفاسدة، الربا، الخيارات — مش مكتوبة هنا لأنها محتاجة مصدر فقهي معتمد ومراجعة من أهل العلم.", 11.5f, B4.ink(c))))
+        gap.addView(B4.text(c, "الشاشة دي قائمة تنظيم إجرائي بس: بنود العقد وشروطه الظاهرة. البنود اللي فيها حكم شرعي — الغرر، الشروط الفاسدة، الربا، الخيارات — مش مكتوبة هنا لأنها محتاجة مصدر فقهي معتمد ومراجعة من أهل العلم.", 11.5f, B4.ink(c)))
         M.note(c, gap, "البنود دي مش متاحة في النسخة دي.")
         col.addView(B4.button(c, "تصفير القائمة", filled = false) {
             M.confirm(requireContext(), "تصفّر كل العلامات؟") { st.clear(); reload() }

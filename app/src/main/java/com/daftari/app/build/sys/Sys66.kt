@@ -70,7 +70,7 @@ class Sys66 : Fragment() {
                 missN == 0 -> "كل المدخلات ليها كتاب ورقم — مفيش نسبة بلا مصدر."
                 else -> "في " + SB.n(c, missN.toLong()) + " مدخل بلا مصدر كامل — دول ما يتعرضوش."
             },
-            if (r == null) B4.muted(c)) else if (missN == 0) B4.ok(c) else B4.bad(c)
+            if (r == null) B4.muted(c) else if (missN == 0) B4.ok(c) else B4.bad(c)
         )
 
         val s = S.section(c, col, "الفحص", "كتاب + رقم لكل مدخل", "▤")

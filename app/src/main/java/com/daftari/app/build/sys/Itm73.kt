@@ -72,9 +72,9 @@ class Itm73 : Fragment() {
             val p = SysBLearn.progress(c, t)
             B4.hr(c, s, 4, 3)
             val row = B4.hrow(c)
-            row.addView(B4.text(c, t, 12.5f, B4.ink(c)), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            row.addView(B4.text(c, t, 12.5f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             val frac = if (p[1] == 0) "—" else SB.n(c, p[0].toLong()) + "/" + SB.n(c, p[1].toLong())
-            row.addView(B4.text(c, frac, 11.5f, B4.muted(c))))
+            row.addView(B4.text(c, frac, 11.5f, B4.muted(c)))
             s.addView(row)
             if (p[1] > 0) s.addView(B4.bar(c, p[0].toFloat() / p[1].toFloat(), 5))
         }
@@ -96,10 +96,10 @@ class Itm73 : Fragment() {
             val src = o.optString("source", "")
             B4.hr(c, list, 5, 4)
             val row = B4.hrow(c)
-            row.addView(B4.text(c, o.optString("title", ""), 12.5f, B4.ink(c)), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            row.addView(B4.text(c, o.optString("title", ""), 12.5f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             row.addView(B4.pill(c, if (isDone) "خلص" else "مفتوح", isDone))
             list.addView(row)
-            list.addView(B4.text(c, o.optString("topic", "") + " · " + (if (src.isBlank()) "بلا مصدر" else src), 10.5f, if (src.isBlank()) B4.bad(c) else B4.muted(c))))
+            list.addView(B4.text(c, o.optString("topic", "") + " · " + (if (src.isBlank()) "بلا مصدر" else src), 10.5f, if (src.isBlank()) B4.bad(c) else B4.muted(c)))
             val acts = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 6) } }
             acts.addView(B4.button(c, if (isDone) "رجّعه مفتوح" else "خلّصته", false) {
                 SysBLearn.toggle(c, o.optString("id", "")); reload()
@@ -112,7 +112,7 @@ class Itm73 : Fragment() {
 
         val t = S.section(c, col, "الاختبار", "على الدروس اللي خلصت وبمصدر", "◉")
         val ready = all.filter { it.optBoolean("done", false) && SysBLearn.hasSource(it) }
-        SB.kv(c, t, "دروس جاهزة للاختبار", SB.n(c, ready.size.toLong()), if (ready.isEmpty()) B4.muted(c)) else B4.ok(c))
+        SB.kv(c, t, "دروس جاهزة للاختبار", SB.n(c, ready.size.toLong()), if (ready.isEmpty()) B4.muted(c) else B4.ok(c))
         if (ready.isNotEmpty()) {
             val q = ready[(Math.random() * ready.size).toInt()]
             SB.action(c, t, "اسألني سؤال", false) {

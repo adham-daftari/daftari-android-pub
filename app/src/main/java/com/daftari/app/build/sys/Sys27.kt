@@ -21,10 +21,10 @@ class Sys27 : Fragment() {
 
         val s = S.section(c, col, "شريط الاختصارات", "حتى " + SA.d(c, max.toString()) + " اختصارات", "◈")
         S.kv(c, s, "المختار", SA.d(c, chosen.size.toString()) + " من " + SA.d(c, max.toString()),
-            bold = true, color = if (chosen.isEmpty()) B4.muted(c)) else B4.gold(c))
+            bold = true, color = if (chosen.isEmpty()) B4.muted(c) else B4.gold(c))
         chosen.forEachIndexed { idx, l ->
             val row = B4.hrow(c).apply { setPadding(0, B4.dp(c, 5), 0, B4.dp(c, 5)) }
-            row.addView(B4.text(c, SA.d(c, (idx + 1).toString()) + ". " + l, 13f, B4.ink(c)), bold = true),
+            row.addView(B4.text(c, SA.d(c, (idx + 1).toString()) + ". " + l, 13f, B4.ink(c), bold = true),
                 LinearLayout.LayoutParams(0, -2, 1f))
             // ما فيش ✕: الشريط ثابت، والاختيار اتشال.
 
@@ -36,7 +36,7 @@ class Sys27 : Fragment() {
         labels.forEach { l ->
             val on = l in chosen
             val row = B4.hrow(c).apply { setPadding(0, B4.dp(c, 7), 0, B4.dp(c, 7)) }
-            row.addView(B4.text(c, l, 13f, if (on) B4.ink(c)) else B4.muted(c)), bold = on),
+            row.addView(B4.text(c, l, 13f, if (on) B4.ink(c) else B4.muted(c), bold = on),
                 LinearLayout.LayoutParams(0, -2, 1f))
             row.addView(B4.pill(c, if (on) "في الشريط" else "متاح", on = on, small = true))
             pick.addView(row)

@@ -105,7 +105,7 @@ class Quran51Kaffara : Fragment() {
                 val e = cs.getJSONObject(i)
                 val r = B4.hrow(c)
                 r.addView(B4.pill(c, e.optString("country"), i == ci))
-                r.addView(B4.text(c, money(e.optString("meal")) + " " + e.optString("currency"), 13f, B4.ink(c)), true))
+                r.addView(B4.text(c, money(e.optString("meal")) + " " + e.optString("currency"), 13f, B4.ink(c), true))
                 if (i != ci) r.addView(B4.button(c, "خليه الحالي", false) {
                     for (j in 0 until cs.length()) cs.getJSONObject(j).put("current", j == i)
                     setCountries(cs); reload()
@@ -186,8 +186,8 @@ class Quran51Kaffara : Fragment() {
             for (i in lg.length() - 1 downTo 0) {
                 val e = lg.getJSONObject(i)
                 val r = B4.hrow(c)
-                r.addView(B4.text(c, e.optString("date") + " · " + e.optString("kind"), 12.5f, B4.ink(c)), true))
-                r.addView(B4.text(c, money(e.optString("amount")) + " " + e.optString("currency"), 12.5f, B4.muted(c))))
+                r.addView(B4.text(c, e.optString("date") + " · " + e.optString("kind"), 12.5f, B4.ink(c), true))
+                r.addView(B4.text(c, money(e.optString("amount")) + " " + e.optString("currency"), 12.5f, B4.muted(c)))
                 r.addView(B4.button(c, "حذف", false) { lg.remove(i); setLog(lg); reload() })
                 s3.addView(r)
                 val n = e.optString("note", "")

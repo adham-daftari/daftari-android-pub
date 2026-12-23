@@ -317,8 +317,8 @@ class Sys06 : Fragment() {
             gravity = Gravity.CENTER_HORIZONTAL
             layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { topMargin = B4.dp(c, 8) }
         }
-        v.addView(SysBIconView(c, id, B4.ink(c)), stroke.toFloat()), LinearLayout.LayoutParams(B4.dp(c, px), B4.dp(c, px)))
-        v.addView(B4.text(c, SysBIcons.label(id), 10f, B4.muted(c))).apply {
+        v.addView(SysBIconView(c, id, B4.ink(c), stroke.toFloat()), LinearLayout.LayoutParams(B4.dp(c, px), B4.dp(c, px)))
+        v.addView(B4.text(c, SysBIcons.label(id), 10f, B4.muted(c)).apply {
             gravity = Gravity.CENTER; setPadding(0, B4.dp(c, 4), 0, 0)
         })
         return v

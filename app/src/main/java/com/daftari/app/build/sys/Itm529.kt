@@ -83,13 +83,13 @@ class Itm529 : Fragment() {
             setText(text)
             textSize = 15f
             setPadding(B4.dp(c, 10), B4.dp(c, 10), B4.dp(c, 10), B4.dp(c, 10))
-            background = B4.rounded(c, B4.soft(c)), 12)
+            background = B4.rounded(c, B4.soft(c), 12)
             layoutParams = LinearLayout.LayoutParams(-1, -2)
         }
         s.addView(ed)
         SB.action(c, s, "حوّل", true) { text = ed.text.toString(); reload() }
         val out = SysBBraille.toBraille(text)
-        s.addView(B4.text(c, out, 26f, B4.ink(c))).apply { setPadding(0, B4.dp(c, 10), 0, 0) })
+        s.addView(B4.text(c, out, 26f, B4.ink(c)).apply { setPadding(0, B4.dp(c, 10), 0, 0) })
         val cov = SysBBraille.coverage()
         SB.kv(c, s, "حروف في الجدول", SB.n(c, cov.first.toLong()) + " من " + SB.n(c, cov.second.toLong()))
         SB.kv(c, s, "عدد الخلايا", SB.n(c, out.length.toLong()))

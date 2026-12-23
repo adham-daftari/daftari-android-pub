@@ -27,7 +27,7 @@ class Itm351 : Fragment() {
         val digits = false
 
         val head = SB.n(c, SysBLang.totalKeys().toLong())
-        SB.banner(c, col, "مفاتيح الواجهة المعروفة: " + head + " — والعربي والإنجليزي بس هما اللي مكتوبين.", B4.blue(c)))
+        SB.banner(c, col, "مفاتيح الواجهة المعروفة: " + head + " — والعربي والإنجليزي بس هما اللي مكتوبين.", B4.blue(c))
 
         val s = S.section(c, col, "اللغات", "8 لغات · اتجاهها · حالة ترجمتها", "⌂")
         B4.tableHead(c, s, listOf("اللغة", "الاتجاه", "مترجم", "الحالة"))

@@ -70,7 +70,7 @@ class Sys476 : Fragment() {
         val s = S.section(c, col, "قالب حقيبة JSON", "استيراد من ملف · تصدير قالب", "◈")
         S.kv(c, s, "شكل الملف", "name + items[{t}]", bold = true)
         S.kv(c, s, "آخر محاولة", if (lastMsg.isBlank()) "لا شيء" else lastMsg, bold = true,
-            color = if (lastMsg.startsWith("اتضافت")) B4.ok(c) else B4.muted(c)))
+            color = if (lastMsg.startsWith("اتضافت")) B4.ok(c) else B4.muted(c))
 
         val imp = B4.card(c, col)
         B4.cardHead(c, imp, "استيراد", "ملف JSON من جهازك", "◇")
@@ -83,7 +83,7 @@ class Sys476 : Fragment() {
         val exp = B4.card(c, col)
         B4.cardHead(c, exp, "قالب فاضي", "انسخه واملأه", "◇")
         val tpl = "{\n  \"name\": \"اسم المناسبة\",\n  \"source\": \"مصدر القالب (اختياري)\",\n  \"items\": [\n    { \"t\": \"الخطوة الأولى\" },\n    { \"t\": \"الخطوة التانية\" }\n  ]\n}"
-        exp.addView(B4.text(c, tpl, 11.5f, B4.ink(c))))
+        exp.addView(B4.text(c, tpl, 11.5f, B4.ink(c)))
         exp.addView(B4.button(c, "شارك القالب", filled = false) {
             try {
                 val i = android.content.Intent(android.content.Intent.ACTION_SEND)

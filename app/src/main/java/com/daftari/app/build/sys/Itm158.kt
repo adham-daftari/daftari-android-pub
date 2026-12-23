@@ -147,7 +147,7 @@ class Itm158 : Fragment() {
         }
         s.addView(sk)
         SB.kv(c, s, "المستوى الحالي", SB.n(c, SysBPlay.volume(c).toLong()) + " من 100")
-        SB.kv(c, s, "اللي شغال دلوقتي", if (SysBPlay.isPlaying()) SysBPlay.current else "مفيش", if (SysBPlay.isPlaying()) B4.ok(c) else B4.muted(c)))
+        SB.kv(c, s, "اللي شغال دلوقتي", if (SysBPlay.isPlaying()) SysBPlay.current else "مفيش", if (SysBPlay.isPlaying()) B4.ok(c) else B4.muted(c))
         SB.action(c, s, "وقّف كل حاجة", false) { SysBPlay.stop(); note = "اتوقف"; reload() }
 
         val q = S.section(c, col, "الملفات", "الترخيص قبل التشغيل", "▤")
@@ -161,10 +161,10 @@ class Itm158 : Fragment() {
                 val d = SysBAudio.decide(c, name)
                 val card = B4.card(c, q, false)
                 val head = B4.hrow(c)
-                head.addView(B4.text(c, name, 13f, B4.ink(c)), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+                head.addView(B4.text(c, name, 13f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
                 head.addView(B4.pill(c, if (d.allowed) "مسموح" else "ممنوع", d.allowed))
                 card.addView(head)
-                card.addView(B4.text(c, d.reason, 11f, B4.muted(c))))
+                card.addView(B4.text(c, d.reason, 11f, B4.muted(c)))
                 val local = SysBPlay.resolve(c, name)
                 val where = if (local != null) "ملف المستخدم المحلي" else if (SysBPlay.inAssets(c, name)) "الأصول" else "الملف مش موجود"
                 SB.kv(c, card, "المكان", where, if (local != null || SysBPlay.inAssets(c, name)) B4.ok(c) else B4.bad(c))

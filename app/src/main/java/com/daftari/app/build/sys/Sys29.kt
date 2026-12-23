@@ -29,12 +29,12 @@ class Sys29 : Fragment() {
             val box = LinearLayout(c).apply {
                 orientation = LinearLayout.VERTICAL
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
-                background = B4.rounded(c, B4.cream(c)), 18, B4.line(c))
+                background = B4.rounded(c, B4.cream(c), 18, B4.line(c))
                 setPadding(B4.dp(c, inner), B4.dp(c, inner), B4.dp(c, inner), B4.dp(c, inner))
                 layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, gap) }
             }
-            box.addView(B4.text(c, "عنصر " + SA.d(c, (n + 1).toString()), 14f, B4.ink(c)), bold = true))
-            box.addView(B4.text(c, "سطر توضيحي جوه العنصر", 11.5f, B4.muted(c))).apply {
+            box.addView(B4.text(c, "عنصر " + SA.d(c, (n + 1).toString()), 14f, B4.ink(c), bold = true))
+            box.addView(B4.text(c, "سطر توضيحي جوه العنصر", 11.5f, B4.muted(c)).apply {
                 setPadding(0, B4.dp(c, 4), 0, 0)
             })
             p.addView(box)
