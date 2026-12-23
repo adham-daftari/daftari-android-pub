@@ -139,7 +139,16 @@ object LibraryCatalogLoader {
                 // المقيس: ٢٤ كتاب عندهم `file` و٨ عندهم `_file` — يعني ٢٤ كتاب كانوا بيتقروا
                 // كأنهم «مش في الحزمة»: التصنيف يفضل «قيد التجهيز» ومتنهم موجود، والقارئ
                 // مايلاقيش ملفه. بنقرا الاتنين، والـ`_file` الأول زي ما كان.
-                val file = o.optString("_file").ifBlank { o.optString("file") }
+                // ٢٣ ديسمبر ٢٠٢٦ — **`_file` الأول كان بيكسر ٨ كتب.** التمانية القدامى عندهم
+                // `_file` بيشاور على ملف Shamela `.json` مش في الحزمة، و`file` بيشاور على
+                // المتن الحقيقي. القراءة `_file` الأول معناها `textExists=false`، فالتصنيف
+                // «قيد التجهيز» والقارئ يفتح على «فهرس 0». المقيس في جولة اللقطات
+                // (`51276717759`): `usd` · `nasikh` · `tafsir` · `shamail` · `qisas` ·
+                // `cuyun` · `qudsi` كلهم طلعوا «فهرس | 0».
+                // القاعدة: **الملف اللي موجود فعلًا** هو اللي يتقرا — `file` الأول، وبعده
+                // `_file`، والاتنين بيتأكدوا من الحزمة قبل الاختيار.
+                val wanted = listOf(o.optString("file"), o.optString("_file")).filter { it.isNotBlank() }
+                val file = wanted.firstOrNull { textExists(ctx, it) } ?: wanted.firstOrNull().orEmpty()
                 books.add(
                     CatalogBook(
                         id = id,
