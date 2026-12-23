@@ -1,0 +1,7 @@
+12-23 11:08:27.585  2442  2442 E BODY_NAMES: count=51 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 11:08:27.627  2442  2442 I READER_ID: not_indexed bookId=1681_bukhari title=صحيح البخاري - ط السلطانية index_built=0 boot=NotStarted
+12-23 11:08:27.627  2442  2442 I READER_TITLE: bookId=1681_bukhari title=صحيح البخاري - ط السلطانية total=0
+12-23 11:08:27.627  2442  2442 I READER_DIRECT: bookId=1681_bukhari file=1681_bukhari.001.jsonl title=صحيح البخاري - ط السلطانية
+12-23 11:08:27.791  2442  2481 I READER_DIRECT_TOTAL: bookId=1681_bukhari file=1681_bukhari.001.jsonl lines=11148
+12-23 11:08:28.335  2442  2442 I READER_FIRST: bookId=1681_bukhari first_text_ms=708 drawn=39 mode=direct
+12-23 11:08:28.335  2442  2442 I READER_DIRECT_WINDOW: bookId=1681_bukhari drawn=39 offset=40
