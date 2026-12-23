@@ -33,6 +33,7 @@ object Routes {
         "PlayerFragment" to "مشغل التلاوة",
         "HifzFragment" to "الحفظ والمراجعة",
         "TasmeeScreen" to "تسميع يدوي",
+        "TasmeeVoiceScreen" to "سمّع بالصوت",
         "F01KidsMode" to "وضع الأطفال",
         "PathsScreen" to "المسارات",
         "KhatmaFragment" to "خطة الختمة",
@@ -623,6 +624,7 @@ object Routes {
             "PlayerFragment" -> com.daftari.app.quran.PlayerFragment()
             "HifzFragment" -> com.daftari.app.hifz.PracticeScreen.open(0)
             "TasmeeScreen" -> com.daftari.app.tasmee.TasmeeScreen()
+            "TasmeeVoiceScreen" -> com.daftari.app.tasmee.TasmeeVoiceScreen()
             "F01KidsMode" -> com.daftari.app.blk2.family.F01KidsMode()
             "PathsScreen" -> com.daftari.app.library.PathsScreen.make("doaa")
             "KhatmaFragment" -> com.daftari.app.hifz.PracticeScreen.open(2)
