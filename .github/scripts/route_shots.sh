@@ -299,6 +299,16 @@ fi
 # على النص الصغير، وخانة التاب اللي فيها لون الصفحة حوالين المربّع) — بوابة بتصرخ كده
 # بتتشال. بيتطبع كل جولة لحد ما الدقة تتحسن.
 python3 tools/verify/text_contrast.py "$OUT" 2>&1 | tee -a "$OUT/VERDICT.txt" || true
+# ٢٣ ديسمبر ٢٠٢٦ — **آية بلا تشكيل = فشل.** شاشة التسميع كانت بتعرض نسخة المحاذاة
+# المنطبَّعة بدل نص المصحف. الفحص من الشجرة نفسها (الحركات بتبان في `text`)، فمفيش رن زيادة.
+if QURAN_DB=app/src/main/assets/quran.db python3 tools/verify/tashkeel_guard.py "$OUT" --enforce > /tmp/tashkeel.out 2>&1; then
+  cat /tmp/tashkeel.out | tee -a "$OUT/VERDICT.txt"
+  echo "TASHKEEL_GATE=PASS"
+else
+  cat /tmp/tashkeel.out | tee -a "$OUT/VERDICT.txt"
+  echo "TASHKEEL_GATE=FAIL"
+  exit 1
+fi
 python3 tools/verify/shard_gate.py "$OUT" || exit 1
 [ "$fails" -eq 0 ] || exit 1
 exit 0
