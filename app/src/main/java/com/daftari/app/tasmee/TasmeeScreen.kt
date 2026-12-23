@@ -266,7 +266,7 @@ class TasmeeScreen : Fragment() {
      * ٢٣ ديسمبر ٢٠٢٦ — **كلمات الآية زي ما هي في القاعدة، بالتشكيل.**
      *
      * كان بيرجّع `ReciteAlign.words(text)`، وهي **منطبَّعة للمحاذاة** (`normalize` بتشيل
-     * `\u064B..\u065F` وعلامات الوقف)، فالشاشة كانت بتعرض آية **بلا حركات** والنص في
+     * U+064B..U+065F وعلامات الوقف)، فالشاشة كانت بتعرض آية **بلا حركات** والنص في
      * `quran.db` فيه حركات. المحاذاة بتطبّع بنفسها جوّه `ReciteAlign`، فمش محتاجة نسخة
      * منطبَّعة هنا. ودي قاعدة صاحب المشروع: تشكيل كامل على الآيات.
      */
@@ -274,13 +274,13 @@ class TasmeeScreen : Fragment() {
         val text = try { QuranDb.ayahs(ctxRef, sura).firstOrNull { it.first == ayah }?.second ?: "" } catch (e: Throwable) {
             CrashGuard.log(e); ""
         }
-        // دليل بالحرف في اللوج: النص اللي بيتحط في `TextView` بالـ`\u` بتاعه.
+        // دليل بالحرف في اللوج: النص اللي بيتحط في `TextView` بأكواد U+ بتاعته.
         android.util.Log.i("DAFTARI_TASMEE", "TASMEE_AYAH sura=" + sura + " ayah=" + ayah +
             " chars=" + text.length + " text=" + esc(text))
         return text.split(' ').map { it.trim() }.filter { it.isNotBlank() }
     }
 
-    /** النص بأكواد `\u` عشان الحركات تبان في اللوج مش تختفي في المحرّر. */
+    /** النص بأكواد U+ عشان الحركات تبان في اللوج مش تختفي في المحرّر. */
     private fun esc(s: String): String {
         val sb = StringBuilder()
         for (c in s) {
