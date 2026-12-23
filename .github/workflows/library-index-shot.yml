@@ -20,6 +20,12 @@ on:
         default: '30'
 
 
+# ٢٣ ديسمبر ٢٠٢٦ — **نفس طابور الإموليتور الواحد.** `cancel-in-progress: false` معناه
+# تتصطف بدل ما تتلغي: جولة واحدة على الجهاز في المرة، ومفيش جولة بتقطع اللي قبلها.
+concurrency:
+  group: emulator-5554
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
