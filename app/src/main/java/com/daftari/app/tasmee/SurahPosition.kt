@@ -75,7 +75,9 @@ object SurahPosition {
     }
 
     private const val BASMALA_WORDS = 4
-    private val BASMALA = "بسماللهالرحمنالرحيم"
+    // لازم تتطبّع بنفس `normalize` — ضغط الحروف المكررة بيخلّي «الله» → «اله»،
+    // فمقارنة بنص مكتوب بالإيد ما كانتش هتطابق أبدًا.
+    private val BASMALA: String = normalize("بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ")
 
     /** أطوال الحروف المطبَّعة لكل آية، بالترتيب. */
     private fun ayahLengths(ayahs: List<String>): IntArray = IntArray(ayahs.size) { normalize(ayahs[it]).length }
