@@ -11,14 +11,35 @@ LIST="${ROUTES:?ROUTES فاضي — ابعت أسماء المسارات مفص�
 # ٢١ ديسمبر ٢٠٢٦ — تقسيم على إيموليتورز متوازية: كل واحد بياخد مساراته هو.
 # SHARD من ٠، وSHARDS عدد الأجزاء. الترتيب محفوظ فالتجميع بعد كده بسيط.
 SHARD="${SHARD:-0}"; SHARDS="${SHARDS:-1}"
-if [ "$SHARDS" -gt 1 ]; then
-  KEEP=""; i=0
-  for r in $LIST; do
-    if [ $((i % SHARDS)) -eq "$SHARD" ]; then KEEP="$KEEP $r"; fi
-    i=$((i+1))
-  done
-  LIST="$KEEP"
+
+# ٢٣ ديسمبر ٢٠٢٦ — **كل الشاشات بالطلب.** `ROUTES=ALL` بيقرا كل معرّف في `Routes.open`
+# من الشجرة نفسها (مش قايمة مكتوبة بالإيد)، وبيترقّم قبل التقسيم عشان الرقم يبقى واحد
+# مهما اتقسمت على إيموليتورز.
+if [ "$LIST" = "ALL" ]; then
+  LIST=$(python3 - "$W/app/src/main/java/com/daftari/app/ui/doors/Routes.kt" <<'PYALL'
+import re,sys
+src=open(sys.argv[1],encoding='utf-8').read()
+body=src.split('fun open',1)[1] if 'fun open' in src else src
+ids=[]
+for m in re.finditer(r'"([A-Za-z0-9_]+)"\s*->', body):
+    if m.group(1) not in ids: ids.append(m.group(1))
+print(' '.join(ids))
+PYALL
+)
+  echo "ROUTES_ALL=$(echo $LIST | wc -w) من Routes.open"
 fi
+
+# زوج (رقم، مسار) — الرقم ثابت من القايمة الكاملة.
+PAIRS=""; gi=0
+for r in $LIST; do PAIRS="$PAIRS $(printf '%03d' "$gi")|$r"; gi=$((gi+1)); done
+TOTAL_ROUTES=$gi
+KEEP=""
+for pr in $PAIRS; do
+  idx="${pr%%|*}"
+  if [ "$SHARDS" -le 1 ] || [ $((10#$idx % SHARDS)) -eq "$SHARD" ]; then KEEP="$KEEP $pr"; fi
+done
+LIST="$KEEP"
+: > "$OUT/failed.txt"
 echo "SHARD=$SHARD/$SHARDS ROUTES=$(echo $LIST | wc -w)"
 TAG="${TAG:-routes}"
 
@@ -59,7 +80,8 @@ PY
 adb shell pm grant com.daftari.app android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
 
 fails=0
-for route in $LIST; do
+for pr in $LIST; do
+  IDX="${pr%%|*}"; route="${pr#*|}"
   # ٢٢ ديسمبر ٢٠٢٦ — **شاشة مش ليها مسار: `TAP:<نص>`.**
   # `LibraryCatsScreen` (شبكة المكتبة بالكروت) مش في `Routes.open`، وبتتفتح بس
   # بالضغط على كارت «تصنيفات المكتبة» جوه `LibraryFragment`. فبدل ما نخترع مسار
@@ -138,14 +160,15 @@ for route in $LIST; do
   # `lib2-BooksN:20.png`، و`upload-artifact` بيرفض النقطتين (قيد أنظمة الملفات)،
   # فالجوب فشل بعد ما الصور اتصوّرت. الاسم بيتنضّف، والمسار الأصلي بيفضل في الـVERDICT.
   SAFE=$(printf '%s' "$route" | tr ':' '-')
+  NAME="$IDX-$SAFE"
   # ٢٣ ديسمبر ٢٠٢٦ — **القارئ بيفتح على «الفهرس لسه ما بدأش» في أول ١٠ ثواني.**
   # `LibraryBoot` بيبني فهرس ٦٦ ألف سجل في الخلفية، و`LibBook:` بيفتح القارئ مباشرة.
   # اللقطة كانت بتاخد لحظة البناء فتسجّل شاشة فاضية. بنستنى لحد ١٨٠ ثانية وبنصوّر
   # أول ما الشجرة تتغيّر، وبنحفظ اللوج (`READER_STATE`/`READER_ID`) عشان الحالة تبان بالحرف.
   if [ "${route#LibBook:}" != "$route" ]; then
     for k in $(seq 0 17); do
-      dump_ui "$OUT/$TAG-$SAFE-poll$k.xml"
-      T=$(texts_of "$OUT/$TAG-$SAFE-poll$k.xml")
+      dump_ui "$OUT/$NAME-poll$k.xml"
+      T=$(texts_of "$OUT/$NAME-poll$k.xml")
       echo "READER_POLL k=$k texts=$(printf '%s' "$T" | cut -c1-160)"
       case "$T" in
         *"لسه ما بدأش"*|*"بيتبني"*|*"استنى لحظة"*) sleep 10; continue;;
@@ -154,13 +177,17 @@ for route in $LIST; do
       break
     done
   fi
-  adb logcat -d 2>/dev/null | grep -E 'READER_STATE|READER_ID|READER_TITLE|READER_FIRST|READER_WINDOW|READER_EMPTY_WINDOW|READER_DIRECT|BODY_NAMES|LIBRARY_BOOT|DAFTARI_SOUND' | tail -20 > "$OUT/$TAG-$SAFE-log.txt"
-  adb exec-out screencap -p > "$OUT/$TAG-$SAFE.png"
-  dump_ui "$OUT/$TAG-$SAFE.xml"
-  TXT=$(texts_of "$OUT/$TAG-$SAFE.xml")
+  adb logcat -d 2>/dev/null | grep -E 'READER_STATE|READER_ID|READER_TITLE|READER_FIRST|READER_WINDOW|READER_EMPTY_WINDOW|READER_DIRECT|BODY_NAMES|LIBRARY_BOOT|DAFTARI_SOUND' | tail -20 > "$OUT/$NAME-log.txt"
+  adb exec-out screencap -p > "$OUT/$NAME.png"
+  dump_ui "$OUT/$NAME.xml"
+  TXT=$(texts_of "$OUT/$NAME.xml")
   # الشاشة الفاضية بتفضل شجرة من غير أي نص؛ الشاشة اللي فيها رسالة بتختلف عن كده.
   if [ -z "$TXT" ]; then
     echo "VERDICT $route EMPTY — مفيش ولا نص في الشجرة" | tee -a "$OUT/VERDICT.txt"; fails=$((fails+1))
+    # ٢٣ ديسمبر ٢٠٢٦ — الصورة الفاضية مش دليل على شاشة. بتتسجّل باسمها وسببها في failed.txt
+    # وبتتشال من المخرجات، عشان محدش يبعت للمستخدم صورة فاضية ويقول دي الشاشة.
+    echo "$NAME  EMPTY — مفيش ولا نص في شجرة الواجهة بعد ١٠ ثواني" >> "$OUT/failed.txt"
+    rm -f "$OUT/$NAME.png"
   else
     echo "VERDICT $route TEXTS=[$TXT]" | tee -a "$OUT/VERDICT.txt"
   fi
