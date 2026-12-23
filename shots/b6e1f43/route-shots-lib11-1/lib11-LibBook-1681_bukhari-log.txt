@@ -1,0 +1,6 @@
+12-23 04:44:12.523  2362  2362 E BODY_NAMES: count=30 first=10495_hilyat-al-awliya.001.jsonl,11820_hidaya.001.jsonl,12031_sifat-al-safwa.001.jsonl
+12-23 04:44:12.547  2362  2362 E READER_ID: not_indexed bookId=1681_bukhari title=
+12-23 04:44:12.547  2362  2362 E READER_TITLE: bookId=1681_bukhari title= total=0
+12-23 04:44:12.559  2362  2362 E READER_DIRECT: bookId=1681_bukhari file=1681_bukhari.001.jsonl title=صحيح البخاري - ط السلطانية
+12-23 04:44:14.378  2362  2362 E READER_FIRST: bookId=1681_bukhari first_text_ms=1803 drawn=39 mode=direct
+12-23 04:44:14.378  2362  2362 E READER_DIRECT_WINDOW: bookId=1681_bukhari drawn=39 offset=40
