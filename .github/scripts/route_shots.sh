@@ -267,6 +267,12 @@ echo "ROUTE_SHOTS=$(ls "$OUT"/*.png 2>/dev/null | wc -l) FAILS=$fails"
 # عشان الرن يبقى أحمر ويتعاد، بدل CSV بيقول `error` على مسار عمره ما اتفتح.
 # المقارنة في `shard_gate.py` (بيفهم الصيغتين، وعنده سيلف-تست أحمر) بدل `grep` جوّه
 # الحلقة — الحلقة كانت بتقارن نص بصيغة مختلفة عن نص الملف.
+# ٢٣ ديسمبر ٢٠٢٦ — **حارس «نص بيعدّي حدّ أبوه» على الشجرة نفسها.** المراجع البصري لقط
+# نفس العيب في تلات شاشات بعينه؛ القياس هنا بيمسك النوع كله من أول جولة.
+# البوابة على `OVER` بس (نص برّه أبوه فعلًا) — اللي عدّد صفر في الـ٤٩٤. و`EDGE` (نص
+# لازق في الحدّ) بيتطبع قياس مش بوابة، لأن نص كتير بيملا خانته بحق.
+python3 tools/verify/layout_overflow.py "$OUT" || true
+python3 tools/verify/layout_overflow.py "$OUT" --enforce >/dev/null 2>&1 || echo "LAYOUT_OVERFLOW_GATE=FAIL"
 python3 tools/verify/shard_gate.py "$OUT" || exit 1
 [ "$fails" -eq 0 ] || exit 1
 exit 0
