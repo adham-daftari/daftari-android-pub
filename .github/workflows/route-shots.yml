@@ -216,6 +216,7 @@ jobs:
             route-shots/*.txt
             route-shots/VERDICT.txt
             route-shots/failed.txt
+            route-shots/coverage-register.csv
 
       # ٢٢ ديسمبر ٢٠٢٦ — **اللقطات تتشال على فرع `shots` كمان، مش artifact بس.**
       # المراجع فتح `shots/be9f599` ومالقاش غير المصحف: مسارات الجولة (١٠ مسارات)

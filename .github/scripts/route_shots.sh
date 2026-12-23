@@ -224,6 +224,10 @@ for pr in $LIST; do
     echo "VERDICT $route TEXTS=[$TXT]" | tee -a "$OUT/VERDICT.txt"
   fi
 done
+# ٢٣ ديسمبر ٢٠٢٦ — **سجل التغطية من نفس الجولة، مش تقرير تاني.**
+# كل مسار في `Routes.open` بسطر: route_id · file · in_routes · shot · verdict · notes.
+# المسار اللي لقطته فشلت بيبقى `shot=fail` و`verdict=unknown` — مش «متحقق».
+python3 tools/verify/coverage_register.py "$OUT" 2>&1 | tee -a "$OUT/VERDICT.txt"
 echo "ROUTE_SHOTS=$(ls "$OUT"/*.png 2>/dev/null | wc -l) FAILS=$fails"
 [ "$fails" -eq 0 ] || exit 1
 exit 0
