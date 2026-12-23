@@ -196,9 +196,12 @@ class BookReaderFragment : Fragment() {
                 // المباشر `bookRecordCount` بيرجّع صفر (الفهرس لسه بيتبني)، والصفر الكاذب
                 // مرفوض. فالعدد الكلي = عدد أسطر الملف، بيتعدّ مرة واحدة في الخلفية.
                 val f = cb.file
+                // سياق التطبيق بيتاخد قبل الثريد: القارئ ممكن يتفصل (تدوير الشاشة) قبل ما العدّ يخلص،
+                // و`requireContext()` على ثريد خلفي بعد الفصل بيرمي.
+                val appCtx = ctx.applicationContext
                 Thread({
                     val n = try {
-                        requireContext().assets.open("library/books/" + f)
+                        appCtx.assets.open("library/books/" + f)
                             .bufferedReader(Charsets.UTF_8).use { r ->
                                 var c = 0
                                 while (r.readLine() != null) c++
