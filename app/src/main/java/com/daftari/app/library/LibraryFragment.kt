@@ -107,6 +107,13 @@ class LibraryFragment : Fragment() {
             override fun onTextChanged(a: CharSequence?, x: Int, y: Int, z: Int) {}
         })
         searchCard.addView(et); root.addView(searchCard)
+        // ٢٣ ديسمبر ٢٠٢٦ — **مسار فحص للبحث:** `--es q "<كلمة>"` بيحط الاستعلام في الحقل
+        // وبيشغّل البحث زي ما المستخدم كتبه. القياس على الجهاز محتاج كلمة عربية حقيقية،
+        // و`adb shell input text` مش بيكتب عربي — فالطلب بيدخل من الـintent.
+        try {
+            val pre = activity?.intent?.getStringExtra("q") ?: ""
+            if (pre.isNotBlank()) et.post { try { et.setText(pre); et.setSelection(pre.length) } catch (e: Throwable) { CrashGuard.log(e) } }
+        } catch (e: Throwable) { CrashGuard.log(e) }
         LibraryBoot.start(requireContext()) { view?.post { render() } }
         box = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }
         root.addView(box); render()
@@ -158,6 +165,10 @@ class LibraryFragment : Fragment() {
                 is LibraryBoot.State.Ready -> {
                     val store = LibraryBoot.open(requireContext())
                     val hits = store.search(query, 30, LibraryBoot.bodyReader(requireContext()))
+                    // ٢٣ ديسمبر ٢٠٢٦ — الرقم في اللوج: عدد النتايج وأول كتاب وموضعه،
+                    // عشان «البحث شغال» تبقى مقيسة مش مُدّعاة.
+                    android.util.Log.i("LIB_SEARCH", "q=" + query + " hits=" + hits.size +
+                        " first=" + (hits.firstOrNull()?.let { it.bookTitle + "#" + it.recordNumber } ?: "-"))
                     if (hits.isEmpty()) bx.addView(txt("لا نتائج في " + com.daftari.app.U.digits("${st.books}") + " كتاب", 13f, R.color.muted))
                     for (h in hits) bx.addView(card().apply {
                         // ٢٠ ديسمبر ٢٠٢٦ — النتيجة كانت بتوعد بمقتطف ومفيش طريق توصله.
