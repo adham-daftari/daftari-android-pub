@@ -1,0 +1,4 @@
+mId='adhan_vibrate', mName=اهتزاز فقط, mDescription=, mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null
+mId='adhan_play', mName=تشغيل الأذان, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound
+mId='adhan_silent', mName=صامت, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null
+mId='adhan_vibrate', mName=اهتزاز فقط, mDescription=, mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null

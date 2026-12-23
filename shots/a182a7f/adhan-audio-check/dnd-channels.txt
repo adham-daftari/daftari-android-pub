@@ -1,0 +1,4 @@
+mId='adhan_full', mName=أذان كامل, mDescription=hasDescription , mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=android.resource://com.daftari.app/2131820545
+mId='adhan_silent', mName=صامت, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null
+mId='adhan_vibrate', mName=اهتزاز فقط, mDescription=, mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null
+mId='adhan_short', mName=إشعار قصير, mDescription=hasDescription , mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=android.resource://com.daftari.app/2131820546

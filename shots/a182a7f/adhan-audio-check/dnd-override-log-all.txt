@@ -1,0 +1,50 @@
+12-23 05:33:26.764  2328  2328 I DAFTARI_ADHAN: swap=4 main_ms=1 bytes=8294400 ready_bytes=0 at_ms=36566 prefetched=true
+12-23 05:33:26.798  2328  2360 I DAFTARI_ADHAN: decode slot=5 ms=34
+06-21 19:30:13.540  3048  3048 I DAFTARI_ADHAN: schedtest at=+6s
+06-21 19:30:19.555  3048  3048 I DAFTARI_ADHAN: service_start accepted=true err=[none] — مش دليل صوت؛ الدليل ADHAN_PLAY
+06-21 19:30:19.561  3048  3048 I DAFTARI_ADHAN: decide prayer=المغرب mayRing=true ringer=2 filter=1 override=false channels=true reason=[] choice=default
+06-21 19:30:19.561  3048  3048 I DAFTARI_ADHAN: file=/data/user/0/com.daftari.app/files/adhan_builtin/prophet.ogg
+06-21 19:30:19.638  3048  3048 I ADHAN_PLAY: path=prophet.ogg state=started dur=186553
+06-21 19:30:19.868  3048  3048 I DAFTARI_ADHAN: screen_start prayer=المغرب duration_ms=186553
+06-21 19:30:20.183  3048  3154 I DAFTARI_ADHAN: decode slot=0 ms=23
+06-21 19:30:20.184  3048  3048 I DAFTARI_ADHAN: slot=0 decode_ms=23 main_ms=0 bytes=4147200 size=1080x2211
+06-21 19:30:20.572  3048  3154 I DAFTARI_ADHAN: decode slot=1 ms=387
+06-21 19:30:29.250  3048  3048 I DAFTARI_ADHAN: swap=1 main_ms=1 bytes=8294400 ready_bytes=0 at_ms=9092 prefetched=true
+06-21 19:30:29.600  3048  3154 I DAFTARI_ADHAN: decode slot=2 ms=290
+06-21 19:30:38.379  3048  3048 I DAFTARI_ADHAN: swap=2 main_ms=1 bytes=8294400 ready_bytes=0 at_ms=18221 prefetched=true
+06-21 19:30:38.613  3048  3154 I DAFTARI_ADHAN: decode slot=3 ms=233
+06-21 19:30:49.471  3218  3218 I DAFTARI_ADHAN: schedtest at=+6s
+06-21 19:30:55.478  3218  3218 I DAFTARI_ADHAN: service_start accepted=true err=[none] — مش دليل صوت؛ الدليل ADHAN_PLAY
+06-21 19:30:55.483  3218  3218 I DAFTARI_ADHAN: decide prayer=المغرب mayRing=true ringer=2 filter=1 override=false channels=true reason=[] choice=default
+06-21 19:30:55.483  3218  3218 I DAFTARI_ADHAN: file=/data/user/0/com.daftari.app/files/adhan_builtin/prophet.ogg
+06-21 19:30:55.526  3218  3218 I ADHAN_PLAY: path=prophet.ogg state=started dur=186553
+06-21 19:30:55.750  3218  3218 I DAFTARI_ADHAN: screen_start prayer=المغرب duration_ms=186553
+06-21 19:30:56.202  3218  3317 I DAFTARI_ADHAN: decode slot=0 ms=212
+06-21 19:30:56.202  3218  3218 I DAFTARI_ADHAN: slot=0 decode_ms=212 main_ms=0 bytes=4147200 size=1080x2211
+06-21 19:30:56.492  3218  3317 I DAFTARI_ADHAN: decode slot=1 ms=289
+06-21 19:31:05.377  3218  3218 I DAFTARI_ADHAN: swap=1 main_ms=1 bytes=8294400 ready_bytes=0 at_ms=9394 prefetched=true
+06-21 19:31:05.463  3218  3317 I DAFTARI_ADHAN: decode slot=2 ms=59
+06-21 19:31:14.479  3218  3218 I DAFTARI_ADHAN: swap=2 main_ms=0 bytes=8294400 ready_bytes=0 at_ms=18496 prefetched=true
+06-21 19:31:15.080  3218  3317 I DAFTARI_ADHAN: decode slot=3 ms=600
+06-21 19:31:26.835  3377  3377 I DAFTARI_ADHAN: schedtest at=+6s
+06-21 19:31:32.842  3377  3377 I DAFTARI_ADHAN: service_start accepted=true err=[none] — مش دليل صوت؛ الدليل ADHAN_PLAY
+06-21 19:31:32.846  3377  3377 I DAFTARI_ADHAN: decide prayer=المغرب mayRing=true ringer=2 filter=1 override=false channels=true reason=[] choice=default
+06-21 19:31:32.846  3377  3377 I DAFTARI_ADHAN: file=/data/user/0/com.daftari.app/files/adhan_builtin/prophet.ogg
+06-21 19:31:32.888  3377  3377 I ADHAN_PLAY: path=prophet.ogg state=started dur=186553
+06-21 19:31:33.135  3377  3377 I DAFTARI_ADHAN: screen_start prayer=المغرب duration_ms=186553
+06-21 19:31:33.541  3377  3478 I DAFTARI_ADHAN: decode slot=0 ms=172
+06-21 19:31:33.542  3377  3377 I DAFTARI_ADHAN: slot=0 decode_ms=172 main_ms=0 bytes=4147200 size=1080x2211
+06-21 19:31:33.604  3377  3478 I DAFTARI_ADHAN: decode slot=1 ms=61
+06-21 19:31:42.650  3377  3377 I DAFTARI_ADHAN: swap=1 main_ms=0 bytes=8294400 ready_bytes=0 at_ms=9284 prefetched=true
+06-21 19:31:42.742  3377  3478 I DAFTARI_ADHAN: decode slot=2 ms=90
+06-21 19:31:51.715  3377  3377 I DAFTARI_ADHAN: swap=2 main_ms=0 bytes=8294400 ready_bytes=0 at_ms=18349 prefetched=true
+06-21 19:31:51.951  3377  3478 I DAFTARI_ADHAN: decode slot=3 ms=235
+06-21 19:32:04.255  3543  3543 I DAFTARI_ADHAN: schedtest at=+6s
+06-21 19:32:10.260  3543  3543 I DAFTARI_ADHAN: service_start accepted=false err=[none] — مش دليل صوت؛ الدليل ADHAN_PLAY
+06-21 19:32:10.264  3543  3543 I DAFTARI_ADHAN: fallback_channel=adhan_full err=[none]
+06-21 19:32:10.264  3543  3543 I DAFTARI_ADHAN: decide prayer=المغرب mayRing=false ringer=0 filter=3 override=false channels=true reason=[الموبايل مكتوم أو على الاهتزاز + وضع عدم الإزعاج مفعّل] choice=default
+06-21 19:32:33.311  3690  3690 I DAFTARI_ADHAN: schedtest at=+6s
+06-21 19:32:39.317  3690  3690 I DAFTARI_ADHAN: service_start accepted=true err=[none] — مش دليل صوت؛ الدليل ADHAN_PLAY
+06-21 19:32:39.320  3690  3690 I DAFTARI_ADHAN: decide prayer=المغرب mayRing=true ringer=0 filter=3 override=true channels=false reason=[] choice=default
+06-21 19:32:39.320  3690  3690 I DAFTARI_ADHAN: file=/data/user/0/com.daftari.app/files/adhan_builtin/prophet.ogg
+06-21 19:32:39.365  3690  3690 I ADHAN_PLAY: path=prophet.ogg state=started dur=186553
