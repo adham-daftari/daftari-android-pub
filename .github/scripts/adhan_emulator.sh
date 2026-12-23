@@ -31,4 +31,6 @@ step mushaf_selector_shots 300
 # ٢٣ ديسمبر ٢٠٢٦ — **الترتيب:** خطوة الصوت الأول. في الجولة اللي فاتت `adhkar_source_shots`
 # ضربت السقف فالجوب وقف قبل `adhkar_sound_check`، فضاع الدليل المهم بسبب خطوة تانية.
 step adhkar_sound_check 240
+# ٢٣ ديسمبر ٢٠٢٦ — ١٢ باب ≈ ١٠ دقايق، والسقف ٤٢٠ ثانية. ٦ أبواب ≈ ٥ دقايق: تخلص.
+export ADHKAR_GROUPS_LIMIT=6
 step adhkar_source_shots 420

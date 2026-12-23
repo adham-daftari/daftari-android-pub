@@ -136,9 +136,12 @@ for i in $(seq 1 45); do
   [ "$bc" = "1" ] && break
   sleep 2
 done
-sleep 6
+sleep 20
 write_prefs on
 adb shell appops set com.daftari.app USE_FULL_SCREEN_INTENT allow >/dev/null 2>&1
+# ٢٣ ديسمبر ٢٠٢٦ — دليل مستقل عن الهارنس: هل منبّهات التطبيق رجعت بعد البوت؟
+adb shell dumpsys alarm 2>/dev/null | grep -c 'com.daftari.app' > "$OUT/restart-alarms.txt"
+echo "restart: alarms_after_boot=$(cat "$OUT/restart-alarms.txt" 2>/dev/null)" >> "$OUT/VERDICT.txt"
 state restart
 
 # الحكم: لكل حالة — الشاشة، سطر القرار، الـcrash، والصوت الحي

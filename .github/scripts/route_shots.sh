@@ -87,8 +87,20 @@ for route in $LIST; do
           fails=$((fails+1)); ok=0; break
         fi
         echo "TAP${i}_AT needle=[$n] coords=$C"
+        BEFORE=$(texts_of "$OUT/$TAG-tap$i.xml")
         adb shell input tap $C >/dev/null 2>&1
         sleep 9
+        # ٢٣ ديسمبر ٢٠٢٦ — الضغطة الأولى على كارت كتاب مافتحتش القارئ (اللقطات ورجّعت
+        # نفس قايمة الكتب). بدل ما نسجّل «نجاح» على شاشة ماتغيرتش: بنقارن الشجرة قبل
+        # وبعد، ولو مفيش تغيير بندوس تاني مرة واحدة (الضغطة وقت تحميل بتتبلع).
+        dump_ui "$OUT/$TAG-tap${i}-after.xml"
+        AFTER=$(texts_of "$OUT/$TAG-tap${i}-after.xml")
+        if [ "$BEFORE" = "$AFTER" ]; then
+          echo "TAP${i}_NOCHANGE — نفس الشجرة، ضغطة تانية"
+          adb shell input tap $C >/dev/null 2>&1
+          sleep 8
+          dump_ui "$OUT/$TAG-tap${i}-after2.xml"
+        fi
         i=$((i+1))
       done
       [ "$ok" = "1" ] || continue

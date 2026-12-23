@@ -160,6 +160,25 @@ class BookReaderFragment : Fragment() {
             } catch (e: Throwable) { CrashGuard.log(e) }
         }
 
+        // ٢٣ ديسمبر ٢٠٢٦ — **الكتاب اللي بيتفتح على طول كان بيقول «الفهرس لسه ما بدأش» للأبد.**
+        // `LibraryBoot` بيتشغّل من شاشة المكتبة، ومسار `LibBook:<id>` (أي فتح مباشر للكتاب)
+        // بيعدّيها، فالحالة تفضل `NotStarted` ومفيش حاجة بتبدأها — والنتيجة لقطة فيها
+        // «الفهرس لسه ما بدأش. استنى لحظة وأعد فتح الكتاب.» والقارئ عمره ما بيرسم.
+        // القارئ بيبدأ الفهرس بنفسه، ولما يخلص بيرسم الشاشة تاني.
+        if (total == 0 && LibraryBoot.state is LibraryBoot.State.NotStarted) {
+            try {
+                LibraryBoot.start(ctx) { _ ->
+                    try {
+                        activity?.runOnUiThread {
+                            try {
+                                parentFragmentManager.beginTransaction()
+                                    .detach(this).attach(this).commitAllowingStateLoss()
+                            } catch (e: Throwable) { CrashGuard.log(e) }
+                        }
+                    } catch (e: Throwable) { CrashGuard.log(e) }
+                }
+            } catch (e: Throwable) { CrashGuard.log(e) }
+        }
         if (total == 0) {
             // ٢٠ ديسمبر ٢٠٢٦ — الشاشة الفاضية بقت تقول السبب **بالحالة الفعلية** مش بنص عام.
             // بناء ٦٦ ألف سجل على جهاز بطيء ممكن ياخد دقيقة، والمستخدم لازم يشوف شغل بيحصل.
