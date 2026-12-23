@@ -63,8 +63,8 @@
     <color name="c_e8e1d4">#FFE8E1D4</color>
     <color name="c_9fcbe4">#FF9FCBE4</color>
     <!-- كروت صفحة المصادر — نفس القيم اللي كانت مكتوبة في الكود، بس في النظام. -->
-    <color name="license_disclosure_card">#FBF6E9</color>
-    <color name="license_free_card">#DEE1DA</color>
+    <color name="license_disclosure_card">#F8F1E0</color>
+    <color name="license_free_card">#EFE3C9</color>
     <color name="license_free_card_stroke">#567568</color>
     <!-- قرص السماء — الرئيسية الجديدة (screens/home/hm.css) -->
     <color name="home_a_f2ead6">#FFF2EAD6</color>

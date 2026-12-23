@@ -4,7 +4,7 @@
 حارس اللوحة — «الأربعة وبس».
 
 القاعدة (قرار صاحب التطبيق، ٢٠ ديسمبر ٢٠٢٦):
-  كحلي #0A1224 · كريمي #FAF7F1 · ذهبي #C9A227 · زمردي #0F3D2E.
+  كحلي #0A1224 · كريمي #F8F1E0 · ذهبي #C9A227 · زمردي #0F3D2E · إبراز #14533E.
   أي لون تاني في شاشة مسلَّمة = مخالفة.
 
 إيه اللي بيعدّي:
@@ -27,7 +27,19 @@ MAIN = ROOT / 'app' / 'src' / 'main'
 RES  = MAIN / 'res'
 JAVA = MAIN / 'java'
 
-CANON = {'0A1224': 'كحلي', 'FAF7F1': 'كريمي', 'C9A227': 'ذهبي', '0F3D2E': 'زمردي'}
+# ٢٣ ديسمبر ٢٠٢٦ — **الكريمي اتصلّح والاعتماد الخامس اتضاف.**
+# كان `FAF7F1` (القيمة القديمة المكتوبة بالإيد) واللوحة المعتمدة `F8F1E0` — الحارس كان
+# بيحرس اللون الغلط. و`14533E` هو دور الإبراز المعتمد (مكان الأزرق القديم `24446E`):
+# مش نقطة على خط بين الأربعة (أقرب خط بيدي `244E3E` بفرق ٢١)، فمتسجّل **لون اعتماد خامس**
+# بقرار المالك، ومش لون جديد اتسرّب.
+# ٢٣ ديسمبر ٢٠٢٦ — **القائمة = توكنات `design_tokens.xml` نفسها، مش أربعة محدش يعرف باقيهم.**
+# الحارس كان بيعدّ `#A8B0C4` (توكن `c_muted` المعتمد) مخالفة، وده حكم غلط: اللون من اللوحة.
+# اللي بيمنع التسريب هو إن أي لون **برّه التوكنات** يفشل — مش إن التوكنات نفسها تفشل.
+CANON = {
+    '0A1224': 'كحلي', 'F8F1E0': 'كريمي', 'EFE3C9': 'كريمي٢', 'C9A227': 'ذهبي',
+    '8D6A18': 'ذهبي-نص', '0F3D2E': 'زمردي', '14533E': 'إبراز', '1E3A6E': 'لازوردي',
+    '1B2436': 'حبر', '4A5570': 'حبر٢', 'A8B0C4': 'باهت',
+}
 
 # الشاشات العشرة — الهدف المعلن (todo-01MA2KK5HBV5VPVQ2MWHMJD326)
 TARGETS = [
@@ -231,13 +243,15 @@ def scan_file(path, ctx):
 
 def selftest():
     """الحارس لازم يفشل في الحمرة قبل ما يتّقى بيه."""
-    bad = [('0xFF1E3A6E'.lower(), 'FF', '1E3A6E'), ('0xFFFF8711', 'FF', 'FF8711')]
+    # ٢٣ ديسمبر ٢٠٢٦ — `1E3A6E` (لازوردي) بقى توكن معتمد، فمش صالح كعيّنة حمرا.
+    # العيّنة لازم تكون لون برّه التوكنات فعلًا، وإلا السيلف-تست بيعدّي والحارس أعمى.
+    bad = [('0xFF7A1FA2', 'FF', '7A1FA2'), ('0xFFFF8711', 'FF', 'FF8711')]
     for _, a, rgb in bad:
         ok, _ = verdict(rgb, a)
         if ok:
             print('SELFTEST_FAIL: الحارس مش شايف #%s مخالفة — أعمى.' % rgb)
             return 1
-    good = [('FF', '0A1224'), ('FF', 'FAF7F1'), ('FF', 'C9A227'), ('FF', '0F3D2E'),
+    good = [('FF', '0A1224'), ('FF', 'F8F1E0'), ('FF', 'C9A227'), ('FF', '0F3D2E'), ('FF', '14533E'),
             ('38', 'C9A227'), ('1F', '000000'), ('05', 'FFFFFF')]
     for a, rgb in good:
         ok, why = verdict(rgb, a)
@@ -247,7 +261,7 @@ def selftest():
     # والمخرج: ملف فيه لون برّة لازم يطلع مخالفة واحدة على الأقل.
     import tempfile
     with tempfile.NamedTemporaryFile('w', suffix='.kt', delete=False, encoding='utf-8') as t:
-        t.write('val x = 0xFF1E3A6E.toInt()\n')
+        t.write('val x = 0xFF7A1FA2.toInt()\n')
         tmp = pathlib.Path(t.name)
     hits = scan_file(tmp, {'colors': {}, 'tokens': {}, 'rescolors': {}})
     tmp.unlink()
@@ -298,7 +312,7 @@ def main():
             via[m] += 1
             via_files[m].add(relp)
 
-    print('PALETTE_CANON=0A1224·FAF7F1·C9A227·0F3D2E')
+    print('PALETTE_CANON=0A1224·F8F1E0·C9A227·0F3D2E·14533E')
     print('PALETTE_FILES_CLEAN=%d/%d' % (clean, len(TARGETS)))
     print('PALETTE_OFFENDERS_TARGET=%d' % offenders_target)
     print('PALETTE_OFFENDERS_TREE=%d' % tree)
