@@ -1,0 +1,20 @@
+12-23 08:16:37.258  2796  2796 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 08:16:37.320  2796  2796 I READER_ID: not_indexed bookId=shamail title=الشمائل المحمدية
+12-23 08:16:37.320  2796  2796 I READER_TITLE: bookId=shamail title=الشمائل المحمدية total=0
+12-23 08:16:37.320  2796  2796 I READER_DIRECT: bookId=shamail file=23647_shamail.001.jsonl title=الشمائل المحمدية
+12-23 08:16:37.326  2796  2796 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 08:16:37.343  2796  2796 I READER_ID: not_indexed bookId=0001_quran-tanzil title=القرآن الكريم — نص عثماني
+12-23 08:16:37.343  2796  2796 I READER_TITLE: bookId=0001_quran-tanzil title=القرآن الكريم — نص عثماني total=0
+12-23 08:16:37.343  2796  2796 I READER_DIRECT: bookId=0001_quran-tanzil file=0001_quran-tanzil.001.jsonl title=القرآن الكريم — نص عثماني
+12-23 08:16:38.027  2796  2796 I READER_FIRST: bookId=0001_quran-tanzil first_text_ms=684 drawn=39 mode=direct
+12-23 08:16:38.027  2796  2796 I READER_DIRECT_WINDOW: bookId=0001_quran-tanzil drawn=39 offset=40
+12-23 08:16:51.962  2901  2901 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 08:16:52.017  2901  2901 I READER_ID: not_indexed bookId=0001_quran-tanzil title=القرآن الكريم — نص عثماني
+12-23 08:16:52.017  2901  2901 I READER_TITLE: bookId=0001_quran-tanzil title=القرآن الكريم — نص عثماني total=0
+12-23 08:16:52.017  2901  2901 I READER_DIRECT: bookId=0001_quran-tanzil file=0001_quran-tanzil.001.jsonl title=القرآن الكريم — نص عثماني
+12-23 08:16:52.021  2901  2901 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 08:16:52.037  2901  2901 I READER_ID: not_indexed bookId=23708_bidaya-wa-nihaya title=البداية والنهاية - ط السعادة
+12-23 08:16:52.037  2901  2901 I READER_TITLE: bookId=23708_bidaya-wa-nihaya title=البداية والنهاية - ط السعادة total=0
+12-23 08:16:52.037  2901  2901 I READER_DIRECT: bookId=23708_bidaya-wa-nihaya file=23708_bidaya-wa-nihaya.001.jsonl title=البداية والنهاية - ط السعادة
+12-23 08:16:52.701  2901  2901 I READER_FIRST: bookId=23708_bidaya-wa-nihaya first_text_ms=664 drawn=39 mode=direct
+12-23 08:16:52.701  2901  2901 I READER_DIRECT_WINDOW: bookId=23708_bidaya-wa-nihaya drawn=39 offset=40

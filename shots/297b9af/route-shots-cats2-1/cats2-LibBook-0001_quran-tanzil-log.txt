@@ -1,0 +1,20 @@
+12-23 08:16:22.860  2668  2668 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 08:16:22.897  2668  2668 I READER_ID: not_indexed bookId=tafsir title=تفسير القرآن العظيم
+12-23 08:16:22.897  2668  2668 I READER_TITLE: bookId=tafsir title=تفسير القرآن العظيم total=0
+12-23 08:16:22.897  2668  2668 I READER_DIRECT: bookId=tafsir file=tafsir.001.jsonl title=تفسير القرآن العظيم
+12-23 08:16:22.908  2668  2668 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 08:16:22.946  2668  2668 I READER_ID: not_indexed bookId=shamail title=الشمائل المحمدية
+12-23 08:16:22.946  2668  2668 I READER_TITLE: bookId=shamail title=الشمائل المحمدية total=0
+12-23 08:16:22.946  2668  2668 I READER_DIRECT: bookId=shamail file=23647_shamail.001.jsonl title=الشمائل المحمدية
+12-23 08:16:23.626  2668  2668 I READER_FIRST: bookId=shamail first_text_ms=679 drawn=39 mode=direct
+12-23 08:16:23.626  2668  2668 I READER_DIRECT_WINDOW: bookId=shamail drawn=39 offset=40
+12-23 08:16:37.258  2796  2796 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 08:16:37.320  2796  2796 I READER_ID: not_indexed bookId=shamail title=الشمائل المحمدية
+12-23 08:16:37.320  2796  2796 I READER_TITLE: bookId=shamail title=الشمائل المحمدية total=0
+12-23 08:16:37.320  2796  2796 I READER_DIRECT: bookId=shamail file=23647_shamail.001.jsonl title=الشمائل المحمدية
+12-23 08:16:37.326  2796  2796 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 08:16:37.343  2796  2796 I READER_ID: not_indexed bookId=0001_quran-tanzil title=القرآن الكريم — نص عثماني
+12-23 08:16:37.343  2796  2796 I READER_TITLE: bookId=0001_quran-tanzil title=القرآن الكريم — نص عثماني total=0
+12-23 08:16:37.343  2796  2796 I READER_DIRECT: bookId=0001_quran-tanzil file=0001_quran-tanzil.001.jsonl title=القرآن الكريم — نص عثماني
+12-23 08:16:38.027  2796  2796 I READER_FIRST: bookId=0001_quran-tanzil first_text_ms=684 drawn=39 mode=direct
+12-23 08:16:38.027  2796  2796 I READER_DIRECT_WINDOW: bookId=0001_quran-tanzil drawn=39 offset=40
