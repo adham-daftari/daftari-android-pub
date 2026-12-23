@@ -23,6 +23,12 @@ on:
         description: 'عدد الإيموليتورز المتوازية (١ = زي الأول، ٤ = أسرع ٤×)'
         required: false
         default: '4'
+      # ٢٣ ديسمبر ٢٠٢٦ — مستوى API مدخل صريح: فروق الـAPI (أذونات · PendingIntent ·
+      # exact alarms · إشعارات · scoped storage) بتظهر على الأجهزة مش في الكود.
+      api:
+        description: 'مستوى API للإموليتور (الافتراضي 30)'
+        required: false
+        default: '30'
 
 
 jobs:
@@ -190,7 +196,7 @@ jobs:
           SHARD: ${{ matrix.shard }}
           SHARDS: ${{ inputs.shards }}
         with:
-          api-level: 30
+          api-level: ${{ github.event.inputs.api || 30 }}
           target: default
           arch: x86_64
           profile: pixel_6
