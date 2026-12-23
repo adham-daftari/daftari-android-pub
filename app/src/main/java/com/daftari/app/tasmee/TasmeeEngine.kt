@@ -68,13 +68,47 @@ object TasmeeEngine {
             Log.e(TAG, "TASMEE_ENGINE ok=false model=${if (model.isFile) model.length() else -1} tokens=${tokens != null}")
             return null
         }
-        val pcm = TasmeeAudio.readWav(wav)
-        if (pcm == null || pcm.isEmpty()) {
+        val read = TasmeeAudio.readWav(wav)
+        if (read == null || read.samples.isEmpty()) {
             Log.e(TAG, "TASMEE_WAV ok=false ${wav.name}")
             return null
         }
-        Log.i(TAG, String.format(Locale.US, "TASMEE_WAV ok=true sec=%.1f samples=%d",
-            pcm.size.toFloat() / SAMPLE_RATE, pcm.size))
+        val pcm = read.samples
+        // ٢٣ ديسمبر ٢٠٢٦ — **بنفحص معدل الملف مش بنفترضه.** لو الملف ٤٤١٠٠ وإحنا بنمرّره
+        // كـ١٦٠٠٠، الصوت بيبطأ والموضع بيزحف — غلط بيبان كإنه غلط في المحرك.
+        if (read.rate != SAMPLE_RATE) {
+            Log.e(TAG, "TASMEE_WAV ok=false rate=" + read.rate + " want=" + SAMPLE_RATE)
+            return null
+        }
+        Log.i(TAG, String.format(Locale.US, "TASMEE_WAV ok=true sec=%.3f rate=%d samples=%d",
+            pcm.size.toFloat() / SAMPLE_RATE, read.rate, pcm.size))
+        // ٢٣ ديسمبر ٢٠٢٦ — أول جزء من الصوت: لو التسجيل بيبدأ مقطوع، الآية الأولى
+        // بتسقط من المدى والتغطية بتنزل، والنتيجة تبان كإنها غلط في المحرك.
+        val n10 = minOf(10, pcm.size)
+        val first10 = (0 until n10).joinToString(",") { (pcm[it] * 32768f).toInt().toString() }
+        Log.i(TAG, "TASMEE_SAMPLES first10=" + first10)
+        fun rms(from: Int, to: Int): Double {
+            val a = maxOf(0, from)
+            val b = minOf(pcm.size, to)
+            if (b <= a) return 0.0
+            var acc = 0.0
+            for (i in a until b) {
+                val v = pcm[i] * 32768.0
+                acc += v * v
+            }
+            return Math.sqrt(acc / (b - a))
+        }
+        val half = SAMPLE_RATE / 2
+        Log.i(TAG, String.format(Locale.US, "TASMEE_RMS first500ms=%.0f last500ms=%.0f",
+            rms(0, half), rms(pcm.size - half, pcm.size)))
+        var mx = -32768
+        var mn = 32767
+        for (v in pcm) {
+            val s = (v * 32768f).toInt()
+            if (s > mx) mx = s
+            if (s < mn) mn = s
+        }
+        Log.i(TAG, "TASMEE_PEAK max=" + mx + " min=" + mn)
         val config = OnlineRecognizerConfig(
             featConfig = FeatureConfig(sampleRate = SAMPLE_RATE, featureDim = FEATURE_DIM),
             modelConfig = OnlineModelConfig(

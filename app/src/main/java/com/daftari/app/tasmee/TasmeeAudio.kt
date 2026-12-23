@@ -131,7 +131,10 @@ object TasmeeAudio {
      * بيقرا WAV ويرجّع عيّنات float في [-1, 1]. بيتخطّى أي شانك مش `data`،
      * عشان ملف اتولد بأداة تانية (ffmpeg مثلًا) يشتغل من غير تحويل يدوي.
      */
-    fun readWav(f: File): FloatArray? {
+    /** عيّنات + معدل الملف زي ما هو مكتوب في الهيدر (مش بنعيد تشكيل). */
+    class Wav(val samples: FloatArray, val rate: Int)
+
+    fun readWav(f: File): Wav? {
         if (!f.isFile || f.length() < 44) return null
         val bytes = f.readBytes()
         if (bytes.size < 44) return null
@@ -139,12 +142,19 @@ object TasmeeAudio {
         var pos = 12
         var dataAt = -1
         var dataLen = 0
+        var rate = 0
         while (pos + 8 <= bytes.size) {
             val id = String(bytes, pos, 4, Charsets.US_ASCII)
             val len = (bytes[pos + 4].toInt() and 0xff) or
                 ((bytes[pos + 5].toInt() and 0xff) shl 8) or
                 ((bytes[pos + 6].toInt() and 0xff) shl 16) or
                 ((bytes[pos + 7].toInt() and 0xff) shl 24)
+            if (id == "fmt " && len >= 8) {
+                rate = (bytes[pos + 12].toInt() and 0xff) or
+                    ((bytes[pos + 13].toInt() and 0xff) shl 8) or
+                    ((bytes[pos + 14].toInt() and 0xff) shl 16) or
+                    ((bytes[pos + 15].toInt() and 0xff) shl 24)
+            }
             if (id == "data") {
                 dataAt = pos + 8
                 dataLen = minOf(len, bytes.size - dataAt)
@@ -161,6 +171,6 @@ object TasmeeAudio {
             val v = (hi shl 8) or lo
             out[i] = v / 32768f
         }
-        return out
+        return Wav(out, rate)
     }
 }
