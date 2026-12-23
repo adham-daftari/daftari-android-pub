@@ -1,0 +1,2 @@
+COVERAGE routes=494 ok=0 empty=0 error=494 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
