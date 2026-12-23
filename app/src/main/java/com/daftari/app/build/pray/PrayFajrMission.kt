@@ -132,7 +132,7 @@ class PrayFajrMission : Fragment(), SensorEventListener {
 
         val state = B2.card(ctx, 12, 14, 14)
         col.addView(state)
-        state.addView(B2.t(ctx, if (passed) "تمّت المهمة" else "المهمة لسه", 18f, if (passed) B2.INK else 0xFF9B2C2C.toInt(), bold = true, center = true).apply {
+        state.addView(B2.t(ctx, if (passed) "تمّت المهمة" else "المهمة لسه", 18f, if (passed) B2.INK else 0xFFC9A227.toInt(), bold = true, center = true).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         })
         state.addView(B2.t(ctx, if (passed) "تقدر تسكّت المنبّه وتقوم." else "اختار مهمة من التلاتة ونفّذها.", 11.5f, B2.MUTED, center = true).apply {
@@ -155,7 +155,7 @@ class PrayFajrMission : Fragment(), SensorEventListener {
             })
         } catch (e: Throwable) {
             CrashGuard.log(e)
-            qCard.addView(B2.t(ctx, "تعذّر توليد الرمز على الجهاز", 11.5f, 0xFF9B2C2C.toInt()))
+            qCard.addView(B2.t(ctx, "تعذّر توليد الرمز على الجهاز", 11.5f, 0xFFC9A227.toInt()))
         }
         qCard.addView(B2.button(ctx, "امسح الرمز بالكاميرا") {
             cameraPerm.launch(android.Manifest.permission.CAMERA)
@@ -198,7 +198,7 @@ class PrayFajrMission : Fragment(), SensorEventListener {
         val dCard = B2.card(ctx, 12, 10, 14)
         col.addView(dCard)
         if (dhikrText.isBlank()) {
-            dCard.addView(B2.t(ctx, "حزمة الأذكار مش مقروءة — المهمة دي مش متاحة دلوقتي", 11.5f, 0xFF9B2C2C.toInt()))
+            dCard.addView(B2.t(ctx, "حزمة الأذكار مش مقروءة — المهمة دي مش متاحة دلوقتي", 11.5f, 0xFFC9A227.toInt()))
         } else {
             dCard.addView(B2.t(ctx, dhikrText, 17f, B2.INK).apply { typeface = B2.meem(ctx); setLineSpacing(0f, 1.6f) })
             dCard.addView(B2.t(ctx, "المصدر: " + dhikrSource, 10.5f, B2.MUTED).apply { setPadding(0, B2.dp(ctx, 4), 0, 0) })

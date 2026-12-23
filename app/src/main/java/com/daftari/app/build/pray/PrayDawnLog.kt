@@ -207,7 +207,7 @@ class DiffChart(ctx: Context, private val vals: FloatArray) : View(ctx) {
         vals.forEachIndexed { i, v ->
             val x = (i + 0.3f) * (w / vals.size)
             val len = (v / maxAbs) * (mid - B2.dp(context, 4))
-            bar.color = if (v >= 0) B2.GOLD else 0xFF9B2C2C.toInt()
+            bar.color = if (v >= 0) B2.GOLD else 0xFFC9A227.toInt()
             if (v >= 0) canvas.drawRect(x, mid - len, x + bw, mid, bar)
             else canvas.drawRect(x, mid, x + bw, mid - len, bar)
         }

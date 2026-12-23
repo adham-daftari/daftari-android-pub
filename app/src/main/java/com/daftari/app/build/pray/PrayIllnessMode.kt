@@ -88,11 +88,11 @@ class PrayIllnessMode : Fragment() {
         col.addView(B2.section(ctx, "الرخص"))
         val rCard = B2.card(ctx, 12, 12, 14)
         col.addView(rCard)
-        rCard.addView(B2.t(ctx, "محتاج مصدر", 13f, 0xFF9B2C2C.toInt(), bold = true))
+        rCard.addView(B2.t(ctx, "محتاج مصدر", 13f, 0xFFC9A227.toInt(), bold = true))
         rCard.addView(B2.t(ctx, "رخص المريض في الصلاة والصيام (القصر، الجمع، الإفطار، القضاء) مسائل شرعية بأدلتها. الشاشة ما بتكتبش حكمًا من عندها.", 11f, B2.MUTED).apply {
             setPadding(0, B2.dp(ctx, 4), 0, 0)
         })
-        rCard.addView(B2.t(ctx, "المحتوى لسه مش موثّق", 11f, 0xFF9B2C2C.toInt(), bold = true).apply {
+        rCard.addView(B2.t(ctx, "المحتوى لسه مش موثّق", 11f, 0xFFC9A227.toInt(), bold = true).apply {
             setPadding(0, B2.dp(ctx, 4), 0, 0)
         })
 

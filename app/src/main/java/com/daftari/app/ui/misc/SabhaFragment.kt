@@ -41,9 +41,13 @@ class SabhaFragment : Fragment() {
     private var chips: LinearLayout? = null
     private var root: LinearLayout? = null
     private var selected: TextView? = null
-    private val ink = 0xFF12352E.toInt()
+    // ٢٣ ديسمبر ٢٠٢٦ — اللونين كانوا مكتوبين بالإيد برّه اللوحة: `12352E` (أخضر مش الزمردي
+    // المعتمد) و`F0E8D4` (كريمي مش `F8F1E0`). الحارس مش شايف الألوان المكتوبة `0xFFRRGGBB`،
+    // فالشاشة كانت بتعدّي «نضيفة» وفيها مخالفتين. `14533E` هو دور الإبراز المعتمد وهو أقرب
+    // للأسود-الأخضر اللي كان، فالتغيير البصري أصغر ما يمكن.
+    private val ink = 0xFF14533E.toInt()
     private val gold = com.daftari.app.ui.design.Tokens.GOLD
-    private val cream = 0xFFF0E8D4.toInt()
+    private val cream = 0xFFF8F1E0.toInt()
     private val dark = ScopedPalette.NAVY
     private fun rounded(color: Int) = GradientDrawable().apply { setColor(color); cornerRadius = 14 * resources.displayMetrics.density; setStroke(1, gold) }
 

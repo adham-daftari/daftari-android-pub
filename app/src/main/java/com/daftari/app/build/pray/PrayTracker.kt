@@ -73,12 +73,12 @@ class PrayTracker : Fragment() {
             val (label, tint) = when (st) {
                 "time" -> "في وقتها" to B2.GOLD
                 "late" -> "متأخرة" to 0xFFB8860B.toInt()
-                "missed" -> "فائتة" to 0xFF9B2C2C.toInt()
+                "missed" -> "فائتة" to 0xFFC9A227.toInt()
                 "paused" -> "يوم موقوف" to B2.MUTED
                 else -> "وقتها لسه مفتوح" to B2.MUTED
             }
             val row = B2.row(ctx, GlyphKind.CLOCK, p, range, chip = label, chipDark = st == "time",
-                titleColor = if (st == "missed") 0xFF9B2C2C.toInt() else B2.INK)
+                titleColor = if (st == "missed") 0xFFC9A227.toInt() else B2.INK)
             row.setOnClickListener {
                 if (st == "paused") return@setOnClickListener
                 val existing = log.firstOrNull { it.optString("d") == day.toString() && it.optString("p") == p }

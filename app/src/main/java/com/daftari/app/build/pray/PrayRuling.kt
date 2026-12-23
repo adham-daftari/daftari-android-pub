@@ -42,7 +42,7 @@ object Ruling {
         card.addView(head)
         card.addView(B2.t(ctx, "الشرط: " + spec.condition, 11.5f, B2.INK).apply { setPadding(0, B2.dp(ctx, 6), 0, 0) })
         card.addView(B2.t(ctx, "المصدر: " + spec.source, 11.5f, B2.MUTED).apply { setPadding(0, B2.dp(ctx, 3), 0, 0) })
-        card.addView(B2.t(ctx, spec.warn, 11f, 0xFF9B2C2C.toInt()).apply { setPadding(0, B2.dp(ctx, 6), 0, 0) })
+        card.addView(B2.t(ctx, spec.warn, 11f, 0xFFC9A227.toInt()).apply { setPadding(0, B2.dp(ctx, 6), 0, 0) })
         if (onManual != null) {
             card.addView(B2.button(ctx, "إدخال القيمة بنفسي بدل الحساب", primary = false) {
                 val box = LinearLayout(ctx).apply {

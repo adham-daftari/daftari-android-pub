@@ -89,7 +89,7 @@ class SkyCurve(ctx: Context, private val lat: Double, private val lon: Double, p
         }
         canvas.drawPath(path, line)
 
-        mark.color = 0xFF9B2C2C.toInt()
+        mark.color = 0xFFC9A227.toInt()
         val fajr = Sun.crossing(lat, lon, tz, doy, -18.0, true)
         if (fajr != null) canvas.drawLine(w * fajr / 1440f, 0f, w * fajr / 1440f, h, mark)
     }

@@ -82,7 +82,7 @@ class PrayRulings : Fragment() {
 
 /** رسم هندسي للخطوات: دوائر مرقّمة متتابعة + أسهم، وأشكال مجرّدة للأعضاء. */
 class StepDiagram(ctx: Context, private val kind: String) : View(ctx) {
-    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = 0x2224446E }
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = 0x220A1224 }
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = B2.dp(context, 2).toFloat(); color = B2.GOLD }
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = B2.INK; textSize = B2.dp(context, 13).toFloat(); textAlign = Paint.Align.CENTER }
     private val path = Path()

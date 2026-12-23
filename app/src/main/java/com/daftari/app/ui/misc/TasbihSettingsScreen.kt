@@ -68,5 +68,14 @@ class TasbihSettingsScreen : ToolScreen() {
             }.setNegativeButton("إلغاء", null).show()
         })
         col.addView(c3)
+
+        // ٢٣ ديسمبر ٢٠٢٦ — تعتيم شاشة السبحة: المفتاح `sabha_dim` كان بيتقرا في `SabhaFragment`
+        // ومحدش بيكتبه في الشجرة كلها، فالتعتيم (اللي عليه تست `SabhaDimTest`) مستحيل يتشغّل.
+        // الكنترول هنا هو الكاتب: بيقول بالحرف إنه بينزّل سطوع الشاشة، وإن أي لمسة بترجّع النور،
+        // وإن السطوع بيرجع زي ما كان أول ما تسيب الشاشة — عشان الموافقة تكون على اللي بيحصل فعلًا.
+        val c4 = Ui.card(ctx); c4.addView(Ui.heading(ctx, "الشاشة"))
+        c4.addView(toggle(ctx, "تعتيم الشاشة أثناء السبحة", p.getB("sabha_dim", false)) { p.putB("sabha_dim", it) })
+        c4.addView(Ui.muted(ctx, "بينزّل سطوع الشاشة وإنت في السبحة، ويرجع زي ما كان أول ما تسيبها. أي لمسة بترجّع النور شوية."))
+        col.addView(c4)
     }
 }

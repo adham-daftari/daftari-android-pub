@@ -199,7 +199,7 @@ class DhikrModuleCard : Fragment() {
             cc.addView(B2.t(ctx, "البيانات: " + c.data, 11.5f, B2.MUTED).apply { setPadding(0, B2.dp(ctx, 3), 0, 0) })
             cc.addView(B2.t(ctx, "الترخيص: " + c.licence, 11.5f, B2.MUTED).apply { setPadding(0, B2.dp(ctx, 3), 0, 0) })
             cc.addView(B2.t(ctx, "الاعتماديات: " + c.deps, 11.5f, B2.MUTED).apply { setPadding(0, B2.dp(ctx, 3), 0, 0) })
-            cc.addView(B2.t(ctx, "محتاج: " + c.needs, 11.5f, if (c.needs == "مفيش") B2.MUTED else 0xFF9B2C2C.toInt(), bold = c.needs != "مفيش").apply {
+            cc.addView(B2.t(ctx, "محتاج: " + c.needs, 11.5f, if (c.needs == "مفيش") B2.MUTED else 0xFFC9A227.toInt(), bold = c.needs != "مفيش").apply {
                 setPadding(0, B2.dp(ctx, 3), 0, 0)
             })
         }

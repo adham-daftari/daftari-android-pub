@@ -130,7 +130,7 @@ class PrayKids : Fragment() {
         col.addView(B2.section(ctx, "اللي محتاج محتوى"))
         val mCard = B2.card(ctx, 12, 12, 14)
         col.addView(mCard)
-        mCard.addView(B2.t(ctx, "قصص موثّقة وأناشيد", 13f, 0xFF9B2C2C.toInt(), bold = true))
+        mCard.addView(B2.t(ctx, "قصص موثّقة وأناشيد", 13f, 0xFFC9A227.toInt(), bold = true))
         mCard.addView(B2.t(ctx, "القصص محتاجة مصدرًا (سند/كتاب)، والأناشيد محتاجة ملف صوتي بترخيص. ما كتبتش قصصًا من عندي ولا حمّلت صوتًا.", 11f, B2.MUTED).apply {
             setPadding(0, B2.dp(ctx, 4), 0, 0)
         })
@@ -145,7 +145,7 @@ class GeoColoring(ctx: Context) : View(ctx) {
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = B2.dp(context, 2).toFloat(); color = B2.CARD_EDGE }
     private val path = Path()
-    private val colors = intArrayOf(0xFFC9A227.toInt(), 0xFF24446E.toInt(), 0xFF9B2C2C.toInt(), 0xFF2E7D4F.toInt(),
+    private val colors = intArrayOf(0xFFC9A227.toInt(), 0xFF0A1224.toInt(), 0xFFC9A227.toInt(), 0xFF2E7D4F.toInt(),
         0xFFC08A3E.toInt(), 0xFF6B5B7B.toInt(), 0xFF1B2A4A.toInt(), 0xFFE8DFC8.toInt())
     private val shapeColor = IntArray(6) { 0xFFF2EDE3.toInt() }
     private var selected = 0

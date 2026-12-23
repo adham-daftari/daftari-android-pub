@@ -128,7 +128,7 @@ class PraySky : Fragment() {
         if (t.size < 6) {
             val note = B2.card(ctx, 12, 12, 14)
             col.addView(note)
-            note.addView(B2.t(ctx, "تعذّر حساب مواقيت النهارده في الموقع ده", 13f, 0xFF9B2C2C.toInt(), bold = true))
+            note.addView(B2.t(ctx, "تعذّر حساب مواقيت النهارده في الموقع ده", 13f, 0xFFC9A227.toInt(), bold = true))
             note.addView(B2.t(ctx, "الخلفية الحيّة محتاجة المواقيت الستة. مفيش رسم بمواقيت ناقصة.", 11f, B2.MUTED).apply { setPadding(0, B2.dp(ctx, 4), 0, 0) })
             return sc.root
         }

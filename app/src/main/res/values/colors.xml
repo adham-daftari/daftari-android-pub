@@ -13,7 +13,8 @@
     <!-- ٢٣ ديسمبر ٢٠٢٦ — **التباين:** #6F727A على الورق #F8F1E0 = 4.27:1 (اسم الكتاب 4.46،
          سطر الحالة 4.27، سطر «٢٥ تصنيفًا» 4.27) — التلاتة تحت 4.5. #5A5D63 = 5.86:1 على
          نفس الورق، ويفضل رمادي هادي مش أسود. -->
-    <color name="muted">#5A5D63</color>
+    <!-- ٢٣ ديسمبر ٢٠٢٦ — #5A5D63 لون برّه اللوحة. حبر٢ `4A5570` هو التوكن المسجّل لنص ثانوي على ورق. -->
+    <color name="muted">#4A5570</color>
     <color name="card">#F8F1E0</color>
     <color name="line">#C9A227</color>
     <color name="soft">#F8F1E0</color>
@@ -65,7 +66,8 @@
     <!-- كروت صفحة المصادر — نفس القيم اللي كانت مكتوبة في الكود، بس في النظام. -->
     <color name="license_disclosure_card">#F8F1E0</color>
     <color name="license_free_card">#EFE3C9</color>
-    <color name="license_free_card_stroke">#567568</color>
+    <!-- ٢٣ ديسمبر ٢٠٢٦ — #567568 برّه اللوحة. حد كارت «مجاني» بقى زمردي-غامق المسجّل. -->
+    <color name="license_free_card_stroke">#0F3D2E</color>
     <!-- قرص السماء — الرئيسية الجديدة (screens/home/hm.css) -->
     <color name="home_a_f2ead6">#FFF2EAD6</color>
     <color name="home_a_efe3c4">#FFEFE3C4</color>

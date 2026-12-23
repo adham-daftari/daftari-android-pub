@@ -28,7 +28,7 @@ class DhikrTibb : Fragment() {
 
         val warn = B2.card(ctx, 12, 12, 14)
         col.addView(warn)
-        warn.addView(B2.t(ctx, "تنبيه طبي", 14f, 0xFF9B2C2C.toInt(), bold = true))
+        warn.addView(B2.t(ctx, "تنبيه طبي", 14f, 0xFFC9A227.toInt(), bold = true))
         warn.addView(B2.t(ctx, "الطب النبوي مش بديل عن الطبيب. أي مرض أو عرض محتاج تشخيصًا وعلاجًا طبيًا، والرقية الشرعية سبب شرعي مش بديل دواء.", 11.5f, B2.INK).apply {
             setPadding(0, B2.dp(ctx, 4), 0, 0)
         })
@@ -55,7 +55,7 @@ class DhikrTibb : Fragment() {
         if (entries.isEmpty()) Content.empty(ctx, col, "الطب النبوي", "tibb")
         else for (e in entries) {
             Content.card(ctx, col, e)
-            col.addView(B2.t(ctx, "⚠ استشر طبيبك قبل أي استخدام — الشاشة ناقلة للنص بمصدره، مش وصفة.", 10.5f, 0xFF9B2C2C.toInt()))
+            col.addView(B2.t(ctx, "⚠ استشر طبيبك قبل أي استخدام — الشاشة ناقلة للنص بمصدره، مش وصفة.", 10.5f, 0xFFC9A227.toInt()))
         }
 
         col.addView(B2.section(ctx, "إيه اللي محتاج مصدر بالظبط"))
@@ -66,7 +66,7 @@ class DhikrTibb : Fragment() {
             "الجرعات والكميات: ما تنكتبش من غير نص.",
             "الرقية: موجودة في شاشة الدعاء والرقية بمصادرها."
         ).forEach { nCard.addView(B2.row(ctx, GlyphKind.INFO, it, "")) }
-        nCard.addView(B2.t(ctx, "المحتوى لسه مش موثّق", 11f, 0xFF9B2C2C.toInt(), bold = true))
+        nCard.addView(B2.t(ctx, "المحتوى لسه مش موثّق", 11f, 0xFFC9A227.toInt(), bold = true))
 
         col.addView(B2.note(ctx, "المدخل اللي بلا مصدر أو غير معتمد ما بيظهرش. والتنبيه الطبي بيتعرض مع كل مدخل، مش مرة واحدة في آخر الشاشة."))
         return sc.root

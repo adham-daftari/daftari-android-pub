@@ -108,7 +108,7 @@ class PrayFidya : Fragment() {
                 " = " + money(total), 12.5f, B2.INK, bold = true).apply {
                 setPadding(0, B2.dp(ctx, 4), 0, 0)
             })
-            card.addView(B2.t(ctx, item.warn, 10.5f, 0xFF9B2C2C.toInt()).apply { setPadding(0, B2.dp(ctx, 4), 0, 0) })
+            card.addView(B2.t(ctx, item.warn, 10.5f, 0xFFC9A227.toInt()).apply { setPadding(0, B2.dp(ctx, 4), 0, 0) })
             Ruling.card(ctx, col, Ruling.Spec(item.name, item.condition, item.source, "الرقم ده حساب، مش فتوى — راجع جهة الإفتاء في حالتك."),
                 onManual = { v -> Toast.makeText(ctx, "القيمة اليدوية: " + v + " (بتتحفظ في ملاحظتك مش في الحساب)", Toast.LENGTH_LONG).show() })
         }

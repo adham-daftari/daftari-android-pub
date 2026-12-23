@@ -51,7 +51,7 @@ class PrayVerifyGate : Fragment() {
         val card = B2.card(ctx, 12, 14, 14)
         col.addView(card)
         card.addView(B2.t(ctx, if (v.canPublish) "كل المواد معتمدة" else "فيه مواد محجوبة", 17f,
-            if (v.canPublish) B2.INK else 0xFF9B2C2C.toInt(), bold = true, center = true).apply {
+            if (v.canPublish) B2.INK else 0xFFC9A227.toInt(), bold = true, center = true).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         })
         card.addView(B2.t(ctx, PK.n(ctx, v.ready) + " من " + PK.n(ctx, v.total) + " مادة جاهزة للعرض", 12f, B2.MUTED, center = true).apply {
@@ -85,7 +85,7 @@ class PrayVerifyGate : Fragment() {
         col.addView(B2.section(ctx, "مين بيعرض مواد برّه الحارس"))
         val oCard = B2.card(ctx, 12, 12, 14)
         col.addView(oCard)
-        oCard.addView(B2.t(ctx, "محتاج تعديل في ملفات تانية", 13f, 0xFF9B2C2C.toInt(), bold = true))
+        oCard.addView(B2.t(ctx, "محتاج تعديل في ملفات تانية", 13f, 0xFFC9A227.toInt(), bold = true))
         oCard.addView(B2.t(ctx, "شاشات المكتبة بتقرا من مخازنها مباشرة. فرض الحارس عليها لسه ما اتعملش — ومحتاج يتأكد الأول إن المخزن فيه حقل اعتماد.", 11f, B2.MUTED).apply {
             setPadding(0, B2.dp(ctx, 4), 0, 0)
         })

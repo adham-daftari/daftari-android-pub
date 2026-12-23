@@ -72,7 +72,7 @@ class PrayTopics : Fragment() {
         card.addView(B2.t(ctx,
             if (hasIndex) PK.n(ctx, ts.size) + " مواضيع · " + PK.n(ctx, Content.visible(ctx, "topics").size) + " مدخل"
             else "الفهرس الموضوعي لسه ما وصلش — الشبكة بتعرض أبواب الأذكار مؤقتًا (" + PK.n(ctx, ts.size) + " باب)",
-            12f, if (hasIndex) B2.INK else 0xFF9B2C2C.toInt(), bold = true))
+            12f, if (hasIndex) B2.INK else 0xFFC9A227.toInt(), bold = true))
         // ٢٠ ديسمبر ٢٠٢٦ — السطر ده كان **نص مواصفة داخلي ظاهر للمستخدم** («المطلوب: فهرس
         // موضوعي موثّق… لحد ما يوصل…»). ده كلام للباني مش للمستخدم، واتشال.
         // وسطر «العرض مؤقت من أبواب الأذكار» بيتقال بس لما الفهرس مش موجود فعلًا.

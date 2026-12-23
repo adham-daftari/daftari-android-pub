@@ -34,7 +34,7 @@ object SysBDoorDesign {
         Door("home", "شاشة اليوم", Color.parseColor("#C9A227"), "star", "☀", "ذهبي — نغمة اليوم والتاريخ"),
         Door("worship", "العبادة اليومية", Color.parseColor("#1F6F6B"), "arch", "◷", "أخضر مزرق — مواقيت وأقواس"),
         Door("quran", "القرآن", Color.parseColor("#2E7D4F"), "lattice", "❖", "أخضر — نصوص طويلة، تباعد أوسع"),
-        Door("knowledge", "العلم", Color.parseColor("#24446E"), "star", "▤", "أزرق — جداول وبطاقات"),
+        Door("knowledge", "العلم", Color.parseColor("#14533E"), "star", "▤", "زمردي — جداول وبطاقات"),
         Door("dhikr", "الذكر", Color.parseColor("#5B4B8A"), "muqarnas", "✿", "بنفسجي — عدّاد كبير"),
         Door("seasons", "المواسم", Color.parseColor("#B4691E"), "arch", "☾", "عنبري — هجري ومناسبات"),
         Door("money", "المال", Color.parseColor("#4A5A6A"), "lattice", "◫", "رمادي مزرق — أرقام بارزة"),

@@ -79,6 +79,15 @@ TARGETS = [
 # استثناءات موثّقة: القيمة → (السبب، المصدر)
 EXCEPTIONS = {}
 
+# ٢٣ ديسمبر ٢٠٢٦ — **استثناءات بالملف، مكتوبة بسببها (قرار الوالد):** رسم توضيحي مش واجهة.
+# `PraySky` سماء بتدرجاتها (٢٢ لون) و`PrayKids` رسوم أطفال (٩ ألوان) — التدرّج والرسم
+# هما المضمون، فمقابلتهم بالواجهة بتقيس حاجة تانية. الاستثناء بالاسم عشان يبان في المراجعة،
+# وأي ملف تالت بيحتاج استثناء بياخده بقرار مكتوب مش بصمت.
+FILE_EXCEPTIONS = {
+    'build/pray/PraySky.kt': 'سماء بتدرجاتها — رسم توضيحي مش واجهة (قرار ٢٣ ديسمبر)',
+    'build/pray/PrayKids.kt': 'رسوم أطفال — رسم توضيحي مش واجهة (قرار ٢٣ ديسمبر)',
+}
+
 def load_appcolors():
     """اسم الثابت في AppColors → القيمة (ستة أرقام، من غير alpha)."""
     f = JAVA / 'com/daftari/app/ui/design/AppColors.kt'
@@ -193,25 +202,92 @@ def on_step(rgb):
                 return 'خطوة %s-%s %.0f%%' % (CANON[hexes[i]], CANON[hexes[j]], 100 * tt)
     return None
 
+# ٢٣ ديسمبر ٢٠٢٦ — **الأربعة + التجويد + الخطوات المسجّلة، مش «أي حاجة قريبة من خط».**
+# العيب اللي الرن ٥١٣٧٦٩٠٥٨٥٣ والباتش DHIKR-12 كشفوه: `on_step` بسماحية ٦ وحدات كانت
+# بتقبل `0xFFF0E8D4` (كريمي مكتوب بالإيد في `SabhaFragment`) على إنه «خطوة كحلي-كريمي ٩٦٪»،
+# فالحارس طبع `PALETTE_FILES_CLEAN=10/10` والشاشة فيها لون برّه اللوحة. التسامح ده كان
+# تصريح مرور لأي لون قريب من أي خط بين أي لونين من الأربعة — يعني معظم مساحة RGB.
+#
+# القاعدة دلوقتي: الأربعة (+ ظل الزمردي المشروح) + ألوان التجويد المسجّلة في
+# `TajweedStore.RULES` + **الخطوات اللي `Tokens.kt` نفسه بيعرّفها** بمسافة ١ لكل قناة
+# (فرق تقريب مش فرق لون). أي لون تاني، حتى لو اسمه توكن، = مخالفة.
+TAJWEED_NAMES = set()
+for _m in re.finditer(r"'[a-z]'\s+to\s+\(\"[^\"]*\"\s+to\s+AppColors\.(c_[A-Za-z0-9_]+)\)",
+                      (JAVA / 'com/daftari/app/quran/TajweedStore.kt').read_text('utf-8')
+                      if (JAVA / 'com/daftari/app/quran/TajweedStore.kt').is_file() else ''):
+    TAJWEED_NAMES.add(_m.group(1))
+TAJWEED = set()
+for _n in TAJWEED_NAMES:
+    _v = load_appcolors().get(_n)
+    if _v:
+        TAJWEED.add(_v)
+
+
+def _near(a, b, tol=1):
+    pa, pb = _rgb_hex(a), _rgb_hex(b)
+    return all(abs(pa[i] - pb[i]) <= tol for i in range(3))
+
+
+def registered_steps():
+    """الخطوات اللي `Tokens.kt` بيعرّفها بنفسه — القايمة في مكان واحد، مش في الحارس."""
+    out = {}
+    try:
+        for name, ent in load_tokens().items():
+            if 'step' in ent:
+                fr, to, k = ent['step']
+                if fr in CANON and to in CANON:
+                    out[_step_hex(fr, to, k)] = 'خطوة مسجّلة ' + name
+            elif ent.get('hex') and ent['hex'] != '??????':
+                out[ent['hex']] = 'توكن مسجّل ' + name
+        # ٢٣ ديسمبر ٢٠٢٦ — **التدرّج `Tokens.greys` مشتق من الأربعة بنفس `step`.** كان
+        # الحارس بيحل `Tokens.greys[2]` لـ`#BCB9B1` ويرفضه، مع إنه محسوب من كريمي↔كحلي
+        # بـ`step` نفسه — يعني كان بيعاقب الاشتقاق الشرعي الوحيد اللي بيسمح بيه.
+        g = load_tokens().get('greys')
+        if g:
+            for i, hx in g['greys']:
+                out[hx] = 'خطوة مسجّلة greys[%d]' % i
+    except Exception:
+        pass
+    return out
+
+
+STEPS = {}
+
+
 def verdict(rgb, alpha='FF'):
     """(ok, reason) للقيمة rgb ستة أرقام + alpha."""
+    if not STEPS:
+        STEPS.update(registered_steps())
     if rgb in CANON:
         return True, CANON[rgb]
+    if rgb in TAJWEED:
+        return True, 'تجويد مسجّل (TajweedStore.RULES)'
     if alpha != 'FF' and rgb in ('000000', 'FFFFFF'):
         return True, 'ظل/غطاء'
     if rgb in EXCEPTIONS:
         return True, 'استثناء: ' + EXCEPTIONS[rgb][0]
-    s = on_step(rgb)
-    if s:
-        return True, s
-    return False, 'برّة الأربعة'
+    for hx, why in STEPS.items():
+        if _near(rgb, hx, 1):
+            return True, why + ' #' + hx
+    return False, 'برّة الأربعة والتجويد والخطوات المسجّلة'
 
 def scan_file(path, ctx):
     """ترجّع list of (line_no, text, rgb, alpha, reason)."""
+    rel = str(path).split('com/daftari/app/')[-1]
+    if rel in FILE_EXCEPTIONS:
+        return []
     colors, tokens, rescolors = ctx['colors'], ctx['tokens'], ctx['rescolors']
     designtokens = ctx.get('designtokens', {})
     hits = []
-    for i, line in enumerate(path.read_text('utf-8', errors='ignore').splitlines(), 1):
+    # ٢٣ ديسمبر ٢٠٢٦ — **التعليقات بتتشال قبل القياس.** الحارس كان بيعدّ `#8A6C34` جوّه
+    # تعليق «تدقيق التباين» مخالفة، فيطلع رقم أعلى من الحقيقة ويخلّي الناس تشيل الحارس.
+    # نفس درس بوابة Stream B: حارس بيقرا نثر مش كود.
+    text = path.read_text('utf-8', errors='ignore')
+    text = re.sub(r'/\*.*?\*/', '', text, flags=re.S)
+    for i, line in enumerate(text.splitlines(), 1):
+        line = re.sub(r'//.*$', '', line)
+        if not line.strip():
+            continue
         for m in re.finditer(r'0x([0-9A-Fa-f]{2})?([0-9A-Fa-f]{6})\b', line):
             alpha = (m.group(1) or 'FF').upper()
             rgb = m.group(2).upper()
@@ -275,6 +351,16 @@ def scan_file(path, ctx):
             ok, why = verdict(rgb)
             if not ok:
                 hits.append((i, line.strip()[:110], rgb, 'FF', 'DesignTokens.' + m.group(1) + ' = #' + rgb, 'DesignTokens.'))
+        # ٢٣ ديسمبر ٢٠٢٦ — **`#RRGGBB` الخام في XML كان مش بيتشاف.** الحارس كان بيحل
+        # `R.color.X` و`@color/X` بس، فاللون المكتوب بالإيد في `values/colors.xml`
+        # (أو في ملف لون مستقل) كان بيدخل الشاشة والحارس ساكت.
+        for m in re.finditer(r'#[0-9A-Fa-f]{8}\b|#[0-9A-Fa-f]{6}\b', line):
+            raw = m.group(0)[1:].upper()
+            a = raw[:2] if len(raw) == 8 else 'FF'
+            rgb = raw[2:] if len(raw) == 8 else raw
+            ok, why = verdict(rgb, a)
+            if not ok:
+                hits.append((i, line.strip()[:110], rgb, a, why, 'حرفي #'))
         for m in re.finditer(r'(?:R\.color\.|@color/)([A-Za-z0-9_]+)', line):
             vals = rescolors.get(m.group(1))
             if not vals:
@@ -313,6 +399,32 @@ def selftest():
     if not hits:
         print('SELFTEST_FAIL: ملف فيه لون برّة مطلّعش ولا مخالفة.')
         return 1
+    # ٢٣ ديسمبر ٢٠٢٦ — **توكن خامس لازم يفشل.** الحارس كان بيسأل «هل اللون ده من
+    # التوكنات؟» بدل «هل هو من الأربعة؟»، فأي توكن جديد كان بيمشي عليه (١٩٤/٢٠١).
+    # الاختبارات دي بتقفل الباب: توكن مسجّل باسمه، لون مكتوب خام، ولون في XML.
+    fifth = [
+        ('توكن خامس (DesignTokens.LAPIS)', 'val x = DesignTokens.LAPIS\n',
+         {'colors': {}, 'tokens': {}, 'rescolors': {}, 'designtokens': {'LAPIS': '1E3A6E'}}),
+        ('لون خام 0xFFRRGGBB', 'val c = 0xFFF0E8D4.toInt()\n',
+         {'colors': {}, 'tokens': {}, 'rescolors': {}}),
+        ('لون خام #RRGGBB في XML', '<color name="x">#9B2C2C</color>\n',
+         {'colors': {}, 'tokens': {}, 'rescolors': {}}),
+    ]
+    for label, body, ctx in fifth:
+        with tempfile.NamedTemporaryFile('w', suffix='.kt', delete=False, encoding='utf-8') as t2:
+            t2.write(body)
+            tmp2 = pathlib.Path(t2.name)
+        h = scan_file(tmp2, ctx)
+        tmp2.unlink()
+        if not h:
+            print('SELFTEST_FAIL: %s عدّى من غير مخالفة — الحارس أعمى عن الشكل ده.' % label)
+            return 1
+    # والاتنين المسجّلين بنصّهم لازم يعدّوا (مش كل حاجة تفشل).
+    for rgb in ('0A1224', 'F8F1E0', 'C9A227', '14533E', '0F3D2E'):
+        ok2, _ = verdict(rgb)
+        if not ok2:
+            print('SELFTEST_FAIL: اللون المعتمد #%s بقى مخالفة.' % rgb)
+            return 1
     print('PALETTE_SELFTEST=OK')
     return 0
 

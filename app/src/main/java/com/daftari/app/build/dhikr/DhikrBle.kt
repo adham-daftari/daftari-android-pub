@@ -176,7 +176,7 @@ class DhikrBle : Fragment() {
         pCard.addView(B2.row(ctx, GlyphKind.SHIELD, "BLUETOOTH_CONNECT", "مطلوب للاتصال بالجهاز",
             chip = if (hasPerms()) "متاح" else "ناقص", chipDark = hasPerms()))
         if (!hasPerms()) {
-            pCard.addView(B2.t(ctx, "الأذونات موجودة في التطبيق، ولسه محتاجة موافقتك. من غيرها المسح مش هيشتغل.", 11f, 0xFF9B2C2C.toInt()).apply {
+            pCard.addView(B2.t(ctx, "الأذونات موجودة في التطبيق، ولسه محتاجة موافقتك. من غيرها المسح مش هيشتغل.", 11f, 0xFFC9A227.toInt()).apply {
                 setPadding(0, B2.dp(ctx, 6), 0, 0)
             })
             pCard.addView(B2.button(ctx, "اسمح بالبلوتوث") {

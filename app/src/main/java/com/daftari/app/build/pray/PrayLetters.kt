@@ -109,7 +109,7 @@ class PrayLetters : Fragment() {
         val other = B2.card(ctx, 12, 12, 14)
         col.addView(other)
         other.addView(B2.t(ctx, "لغات تانية", 13f, B2.INK, bold = true))
-        other.addView(B2.t(ctx, "الترجمة لغات تانية محتاجة مترجم أو مراجعة ناطق — ما كتبتش ترجمات مخترعة. المتاح دلوقتي: عربي وإنجليزي.", 11f, 0xFF9B2C2C.toInt()).apply {
+        other.addView(B2.t(ctx, "الترجمة لغات تانية محتاجة مترجم أو مراجعة ناطق — ما كتبتش ترجمات مخترعة. المتاح دلوقتي: عربي وإنجليزي.", 11f, 0xFFC9A227.toInt()).apply {
             setPadding(0, B2.dp(ctx, 4), 0, 0)
         })
 

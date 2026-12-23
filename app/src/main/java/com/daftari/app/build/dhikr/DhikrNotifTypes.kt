@@ -166,15 +166,30 @@ class DhikrNotifTypes : Fragment() {
         col.addView(B2.t(ctx, "أنواع الإشعارات", 22f, B2.TITLE, bold = true, center = true))
         col.addView(B2.t(ctx, "12 نوعًا، كل واحد بوقته وحالته", 11f, B2.SUB, center = true))
 
-        val scheduledOn = kinds.count { onOf(it.key) }
+        // ٢٣ ديسمبر ٢٠٢٦ — «الصلاة» مش كنترول هنا: تذكيرات الصلاة والإقامة مالهاش مفتاح في
+        // الشجرة بيتقرا من المكان ده (`nt_on_prayer`/`nt_prayer` كانوا بيتكتبوا ومحدش بيقراهم،
+        // و`DhikrNotifs.active` بيمشي على `KINDS` اللي فيه ٨ أنواع بس). فالكنترول الميت اتشال،
+        // والصف بقى بيوصّل لإعداداته الحقيقية في `PrayerPlus` — ١١ نوع بيتفعّلوا من هنا.
+        val toggles = kinds.filter { it.key != "prayer" }
+        val scheduledOn = toggles.count { onOf(it.key) }
         val card = B2.card(ctx, 12, 12, 14)
         col.addView(card)
-        card.addView(B2.statRow(ctx, "أنواع مفعّلة وبتتجدول", DK.n(ctx, scheduledOn) + " من " + DK.n(ctx, kinds.size), big = true))
-        card.addView(B2.t(ctx, "كل الأنواع بتتجدول: 4 على جدولة الصلاة والأذان، و8 على جدولة الأذكار.", 10.5f, B2.MUTED))
+        card.addView(B2.statRow(ctx, "أنواع مفعّلة وبتتجدول", DK.n(ctx, scheduledOn) + " من " + DK.n(ctx, toggles.size), big = true))
+        card.addView(B2.t(ctx, "٣ على جدولة الصلاة والأذان (أذكار · ورد · حفظ)، و٨ على جدولة الأذكار. والنوع الـ١٢ (الصلاة) ليه إعداداته في PrayerPlus.", 10.5f, B2.MUTED))
 
         col.addView(B2.section(ctx, "الأنواع"))
         for (k in kinds) {
             val on = onOf(k.key)
+            if (k.key == "prayer") {
+                // صف عرض بيوصّل للمكان الحقيقي — مفيش مفتاح بيتحفظ هنا، فمفيش وعد فاضي.
+                col.addView(B2.row(ctx, GlyphKind.BELL, k.label, k.hint, chevron = true,
+                    onClick = {
+                        try { com.daftari.app.tools.T.push(this, com.daftari.app.prayer.PrayerPlusFragment()) }
+                        catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+                    }))
+                col.addView(B2.t(ctx, "   " + k.hint, 10f, B2.MUTED).apply { setPadding(B2.dp(ctx, 16), 0, 0, B2.dp(ctx, 4)) })
+                continue
+            }
             val row = B2.row(ctx, GlyphKind.BELL, k.label,
                 "جدولة " + k.via + " · " + hm(minutesOf(k.key)),
                 toggle = on,
@@ -191,7 +206,7 @@ class DhikrNotifTypes : Fragment() {
             col.addView(row)
             col.addView(B2.t(ctx, "   " + k.hint, 10f, B2.MUTED).apply { setPadding(B2.dp(ctx, 16), 0, 0, B2.dp(ctx, 4)) })
         }
-        col.addView(B2.note(ctx, "ضغطة بتشغّل/توقف، وضغطة طويلة بتغيّر الوقت. كل نوع بيتحفظ في مفاتيح الجدولة اللي مساره بيقراها، فالتغيير بيسري فورًا."))
+        col.addView(B2.note(ctx, "ضغطة بتشغّل/توقف، وضغطة طويلة بتغيّر الوقت. كل نوع بيتحفظ في مفاتيح الجدولة اللي مساره بيقراها، فالتغيير بيسري فورًا. صف «الصلاة» بيوصّل لإعدادات تذكير الصلاة نفسها."))
     }
 
     private fun hm(mins: Int): String {

@@ -159,7 +159,7 @@ class PrayWater : Fragment() {
 
 /** موجة ماء هندسية: ارتفاع الموجة = نسبة الاستهلاك من الهدف. */
 class WaterCurve(ctx: Context, private val ratio: Float) : View(ctx) {
-    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = 0x3324446E }
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = 0x330A1224 }
     private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = B2.dp(context, 2).toFloat(); color = B2.NAVY }
     private val path = Path()
 

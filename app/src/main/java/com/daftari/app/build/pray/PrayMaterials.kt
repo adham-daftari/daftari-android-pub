@@ -146,7 +146,7 @@ class PrayMaterials : Fragment() {
         col.addView(B2.section(ctx, "اللي لسه مش مفروض عليه"))
         val gCard = B2.card(ctx, 12, 12, 14)
         col.addView(gCard)
-        gCard.addView(B2.t(ctx, "محتاج شغل في ملفات تانية", 13f, 0xFF9B2C2C.toInt(), bold = true))
+        gCard.addView(B2.t(ctx, "محتاج شغل في ملفات تانية", 13f, 0xFFC9A227.toInt(), bold = true))
         gCard.addView(B2.t(ctx, "المخطط ده مفروض على الأذكار. مكتبة الحديث والتفسير والقوائم ليها مخازنها الخاصة — فرض المخطط عليها لسه ما اتعملش.", 11f, B2.MUTED).apply {
             setPadding(0, B2.dp(ctx, 4), 0, 0)
         })
