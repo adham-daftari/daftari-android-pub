@@ -269,10 +269,18 @@ echo "ROUTE_SHOTS=$(ls "$OUT"/*.png 2>/dev/null | wc -l) FAILS=$fails"
 # الحلقة — الحلقة كانت بتقارن نص بصيغة مختلفة عن نص الملف.
 # ٢٣ ديسمبر ٢٠٢٦ — **حارس «نص بيعدّي حدّ أبوه» على الشجرة نفسها.** المراجع البصري لقط
 # نفس العيب في تلات شاشات بعينه؛ القياس هنا بيمسك النوع كله من أول جولة.
-# البوابة على `OVER` بس (نص برّه أبوه فعلًا) — اللي عدّد صفر في الـ٤٩٤. و`EDGE` (نص
-# لازق في الحدّ) بيتطبع قياس مش بوابة، لأن نص كتير بيملا خانته بحق.
-python3 tools/verify/layout_overflow.py "$OUT" || true
-python3 tools/verify/layout_overflow.py "$OUT" --enforce >/dev/null 2>&1 || echo "LAYOUT_OVERFLOW_GATE=FAIL"
+# البوابة على `OVER` (نص برّه أبوه فعلًا) وعلى `CLIP_RISK` (نص لازق في حدّ أب عليه
+# إطار/خلفية مرسومة — مقيس بالبكسل من اللقطة، مش تخمين). `EDGE` لوحده (نص لازق في
+# حدّ أب مالهوش إطار) قياس مش بوابة، لأن مفيش حاجة مرسومة تقصّه.
+# ٢٣ ديسمبر ٢٠٢٦ — البوابة بقت تفشل الرن فعلًا: قبل كده كانت بتطبع `FAIL` وتكمّل.
+if python3 tools/verify/layout_overflow.py "$OUT" --enforce > /tmp/layout.out 2>&1; then
+  cat /tmp/layout.out | tee -a "$OUT/VERDICT.txt"
+  echo "LAYOUT_OVERFLOW_GATE=PASS"
+else
+  cat /tmp/layout.out | tee -a "$OUT/VERDICT.txt"
+  echo "LAYOUT_OVERFLOW_GATE=FAIL"
+  exit 1
+fi
 python3 tools/verify/shard_gate.py "$OUT" || exit 1
 [ "$fails" -eq 0 ] || exit 1
 exit 0
