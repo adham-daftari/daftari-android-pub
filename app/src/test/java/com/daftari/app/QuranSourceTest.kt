@@ -56,7 +56,10 @@ class QuranSourceTest {
             // ٢٣ ديسمبر ٢٠٢٦ — **التست كان بيقفل العيب مش بيحرسه.** كان بيفرض إن ٢:١
             // «بلا بسملة»، وده كان تعديل على النص المنشور (١١٢ آية). النص ردّ زي مصدر
             // تنزيل بالحرف، فالتست بقى بيفرض **وجود** البسملة — والفصل في العرض بس.
-            assertTrue("2:1 لازم تبدأ بالبسملة زي المصدر", one("select text from ayahs where sura=2 and ayah=1").startsWith("بِسْمِ ٱللَّهِ"))
+            // المقارنة بالبسملة اللي في القاعدة نفسها (١:١) مش بنص مكتوب هنا — النص
+            // القرآني ما بيتكتبش بالإيد، وحرف واحد مختلف في المصدر بيكسر التست بلا سبب.
+            val basmala = one("select text from ayahs where sura=1 and ayah=1")
+            assertTrue("2:1 لازم تبدأ بالبسملة زي المصدر (١:١)", one("select text from ayahs where sura=2 and ayah=1").startsWith(basmala))
             assertTrue("2:1 لازم تحتوي الحروف المقطعة بعد البسملة", one("select text from ayahs where sura=2 and ayah=1").contains("الٓمٓ"))
             assertTrue("9:1 لازم تبدأ ببراءة", one("select text from ayahs where sura=9 and ayah=1").startsWith("بَرَ"))
             assertEquals("آيات البقرة", "286", one("select count(*) from ayahs where sura=2"))
