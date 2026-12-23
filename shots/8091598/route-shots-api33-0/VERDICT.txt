@@ -1,0 +1,2 @@
+VERDICT LibBook:tafsir TEXTS=[Allow ‎‫دفتري‬‎ to send you notifications? | ALLOW | DON’T ALLOW]
+VERDICT LibBook:usd TEXTS=[Allow ‎‫دفتري‬‎ to send you notifications? | ALLOW | DON’T ALLOW]
