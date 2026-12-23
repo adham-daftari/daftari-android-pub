@@ -118,7 +118,7 @@ class Itm605 : Fragment() {
         SB.banner(
             c, col,
             if (act == null) "مفيش حزمة واجهة — التطبيق على رموزه الأصلية" else "حزمة واجهة مثبّتة: الإصدار " + SB.n(c, act.optInt("version", 0).toLong()),
-            if (act == null) B4.muted(c, B4.Pal.NEW) else B4.ok(c)
+            if (act == null) B4.muted(c)) else B4.ok(c)
         )
 
         val s = S.section(c, col, "الحزمة", "رموز الواجهة", "▤")
@@ -126,7 +126,7 @@ class Itm605 : Fragment() {
         val ed = EditText(c).apply {
             setText(body); textSize = 11f; minLines = 5
             setPadding(B4.dp(c, 8), B4.dp(c, 8), B4.dp(c, 8), B4.dp(c, 8))
-            background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 12)
+            background = B4.rounded(c, B4.soft(c)), 12)
             layoutParams = LinearLayout.LayoutParams(-1, -2)
         }
         s.addView(ed)
@@ -147,10 +147,10 @@ class Itm605 : Fragment() {
         val card = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(B4.dp(c, 14), B4.dp(c, 12), B4.dp(c, 14), B4.dp(c, 12))
-            background = B4.rounded(c, B4.cream(c, B4.Pal.NEW), rad, acc, 1)
+            background = B4.rounded(c, B4.cream(c)), rad, acc, 1)
         }
-        card.addView(B4.text(c, "بطاقة بالرموز المثبّتة", 13f, B4.ink(c, B4.Pal.NEW), bold = true))
-        card.addView(B4.text(c, "لون التأكيد ونصف القطر من الحزمة", 11.5f, B4.muted(c, B4.Pal.NEW)))
+        card.addView(B4.text(c, "بطاقة بالرموز المثبّتة", 13f, B4.ink(c)), bold = true))
+        card.addView(B4.text(c, "لون التأكيد ونصف القطر من الحزمة", 11.5f, B4.muted(c))))
         p.addView(card)
         SB.kv(c, p, "لون التأكيد", String.format("#%06X", 0xFFFFFF and acc))
         SB.kv(c, p, "نصف القطر", SB.n(c, rad.toLong()) + "dp")

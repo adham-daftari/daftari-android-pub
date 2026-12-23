@@ -28,7 +28,7 @@ class Sys30 : Fragment() {
         sections.forEach { sec ->
             val cur = map[sec]?.optInt("dir", 0) ?: 0
             B4.hr(c, s, 4, 4)
-            s.addView(B4.text(c, sec, 13.5f, B4.ink(c, B4.Pal.NEW), bold = true))
+            s.addView(B4.text(c, sec, 13.5f, B4.ink(c)), bold = true))
             s.addView(S.seg(c, dirs, cur) { pick ->
                 val o = map[sec]
                 if (o == null) st.add(JSONObject().put("section", sec).put("dir", pick))
@@ -52,11 +52,11 @@ class Sys30 : Fragment() {
         )
         sections.forEach { sec ->
             val d = map[sec]?.optInt("dir", 0) ?: 0
-            val tv = B4.text(c, samples[sec] ?: "", 13f, B4.ink(c, B4.Pal.NEW)).apply {
+            val tv = B4.text(c, samples[sec] ?: "", 13f, B4.ink(c))).apply {
                 textDirection = when (d) { 1 -> View.TEXT_DIRECTION_RTL; 2 -> View.TEXT_DIRECTION_LTR; else -> View.TEXT_DIRECTION_FIRST_STRONG }
                 setPadding(0, B4.dp(c, 6), 0, B4.dp(c, 6))
             }
-            prev.addView(B4.text(c, sec, 10.5f, B4.muted(c, B4.Pal.NEW)))
+            prev.addView(B4.text(c, sec, 10.5f, B4.muted(c))))
             prev.addView(tv)
         }
         B4.footer(c, col, "الاتجاه محفوظ لكل نوع نص — مش إعداد عام واحد")
@@ -89,17 +89,17 @@ class Sys34 : Fragment() {
             val why = t.rejectReason(tpl)
             val on = chosen == tpl.body
             val r = B4.hrow(c)
-            r.addView(B4.text(c, tpl.id, 12f, if (on) B4.gold(c) else B4.ink(c, B4.Pal.NEW), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            r.addView(B4.text(c, tpl.id, 12f, if (on) B4.gold(c) else B4.ink(c)), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             r.addView(B4.text(c, if (why != null) "مرفوض" else if (on) "المختار" else "معتمد", 10.5f,
                 if (why != null) B4.bad(c) else if (on) B4.gold(c) else B4.ok(c), bold = true))
             s.addView(r)
-            s.addView(B4.text(c, tpl.body, 11.5f, B4.ink(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 4), 0, 0) })
+            s.addView(B4.text(c, tpl.body, 11.5f, B4.ink(c))).apply { setPadding(0, B4.dp(c, 4), 0, 0) })
             // المصدر مع المعاينة (مش في الإشعار نفسه — طويل) زي ما أمر مدقق المحتوى.
-            if (tpl.source.isNotBlank()) s.addView(B4.text(c, "المصدر: " + tpl.source, 10f, B4.muted(c, B4.Pal.NEW)))
-            if (tpl.whenTo.isNotBlank()) s.addView(B4.text(c, "الوقت: " + tpl.whenTo, 10f, B4.muted(c, B4.Pal.NEW)))
+            if (tpl.source.isNotBlank()) s.addView(B4.text(c, "المصدر: " + tpl.source, 10f, B4.muted(c))))
+            if (tpl.whenTo.isNotBlank()) s.addView(B4.text(c, "الوقت: " + tpl.whenTo, 10f, B4.muted(c))))
             if (why != null) s.addView(B4.text(c, why, 10.5f, B4.bad(c)))
             if (why == null && !on) {
-                val pick = B4.text(c, "استخدم القالب ده", 11f, B4.blue(c, B4.Pal.NEW), bold = true).apply {
+                val pick = B4.text(c, "استخدم القالب ده", 11f, B4.blue(c)), bold = true).apply {
                     isClickable = true
                     setPadding(0, B4.dp(c, 6), 0, 0)
                     setOnClickListener {
@@ -112,8 +112,8 @@ class Sys34 : Fragment() {
 
         val prev = S.section(c, col, "المعاينة", "بقيم تجريبية", "▤")
         val sampleTime = com.daftari.app.U.digits("3:20 م")
-        prev.addView(B4.text(c, t.render(t.title(c), "العصر", sampleTime, "القاهرة"), 15f, B4.ink(c, B4.Pal.NEW), bold = true))
-        prev.addView(B4.text(c, t.render(t.body(c), "العصر", sampleTime, "القاهرة"), 12.5f, B4.muted(c, B4.Pal.NEW)).apply {
+        prev.addView(B4.text(c, t.render(t.title(c), "العصر", sampleTime, "القاهرة"), 15f, B4.ink(c)), bold = true))
+        prev.addView(B4.text(c, t.render(t.body(c), "العصر", sampleTime, "القاهرة"), 12.5f, B4.muted(c))).apply {
             setPadding(0, B4.dp(c, 4), 0, 0)
         })
         S.note(c, prev, "المعاينة بقيم تجريبية. الإشعار الفعلي بياخد الوقت والمدينة من مواقيت الصلاة ومن إعداداتك.")
@@ -146,23 +146,23 @@ class Sys52 : Fragment() {
         order.forEachIndexed { i, name ->
             B4.hr(c, s, 4, 4)
             val r = B4.hrow(c)
-            r.addView(B4.text(c, "${i + 1}. $name", 13.5f, B4.ink(c, B4.Pal.NEW), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            r.addView(B4.text(c, "${i + 1}. $name", 13.5f, B4.ink(c)), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             // كان بيلزق «Alt+» وبعدها فاضي لما المفتاح مش مضبوط، فيطلع سطر مالوش معنى.
-            r.addView(B4.text(c, keys[name]?.takeIf { it.isNotBlank() }?.let { "Alt+" + it } ?: "لم يُضبط", 11f, B4.muted(c, B4.Pal.NEW)))
+            r.addView(B4.text(c, keys[name]?.takeIf { it.isNotBlank() }?.let { "Alt+" + it } ?: "لم يُضبط", 11f, B4.muted(c))))
             s.addView(r)
             val acts = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 4) } }
-            B4.addW(acts, B4.text(c, "↑", 14f, B4.ink(c, B4.Pal.NEW), bold = true).apply {
+            B4.addW(acts, B4.text(c, "↑", 14f, B4.ink(c)), bold = true).apply {
                 contentDescription = "تحريك لأعلى"
-                background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 10); setPadding(B4.dp(c, 12), B4.dp(c, 4), B4.dp(c, 12), B4.dp(c, 4)); isClickable = true
+                background = B4.rounded(c, B4.soft(c)), 10); setPadding(B4.dp(c, 12), B4.dp(c, 4), B4.dp(c, 12), B4.dp(c, 4)); isClickable = true
                 setOnClickListener { move(st, order, i, -1) }
             }, 1f, 0)
-            B4.addW(acts, B4.text(c, "↓", 14f, B4.ink(c, B4.Pal.NEW), bold = true).apply {
+            B4.addW(acts, B4.text(c, "↓", 14f, B4.ink(c)), bold = true).apply {
                 contentDescription = "تحريك لأسفل"
-                background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 10); setPadding(B4.dp(c, 12), B4.dp(c, 4), B4.dp(c, 12), B4.dp(c, 4)); isClickable = true
+                background = B4.rounded(c, B4.soft(c)), 10); setPadding(B4.dp(c, 12), B4.dp(c, 4), B4.dp(c, 12), B4.dp(c, 4)); isClickable = true
                 setOnClickListener { move(st, order, i, 1) }
             }, 1f, 8)
             B4.addW(acts, B4.text(c, "مفتاح", 11.5f, B4.gold(c), bold = true).apply {
-                background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5)); isClickable = true
+                background = B4.rounded(c, B4.soft(c)), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5)); isClickable = true
                 setOnClickListener {
                     S.ask(requireContext(), "اختصار $name", listOf("الحرف/الرقم" to (keys[name] ?: ""))) { v ->
                         val o = st.list().firstOrNull { it.optString("name") == name }
@@ -222,7 +222,7 @@ class Sys99 : Fragment() {
         val prev = S.section(c, col, "المعاينة", "موضع الزر فوق الشريط", "▦")
         val stage = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
-            background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 14)
+            background = B4.rounded(c, B4.soft(c)), 14)
             layoutParams = LinearLayout.LayoutParams(-1, B4.dp(c, barH + margin + btn + 20))
         }
         val row = B4.hrow(c).apply {
@@ -231,14 +231,14 @@ class Sys99 : Fragment() {
             setPadding(B4.dp(c, margin), 0, B4.dp(c, margin), B4.dp(c, margin))
             layoutParams = LinearLayout.LayoutParams(-1, B4.dp(c, btn + margin))
         }
-        row.addView(B4.text(c, "الآن", 13f, B4.fgOn(c, B4.navy(c, B4.Pal.NEW), B4.cream(c, B4.Pal.NEW)), bold = true).apply {
+        row.addView(B4.text(c, "الآن", 13f, B4.fgOn(c, B4.navy(c)), B4.cream(c))), bold = true).apply {
             gravity = Gravity.CENTER
-            background = B4.rounded(c, B4.blue(c, B4.Pal.NEW), btn / 2)
+            background = B4.rounded(c, B4.blue(c)), btn / 2)
             layoutParams = LinearLayout.LayoutParams(B4.dp(c, btn), B4.dp(c, btn))
         })
         stage.addView(row)
         stage.addView(View(c).apply {
-            background = B4.rounded(c, B4.navy(c, B4.Pal.NEW), 0)
+            background = B4.rounded(c, B4.navy(c)), 0)
             layoutParams = LinearLayout.LayoutParams(-1, B4.dp(c, barH))
         })
         prev.addView(stage)

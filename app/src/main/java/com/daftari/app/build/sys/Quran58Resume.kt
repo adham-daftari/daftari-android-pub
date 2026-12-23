@@ -81,8 +81,8 @@ class Quran58Resume : Fragment() {
         for (i in 0 until ps.length()) {
             val o = ps.getJSONObject(i)
             val r = B4.hrow(c)
-            r.addView(B4.text(c, o.optString("label"), 13f, B4.ink(c, B4.Pal.NEW), true))
-            r.addView(B4.text(c, QKit.suraName(o.optInt("sura", 1)) + " " + SA.d(c, o.optInt("ayah", 1).toString()), 12.5f, B4.muted(c, B4.Pal.NEW)))
+            r.addView(B4.text(c, o.optString("label"), 13f, B4.ink(c)), true))
+            r.addView(B4.text(c, QKit.suraName(o.optInt("sura", 1)) + " " + SA.d(c, o.optInt("ayah", 1).toString()), 12.5f, B4.muted(c))))
             r.addView(B4.button(c, "افتح", false) { open(o.optInt("sura", 1), o.optInt("ayah", 1)) })
             if (i > 0) r.addView(B4.button(c, "↑", false) {
                 val moved = ps.getJSONObject(i); ps.remove(i); ps.put(moved); setPins(ps); reload()

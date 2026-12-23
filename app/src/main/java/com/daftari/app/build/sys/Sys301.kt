@@ -65,10 +65,10 @@ class Sys301 : Fragment() {
             if (items.isEmpty()) {
                 // 18 ديسمبر 2026: «TODO(مصدر)» كلام مبرمج على شاشة. الخانة اللي بلا
                 // مصدر بتقول «مش متاح» زي ContentEngine، مش بتعلن عن TODO.
-                S.kv(c, card, k, "مش متاح", bold = true, color = B4.muted(c, B4.Pal.NEW))
+                S.kv(c, card, k, "مش متاح", bold = true, color = B4.muted(c)))
             } else for (e in items) {
-                card.addView(B4.text(c, k + ": " + e.body, 13f, B4.ink(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 4), 0, 0) })
-                card.addView(B4.text(c, "المصدر: " + e.source, 10.5f, B4.muted(c, B4.Pal.NEW)))
+                card.addView(B4.text(c, k + ": " + e.body, 13f, B4.ink(c))).apply { setPadding(0, B4.dp(c, 4), 0, 0) })
+                card.addView(B4.text(c, "المصدر: " + e.source, 10.5f, B4.muted(c))))
             }
         }
 

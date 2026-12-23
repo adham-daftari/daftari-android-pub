@@ -70,7 +70,7 @@ class Sys334 : Fragment() {
         B4.cardHead(c, edit, "نشاطاتك", "اضغط على أي نشاط تعدّل دقايقه", "◇")
         for (o in wasted) {
             val row = B4.hrow(c)
-            row.addView(B4.text(c, o.optString("name") + " · " + S.fmt(c, "%.0f", o.optInt("mins", 0).toDouble()) + " د", 12.5f, B4.ink(c, B4.Pal.NEW)),
+            row.addView(B4.text(c, o.optString("name") + " · " + S.fmt(c, "%.0f", o.optInt("mins", 0).toDouble()) + " د", 12.5f, B4.ink(c))),
                 LinearLayout.LayoutParams(0, -2, 1f))
             val b = B4.button(c, "تعديل", filled = false) {
                 val id = o.optString("id")
@@ -96,7 +96,7 @@ class Sys334 : Fragment() {
         B4.cardHead(c, ib, "وقت العبادة", "إنت اللي بتكتبه — مش رقم من عندي", "◇")
         for (o in ibada) {
             val row = B4.hrow(c)
-            row.addView(B4.text(c, o.optString("name") + " · " + S.fmt(c, "%.0f", o.optInt("mins", 0).toDouble()) + " د", 12.5f, B4.ink(c, B4.Pal.NEW)),
+            row.addView(B4.text(c, o.optString("name") + " · " + S.fmt(c, "%.0f", o.optInt("mins", 0).toDouble()) + " د", 12.5f, B4.ink(c))),
                 LinearLayout.LayoutParams(0, -2, 1f))
             val b = B4.button(c, "تعديل", filled = false) {
                 val id = o.optString("id")

@@ -62,7 +62,7 @@ class Itm625 : Fragment() {
             if (act == null) "مفيش حزمة — الجولة بتظهر بعد أول تبديل"
             else if (pending) "فيه جولة «ما الجديد» مستنية للإصدار " + SB.n(c, d.version.toLong())
             else "الجولة اتشافت للإصدار " + SB.n(c, d.version.toLong()),
-            if (pending) B4.gold(c) else B4.muted(c, B4.Pal.NEW)
+            if (pending) B4.gold(c) else B4.muted(c))
         )
 
         val s = S.section(c, col, "ما الجديد", "الفرق بين آخر إصدارين", "✦")

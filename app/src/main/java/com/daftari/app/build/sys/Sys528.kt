@@ -27,14 +27,14 @@ class Sys528 : Fragment() {
         val log = S.store(c, "s528").list()
         val s = S.section(c, col, "حلقة تُغلق بمجموع", "ما في الحلقة ينسى · يبقى المجموع", "◈")
         S.kv(c, s, "الحلقة", if (open) "مفتوحة" else "مقفولة", bold = true,
-            color = if (open) B4.gold(c) else B4.muted(c, B4.Pal.NEW))
+            color = if (open) B4.gold(c) else B4.muted(c)))
         S.kv(c, s, "العدّاد الحالي", if (count == 0) "لا شيء" else S2.n(count), bold = true)
         S.kv(c, s, "المجاميع المحفوظة", S2.n(log.size), bold = true)
         S.note(c, s, "المجاميع بس اللي بتتحفظ. عدّاد الحلقة نفسه بيتمسح عند الإغلاق — ده نص البند.")
 
         val card = B4.card(c, col)
         B4.cardHead(c, card, "الحلقة", "افتح · سبّح · اقفل", "◇")
-        val big = B4.text(c, S2.n(count), 64f, B4.ink(c, B4.Pal.NEW), bold = true)
+        val big = B4.text(c, S2.n(count), 64f, B4.ink(c)), bold = true)
         big.gravity = android.view.Gravity.CENTER
         card.addView(big, LinearLayout.LayoutParams(-1, -2))
         if (!open) {

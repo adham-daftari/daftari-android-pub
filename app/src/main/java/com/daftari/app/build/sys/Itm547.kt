@@ -109,7 +109,7 @@ class Itm547 : Fragment() {
         SB.banner(
             c, col,
             if (inst == null) "مفيش حزمة مثبّتة" else "حزمة مثبّتة من " + SB.stamp(inst.optLong("at", 0L)),
-            if (inst == null) B4.muted(c, B4.Pal.NEW) else B4.ok(c)
+            if (inst == null) B4.muted(c)) else B4.ok(c)
         )
 
         val s = S.section(c, col, "الحزمة", "الصق نص الحزمة وتوقيعها", "▤")
@@ -119,7 +119,7 @@ class Itm547 : Fragment() {
             textSize = 11f
             minLines = 4
             setPadding(B4.dp(c, 8), B4.dp(c, 8), B4.dp(c, 8), B4.dp(c, 8))
-            background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 12)
+            background = B4.rounded(c, B4.soft(c)), 12)
             layoutParams = LinearLayout.LayoutParams(-1, -2)
         }
         s.addView(ed)
@@ -129,7 +129,7 @@ class Itm547 : Fragment() {
             note = if (sig.isBlank()) "التوقيع فشل — المفتاح مش متاح" else "اتوقّعت · البصمة " + sig.take(16) + "…"
             reload()
         }
-        SB.kv(c, s, "التوقيع", if (sig.isBlank()) "مفيش" else sig.take(24) + "…", if (sig.isBlank()) B4.muted(c, B4.Pal.NEW) else B4.gold(c))
+        SB.kv(c, s, "التوقيع", if (sig.isBlank()) "مفيش" else sig.take(24) + "…", if (sig.isBlank()) B4.muted(c)) else B4.gold(c))
         SB.action(c, s, "تحقق من التوقيع", false) {
             body = ed.text.toString()
             val ok = SysBPacks.verify(body, sig)

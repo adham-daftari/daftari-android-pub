@@ -50,10 +50,10 @@ class Sys493 : Fragment() {
 
         val test = B4.card(c, col)
         B4.cardHead(c, test, "جرّب", "لمسة أو زر صوت", "◆")
-        val zone = B4.text(c, "صفحة " + S2.n(page) + "\n\n(المس هنا للقلب)", 22f, B4.ink(c, B4.Pal.NEW), bold = true)
+        val zone = B4.text(c, "صفحة " + S2.n(page) + "\n\n(المس هنا للقلب)", 22f, B4.ink(c)), bold = true)
         zone.gravity = android.view.Gravity.CENTER
         zone.setPadding(0, B4.dp(c, 30), 0, B4.dp(c, 30))
-        zone.background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 14)
+        zone.background = B4.rounded(c, B4.soft(c)), 14)
         zone.isClickable = true
         zone.isFocusableInTouchMode = true
         zone.setOnClickListener { if (tapOn) turn(1) }

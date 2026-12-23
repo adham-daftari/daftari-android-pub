@@ -45,7 +45,7 @@ class Quran46Stat : Fragment() {
         val t = S.section(c, col, "أكبر 8 سور", "بعدد الآيات", "▦")
         (1..114).sortedByDescending { perSura[it] }.take(8).forEach { n ->
             val row = B4.hrow(c).apply { setPadding(0, B4.dp(c, 5), 0, B4.dp(c, 5)) }
-            row.addView(B4.text(c, QKit.suraName(n), 13f, B4.ink(c, B4.Pal.NEW), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            row.addView(B4.text(c, QKit.suraName(n), 13f, B4.ink(c)), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             row.addView(B4.goldPill(c, SA.d(c, perSura[n].toString())))
             t.addView(row)
             t.addView(B4.bar(c, perSura[n].toFloat() / perSura[longest].coerceAtLeast(1), 4).apply {

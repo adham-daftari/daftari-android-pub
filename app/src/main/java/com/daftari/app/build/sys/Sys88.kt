@@ -73,10 +73,10 @@ class Sys88 : Fragment() {
         SysBIssues.known.forEach { i ->
             B4.hr(c, k, 5, 4)
             val head = B4.hrow(c)
-            head.addView(B4.text(c, i.title, 12.5f, B4.ink(c, B4.Pal.NEW), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            head.addView(B4.text(c, i.title, 12.5f, B4.ink(c)), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             head.addView(B4.pill(c, i.severity, i.severity == "عالية"))
             k.addView(head)
-            k.addView(B4.text(c, i.area + " · " + i.source, 10.5f, B4.muted(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 2), 0, 0) })
+            k.addView(B4.text(c, i.area + " · " + i.source, 10.5f, B4.muted(c))).apply { setPadding(0, B4.dp(c, 2), 0, 0) })
         }
 
         val m = S.section(c, col, "اللي ضفته بنفسك", "بيتحفظ على الجهاز", "＋")
@@ -93,10 +93,10 @@ class Sys88 : Fragment() {
             val closed = o.optBoolean("closed", false)
             B4.hr(c, m, 5, 4)
             val head = B4.hrow(c)
-            head.addView(B4.text(c, o.optString("title", ""), 12.5f, if (closed) B4.muted(c, B4.Pal.NEW) else B4.ink(c, B4.Pal.NEW), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            head.addView(B4.text(c, o.optString("title", ""), 12.5f, if (closed) B4.muted(c)) else B4.ink(c)), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             head.addView(B4.pill(c, if (closed) "مقفول" else "مفتوح", !closed))
             m.addView(head)
-            m.addView(B4.text(c, o.optString("area", "") + " · " + o.optString("severity", "") + " · " + SB.stamp(o.optLong("at", 0L)), 10.5f, B4.muted(c, B4.Pal.NEW)))
+            m.addView(B4.text(c, o.optString("area", "") + " · " + o.optString("severity", "") + " · " + SB.stamp(o.optLong("at", 0L)), 10.5f, B4.muted(c))))
             val acts = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 6) } }
             acts.addView(B4.button(c, if (closed) "أعد فتحه" else "اقفله", false) {
                 SysBIssues.setClosed(c, o.optString("id", ""), !closed); reload()

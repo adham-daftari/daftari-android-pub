@@ -65,7 +65,7 @@ class Itm117 : Fragment() {
             val ok = SysBAudio.complete(o)
             B4.hr(c, list, 6, 4)
             val head = B4.hrow(c)
-            head.addView(B4.text(c, o.optString("title", o.optString("file", "")), 13f, B4.ink(c, B4.Pal.NEW), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            head.addView(B4.text(c, o.optString("title", o.optString("file", "")), 13f, B4.ink(c)), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             head.addView(B4.pill(c, if (ok) "مكتمل" else "ناقص", ok))
             list.addView(head)
             SB.kv(c, list, "الملف", o.optString("file", ""))

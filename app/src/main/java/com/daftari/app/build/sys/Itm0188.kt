@@ -45,11 +45,11 @@ class Itm0188 : Fragment() {
                 val rx = rect.width() / 2f; val ry = rect.height() / 2f
                 val x = cx + rx * Math.cos(ang).toFloat() * -1f
                 val y = cy + ry * Math.sin(ang).toFloat()
-                p.style = Paint.Style.FILL; p.color = B4.cream(context, B4.Pal.NEW)
+                p.style = Paint.Style.FILL; p.color = B4.cream(context))
                 canvas.drawCircle(x, y, B4.dp(context, 5).toFloat(), p)
-                p.color = B4.navy(context, B4.Pal.NEW); canvas.drawCircle(x, y, B4.dp(context, 2).toFloat(), p)
+                p.color = B4.navy(context)); canvas.drawCircle(x, y, B4.dp(context, 2).toFloat(), p)
             }
-            t.color = B4.muted(context, B4.Pal.NEW); t.textSize = B4.dp(context, 9).toFloat(); t.textAlign = Paint.Align.CENTER
+            t.color = B4.muted(context)); t.textSize = B4.dp(context, 9).toFloat(); t.textAlign = Paint.Align.CENTER
             canvas.drawText("المغرب", pad, h * 0.5f, t)
             canvas.drawText("الفجر", w - pad, h * 0.5f, t)
         }
@@ -100,7 +100,7 @@ class Itm0188 : Fragment() {
         a.addView(Arc(c, maghribH, fajrH, nowAdj))
         S.kv(c, a, "إحنا فين دلوقتي", if (nowAdj in maghribH..fajrH) "جوه الليل" else "بره الليل", bold = true)
         S.kv(c, a, "الثلث الأخير", if (inLastThird) "دخل فعلًا" else "لسه", bold = true,
-            color = if (inLastThird) B4.ok(c) else B4.muted(c, B4.Pal.NEW))
+            color = if (inLastThird) B4.ok(c) else B4.muted(c)))
         S.note(c, a, "القوس من مواقيت النهارده الحقيقية. علامة «الآن» بتتحرك مع الساعة، والثلث بيتحسب من طول الليل مش من وقت ثابت.")
         B4.footer(c, col, "موضع القمر على الخريطة تقديري — الشاشة دي بتحسب الليل مش بتفضل تراقب السماء")
     }

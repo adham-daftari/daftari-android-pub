@@ -63,9 +63,9 @@ class Quran48Vis : Fragment() {
             val idx = onPage.indexOfFirst { it.ayah == a.ayah }
             val frac = if (onPage.size <= 1) 0.5 else idx.toDouble() / (onPage.size - 1)
             val row = B4.hrow(c).apply { setPadding(0, B4.dp(c, 5), 0, B4.dp(c, 5)) }
-            row.addView(B4.text(c, SA.d(c, a.ayah.toString()), 12f, B4.muted(c, B4.Pal.NEW), bold = true),
+            row.addView(B4.text(c, SA.d(c, a.ayah.toString()), 12f, B4.muted(c)), bold = true),
                 LinearLayout.LayoutParams(B4.dp(c, 30), -2))
-            row.addView(B4.text(c, pos(frac), 11.5f, B4.ink(c, B4.Pal.NEW)), LinearLayout.LayoutParams(0, -2, 1f))
+            row.addView(B4.text(c, pos(frac), 11.5f, B4.ink(c))), LinearLayout.LayoutParams(0, -2, 1f))
             row.addView(B4.goldPill(c, "ص " + SA.d(c, page.toString())))
             g.addView(row)
             g.addView(B4.bar(c, frac.toFloat().coerceIn(0f, 1f), 3).apply {

@@ -83,11 +83,11 @@ class Itm105 : Fragment() {
         for ((label, ex) in cases) {
             val card = B4.card(c, s, false)
             val head = B4.hrow(c)
-            head.addView(B4.text(c, label, 13f, B4.ink(c, B4.Pal.NEW), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            head.addView(B4.text(c, label, 13f, B4.ink(c)), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             card.addView(head)
             val (what, fix) = SysBFriendly.of(ex)
             card.addView(B4.text(c, what, 12f, B4.bad(c)))
-            card.addView(B4.text(c, fix, 11.5f, B4.muted(c, B4.Pal.NEW)))
+            card.addView(B4.text(c, fix, 11.5f, B4.muted(c))))
         }
 
         val t = S.section(c, col, "اللف الآمن", "SysBSafe.run", "▤")

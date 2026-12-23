@@ -52,12 +52,12 @@ class Itm0209 : Fragment() {
                 path.close()
                 canvas.drawPath(path, p)
                 p.style = Paint.Style.FILL
-                p.color = withAlpha(B4.soft(context, B4.Pal.NEW), fade)
+                p.color = withAlpha(B4.soft(context)), fade)
                 canvas.drawPath(path, p)
             }
             // المركز
             p.style = Paint.Style.FILL
-            p.color = withAlpha(B4.blue(context, B4.Pal.NEW), fade)
+            p.color = withAlpha(B4.blue(context)), fade)
             canvas.drawCircle(cx, cy, B4.dp(context, 6).toFloat() + B4.dp(context, 10).toFloat() * grow.toFloat(), p)
         }
         private fun withAlpha(color: Int, f: Double): Int =
@@ -87,7 +87,7 @@ class Itm0209 : Fragment() {
         s.addView(Garden(c, streak, wilt))
         S.kv(c, s, "أيام متصلة", SA.d(c, streak.toString()) + " يوم", bold = true, color = B4.gold(c))
         S.kv(c, s, "أيام انقطاع", SA.d(c, wilt.toString()) + " يوم", bold = true,
-            color = if (wilt >= 7) B4.muted(c, B4.Pal.NEW) else B4.ok(c))
+            color = if (wilt >= 7) B4.muted(c)) else B4.ok(c))
         S.kv(c, s, "حالة الحديقة", if (wilt == 0) "مرتوية" else if (wilt < 7) "بتذبل برفق" else "نائمة — ترجع بالرجوع",
             bold = true, color = if (wilt == 0) B4.ok(c) else B4.gold(c))
 

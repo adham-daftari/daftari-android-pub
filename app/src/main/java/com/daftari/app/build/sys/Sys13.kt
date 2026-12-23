@@ -77,8 +77,8 @@ class Sys13 : Fragment() {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
                 layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
             }
-            cell.addView(B4.text(c, if (on) "●" else "○", 14f, if (on) B4.gold(c) else B4.muted(c, B4.Pal.NEW)).apply { gravity = Gravity.CENTER })
-            cell.addView(B4.text(c, s, 9.5f, if (on) B4.ink(c, B4.Pal.NEW) else B4.muted(c, B4.Pal.NEW)).apply { gravity = Gravity.CENTER })
+            cell.addView(B4.text(c, if (on) "●" else "○", 14f, if (on) B4.gold(c) else B4.muted(c))).apply { gravity = Gravity.CENTER })
+            cell.addView(B4.text(c, s, 9.5f, if (on) B4.ink(c)) else B4.muted(c))).apply { gravity = Gravity.CENTER })
             row.addView(cell)
         }
         wrap.addView(row)
@@ -96,9 +96,9 @@ class Sys13 : Fragment() {
         s.addView(ringRow)
         val picks = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 10) } }
         listOf(0, 25, 50, 65, 100).forEach { v ->
-            picks.addView(B4.text(c, SB.n(c, v.toLong()) + "٪", 11f, if (v == demo) B4.fgOn(c, B4.navy(c, B4.Pal.NEW), B4.cream(c, B4.Pal.NEW)) else B4.muted(c, B4.Pal.NEW), bold = true).apply {
+            picks.addView(B4.text(c, SB.n(c, v.toLong()) + "٪", 11f, if (v == demo) B4.fgOn(c, B4.navy(c)), B4.cream(c))) else B4.muted(c)), bold = true).apply {
                 gravity = Gravity.CENTER
-                background = if (v == demo) B4.rounded(c, B4.blue(c, B4.Pal.NEW), 10) else B4.rounded(c, B4.soft(c, B4.Pal.NEW), 10)
+                background = if (v == demo) B4.rounded(c, B4.blue(c)), 10) else B4.rounded(c, B4.soft(c)), 10)
                 setPadding(B4.dp(c, 8), B4.dp(c, 6), B4.dp(c, 8), B4.dp(c, 6))
                 isClickable = true
                 setOnClickListener { demo = v; reload() }
@@ -108,11 +108,11 @@ class Sys13 : Fragment() {
         S.note(c, s, "الحلقة بتتقاس من قيمة واحدة (0..1)؛ النص جواها بيتحسب من نفس القيمة، مش مكتوب.")
 
         val bars = S.section(c, col, "الشريط والنقاط", "نفس القيمة بأشكال مختلفة", "▤")
-        bars.addView(B4.text(c, "شريط", 11f, B4.muted(c, B4.Pal.NEW)))
+        bars.addView(B4.text(c, "شريط", 11f, B4.muted(c))))
         bars.addView(B4.bar(c, ratio, 8))
-        bars.addView(B4.text(c, "نقاط (12 خانة)", 11f, B4.muted(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 10), 0, 0) })
+        bars.addView(B4.text(c, "نقاط (12 خانة)", 11f, B4.muted(c))).apply { setPadding(0, B4.dp(c, 10), 0, 0) })
         bars.addView(dots(c, 12, Math.round(12 * ratio)))
-        bars.addView(B4.text(c, "مراحل", 11f, B4.muted(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 10), 0, 0) })
+        bars.addView(B4.text(c, "مراحل", 11f, B4.muted(c))).apply { setPadding(0, B4.dp(c, 10), 0, 0) })
         bars.addView(steps(c, listOf("بداية", "ربع", "نص", "تلات أرباع", "تم"), Math.min(4, Math.round(ratio * 4f))))
 
         val real = S.section(c, col, "أرقام حقيقية من التطبيق", "مش معاينة", "▦")

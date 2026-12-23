@@ -27,21 +27,21 @@ object B4 {
     // · gold → R.color.c_gold (#C9A227) · blue → R.color.c_lapis (#1E3A6E).
     // لحد ما توكنات design_tokens.xml تبقى موجودة، القيم الحالية هي أقرب توكنات c_* متاحة.
     /**
-     * ٢٠ ديسمبر ٢٠٢٦ — **لوحة مزدوجة**: الشاشات اللي بتستدعي `B4` مباشرة (منها ١٠ مصمّمة)
-     * بتفضل على [Pal.OLD] بالحرف، والـkits بتاعة العائلات الكبيرة (`M` · `S` · `Q`) بتنادي
-     * بـ[Pal.NEW] اللي بيقرا توكنات التصميم (`design_tokens.xml` · نفس قيم `DesignTokens`).
-     * الافتراضي `OLD` مش تفصيلة: أي موضع قديم بلا بارامتر سلوكه ما بيتغيّرش.
+     * ٢٣ ديسمبر ٢٠٢٦ — **اللوحة المزدوجة اتشالت.** كانت `Pal.OLD` (ألوان مكتوبة بالإيد) و`Pal.NEW`
+     * (توكنات `design_tokens.xml`)، والافتراضي `OLD` — فـ٩٠ شاشة كانت بترسم القديم بلا ما حد
+     * يطلب، و١٣٥ شاشة مخلوطة. القيم القديمة اتشالت والـenum اتشال: **كل دالة لون بترجّع توكن
+     * التصميم، ومفيش بارامتر لون في أي دالة.** الشاشة اللي عايزة لون مختلف بتاخد التوكن بنفسها.
      *
      * **اللي مش محوّل وليه (مقيس):** `gold` = `gold_text` نهاري #0F3D2E على الورق ١١٫٣:١ —
      * أقرب توكن ذهبي #C9A227 بيدي ٢٫١٥:١ و#8D6A18 بيدي ٤٫٤٣:١، يعني التحويل بيوحّش النص.
      * و`line` فاصل مش لون نص، و`ok`/`bad` ألوان حالة، فالتلاتة بيفضلوا زي ما هما.
      */
-    enum class Pal { OLD, NEW }
-
-    private fun pick(p: Pal, old: Int, nu: Int) = if (p == Pal.NEW) nu else old
-
-    fun navy(c: Context, p: Pal = Pal.OLD) = pick(p, c.getColor(R.color.c_0b1b3a), c.getColor(R.color.c_bg))
-    fun cream(c: Context, p: Pal = Pal.OLD) = pick(p, c.getColor(R.color.c_fbf6e9), c.getColor(R.color.c_card))
+    // ٢٣ ديسمبر ٢٠٢٦ — **لوحة واحدة.** `Pal.OLD` كان بيختار `#0B1B3A`/`#FBF6E9` المكتوبين بالإيد،
+    // و`Pal.OLD` هو الافتراضي، فـ٩٠ شاشة كانت بترسم القديم من غير ما حد ياخد باله (و١٣٥ مخلوطة).
+    // القيم القديمة اتشالت: كل الدوال بترجع توكنات `design_tokens.xml` نفسها، والـenum
+    // والافتراضي المخفي الاتنين اتشالوا — مفيش `p` تاني في أي دالة لون.
+    fun navy(c: Context) = c.getColor(R.color.c_bg)
+    fun cream(c: Context) = c.getColor(R.color.c_card)
     /**
      * ٢٠٢٦/١٢/٢٠ — `gold` كان `#C9A227` وبيتستخدم **لون نص** في ٢٩٢ موضع.
      * على الورق `#FBF6E9` ده تباين ٢٫١٣:١ — أقل من AA بكتير (عيب المراجع البصري).
@@ -50,12 +50,12 @@ object B4 {
      */
     fun gold(c: Context) = c.getColor(R.color.gold_text)
     fun goldFill(c: Context) = c.getColor(R.color.c_c9a227)
-    fun blue(c: Context, p: Pal = Pal.OLD) = pick(p, c.getColor(R.color.c_24446e), c.getColor(R.color.c_lapis))
-    fun ink(c: Context, p: Pal = Pal.OLD) = pick(p, c.getColor(R.color.c_10253f), c.getColor(R.color.c_ink))
+    fun blue(c: Context) = c.getColor(R.color.c_lapis)
+    fun ink(c: Context) = c.getColor(R.color.c_ink)
     // muted على الكارت: القديم ٤٫٤٨:١ (تحت AA) → `c_ink2` بيدي ٦٫٦٠:١.
-    fun muted(c: Context, p: Pal = Pal.OLD) = pick(p, c.getColor(R.color.c_6b7280), c.getColor(R.color.c_ink2))
+    fun muted(c: Context) = c.getColor(R.color.c_ink2)
     fun line(c: Context) = c.getColor(R.color.c_e8e1d4)
-    fun soft(c: Context, p: Pal = Pal.OLD) = pick(p, c.getColor(R.color.c_f2ede3), c.getColor(R.color.c_cream2))
+    fun soft(c: Context) = c.getColor(R.color.c_cream2)
     fun ok(c: Context) = c.getColor(R.color.c_2e7d4f)
     fun bad(c: Context) = c.getColor(R.color.c_9b2c2c)
     fun onNavySoft(c: Context) = c.getColor(R.color.c_9fcbe4)
@@ -82,7 +82,7 @@ object B4 {
     /** «الأحد 4 رجب 1448 هـ · القاهرة» — محسوبة من تاريخ الجهاز وإعداد المدينة، مش مكتوبة. */
     fun dateLine(c: Context): String = com.daftari.app.blk2.B2.dateLine(c)
 
-    fun page(c: Context, p: Pal = Pal.OLD): Pair<ScrollView, LinearLayout> {
+    fun page(c: Context): Pair<ScrollView, LinearLayout> {
         val col = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
@@ -157,7 +157,7 @@ object B4 {
         val (sv, col) = page(c); header(c, col, title, sub, date); return sv to col
     }
 
-    fun card(c: Context, col: LinearLayout, goldBorder: Boolean = false, p: Pal = Pal.OLD): LinearLayout {
+    fun card(c: Context, col: LinearLayout, goldBorder: Boolean = false): LinearLayout {
         val box = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
@@ -209,7 +209,7 @@ object B4 {
         return best
     }
 
-    fun circle(c: Context, glyph: String, size: Int = 44, fill: Int = blue(c), glyphColor: Int = gold(c), p: Pal = Pal.OLD): TextView =
+    fun circle(c: Context, glyph: String, size: Int = 44, fill: Int = blue(c), glyphColor: Int = gold(c)): TextView =
         TextView(c).apply {
             text = glyph; textSize = 17f; gravity = Gravity.CENTER
             setTextColor(fgOn(c, fill, glyphColor))
@@ -217,7 +217,7 @@ object B4 {
             layoutParams = LinearLayout.LayoutParams(dp(c, size), dp(c, size))
         }
 
-    fun cardHead(c: Context, card: LinearLayout, title: String, sub: String = "", glyph: String = "", p: Pal = Pal.OLD) {
+    fun cardHead(c: Context, card: LinearLayout, title: String, sub: String = "", glyph: String = "") {
         val row = LinearLayout(c).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
@@ -246,7 +246,7 @@ object B4 {
         parent.addView(v, LinearLayout.LayoutParams(0, -2, weight).apply { marginStart = B4.dp(v.context, gap) })
     }
 
-    fun row(c: Context, card: LinearLayout, title: String, sub: String = "", end: View? = null, titleColor: Int? = null, p: Pal = Pal.OLD) {
+    fun row(c: Context, card: LinearLayout, title: String, sub: String = "", end: View? = null, titleColor: Int? = null) {
         val r = LinearLayout(c).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL

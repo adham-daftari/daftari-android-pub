@@ -24,7 +24,7 @@ class Itm0232 : Fragment() {
         override fun onMeasure(w: Int, h: Int) { setMeasuredDimension(w, B4.dp(context, 220)) }
         override fun onDraw(canvas: Canvas) {
             val w = width.toFloat(); val h = height.toFloat()
-            p.style = Paint.Style.FILL; p.color = B4.cream(context, B4.Pal.NEW)
+            p.style = Paint.Style.FILL; p.color = B4.cream(context))
             canvas.drawRect(0f, 0f, w, h, p)
             val cx = w / 2f; val cy = h / 2f
             val r = minOf(w, h) * 0.44f
@@ -43,12 +43,12 @@ class Itm0232 : Fragment() {
                     path.close()
                     p.style = Paint.Style.STROKE
                     p.strokeWidth = B4.dp(context, 1).toFloat()
-                    p.color = if (gold) B4.gold(context) else B4.blue(context, B4.Pal.NEW)
+                    p.color = if (gold) B4.gold(context) else B4.blue(context))
                     canvas.drawPath(path, p)
                 }
             }
             p.style = Paint.Style.FILL
-            p.color = if (gold) B4.blue(context, B4.Pal.NEW) else B4.gold(context)
+            p.color = if (gold) B4.blue(context)) else B4.gold(context)
             canvas.drawCircle(cx, cy, B4.dp(context, 6).toFloat(), p)
         }
     }

@@ -109,7 +109,7 @@ class Itm263 : Fragment() {
         if (recs.isEmpty()) S.empty(c, add, "مفيش سجلات.")
         recs.forEach { o ->
             B4.hr(c, add, 5, 4)
-            add.addView(B4.text(c, o.optString("pack", ""), 12.5f, B4.ink(c, B4.Pal.NEW), bold = true))
+            add.addView(B4.text(c, o.optString("pack", ""), 12.5f, B4.ink(c)), bold = true))
             SB.kv(c, add, "الرخصة", o.optString("licence", ""))
             SB.kv(c, add, "المصدر", o.optString("source", ""))
             SB.kv(c, add, "الرابط", o.optString("url", ""))

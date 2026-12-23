@@ -40,7 +40,7 @@ import java.time.LocalDate
 private fun banner9(c: Context, col: LinearLayout, text: String, color: Int) {
     col.addView(B4.text(c, text, 12f, color).apply {
         setPadding(B4.dp(c, 12), B4.dp(c, 10), B4.dp(c, 12), B4.dp(c, 10))
-        background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 12)
+        background = B4.rounded(c, B4.soft(c)), 12)
         layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = B4.dp(c, 6) }
     })
 }
@@ -213,11 +213,11 @@ class Quran049 : Fragment() {
         if (query.isNotBlank()) {
             val hits = Qa049.hits(c, query)
             val h = Q.section(c, col, "مواضعها في المصحف", "عدّ من نص المصحف", "◎")
-            kv9(c, h, "عدد المواضع", Q2.n(c, hits.size), if (hits.isEmpty()) B4.muted(c, B4.Pal.NEW) else B4.gold(c))
+            kv9(c, h, "عدد المواضع", Q2.n(c, hits.size), if (hits.isEmpty()) B4.muted(c)) else B4.gold(c))
             for (t in hits.take(5)) {
                 val card = B4.card(c, h, false)
                 card.addView(B4.text(c, Q2.ref(c, t.first, t.second), 11.5f, B4.gold(c), bold = true))
-                card.addView(B4.text(c, t.third, 14f, B4.ink(c, B4.Pal.NEW), amiri = true))
+                card.addView(B4.text(c, t.third, 14f, B4.ink(c)), amiri = true))
             }
             if (hits.isEmpty()) Q.emptyState(c, h, "مفيش موضع بالكلمة دي", "جرّب جذر الكلمة أو جزء منها")
         }
@@ -235,8 +235,8 @@ class Quran049 : Fragment() {
         if (mine.isEmpty()) Q.emptyState(c, m, "مفيش مصطلحات من عندك", "اللي تكتبه بيتعلّم إنه من عندك")
         for (o in mine) {
             val card = B4.card(c, m, false)
-            card.addView(B4.text(c, o.optString("t", ""), 13f, B4.ink(c, B4.Pal.NEW), bold = true))
-            card.addView(B4.text(c, o.optString("m", ""), 11.5f, B4.muted(c, B4.Pal.NEW)))
+            card.addView(B4.text(c, o.optString("t", ""), 13f, B4.ink(c)), bold = true))
+            card.addView(B4.text(c, o.optString("m", ""), 11.5f, B4.muted(c))))
             card.addView(B4.pill(c, "من عندك", false, true))
             B4.button(c, "شيل", false) { Q.store(c, Qa049.MINE).remove(o.optString("id", "")); note = "اتشال"; reload() }.let { card.addView(it) }
         }
@@ -309,9 +309,9 @@ class Quran074 : Fragment() {
             val id = Qa074.key(level, subject) + "#" + r.key
             val isDone = done.any { it.optString("id") == id }
             val card = B4.card(c, s, false)
-            card.addView(B4.text(c, r.text, 14f, B4.ink(c, B4.Pal.NEW), amiri = true))
+            card.addView(B4.text(c, r.text, 14f, B4.ink(c)), amiri = true))
             card.addView(B4.text(c, "المصدر: " + r.source + (if (r.grade.isNotBlank()) " · " + r.grade else ""), 11f, B4.gold(c), bold = true))
-            if (r.note.isNotBlank()) card.addView(B4.text(c, r.note, 11f, B4.muted(c, B4.Pal.NEW)))
+            if (r.note.isNotBlank()) card.addView(B4.text(c, r.note, 11f, B4.muted(c))))
             val row = B4.hrow(c)
             row.addView(B4.pill(c, if (isDone) "خلصته" else "لسه", isDone, true))
             row.addView(B4.button(c, if (isDone) "تم" else "علّم كخلص", false) {
@@ -396,7 +396,7 @@ class Quran078 : Fragment() {
         banner9(
             c, col,
             if (computed) "الكلمات محسوبة من نص المصحف" else "اضغط «احسب» — العدّ بيتم على نص المصحف",
-            if (computed) B4.ok(c) else B4.muted(c, B4.Pal.NEW)
+            if (computed) B4.ok(c) else B4.muted(c))
         )
         val s = Q.section(c, col, "أكثر الكلمات تكرارًا", "عدّ من نص المصحف", "▤")
         if (!computed) {
@@ -424,7 +424,7 @@ class Quran078 : Fragment() {
             if (hit == null) Q.emptyState(c, w, "مفيش شاهد", "الكلمة دي مش ظاهرة في النص المتاح")
             else {
                 kv9(c, w, "الموضع", Q2.ref(c, hit.first, hit.second), B4.gold(c))
-                w.addView(B4.text(c, hit.third, 15f, B4.ink(c, B4.Pal.NEW), amiri = true))
+                w.addView(B4.text(c, hit.third, 15f, B4.ink(c)), amiri = true))
             }
         }
 
@@ -616,7 +616,7 @@ class Quran084 : Fragment() {
         val c = requireContext(); col.removeAllViews()
         if (note.isNotBlank()) banner9(c, col, note, B4.ok(c))
         val goals = Qa084.goals(c)
-        banner9(c, col, if (goals.isEmpty()) "مفيش أهداف لسه" else "أهدافك: " + Q2.n(c, goals.size), if (goals.isEmpty()) B4.muted(c, B4.Pal.NEW) else B4.ok(c))
+        banner9(c, col, if (goals.isEmpty()) "مفيش أهداف لسه" else "أهدافك: " + Q2.n(c, goals.size), if (goals.isEmpty()) B4.muted(c)) else B4.ok(c))
         B4.button(c, "هدف جديد", true) {
             Q.ask(c, "هدف جديد", listOf("اسم الهدف" to "", "عدد الخطوات" to "", "خطوات في اليوم" to ""), setOf(1, 2)) { v ->
                 val t = v.getOrElse(0) { "" }.trim()
@@ -633,10 +633,10 @@ class Quran084 : Fragment() {
         }
         for (o in goals) {
             val card = B4.card(c, col, true)
-            card.addView(B4.text(c, o.optString("t", ""), 14f, B4.ink(c, B4.Pal.NEW), bold = true))
+            card.addView(B4.text(c, o.optString("t", ""), 14f, B4.ink(c)), bold = true))
             val done = o.optInt("d", 0); val total = o.optInt("s", 1)
             card.addView(B4.text(c, Q2.n(c, done) + " من " + Q2.n(c, total) + " · " + Q2.n(c, pct9(done, total)) + "%", 12f, B4.gold(c), bold = true))  // counts-ok: «٣ من ١٠ · ٣٠٪» — «من» و«٪» وحدتين واضحتين
-            card.addView(B4.text(c, "الباقي على سرعتك: " + Q2.n(c, Qa084.daysLeft(o)) + " يوم", 11.5f, B4.muted(c, B4.Pal.NEW)))
+            card.addView(B4.text(c, "الباقي على سرعتك: " + Q2.n(c, Qa084.daysLeft(o)) + " يوم", 11.5f, B4.muted(c))))
             val row = B4.hrow(c)
             row.addView(B4.button(c, "+ خطوة", true) { Qa084.step(c, o.optString("id", ""), 1); reload() })
             row.addView(B4.button(c, "− خطوة", false) { Qa084.step(c, o.optString("id", ""), -1); reload() })
@@ -819,7 +819,7 @@ class Quran433 : Fragment() {
         val pair = Qa433.letters[probe % Qa433.letters.size]
         val ch = pair.first
         val name = pair.second
-        val big = B4.text(c, ch, 54f, B4.ink(c, B4.Pal.NEW), bold = true, amiri = true)
+        val big = B4.text(c, ch, 54f, B4.ink(c)), bold = true, amiri = true)
         big.gravity = android.view.Gravity.CENTER
         s.addView(big)
         if (picked.isBlank()) {
@@ -855,13 +855,13 @@ class Quran433 : Fragment() {
             B4.button(c, "هات كلمة", true) { word = f[(Math.random() * f.size).toInt().coerceIn(0, f.size - 1)].first; reload() }.let { s.addView(it) }
             return
         }
-        val big = B4.text(c, word, 30f, B4.ink(c, B4.Pal.NEW), bold = true, amiri = true)
+        val big = B4.text(c, word, 30f, B4.ink(c)), bold = true, amiri = true)
         big.gravity = android.view.Gravity.CENTER
         s.addView(big)
         val hit = Qa078.firstHit(c, word)
         if (hit != null) {
             kv9(c, s, "من", Q2.ref(c, hit.first, hit.second), B4.gold(c))
-            s.addView(B4.text(c, hit.third, 15f, B4.ink(c, B4.Pal.NEW), amiri = true))
+            s.addView(B4.text(c, hit.third, 15f, B4.ink(c)), amiri = true))
         }
         s.addView(Q2.stars(c, 0) { _ -> Qa433.bump(c, "a1", true); word = ""; reload() })
         B4.button(c, "كلمة تانية", false) { word = ""; reload() }.let { s.addView(it) }
@@ -879,7 +879,7 @@ class Quran433 : Fragment() {
             return
         }
         kv9(c, s, "السورة", Q2.suraName(sura) + " · آية " + Q2.n(c, pair.first), B4.gold(c))
-        s.addView(B4.text(c, pair.second, 17f, B4.ink(c, B4.Pal.NEW), amiri = true))
+        s.addView(B4.text(c, pair.second, 17f, B4.ink(c)), amiri = true))
         s.addView(Q2.stars(c, 0) { _ -> Qa433.bump(c, "a2", true); probe++; reload() })
         B4.button(c, "آية تانية", false) { probe++; reload() }.let { s.addView(it) }
     }
@@ -1259,7 +1259,7 @@ class Quran441 : Fragment() {
         for (p in portion) {
             val card = B4.card(c, s, false)
             card.addView(B4.text(c, Q2.ref(c, p.first, p.second), 11.5f, B4.gold(c), bold = true))
-            card.addView(B4.text(c, p.third, 16f, B4.ink(c, B4.Pal.NEW), amiri = true))
+            card.addView(B4.text(c, p.third, 16f, B4.ink(c)), amiri = true))
         }
         if (portion.isNotEmpty()) {
             B4.button(c, if (isDone) "خلصتها النهاردة" else "علّم إنك خلصت", !isDone) {
@@ -1364,12 +1364,12 @@ class Quran442 : Fragment() {
         for (a in ayahs) {
             val card = B4.card(c, s, false)
             card.addView(B4.text(c, Q2.ref(c, p.sura, a.first), 11f, B4.gold(c), bold = true))
-            card.addView(B4.text(c, a.second, 15.5f, B4.ink(c, B4.Pal.NEW), amiri = true))
+            card.addView(B4.text(c, a.second, 15.5f, B4.ink(c)), amiri = true))
         }
         val saved = Qa442.noteOf(c, p.title, day)
         if (saved.isNotBlank()) {
             val n2 = B4.card(c, s, true)
-            n2.addView(B4.text(c, "ملاحظتك: " + saved, 12f, B4.muted(c, B4.Pal.NEW)))
+            n2.addView(B4.text(c, "ملاحظتك: " + saved, 12f, B4.muted(c))))
         }
         B4.button(c, if (saved.isBlank()) "اكتب ملاحظتك" else "عدّل ملاحظتك", false) {
             Q.ask(c, "ملاحظة اليوم", listOf("الملاحظة" to saved)) { v ->
@@ -1449,7 +1449,7 @@ class Quran444 : Fragment() {
             Q.note(c, s, "محتاج بيانات: ملف أحكام التجويد مش محمّل على الجهاز.")
             Q.emptyState(c, s, "مفيش معاينة", "لما ملف الأحكام يوصل، المعاينة بتشتغل لوحدها")
         } else {
-            val tv = B4.text(c, ayah.text, 18f, B4.ink(c, B4.Pal.NEW), amiri = true)
+            val tv = B4.text(c, ayah.text, 18f, B4.ink(c)), amiri = true)
             when (m) {
                 0 -> {
                     val sb = SpannableStringBuilder(ayah.text)

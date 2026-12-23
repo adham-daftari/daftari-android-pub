@@ -47,13 +47,13 @@ class Sys94 : Fragment() {
     private fun reload() {
         val c = requireContext(); col.removeAllViews()
 
-        SB.banner(c, col, "الحساب بمحرك المواقيت نفسه على 6 مواضع × 2 يوم — والنتيجة معروضة زي ما هي", B4.blue(c, B4.Pal.NEW))
+        SB.banner(c, col, "الحساب بمحرك المواقيت نفسه على 6 مواضع × 2 يوم — والنتيجة معروضة زي ما هي", B4.blue(c)))
 
         val s = S.section(c, col, "المصفوفة", "الخمس صلوات + الشروق", "▦")
         for (p in places) {
             for (d in dates) {
                 B4.hr(c, s, 8, 4)
-                s.addView(B4.text(c, p.name + " — " + d.toString(), 12.5f, B4.ink(c, B4.Pal.NEW), bold = true))
+                s.addView(B4.text(c, p.name + " — " + d.toString(), 12.5f, B4.ink(c)), bold = true))
                 try {
                     val t = com.daftari.app.prayer.PrayerEngine.timesFor(p.lat, p.lon, "EGYPTIAN", "SHAFI", d, ZoneId.of(p.zone))
                     val names = com.daftari.app.prayer.PrayerEngine.PRAYERS
@@ -62,7 +62,7 @@ class Sys94 : Fragment() {
                         val v = t[n]
                         parts.add(n + " " + (if (v == null) "—" else hhmm(v, p.zone)))
                     }
-                    s.addView(B4.text(c, parts.joinToString(" · "), 11.5f, B4.muted(c, B4.Pal.NEW)))
+                    s.addView(B4.text(c, parts.joinToString(" · "), 11.5f, B4.muted(c))))
                     val fajr = t["الفجر"]
                     val sunrise = t["الشروق"]
                     if (fajr != null && sunrise != null && fajr.time > sunrise.time) {

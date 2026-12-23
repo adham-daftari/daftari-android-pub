@@ -79,7 +79,7 @@ private fun kvQ(c: Context, card: LinearLayout, k: String, v: String, color: Int
 private fun bannerQ(c: Context, col: LinearLayout, text: String, color: Int) {
     col.addView(B4.text(c, text, 12f, color).apply {
         setPadding(B4.dp(c, 12), B4.dp(c, 10), B4.dp(c, 12), B4.dp(c, 10))
-        background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 12)
+        background = B4.rounded(c, B4.soft(c)), 12)
         layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = B4.dp(c, 6) }
     })
 }
@@ -348,7 +348,7 @@ class Quran482 : Fragment() {
         if (files.isEmpty()) Q.emptyState(c, s, "مفيش ملف صوتي", "حط ملفك في files/q482 وارجع")
         for (f in files.take(10)) {
             val card = B4.card(c, s, false)
-            card.addView(B4.text(c, f.name, 12.5f, B4.ink(c, B4.Pal.NEW), bold = true))
+            card.addView(B4.text(c, f.name, 12.5f, B4.ink(c)), bold = true))
             kvQ(c, card, "الحجم", f.length().toString() + " بايت")
             val row = B4.hrow(c)
             row.addView(B4.button(c, if (playing == f.name) "وقّف" else "شغّل", playing != f.name) {
@@ -512,7 +512,7 @@ class Quran488 : Fragment() {
         val sp = Qa488.spread(c)
         if (sp.isEmpty()) Q.emptyState(c, d, "مفيش توزيع لسه", "كل موضع تسجّله بيزود عمود هنا")
         for (r in Qa462.bars(sp.entries.sortedByDescending { it.value }.map { it.key to it.value })) {
-            d.addView(B4.text(c, r[0] + "  " + r[2] + "  " + r[1], 12f, B4.ink(c, B4.Pal.NEW)))
+            d.addView(B4.text(c, r[0] + "  " + r[2] + "  " + r[1], 12f, B4.ink(c))))
         }
 
         val l = Q.section(c, col, "السجل", "آخر المواضع", "▤")

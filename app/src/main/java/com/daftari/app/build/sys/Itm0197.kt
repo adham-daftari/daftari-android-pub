@@ -46,7 +46,7 @@ class Itm0197 : Fragment() {
         } else {
             files.take(12).forEach { name ->
                 val row = B4.hrow(c).apply { setPadding(0, B4.dp(c, 6), 0, B4.dp(c, 6)) }
-                row.addView(B4.text(c, name, 13f, B4.ink(c, B4.Pal.NEW), bold = name == pick),
+                row.addView(B4.text(c, name, 13f, B4.ink(c)), bold = name == pick),
                     LinearLayout.LayoutParams(0, -2, 1f))
                 if (name == pick) row.addView(B4.goldPill(c, "الافتراضي"))
                 row.isClickable = true
@@ -62,8 +62,8 @@ class Itm0197 : Fragment() {
 
         val r = S.section(c, col, "قواعد الشاشة الآمنة", "اللي السيارة بتفرضه", "◉")
         SysCarMedia.rules.forEach { (head, body) ->
-            r.addView(B4.text(c, head, 13f, B4.ink(c, B4.Pal.NEW), bold = true).apply { setPadding(0, B4.dp(c, 6), 0, 0) })
-            r.addView(B4.text(c, body, 12f, B4.muted(c, B4.Pal.NEW)))
+            r.addView(B4.text(c, head, 13f, B4.ink(c)), bold = true).apply { setPadding(0, B4.dp(c, 6), 0, 0) })
+            r.addView(B4.text(c, body, 12f, B4.muted(c))))
         }
         S.note(c, r, "كل اللي بيحصل في العربية محلي: مفيش إرسال، ومفيش معرّف، ومفيش تحليلات.")
         B4.footer(c, col, "التشغيل في العربية بيمر على بوابة الترخيص — مفيش استثناء للسيارة")

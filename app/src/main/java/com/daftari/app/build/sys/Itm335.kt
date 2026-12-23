@@ -112,22 +112,22 @@ class Itm335 : Fragment() {
 
         val m = SysBSolitude.month(c, today.year, today.monthValue)
         val line = "الشهر ده: " + SB.n(c, m[0].toLong()) + " يوم مكتوب · " + SB.n(c, m[2].toLong()) + " جلسة"
-        SB.banner(c, col, line, B4.blue(c, B4.Pal.NEW))
+        SB.banner(c, col, line, B4.blue(c)))
 
         val s = S.section(c, col, "تدوين اليوم", d + " · 10 دقايق", "◉")
-        s.addView(B4.text(c, SysBSolitude.Q1, 13f, B4.ink(c, B4.Pal.NEW), bold = true))
+        s.addView(B4.text(c, SysBSolitude.Q1, 13f, B4.ink(c)), bold = true))
         val e1 = EditText(c).apply {
             hint = "اكتب اللي شاكر عليه النهارده"; setText(thanks); textSize = 13f; minLines = 2
             setPadding(B4.dp(c, 10), B4.dp(c, 10), B4.dp(c, 10), B4.dp(c, 10))
-            background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 12)
+            background = B4.rounded(c, B4.soft(c)), 12)
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 6) }
         }
         s.addView(e1)
-        s.addView(B4.text(c, SysBSolitude.Q2, 13f, B4.ink(c, B4.Pal.NEW), bold = true).apply { setPadding(0, B4.dp(c, 10), 0, 0) })
+        s.addView(B4.text(c, SysBSolitude.Q2, 13f, B4.ink(c)), bold = true).apply { setPadding(0, B4.dp(c, 10), 0, 0) })
         val e2 = EditText(c).apply {
             hint = "اكتب اللي عايز تصلّحه"; setText(fix); textSize = 13f; minLines = 2
             setPadding(B4.dp(c, 10), B4.dp(c, 10), B4.dp(c, 10), B4.dp(c, 10))
-            background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 12)
+            background = B4.rounded(c, B4.soft(c)), 12)
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 6) }
         }
         s.addView(e2)
@@ -156,9 +156,9 @@ class Itm335 : Fragment() {
         if (list.isEmpty()) S.empty(c, h, "مفيش تدوين لسه.")
         list.forEach { o ->
             B4.hr(c, h, 5, 4)
-            h.addView(B4.text(c, o.optString("d", ""), 12f, B4.ink(c, B4.Pal.NEW), bold = true))
-            if (o.optString("thanks", "").isNotBlank()) h.addView(B4.text(c, "شكرت: " + o.optString("thanks", ""), 11.5f, B4.muted(c, B4.Pal.NEW)))
-            if (o.optString("fix", "").isNotBlank()) h.addView(B4.text(c, "أصلح: " + o.optString("fix", ""), 11.5f, B4.muted(c, B4.Pal.NEW)))
+            h.addView(B4.text(c, o.optString("d", ""), 12f, B4.ink(c)), bold = true))
+            if (o.optString("thanks", "").isNotBlank()) h.addView(B4.text(c, "شكرت: " + o.optString("thanks", ""), 11.5f, B4.muted(c))))
+            if (o.optString("fix", "").isNotBlank()) h.addView(B4.text(c, "أصلح: " + o.optString("fix", ""), 11.5f, B4.muted(c))))
         }
         B4.footer(c, col, "تدوين يومي + مراجعة شهرية من داتا حقيقية")
     }

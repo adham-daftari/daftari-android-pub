@@ -164,7 +164,7 @@ class Itm345 : Fragment() {
         SB.banner(
             c, col,
             if (act == null) "مفيش حزمة مثبّتة" else "المثبّت: الإصدار " + SB.n(c, act.optInt("version", 0).toLong()),
-            if (act == null) B4.muted(c, B4.Pal.NEW) else B4.ok(c)
+            if (act == null) B4.muted(c)) else B4.ok(c)
         )
 
         val s = S.section(c, col, "تثبيت إصدار", "توقيع + رقم إصدار", "▤")
@@ -172,7 +172,7 @@ class Itm345 : Fragment() {
         val ed = EditText(c).apply {
             setText(body); textSize = 11f; minLines = 5
             setPadding(B4.dp(c, 8), B4.dp(c, 8), B4.dp(c, 8), B4.dp(c, 8))
-            background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 12)
+            background = B4.rounded(c, B4.soft(c)), 12)
             layoutParams = LinearLayout.LayoutParams(-1, -2)
         }
         s.addView(ed)

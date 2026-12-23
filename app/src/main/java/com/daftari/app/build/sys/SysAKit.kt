@@ -52,9 +52,9 @@ object SA {
         val row = B4.hrow(c)
         items.forEachIndexed { idx, s ->
             val on = idx == selected
-            row.addView(B4.text(c, s, 11.5f, if (on) B4.fgOn(c, B4.navy(c, B4.Pal.NEW), B4.cream(c, B4.Pal.NEW)) else B4.muted(c, B4.Pal.NEW), bold = on).apply {
+            row.addView(B4.text(c, s, 11.5f, if (on) B4.fgOn(c, B4.navy(c)), B4.cream(c))) else B4.muted(c)), bold = on).apply {
                 gravity = Gravity.CENTER
-                background = if (on) B4.rounded(c, B4.blue(c, B4.Pal.NEW), 10) else B4.rounded(c, B4.soft(c, B4.Pal.NEW), 10)
+                background = if (on) B4.rounded(c, B4.blue(c)), 10) else B4.rounded(c, B4.soft(c)), 10)
                 setPadding(B4.dp(c, 10), B4.dp(c, 6), B4.dp(c, 10), B4.dp(c, 6))
                 isClickable = true
                 setOnClickListener { onPick(idx) }
@@ -75,7 +75,7 @@ object SA {
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 8) }
         }
         val head = B4.hrow(c)
-        val tv = B4.text(c, label + ": " + d(c, value.toString()), 12.5f, B4.ink(c, B4.Pal.NEW), bold = true)
+        val tv = B4.text(c, label + ": " + d(c, value.toString()), 12.5f, B4.ink(c)), bold = true)
         head.addView(tv, LinearLayout.LayoutParams(0, -2, 1f))
         box.addView(head)
         val sb = SeekBar(c).apply {
@@ -135,7 +135,7 @@ object SA {
     }
 
     fun sample(c: Context, size: Float = 16f, tf: Typeface? = null): TextView =
-        B4.text(c, "نَصٌّ تَجْرِيبِيٌّ لِمُعَايَنَةِ الشَّكْلِ وَالْمَسَافَةِ، وَلَيْسَ اقْتِبَاسًا.", size, B4.ink(c, B4.Pal.NEW)).apply {
+        B4.text(c, "نَصٌّ تَجْرِيبِيٌّ لِمُعَايَنَةِ الشَّكْلِ وَالْمَسَافَةِ، وَلَيْسَ اقْتِبَاسًا.", size, B4.ink(c))).apply {
             if (tf != null) typeface = tf
             setPadding(0, B4.dp(c, 6), 0, B4.dp(c, 6))
         }
@@ -167,6 +167,6 @@ object SA {
         // المعلومة اللي بتحتاجها للتصحيح بتروح للسجل.
         android.util.Log.d("DaftariContent", "missing: assets/" + path + " fields=" + fields)
         card.addView(B4.text(c, "المحتوى مش متاح في النسخة دي", 11.5f, B4.bad(c), bold = true))
-        card.addView(B4.text(c, "النص بيتضاف أول ما يوصل بمصدره، من غير تحديث للتطبيق.", 11f, B4.muted(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 4), 0, 0) })
+        card.addView(B4.text(c, "النص بيتضاف أول ما يوصل بمصدره، من غير تحديث للتطبيق.", 11f, B4.muted(c))).apply { setPadding(0, B4.dp(c, 4), 0, 0) })
     }
 }

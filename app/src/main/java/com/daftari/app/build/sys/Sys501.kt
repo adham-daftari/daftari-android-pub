@@ -47,14 +47,14 @@ class Sys501 : Fragment() {
         val warn = B4.card(c, col)
         B4.cardHead(c, warn, "تنبيه أمان", "اقرأه قبل أي محاولة", "◇")
         warn.addView(B4.text(c, "· ما تبصّش للشمس مباشرة — ولا ثانية واحدة، ولا بنظارة شمس.", 13f, B4.bad(c), bold = true))
-        warn.addView(B4.text(c, "· الرصد بيحتاج وسيلة آمنة (سطح عاكس أو مرشح مخصص للرصد).", 13f, B4.ink(c, B4.Pal.NEW)))
-        warn.addView(B4.text(c, "· لو مش متأكد إن الوسيلة آمنة، متعملش الرصد.", 13f, B4.ink(c, B4.Pal.NEW)))
+        warn.addView(B4.text(c, "· الرصد بيحتاج وسيلة آمنة (سطح عاكس أو مرشح مخصص للرصد).", 13f, B4.ink(c))))
+        warn.addView(B4.text(c, "· لو مش متأكد إن الوسيلة آمنة، متعملش الرصد.", 13f, B4.ink(c))))
 
         val how = B4.card(c, col)
         B4.cardHead(c, how, "الطريقة ببساطة", "ثلاث خطوات", "◇")
-        how.addView(B4.text(c, "1 · حدد موعدًا قبل الشروق أو قبل الغروب (الطرف الأسهل رصدًا).", 12.5f, B4.ink(c, B4.Pal.NEW)))
-        how.addView(B4.text(c, "2 · سجّل الوقت اللي شفت فيه الطرف أو اختفى.", 12.5f, B4.ink(c, B4.Pal.NEW)))
-        how.addView(B4.text(c, "3 · سجّل صفاء الجو وملاحظتك، عشان تقارن بعدين.", 12.5f, B4.ink(c, B4.Pal.NEW)))
+        how.addView(B4.text(c, "1 · حدد موعدًا قبل الشروق أو قبل الغروب (الطرف الأسهل رصدًا).", 12.5f, B4.ink(c))))
+        how.addView(B4.text(c, "2 · سجّل الوقت اللي شفت فيه الطرف أو اختفى.", 12.5f, B4.ink(c))))
+        how.addView(B4.text(c, "3 · سجّل صفاء الجو وملاحظتك، عشان تقارن بعدين.", 12.5f, B4.ink(c))))
 
         if (phaseNow != "نهار") {
             val off = B4.card(c, col)

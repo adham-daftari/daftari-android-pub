@@ -95,7 +95,7 @@ class Sys33 : Fragment() {
                 quiet -> "دلوقتي داخل فترة الهدوء — مفيش إشعارات"
                 else -> "دلوقتي بره فترة الهدوء — الإشعارات مسموحة"
             },
-            if (quiet) B4.blue(c, B4.Pal.NEW) else if (on) B4.ok(c) else B4.muted(c, B4.Pal.NEW)
+            if (quiet) B4.blue(c)) else if (on) B4.ok(c) else B4.muted(c))
         )
 
         val s = S.section(c, col, "فترة الهدوء", "من وإلى — بتعدّي نص الليل عادي", "☾")
@@ -118,7 +118,7 @@ class Sys33 : Fragment() {
 
         val now = S.section(c, col, "الحساب الآن", "من ساعة الجهاز", "▤")
         SB.kv(c, now, "الوقت الحالي", SB.clock(SB.now()))
-        SB.kv(c, now, "داخل الهدوء؟", if (quiet) "نعم" else "لا", if (quiet) B4.blue(c, B4.Pal.NEW) else B4.ok(c))
+        SB.kv(c, now, "داخل الهدوء؟", if (quiet) "نعم" else "لا", if (quiet) B4.blue(c)) else B4.ok(c))
         SB.kv(c, now, edge.first + " بعد", SB.n(c, mins.toLong()) + " دقيقة", B4.gold(c))
         SB.kv(c, now, "أقسام موقوفة", SB.n(c, off.size.toLong()) + " من " + SB.n(c, SB.doors(c).size.toLong()))
         S.note(c, now, "الحساب بياخد الحالة الحالية للساعة: لو الساعة 23:30 والفترة 22:00–05:30، الرد «داخل الهدوء» والدقايق لحد 05:30.")

@@ -102,7 +102,7 @@ object SB {
             setPadding(B4.dp(c, 12), B4.dp(c, 10), B4.dp(c, 12), B4.dp(c, 10))
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 12) }
         }
-        box.addView(B4.text(c, text, 12.5f, B4.fgOn(c, B4.navy(c, B4.Pal.NEW), B4.cream(c, B4.Pal.NEW)), bold = true).apply { gravity = Gravity.CENTER_VERTICAL or Gravity.START })
+        box.addView(B4.text(c, text, 12.5f, B4.fgOn(c, B4.navy(c)), B4.cream(c))), bold = true).apply { gravity = Gravity.CENTER_VERTICAL or Gravity.START })
         col.addView(box)
     }
 
@@ -124,7 +124,7 @@ object SB {
     fun list(c: Context, col: LinearLayout, items: List<String>, title: String, sub: String, glyph: String): LinearLayout {
         val card = S.section(c, col, title, sub, glyph)
         if (items.isEmpty()) S.empty(c, card, "لا شيء")
-        else items.forEach { t -> card.addView(B4.text(c, t, 12f, B4.ink(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 3), 0, B4.dp(c, 3)) }) }
+        else items.forEach { t -> card.addView(B4.text(c, t, 12f, B4.ink(c))).apply { setPadding(0, B4.dp(c, 3), 0, B4.dp(c, 3)) }) }
         return card
     }
 

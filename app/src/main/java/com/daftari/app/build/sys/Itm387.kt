@@ -118,7 +118,7 @@ class Itm387 : Fragment() {
         if (note.isNotBlank()) SB.banner(c, col, note, B4.ok(c))
 
         val head = SB.n(c, due.size.toLong()) + " مستحق دلوقتي من " + SB.n(c, all.size.toLong())
-        SB.banner(c, col, head, if (due.isEmpty()) B4.ok(c) else B4.blue(c, B4.Pal.NEW))
+        SB.banner(c, col, head, if (due.isEmpty()) B4.ok(c) else B4.blue(c)))
 
         val s = S.section(c, col, "بطاقة جديدة", "الوجه والظهر", "＋")
         SB.action(c, s, "أضف بطاقة", true) {
@@ -136,8 +136,8 @@ class Itm387 : Fragment() {
         if (card == null) {
             S.empty(c, q, if (all.isEmpty()) "مفيش بطاقات. ضيف واحدة." else "مفيش بطاقة مستحقة دلوقتي.")
         } else {
-            q.addView(B4.text(c, card.front, 15f, B4.ink(c, B4.Pal.NEW), bold = true))
-            q.addView(B4.text(c, card.back, 12.5f, B4.muted(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 4), 0, 0) })
+            q.addView(B4.text(c, card.front, 15f, B4.ink(c)), bold = true))
+            q.addView(B4.text(c, card.back, 12.5f, B4.muted(c))).apply { setPadding(0, B4.dp(c, 4), 0, 0) })
             SB.kv(c, q, "الفاصل الحالي", SB.n(c, card.interval.toLong()) + " يوم")
             SB.kv(c, q, "معامل السهولة", SB.f(c, "%.2f", card.ease))
             SB.kv(c, q, "التكرارات", SB.n(c, card.reps.toLong()))
@@ -164,7 +164,7 @@ class Itm387 : Fragment() {
         all.forEach { b ->
             val isDue = b.due <= now
             val left = if (isDue) "مستحقة" else "بعد " + SB.n(c, ((b.due - now) / 86400000L).toLong()) + " يوم"
-            SB.kv(c, l, b.front, left, if (isDue) B4.gold(c) else B4.muted(c, B4.Pal.NEW))
+            SB.kv(c, l, b.front, left, if (isDue) B4.gold(c) else B4.muted(c)))
         }
         B4.footer(c, col, "SM-2 صريحة · أعداد مستحقة بالتاريخ")
     }

@@ -49,13 +49,13 @@ class Quran48Mem : Fragment() {
         if (a == null || page == null) { S.empty(c, s, "مش قادر أقرا الآية"); return }
         correctPage = page
 
-        s.addView(B4.text(c, a.text, 19f, B4.ink(c, B4.Pal.NEW), amiri = true))
-        s.addView(B4.text(c, QKit.suraName(sura) + ": " + SA.d(c, ayah.toString()), 12f, B4.muted(c, B4.Pal.NEW)).apply {
+        s.addView(B4.text(c, a.text, 19f, B4.ink(c)), amiri = true))
+        s.addView(B4.text(c, QKit.suraName(sura) + ": " + SA.d(c, ayah.toString()), 12f, B4.muted(c))).apply {
             setPadding(0, B4.dp(c, 6), 0, 0)
         })
 
         if (!asked) {
-            s.addView(B4.text(c, "الآية دي في أي صفحة؟", 13.5f, B4.blue(c, B4.Pal.NEW), bold = true).apply { setPadding(0, B4.dp(c, 10), 0, 0) })
+            s.addView(B4.text(c, "الآية دي في أي صفحة؟", 13.5f, B4.blue(c)), bold = true).apply { setPadding(0, B4.dp(c, 10), 0, 0) })
             val opts = LinkedHashSet<Int>()
             opts.add(correctPage)
             while (opts.size < 4) {
@@ -79,7 +79,7 @@ class Quran48Mem : Fragment() {
                 setPadding(0, B4.dp(c, 10), 0, 0)
             })
             s.addView(B4.text(c, "رقم الصفحة الصحيح: " + SA.d(c, correctPage.toString()) + " من " + SA.d(c, pages.pageCount.toString()),
-                12f, B4.muted(c, B4.Pal.NEW)))
+                12f, B4.muted(c))))
             s.addView(B4.button(c, "آية تانية", true) { pick(); asked = false; reload() }
                 .apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 10) } })
         }

@@ -68,7 +68,7 @@ class Itm598 : Fragment() {
 
         val d = S.section(c, col, "جرّب", "بطاقة بتتحرك", "▤")
         val card = B4.card(c, d, false)
-        card.addView(B4.text(c, "البطاقة دي بتتحرك بالمنحنى الموحّد", 13f, B4.ink(c, B4.Pal.NEW)))
+        card.addView(B4.text(c, "البطاقة دي بتتحرك بالمنحنى الموحّد", 13f, B4.ink(c))))
         card.translationX = offset
         SB.action(c, d, "حرّك", true) {
             SysBEase.anim(c, 0f, B4.dp(c, 40).toFloat(), SysBEase.ENTER) { v -> card.translationX = v }

@@ -177,6 +177,16 @@ jobs:
             --baseline app/src/main/assets/library/baseline_chars.json
           echo "CHARS_GATE=OK"
 
+      # ٢٣ ديسمبر ٢٠٢٦ — **الأربعة متعرّفين في أربع ملفات، واحد بقيمة مختلفة.**
+      # `design_tokens.xml` · `DesignTokens.kt` · `Tokens.kt` · `colors.xml`: نفس الألوان
+      # بأربع نسخ، و`Tokens.CREAM` كان `#FAF7F1` واللوحة `#F8F1E0`. الحارس بيمسك أي انحراف.
+      - name: Design tokens guard (red selftest + scan)
+        run: |
+          set -e
+          python3 tools/verify/check_tokens.py --selftest
+          python3 tools/verify/check_tokens.py
+          echo "TOKENS_GATE=OK"
+
       # ٢٠٢٦/١٢/٢٠ — دلتا تصحيحات الأذكار (١١ تصحيحًا). ما بتعدّيش بصمت: معرّف ناقص أو قيمة
       # قديمة اتغيرت = فشل. مسجّلة في tools/DELTAS.md لحد ما مفتاح daftari-data يوصل.
       - name: Apply adhkar corrections (content delta)

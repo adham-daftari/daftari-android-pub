@@ -63,7 +63,7 @@ class Itm465 : Fragment() {
         if (order.isEmpty()) newOrder()
 
         val head = SB.n(c, SysBGame.pairs(c).toLong()) + " أزواج · " + SysBGame.levels[SysBGame.level(c)] + " · بلا موسيقى"
-        SB.banner(c, col, head, B4.blue(c, B4.Pal.NEW))
+        SB.banner(c, col, head, B4.blue(c)))
 
         val g = S.section(c, col, "المطابقة", "افتح اتنين — لو متطابقين بيفضلوا مكشوفين", "▦")
         val rowSize = 4
@@ -71,9 +71,9 @@ class Itm465 : Fragment() {
         var inRow = 0
         for (i in faces.indices) {
             val shown = open.contains(i) || done.contains(i)
-            val cell = B4.text(c, if (shown) faces[i] else "؟", 20f, if (done.contains(i)) B4.ok(c) else B4.ink(c, B4.Pal.NEW), bold = true)
+            val cell = B4.text(c, if (shown) faces[i] else "؟", 20f, if (done.contains(i)) B4.ok(c) else B4.ink(c)), bold = true)
             cell.gravity = Gravity.CENTER
-            cell.background = B4.rounded(c, if (done.contains(i)) B4.soft(c, B4.Pal.NEW) else B4.cream(c, B4.Pal.NEW), 12)
+            cell.background = B4.rounded(c, if (done.contains(i)) B4.soft(c)) else B4.cream(c)), 12)
             cell.isClickable = true
             cell.setOnClickListener { tap(i) }
             row.addView(cell, LinearLayout.LayoutParams(0, B4.dp(c, 56), 1f).apply { marginStart = B4.dp(c, 4) })
@@ -93,9 +93,9 @@ class Itm465 : Fragment() {
         val orow = B4.hrow(c)
         for (n in order) {
             val isDone = n < nextInOrder
-            val cell = B4.text(c, SB.n(c, n.toLong()), 18f, if (isDone) B4.ok(c) else B4.ink(c, B4.Pal.NEW), bold = true)
+            val cell = B4.text(c, SB.n(c, n.toLong()), 18f, if (isDone) B4.ok(c) else B4.ink(c)), bold = true)
             cell.gravity = Gravity.CENTER
-            cell.background = B4.rounded(c, if (isDone) B4.soft(c, B4.Pal.NEW) else B4.cream(c, B4.Pal.NEW), 12)
+            cell.background = B4.rounded(c, if (isDone) B4.soft(c)) else B4.cream(c)), 12)
             cell.isClickable = true
             cell.setOnClickListener {
                 if (orderDone) return@setOnClickListener

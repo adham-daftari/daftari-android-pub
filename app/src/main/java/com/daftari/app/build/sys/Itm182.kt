@@ -103,7 +103,7 @@ class Itm182 : Fragment() {
                 B4.cardHead(c, card, x.name, SB.n(c, x.links.size.toLong()) + " رابط", "")
                 for (t in x.links) {
                     val ok = t.third.isNotBlank()
-                    card.addView(B4.text(c, "→ " + SB.n(c, t.first.toLong()) + " · " + t.second + (if (ok) "" else " · بلا مصدر"), 12f, if (ok) B4.ink(c, B4.Pal.NEW) else B4.bad(c)))
+                    card.addView(B4.text(c, "→ " + SB.n(c, t.first.toLong()) + " · " + t.second + (if (ok) "" else " · بلا مصدر"), 12f, if (ok) B4.ink(c)) else B4.bad(c)))
                 }
             }
         }

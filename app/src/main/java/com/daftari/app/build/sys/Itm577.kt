@@ -32,7 +32,7 @@ object SysBTopBar {
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(B4.dp(c, 14), B4.dp(c, 10), B4.dp(c, 14), B4.dp(c, 10))
-            setBackgroundColor(B4.navy(c, B4.Pal.NEW))
+            setBackgroundColor(B4.navy(c)))
         }
         if (onBack != null) {
             bar.addView(B4.text(c, "‹", 24f, B4.onNavySoft(c), bold = true).apply {
@@ -41,7 +41,7 @@ object SysBTopBar {
             })
         }
         bar.addView(
-            B4.text(c, title, 16f, B4.fgOn(c, B4.navy(c, B4.Pal.NEW), B4.cream(c, B4.Pal.NEW)), bold = true),
+            B4.text(c, title, 16f, B4.fgOn(c, B4.navy(c)), B4.cream(c))), bold = true),
             LinearLayout.LayoutParams(0, -2, 1f).apply { gravity = Gravity.CENTER_VERTICAL }
         )
         if (onSearch != null) {
@@ -51,7 +51,7 @@ object SysBTopBar {
             })
         }
         if (primary != null && onPrimary != null) {
-            val b = B4.text(c, primary, 12.5f, B4.ink(c, B4.Pal.NEW), bold = true).apply {
+            val b = B4.text(c, primary, 12.5f, B4.ink(c)), bold = true).apply {
                 setPadding(B4.dp(c, 12), B4.dp(c, 6), B4.dp(c, 12), B4.dp(c, 6))
                 background = B4.rounded(c, B4.goldFill(c), 14)
                 setOnClickListener { onPrimary() }

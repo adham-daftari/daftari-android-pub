@@ -95,9 +95,9 @@ class S70Week : Fragment() {
             val d = days[i]
             val card = B4.card(c, s2, goldBorder = i == 6)
             val row = B4.hrow(c)
-            row.addView(B4.text(c, dayName(d) + (if (i == 6) " · النهاردة" else ""), 13.5f, B4.ink(c, B4.Pal.NEW), bold = true),
+            row.addView(B4.text(c, dayName(d) + (if (i == 6) " · النهاردة" else ""), 13.5f, B4.ink(c)), bold = true),
                 LinearLayout.LayoutParams(0, -2, 1f))
-            row.addView(B4.text(c, num(c, d.dayOfMonth) + "/" + num(c, d.monthValue), 11.5f, B4.muted(c, B4.Pal.NEW)))
+            row.addView(B4.text(c, num(c, d.dayOfMonth) + "/" + num(c, d.monthValue), 11.5f, B4.muted(c))))
             card.addView(row)
 
             val s = sabhaOf(i)
@@ -108,7 +108,7 @@ class S70Week : Fragment() {
             bits.add("تسبيح " + num(c, s))
             if (fastDays.contains(d.toString())) bits.add("صيام ✓")
             if (sections.isNotEmpty()) bits.add("أذكار " + num(c, adhkarDone(d)) + "/" + num(c, sections.size))
-            card.addView(B4.text(c, bits.joinToString(" · "), 11.5f, B4.muted(c, B4.Pal.NEW)).apply {
+            card.addView(B4.text(c, bits.joinToString(" · "), 11.5f, B4.muted(c))).apply {
                 setPadding(0, B4.dp(c, 6), 0, 0)
             })
         }

@@ -86,7 +86,7 @@ class Sys49 : Fragment() {
                 r.optInt("unnamed", 0) == 0 && r.optInt("small", 0) == 0 -> "الشاشة دي سليمة: كل عنصر قابل للضغط له اسم، وكل هدف لمس 44dp أو أكبر."
                 else -> "في " + SB.n(c, (r.optInt("unnamed", 0) + r.optInt("small", 0)).toLong()) + " ملاحظة على الشاشة دي"
             },
-            if (r == null) B4.muted(c, B4.Pal.NEW) else if (r.optInt("unnamed", 0) == 0 && r.optInt("small", 0) == 0) B4.ok(c) else B4.bad(c)
+            if (r == null) B4.muted(c)) else if (r.optInt("unnamed", 0) == 0 && r.optInt("small", 0) == 0) B4.ok(c) else B4.bad(c)
         )
 
         val s = S.section(c, col, "الفحص", "شجرة العرض الحالية", "◎")

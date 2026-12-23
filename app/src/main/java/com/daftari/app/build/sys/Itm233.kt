@@ -97,7 +97,7 @@ class Itm233 : Fragment() {
         val c = requireContext(); col.removeAllViews()
         if (note.isNotBlank()) SB.banner(c, col, note, B4.ok(c))
 
-        SB.banner(c, col, "مفيش حساب · مفيش سيرفر · مفيش تسجيل — المشاركة ملف", B4.blue(c, B4.Pal.NEW))
+        SB.banner(c, col, "مفيش حساب · مفيش سيرفر · مفيش تسجيل — المشاركة ملف", B4.blue(c)))
 
         val s = S.section(c, col, "حزمة المشاركة", "اللي بيتشارك: بطاقات ودروس بمصادرها", "⇄")
         val b = SysBCommunity.bundle(c)

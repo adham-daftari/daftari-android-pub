@@ -54,12 +54,12 @@ class Quran45Words : Fragment() {
         if (all.isEmpty()) S.empty(c, list, "مفيش كلمات مسجّلة — أضف أول كلمة من آية")
         all.reversed().forEach { o ->
             val row = B4.hrow(c).apply { setPadding(0, B4.dp(c, 6), 0, B4.dp(c, 6)) }
-            row.addView(B4.text(c, o.optString("word"), 15f, B4.ink(c, B4.Pal.NEW), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            row.addView(B4.text(c, o.optString("word"), 15f, B4.ink(c)), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             row.addView(B4.goldPill(c, QKit.suraName(o.optInt("sura", 1)) + ": " + SA.d(c, o.optInt("ayah", 1).toString())))
             list.addView(row)
-            list.addView(B4.text(c, o.optString("text"), 14f, B4.ink(c, B4.Pal.NEW), amiri = true))
+            list.addView(B4.text(c, o.optString("text"), 14f, B4.ink(c)), amiri = true))
             val bar = B4.hrow(c).apply { setPadding(0, B4.dp(c, 4), 0, B4.dp(c, 6)) }
-            bar.addView(B4.text(c, "مراجعات: " + SA.d(c, o.optInt("box", 0).toString()), 11f, B4.muted(c, B4.Pal.NEW)),
+            bar.addView(B4.text(c, "مراجعات: " + SA.d(c, o.optInt("box", 0).toString()), 11f, B4.muted(c))),
                 LinearLayout.LayoutParams(0, -2, 1f))
             bar.addView(B4.text(c, "✕", 13f, B4.bad(c)).apply {
                 setPadding(B4.dp(c, 8), 0, B4.dp(c, 8), 0); isClickable = true
@@ -77,9 +77,9 @@ class Quran45Words : Fragment() {
         val s = S.section(c, col, "مراجعة", "بطاقة واحدة في المرة", "◉")
         if (all.isEmpty()) { S.empty(c, s, "مفيش كلمات"); review = false; return }
         val card = all.minByOrNull { it.optInt("due", 0) } ?: all[0]
-        s.addView(B4.text(c, card.optString("text"), 17f, B4.ink(c, B4.Pal.NEW), amiri = true))
+        s.addView(B4.text(c, card.optString("text"), 17f, B4.ink(c)), amiri = true))
         s.addView(B4.text(c, "الكلمة: " + card.optString("word") + " · " + QKit.suraName(card.optInt("sura", 1)) +
-            ": " + SA.d(c, card.optInt("ayah", 1).toString()), 12f, B4.muted(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 8), 0, 0) })
+            ": " + SA.d(c, card.optInt("ayah", 1).toString()), 12f, B4.muted(c))).apply { setPadding(0, B4.dp(c, 8), 0, 0) })
         val row = B4.hrow(c).apply { setPadding(0, B4.dp(c, 10), 0, 0) }
         row.addView(B4.button(c, "افتكرتها", true) {
             st.update(card.optString("id")) { x ->

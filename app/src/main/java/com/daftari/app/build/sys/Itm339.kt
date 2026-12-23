@@ -82,18 +82,18 @@ class Itm339 : Fragment() {
 
         if (note.isNotBlank()) SB.banner(c, col, note, B4.ok(c))
 
-        SB.banner(c, col, "سؤال النهاردة — خاص بيك، بلا نقاط ولا ترتيب", B4.blue(c, B4.Pal.NEW))
+        SB.banner(c, col, "سؤال النهاردة — خاص بيك، بلا نقاط ولا ترتيب", B4.blue(c)))
 
         val todayText = today.toString()
         val s = S.section(c, col, "سؤال اليوم", todayText, "◉")
-        s.addView(B4.text(c, SysBIntention.questionFor(today), 14f, B4.ink(c, B4.Pal.NEW), bold = true))
+        s.addView(B4.text(c, SysBIntention.questionFor(today), 14f, B4.ink(c)), bold = true))
         val ed = EditText(c).apply {
             hint = "اكتب نيتك…"
             setText(draft)
             textSize = 14f
             minLines = 2
             setPadding(B4.dp(c, 10), B4.dp(c, 10), B4.dp(c, 10), B4.dp(c, 10))
-            background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 12)
+            background = B4.rounded(c, B4.soft(c)), 12)
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 8) }
         }
         s.addView(ed)
@@ -115,10 +115,10 @@ class Itm339 : Fragment() {
         if (rec.isEmpty()) S.empty(c, h, "مفيش أيام محفوظة لسه.")
         rec.forEach { o ->
             B4.hr(c, h, 5, 4)
-            h.addView(B4.text(c, o.optString("d", ""), 12f, B4.ink(c, B4.Pal.NEW), bold = true))
+            h.addView(B4.text(c, o.optString("d", ""), 12f, B4.ink(c)), bold = true))
             val q = o.optString("q", "")
-            if (q.isNotBlank()) h.addView(B4.text(c, q, 10.5f, B4.muted(c, B4.Pal.NEW)))
-            h.addView(B4.text(c, o.optString("a", ""), 12f, B4.ink(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 3), 0, 0) })
+            if (q.isNotBlank()) h.addView(B4.text(c, q, 10.5f, B4.muted(c))))
+            h.addView(B4.text(c, o.optString("a", ""), 12f, B4.ink(c))).apply { setPadding(0, B4.dp(c, 3), 0, 0) })
         }
 
         val r = S.section(c, col, "القاعدة", "ليه مفيش نقاط", "⚑")

@@ -231,7 +231,7 @@ class Sys37 : Fragment() {
             val at = v.optLong("at", 0L)
             B4.hr(c, list, 6, 4)
             val head = B4.hrow(c)
-            head.addView(B4.text(c, if (at > 0) SB.stamp(at) else f.name, 13f, B4.ink(c, B4.Pal.NEW), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            head.addView(B4.text(c, if (at > 0) SB.stamp(at) else f.name, 13f, B4.ink(c)), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             head.addView(B4.pill(c, if (v.optBoolean("ok", false)) "سليمة" else "بها مشكلة", v.optBoolean("ok", false)))
             list.addView(head)
             SB.kv(c, list, "الحجم", SB.size(c, v.optLong("bytes", 0L)))

@@ -47,10 +47,10 @@ class Itm0216 : Fragment() {
             B4.row(c, list, "مسودة " + o.optString("date"), "", null)
             qs.forEach { q ->
                 val a = o.optString(q)
-                if (a.isNotBlank()) list.addView(B4.text(c, q.substringBefore(":"), 11.5f, B4.muted(c, B4.Pal.NEW)).apply {
+                if (a.isNotBlank()) list.addView(B4.text(c, q.substringBefore(":"), 11.5f, B4.muted(c))).apply {
                     setPadding(0, B4.dp(c, 4), 0, 0)
                 })
-                if (a.isNotBlank()) list.addView(B4.text(c, a, 12.5f, B4.ink(c, B4.Pal.NEW)))
+                if (a.isNotBlank()) list.addView(B4.text(c, a, 12.5f, B4.ink(c))))
             }
             val bar = B4.hrow(c).apply { setPadding(0, B4.dp(c, 6), 0, B4.dp(c, 6)) }
             bar.addView(B4.button(c, "تعديل", true) {

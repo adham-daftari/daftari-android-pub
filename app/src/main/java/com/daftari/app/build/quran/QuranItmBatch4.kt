@@ -18,7 +18,7 @@ import java.io.File
 private fun banner4(c: Context, col: LinearLayout, text: String, color: Int) {
     col.addView(B4.text(c, text, 12f, color).apply {
         setPadding(B4.dp(c, 12), B4.dp(c, 10), B4.dp(c, 12), B4.dp(c, 10))
-        background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 12)
+        background = B4.rounded(c, B4.soft(c)), 12)
         layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = B4.dp(c, 6) }
     })
 }
@@ -185,7 +185,7 @@ class Quran532 : Fragment() {
         val c = requireContext(); col.removeAllViews()
         if (note.isNotBlank()) banner4(c, col, note, B4.ok(c))
         val on = Qa532.voiceOn(c)
-        banner4(c, col, if (on) "التنقل الصوتي: مفعّل" else "التنقل الصوتي: مقفول", if (on) B4.ok(c) else B4.muted(c, B4.Pal.NEW))
+        banner4(c, col, if (on) "التنقل الصوتي: مفعّل" else "التنقل الصوتي: مقفول", if (on) B4.ok(c) else B4.muted(c)))
 
         val g = Q.section(c, col, "الإيماءات", "كل إيماءة ووصفها", "☰")
         B4.tableHead(c, g, listOf("الإيماءة", "الإجراء", "الوصف المسموع"))
@@ -201,8 +201,8 @@ class Quran532 : Fragment() {
         )
         for ((title, desc) in steps) {
             val card = B4.card(c, s, false)
-            card.addView(B4.text(c, title, 13f, B4.ink(c, B4.Pal.NEW), bold = true))
-            card.addView(B4.text(c, desc, 11.5f, B4.muted(c, B4.Pal.NEW)))
+            card.addView(B4.text(c, title, 13f, B4.ink(c)), bold = true))
+            card.addView(B4.text(c, desc, 11.5f, B4.muted(c))))
             card.contentDescription = title + ". " + desc
             card.setOnClickListener { spoken = desc; reload() }
         }
@@ -296,7 +296,7 @@ class Quran580 : Fragment() {
         banner4(
             c, col,
             if (last == null) "مفيش موضع سابق" else "آخر موضع: " + last.optString("sura", "") + " · آية " + last.optInt("aya", 0),
-            if (last == null) B4.muted(c, B4.Pal.NEW) else B4.ok(c)
+            if (last == null) B4.muted(c)) else B4.ok(c)
         )
 
         val s = Q.section(c, col, "تابع من حيث توقفت", "صف واحد فوق", "▸")
@@ -314,8 +314,8 @@ class Quran580 : Fragment() {
             }.let { s.addView(it) }
         } else {
             val card = B4.card(c, s, true)
-            card.addView(B4.text(c, "تابع: " + last.optString("sura", "") + " · آية " + last.optInt("aya", 0), 14f, B4.ink(c, B4.Pal.NEW), bold = true))
-            card.addView(B4.text(c, "اضغط لترجع لنفس الموضع", 11.5f, B4.muted(c, B4.Pal.NEW)))
+            card.addView(B4.text(c, "تابع: " + last.optString("sura", "") + " · آية " + last.optInt("aya", 0), 14f, B4.ink(c)), bold = true))
+            card.addView(B4.text(c, "اضغط لترجع لنفس الموضع", 11.5f, B4.muted(c))))
             B4.button(c, "افتح الموضع", true) {
                 val t = Qa580Nav.target(Qa580.suraNo(last), last.optInt("aya", 0)) { s ->
                     com.daftari.app.quran.QuranDb.SURA_AYAH_COUNTS.getOrNull(s - 1) ?: 0
@@ -344,7 +344,7 @@ class Quran580 : Fragment() {
         for (o in pins) {
             val card = B4.card(c, p, false)
             val head = B4.hrow(c)
-            head.addView(B4.text(c, o.optString("label", ""), 13f, B4.ink(c, B4.Pal.NEW), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            head.addView(B4.text(c, o.optString("label", ""), 13f, B4.ink(c)), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             head.addView(B4.pill(c, o.optString("route", ""), false, true))
             card.addView(head)
             val row = B4.hrow(c)

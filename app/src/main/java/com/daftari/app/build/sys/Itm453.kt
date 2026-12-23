@@ -85,7 +85,7 @@ class Itm453 : Fragment() {
 
         val sample = "سُبْحَانَ اللهِ وَبِحَمْدِهِ، سُبْحَانَ اللهِ الْعَظِيمِ"
         val s = S.section(c, col, "انقر على أي كلمة", "الكلمة بتتجرّد من التشكيل قبل البحث", "◉")
-        s.addView(B4.text(c, sample, 18f, B4.ink(c, B4.Pal.NEW), amiri = true))
+        s.addView(B4.text(c, sample, 18f, B4.ink(c)), amiri = true))
         val ws = SysBLexicon.words(sample)
         var row = B4.hrow(c)
         var i = 0
@@ -120,7 +120,7 @@ class Itm453 : Fragment() {
         if (dicts.isEmpty()) S.empty(c, d, "مفيش معاجم.")
         dicts.forEach { o ->
             B4.hr(c, d, 5, 4)
-            d.addView(B4.text(c, o.optString("name", ""), 12.5f, B4.ink(c, B4.Pal.NEW), bold = true))
+            d.addView(B4.text(c, o.optString("name", ""), 12.5f, B4.ink(c)), bold = true))
             SB.kv(c, d, "الرخصة", o.optString("licence", ""))
             SB.kv(c, d, "الرابط", o.optString("url", ""))
             SB.action(c, d, "حذف", false) { SysBLexicon.remove(c, o.optString("id", "")); reload() }

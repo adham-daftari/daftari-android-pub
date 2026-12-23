@@ -59,7 +59,7 @@ class Sys138 : Fragment() {
         val c = requireContext(); col.removeAllViews()
 
         val line = SB.n(c, SysBOpenData.list.size.toLong()) + " مصدر مفتوح · الرخصة وشروطها ورابطها"
-        SB.banner(c, col, line, B4.blue(c, B4.Pal.NEW))
+        SB.banner(c, col, line, B4.blue(c)))
 
         val t = S.section(c, col, "الجدول", "المصدر · الرخصة · الشرط الأساسي", "▤")
         B4.tableHead(c, t, listOf("المصدر", "الرخصة"))
@@ -69,7 +69,7 @@ class Sys138 : Fragment() {
 
         SysBOpenData.list.forEach { s ->
             val card = S.section(c, col, s.name, s.licence, "©")
-            card.addView(B4.text(c, s.terms, 12f, B4.ink(c, B4.Pal.NEW)))
+            card.addView(B4.text(c, s.terms, 12f, B4.ink(c))))
             SB.kv(c, card, "الرابط", s.url, B4.gold(c))
         }
 

@@ -82,7 +82,7 @@ class S77Zenith : Fragment() {
             now.time < zenith.from.time -> "باقي " + num(c, ((zenith.from.time - now.time) / 60000L).toInt()) + " دقيقة على الاستواء."
             else -> "فات الاستواء النهاردة."
         }
-        head.addView(B4.text(c, state, 15f, if (inside) B4.bad(c) else B4.ink(c, B4.Pal.NEW), bold = true))
+        head.addView(B4.text(c, state, 15f, if (inside) B4.bad(c) else B4.ink(c)), bold = true))
         S.kv(c, head, "من", hm(zenith.from))
         S.kv(c, head, "لحد", hm(zenith.to) + " (دخول الظهر)")
         S.note(c, head, "النافذة محسوبة من مواقيت يومك: خمس دقايق قبل الظهر لحد الظهر. مش وقت مكتوب في الكود.")

@@ -54,13 +54,13 @@ class Itm0087 : Fragment() {
         if (hits.isEmpty()) S.empty(c, list, "مفيش مكوّن بالكود أو الاسم ده في القاعدة")
         hits.take(80).forEach { o ->
             val head = B4.hrow(c).apply { setPadding(0, B4.dp(c, 7), 0, 0) }
-            head.addView(B4.text(c, o.optString("name"), 13.5f, B4.ink(c, B4.Pal.NEW), bold = true),
+            head.addView(B4.text(c, o.optString("name"), 13.5f, B4.ink(c)), bold = true),
                 LinearLayout.LayoutParams(0, -2, 1f))
             head.addView(B4.goldPill(c, o.optString("code")))
             list.addView(head)
             val ruling = o.optString("ruling")
             list.addView(B4.text(c, ruling, 12f,
-                if (ruling.contains("حرام")) B4.bad(c) else if (ruling.contains("حلال")) B4.ok(c) else B4.muted(c, B4.Pal.NEW)))
+                if (ruling.contains("حرام")) B4.bad(c) else if (ruling.contains("حلال")) B4.ok(c) else B4.muted(c))))
             val ev = o.optString("evidence")
             list.addView(B4.text(c, if (ev.isBlank()) "بلا دليل في القاعدة" else "الدليل: " + ev,
                 10.5f, if (ev.isBlank()) B4.bad(c) else B4.gold(c)))

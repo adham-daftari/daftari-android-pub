@@ -65,7 +65,7 @@ class Itm0068 : Fragment() {
             row.addView(B4.text(c, kind + " · " + S.fmt(c, "%.2f", o.optDouble("amount", 0.0)), 13f,
                 if (kind == "دخل") B4.ok(c) else if (kind == "مصروف") B4.bad(c) else B4.gold(c), bold = true),
                 LinearLayout.LayoutParams(0, -2, 1f))
-            row.addView(B4.text(c, "✕", 13f, B4.muted(c, B4.Pal.NEW)).apply {
+            row.addView(B4.text(c, "✕", 13f, B4.muted(c))).apply {
                 gravity = Gravity.CENTER; setPadding(B4.dp(c, 8), 0, B4.dp(c, 8), 0); isClickable = true
                 setOnClickListener {
                     S.confirm(c, "تحذف السجل ده؟") { st.remove(o.optString("id")); reload() }
@@ -73,7 +73,7 @@ class Itm0068 : Fragment() {
             })
             list.addView(row)
             val note = o.optString("note")
-            if (note.isNotBlank()) list.addView(B4.text(c, note + " · " + o.optString("date"), 10.5f, B4.muted(c, B4.Pal.NEW)))
+            if (note.isNotBlank()) list.addView(B4.text(c, note + " · " + o.optString("date"), 10.5f, B4.muted(c))))
             B4.hr(c, list, 0, 0)
         }
         S.note(c, list, "مفيش أي اتصال ببنك ولا حساب. الأرقام دي اللي إنت كتبتها بس، وبتتخزّن على جهازك.")

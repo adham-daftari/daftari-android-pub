@@ -83,20 +83,20 @@ class Sys11 : Fragment() {
                 layoutParams = LinearLayout.LayoutParams(B4.dp(c, 10), B4.dp(c, 34)).apply { marginEnd = B4.dp(c, 8) }
             }
             head.addView(sw)
-            head.addView(B4.text(c, d.glyph + "  " + d.label, 14f, B4.ink(c, B4.Pal.NEW), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            head.addView(B4.text(c, d.glyph + "  " + d.label, 14f, B4.ink(c)), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             card.addView(head)
             val pv = SysBPatternView(c, d.pattern, d.accent, 90).apply {
                 layoutParams = LinearLayout.LayoutParams(-1, B4.dp(c, 54)).apply { topMargin = B4.dp(c, 8) }
-                setBackgroundColor(B4.navy(c, B4.Pal.NEW))
+                setBackgroundColor(B4.navy(c)))
             }
             card.addView(pv)
-            card.addView(B4.text(c, d.differs, 11.5f, B4.muted(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 6), 0, 0) })
+            card.addView(B4.text(c, d.differs, 11.5f, B4.muted(c))).apply { setPadding(0, B4.dp(c, 6), 0, 0) })
             SB.kv(c, card, "النمط", SysBPatterns.name(d.pattern))
         }
 
         val u = S.section(c, col, "الهوية الواحدة", "اللي ما بيتغيّرش", "◎")
         for (t in SysBDoorDesign.unity) {
-            u.addView(B4.text(c, "•  " + t, 12f, B4.ink(c, B4.Pal.NEW)).apply { setPadding(0, B4.dp(c, 3), 0, 0) })
+            u.addView(B4.text(c, "•  " + t, 12f, B4.ink(c))).apply { setPadding(0, B4.dp(c, 3), 0, 0) })
         }
         S.note(c, u, "التنويع في اللون والنمط والمحرف بس. لو كل باب غيّر الكروت والخطوط، التطبيق يبقى عشرة تطبيقات.")
 

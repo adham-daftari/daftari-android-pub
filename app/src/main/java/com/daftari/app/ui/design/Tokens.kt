@@ -21,7 +21,11 @@ object Tokens {
     // (بني) · surface #FFFFFF · greys تسع درجات بنّية. و`assets/design/tokens.json`
     // **مش موجود**، يعني `load()` بترجع فورًا والقيم دي هي اللي بترسم فعلًا — مش احتياطي.
     val NAVY = 0xFF0A1224.toInt()
-    val CREAM = 0xFFFAF7F1.toInt()
+    // ٢٣ ديسمبر ٢٠٢٦ — **`CREAM` كان `#FAF7F1`، واللوحة المعتمدة `#F8F1E0`** (`design_tokens.xml`
+    // و`DesignTokens.CREAM`). أربع ملفات كانت بتعرّف نفس الأربعة، واحد بقيمة مختلفة — فشاشتين
+    // جنب بعض بيقروا "نفس اللون" ويطلعوا لونين. القيمة بقت من اللوحة، والحارس
+    // `tools/verify/check_tokens.py` بيفشل أي انحراف بين الملفات.
+    val CREAM = 0xFFF8F1E0.toInt()
     val GOLD = 0xFFC9A227.toInt()
     val EMERALD = 0xFF0F3D2E.toInt()
 

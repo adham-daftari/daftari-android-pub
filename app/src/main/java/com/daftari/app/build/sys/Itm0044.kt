@@ -47,11 +47,11 @@ class Itm0044 : Fragment() {
         if (mine.isEmpty()) S.empty(c, list, "مفيش أحداث في العصر ده")
         mine.forEach { (_, year, o) ->
             val head = B4.hrow(c).apply { setPadding(0, B4.dp(c, 8), 0, B4.dp(c, 2)) }
-            head.addView(B4.text(c, o.optString("title"), 14f, B4.ink(c, B4.Pal.NEW), bold = true),
+            head.addView(B4.text(c, o.optString("title"), 14f, B4.ink(c)), bold = true),
                 LinearLayout.LayoutParams(0, -2, 1f))
             head.addView(B4.goldPill(c, SA.d(c, year)))
             list.addView(head)
-            list.addView(B4.text(c, o.optString("text"), 12f, B4.muted(c, B4.Pal.NEW)))
+            list.addView(B4.text(c, o.optString("text"), 12f, B4.muted(c))))
             val src = o.optString("source")
             if (src.isNotBlank()) list.addView(B4.text(c, "المصدر: " + src, 10.5f, B4.gold(c)).apply {
                 setPadding(0, B4.dp(c, 4), 0, 0)

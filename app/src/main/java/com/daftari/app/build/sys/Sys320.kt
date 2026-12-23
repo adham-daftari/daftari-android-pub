@@ -45,9 +45,9 @@ class Sys320 : Fragment() {
 
         val rule = B4.card(c, listHost)
         B4.cardHead(c, rule, "أسلوب العرض", "قاعدة البند: بلا سجال", "◇")
-        rule.addView(B4.text(c, "· الدعوى زي ما هي، بلا تحريف.", 12f, B4.ink(c, B4.Pal.NEW)))
-        rule.addView(B4.text(c, "· الرد بدليله، وبمصدره لو نقلي.", 12f, B4.ink(c, B4.Pal.NEW)))
-        rule.addView(B4.text(c, "· بلا أسماء أشخاص ولا تهكم ولا طول كلام.", 12f, B4.ink(c, B4.Pal.NEW)))
+        rule.addView(B4.text(c, "· الدعوى زي ما هي، بلا تحريف.", 12f, B4.ink(c))))
+        rule.addView(B4.text(c, "· الرد بدليله، وبمصدره لو نقلي.", 12f, B4.ink(c))))
+        rule.addView(B4.text(c, "· بلا أسماء أشخاص ولا تهكم ولا طول كلام.", 12f, B4.ink(c))))
     }
 
     private fun reload() {

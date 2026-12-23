@@ -65,25 +65,25 @@ class Sys31 : Fragment() {
         val reduce = com.daftari.app.data.Prefs(c).reduceMotion
         val still = SysBMotion.still(c)
 
-        if (reduce) SB.banner(c, col, "«تقليل الحركة» في إعدادات النظام شغّال — كل المدد صفر مهما اخترت هنا.", B4.blue(c, B4.Pal.NEW))
+        if (reduce) SB.banner(c, col, "«تقليل الحركة» في إعدادات النظام شغّال — كل المدد صفر مهما اخترت هنا.", B4.blue(c)))
 
         val s = S.section(c, col, "درجة الحركة", "أربع درجات، والاختيار محفوظ على الجهاز", "◉")
         s.addView(S.seg(c, listOf("بلا حركة", "هادئ", "عادي", "حيوي"), d) { SysBMotion.setDegree(c, it); reload() })
         SB.kv(c, s, "الدرجة", SysBMotion.label(c) + " — " + SB.n(c, d.toLong()) + " من " + SB.n(c, 3L), B4.gold(c))
         SB.kv(c, s, "معامل المدة", SB.f(c, "×%.1f", SysBMotion.factor(c)))
-        SB.kv(c, s, "المدد دلوقتي", if (still) "فورية (صفر)" else "بتتعدّل بالمعامل", if (still) B4.ok(c) else B4.ink(c, B4.Pal.NEW))
+        SB.kv(c, s, "المدد دلوقتي", if (still) "فورية (صفر)" else "بتتعدّل بالمعامل", if (still) B4.ok(c) else B4.ink(c)))
 
         val t = S.section(c, col, "المدد المحسوبة", "قبل وبعد — من نفس المعامل", "▤")
         anims.forEach { (name, base) ->
             val now = SysBMotion.dur(c, base)
-            SB.kv(c, t, name, SB.n(c, base.toLong()) + " ms ← " + SB.n(c, now.toLong()) + " ms", if (now == 0) B4.ok(c) else B4.ink(c, B4.Pal.NEW))
+            SB.kv(c, t, name, SB.n(c, base.toLong()) + " ms ← " + SB.n(c, now.toLong()) + " ms", if (now == 0) B4.ok(c) else B4.ink(c)))
         }
         S.note(c, t, "المدد دي مقاسة من الدرجة المختارة، مش أرقام مكتوبة. أي شاشة بتسأل SysBMotion.dur بتاخد نفس القيمة.")
 
         val demo = S.section(c, col, "معاينة حيّة", "شغّل وشوف المدة بنفسك", "▦")
         val frame = FrameLayout(c).apply {
             layoutParams = LinearLayout.LayoutParams(-1, B4.dp(c, 64))
-            background = B4.rounded(c, B4.soft(c, B4.Pal.NEW), 14)
+            background = B4.rounded(c, B4.soft(c)), 14)
         }
         val box = View(c).apply { background = B4.rounded(c, B4.goldFill(c), 10) }
         frame.addView(box, FrameLayout.LayoutParams(B4.dp(c, 26), B4.dp(c, 26)).apply { gravity = Gravity.CENTER_VERTICAL })
