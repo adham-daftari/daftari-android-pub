@@ -95,7 +95,10 @@ object TasmeeEngine {
                 while (rec.isReady(stream)) rec.decode(stream)
                 val text = rec.getResult(stream).text
                 stream.release()
-                Log.i(TAG, "TASMEE_ENGINE ok=true text_chars=${text.length}")
+                // ٢٣ ديسمبر ٢٠٢٦ — أول ٤٠ حرف من النص في اللوج: لما الجهاز يطلع موضع
+                // مختلف عن الساندبوكس، السطر ده بيقول إن الفرق في النص نفسه مش في القياس.
+                val head = if (text.length > 40) text.substring(0, 40) else text
+                Log.i(TAG, "TASMEE_ENGINE ok=true text_chars=" + text.length + " head=" + head)
                 text
             } finally {
                 rec.release()
