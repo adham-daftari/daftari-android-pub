@@ -1,0 +1,20 @@
+12-23 09:55:42.759  2689  2689 E BODY_NAMES: count=51 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 09:55:42.800  2689  2689 I READER_ID: not_indexed bookId=qisas title=قصص الأنبياء
+12-23 09:55:42.800  2689  2689 I READER_TITLE: bookId=qisas title=قصص الأنبياء total=0
+12-23 09:55:42.800  2689  2689 I READER_DIRECT: bookId=qisas file=932_qisas-anbiya.001.jsonl title=قصص الأنبياء
+12-23 09:55:42.806  2689  2689 E BODY_NAMES: count=51 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 09:55:42.851  2689  2689 I READER_ID: not_indexed bookId=0911_habaik title=الحبائك في أخبار الملائك
+12-23 09:55:42.851  2689  2689 I READER_TITLE: bookId=0911_habaik title=الحبائك في أخبار الملائك total=0
+12-23 09:55:42.851  2689  2689 I READER_DIRECT: bookId=0911_habaik file=0911_habaik.001.jsonl title=الحبائك في أخبار الملائك
+12-23 09:55:43.696  2689  2689 I READER_FIRST: bookId=0911_habaik first_text_ms=846 drawn=39 mode=direct
+12-23 09:55:43.696  2689  2689 I READER_DIRECT_WINDOW: bookId=0911_habaik drawn=39 offset=40
+12-23 09:55:57.234  2818  2818 E BODY_NAMES: count=51 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 09:55:57.261  2818  2818 I READER_ID: not_indexed bookId=0911_habaik title=الحبائك في أخبار الملائك
+12-23 09:55:57.261  2818  2818 I READER_TITLE: bookId=0911_habaik title=الحبائك في أخبار الملائك total=0
+12-23 09:55:57.261  2818  2818 I READER_DIRECT: bookId=0911_habaik file=0911_habaik.001.jsonl title=الحبائك في أخبار الملائك
+12-23 09:55:57.265  2818  2818 E BODY_NAMES: count=51 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 09:55:57.284  2818  2818 I READER_ID: not_indexed bookId=1681_bukhari title=صحيح البخاري - ط السلطانية
+12-23 09:55:57.284  2818  2818 I READER_TITLE: bookId=1681_bukhari title=صحيح البخاري - ط السلطانية total=0
+12-23 09:55:57.284  2818  2818 I READER_DIRECT: bookId=1681_bukhari file=1681_bukhari.001.jsonl title=صحيح البخاري - ط السلطانية
+12-23 09:55:57.938  2818  2818 I READER_FIRST: bookId=1681_bukhari first_text_ms=653 drawn=39 mode=direct
+12-23 09:55:57.938  2818  2818 I READER_DIRECT_WINDOW: bookId=1681_bukhari drawn=39 offset=40
