@@ -63,21 +63,52 @@ class Quran23 : Fragment() {
         Q.note(c, s, "كل باب بيفتح شاشته الحقيقية. الباب اللي من غير شاشة مكتوب عليه كده — مش بنعمل نسخة ناقصة منه هنا.")
 
         val box = Q.section(c, col, "الأبواب", "اضغط للفتح", "▦")
+        // ٢٣ ديسمبر ٢٠٢٦ — **`q23` كان بيتقرا ومفيش حاجة بتكتبه**، فقسم «مفضلاتك من الباب»
+        // كان بيعرض «مفيش حاجة مسجّلة» للأبد ومفيش طريقة تضيف. النجمة على كل باب بتكتب المفتاح.
+        val favNames = linked.map { it.optString("dom") }.toSet()
         doms.forEachIndexed { i, d ->
             if (i > 0) B4.hr(c, box, 3, 3)
-            Q2.tapRow(c, box, d.name, d.sub, if (d.route == null) "قيد الإنشاء" else "", {
-                if (d.route == null) Q2.say(c, d.name, "الباب ده لسه من غير شاشة. مفيش نسخة مصغّرة هنا — الباب بيتفتح لما شاشته تتعمل.")
-                else Q2.open(this, d.route)
-            })
+            val row = B4.hrow(c).apply {
+                setPadding(0, B4.dp(c, 9), 0, B4.dp(c, 9))
+                isClickable = true
+                setOnClickListener {
+                    if (d.route == null) Q2.say(c, d.name, "الباب ده لسه من غير شاشة. مفيش نسخة مصغّرة هنا — الباب بيتفتح لما شاشته تتعمل.")
+                    else Q2.open(this@Quran23, d.route)
+                }
+            }
+            val cell = LinearLayout(c).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+            }
+            cell.addView(B4.text(c, d.name, 13.5f, B4.ink(c), bold = true))
+            if (d.sub.isNotBlank()) cell.addView(B4.text(c, d.sub, 11f, B4.muted(c)))
+            row.addView(cell, LinearLayout.LayoutParams(0, -2, 1f))
+            val star = B4.text(c, if (d.name in favNames) "★" else "☆", 19f, B4.gold(c), bold = true).apply {
+                setPadding(B4.dp(c, 8), 0, B4.dp(c, 4), 0)
+                isClickable = true
+                setOnClickListener { toggleFav(c, d.name) }
+            }
+            row.addView(star)
+            box.addView(row)
         }
 
         val mine = Q.section(c, col, "اللي أنت مربوط بيه", "من داخل المنظومة", "★")
-        if (linked.isEmpty()) Q.emptyState(c, mine, "مفيش حاجة مسجّلة. اضغط باب وارجع.")
+        if (linked.isEmpty()) Q.emptyState(c, mine, "مفيش حاجة مسجّلة. اضغط النجمة ☆ جنب أي باب فوق.")
         linked.reversed().take(10).forEach { o ->
             B4.hr(c, mine, 3, 3)
             B4.row(c, mine, o.optString("dom"), o.optString("ts"), null)
         }
         B4.footer(c, col, "المنظومة مدخل واحد — والبيانات بتفضل في بابها")
+    }
+
+    /** كاتب `q23`: نجمة على الباب تضيفه للمفضلة أو تشيله، والقايمة هي اللي الشاشة بتقراها. */
+    private fun toggleFav(c: Context, dom: String) {
+        val st = Q2.store(c, "q23")
+        val l = st.list()
+        val at = l.indexOfFirst { it.optString("dom") == dom }
+        if (at >= 0) l.removeAt(at) else l.add(JSONObject().put("dom", dom).put("ts", Q2.today()))
+        st.save(l)
+        reload()
     }
 
     override fun onCreateView(i: LayoutInflater, p: ViewGroup?, s: android.os.Bundle?): View {

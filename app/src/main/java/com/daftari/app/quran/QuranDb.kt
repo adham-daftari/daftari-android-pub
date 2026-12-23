@@ -41,7 +41,15 @@ object QuranDb {
      * لأ، من الأصل زي ما كان. ولو الاتنين مش موجودين، الرسالة بتقول إن المحتوى بيتنزّل — مش
      * `FileNotFoundException` من جوه `AssetManager` ولا شاشة فاضية.
      */
-    fun get(ctx: Context): SQLiteDatabase = db ?: synchronized(this) {
+    // ٢٣ ديسمبر ٢٠٢٦ — **الكاش بيتفحص إنه لسه مفتوح قبل ما يترجّع.**
+    // `Data31Test.khatmaAdvancesAndCountsAndSurvivesNewPrefsObject` وقع بـ
+    // `IllegalStateException: Cannot perform this operation because the connection pool
+    // has been closed` جوه `QuranDb.ayahs`: نسخة `db` متخزّنة من اختبار سابق، وRobolectric
+    // بيعمل application جديد لكل اختبار فيتقفل الـpool — والمرجع القديم بيفضل في الكاش.
+    // الترجيع بلا فحص = استخدام اتصال مقفول. الفحص هنا بيعيد الفتح بدل ما يقع.
+    fun get(ctx: Context): SQLiteDatabase = (db?.takeIf { it.isOpen }) ?: synchronized(this) {
+        db?.takeIf { it.isOpen }?.let { return it }
+        db = null
         val f = File(ctx.getDatabasePath("quran.db").path)
         val src = Packs.source(ctx, PACK, ASSET)
         if (src is Packs.Source.Missing) throw ContentNotReady(notReadyMessage(src), PACK)

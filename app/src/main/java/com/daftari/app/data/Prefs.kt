@@ -166,9 +166,8 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("alarm_hard_fail", false)
         set(v) = sp.edit().putBoolean("alarm_hard_fail", v).apply()
 
-    var restoreReviewError: String
-        get() = sp.getString("restore_review_error", "") ?: ""
-        set(v) = sp.edit().putString("restore_review_error", v).apply()
+    // ٢٣ ديسمبر ٢٠٢٦ — `restoreReviewError` اتشال: السيتَر موجود ومحدش بينادي عليه،
+    // والقيمة محدش بيقراها (`grep` على الشجرة كلها: تعريف واحد بس). كود ميت مش «احتياطي».
     var method: String
         get() = sp.getString("method", "EGYPTIAN") ?: "EGYPTIAN"
         set(v) = sp.edit().putString("method", v).apply()
@@ -311,19 +310,15 @@ class Prefs(ctx: Context) {
     var suraSize: Float
         get() = sp.getFloat("suraSize", 24f)
         set(v) = sp.edit().putFloat("suraSize", v.coerceIn(14f, 44f)).apply()
-    var mushafSize: Float
-        // ١٩ ديسمبر ٢٠٢٦: السقف من ٤٤ لـ٩٦ والافتراضي من ٢٨ لـ٤٠ — طلب المستخدم «أعلى خط ممكن».
-        // الترحيل بيغيّر القيمة **بس** لو لسه ٢٨ (يعني محدش غيّرها بنفسه)؛ اللي ظبّطها بإيده تفضل.
-        get() = run {
-            if (!sp.getBoolean("mushafSizeRaised", false)) {
-                try {
-                    if (sp.getFloat("mushafSize", 28f) == 28f) sp.edit().putFloat("mushafSize", 40f).apply()
-                    sp.edit().putBoolean("mushafSizeRaised", true).apply()
-                } catch (e: Throwable) {}
-            }
-            sp.getFloat("mushafSize", 40f)
-        }
-        set(v) = sp.edit().putFloat("mushafSize", v.coerceIn(16f, 96f)).apply()
+    // ٢٣ ديسمبر ٢٠٢٦ — `mushafSize` اتشال: مش مقروء في أي مكان (`MushafFragment` بيستخدم
+    // `mushafZoom`)، وكان بيعمل ترحيل على قيمة محدش بيشوفها. كود ميت.
+    /**
+     * ٢٣ ديسمبر ٢٠٢٦ — الوضع المبسّط. المفتاح `s581_simple` كان بيتقرا في شاشة المقارنة بس
+     * ومفيش حد بيكتبه؛ دلوقتي الشاشة `Sys581` بتكتبه، والرئيسية بتقراه (أزرار أكبر وإحصاءات مخفية).
+     */
+    var simpleMode: Boolean
+        get() = sp.getBoolean("s581_simple", false)
+        set(v) = sp.edit().putBoolean("s581_simple", v).apply()
     var mushafPage: Int
         get() = sp.getInt("mushafPage", 1)
         set(v) = sp.edit().putInt("mushafPage", v.coerceIn(1, 604)).apply()
@@ -347,12 +342,7 @@ class Prefs(ctx: Context) {
     var mushafFont: Int
         get() = sp.getInt("mushafFont", 0)
         set(v) = sp.edit().putInt("mushafFont", v).apply()
-    var mushafFit: Boolean
-        // ١٩ ديسمبر ٢٠٢٦: الافتراضي بقى false. لما كان true، `fit()` كانت بتحدد حجم الخط
-        // بنفسها (٣٤ ← ١٢) فوق `mushafSize`، فزرّي «أ+ / أ-» مكانوش بيعملوا حاجة خالص.
-        // المستخدم طلب خط يتكبّر — فالنص بيتكسر على عرض الشاشة بحجمه، و«١٥ سطرًا» بقى خيارًا.
-        get() = sp.getBoolean("mushafFit", false)
-        set(v) = sp.edit().putBoolean("mushafFit", v).apply()
+    // ٢٣ ديسمبر ٢٠٢٦ — `mushafFit` اتشال: محدش بيقراه ولا بيكتبه في الشجرة.
     /** مدة الأذان اللي بيشتغل دلوقتي بالمللي (بيكتبها AdhanPlayService لما يبدأ). ٠ = مش معروفة. */
     var lastAdhanDurMs: Long
         get() = sp.getLong("lastAdhanDurMs", 0L)

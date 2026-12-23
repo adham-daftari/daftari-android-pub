@@ -22,11 +22,19 @@ class Sys581 : Fragment() {
     private fun reload() {
         val c = requireContext()
         col.removeAllViews()
-        val s = S.section(c, col, "وضع العرض", "مش متاح دلوقتي", "◈")
-        S.kv(c, s, "الوضع الحالي", "كامل", bold = true, color = B4.gold(c))
+        val on = S.prefs(c).getBool("s581_simple", false)
+        val s = S.section(c, col, "وضع العرض", "الوضع المبسّط", "◈")
+        // ٢٣ ديسمبر ٢٠٢٦ — **الكنترول رجع وبيكتب `s581_simple` فعلًا**، والرئيسية بقت تقراه:
+        // أزرار أكبر وإحصاءات مخفية. التسمية صريحة عن حدوده: «بيكبّر أزرار الرئيسية».
+        S.kv(c, s, "الوضع الحالي", if (on) "مبسّط" else "كامل", bold = true, color = B4.gold(c))
+        s.addView(B4.button(c, if (on) "رجّع الوضع الكامل" else "الوضع المبسّط — بيكبّر أزرار الرئيسية", filled = !on) {
+            S.prefs(c).putBool("s581_simple", !on)
+            S.info(c, if (on) "الوضع الكامل" else "الوضع المبسّط", if (on) "الأزرار رجعت لحجمها والإحصاءات ظهرت." else "أزرار الرئيسية كبرت والإحصاءات اختفت.")
+            reload()
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 6) })
         S.kv(c, s, "البيانات", "زي ما هي — التبديل ما بيمسحش حاجة", bold = true, color = B4.ok(c))
-        S.note(c, s, "الوضع المبسّط مطلب حقيقي، بس لسه مش موصول: الشاشات ما بتقراش المفتاح، " +
-            "فالتبديل ما كانش بيغيّر حاجة. الكنترول اتشال لحد ما يتوصل — مش هيظهر وهو مش شغال.")
+        S.note(c, s, "المدى الحالي: الرئيسية بس — أزرار أكبر وإحصاءات مخفية. باقي الشاشات لسه " +
+            "مش بتقرا المفتاح، وهنقول كده بدل ما نوعد بيه.")
 
         val card = B4.card(c, col)
         B4.cardHead(c, card, "ليه مخفي", "الوعد من غير تنفيذ مرفوض", "◇")

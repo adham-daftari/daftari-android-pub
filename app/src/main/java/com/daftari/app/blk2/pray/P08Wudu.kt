@@ -50,6 +50,23 @@ class P08Wudu : Fragment() {
             setPadding(B2.dp(ctx, 10), B2.dp(ctx, 8), B2.dp(ctx, 10), B2.dp(ctx, 8))
         }
         col.addView(readout)
+        // ٢٣ ديسمبر ٢٠٢٦ — **مدة الخطوة كانت ٢٠ ثانية للأبد.** المفتاح `wudu_step_sec` كان
+        // بيتقرا ومفيش كنترول بيكتبه، فالمستخدم بيشوف «٢٠ ثانية» ومش قادر يغيّرها.
+        // القيم دي اختيار المستخدم، والافتراضي ٢٠ زي ما كان.
+        val secsRow = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = B2.dp(ctx, 6)
+            }
+        }
+        for (sec in listOf(10, 20, 30, 45, 60)) {
+            val b = B2.button(ctx, com.daftari.app.U.digits("$sec") + "ث", primary = sec == stepSeconds)
+            b.setOnClickListener { store.setI("wudu_step_sec", sec); recreate() }
+            secsRow.addView(b, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginEnd = B2.dp(ctx, 4)
+            })
+        }
+        col.addView(secsRow)
         ticker = { msg -> readout.text = msg }
 
         val buttons = LinearLayout(ctx).apply {

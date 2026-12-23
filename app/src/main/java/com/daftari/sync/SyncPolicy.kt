@@ -199,7 +199,7 @@ object SyncPolicy {
             keys = listOf(
                 "home_hero", "reduce_motion", "focus_warmth", "touch_fx", "color_base", "color_accent",
                 "color_paper", "mesh_tilt", "power_saving", "arabicDigits", "themeMode", "readerSize",
-                "suraSize", "mushafSize", "mushafFont", "mushafFit", "tajweedColors", "pdfNight",
+                "suraSize", "mushafFont", "tajweedColors", "pdfNight",
                 "prevFilter", "startHour"
             )
         ),

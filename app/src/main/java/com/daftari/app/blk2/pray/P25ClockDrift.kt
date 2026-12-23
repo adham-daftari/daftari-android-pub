@@ -66,7 +66,11 @@ class P25ClockDrift : Fragment() {
             lastWall = firstWall
             lastElapsed = firstElapsed
             ppm = 0.0
-            readout?.invoke("بدأ القياس في " + SimpleDateFormat("HH:mm:ss", Locale.US).format(Date(firstWall)))
+            // ٢٣ ديسمبر ٢٠٢٦ — `drift_start` كان بيتقرا («نقطة البداية») ومفيش حاجة بتكتبه،
+            // فالشاشة كانت بتعرض «—» للأبد. دلوقتي بيتكتب لحظة بدء القياس نفسها.
+            val started = SimpleDateFormat("HH:mm:ss", Locale.US).format(Date(firstWall))
+            store.set("drift_start", started)
+            readout?.invoke("بدأ القياس في " + started)
         }
         check.setOnClickListener {
             if (firstElapsed == 0L) {

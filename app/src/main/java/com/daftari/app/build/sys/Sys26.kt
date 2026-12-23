@@ -25,12 +25,16 @@ class Sys26 : Fragment() {
         "units" to "شبكة الوحدات"
     )
 
-    private fun order(c: android.content.Context): MutableList<String> {
-        val saved = SA.list(c, "s26_sections")
-        val keys = sections.map { it.first }
-        val head = saved.filter { it in keys }.distinct()
-        return (head + keys.filter { it !in head }).toMutableList()
-    }
+    /**
+     * ٢٣ ديسمبر ٢٠٢٦ — **المفتاح `s26_sections` اتشال من الشجرة.**
+     *
+     * كان بيتقرا هنا ومفيش حاجة بتكتبه. والكتابة كانت هتبقى وعد كاذب: الرئيسية نفسها
+     * مش بتقرا أي ترتيب — ترتيبها ثابت في كودها. وقرار صاحب التطبيق (من محادثته عن
+     * تخصيص التابات): «سيبها زي ما هي والمزيد آخر». فالترتيب **ثابت بقرار**، والشاشة
+     * بتقول ده صريح — مش بتوعد بتغيير مش موجود.
+     */
+    private fun order(c: android.content.Context): MutableList<String> =
+        sections.map { it.first }.toMutableList()
 
     private fun reload() {
         val c = requireContext(); col.removeAllViews()

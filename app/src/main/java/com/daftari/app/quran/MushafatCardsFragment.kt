@@ -49,6 +49,10 @@ class MushafatCardsFragment : Fragment() {
         col.addView(Ui.title(ctx, "المصاحف"))
         col.addView(Ui.star(ctx))
         col.addView(Ui.muted(ctx, "كل رواية بنصها وعدّها. اضغط على الكارت تفتح المصحف عليها."))
+        // ٢٣ ديسمبر ٢٠٢٦ — الحقيقة اللي الكارت لازم يقولها بدل ما يوطّد وهم «تنزيل»:
+        // النسخ الثمانية مدمجة في التطبيق، فمفيش حاجة تتنزّل. لو المطلوب تصغير الحجم،
+        // ده شغل تاني (نقل الروايات لپاكيتات بتنزّل) — مش زرار في الكارت.
+        col.addView(Ui.muted(ctx, "النسخ الثمانية مدمجة في التطبيق — مفيش تنزيل مطلوب."))
 
         val list = catalog()
         if (list.isEmpty()) {
@@ -84,17 +88,14 @@ class MushafatCardsFragment : Fragment() {
             if (ayahs > 0) lines.add("عدد الآيات: " + U.digits(ayahs.toString(), ar) + " آية")
             for (l in lines) card.addView(Ui.body(ctx, l, 14f))
 
-            val sizeTv = Ui.muted(ctx, if (exists) "الحجم: …" else "الحجم: —")
+            // ٢٣ ديسمبر ٢٠٢٦ — **سطر الحالة كان وصف تقني مش حالة**: «أسطر طبعة، مضغوطة على
+            // الشاشة» مش إجابة عن «محمّل ولا ينزّل». وبقى **سطر واحد** مع الحجم (السطرين
+            // المتالين كانوا بيطلعوا بره حد الكارت في اللقطة): «مدمج · ٢٫٤ ميجا».
+            // «مدمج» = الملف جوّه النسخة. كل الثمانية مدمجين دلوقتي (١٧ ميجا في `assets/riwayat/mushaf`)،
+            // فمفيش زرار تنزيل بيعمل حاجة — والزرار اللي مش بيعمل حاجة مش بيتحط.
+            val sizeTv = Ui.muted(ctx, if (exists) "مدمج · الحجم: …" else "مش في النسخة")
             card.addView(sizeTv)
             if (exists) sizeViews.add(key to sizeTv)
-
-            card.addView(Ui.muted(ctx,
-                if (!exists) "الحالة: الملف مش في النسخة"
-                // ٢٣ ديسمبر ٢٠٢٦ — **الكارت كان بيقول «أسطر طبعة مطبوعة» واللوج بيقول `need=-5`.**
-                // يعني السطر مضغوط على الشاشة فعلًا. الجملة بقت تقول المقيس:
-                // أسطر طبعة، ومضغوطة على الشاشة.
-                else if (printed) "الحالة: أسطر طبعة، مضغوطة على الشاشة"
-                else "الحالة: أسطر محسوبة بالملاءمة"))
 
             if (exists) {
                 card.setOnClickListener {
@@ -146,7 +147,7 @@ class MushafatCardsFragment : Fragment() {
                     }
                 } catch (e: Throwable) { CrashGuard.log(e); -1L }
                 tv.post {
-                    tv.text = if (n > 0) "الحجم: " + U.size(n, ar) else "الحجم: —"
+                    tv.text = if (n > 0) "مدمج · " + U.size(n, ar) else "مدمج"
                 }
             }.start()
         }

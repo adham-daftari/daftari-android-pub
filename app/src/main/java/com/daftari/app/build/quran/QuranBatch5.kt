@@ -949,11 +949,35 @@ class Quran16 : Fragment() {
                 layoutParams = LinearLayout.LayoutParams(-1, B4.dp(c, 5)).apply { topMargin = B4.dp(c, 4) }
             })
         }
+        // ٢٣ ديسمبر ٢٠٢٦ — **`q84` كان بيتقرا ومفيش حاجة بتكتبه**، فوسام «صاحب هدف» كان
+        // مقفول للأبد (`goals.count { done }` على قايمة فاضية). القسم ده بيكتب المفتاح:
+        // ضيف هدف، وعلّم عليه لما يخلص — والوسام بيتحسب من نفس البيانات.
+        val goalsBox = Q.section(c, col, "أهدافي", "الهدف اللي بيخلص بيفتح وسام «صاحب هدف»", "◎")
+        if (goals.isEmpty()) Q.emptyState(c, goalsBox, "مفيش أهداف لسه", "ضيف هدف واحد وامشِ عليه")
+        goals.forEach { g ->
+            B4.hr(c, goalsBox, 3, 3)
+            Q2.tapRow(c, goalsBox, g.optString("title"),
+                if (g.optBoolean("done")) "خلص ✓ — اضغط للرجوع" else "لسه — اضغط لما يخلص", "", {
+                    Q2.store(c, "q84").update(g.optString("id")) { it.put("done", !it.optBoolean("done")) }
+                    reload()
+                })
+        }
+        goalsBox.addView(B4.button(c, "هدف جديد") { askGoal(c) })
+
         val openCount = Qa016Badges.unlockedCount(rows)
         val sum = Q.section(c, col, "الحصيلة", "المفتوح من الأوسمة", "▦")
         Q.kv(c, sum, "أوسمة مفتوحة", Q2.n(c, openCount) + " من " + Q2.c(c, rows), bold = true, color = B4.gold(c))
         Q.note(c, sum, "التقدّم بيتحسب من سجلاتك: الجلسات والاقتباسات والاختبارات والمواعيد. مفيش رقم بيتزوّد لوحده.")
         B4.footer(c, col, "الأوسمة محلية — مش ترتيب تنافسي ولا مشاركة")
+    }
+
+    /** كاتب `q84` — هدف واحد بسطر، والحالة (`done`) بتتغيّر بالضغط على السطر. */
+    private fun askGoal(c: Context) {
+        Q2.ask(c, "هدف جديد", listOf("الهدف" to ""), setOf(1)) { v ->
+            if (v[0].isBlank()) { Q2.say(c, "هدف فاضي", "اكتب الهدف الأول."); return@ask }
+            Q2.store(c, "q84").add(JSONObject().put("title", v[0].trim()).put("done", false).put("ts", Q2.today()))
+            reload()
+        }
     }
 
     override fun onCreateView(i: LayoutInflater, p: ViewGroup?, s: android.os.Bundle?): View {

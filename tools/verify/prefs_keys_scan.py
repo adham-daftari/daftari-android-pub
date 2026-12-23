@@ -1,29 +1,89 @@
 #!/usr/bin/env python3
-"""مفاتيح الـPrefs اللي بتتقرا ومفيش كاتب ليها.
+"""مفاتيح التخزين اللي بتتقرا ومفيش كاتب ليها — بأسطر القراءة والكتابة.
 
-٢٣ ديسمبر ٢٠٢٦ — السبب: `s26_sections` (شاشة Sys26) و`s581_simple` (الوضع المبسّط)
-الاتنين بيتقروا في الكود **ومفيش أي حاجة في الشجرة بتكتبهم** — يعني إعداد ظاهر
-ومستحيل المستخدم يفعّله. ده مش عيب شاشة، ده إعداد بيدّعي إنه بيحفظ.
+٢٣ ديسمبر ٢٠٢٦ — النسخة التالتة، وبصراحة عن اللي فشل قبلها:
+- النسخة ١: أسماء دوال ثابتة (`getString`/`putString`) → **إيجابيات كاذبة** من
+  `JSONObject.getInt("nextDue")`، **ومفاتيح متفوّتة** لأن القراءة بتعدّي على wrapper
+  (`SA.list(c, "k")` · `S.prefs(c).getBool("k")`).
+- النسخة ٢: «كل نص حرفي مفتاح» → ١١١٣ «مفتاح» و٥٦١ «بلا كاتب» — ضوضاء كاملة،
+  لأن نصوص الواجهة والمسارات كانت بتتحسب مفاتيح.
 
-الطريقة: كل مفتاح نصي في `getString/getBoolean/getInt/getLong/getFloat` =
-قراءة، وكل مفتاح في `putString/putBoolean/putInt/putLong/putFloat` أو
-`edit().put…` = كتابة. الفرق = مفاتيح بلا كاتب.
+النسخة دي بتقرا **نداءات مخازن التطبيق المعروفة بس** (الاسم نفسه اللي في `SysKit`
+و`FStore` و`PStore` و`Prefs`):
+قراءة: `getBool` `getInt` `getString` `get` `s` `i` `b` `list`
+كتابة: `putBool` `putInt` `putString` `put` `set` `setI` `setB` `save` `saveList`
+والوسيط التاني بيتقرا كمان لو الأول كائن (`SA.list(c, "k")`).
 
-المخرجات: سطر لكل مفتاح بلا كاتب + `PREFS_KEYS_READ=… WRITTEN=… READ_NO_WRITE=…`.
-
-**حدود النسخة الأولى (مسجّلة، مش مخفية):**
-- النمط بيمسك `getString/getBoolean/getInt/…` و`put*` بالاسم الحرفي بس، **فبيغلط في
-  الحالتين**: (أ) بيعتبر `JSONObject.getInt("nextDue")` قراءة Prefs وهي مش كده،
-  (ب) بيفوّت القراءة/الكتابة اللي بتمر على wrapper (`SA.list(c, "s26_sections")`،
-  `S.prefs(c).getBool("s581_simple", …)`، `S.store(c, "s395").update(…)`).
-- فالقايمة **مرشّحين للمراجعة** مش حكم نهائي. الحكم النهائي من `grep` على المفتاح
-  نفسه في الشجرة كلها.
+التعليقات بتتشال قبل التصنيف. المخرجات: سطر لكل مفتاح بلا كاتب + عدّاد.
 """
 import os, re, sys
 
 ROOT = 'app/src/main/java'
-GET = re.compile(r'\bget(?:String|Boolean|Int|Long|Float)\s*\(\s*"([A-Za-z0-9_.]+)"')
-PUT = re.compile(r'\bput(?:String|Boolean|Int|Long|Float|StringSet)\s*\(\s*"([A-Za-z0-9_.]+)"')
+READ_NAMES = {'getBool', 'getInt', 'getString', 'get', 's', 'i', 'b', 'list'}
+WRITE_NAMES = {'putBool', 'putInt', 'putString', 'put', 'set', 'setI', 'setB', 'save', 'saveList'}
+
+# ٢٣ ديسمبر ٢٠٢٦ — كل نص حرفي بينسب لأقرب نداء قبله على نفس السطر.
+# الطريقة القديمة (`NAME(x, "key")` بنمط واحد) كانت بتفوّت `W.put(requireContext(), "k", v)`
+# لأن أول وسيط فيه أقواس — وده صنف كامل من الكتابات.
+CALLNAME = re.compile(r'\b([A-Za-z_]\w*)\s*\(')
+LITERAL = re.compile(r'"([A-Za-z][A-Za-z0-9_.]{1,40})"')
+
+
+def calls_in(line):
+    """(اسم النداء, المفتاح) لكل نص حرفي على السطر، منسوب لأقرب نداء قبله."""
+    names = [(m.start(), m.group(1)) for m in CALLNAME.finditer(line)]
+    out = []
+    for m in LITERAL.finditer(line):
+        before = [n for n in names if n[0] < m.start()]
+        if not before:
+            continue
+        out.append((before[-1][1], m.group(1)))
+    return out
+
+
+# ٢٣ ديسمبر ٢٠٢٦ — **فلتر الشكل.** التخزين في التطبيق ده مفاتيحه snake_case أو
+# `q`/`s`+رقم (`wudu_steps` · `council_day` · `s581_simple` · `q23`). من غير الفلتر ده
+# السكربت بيعدّ نصوص واجهة (`warning` · `worship`) مفاتيح، والقايمة تبقى ضوضاء.
+KEY_SHAPE = re.compile(r'^(?:[a-z]{1,5}[0-9]|[a-z0-9]+_[a-z0-9_]+)$')
+
+
+def is_write(name):
+    return name.startswith('put') or name.startswith('set') or name.startswith('save') \
+        or name in ('update', 'add', 'remove', 'clear')
+
+
+def is_read(name):
+    return name.startswith('get') or name.startswith('opt') or name.startswith('read') \
+        or name in ('s', 'i', 'b', 'list')
+
+
+def strip_comments(src):
+    out, i, n = [], 0, len(src)
+    while i < n:
+        c = src[i]
+        nxt = src[i + 1] if i + 1 < n else ''
+        if c == '"':
+            out.append(c); i += 1
+            while i < n:
+                d = src[i]
+                if d == '\\' and i + 1 < n:
+                    out.append(d); out.append(src[i + 1]); i += 2; continue
+                out.append(d); i += 1
+                if d == '"':
+                    break
+            continue
+        if c == '/' and nxt == '/':
+            while i < n and src[i] != '\n':
+                i += 1
+            continue
+        if c == '/' and nxt == '*':
+            i += 2
+            while i + 1 < n and not (src[i] == '*' and src[i + 1] == '/'):
+                i += 1
+            i += 2
+            continue
+        out.append(c); i += 1
+    return ''.join(out)
 
 
 def main():
@@ -33,18 +93,19 @@ def main():
             if not fn.endswith('.kt'):
                 continue
             p = os.path.join(dirpath, fn)
-            src = open(p, encoding='utf-8', errors='replace').read()
-            # ٢٣ ديسمبر ٢٠٢٦ — التعليقات مش كود: مفتاح مذكور في تعليق مش قراءة ولا كتابة.
-            src = re.sub(r'/\*.*?\*/', '', src, flags=re.S)
-            src = re.sub(r'//[^\n]*', '', src)
-            for m in GET.finditer(src):
-                reads.setdefault(m.group(1), set()).add(p)
-            for m in PUT.finditer(src):
-                writes.setdefault(m.group(1), set()).add(p)
+            for ln, line in enumerate(strip_comments(open(p, encoding='utf-8', errors='replace').read()).splitlines(), 1):
+                for name, key in calls_in(line):
+                    if not KEY_SHAPE.match(key):
+                        continue
+                    where = '%s:%d' % (os.path.relpath(p, ROOT), ln)
+                    if is_write(name):
+                        writes.setdefault(key, []).append(where)
+                    elif is_read(name):
+                        reads.setdefault(key, []).append(where)
     orphans = sorted(k for k in reads if k not in writes)
     for k in orphans:
-        print('PREFS_READ_NO_WRITE %s  read_in=%s' % (k, ','.join(sorted(os.path.basename(x) for x in reads[k]))[:160]))
-    print('PREFS_KEYS_READ=%d WRITTEN=%d READ_NO_WRITE=%d' % (len(reads), len(writes), len(orphans)))
+        print('READ_NO_WRITE %-22s read=%-60s' % (k, reads[k][0]))
+    print('KEYS_READ=%d KEYS_WRITTEN=%d READ_NO_WRITE=%d' % (len(reads), len(writes), len(orphans)))
     return 0
 
 

@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import androidx.fragment.app.Fragment
 import com.daftari.app.blk2.B2
 import java.time.DayOfWeek
@@ -29,6 +30,25 @@ class F12Council : Fragment() {
             "ضيف البند",
             { recreate() },
             afterList = { col ->
+                // ٢٣ ديسمبر ٢٠٢٦ — **`council_day` كان بيتقرا ومفيش حاجة بتكتبه**، فـ«أقرب
+                // مجلس» كان محسوب على الجمعة دايمًا والمستخدم مش قادر يغيّر يوم مجلسه.
+                // الأزرار دي بتكتب المفتاح اللي الشاشة بتقراه (FStore.set).
+                col.addView(B2.section(ctx, "يوم المجلس", "الافتراضي الجمعة"))
+                val dayNames = listOf(
+                    "FRIDAY" to "الجمعة", "SATURDAY" to "السبت", "SUNDAY" to "الأحد",
+                    "MONDAY" to "الاثنين", "TUESDAY" to "الثلاثاء", "WEDNESDAY" to "الأربعاء",
+                    "THURSDAY" to "الخميس"
+                )
+                val cur = store.s("council_day", "FRIDAY")
+                val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
+                for ((id, label) in dayNames) {
+                    val b = B2.button(ctx, label, primary = id == cur)
+                    b.setOnClickListener { store.set("council_day", id); recreate() }
+                    row.addView(b, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        marginEnd = B2.dp(ctx, 3)
+                    })
+                }
+                col.addView(row)
                 col.addView(B2.section(ctx, "المحضر"))
                 val date = nextCouncil(store.s("council_day", "FRIDAY"))
                 val body = if (items.isEmpty()) "مفيش بنود — المحضر بيتكوّن من بنودك."

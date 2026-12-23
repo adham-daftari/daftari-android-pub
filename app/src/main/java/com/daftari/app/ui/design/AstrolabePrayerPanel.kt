@@ -77,7 +77,10 @@ class AstrolabePrayerPanel : Fragment() {
         val c=requireContext();val prefs=Prefs(c)
         val col=LinearLayout(c).apply{orientation=LinearLayout.VERTICAL;layoutDirection=View.LAYOUT_DIRECTION_RTL;setPadding(dp(17),dp(10),dp(17),dp(16));background=cardBg(ScopedPalette.NAVY)}
         fun add(v:View, margin:Int=6){col.addView(v,LinearLayout.LayoutParams(-1,-2).apply{topMargin=dp(margin)})}
-        fun action(text:String,f:()->Unit)=label(text,16f,ScopedPalette.CREAM,true).apply{minHeight=dp(48);background=cardBg(ScopedPalette.EMERALD);isClickable=true;isFocusable=true;setOnClickListener{f()}}
+        // ٢٣ ديسمبر ٢٠٢٦ — الوضع المبسّط (`s581_simple`) بيقراه الرئيسية: أزرار أكبر وإحصاءات مخفية.
+        // المدى معلن في `Sys581`: الرئيسية بس. مش «وضع مبسّط» عام.
+        val simple=prefs.simpleMode
+        fun action(text:String,f:()->Unit)=label(text,if(simple) 19f else 16f,ScopedPalette.CREAM,true).apply{minHeight=dp(48);background=cardBg(ScopedPalette.EMERALD);isClickable=true;isFocusable=true;setOnClickListener{f()}}
         add(label(if(isPrayer) "الصلاة" else "دفتري",31f,ScopedPalette.CREAM,true),0)
         val hasCity=prefs.locationSet
         val subtitle=label("",15f,ScopedPalette.CREAM);add(subtitle,1)
@@ -185,7 +188,7 @@ class AstrolabePrayerPanel : Fragment() {
                     orientation=LinearLayout.HORIZONTAL; layoutDirection=View.LAYOUT_DIRECTION_RTL
                     gravity=Gravity.CENTER_VERTICAL; setPadding(dp(6),dp(4),dp(6),dp(4)); minimumHeight=dp(44)
                 }
-                val tv=label(mark+n+"   "+time(effective(n,d0)),15f,ScopedPalette.NAVY,isPrayer).apply{ isClickable=false; isFocusable=false }
+                val tv=label(mark+n+"   "+time(effective(n,d0)),if(simple) 19f else 15f,ScopedPalette.NAVY,isPrayer).apply{ isClickable=false; isFocusable=false }
                 box.addView(tv, LinearLayout.LayoutParams(0,-2,1f))
                 if(isPrayer){
                     box.isClickable=true; box.isFocusable=true
@@ -197,7 +200,8 @@ class AstrolabePrayerPanel : Fragment() {
             val sunrise=t["الشروق"];val sunset=t["المغرب"]
             if(sunrise!=null && sunset!=null && sunrise.before(sunset)) dial.update(now,sunrise,sunset,prefs.lat,prefs.lon)
             val bearing=QiblaMath.bearing(prefs.lat,prefs.lon);val dist=QiblaMath.distanceKm(prefs.lat,prefs.lon)
-            stat.text=if(isPrayer) "القبلة من الشمال الحقيقي " + com.daftari.app.U.digits("${bearing.roundToInt()}") + "° · للكعبة " + com.daftari.app.U.digits("${dist.roundToInt()}") + " كم" else if(sunrise!=null && sunset!=null) {
+            // ٢٣ ديسمبر ٢٠٢٦ — في الوضع المبسّط الإحصاءات بتختفي (قرار الوالد: «يخفي الإحصاءات»).
+            stat.text=if(simple) "" else if(isPrayer) "القبلة من الشمال الحقيقي " + com.daftari.app.U.digits("${bearing.roundToInt()}") + "° · للكعبة " + com.daftari.app.U.digits("${dist.roundToInt()}") + " كم" else if(sunrise!=null && sunset!=null) {
                 val day=((sunset.time-sunrise.time)/60_000).coerceAtLeast(0)
                 val mag=effective("المغرب",sunset).time
                 val fajr=tomorrow["الفجر"]?.let{effective("الفجر",it).time}
