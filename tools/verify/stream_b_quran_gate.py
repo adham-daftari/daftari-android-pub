@@ -35,9 +35,52 @@ if not QURAN.is_dir():
     sys.exit(2)
 
 
+def strip_comments(src):
+    """٢٣ ديسمبر ٢٠٢٦ — **الحارس ما يقراش التعليقات.**
+
+    السبب (من Stream A): بوابة كانت بتدور على نص في الملف، ولقت كلمة «TODO» **مكتوبة
+    في تعليق** — وواحدة منهم تعليقها بيقول إن الـTODO اتشال من الشاشة أصلًا. يعني
+    الحارس كان بيقيس كلام عن الكود مش الكود. نفس الصنف ممكن يخلّي فحص «فيه دالة»
+    يعدّي على تعليق بيقول «مفيش دالة».
+
+    الـstrip بيتجاهل اللي جوّه النصوص (`"..."` و`'...'`) لأن `//` جوّه URL مش تعليق.
+    """
+    out = []
+    i, n = 0, len(src)
+    while i < n:
+        c = src[i]
+        nxt = src[i + 1] if i + 1 < n else ""
+        if c == '"' or c == "'":
+            q = c
+            out.append(c)
+            i += 1
+            while i < n:
+                d = src[i]
+                if d == "\\" and i + 1 < n:
+                    out.append(d); out.append(src[i + 1]); i += 2; continue
+                out.append(d)
+                i += 1
+                if d == q:
+                    break
+            continue
+        if c == "/" and nxt == "/":
+            while i < n and src[i] != "\n":
+                i += 1
+            continue
+        if c == "/" and nxt == "*":
+            i += 2
+            while i + 1 < n and not (src[i] == "*" and src[i + 1] == "/"):
+                i += 1
+            i += 2
+            continue
+        out.append(c)
+        i += 1
+    return "".join(out)
+
+
 def read(p):
     try:
-        return pathlib.Path(p).read_text(encoding="utf-8")
+        return strip_comments(pathlib.Path(p).read_text(encoding="utf-8"))
     except Exception:
         return ""
 
