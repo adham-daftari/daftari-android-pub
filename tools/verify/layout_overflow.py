@@ -38,7 +38,14 @@ EDGE = 6  # بكسل: النص بيلزق في حدّ أبوه — ده العي
 APP_PKG = 'com.daftari.app'   # ٢٣ ديسمبر ٢٠٢٦ — نقيس تطبيقنا بس. أول قياس كان بيعدّ
                               # حوار إذن النظام (DENY / WHILE USING THE APP) وطلع ٢٤٤
                               # «خطر» معظمها مش شاشتنا أصلًا.
-CLIP_BASELINE = 10            # ٢٣ ديسمبر ٢٠٢٦ — الرقم المقيس على ٤٩١ شاشة (٤٩٤ مسار).
+INK_EDGE = 6   # بكسل: الحبر لازم يكون بعيد عن الحدّ المرسوم أكتر من كده
+INK_DIFF = 60  # فرق اللون (مجموع ٣ قنوات) اللي بنعدّه «حبر» مش خلفية
+LINE_COVERAGE = 0.7  # صف/عمود مغطّى أكتر من كده = خط الحدّ نفسه، مش حبر
+# ٢٣ ديسمبر ٢٠٢٦ — البيسلاين **دَين بيتقلّ كل جولة لحد صفر**، مش سماحية دائمة.
+# الرقم اللي بيتحط هنا هو المقيس في آخر جولة، وأي زيادة عليه تفشل.
+# الجولة اللي قاست الحبر (مش مربّع النص) طلعت صفر على ٤٩١ شاشة، فالبيسلاين صفر:
+# أي `CLIP_RISK` جديد يفشل الرن من أول مرة.
+CLIP_BASELINE = 0
 
 
 def _bounds(node):
@@ -118,6 +125,100 @@ def _drawn_at_edge(img, parent, side, text_bounds):
     return sum(abs(a[i] - b[i]) for i in range(3)) > 12
 
 
+def _bg(img, parent):
+    """لون الخلفية جوّه الأب: أكتر لون متكرر على شبكة نقاط (بعد تكميم ٨ مستويات)."""
+    x1, y1, x2, y2 = parent
+    xs = [x1 + 4 + i * max(1, (x2 - x1 - 8) // 12) for i in range(13)]
+    ys = [y1 + 4 + i * max(1, (y2 - y1 - 8) // 12) for i in range(13)]
+    counts = {}
+    for y in ys:
+        for x in xs:
+            c = img.get(x, y)
+            if c is None:
+                continue
+            k = (c[0] // 16, c[1] // 16, c[2] // 16)
+            if k not in counts:
+                counts[k] = [0, [0, 0, 0]]
+            counts[k][0] += 1
+            counts[k][1][0] += c[0]; counts[k][1][1] += c[1]; counts[k][1][2] += c[2]
+    if not counts:
+        return None
+    best = max(counts.values(), key=lambda v: v[0])
+    n = best[0]
+    return (best[1][0] // n, best[1][1] // n, best[1][2] // n)
+
+
+def _is_ink(c, bg):
+    return c is not None and bg is not None and sum(abs(c[i] - bg[i]) for i in range(3)) > INK_DIFF
+
+
+def _sides(nb, pb):
+    """أنهي حدود الأب النص بيلزق فيها (كل الحدود الأربعة).
+
+    ٢٣ ديسمبر ٢٠٢٦ — **بنستثني الحد اللي فيه مربّع النص = مربّع الأب بالظبط.**
+    الزر «ابدأ الجلسة» في `CardsScreen` مربّع نصه = مربّع الزر، فالحبر اللي على
+    بعد ١ بكسل من حدّه الشمال هو إطار الزر نفسه مش نص مقصوص. الشاشة اللي فحصتها
+    بالعين: الكلمة في نص الزر وبعيد عن الحدّين. القياس على «نص جوّه حاوية» بس.
+    """
+    same_x = nb[0] == pb[0] and nb[2] == pb[2]
+    same_y = nb[1] == pb[1] and nb[3] == pb[3]
+    out = []
+    if not same_y:
+        if pb[3] - nb[3] <= EDGE and nb[3] <= pb[3] + TOL:
+            out.append('bottom')
+        if nb[1] - pb[1] <= EDGE and nb[1] >= pb[1] - TOL:
+            out.append('top')
+    if not same_x:
+        if nb[0] - pb[0] <= EDGE and nb[0] >= pb[0] - TOL:
+            out.append('left')
+        if pb[2] - nb[2] <= EDGE and nb[2] <= pb[2] + TOL:
+            out.append('right')
+    return out
+
+
+def _ink_distance(img, parent, side, nb):
+    """بُعد أقرب حبر للنص عن الحدّ المرسوم اللي هو لازق فيه، بالبكسل.
+    `None` = مش قادر يقيس. الحبر = البكسل اللي لونه مختلف عن خلفية الأب، والخط
+    نفسه (صف/عمود مغطّى بالكامل) بيتخطّى."""
+    if img is None or img.px is None:
+        return None
+    bg = _bg(img, parent)
+    if bg is None:
+        return None
+    if side in ('bottom', 'top'):
+        xs = list(range(max(nb[0], parent[0]) + 1, min(nb[2], parent[2]), 6)) or [nb[0] + 1]
+        rng = range(1, 41)
+        base = parent[3] if side == 'bottom' else parent[1]
+        step = -1 if side == 'bottom' else 1
+        for d in rng:
+            y = base + step * d
+            cols = [img.get(x, y) for x in xs]
+            cols = [c for c in cols if c is not None]
+            if not cols:
+                return None
+            ink = sum(1 for c in cols if _is_ink(c, bg))
+            if ink / float(len(cols)) >= LINE_COVERAGE:
+                continue          # خط الحدّ نفسه
+            if ink >= 2:
+                return d
+        return 41
+    ys = list(range(max(nb[1], parent[1]) + 1, min(nb[3], parent[3]), 6)) or [nb[1] + 1]
+    base = parent[0] if side == 'left' else parent[2]
+    step = 1 if side == 'left' else -1
+    for d in range(1, 41):
+        x = base + step * d
+        rows = [img.get(x, y) for y in ys]
+        rows = [c for c in rows if c is not None]
+        if not rows:
+            return None
+        ink = sum(1 for c in rows if _is_ink(c, bg))
+        if ink / float(len(rows)) >= LINE_COVERAGE:
+            continue
+        if ink >= 2:
+            return d
+    return 41
+
+
 def scan_file(path, img=None):
     """ترجّع list of (kind, text, node_bounds, parent_bounds, drawn)."""
     try:
@@ -150,24 +251,24 @@ def scan_file(path, img=None):
             continue
         if (pb[3] - pb[1]) <= 200:
             continue
-        side = None
-        if pb[3] - nb[3] <= EDGE:
-            side = 'bottom'
-        elif nb[1] - pb[1] <= EDGE:
-            side = 'top'
-        if side:
-            hits.append(('EDGE', text[:60], nb, pb, _drawn_at_edge(img, pb, side, nb)))
+        for side in _sides(nb, pb):
+            drawn = _drawn_at_edge(img, pb, side, nb)
+            ink = _ink_distance(img, pb, side, nb) if drawn else None
+            hits.append(('EDGE:' + side, text[:60], nb, pb, (drawn, ink)))
     return hits
 
 
-def _make_png(path, frame):
-    """لقطة اصطناعية للاختبار الذاتي: صفحة رمادية، وجوّاها كارت أبيض (أو من غير كارت)."""
+def _make_png(path, frame, ink_y=None):
+    """لقطة اصطناعية للاختبار الذاتي: صفحة رمادية، وجوّاها كارت أبيض بإطار ذهبي
+    (أو من غير كارت)، وحبر أسود عند `ink_y` لو اتبعت."""
     try:
         from PIL import Image as PILImage, ImageDraw
         im = PILImage.new('RGB', (140, 300), (40, 40, 40))
         d = ImageDraw.Draw(im)
         if frame:
             d.rectangle([10, 10, 110, 260], fill=(240, 240, 240), outline=(200, 160, 60))
+        if ink_y is not None:
+            d.rectangle([20, ink_y, 70, ink_y + 4], fill=(20, 20, 20))
         im.save(path)
         return True
     except Exception:
@@ -177,7 +278,10 @@ def _make_png(path, frame):
         return False
     if frame:
         cmd = ('%s -size 140x300 xc:"rgb(40,40,40)" -fill "rgb(240,240,240)" '
-               '-stroke "rgb(200,160,60)" -draw "rectangle 10,10 110,260" %s' % (exe, path))
+               '-stroke "rgb(200,160,60)" -draw "rectangle 10,10 110,260" ' % exe)
+        if ink_y is not None:
+            cmd += '-stroke none -fill "rgb(20,20,20)" -draw "rectangle 20,%d 70,%d" ' % (ink_y, ink_y + 4)
+        cmd += path
     else:
         cmd = '%s -size 140x300 xc:"rgb(40,40,40)" %s' % (exe, path)
     return subprocess.call(cmd, shell=True, stdout=subprocess.DEVNULL,
@@ -212,24 +316,31 @@ def selftest():
         if scan_file(scroll):
             print('LAYOUT_SELFTEST_FAIL: محتوى جدول بيتسحب وطلع مخالفة.')
             ok = False
-        # ٢٣ ديسمبر ٢٠٢٦ — CLIP_RISK: لازم يطلع أحمر لما الأب عليه إطار، وساكت لما مفيش.
+        # ٢٣ ديسمبر ٢٠٢٦ — CLIP_RISK على **الحبر** مش مربّع النص: أحمر لما الحبر لازق
+        # في الحدّ المرسوم، وساكت لما الكارت عنده حشو (زي `CardsScreen`)، وساكت لما مفيش إطار.
         edge_xml = os.path.join(d, 'edge.xml')
         open(edge_xml, 'w', encoding='utf-8').write(
-            '<hierarchy><node package="com.daftari.app" bounds="[0,0][120,120]">'
+            '<hierarchy><node package="com.daftari.app" bounds="[0,0][140,300]">'
             '<node package="com.daftari.app" class="android.widget.FrameLayout" bounds="[10,10][110,260]">'
             '<node package="com.daftari.app" text="سطر لازق في الحدّ" bounds="[10,236][110,260]"/>'
             '</node></node></hierarchy>')
-        framed = os.path.join(d, 'framed.png')
-        flat = os.path.join(d, 'flat.png')
-        if _make_png(framed, True) and _make_png(flat, False):
-            hits = scan_file(edge_xml, Image(framed))
-            risk = [h for h in hits if h[0] == 'EDGE' and h[4] is True]
-            if not risk:
-                print('LAYOUT_SELFTEST_FAIL: نص لازق في حدّ أبوه وعليه إطار وطلع نضيف.')
+
+        def _clip(hits):
+            return [h for h in hits
+                    if h[0].startswith('EDGE') and h[4][0] is True
+                    and h[4][1] is not None and h[4][1] <= INK_EDGE]
+
+        framed = os.path.join(d, 'framed.png')       # حبر لازق في الحدّ السفلي
+        padded = os.path.join(d, 'padded.png')       # نفس المربّع، بس الحبر بعيد بحشو
+        flat = os.path.join(d, 'flat.png')           # أب مالهوش إطار
+        if _make_png(framed, True, 254) and _make_png(padded, True, 190) and _make_png(flat, False):
+            if not _clip(scan_file(edge_xml, Image(framed))):
+                print('LAYOUT_SELFTEST_FAIL: حبر لازق في حدّ مرسوم وطلع نضيف.')
                 ok = False
-            hits = scan_file(edge_xml, Image(flat))
-            risk = [h for h in hits if h[0] == 'EDGE' and h[4] is True]
-            if risk:
+            if _clip(scan_file(edge_xml, Image(padded))):
+                print('LAYOUT_SELFTEST_FAIL: كارت فيه حشو واتعدّ خطر قصّ (ده غلط `CardsScreen`).')
+                ok = False
+            if _clip(scan_file(edge_xml, Image(flat))):
                 print('LAYOUT_SELFTEST_FAIL: أب مالهوش إطار واتعدّ خطر قصّ.')
                 ok = False
         else:
@@ -262,7 +373,7 @@ def main(argv):
         print('LAYOUT_BLIND: مفيش ملفات XML في %s — الحارس مش قادر يحكم.' % args[0])
         return 0
     total = 0
-    over = edge = clip = noframe = unmeasured = 0
+    over = edge = clip = boxhug = noframe = unmeasured = 0
     bad_files = []
     clip_rows = []
     measured_screens = 0
@@ -275,28 +386,33 @@ def main(argv):
         if hits:
             bad_files.append((f, hits))
             total += len(hits)
-        for kind, text, nb, pb, drawn in hits:
+        for kind, text, nb, pb, m in hits:
             if kind == 'OVER':
                 over += 1
+                continue
+            edge += 1
+            drawn, ink = m
+            if drawn is None or (drawn and ink is None):
+                unmeasured += 1
+            elif not drawn:
+                noframe += 1
+            elif ink <= INK_EDGE:
+                clip += 1
+                clip_rows.append((os.path.basename(f)[:-4], '%s %s' % (kind[5:], text), nb, pb, ink))
             else:
-                edge += 1
-                if drawn is True:
-                    clip += 1
-                    clip_rows.append((os.path.basename(f)[:-4], text, nb, pb))
-                elif drawn is None:
-                    unmeasured += 1
-                else:
-                    noframe += 1
+                boxhug += 1
     print('LAYOUT_SCREENS=%d LAYOUT_OVERFLOWS=%d LAYOUT_EDGE=%d LAYOUT_CLIP_RISK=%d '
-          'LAYOUT_CLIP_NOFRAME=%d LAYOUT_CLIP_UNMEASURED=%d LAYOUT_PIXELS=%d LAYOUT_FILES=%d'
-          % (len(files), over, edge, clip, noframe, unmeasured, measured_screens, len(bad_files)))
+          'LAYOUT_CLIP_BOXHUG=%d LAYOUT_CLIP_NOFRAME=%d LAYOUT_CLIP_UNMEASURED=%d '
+          'LAYOUT_PIXELS=%d LAYOUT_FILES=%d'
+          % (len(files), over, edge, clip, boxhug, noframe, unmeasured,
+             measured_screens, len(bad_files)))
     if files and measured_screens == 0:
         print('LAYOUT_CLIP_BLIND: في XML ومفيش لقطات — CLIP_RISK ما اتقاسش.')
-    for name, text, nb, pb in clip_rows:
-        print('  CLIP_RISK %-28s %-34s node=%s parent=%s' % (name, text, nb, pb))
+    for name, text, nb, pb, ink in clip_rows:
+        print('  CLIP_RISK %-28s %-34s ink=%dpx node=%s parent=%s' % (name, text, ink, nb, pb))
     for f, hits in bad_files[:40]:
         name = os.path.basename(f)
-        for kind, text, nb, pb, drawn in hits[:2]:
+        for kind, text, nb, pb, _m in hits[:2]:
             if kind == 'OVER':
                 print('  %-6s %-30s %s  node=%s parent=%s' % (kind, name, text, nb, pb))
     if '--enforce' in argv:
