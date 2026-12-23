@@ -76,3 +76,12 @@ SYS-552,Sys552,Sys552,com/daftari/app/build/sys/Sys552.kt,التشخيص الم�
 SYS-120,Sys120,Sys120,com/daftari/app/build/sys/Sys120.kt,البطارية والذاكرة,النظام,,,ActivityManager
 SYS-037,Sys37,Sys37,com/daftari/app/build/sys/Sys37.kt,النسخ الاحتياطي,النظام,SysBBackup.setEveryHours:,,
 SYS-004,Sys04,Sys04,com/daftari/app/build/sys/Sys04.kt,خلفيات العمارة,التصميم,,,Canvas
+SYS-426,Sys426,Sys426,com/daftari/app/build/sys/Sys426.kt,مدرسة القراءة,القرآن,,,s426_lvl_
+SYS-438,Sys438,Sys438,com/daftari/app/build/sys/Sys438.kt,ربط بجدول السبق,القرآن,,,Content.audit
+SYS-044,Sys44,Sys44,com/daftari/app/build/sys/Sys44.kt,سلامة الملفات,النظام,,,manifest
+SYS-460,Sys460,Sys460,com/daftari/app/build/sys/Sys460.kt,بحث الرواة,العلم,,,assets.open
+SYS-476,Sys476,Sys476,com/daftari/app/build/sys/Sys476.kt,قالب الحقيبة,العلم,S.store:s473,,reader:Sys473
+SYS-487,Sys487,Sys487,com/daftari/app/build/sys/Sys487.kt,أعد الكلمة,القرآن,,,MediaPlayer
+SYS-501,Sys501,Sys501,com/daftari/app/build/sys/Sys501.kt,طريقة النظر,العبادة,,,PrayerEngine
+SYS-505,Sys505,Sys505,com/daftari/app/build/sys/Sys505.kt,تصدير السجل,النظام,,,saver
+SYS-620,Sys620,Sys620,com/daftari/app/build/sys/Sys620.kt,قبل وبعد,النظام,,,Content.audit

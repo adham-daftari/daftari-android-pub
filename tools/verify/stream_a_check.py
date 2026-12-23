@@ -227,7 +227,9 @@ def check_row(root, row, existing_routes, manifest_ids, routes_md):
             WRITE = WRITE + r'|\b%s\.(?:update|add|remove|save)\(|\b%s\s*$' % (v, v)
         if not re.search(WRITE, src):
             errs.append('store: المانيفست بيقول بتحفظ، ومفيش أي كتابة في مخزن')
-        if not re.search(READ, src):
+        # شاشة إدخال بتكتب لمخزن شاشة تانية: `reader:<الشاشة>` في عمود المصدر = القارئ بره.
+        reader_elsewhere = (row.get('source') or '').startswith('reader:')
+        if not re.search(READ, src) and not reader_elsewhere:
             errs.append('store: مفيش أي قراءة من مخزن')
         # «بتحفظ» معناها إن **ضغطة** بتكتب. موك-أب فيه أزرار ومفيش كتابة جواها هو العيب اللي بنمنعه.
         # نقاط التفاعل في الشجرة دي: setOnClickListener · B4.button · SB.action · S.ask · S.confirm.
@@ -286,7 +288,9 @@ def check_row(root, row, existing_routes, manifest_ids, routes_md):
     # 9 · شاشات العرض: مصدر البيانات لازم يكون موجود في الشاشة نفسها.
     # (شاشة عرض مالهاش مخزن بطبيعتها؛ اللي بيتقاس إنها بتعرض من مصدر حقيقي، مش من فراغ.)
     origin = (row.get('source') or '').strip()
-    if origin and origin not in full:
+    if origin.startswith('reader:'):
+        pass  # القارئ شاشة تانية — بيتحقق من سطرها هي.
+    elif origin and origin not in full:
         errs.append('source: الشاشة مش بتستعمل مصدرها المعلَن «%s»' % origin)
 
     lits = arabic_literals(src)
