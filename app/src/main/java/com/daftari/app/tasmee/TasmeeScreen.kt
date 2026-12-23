@@ -75,7 +75,7 @@ class TasmeeScreen : Fragment() {
         val p = prefs ?: Prefs(ctx)
         column.removeAllViews()
 
-        column.addView(Sys.header(ctx, "التسميع", "سمّع لنفسك، وعلّم على الغلطة"))
+        column.addView(Sys.header(ctx, "تسميع يدوي", "إنت اللي بتقرأ وإنت اللي بتعلّم على الكلمة اللي شكّيت فيها. التطبيق مش بيسمعك."))
         column.addView(Sys.text(ctx, "سورة " + QuranDb.SURA_NAMES[sura - 1] + " · الآية " + U.digits("$ayah", ar()), 9.5f, Sys.SUB, gravity = Gravity.CENTER).apply {
             setPadding(0, dp(3), 0, 0)
         })
@@ -237,7 +237,7 @@ class TasmeeScreen : Fragment() {
         pc.addView(pb)
         column.addView(pc)
 
-        column.addView(Sys.text(ctx, "تسميع يدوي: إنت بتقرأ وإنت اللي بتعلّم الكلمة الغلط. مفيش تسجيل صوت ومفيش حكم تلقائي.", 8.5f, Sys.SUB, gravity = Gravity.CENTER).apply {
+        column.addView(Sys.text(ctx, "تسميع يدوي: مفيش سماع ومفيش حكم تلقائي. العلامات دي لك وحدك.", 8.5f, Sys.SUB, gravity = Gravity.CENTER).apply {
             setPadding(0, dp(14), 0, 0)
         })
     }
@@ -258,7 +258,7 @@ class TasmeeScreen : Fragment() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(14), dp(12), dp(14), dp(12))
         }
-        b.addView(Sys.text(ctx, "قبل ما تبدأ — حدود التسميع", 11f, Sys.GOLD_TXT, bold = true))
+        b.addView(Sys.text(ctx, "قبل ما تبدأ — حدود التتبع", 11f, Sys.GOLD_TXT, bold = true))
         b.addView(Sys.text(ctx, "حدود المحاذاة", 9f, Sys.INK, bold = true).apply { setPadding(0, dp(8), 0, 0) })
         for (line in ReciteAlign.LIMITS) {
             b.addView(Sys.text(ctx, "· " + line, 9f, Sys.INK2).apply { setPadding(0, dp(4), 0, 0) })
