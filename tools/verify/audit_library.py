@@ -62,11 +62,13 @@ def audit_file(path):
                                   or PAGE.search(t) or AUTO.search(t) or SECTION.search(t)
                                   or TILDE.search(t))]
     latin = [t for t in recs if LATIN_WORD.search(t)]
+    chars = sum(len(t) for t in recs)
     repl = sum(t.count("\ufffd") for t in recs)
     hindi = sum(len(HINDI.findall(t)) for t in recs)
     return {
         "file": os.path.basename(path),
         "records": len(recs),
+        "chars": chars,
         "empty": len(empty),
         "short": len(short),
         "dirty": len(dirty),
@@ -162,7 +164,69 @@ def selftest():
         shutil.rmtree(root, ignore_errors=True)
 
 
+def chars_guard(d, baseline_path, tol_pct=0.1):
+    """بوابة الحروف: مجموع حروف `text` لأي كتاب ما ينقصش عن خط الأساس.
+
+    ٢٣ ديسمبر ٢٠٢٦ — **الحارس القديم كان بيعدّ سجلات ومش بيشوف الفقد.** إعادة توليد
+    لنووي وابن هشام والمغني طلعت بزيادة في عدد السجلات ونقص ٣٦٪ و٤١٪ و٤٪ في مجموع
+    الحروف — والتدقيق عدّاها لأن مفيش عمود بيقيس النص نفسه. القاعدة: مجموع الحروف
+    ينقص = البناء يقف، والتسامح ٠٫١٪ بس.
+    """
+    base = json.load(open(baseline_path, encoding="utf-8"))
+    bad = []
+    files = sorted(f for f in os.listdir(d) if f.endswith(".jsonl"))
+    for f in files:
+        r = audit_file(os.path.join(d, f))
+        want = base.get(f)
+        if want is None:
+            bad.append((f, r["chars"], None, "مش في خط الأساس"))
+            continue
+        floor = want * (1 - tol_pct / 100.0)
+        if r["chars"] < floor:
+            bad.append((f, r["chars"], want, f"نقص {want - r['chars']} حرف"))
+    print(f"CHARS_GUARD files={len(files)} baseline={len(base)} bad={len(bad)}")
+    for f, got, want, why in bad:
+        print(f"  CHARS_DROP file={f} chars={got} baseline={want} — {why}")
+    if bad:
+        print(f"CHARS_GUARD FAIL — {len(bad)} ملف")
+        return 1
+    print("CHARS_GUARD OK — مجموع حروف كل كتاب ≥ خط الأساس (تسامح ٠٫١٪)")
+    return 0
+
+
+def chars_selftest():
+    import tempfile, shutil
+    root = tempfile.mkdtemp(prefix="chars-guard-")
+    try:
+        books = os.path.join(root, "books")
+        os.makedirs(books)
+        recs = [{"book": "رأس"}] + [{"text": "بسم الله الرحمن الرحيم وبه نستعين " * 3} for _ in range(5)]
+        with open(os.path.join(books, "b.001.jsonl"), "w", encoding="utf-8") as fh:
+            for r in recs:
+                fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+        total = sum(len(r["text"]) for r in recs[1:])
+        base = os.path.join(root, "baseline.json")
+        json.dump({"b.001.jsonl": total}, open(base, "w", encoding="utf-8"))
+        rc1 = chars_guard(books, base)
+        # الحالة الحمرا: نحذف سجلين
+        with open(os.path.join(books, "b.001.jsonl"), "w", encoding="utf-8") as fh:
+            for r in recs[:4]:
+                fh.write(json.dumps(r, ensure_ascii=False) + "\n")
+        rc2 = chars_guard(books, base)
+        ok = (rc1 == 0 and rc2 == 1)
+        print(f"SELFTEST {'OK' if ok else 'WRONG'} — الحروف: أخضر على الأصل ({'أخضر' if rc1 == 0 else 'أحمر'}) · أحمر بعد حذف سجلين ({'أحمر' if rc2 == 1 else 'أخضر'})")
+        return 0 if ok else 1
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
 def main():
+    if "--chars-selftest" in sys.argv:
+        return chars_selftest()
+    if "--chars-guard" in sys.argv:
+        d = sys.argv[sys.argv.index("--chars-guard") + 1]
+        b = sys.argv[sys.argv.index("--baseline") + 1]
+        return chars_guard(d, b)
     if "--selftest" in sys.argv:
         return selftest()
     if "--guard" in sys.argv:

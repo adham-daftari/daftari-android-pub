@@ -104,6 +104,10 @@ jobs:
       # ٢٣ ديسمبر ٢٠٢٦ — متن فيه بقايا ترميز = الحزمة ما تتبنيش.
       - name: Library text audit guard
         run: python3 tools/verify/audit_library.py --guard app/src/main/assets/library/books
+      - name: Library text chars guard
+        run: |
+          python3 tools/verify/audit_library.py --chars-guard app/src/main/assets/library/books \
+            --baseline app/src/main/assets/library/baseline_chars.json
 
       - name: Assemble debug
         env:
