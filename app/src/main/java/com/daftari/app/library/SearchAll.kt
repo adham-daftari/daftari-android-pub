@@ -92,7 +92,9 @@ object SearchAll {
     }
 
     private fun open(ctx: Context): SQLiteDatabase? {
-        db?.let { return it }
+        // ٢٣ ديسمبر ٢٠٢٦ — نفس فحص `QuranDb.get`: مرجع مقفول في الكاش ما يترجّعش.
+        db?.takeIf { it.isOpen }?.let { return it }
+        db = null
         val f = File(ctx.filesDir, "fts.db")
         // الطول المتوقع من المصدر نفسه: حزمة متنزّلة أو الأصل. الفهرس اللي طوله غير المتوقع
         // بيتنسخ تاني (تحديث محتوى)، بدل رقم ثابت في الكود بيتقادم مع كل بناء.

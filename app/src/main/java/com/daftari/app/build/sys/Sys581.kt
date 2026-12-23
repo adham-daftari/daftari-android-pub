@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.fragment.app.Fragment
 import com.daftari.app.build.blk4.B4
+import com.daftari.app.data.Prefs
 
 /**
  * ITM-0581 — الوضع المبسّط: **مخفي لحد ما يتوصل**.
@@ -22,13 +23,17 @@ class Sys581 : Fragment() {
     private fun reload() {
         val c = requireContext()
         col.removeAllViews()
-        val on = S.prefs(c).getBool("s581_simple", false)
+        // ٢٣ ديسمبر ٢٠٢٦ — القراءة والكتابة بخصيصة `Prefs.simpleMode` مش بمفتاح خام:
+        // `PrefsReachabilityTest` بيتأكد إن كل خاصية في `Prefs` ليها كاتب، والمفتاح الخام
+        // كان بيخلّي الخاصية «بتتقرا ومفيش حاجة بتغيّرها» في نظر الاختبار — وهي بتتغيّر.
+        val prefs = Prefs(c)
+        val on = prefs.simpleMode
         val s = S.section(c, col, "وضع العرض", "الوضع المبسّط", "◈")
         // ٢٣ ديسمبر ٢٠٢٦ — **الكنترول رجع وبيكتب `s581_simple` فعلًا**، والرئيسية بقت تقراه:
         // أزرار أكبر وإحصاءات مخفية. التسمية صريحة عن حدوده: «بيكبّر أزرار الرئيسية».
         S.kv(c, s, "الوضع الحالي", if (on) "مبسّط" else "كامل", bold = true, color = B4.gold(c))
         s.addView(B4.button(c, if (on) "رجّع الوضع الكامل" else "الوضع المبسّط — بيكبّر أزرار الرئيسية", filled = !on) {
-            S.prefs(c).putBool("s581_simple", !on)
+            prefs.simpleMode = !on
             S.info(c, if (on) "الوضع الكامل" else "الوضع المبسّط", if (on) "الأزرار رجعت لحجمها والإحصاءات ظهرت." else "أزرار الرئيسية كبرت والإحصاءات اختفت.")
             reload()
         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 6) })

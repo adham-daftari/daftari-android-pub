@@ -34,7 +34,10 @@ object PageMap {
     }
 
     private fun open(ctx: Context): SQLiteDatabase? {
-        db?.let { return it }
+        // ٢٣ ديسمبر ٢٠٢٦ — **الكاش بيتفحص إنه لسه مفتوح** (نفس عيب `QuranDb.get`):
+        // مرجع اتصال مقفول بيفضل في `db`، وترجيعه بلا فحص = `connection pool has been closed`.
+        db?.takeIf { it.isOpen }?.let { return it }
+        db = null
         return try {
             val f = File(ctx.filesDir, "quran_page_map.sqlite3")
             val want = assetLength(ctx)
