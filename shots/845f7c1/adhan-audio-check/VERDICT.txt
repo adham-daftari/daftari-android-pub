@@ -1,0 +1,85 @@
+deny-fsi: ringer= zen mode:ZEN_MODE_OFF
+allow-fsi: ringer= zen mode:ZEN_MODE_OFF
+silent: ringer= zen mode:ZEN_MODE_OFF
+dnd: ringer= zen mode:ZEN_MODE_NO_INTERRUPTIONS
+dnd-override: ringer= zen mode:ZEN_MODE_NO_INTERRUPTIONS
+restart: alarms_after_boot=12
+restart: ringer= zen mode:ZEN_MODE_OFF
+deny-fsi: screen=APP
+deny-fsi: play=path=prophet.ogg state=started dur=186553
+deny-fsi: decide prayer=المغرب mayRing=true ringer=2 filter=1 override=false channels=true reason=[] choice=default
+deny-fsi: file=/data/user/0/com.daftari.app/files/adhan_builtin/prophet.ogg
+deny-fsi: no-crash
+deny-fsi: 
+deny-fsi: 1 alarm-lines
+deny-fsi: chan mId='adhan_vibrate', mName=اهتزاز فقط, mDescription=, mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null
+deny-fsi: chan mId='adhan_play', mName=تشغيل الأذان, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound
+deny-fsi: chan mId='adhan_silent', mName=صامت, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null
+deny-fsi: chan mId='adhan_vibrate', mName=اهتزاز فقط, mDescription=, mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null
+deny-fsi: flinger= 2 Tracks of which 1 are active
+deny-fsi: channel=adhan_vibrate importance=4
+allow-fsi: screen=APP
+allow-fsi: play=path=prophet.ogg state=started dur=186553
+allow-fsi: decide prayer=المغرب mayRing=true ringer=2 filter=1 override=false channels=true reason=[] choice=default
+allow-fsi: file=/data/user/0/com.daftari.app/files/adhan_builtin/prophet.ogg
+allow-fsi: no-crash
+allow-fsi: 
+allow-fsi: 2 alarm-lines
+allow-fsi: chan mId='adhan_vibrate', mName=اهتزاز فقط, mDescription=, mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null
+allow-fsi: chan mId='adhan_play', mName=تشغيل الأذان, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound
+allow-fsi: chan mId='adhan_silent', mName=صامت, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null
+allow-fsi: chan mId='adhan_vibrate', mName=اهتزاز فقط, mDescription=, mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null
+allow-fsi: flinger= 2 Tracks of which 1 are active
+allow-fsi: channel=adhan_vibrate importance=4
+silent: screen=APP
+silent: play=path=prophet.ogg state=started dur=186553
+silent: decide prayer=المغرب mayRing=true ringer=2 filter=1 override=false channels=true reason=[] choice=default
+silent: file=/data/user/0/com.daftari.app/files/adhan_builtin/prophet.ogg
+silent: no-crash
+silent: 
+silent: 3 alarm-lines
+silent: chan mId='adhan_vibrate', mName=اهتزاز فقط, mDescription=, mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null
+silent: chan mId='adhan_play', mName=تشغيل الأذان, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound
+silent: chan mId='adhan_silent', mName=صامت, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null
+silent: chan mId='adhan_vibrate', mName=اهتزاز فقط, mDescription=, mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null
+silent: flinger= 2 Tracks of which 1 are active
+silent: channel=adhan_vibrate importance=4
+dnd: screen=not-app
+dnd: play=path=prophet.ogg state=started dur=186553
+dnd: decide prayer=المغرب mayRing=false ringer=0 filter=3 override=false channels=true reason=[الموبايل مكتوم أو على الاهتزاز + وضع عدم الإزعاج مفعّل] choice=default
+dnd: file=/data/user/0/com.daftari.app/files/adhan_builtin/prophet.ogg
+dnd: no-crash
+dnd: 
+dnd: 4 alarm-lines
+dnd: chan mId='adhan_full', mName=أذان كامل, mDescription=hasDescription , mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=android.resource://com.daftari.app/2131820545
+dnd: chan mId='adhan_silent', mName=صامت, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null
+dnd: chan mId='adhan_vibrate', mName=اهتزاز فقط, mDescription=, mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null
+dnd: chan mId='adhan_short', mName=إشعار قصير, mDescription=hasDescription , mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=android.resource://com.daftari.app/2131820546
+dnd: flinger= 1 Tracks of which 0 are active
+dnd: channel=adhan_full importance=4
+dnd-override: screen=not-app
+dnd-override: play=path=prophet.ogg state=started dur=186553
+dnd-override: decide prayer=المغرب mayRing=true ringer=0 filter=3 override=true channels=false reason=[] choice=default
+dnd-override: file=/data/user/0/com.daftari.app/files/adhan_builtin/prophet.ogg
+dnd-override: no-crash
+dnd-override: 
+dnd-override: 4 alarm-lines
+dnd-override: chan mId='adhan_vibrate', mName=اهتزاز فقط, mDescription=, mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null
+dnd-override: chan mId='adhan_play', mName=تشغيل الأذان, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=content://settings/system/notification_sound
+dnd-override: chan mId='adhan_silent', mName=صامت, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null
+dnd-override: chan mId='adhan_vibrate', mName=اهتزاز فقط, mDescription=, mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null
+dnd-override: flinger= 2 Tracks of which 1 are active
+dnd-override: channel=adhan_vibrate importance=4
+restart: screen=not-app
+restart: play=NO-STARTED-LINE — الصوت مش مقيس
+restart: NO-DECISION-LOG
+restart: NO-FILE-LOG
+restart: no-crash
+restart: 
+restart: 0 alarm-lines
+restart: chan mId='adhan_silent', mName=صامت, mDescription=, mImportance=2, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null
+restart: chan mId='adhan_vibrate', mName=اهتزاز فقط, mDescription=, mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null
+restart: chan mId='adhan_short', mName=إشعار قصير, mDescription=hasDescription , mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=android.resource://com.daftari.app/2131820546
+restart: chan mId='adhan_vibrate_pattern', mName=اهتزاز بنمط لكل صلاة, mDescription=hasDescription , mImportance=4, mBypassDnd=false, mLockscreenVisibility=-1000, mSound=null
+restart: flinger=- No active record clients
+restart: channel=prayer_bar importance=2

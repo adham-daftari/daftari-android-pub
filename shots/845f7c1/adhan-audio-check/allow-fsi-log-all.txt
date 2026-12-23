@@ -1,0 +1,24 @@
+12-23 01:01:20.617  2359  2359 I DAFTARI_ADHAN: swap=4 main_ms=1 bytes=8294400 ready_bytes=0 at_ms=36523 prefetched=true
+12-23 01:01:20.650  2359  2391 I DAFTARI_ADHAN: decode slot=5 ms=33
+06-21 19:30:14.075  3048  3048 I DAFTARI_ADHAN: schedtest at=+6s
+06-21 19:30:20.096  3048  3048 I DAFTARI_ADHAN: service_start accepted=true err=[none] — مش دليل صوت؛ الدليل ADHAN_PLAY
+06-21 19:30:20.103  3048  3048 I DAFTARI_ADHAN: decide prayer=المغرب mayRing=true ringer=2 filter=1 override=false channels=true reason=[] choice=default
+06-21 19:30:20.103  3048  3048 I DAFTARI_ADHAN: file=/data/user/0/com.daftari.app/files/adhan_builtin/prophet.ogg
+06-21 19:30:20.201  3048  3048 I ADHAN_PLAY: path=prophet.ogg state=started dur=186553
+06-21 19:30:20.364  3048  3048 I DAFTARI_ADHAN: screen_start prayer=المغرب duration_ms=186553
+06-21 19:30:20.626  3048  3159 I DAFTARI_ADHAN: decode slot=0 ms=44
+06-21 19:30:20.627  3048  3048 I DAFTARI_ADHAN: slot=0 decode_ms=44 main_ms=0 bytes=4147200 size=1080x2211
+06-21 19:30:20.663  3048  3159 I DAFTARI_ADHAN: decode slot=1 ms=36
+06-21 19:30:29.720  3048  3048 I DAFTARI_ADHAN: swap=1 main_ms=1 bytes=8294400 ready_bytes=0 at_ms=9141 prefetched=true
+06-21 19:30:29.846  3048  3159 I DAFTARI_ADHAN: decode slot=2 ms=78
+06-21 19:30:46.696  3225  3225 I DAFTARI_ADHAN: schedtest at=+6s
+06-21 19:30:52.705  3225  3225 I DAFTARI_ADHAN: service_start accepted=true err=[none] — مش دليل صوت؛ الدليل ADHAN_PLAY
+06-21 19:30:52.711  3225  3225 I DAFTARI_ADHAN: decide prayer=المغرب mayRing=true ringer=2 filter=1 override=false channels=true reason=[] choice=default
+06-21 19:30:52.711  3225  3225 I DAFTARI_ADHAN: file=/data/user/0/com.daftari.app/files/adhan_builtin/prophet.ogg
+06-21 19:30:52.771  3225  3225 I ADHAN_PLAY: path=prophet.ogg state=started dur=186553
+06-21 19:30:52.958  3225  3225 I DAFTARI_ADHAN: screen_start prayer=المغرب duration_ms=186553
+06-21 19:30:53.290  3225  3327 I DAFTARI_ADHAN: decode slot=0 ms=87
+06-21 19:30:53.291  3225  3225 I DAFTARI_ADHAN: slot=0 decode_ms=87 main_ms=1 bytes=4147200 size=1080x2211
+06-21 19:30:53.502  3225  3327 I DAFTARI_ADHAN: decode slot=1 ms=208
+06-21 19:31:02.454  3225  3225 I DAFTARI_ADHAN: swap=1 main_ms=1 bytes=8294400 ready_bytes=0 at_ms=9260 prefetched=true
+06-21 19:31:02.534  3225  3327 I DAFTARI_ADHAN: decode slot=2 ms=70

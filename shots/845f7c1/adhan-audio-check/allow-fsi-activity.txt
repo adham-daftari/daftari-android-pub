@@ -1,0 +1,1 @@
+    mResumedActivity: ActivityRecord{f2b9eca u0 com.daftari.app/.prayer.AdhanFullScreen t14}
