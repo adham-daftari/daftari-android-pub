@@ -164,6 +164,32 @@ jobs:
 
       # ٢١ ديسمبر ٢٠٢٦ — البصمة هي الدليل: نسخة التسليم لازم تكون بنفس المفتاح اللي
       # عميل OAuth مسجّل عليه، وإلا تسجيل الدخول بجوجل يقع عند المستخدم.
+      # ٢٣ ديسمبر ٢٠٢٦ — **جرد الـABI من الـAPK نفسه، مش من `build.gradle`.**
+      # السؤال اللي بيحدد لو النسخة هتشتغل على تليفون ARM64: فيه `arm64-v8a` جوّه الحزمة؟
+      # `abiFilters` في gradle بيتحكم في المكتبات الأصلية اللي بتتدخل، ومش دليل على اللي
+      # دخل فعلًا. الطباعة دي من الملف الناتج.
+      - name: ABI inventory (from the APK)
+        run: |
+          set -uo pipefail
+          APK=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
+          echo "APK=$APK"
+          echo "--- كل الملفات تحت lib/ ---"
+          unzip -l "$APK" | grep -E '\.so$' || echo "NO_SO_FILES"
+          echo "--- عدد الملفات لكل ABI ---"
+          unzip -l "$APK" | grep -E '\.so$' | awk -F/ '{print $2}' | sort | uniq -c || true
+          echo "ABI_COUNT=$(unzip -l "$APK" | grep -E '\.so$' | awk -F/ '{print $2}' | sort -u | wc -l)"
+          echo "ABI_LIST=$(unzip -l "$APK" | grep -E '\.so$' | awk -F/ '{print $2}' | sort -u | tr '\n' ' ')"
+          echo "NATIVE_LIBS=$(unzip -l "$APK" | grep -cE '\.so$')"
+          echo "--- extractNativeLibs / useLegacyPackaging من المانيفست الناتج ---"
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 2>/dev/null | sort | tail -1)
+          if [ -n "${AAPT:-}" ]; then
+            "$AAPT" dump xmltree --file AndroidManifest.xml "$APK" 2>/dev/null | grep -iE 'extractNativeLibs|useLegacyPackaging' || echo "NO_EXTRACT_FLAG_IN_MANIFEST"
+          else
+            echo "AAPT2_ABSENT"
+          fi
+          echo "--- abiFilters في gradle (للمقارنة، مش دليل) ---"
+          grep -n "abiFilters" app/build.gradle || echo "NO_ABI_FILTERS"
+
       - name: Verify signature
         run: |
           set -euo pipefail
