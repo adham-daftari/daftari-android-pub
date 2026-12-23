@@ -62,7 +62,10 @@ android {
     }
     buildTypes {
         release {
+            // ٢٣ ديسمبر ٢٠٢٦ — قواعد الحفظ لمحرك sherpa-onnx (JNI) موجودة من دلوقتي،
+            // قبل ما minify يتفتح. أول ما يتفتح من غيرها، المحرك بيشتغل في debug ويقع في release.
             minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (System.getenv("DAFTARI_STORE_FILE") && System.getenv("DAFTARI_STORE_PASSWORD") && System.getenv("DAFTARI_KEY_PASSWORD")) {
                 signingConfig signingConfigs.release
             } else {

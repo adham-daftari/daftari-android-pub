@@ -25,6 +25,7 @@ PAIRS = {
     'c_ink2':   ('INK2',  None),
     'c_lapis':  ('LAPIS', None),
     'c_cream2': ('CREAM2', None),
+    'c_emerald': ('EMERALD', 'EMERALD'),
 }
 
 

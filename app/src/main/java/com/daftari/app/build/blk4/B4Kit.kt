@@ -50,7 +50,10 @@ object B4 {
      */
     fun gold(c: Context) = c.getColor(R.color.gold_text)
     fun goldFill(c: Context) = c.getColor(R.color.c_c9a227)
-    fun blue(c: Context) = c.getColor(R.color.c_lapis)
+    // ٢٣ ديسمبر ٢٠٢٦ — دور الإبراز/التمييز بقى **الزمردي**. الأزرق القديم `#24446E` هو اللون
+    // التالت في الدور، والزمردي واخد نفس الدور بقرار المالك — التحويل ده هو اللي بيحل
+    // مشكلة التباين الحقيقية (الكحلي والكريمي قريبين أصلًا).
+    fun blue(c: Context) = c.getColor(R.color.c_emerald)
     fun ink(c: Context) = c.getColor(R.color.c_ink)
     // muted على الكارت: القديم ٤٫٤٨:١ (تحت AA) → `c_ink2` بيدي ٦٫٦٠:١.
     fun muted(c: Context) = c.getColor(R.color.c_ink2)

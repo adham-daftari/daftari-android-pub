@@ -22,6 +22,8 @@
     <color name="c_muted">#A8B0C4</color>
     <color name="c_sub">#A8B0C4</color>
     <color name="c_lapis">#1E3A6E</color>
+    <!-- ٢٣ ديسمبر ٢٠٢٦ — الزمردي: دور الإبراز/التمييز. قرار المالك: الأزرق القديم #24446E يروح زمردي. -->
+    <color name="c_emerald">#0F3D2E</color>
     <color name="c_green">#1E3A6E</color>
     <color name="c_hair">#38C9A227</color>
 

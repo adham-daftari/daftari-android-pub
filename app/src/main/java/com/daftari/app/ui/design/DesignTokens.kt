@@ -29,6 +29,8 @@ object DesignTokens {
     @ColorInt val SUB = 0xFFA8B0C4.toInt()
     @ColorInt val LAPIS = 0xFF1E3A6E.toInt()
     @ColorInt val GREEN = 0xFF1E3A6E.toInt()
+    /** ٢٣ ديسمبر ٢٠٢٦ — الزمردي، دور الإبراز (بدل الأزرق القديم #24446E). */
+    @ColorInt val EMERALD = 0xFF0F3D2E.toInt()
     @ColorInt val HAIR = 0x38C9A227
 
     /** أسماء الموارد — للشاشات اللي بتقرا من XML. */
