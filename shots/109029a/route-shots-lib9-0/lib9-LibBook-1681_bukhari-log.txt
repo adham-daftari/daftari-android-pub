@@ -1,0 +1,4 @@
+12-23 03:04:09.307  2362  2362 E READER_ID: not_indexed bookId=1681_bukhari title=
+12-23 03:04:09.307  2362  2362 E READER_TITLE: bookId=1681_bukhari title= total=0
+12-23 03:04:09.314  2362  2362 E READER_STATE: bookId=1681_bukhari state=NotStarted
+12-23 03:04:25.592  2362  2404 E LIBRARY_BOOT: build_ms=16204 books=24 records=66396 chars=112834313
