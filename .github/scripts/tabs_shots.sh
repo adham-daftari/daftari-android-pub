@@ -31,6 +31,15 @@ PY
 # والتابات الخمسة كلها طلعت source=grid. الحل: نستنى لحد ما نشوف نص من التطبيق نفسه،
 # ونسجّل **زمن الإقلاع** بالثانية — ده رقم لازم يتقال في التقرير.
 adb shell am force-stop com.daftari.app >/dev/null 2>&1
+
+# ٢٣ ديسمبر ٢٠٢٦ — **ديالوج إذن الإشعارات على API 33+.**
+# المقيس في `Route shots 51287489468` (api=33): كل مسار من الأربعة طلع
+# `VERDICT ... TEXTS=[Allow دفتري to send you notifications? | ALLOW | DENY]`
+# — يعني اللقطة كانت للديالوج مش للشاشة، والجولة قالت «نجحت». على API 30 الديالوج
+# ده مش موجود، فالعيب مش بيبان في الجولات الافتراضية. المنح المسبق بيشيله من الصورة
+# من غير ما يغيّر سلوك التطبيق على الأجهزة اللي بتسأل.
+adb shell pm grant com.daftari.app android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+
 t0=$(date +%s)
 adb shell am start -n com.daftari.app/.MainActivity >/dev/null 2>&1
 boot_ok=0
