@@ -1,0 +1,507 @@
+--------- beginning of main
+12-23 06:36:20.098  3897  3916 I droid.dynsyste: Waiting for a blocking GC ProfileSaver
+12-23 06:36:20.158  3917  3936 I droid.gallery3: Waiting for a blocking GC ProfileSaver
+12-23 06:36:20.492  4042  4060 I viders.calenda: Waiting for a blocking GC ProfileSaver
+12-23 06:36:20.572  2789  2789 D AvrcpBrowsablePlayerConnector: Received a message: msg.what=2
+12-23 06:36:20.572  2789  2789 V AvrcpBrowsablePlayerConnector: Timed out waiting for players
+12-23 06:36:20.572  2789  2789 I AvrcpBrowsablePlayerConnector: Successfully connected to 0 browsable players.
+12-23 06:36:20.572  2789  2789 I AvrcpMediaPlayerList: init: Browsable Player list size is 0
+12-23 06:36:20.572  2789  2789 D AvrcpMediaPlayerList: Initializing list of current media players
+12-23 06:36:21.059   300   346 D goldfish-address-space: claimShared: Ask to claim region [0x3fa977000 0x3fb35b000]
+12-23 06:36:21.073   160   160 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-23 06:36:21.074  4121  4121 I Gralloc4: mapper 4.x is not supported
+12-23 06:36:21.083  4121  4121 D HostConnection: createUnique: call
+12-23 06:36:21.085  4121  4121 D HostConnection: HostConnection::get() New Host Connection established 0x6ffb9a2fe3d0, tid 4121
+12-23 06:36:21.086  4121  4121 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-23 06:36:21.086  4121  4121 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f7ffe000 size 0x2000
+12-23 06:36:21.097  4121  4121 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+--------- beginning of kernel
+12-23 06:36:21.774     0     0 D logd    : logdr: UID=0 GID=0 PID=4129 n tail=0 logMask=99 pid=0 start=0ns timeout=0ns
+--------- beginning of system
+12-23 06:36:21.760  2630  3189 W ActivityManager: Invalid packageName: com.daftari.app
+12-23 06:36:21.790  2630  2650 D EventSequenceValidator: Transition from ACTIVITY_FINISHED to INTENT_STARTED
+12-23 06:36:21.790   437   702 W iorapd  : Reconnect to package manager service: 1 times
+12-23 06:36:21.791  2630  3189 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.daftari.app/.MainActivity (has extras)} from uid 0
+12-23 06:36:21.791  2630  2650 D EventSequenceValidator: Transition from INTENT_STARTED to INTENT_FAILED
+12-23 06:36:22.214  2630  2647 I RoleManagerService: Granting default roles...
+12-23 06:36:22.215  2630  2704 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS | 
+12-23 06:36:22.216  2789  2789 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-23 06:36:22.216  2789  2789 D AvrcpMediaPlayerList: Name of package changed: com.android.camera2
+12-23 06:36:22.218  2789  2789 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-23 06:36:22.218  2789  2789 D AvrcpMediaPlayerList: Name of package changed: com.android.stk
+12-23 06:36:22.219  3029  4006 I PermissionControllerServiceImpl: Updating user sensitive for uid 10111
+12-23 06:36:22.220  2630  2630 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AGE
+12-23 06:36:22.223  2630  2704 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS | 
+12-23 06:36:22.223  2789  2789 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-23 06:36:22.223  2789  2789 D AvrcpMediaPlayerList: Name of package changed: com.android.calendar
+12-23 06:36:22.224  2630  2704 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS | 
+12-23 06:36:22.224  2630  2630 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AGI
+12-23 06:36:22.225  3029  4006 I PermissionControllerServiceImpl: Updating user sensitive for uid 1001
+12-23 06:36:22.226  2789  2789 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-23 06:36:22.226  2789  2789 D AvrcpMediaPlayerList: Name of package changed: com.android.gallery3d
+12-23 06:36:22.227  2630  2704 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS | 
+12-23 06:36:22.228  2789  2789 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-23 06:36:22.228  2789  2789 D AvrcpMediaPlayerList: Name of package changed: com.android.inputmethod.latin
+12-23 06:36:22.229  2630  2704 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS | 
+12-23 06:36:22.230  2630  2704 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS | 
+12-23 06:36:22.230  2789  2789 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-23 06:36:22.230  2789  2789 D AvrcpMediaPlayerList: Name of package changed: com.android.settings
+12-23 06:36:22.231  2789  2789 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_CHANGED
+12-23 06:36:22.231  2789  2789 D AvrcpMediaPlayerList: Name of package changed: com.android.traceur
+12-23 06:36:22.231  2630  2704 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS | 
+12-23 06:36:22.232  2630  2630 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AGM
+12-23 06:36:22.235  2630  2630 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AGQ
+12-23 06:36:22.242  2630  2630 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AGU
+12-23 06:36:22.243  2630  2630 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AGY
+12-23 06:36:22.243  3122  3122 D CarrierSvcBindHelper: No carrier app for: 0
+12-23 06:36:22.244  2630  2630 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AGc
+12-23 06:36:22.340  2630  2655 W VoiceInteractionManager: no available voice interaction services found for user 0
+12-23 06:36:22.274  3122  3122 I chatty  : uid=1001(radio) com.android.phone identical 2 lines
+12-23 06:36:22.354  3122  3122 D CarrierSvcBindHelper: No carrier app for: 0
+12-23 06:36:22.368  3029  4006 I PermissionControllerServiceImpl: Updating user sensitive for uid 10108
+12-23 06:36:22.387  3029  4006 I PermissionControllerServiceImpl: Updating user sensitive for uid 10112
+12-23 06:36:22.388  3029  4006 I PermissionControllerServiceImpl: Updating user sensitive for uid 10104
+12-23 06:36:22.389  3029  3061 I PermissionControllerServiceImpl: Updating user sensitive for uid 1000
+12-23 06:36:22.389  3029  3061 I PermissionControllerServiceImpl: Updating user sensitive for uid 10090
+12-23 06:36:22.395  3122  3122 D CarrierSvcBindHelper: No carrier app for: 0
+12-23 06:36:22.403  3122  3122 I chatty  : uid=1001(radio) com.android.phone identical 1 line
+12-23 06:36:22.421  3122  3122 D CarrierSvcBindHelper: No carrier app for: 0
+12-23 06:36:22.446  2630  2640 I system_server: Background concurrent copying GC freed 139776(6698KB) AllocSpace objects, 45(2232KB) LOS objects, 49% free, 10MB/21MB, paused 234us total 196.082ms
+12-23 06:36:22.446  2630  2641 W JavaBinder: BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: com.android.server.AlarmManagerService$2
+12-23 06:36:22.446  2630  2641 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-23 06:36:22.446  2630  2641 W JavaBinder: BinderProxy is being destroyed but the application did not call unlinkToDeath to unlink all of its death recipients beforehand.  Releasing leaked death recipient: com.android.server.AlarmManagerService$2
+12-23 06:36:22.446  2630  2641 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-23 06:36:22.451  3375  3375 I InputAttributes: InputType.TYPE_NULL is specified
+12-23 06:36:22.452   324   324 I android.hardware.vibrator-service.example: Vibrator reporting capabilities
+12-23 06:36:22.453  2630  2655 E system_server: No package ID 7f found for ID 0x7f080271.
+12-23 06:36:22.453  2630  2655 E system_server: No package ID 7f found for ID 0x7f1212ec.
+12-23 06:36:22.453  2630  2655 E system_server: No package ID 7f found for ID 0x7f080270.
+12-23 06:36:22.453  2630  2655 E system_server: No package ID 7f found for ID 0x7f120592.
+12-23 06:36:22.453  2630  2655 E system_server: No package ID 7f found for ID 0x7f08026f.
+12-23 06:36:22.453  2630  2655 E system_server: No package ID 7f found for ID 0x7f120c2b.
+12-23 06:36:22.574  3019  3086 D ModelWriter: removing items from db 
+12-23 06:36:22.574  3019  3086 D ModelWriter: java.lang.Exception
+12-23 06:36:22.574  3019  3086 D ModelWriter: 	at com.android.launcher3.model.ModelWriter.deleteItemsFromDatabase(ModelWriter.java:272)
+12-23 06:36:22.574  3019  3086 D ModelWriter: 	at com.android.launcher3.model.ModelWriter.deleteItemsFromDatabase(ModelWriter.java:262)
+12-23 06:36:22.574  3019  3086 D ModelWriter: 	at com.android.launcher3.model.BaseModelUpdateTask.deleteAndBindComponentsRemoved(BaseModelUpdateTask.java:111)
+12-23 06:36:22.574  3019  3086 D ModelWriter: 	at com.android.launcher3.model.PackageUpdatedTask.execute(PackageUpdatedTask.java:323)
+12-23 06:36:22.574  3019  3086 D ModelWriter: 	at com.android.launcher3.model.BaseModelUpdateTask.run(BaseModelUpdateTask.java:67)
+12-23 06:36:22.574  3019  3086 D ModelWriter: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-23 06:36:22.574  3019  3086 D ModelWriter: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 06:36:22.574  3019  3086 D ModelWriter: 	at android.os.Looper.loop(Looper.java:223)
+12-23 06:36:22.574  3019  3086 D ModelWriter: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-23 06:36:22.791   437   702 E IPCThreadState: binder thread pool (1 threads) starved for 1001 ms
+12-23 06:36:23.626  3273  3273 D CellBroadcastReceiver: onReceive Intent { act=android.intent.action.SERVICE_STATE flg=0x1000010 cmp=com.android.cellbroadcastreceiver.module/com.android.cellbroadcastreceiver.CellBroadcastReceiver (has extras) }
+12-23 06:36:23.635  3122  3122 I Telephony: isRttCurrentlySupported -- regular acct, hasVoiceAvailability: false
+12-23 06:36:23.635  3122  3122 I Telephony:  isRttSupported: false
+12-23 06:36:23.635  3122  3122 I Telephony:  isRoaming: false
+12-23 06:36:23.635  3122  3122 I Telephony:  isOnWfc: false
+12-23 06:36:24.477  3375  3375 I LatinIME: Timeout waiting for dictionary load
+12-23 06:36:26.950  3369  3369 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10105; state: DISABLED
+12-23 06:36:28.841   300   346 D goldfish-address-space: claimShared: Ask to claim region [0x3fa977000 0x3fb35b000]
+12-23 06:36:28.850   160   160 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-23 06:36:28.851  4157  4157 I Gralloc4: mapper 4.x is not supported
+12-23 06:36:28.858  4157  4157 D HostConnection: createUnique: call
+12-23 06:36:28.861  4157  4157 D HostConnection: HostConnection::get() New Host Connection established 0x7e72a7cbe090, tid 4157
+12-23 06:36:28.861  4157  4157 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-23 06:36:28.861  4157  4157 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f7ffe000 size 0x2000
+12-23 06:36:28.876  4157  4157 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-23 06:36:29.321  4159  4159 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-23 06:36:29.323  4159  4159 I AndroidRuntime: Using default boot image
+12-23 06:36:29.323  4159  4159 I AndroidRuntime: Leaving lock profiling enabled
+12-23 06:36:29.324  4159  4159 I app_process: Core platform API reporting enabled, enforcing=false
+12-23 06:36:29.373  4159  4159 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-23 06:36:29.373  4159  4159 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-23 06:36:29.375  4159  4159 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-23 06:36:29.376  4159  4159 I app_process: The ClassLoaderContext is a special shared library.
+12-23 06:36:29.382  4159  4159 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-23 06:36:29.385  4159  4159 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-23 06:36:29.388  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1900.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=71877, downTime=71877, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:36:29.911  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=500.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=72301, downTime=71877, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:36:29.912  4159  4159 D AndroidRuntime: Shutting down VM
+12-23 06:36:31.177     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=300000 cc=10 chg=a
+12-23 06:36:31.489  4172  4172 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-23 06:36:31.490  4172  4172 I AndroidRuntime: Using default boot image
+12-23 06:36:31.490  4172  4172 I AndroidRuntime: Leaving lock profiling enabled
+12-23 06:36:31.492  4172  4172 I app_process: Core platform API reporting enabled, enforcing=false
+12-23 06:36:31.542  4172  4172 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-23 06:36:31.542  4172  4172 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-23 06:36:31.544  4172  4172 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-23 06:36:31.545  4172  4172 I app_process: The ClassLoaderContext is a special shared library.
+12-23 06:36:31.552  4172  4172 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-23 06:36:31.554  4172  4172 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-23 06:36:31.557  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1900.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=74046, downTime=74046, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:36:31.807  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=500.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=74205, downTime=74046, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:36:31.811  4172  4172 D AndroidRuntime: Shutting down VM
+12-23 06:36:32.259  2630  2717 E WifiHealthMonitor:  Hit PackageManager exception
+12-23 06:36:32.259  2630  2717 E WifiHealthMonitor: android.content.pm.PackageManager$NameNotFoundException: com.google.android.wifi
+12-23 06:36:32.259  2630  2717 E WifiHealthMonitor: 	at android.app.ApplicationPackageManager.getPackageInfoAsUser(ApplicationPackageManager.java:206)
+12-23 06:36:32.259  2630  2717 E WifiHealthMonitor: 	at android.app.ApplicationPackageManager.getPackageInfo(ApplicationPackageManager.java:178)
+12-23 06:36:32.259  2630  2717 E WifiHealthMonitor: 	at com.android.server.wifi.WifiHealthMonitor.extractCurrentSoftwareBuildInfo(WifiHealthMonitor.java:545)
+12-23 06:36:32.259  2630  2717 E WifiHealthMonitor: 	at com.android.server.wifi.WifiHealthMonitor.postBootSwBuildCheck(WifiHealthMonitor.java:477)
+12-23 06:36:32.259  2630  2717 E WifiHealthMonitor: 	at com.android.server.wifi.WifiHealthMonitor.postBootDetectionHandler(WifiHealthMonitor.java:468)
+12-23 06:36:32.259  2630  2717 E WifiHealthMonitor: 	at com.android.server.wifi.WifiHealthMonitor.access$200(WifiHealthMonitor.java:70)
+12-23 06:36:32.259  2630  2717 E WifiHealthMonitor: 	at com.android.server.wifi.WifiHealthMonitor$2.onAlarm(WifiHealthMonitor.java:163)
+12-23 06:36:32.259  2630  2717 E WifiHealthMonitor: 	at android.app.AlarmManager$ListenerWrapper.run(AlarmManager.java:239)
+12-23 06:36:32.259  2630  2717 E WifiHealthMonitor: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-23 06:36:32.259  2630  2717 E WifiHealthMonitor: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-23 06:36:32.259  2630  2717 E WifiHealthMonitor: 	at android.os.Looper.loop(Looper.java:223)
+12-23 06:36:32.259  2630  2717 E WifiHealthMonitor: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-23 06:36:32.306  2630  2760 D WifiNl80211Manager: Scan result ready event
+12-23 06:36:32.306  2630  2760 D WifiNative: Scan result ready event
+12-23 06:36:32.489   472   472 E netmgr  : qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:network' service: Invalid argument
+12-23 06:36:32.489   472   472 E netmgr  : Failed to open QEMU pipe 'qemud:network': Invalid argument
+12-23 06:36:32.489   482   482 E wifi_forwarder: qemu_pipe_open_ns:62: Could not connect to the 'pipe:qemud:wififorward' service: Invalid argument
+12-23 06:36:32.489   482   482 E wifi_forwarder: RemoteConnection failed to initialize: RemoteConnection failed to open pipe
+12-23 06:36:33.340  4185  4185 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-23 06:36:33.341  4185  4185 I AndroidRuntime: Using default boot image
+12-23 06:36:33.341  4185  4185 I AndroidRuntime: Leaving lock profiling enabled
+12-23 06:36:33.343  4185  4185 I app_process: Core platform API reporting enabled, enforcing=false
+12-23 06:36:33.390  4185  4185 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-23 06:36:33.390  4185  4185 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-23 06:36:33.392  4185  4185 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-23 06:36:33.393  4185  4185 I app_process: The ClassLoaderContext is a special shared library.
+12-23 06:36:33.400  4185  4185 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-23 06:36:33.403  4185  4185 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-23 06:36:33.406  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1900.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=75895, downTime=75895, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:36:33.558  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=500.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=76024, downTime=75895, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:36:33.559  4185  4185 D AndroidRuntime: Shutting down VM
+12-23 06:36:35.105  4198  4198 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-23 06:36:35.107  4198  4198 I AndroidRuntime: Using default boot image
+12-23 06:36:35.107  4198  4198 I AndroidRuntime: Leaving lock profiling enabled
+12-23 06:36:35.109  4198  4198 I app_process: Core platform API reporting enabled, enforcing=false
+12-23 06:36:35.158  4198  4198 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-23 06:36:35.158  4198  4198 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-23 06:36:35.161  4198  4198 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-23 06:36:35.163  4198  4198 I app_process: The ClassLoaderContext is a special shared library.
+12-23 06:36:35.165  4198  4198 I app_process: The ClassLoaderContext is a special shared library.
+12-23 06:36:35.173  4198  4198 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-23 06:36:35.176  4198  4198 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-23 06:36:35.186  4198  4212 V UiAutomation: Init UiAutomation@f96f5c2[id=1, flags=0]
+12-23 06:36:35.207   300   346 D goldfish-address-space: claimShared: Ask to claim region [0x3fbbff000 0x3fbc01000]
+12-23 06:36:35.257  3019  3579 E FrameEvents: updateAcquireFence: Did not find frame.
+12-23 06:36:35.258   300   346 D goldfish-address-space: claimShared: Ask to claim region [0x3fbc01000 0x3fbc03000]
+12-23 06:36:36.213  4198  4198 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@111ec; boundsInParent: Rect(0, 0 - 197, 163); boundsInScreen: Rect(833, 189 - 1030, 352); packageName: com.android.launcher3; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.android.launcher3:id/fast_scroller_popup; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-23 06:36:36.214  4198  4198 I AccessibilityNodeInfoDumper: Null child 2/3, parent: android.view.accessibility.AccessibilityNodeInfo@8346; boundsInParent: Rect(0, 0 - 1080, 2400); boundsInScreen: Rect(0, 0 - 1080, 2400); packageName: com.android.launcher3; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.android.launcher3:id/drag_layer; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: true; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-23 06:36:36.215  4198  4198 W AccessibilityNodeInfoDumper: Fetch time: 3ms
+12-23 06:36:22.456  2630  2655 I chatty  : uid=1000(system) android.bg identical 5 lines
+12-23 06:36:22.457  2630  2655 W VoiceInteractionManager: no available voice interaction services found for user 0
+12-23 06:36:36.218  2630  3486 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@8dad41b
+12-23 06:36:36.219  4198  4212 V UiAutomation: Init UiAutomation@f96f5c2[id=-1, flags=0]
+12-23 06:36:36.222  4198  4198 D AndroidRuntime: Shutting down VM
+12-23 06:36:36.240  3019  3019 D CompatibilityChangeReporter: Compat change id reported: 150939131; UID 10115; state: ENABLED
+12-23 06:36:36.757  4216  4216 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-23 06:36:36.759  4216  4216 I AndroidRuntime: Using default boot image
+12-23 06:36:36.759  4216  4216 I AndroidRuntime: Leaving lock profiling enabled
+12-23 06:36:36.760  4216  4216 I app_process: Core platform API reporting enabled, enforcing=false
+12-23 06:36:36.809  4216  4216 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-23 06:36:36.809  4216  4216 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-23 06:36:36.812  4216  4216 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-23 06:36:36.813  4216  4216 I app_process: The ClassLoaderContext is a special shared library.
+12-23 06:36:36.820  4216  4216 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-23 06:36:36.823  4216  4216 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-23 06:36:36.825  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1900.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=79315, downTime=79315, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:36:37.012  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=500.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=79441, downTime=79315, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:36:37.013  4216  4216 D AndroidRuntime: Shutting down VM
+12-23 06:36:37.367  2630  2647 I ActivityManager: Killing 3852:com.android.camera2/u0a111 (adj 985): empty #17
+12-23 06:36:37.371  2630  2647 I ActivityManager: Killing 3826:com.android.calendar/u0a108 (adj 985): empty #18
+12-23 06:36:37.380  2630  3486 I ActivityManager: Killing 3874:com.android.contacts/u0a98 (adj 975): empty #17
+12-23 06:36:37.481  2606  2606 I Zygote  : Process 3826 exited due to signal 9 (Killed)
+12-23 06:36:37.481  2606  2606 I Zygote  : Process 3874 exited due to signal 9 (Killed)
+12-23 06:36:37.490  2606  2606 I Zygote  : Process 3852 exited due to signal 9 (Killed)
+12-23 06:36:37.528  2630  2658 I libprocessgroup: Successfully killed process cgroup uid 10111 pid 3852 in 156ms
+12-23 06:36:37.528  2630  2658 I libprocessgroup: Successfully killed process cgroup uid 10108 pid 3826 in 0ms
+12-23 06:36:37.528  2630  2658 I libprocessgroup: Successfully killed process cgroup uid 10098 pid 3874 in 0ms
+12-23 06:36:38.553  4229  4229 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-23 06:36:38.555  4229  4229 I AndroidRuntime: Using default boot image
+12-23 06:36:38.555  4229  4229 I AndroidRuntime: Leaving lock profiling enabled
+12-23 06:36:38.556  4229  4229 I app_process: Core platform API reporting enabled, enforcing=false
+12-23 06:36:38.604  4229  4229 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-23 06:36:38.604  4229  4229 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-23 06:36:38.607  4229  4229 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-23 06:36:38.608  4229  4229 I app_process: The ClassLoaderContext is a special shared library.
+12-23 06:36:38.614  4229  4229 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-23 06:36:38.617  4229  4229 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-23 06:36:38.619  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1900.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81109, downTime=81109, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:36:38.838  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=500.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=81275, downTime=81109, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:36:38.839  4229  4229 D AndroidRuntime: Shutting down VM
+12-23 06:36:40.368  4242  4242 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-23 06:36:40.369  4242  4242 I AndroidRuntime: Using default boot image
+12-23 06:36:40.370  4242  4242 I AndroidRuntime: Leaving lock profiling enabled
+12-23 06:36:40.371  4242  4242 I app_process: Core platform API reporting enabled, enforcing=false
+12-23 06:36:40.419  4242  4242 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-23 06:36:40.419  4242  4242 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-23 06:36:40.421  4242  4242 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-23 06:36:40.422  4242  4242 I app_process: The ClassLoaderContext is a special shared library.
+12-23 06:36:40.428  4242  4242 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-23 06:36:40.431  4242  4242 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-23 06:36:40.433  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1900.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=82923, downTime=82923, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:36:40.640  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=500.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=83105, downTime=82923, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:36:40.644  4242  4242 D AndroidRuntime: Shutting down VM
+12-23 06:36:42.185  4255  4255 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-23 06:36:42.187  4255  4255 I AndroidRuntime: Using default boot image
+12-23 06:36:42.187  4255  4255 I AndroidRuntime: Leaving lock profiling enabled
+12-23 06:36:42.189  4255  4255 I app_process: Core platform API reporting enabled, enforcing=false
+12-23 06:36:42.237  4255  4255 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-23 06:36:42.237  4255  4255 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-23 06:36:42.239  4255  4255 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-23 06:36:42.240  4255  4255 I app_process: The ClassLoaderContext is a special shared library.
+12-23 06:36:42.240  4255  4255 I app_process: The ClassLoaderContext is a special shared library.
+12-23 06:36:42.247  4255  4255 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-23 06:36:42.250  4255  4255 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-23 06:36:42.255  4255  4269 V UiAutomation: Init UiAutomation@2092ea1[id=2, flags=0]
+12-23 06:36:43.261  4255  4255 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@111f2; boundsInParent: Rect(0, 0 - 197, 163); boundsInScreen: Rect(833, 189 - 1030, 352); packageName: com.android.launcher3; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.android.launcher3:id/fast_scroller_popup; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-23 06:36:43.262  4255  4255 I AccessibilityNodeInfoDumper: Null child 2/3, parent: android.view.accessibility.AccessibilityNodeInfo@834c; boundsInParent: Rect(0, 0 - 1080, 2400); boundsInScreen: Rect(0, 0 - 1080, 2400); packageName: com.android.launcher3; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.android.launcher3:id/drag_layer; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: true; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-23 06:36:43.262  4255  4255 W AccessibilityNodeInfoDumper: Fetch time: 3ms
+12-23 06:36:43.263  2630  3568 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@3740e3d
+12-23 06:36:43.266  4255  4269 V UiAutomation: Init UiAutomation@2092ea1[id=-1, flags=0]
+12-23 06:36:43.267  4255  4255 D AndroidRuntime: Shutting down VM
+12-23 06:36:43.804  4271  4271 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-23 06:36:43.806  4271  4271 I AndroidRuntime: Using default boot image
+12-23 06:36:43.806  4271  4271 I AndroidRuntime: Leaving lock profiling enabled
+12-23 06:36:43.807  4271  4271 I app_process: Core platform API reporting enabled, enforcing=false
+12-23 06:36:43.856  4271  4271 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-23 06:36:43.856  4271  4271 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-23 06:36:43.859  4271  4271 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-23 06:36:43.860  4271  4271 I app_process: The ClassLoaderContext is a special shared library.
+12-23 06:36:43.866  4271  4271 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-23 06:36:43.869  4271  4271 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-23 06:36:43.873  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1900.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=86361, downTime=86361, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:36:43.909  2630  2721 D ConnectivityService: handleLingerComplete for [100 CELLULAR]
+12-23 06:36:44.088  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=500.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=86524, downTime=86361, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:36:44.090  4271  4271 D AndroidRuntime: Shutting down VM
+12-23 06:36:45.587  4284  4284 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-23 06:36:45.589  4284  4284 I AndroidRuntime: Using default boot image
+12-23 06:36:45.589  4284  4284 I AndroidRuntime: Leaving lock profiling enabled
+12-23 06:36:45.590  4284  4284 I app_process: Core platform API reporting enabled, enforcing=false
+12-23 06:36:45.642  4284  4284 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-23 06:36:45.642  4284  4284 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-23 06:36:45.644  4284  4284 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-23 06:36:45.645  4284  4284 I app_process: The ClassLoaderContext is a special shared library.
+12-23 06:36:45.652  4284  4284 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-23 06:36:45.654  4284  4284 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-23 06:36:45.657  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1900.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=88146, downTime=88146, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:36:45.879  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=500.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=88306, downTime=88146, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:36:45.881  4284  4284 D AndroidRuntime: Shutting down VM
+12-23 06:36:47.449  4297  4297 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-23 06:36:47.451  4297  4297 I AndroidRuntime: Using default boot image
+12-23 06:36:47.451  4297  4297 I AndroidRuntime: Leaving lock profiling enabled
+12-23 06:36:47.452  4297  4297 I app_process: Core platform API reporting enabled, enforcing=false
+12-23 06:36:47.501  4297  4297 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-23 06:36:47.501  4297  4297 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-23 06:36:47.503  4297  4297 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-23 06:36:47.504  4297  4297 I app_process: The ClassLoaderContext is a special shared library.
+12-23 06:36:47.511  4297  4297 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-23 06:36:47.514  4297  4297 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-23 06:36:47.517  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1900.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=90006, downTime=90006, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:36:47.688  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=500.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=90179, downTime=90006, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:36:47.698  4297  4297 D AndroidRuntime: Shutting down VM
+12-23 06:36:49.221  4310  4310 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-23 06:36:49.223  4310  4310 I AndroidRuntime: Using default boot image
+12-23 06:36:49.223  4310  4310 I AndroidRuntime: Leaving lock profiling enabled
+12-23 06:36:49.224  4310  4310 I app_process: Core platform API reporting enabled, enforcing=false
+12-23 06:36:49.273  4310  4310 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-23 06:36:49.273  4310  4310 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-23 06:36:49.275  4310  4310 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-23 06:36:49.276  4310  4310 I app_process: The ClassLoaderContext is a special shared library.
+12-23 06:36:49.276  4310  4310 I app_process: The ClassLoaderContext is a special shared library.
+12-23 06:36:49.283  4310  4310 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-23 06:36:49.286  4310  4310 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-23 06:36:49.292  4310  4324 V UiAutomation: Init UiAutomation@47b6780[id=3, flags=0]
+12-23 06:36:50.299  4310  4310 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@111fa; boundsInParent: Rect(0, 0 - 197, 163); boundsInScreen: Rect(833, 189 - 1030, 352); packageName: com.android.launcher3; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.android.launcher3:id/fast_scroller_popup; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-23 06:36:50.300  4310  4310 I AccessibilityNodeInfoDumper: Null child 2/3, parent: android.view.accessibility.AccessibilityNodeInfo@8354; boundsInParent: Rect(0, 0 - 1080, 2400); boundsInScreen: Rect(0, 0 - 1080, 2400); packageName: com.android.launcher3; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.android.launcher3:id/drag_layer; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: true; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-23 06:36:50.300  4310  4310 W AccessibilityNodeInfoDumper: Fetch time: 3ms
+12-23 06:36:50.301  2630  3568 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@3b5ee71
+12-23 06:36:50.301  4310  4324 V UiAutomation: Init UiAutomation@47b6780[id=-1, flags=0]
+12-23 06:36:50.305  4310  4310 D AndroidRuntime: Shutting down VM
+12-23 06:36:50.838  4326  4326 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-23 06:36:50.839  4326  4326 I AndroidRuntime: Using default boot image
+12-23 06:36:50.839  4326  4326 I AndroidRuntime: Leaving lock profiling enabled
+12-23 06:36:50.841  4326  4326 I app_process: Core platform API reporting enabled, enforcing=false
+12-23 06:36:50.890  4326  4326 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-23 06:36:50.890  4326  4326 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-23 06:36:50.892  4326  4326 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-23 06:36:50.893  4326  4326 I app_process: The ClassLoaderContext is a special shared library.
+12-23 06:36:50.901  4326  4326 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-23 06:36:50.904  4326  4326 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-23 06:36:50.906  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1900.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=93396, downTime=93396, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:36:51.091  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=500.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=93519, downTime=93396, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:36:51.092  4326  4326 D AndroidRuntime: Shutting down VM
+12-23 06:36:52.672  4339  4339 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-23 06:36:52.674  4339  4339 I AndroidRuntime: Using default boot image
+12-23 06:36:52.674  4339  4339 I AndroidRuntime: Leaving lock profiling enabled
+12-23 06:36:52.675  4339  4339 I app_process: Core platform API reporting enabled, enforcing=false
+12-23 06:36:52.723  4339  4339 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-23 06:36:52.723  4339  4339 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-23 06:36:52.726  4339  4339 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-23 06:36:52.726  4339  4339 I app_process: The ClassLoaderContext is a special shared library.
+12-23 06:36:52.734  4339  4339 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-23 06:36:52.736  4339  4339 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-23 06:36:52.739  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1900.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=95228, downTime=95228, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:36:53.014  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=500.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=95389, downTime=95228, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:36:53.015  4339  4339 D AndroidRuntime: Shutting down VM
+12-23 06:36:54.579  4352  4352 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-23 06:36:54.581  4352  4352 I AndroidRuntime: Using default boot image
+12-23 06:36:54.581  4352  4352 I AndroidRuntime: Leaving lock profiling enabled
+12-23 06:36:54.583  4352  4352 I app_process: Core platform API reporting enabled, enforcing=false
+12-23 06:36:54.631  4352  4352 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-23 06:36:54.631  4352  4352 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-23 06:36:54.633  4352  4352 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-23 06:36:54.634  4352  4352 I app_process: The ClassLoaderContext is a special shared library.
+12-23 06:36:54.643  4352  4352 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-23 06:36:54.646  4352  4352 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-23 06:36:54.649  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1900.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=97138, downTime=97138, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:36:54.807  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=500.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=97298, downTime=97138, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:36:54.855  4352  4352 D AndroidRuntime: Shutting down VM
+12-23 06:36:56.362  4365  4365 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-23 06:36:56.364  4365  4365 I AndroidRuntime: Using default boot image
+12-23 06:36:56.364  4365  4365 I AndroidRuntime: Leaving lock profiling enabled
+12-23 06:36:56.365  4365  4365 I app_process: Core platform API reporting enabled, enforcing=false
+12-23 06:36:56.414  4365  4365 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-23 06:36:56.414  4365  4365 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-23 06:36:56.417  4365  4365 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-23 06:36:56.418  4365  4365 I app_process: The ClassLoaderContext is a special shared library.
+12-23 06:36:56.419  4365  4365 I app_process: The ClassLoaderContext is a special shared library.
+12-23 06:36:56.426  4365  4365 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-23 06:36:56.428  4365  4365 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-23 06:36:56.434  4365  4379 V UiAutomation: Init UiAutomation@6eda05f[id=4, flags=0]
+12-23 06:36:57.441  4365  4365 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@11200; boundsInParent: Rect(0, 0 - 197, 163); boundsInScreen: Rect(833, 189 - 1030, 352); packageName: com.android.launcher3; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.android.launcher3:id/fast_scroller_popup; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-23 06:36:57.442  4365  4365 I AccessibilityNodeInfoDumper: Null child 2/3, parent: android.view.accessibility.AccessibilityNodeInfo@835a; boundsInParent: Rect(0, 0 - 1080, 2400); boundsInScreen: Rect(0, 0 - 1080, 2400); packageName: com.android.launcher3; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.android.launcher3:id/drag_layer; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: true; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-23 06:36:57.443  4365  4365 W AccessibilityNodeInfoDumper: Fetch time: 3ms
+12-23 06:36:57.443  2630  3252 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@1ea682e
+12-23 06:36:57.444  4365  4379 V UiAutomation: Init UiAutomation@6eda05f[id=-1, flags=0]
+12-23 06:36:57.447  4365  4365 D AndroidRuntime: Shutting down VM
+12-23 06:36:57.994  4381  4381 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-23 06:36:57.995  4381  4381 I AndroidRuntime: Using default boot image
+12-23 06:36:57.995  4381  4381 I AndroidRuntime: Leaving lock profiling enabled
+12-23 06:36:57.997  4381  4381 I app_process: Core platform API reporting enabled, enforcing=false
+12-23 06:36:58.045  4381  4381 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-23 06:36:58.045  4381  4381 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-23 06:36:58.048  4381  4381 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-23 06:36:58.048  4381  4381 I app_process: The ClassLoaderContext is a special shared library.
+12-23 06:36:58.057  4381  4381 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-23 06:36:58.061  4381  4381 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-23 06:36:58.065  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1900.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=100553, downTime=100553, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:36:58.230  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=500.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=100675, downTime=100553, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:36:58.231  4381  4381 D AndroidRuntime: Shutting down VM
+12-23 06:36:59.746  4394  4394 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-23 06:36:59.747  4394  4394 I AndroidRuntime: Using default boot image
+12-23 06:36:59.747  4394  4394 I AndroidRuntime: Leaving lock profiling enabled
+12-23 06:36:59.749  4394  4394 I app_process: Core platform API reporting enabled, enforcing=false
+12-23 06:36:59.797  4394  4394 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-23 06:36:59.797  4394  4394 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-23 06:36:59.799  4394  4394 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-23 06:36:59.800  4394  4394 I app_process: The ClassLoaderContext is a special shared library.
+12-23 06:36:59.808  4394  4394 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-23 06:36:59.811  4394  4394 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-23 06:36:59.813  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1900.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=102303, downTime=102303, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:36:59.946  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=500.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=102429, downTime=102303, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:36:59.969  4394  4394 D AndroidRuntime: Shutting down VM
+12-23 06:37:00.030  2798  2798 D KeyguardClockSwitch: Updating clock: 637
+12-23 06:37:01.481  4407  4407 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-23 06:37:01.482  4407  4407 I AndroidRuntime: Using default boot image
+12-23 06:37:01.482  4407  4407 I AndroidRuntime: Leaving lock profiling enabled
+12-23 06:37:01.483  4407  4407 I app_process: Core platform API reporting enabled, enforcing=false
+12-23 06:37:01.532  4407  4407 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-23 06:37:01.532  4407  4407 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-23 06:37:01.534  4407  4407 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-23 06:37:01.535  4407  4407 I app_process: The ClassLoaderContext is a special shared library.
+12-23 06:37:01.542  4407  4407 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-23 06:37:01.544  4407  4407 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-23 06:37:01.547  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1900.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=104036, downTime=104036, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:37:01.675  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=500.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=104165, downTime=104036, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:37:01.676  4407  4407 D AndroidRuntime: Shutting down VM
+12-23 06:37:01.684  2630  4420 I system_server: The ClassLoaderContext is a special shared library.
+12-23 06:37:01.687  2630  4420 I chatty  : uid=1000(system) Binder:2630_3 identical 2 lines
+12-23 06:37:01.700  2630  4420 I system_server: The ClassLoaderContext is a special shared library.
+12-23 06:37:01.704  2630  3252 D WifiNl80211Manager: Scan result ready event
+12-23 06:37:01.704  2630  3252 D WifiNative: Scan result ready event
+12-23 06:37:01.759  2630  4420 I system_server: The ClassLoaderContext is a special shared library.
+12-23 06:37:01.905  2630  4420 I chatty  : uid=1000(system) Binder:2630_3 identical 14 lines
+12-23 06:37:01.907  2630  4420 I system_server: The ClassLoaderContext is a special shared library.
+12-23 06:37:01.947   433   444 V installd: DexInv: --- BEGIN '/apex/com.android.os.statsd/javalib/service-statsd.jar' ---
+12-23 06:37:01.990  4421  4421 W dex2oat32: Unexpected CPU variant for X86 using defaults: x86_64
+12-23 06:37:01.991  4421  4421 I dex2oat32: /apex/com.android.art/bin/dex2oat32 --input-vdex-fd=-1 --output-vdex-fd=9 --updatable-bcp-packages-file=/system/etc/updatable-bcp-packages.txt --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=verify --classpath-dir=/apex/com.android.os.statsd/javalib --class-loader-context=PCL[];PCL[/system/framework/com.android.location.provider.jar:/system/framework/services.jar:/system/framework/ethernet-service.jar:/apex/com.android.permission/javalib/service-permission.jar:/apex/com.android.wifi/javalib/service-wifi.jar:/apex/com.android.ipsec/javalib/android.net.ipsec.ike.jar] --generate-mini-debug-info --compact-dex-level=none --compilation-reason=boot
+12-23 06:37:01.995  4421  4421 I dex2oat32: setting boot class path to /apex/com.android.art/javalib/core-oj.jar:/apex/com.android.art/javalib/core-libart.jar:/apex/com.android.art/javalib/core-icu4j.jar:/apex/com.android.art/javalib/okhttp.jar:/apex/com.android.art/javalib/bouncycastle.jar:/apex/com.android.art/javalib/apache-xml.jar:/system/framework/framework.jar:/system/framework/ext.jar:/system/framework/telephony-common.jar:/system/framework/voip-common.jar:/system/framework/ims-common.jar:/system/framework/framework-atb-backward-compatibility.jar
+12-23 06:37:02.196  4421  4421 I dex2oat32: dex2oat took 212.579ms (56.159ms cpu) (threads: 2) arena alloc=0B (0B) java alloc=33KB (34600B) native alloc=1006KB (1030320B) free=1489KB (1525440B)
+12-23 06:37:02.214   433   444 V installd: DexInv: --- END '/apex/com.android.os.statsd/javalib/service-statsd.jar' (success) ---
+12-23 06:37:02.216  2630  4420 I system_server: The ClassLoaderContext is a special shared library.
+12-23 06:37:02.314  2630  4420 I chatty  : uid=1000(system) Binder:2630_3 identical 69 lines
+12-23 06:37:02.315  2630  4420 I system_server: The ClassLoaderContext is a special shared library.
+12-23 06:37:02.315  2630  4420 I BackgroundDexOptService: Pinning optimized code {android}
+12-23 06:37:02.315  2630  4420 D IorapForwardingService: onPackagesUpdated: android
+12-23 06:37:03.256  4425  4425 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-23 06:37:03.258  4425  4425 I AndroidRuntime: Using default boot image
+12-23 06:37:03.258  4425  4425 I AndroidRuntime: Leaving lock profiling enabled
+12-23 06:37:03.259  4425  4425 I app_process: Core platform API reporting enabled, enforcing=false
+12-23 06:37:03.308  4425  4425 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-23 06:37:03.308  4425  4425 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-23 06:37:03.311  4425  4425 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-23 06:37:03.311  4425  4425 I app_process: The ClassLoaderContext is a special shared library.
+12-23 06:37:03.312  4425  4425 I app_process: The ClassLoaderContext is a special shared library.
+12-23 06:37:03.319  4425  4425 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-23 06:37:03.322  4425  4425 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-23 06:37:03.327  4425  4439 V UiAutomation: Init UiAutomation@95fd93e[id=5, flags=0]
+12-23 06:37:04.335  4425  4425 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@11206; boundsInParent: Rect(0, 0 - 197, 163); boundsInScreen: Rect(833, 189 - 1030, 352); packageName: com.android.launcher3; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.android.launcher3:id/fast_scroller_popup; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-23 06:37:04.337  4425  4425 I AccessibilityNodeInfoDumper: Null child 2/3, parent: android.view.accessibility.AccessibilityNodeInfo@8360; boundsInParent: Rect(0, 0 - 1080, 2400); boundsInScreen: Rect(0, 0 - 1080, 2400); packageName: com.android.launcher3; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.android.launcher3:id/drag_layer; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: true; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-23 06:37:04.338  4425  4425 W AccessibilityNodeInfoDumper: Fetch time: 6ms
+12-23 06:37:04.339  2630  3297 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@5eae7f1
+12-23 06:37:04.339  4425  4439 V UiAutomation: Init UiAutomation@95fd93e[id=-1, flags=0]
+12-23 06:37:04.342  4425  4425 D AndroidRuntime: Shutting down VM
+12-23 06:37:04.888  4441  4441 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-23 06:37:04.890  4441  4441 I AndroidRuntime: Using default boot image
+12-23 06:37:04.890  4441  4441 I AndroidRuntime: Leaving lock profiling enabled
+12-23 06:37:04.891  4441  4441 I app_process: Core platform API reporting enabled, enforcing=false
+12-23 06:37:04.939  4441  4441 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-23 06:37:04.939  4441  4441 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-23 06:37:04.941  4441  4441 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-23 06:37:04.942  4441  4441 I app_process: The ClassLoaderContext is a special shared library.
+12-23 06:37:04.948  4441  4441 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-23 06:37:04.951  4441  4441 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-23 06:37:04.953  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1900.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=107443, downTime=107443, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:37:05.124  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=500.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=107610, downTime=107443, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:37:05.125  4441  4441 D AndroidRuntime: Shutting down VM
+12-23 06:37:06.693  4454  4454 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-23 06:37:06.694  4454  4454 I AndroidRuntime: Using default boot image
+12-23 06:37:06.694  4454  4454 I AndroidRuntime: Leaving lock profiling enabled
+12-23 06:37:06.696  4454  4454 I app_process: Core platform API reporting enabled, enforcing=false
+12-23 06:37:06.744  4454  4454 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-23 06:37:06.744  4454  4454 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-23 06:37:06.746  4454  4454 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-23 06:37:06.747  4454  4454 I app_process: The ClassLoaderContext is a special shared library.
+12-23 06:37:06.755  4454  4454 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-23 06:37:06.759  4454  4454 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-23 06:37:06.762  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1900.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=109251, downTime=109251, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:37:06.983  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=500.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=109467, downTime=109251, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:37:06.984  4454  4454 D AndroidRuntime: Shutting down VM
+12-23 06:37:08.533  4467  4467 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-23 06:37:08.535  4467  4467 I AndroidRuntime: Using default boot image
+12-23 06:37:08.535  4467  4467 I AndroidRuntime: Leaving lock profiling enabled
+12-23 06:37:08.536  4467  4467 I app_process: Core platform API reporting enabled, enforcing=false
+12-23 06:37:08.586  4467  4467 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-23 06:37:08.586  4467  4467 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-23 06:37:08.589  4467  4467 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-23 06:37:08.590  4467  4467 I app_process: The ClassLoaderContext is a special shared library.
+12-23 06:37:08.597  4467  4467 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-23 06:37:08.599  4467  4467 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-23 06:37:08.602  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=540.0, y[0]=1900.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=111091, downTime=111091, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:37:08.763  3019  3019 D TaplEvents: Main / Touch event: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=540.0, y[0]=500.0, toolType[0]=TOOL_TYPE_UNKNOWN, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=111220, downTime=111091, deviceId=-1, source=0x1002, displayId=0 }
+12-23 06:37:08.771  4467  4467 D AndroidRuntime: Shutting down VM
+12-23 06:37:10.270  4480  4480 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-23 06:37:10.272  4480  4480 I AndroidRuntime: Using default boot image
+12-23 06:37:10.272  4480  4480 I AndroidRuntime: Leaving lock profiling enabled
+12-23 06:37:10.273  4480  4480 I app_process: Core platform API reporting enabled, enforcing=false
+12-23 06:37:10.321  4480  4480 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-23 06:37:10.321  4480  4480 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-23 06:37:10.324  4480  4480 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-23 06:37:10.324  4480  4480 I app_process: The ClassLoaderContext is a special shared library.
+12-23 06:37:10.325  4480  4480 I app_process: The ClassLoaderContext is a special shared library.
+12-23 06:37:10.332  4480  4480 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-23 06:37:10.335  4480  4480 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-23 06:37:10.340  4480  4494 V UiAutomation: Init UiAutomation@bd2121d[id=6, flags=0]
+12-23 06:37:11.349  4480  4480 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1120d; boundsInParent: Rect(0, 0 - 197, 163); boundsInScreen: Rect(833, 189 - 1030, 352); packageName: com.android.launcher3; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.android.launcher3:id/fast_scroller_popup; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-23 06:37:11.349  4480  4480 I AccessibilityNodeInfoDumper: Null child 2/3, parent: android.view.accessibility.AccessibilityNodeInfo@8367; boundsInParent: Rect(0, 0 - 1080, 2400); boundsInScreen: Rect(0, 0 - 1080, 2400); packageName: com.android.launcher3; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: com.android.launcher3:id/drag_layer; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: true; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-23 06:37:11.350  4480  4480 W AccessibilityNodeInfoDumper: Fetch time: 3ms
+12-23 06:37:11.350  2630  3297 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@3993ae
+12-23 06:37:11.353  4480  4480 D AndroidRuntime: Shutting down VM
+12-23 06:37:12.084     0     0 D logd    : logdr: UID=0 GID=0 PID=4496 n tail=0 logMask=99 pid=0 start=0ns timeout=0ns
