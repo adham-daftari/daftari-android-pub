@@ -45,8 +45,10 @@ run_one() {
     FAILED=1
   fi
 }
-run_one kawthar kawthar.wav "POSITION surah=108"
-run_one ikhlas ikhlas.wav "POSITION surah=112"
+# ٢٣ ديسمبر ٢٠٢٦ — الشرط بقى يشمل `from=1` مش السورة بس: جولة `3e8f21e` طلعت
+# `surah=108 from=2` وعدّت، و«من الآية ٢» للمستخدم اللي بدأ من الآية ١ غلط في الصلاة.
+run_one kawthar kawthar.wav "POSITION surah=108 from=1"
+run_one ikhlas ikhlas.wav "POSITION surah=112 from=1"
 if [ "$FAILED" -eq 0 ]; then echo "TASMEE_PROBE=PASS"; exit 0; fi
 echo "TASMEE_PROBE=FAIL"
 exit 1
