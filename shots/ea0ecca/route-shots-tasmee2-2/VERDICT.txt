@@ -1,0 +1,6 @@
+VERDICT TasmeeScreen ok TEXTS=[تسميع يدوي | إنت اللي بتقرأ وإنت اللي بتعلّم على الكلمة اللي شكّيت فيها. التطبيق مش بيسمعك. | سورة الإخلاص · الآية 1 | قبل ما تبدأ — حدود التتبع | حدود المحاذاة | · المحاذاة على مستوى الكلمة: بتصيد الكلمة الناقصة والزيادة والكلمة اللي اتقالت غلط. | · مش بتفحص التشكيل ولا حركات الحروف: «قَالَ» و«قُل» بيتقابلوا ككلمتين مختلفتين، لكن نفس الكلمة بتشكيل مختلف بتعدّي صح. | · المدّ ما بيتقاسش: طول المدّ مش من ضمن الحكم. | · الغنّة نظريًا ممكن تتقاس بزمن الصوت، لكنها مش متنفّذة في النسخة دي. | · لو الكلمة اتقالت غلط بفرق كبير، بتتسجّل «ناقصة» و«زيادة» جنب بعض، مش «حرف غلط».]
+VERDICT TasmeeVoiceScreen ok TEXTS=[سمّع بالصوت | اقرا والتطبيق يسمعك ويقولك إنت عند أنهي آية. الميك بيتفتح لما تضغط «ابدأ التسميع»، وبيقفل لما تسيب الشاشة. | المحرك مش جاهز | محرّك التسميع بيتنزّل مرة واحدة أول استخدام، وبعدها بيشتغل من غير إنترنت. | نزّل المحرك | الرئيسية | المصحف | الأذكار | السبحة | المزيد]
+COVERAGE routes=2 ok=2 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=2 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=1 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=1 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=2 LAYOUT_FILES=1
+TAB_ACTIVE checked=2 gold=2 lapis=0 other=0 skipped=0
