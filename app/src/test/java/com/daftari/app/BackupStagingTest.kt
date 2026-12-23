@@ -73,11 +73,11 @@ class BackupStagingTest {
     @Test
     fun aMissingKeyIsFilledEvenWithoutAnyStamp() {
         val ctx = app()
-        Prefs(ctx).arabicDigits = false
-        val file = JSONObject().put("arabicDigits", JSONObject().put("t", "b").put("v", true))
+        Prefs(ctx).reduceMotion = false
+        val file = JSONObject().put("reduceMotion", JSONObject().put("t", "b").put("v", true))
         val block = JSONObject().put("daftari", file)
         PrefsDump.restore(ctx, block)
         // موجود بالفعل → بيتساب زي ما هو (مفيش ختم = مفيش حكم).
-        assertFalse(Prefs(ctx).arabicDigits)
+        assertFalse(Prefs(ctx).reduceMotion)
     }
 }
