@@ -1,0 +1,30 @@
+// حارس مفاتيح الإعدادات — «عائلة مفاتيح جديدة = قرار مكتوب».
+// الأداة: tools/verify/prefs_keys_scan.py · خط الأساس: tools/verify/prefs_partial_baseline.txt
+//
+// **ليه.** الأداة كانت بتشوف `DK.setB`/`DK.b` فعلًا، بس المفاتيح المبنيّة بالجمع
+// (`DK.setB(ctx, "nt_on_" + k.key, !on)`) بتتقصّر لبادئتها، فالقراءة والكتابة بيبانوا
+// متطابقين — وأي فرد جوّه العائلة بيستخبى من الفحص. ده اللي خلّى كنترول «الصلاة» الميت
+// (`nt_on_prayer`) يعدّي كل بناء. الأداة كانت بتطبع الرقم ومش مربوطة بـCI: حارس مش
+// بيشتغل = مش موجود.
+//
+// **الإنفاذ:** زيادة في عدد العائلات = فشل (لازم تتوثق في خط الأساس بقرار).
+// نقص = تحذير مطبوع (العائلة اتشالت؛ الرقم القديم يتشال ويتقاس تاني في نفس الكوميت).
+// `READ_NO_WRITE` بيتطبع ومش بيفشل لحد ما الـ١٥٠ يتصنّفوا واحد واحد — البوابة على
+// اللي اتقاس، مش على اللي لسه بيتصنّف.
+tasks.register('verifyPrefsGuard') {
+    group = 'verification'
+    description = 'مفاتيح الإعدادات: كل مفتاح بيتقرا له كاتب، وكل عائلة مبنية بالجمع موثّقة.'
+    doLast {
+        def out = new ByteArrayOutputStream()
+        def r = exec {
+            commandLine(['python3', 'tools/verify/prefs_keys_scan.py', '--enforce'])
+            workingDir rootProject.projectDir
+            standardOutput = out
+            errorOutput = out
+            ignoreExitValue = true
+        }
+        out.toString('UTF-8').trim().readLines().each { println "حارس المفاتيح: ${it}" }
+        if (r.exitValue != 0) throw new GradleException("حارس المفاتيح: عائلة مفاتيح جديدة مبنية بالجمع ومش موثّقة في prefs_partial_baseline.txt.\n${out.toString('UTF-8')}")
+    }
+}
+tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'verifyPrefsGuard' }

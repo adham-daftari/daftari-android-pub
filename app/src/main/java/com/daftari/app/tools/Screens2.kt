@@ -224,31 +224,93 @@ class KhushuScreen : ToolScreen() {
     private var prevFilter = -1
     private var running = false
     private var black: TextView? = null
+    /** سبب عدم كتم الإشعارات في الجلسة الحالية — فاضي = مكتومة. */
+    private var dndNote = ""
+
     override fun render(ctx: Context, col: LinearLayout) {
         col.addView(Ui.muted(ctx, "شاشة سوداء هادئة بلا شيء يشغلك، تبقى مضاءة بأقل سطوع للمدة التي تختارها. إن منحتَ التطبيق صلاحية «عدم الإزعاج» فسيكتم الإشعارات خلال الجلسة ثم يعيد وضعك. لا تلاوة في هذه الشاشة: شغّل التلاوة من المصحف قبل الدخول إن أردت."))
         val canDnd = com.daftari.app.prayer.PrayerPlus.canSilence(ctx)
         col.addView(Ui.muted(ctx, if (canDnd) "صلاحية عدم الإزعاج: ممنوحة" else "صلاحية عدم الإزعاج: غير ممنوحة (الإشعارات ستظهر كالمعتاد)"))
+        // ٢٣ ديسمبر ٢٠٢٦ — «بدائل» في البند: لما الكتم مش ممكن، الشاشة السودا بتشتغل عادي
+        // بالعدّاد وبتقول الحقيقة، والصلاحية بتتطلب من هنا بدل ما المستخدم يدوّر عليها.
+        // الصيام بالشاشة مش مشروط بالكتم — الكتم ميزة إضافية.
+        if (!canDnd) col.addView(Ui.button(ctx, "امنح صلاحية عدم الإزعاج") {
+            try { ctx.startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) }
+            catch (e: Throwable) { CrashGuard.log(e); T.toast(ctx, "افتح إعدادات النظام › إشعارات › صلاحية عدم الإزعاج") }
+        })
         for (m in listOf(15, 30, 60, 120)) col.addView(Ui.button(ctx, "ابدأ " + com.daftari.app.U.digits("$m") + " دقيقة") { start(ctx, m, canDnd) })
+        // «نوافذ محددة»: مدة حرة غير الأربعة الجاهزة.
+        col.addView(Ui.button(ctx, "مدة أخرى") {
+            val box = LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(B2dp(ctx, 18), B2dp(ctx, 8), B2dp(ctx, 18), 0)
+            }
+            val f = android.widget.EditText(ctx).apply {
+                hint = "الدقايق (1–600)"
+                textSize = 15f
+                inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            }
+            box.addView(f)
+            AlertDialog.Builder(ctx).setTitle("مدة وضع الخشوع").setView(box)
+                .setPositiveButton("ابدأ") { _, _ ->
+                    val m = com.daftari.app.U.latin(f.text.toString().trim()).toIntOrNull()
+                    if (m == null || m < 1 || m > 600) T.toast(ctx, "اكتب مدة بين 1 و600 دقيقة")
+                    else start(ctx, m, canDnd)
+                }
+                .setNegativeButton("إلغاء", null).show()
+        })
     }
+
+    private fun B2dp(ctx: Context, v: Int): Int = (v * ctx.resources.displayMetrics.density).toInt()
+
     private fun start(ctx: Context, min: Int, dnd: Boolean) {
         val act = requireActivity()
         val nm = ctx.getSystemService(android.app.NotificationManager::class.java)
-        if (dnd) try { prevFilter = nm.currentInterruptionFilter; nm.setInterruptionFilter(android.app.NotificationManager.INTERRUPTION_FILTER_ALARMS) } catch (e: Throwable) { CrashGuard.log(e) }
+        dndNote = ""
+        if (!dnd) {
+            dndNote = "الإشعارات مش مكتومة — الصلاحية مش ممنوحة"
+        } else try {
+            prevFilter = nm.currentInterruptionFilter
+            nm.setInterruptionFilter(android.app.NotificationManager.INTERRUPTION_FILTER_ALARMS)
+            // الفلتر ممكن يترفض بصمت لو الصلاحية سُحبت بعد الفحص — فبنسأل النظام تاني.
+            if (nm.currentInterruptionFilter != android.app.NotificationManager.INTERRUPTION_FILTER_ALARMS) {
+                dndNote = "الإشعارات مش مكتومة — النظام رفض تغيير الفلتر"
+            }
+        } catch (e: Throwable) {
+            CrashGuard.log(e)
+            // فشل الكتم بيتقال وسببه، ومش بنحاول تاني بصمت.
+            dndNote = "تعذّر كتم الإشعارات: " + (e.message ?: e.javaClass.simpleName)
+        }
         act.window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         act.window.attributes = act.window.attributes.also { it.screenBrightness = 0.01f }
         // مفيش شريط تنقّل سفلي بعد قرار المستخدم، فمش محتاج نخفيه وقت الخشوع
         running = true
         // ٢٣ ديسمبر ٢٠٢٦ — النص كان `AppColors.c_3a3a3a` (رمادي 3A3A3A) وده لون برّه اللوحة:
         // «التوكن مش تصريح مرور». على الشاشة السودة، الرمادي المعتمد هو `DesignTokens.MUTED` (A8B0C4).
-        val tv = TextView(ctx).apply { setBackgroundColor(Color.BLACK); setTextColor(com.daftari.app.ui.design.DesignTokens.MUTED); textSize = 28f; gravity = Gravity.CENTER; text = com.daftari.app.U.digits(java.lang.String.format(java.util.Locale.ROOT, "%02d:00", min)) + "\nاضغط الشاشة للخروج"
-            isClickable = true; setOnClickListener { stop() } }
+        val tv = TextView(ctx).apply {
+            setBackgroundColor(Color.BLACK); setTextColor(com.daftari.app.ui.design.DesignTokens.MUTED); textSize = 28f; gravity = Gravity.CENTER
+            text = label(min * 60_000L)
+            isClickable = true; setOnClickListener { stop() }
+        }
         black = tv
         (col.parent as? android.view.ViewGroup)?.let { it.removeAllViews(); it.addView(tv, android.view.ViewGroup.LayoutParams(-1, -1)) }
         timer = object : android.os.CountDownTimer(min * 60_000L, 1000) {
-            override fun onTick(ms: Long) { tv.text = U.digits(String.format(java.util.Locale.ROOT, "%d:%02d", ms / 60000, (ms / 1000) % 60)) + "\nاضغط الشاشة للخروج" }
+            override fun onTick(ms: Long) { tv.text = label(ms) }
             override fun onFinish() { stop() }
         }.start()
     }
+
+    /** نص الشاشة السودا: الوقت + سبب عدم الكتم (لو موجود) + طريقة الخروج. */
+    private fun label(ms: Long): String {
+        val h = ms / 3_600_000L
+        val m = (ms / 60_000L) % 60
+        val s = (ms / 1000L) % 60
+        val clock = if (h > 0) String.format(java.util.Locale.ROOT, "%d:%02d:%02d", h, m, s)
+        else String.format(java.util.Locale.ROOT, "%d:%02d", m, s)
+        val note = if (dndNote.isBlank()) "" else dndNote + "\n"
+        return com.daftari.app.U.digits(clock) + "\n" + note + "اضغط الشاشة للخروج"
+    }
+
     private fun stop() {
         if (!running) return; running = false
         timer?.cancel()

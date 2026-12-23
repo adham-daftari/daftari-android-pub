@@ -30,14 +30,21 @@ LITERAL = re.compile(r'"([A-Za-z][A-Za-z0-9_.]{1,40})"')
 
 
 def calls_in(line):
-    """(اسم النداء, المفتاح) لكل نص حرفي على السطر، منسوب لأقرب نداء قبله."""
+    """(اسم النداء, المفتاح, مبنى بالجمع؟) لكل نص حرفي على السطر، منسوب لأقرب نداء قبله.
+
+    ٢٣ ديسمبر ٢٠٢٦ — **المفتاح المبنى بالجمع** (`DK.setB(c, "nt_on_" + k.key, v)`) كان
+    بيتقصّر لبادئته (`nt_on_`)، فالقراءة والكتابة على نفس البادئة بيتبانوا متطابقين
+    وأي فرد جوه العيلة (`nt_on_prayer`) بيعدّي من غير ما حد يشوفه. الحقيقة إن العيلة
+    دي **مش قابلة للتحقق بالأداة**، فلازم تتطبع كقايمة مستقلة، مش تتسجل مفتاح سليم.
+    """
     names = [(m.start(), m.group(1)) for m in CALLNAME.finditer(line)]
     out = []
     for m in LITERAL.finditer(line):
         before = [n for n in names if n[0] < m.start()]
         if not before:
             continue
-        out.append((before[-1][1], m.group(1)))
+        after = line[m.end():].lstrip()
+        out.append((before[-1][1], m.group(1), after.startswith('+')))
     return out
 
 
@@ -88,16 +95,20 @@ def strip_comments(src):
 
 def main():
     reads, writes = {}, {}
+    partial = {}
     for dirpath, _, files in os.walk(ROOT):
         for fn in files:
             if not fn.endswith('.kt'):
                 continue
             p = os.path.join(dirpath, fn)
             for ln, line in enumerate(strip_comments(open(p, encoding='utf-8', errors='replace').read()).splitlines(), 1):
-                for name, key in calls_in(line):
+                for name, key, built in calls_in(line):
                     if not KEY_SHAPE.match(key):
                         continue
                     where = '%s:%d' % (os.path.relpath(p, ROOT), ln)
+                    if built:
+                        partial.setdefault(key, []).append(where)
+                        continue
                     if is_write(name):
                         writes.setdefault(key, []).append(where)
                     elif is_read(name):
@@ -105,7 +116,32 @@ def main():
     orphans = sorted(k for k in reads if k not in writes)
     for k in orphans:
         print('READ_NO_WRITE %-22s read=%-60s' % (k, reads[k][0]))
-    print('KEYS_READ=%d KEYS_WRITTEN=%d READ_NO_WRITE=%d' % (len(reads), len(writes), len(orphans)))
+    for k in sorted(partial):
+        print('PARTIAL_KEY %-22s first=%-60s n=%d' % (k, partial[k][0], len(partial[k])))
+    print('KEYS_READ=%d KEYS_WRITTEN=%d READ_NO_WRITE=%d PARTIAL_KEYS=%d'
+          % (len(reads), len(writes), len(orphans), len(partial)))
+
+    # ٢٣ ديسمبر ٢٠٢٦ — **حارس مش بيشتغل = مش موجود.** الأداة دي كانت بتطبع ومش مربوطة
+    # بـCI، فالثقب اللي كشفته (`nt_on_prayer` ميت جوّه عائلة مبنيّة بالجمع) كان بيعدّي
+    # كل بناء. القاعدة اللي بيحميها: **عائلة مفاتيح جديدة = قرار مكتوب**، مش سطر في لوج.
+    # زيادة = فشل، نقص = تحذير (العائلة اتشالت — الرقم القديم يتشال ويتقاس تاني).
+    if '--enforce' in sys.argv:
+        base_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'prefs_partial_baseline.txt')
+        base = set()
+        if os.path.isfile(base_path):
+            for line in open(base_path, encoding='utf-8'):
+                line = line.strip()
+                if line and not line.startswith('#'):
+                    base.add(line)
+        new_fams = sorted(set(partial) - base)
+        gone = sorted(base - set(partial))
+        for k in gone:
+            print('PREFS_BASELINE_SHRUNK %s — العائلة مش موجودة تاني؛ شيلها من خط الأساس في نفس كوميت الإصلاح.' % k)
+        if new_fams:
+            print('PREFS_FAIL: %d عائلة مفاتيح جديدة مبنية بالجمع ومش موثّقة: %s'
+                  % (len(new_fams), ' '.join(new_fams)))
+            return 1
+        print('PREFS_BASELINE_OK families=%d' % len(base))
     return 0
 
 
