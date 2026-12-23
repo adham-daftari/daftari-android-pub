@@ -130,12 +130,58 @@ def check_empty_guard(root):
     return errs
 
 
+def strip_comments(src):
+    """يشيل التعليقات ويسيب النصوص. من غير كده، «TODO» في تعليق بيتحسب علامة مكان
+    على الشاشة، واسم زرار مكتوب في تعليق بيتحسب نص واجهة."""
+    out = []
+    i, n = 0, len(src)
+    while i < n:
+        ch = src[i]
+        nxt = src[i + 1] if i + 1 < n else ''
+        if ch == '/' and nxt == '/':
+            while i < n and src[i] != '\n':
+                out.append(' '); i += 1
+            continue
+        if ch == '/' and nxt == '*':
+            while i < n and not (src[i] == '*' and i + 1 < n and src[i + 1] == '/'):
+                out.append('\n' if src[i] == '\n' else ' '); i += 1
+            out.append('  '); i += 2
+            continue
+        if ch == '"':
+            out.append(ch); i += 1
+            while i < n and src[i] != '"':
+                if src[i] == '\\' and i + 1 < n:
+                    out.append(src[i]); out.append(src[i + 1]); i += 2; continue
+                out.append(src[i]); i += 1
+            if i < n: out.append('"'); i += 1
+            continue
+        out.append(ch); i += 1
+    return ''.join(out)
+
+
 def check_row(root, row, existing_routes, manifest_ids, routes_md):
     errs = []
     path = os.path.join(root, SRC, row['path'])
     if not os.path.isfile(path):
         return ['path: الملف مش موجود %s' % row['path']]
-    src = read(path)
+    src = strip_comments(read(path))
+
+    # ملفات فيها أكتر من كلاس (SysBatch*): نفحص كلاس الصف بس، مش الملف كله —
+    # وإلا كتابة في شاشة تانية في نفس الملف بتخلي شاشة بلا حفظ تعدّي.
+    full = src
+    cm = re.search(r'\bclass\s+%s\b' % re.escape(row['cls']), src)
+    if cm:
+        rest = src[cm.start():]
+        nxt = re.search(r'\n(class|object)\s+\w+', rest[1:])
+        src = rest[:nxt.start() + 1] if nxt else rest
+        # كائنات مساعدة في نفس الملف: الشاشة بتنادي `SysBQuiet.set(...)` والمخزن جوه الكائن.
+        for helper in set(re.findall(r'\b(SysB\w+|Itm\w+|S\d+\w*)\b', src)):
+            hm = re.search(r'\bobject\s+%s\b' % re.escape(helper), full)
+            if not hm:
+                continue
+            hrest = full[hm.start():]
+            hn = re.search(r'\n(class|object)\s+\w+', hrest[1:])
+            src += '\n' + (hrest[:hn.start() + 1] if hn else hrest)
 
     if not re.search(r'\bclass\s+%s\b[^\n]*:\s*(?:[A-Za-z0-9_.]*\.)?Fragment\b' % re.escape(row['cls']), src):
         errs.append('class: مفيش `class %s : Fragment`' % row['cls'])
@@ -164,11 +210,21 @@ def check_row(root, row, existing_routes, manifest_ids, routes_md):
     store_decl = (row.get('store') or '').strip()
     if store_decl:
         # الكتابة المقصودة: كتابة على المخزن نفسه، مش أي `.put(` على JSONObject عابر.
-        WRITE = (r'(?:store\([^)]*\)\.(?:update|add|remove|save|setRaw)\(|'
-                 r'S\.store\([^)]*\)\.(?:update|add|remove|save|setRaw)\(|'
-                 r'SA\.set[ISB]\(|S\.prefs\([^)]*\)\.put|'
+        # ٢٣ ديسمبر ٢٠٢٦ — الأنماط القديمة كانت بتفوّت `S.prefs(requireContext()).put`
+        # (أقواس جوه أقواس) و`p.putInt(...)` (المستقبِل متغيّر). يعني شاشة بتحفظ فعلًا
+        # كانت بتقع «مفيش كتابة». القاعدة: النمط يشوف كل أشكال الكتابة المستخدمة في الشجرة.
+        WRITE = (r'(?:'
+                 r'(?:S\.)?store\(.*?\)\.(?:update|add|remove|save|setRaw)\(|'
+                 r'SA\.set(?:[ISB]|List)\(|'
+                 r'S\.prefs\(.*?\)\.put|'
+                 r'\bp\.put(?:Bool|Int|String|Long|Float|List|Set)?\(|'
+                 r'SysB\w+\.(?:set|add|remove|restore|save|toggle)\(|'
                  r'\.bump\(\)|FastLog\.toggle\()')
         READ = r'\.(?:get|getInt|getB|getBool|getString|list|raw|days|today|week|donePages|i|s|b)\s*\('
+        # مخزن متسند لمتغيّر: `val st = S.store(c, "k")` ثم `st.add(o)`.
+        store_vars = re.findall(r'val\s+(\w+)\s*=\s*S?\.?store\(', src)
+        for v in store_vars:
+            WRITE = WRITE + r'|\b%s\.(?:update|add|remove|save)\(|\b%s\s*$' % (v, v)
         if not re.search(WRITE, src):
             errs.append('store: المانيفست بيقول بتحفظ، ومفيش أي كتابة في مخزن')
         if not re.search(READ, src):
@@ -176,9 +232,34 @@ def check_row(root, row, existing_routes, manifest_ids, routes_md):
         # «بتحفظ» معناها إن **ضغطة** بتكتب. موك-أب فيه أزرار ومفيش كتابة جواها هو العيب اللي بنمنعه.
         # نقاط التفاعل في الشجرة دي: setOnClickListener · B4.button · SB.action · S.ask · S.confirm.
         click_write = False
-        for m in re.finditer(r'(?:setOnClickListener|B4\.button\(|SB\.action\(|S\.ask\(|S\.confirm\(|S\.seg\()', src):
-            window = src[m.start():m.start() + 900]
-            if re.search(WRITE, window):
+        # دوال بيكتب فيها المخزن — الضغطة بتناديها، والكتابة جواها مش جوه اللامدا.
+        writer_fns = set()
+        for fm in re.finditer(r'fun\s+(\w+)\s*\([^)]*\)[^{]*\{', src):
+            body_start = fm.end()
+            depth, i = 1, body_start
+            while i < len(src) and depth:
+                if src[i] == '{': depth += 1
+                elif src[i] == '}': depth -= 1
+                i += 1
+            if re.search(WRITE, src[body_start:i]):
+                writer_fns.add(fm.group(1))
+        # منتقي ملفات: الكتابة جوه كولبك `registerForActivityResult`، والزرار بينادي `picker.launch`.
+        for pm in re.finditer(r'val\s+(\w+)\s*=\s*registerForActivityResult\([^)]*\)[^{]*\{', src):
+            b0 = pm.end(); depth, i = 1, b0
+            while i < len(src) and depth:
+                if src[i] == '{': depth += 1
+                elif src[i] == '}': depth -= 1
+                i += 1
+            if re.search(WRITE, src[b0:i]):
+                writer_fns.add(pm.group(1) + '.launch')
+        pickers = re.findall(r'val\s+(\w+)\s*=\s*registerForActivityResult\(', src)
+        for m in re.finditer(r'(?:setOnClickListener|B4\.button\(|SB\.action\(|S\.ask\(|S\.confirm\(|S\.seg\(|SA\.slider\(|SA\.chips\()', src):
+            window = src[m.start():m.start() + 2500]
+            if re.search(WRITE, window) or any((f + '(') in window for f in writer_fns):
+                click_write = True
+                break
+            # منتقي ملفات: الزرار بيفتح المنتقي، والكتابة جوه كولبكه.
+            if any((pk + '.launch(') in window for pk in pickers):
                 click_write = True
                 break
         if not click_write:
@@ -189,6 +270,24 @@ def check_row(root, row, existing_routes, manifest_ids, routes_md):
             errs.append('store: الآلية المعلَنة «%s» مش مستخدمة في الملف' % mech)
         if prefix and prefix not in src:
             errs.append('store: بادئة المفاتيح «%s» مش موجودة في الملف' % prefix)
+
+    # 8 · الشاشات اللي بتعرض محتوى: الأصل لازم يتقرا بالحارس، مش بـ`load`.
+    # `load` بيعدّ المداخل المرفوضة محتوى، فالشاشة تفضل فاضية بلا بطاقة توضيح.
+    asset = (row.get('content') or '').strip()
+    if asset:
+        if '"%s"' % asset not in src:
+            errs.append('content: الشاشة مش بتقرا الأصل «%s»' % asset)
+        elif not re.search(r'Content\.(?:visible|ofTag)\([^)]*"%s"' % re.escape(asset), src) \
+                and not re.search(r'S2\.partial\([^)]*"%s"' % re.escape(asset), src):
+            errs.append('content: الأصل «%s» بيتقرا بـload مش visible — الشاشة هتفضل فاضية بلا بطاقة' % asset)
+        if re.search(r'Content\.load\([^)]*"%s"' % re.escape(asset), src):
+            errs.append('content: الأصل «%s» بيتقرا بـContent.load كشرط عرض' % asset)
+
+    # 9 · شاشات العرض: مصدر البيانات لازم يكون موجود في الشاشة نفسها.
+    # (شاشة عرض مالهاش مخزن بطبيعتها؛ اللي بيتقاس إنها بتعرض من مصدر حقيقي، مش من فراغ.)
+    origin = (row.get('source') or '').strip()
+    if origin and origin not in full:
+        errs.append('source: الشاشة مش بتستعمل مصدرها المعلَن «%s»' % origin)
 
     lits = arabic_literals(src)
     if len(lits) < 6:

@@ -1,4 +1,4 @@
-item,route,cls,path,label,where,store
+item,route,cls,path,label,where,store,content,source
 ADHKAR-SECTIONS,AdhkarSections,AdhkarSectionsScreen,com/daftari/app/library/AdhkarSectionsScreen.kt,أبواب الأذكار,العبادة
 KNOW-07,K07Rulings,K07Rulings,com/daftari/app/blk2/know/K07Rulings.kt,الأقوال الفقهية,العلم
 QURAN-049,Quran049,Quran049,com/daftari/app/build/quran/QuranBatch9.kt,القاموس,القرآن
@@ -7,7 +7,72 @@ QURAN-078,Quran078,Quran078,com/daftari/app/build/quran/QuranBatch9.kt,لغة ا
 QURAN-082,Quran082,Quran082,com/daftari/app/build/quran/QuranBatch9.kt,ميزان الحسنات,العبادة
 QURAN-442,Quran442,Quran442,com/daftari/app/build/quran/QuranBatch9.kt,خطط التدبر,القرآن
 TEXTS-01,TextsScreen,TextsScreen,com/daftari/app/library/TextsScreen.kt,عن النصوص,العلم
-S69-01,S69Goals,S69Goals,com/daftari/app/build/sys/S69Goals.kt,أهدافي,اليوم,S.store:s69_
-S70-01,S70Week,S70Week,com/daftari/app/build/sys/S70Week.kt,أسبوعي الإيماني,العبادة,SA.setI:s70_
+S69-01,S69Goals,S69Goals,com/daftari/app/build/sys/S69Goals.kt,أهدافي,اليوم,S.store:s69_,,
+S70-01,S70Week,S70Week,com/daftari/app/build/sys/S70Week.kt,أسبوعي الإيماني,العبادة,SA.setI:s70_,,
 S77-01,S77Zenith,S77Zenith,com/daftari/app/build/sys/S77Zenith.kt,الاستواء,العبادة
 SRC-SHEET,SourceSheet,SourceSheetScreen,com/daftari/app/build/pray/SourceSheetScreen.kt,مصدر النص,العلم
+SYS-284,Sys284,Sys284,com/daftari/app/build/sys/Sys284.kt,ردود الشبهات,العلم,,shubuhat,
+SYS-317,Sys317,Sys317,com/daftari/app/build/sys/Sys317.kt,الأسئلة والأجوبة,العلم,,qna,
+SYS-318,Sys318,Sys318,com/daftari/app/build/sys/Sys318.kt,المرجع السريع,العلم,,reference,
+SYS-301,Sys301,Sys301,com/daftari/app/build/sys/Sys301.kt,أخلاق المسلم,العلم,,akhlaq,
+SYS-320,Sys320,Sys320,com/daftari/app/build/sys/Sys320.kt,الرد على الإلحاد,العلم,,atheism,
+SYS-455,Sys455,Sys455,com/daftari/app/build/sys/Sys455.kt,البحث بالجذر,القرآن,,roots,
+SYS-517,Sys517,Sys517,com/daftari/app/build/sys/Sys517.kt,توزيع الزكاة,المال,S.store:s517,,
+SYS-541,Sys541,Sys541,com/daftari/app/build/sys/Sys541.kt,الاقتصاد في الماء,العبادة,S.store:s541,,
+SYS-543,Sys543,Sys543,com/daftari/app/build/sys/Sys543.kt,حمية الشاشة,العبادة,p.putInt:s543_,,
+SYS-428,Sys428,Sys428,com/daftari/app/build/sys/Sys428.kt,دروس الحروف,القرآن,p.putInt:s428_,,
+SYS-588,Sys588,Sys588,com/daftari/app/build/sys/Sys588.kt,الاختصارات الأربعة,اليوم,S.prefs:s588_,,
+SYS-395,Sys395,Sys395,com/daftari/app/build/sys/Sys395.kt,سلاسل الأيام الرحيمة,العبادة,S.store:s395,,
+SYS-473,Sys473,Sys473,com/daftari/app/build/sys/Sys473.kt,حقائب المناسبات,العلم,S.store:s473,,
+SYS-528,Sys528,Sys528,com/daftari/app/build/sys/Sys528.kt,حلقة القرب,العبادة,S.store:s528,,
+SYS-536,Sys536,Sys536,com/daftari/app/build/sys/Sys536.kt,مرساة العادات,العبادة,S.store:s536,,
+SYS-350,Sys350,Sys350,com/daftari/app/build/sys/Sys350.kt,مزامنة بلا خادم,النظام,S.store:s350_log,,
+SYS-008,Sys08,Sys08,com/daftari/app/build/sys/Sys08.kt,بطاقات ثلاثية الأبعاد,التصميم,SA.setI:s08_,,
+SYS-025,Sys25,Sys25,com/daftari/app/build/sys/Sys25.kt,شكل البطاقات,التصميم,SA.setI:s25_,,
+SYS-029,Sys29,Sys29,com/daftari/app/build/sys/Sys29.kt,المسافات,التصميم,SA.setI:s29_,,
+SYS-134,Sys134,Sys134,com/daftari/app/build/sys/Sys134.kt,الشاشات القابلة للطي,التصميم,SA.setI:s134_,,
+SYS-032,Sys32,Sys32,com/daftari/app/build/sys/Sys32.kt,لوحة الوحدات,اليوم,SA.setList:,,
+SYS-334,Sys334,Sys334,com/daftari/app/build/sys/Sys334.kt,حاسبة الوقت,العبادة,S.store:s334,,
+SYS-506,Sys506,Sys506,com/daftari/app/build/sys/Sys506.kt,رادار الكسوف,العبادة,S.store:s506,,
+SYS-439,Sys439,Sys439,com/daftari/app/build/sys/Sys439.kt,جلسة التدبر,القرآن,S.store:s439,,
+SYS-481,Sys481,Sys481,com/daftari/app/build/sys/Sys481.kt,محرر التوقيت,القرآن,S.store:s481,,
+SYS-545,Sys545,Sys545,com/daftari/app/build/sys/Sys545.kt,نظام الإضافات,النظام,S.store:s545,,
+SYS-024,Sys24,Sys24,com/daftari/app/build/sys/Sys24.kt,نوع الخط,التصميم,SA.setS:s24_,,
+SYS-033,Sys33,Sys33,com/daftari/app/build/sys/Sys33.kt,فترة الهدوء والأقسام,النظام,SysBQuiet.set:,,
+SYS-092,Sys92,Sys92,com/daftari/app/build/sys/SysBatch3.kt,الجدول البصري,التصميم,p.put:s92_,,
+SYS-084,Sys84,Sys84,com/daftari/app/build/sys/Sys84.kt,التخصيص والإصدارات,النظام,SysBProfile:,,
+SYS-088,Sys88,Sys88,com/daftari/app/build/sys/Sys88.kt,الأخطاء المتبقية,النظام,SysBIssues:,,
+SYS-028,Sys28,Sys28,com/daftari/app/build/sys/SysBatch1.kt,عرض القوائم,التصميم,p.putInt:s28_,,
+SYS-103,Sys103,Sys103,com/daftari/app/build/sys/SysBatch1.kt,دفء القراءة,القرآن,p.putInt:s103_,,
+SYS-034,Sys34,Sys34,com/daftari/app/build/sys/SysBatch2.kt,نص الإشعار,النظام,S.prefs:s34_,,
+SYS-139,Sys139,Sys139,com/daftari/app/build/sys/SysBatch5.kt,وضع الضيف,النظام,p.putBool:s139_,,
+SYS-076,Sys76,Sys76,com/daftari/app/build/sys/Sys76.kt,العمل دون إنترنت,النظام,SysBOffline.set:,,
+SYS-484,Sys484,Sys484,com/daftari/app/build/sys/Sys484.kt,ملفات التوقيت,القرآن,S.store:s484,,
+SYS-429,Sys429,Sys429,com/daftari/app/build/sys/Sys429.kt,اختبار المستوى,القرآن,p.put:s429_,,
+SYS-493,Sys493,Sys493,com/daftari/app/build/sys/Sys493.kt,قلب الصفحات,القرآن,p.put:s493_,,
+SYS-427,Sys427,Sys427,com/daftari/app/build/sys/Sys427.kt,مسار الحروف,القرآن,p.putBool:s426_lvl_,,
+SYS-006,Sys06,Sys06,com/daftari/app/build/sys/Sys06.kt,أيقونات موحدة,التصميم,,,DoorIcons
+SYS-011,Sys11,Sys11,com/daftari/app/build/sys/Sys11.kt,تصميم الأقسام,التصميم,,,fun of(
+SYS-101,Sys101,Sys101,com/daftari/app/build/sys/Sys101.kt,قشور الأبواب,التصميم,,,onDraw
+SYS-112,Sys112,Sys112,com/daftari/app/build/sys/Sys112.kt,بلا شبكة مطلق,النظام,,,guard
+SYS-124,Sys124,Sys124,com/daftari/app/build/sys/Sys124.kt,انتقال بعنصر مشترك,التصميم,,,ChangeBounds
+SYS-013,Sys13,Sys13,com/daftari/app/build/sys/Sys13.kt,مؤشرات التقدم,التصميم,,,onDraw
+SYS-131,Sys131,Sys131,com/daftari/app/build/sys/Sys131.kt,الكشيدة والتشكيل,التصميم,,,Kashida
+SYS-135,Sys135,Sys135,com/daftari/app/build/sys/Sys135.kt,البلد والجهة والقبلة,العبادة,,,PrayerEngine.methodLabel
+SYS-138,Sys138,Sys138,com/daftari/app/build/sys/Sys138.kt,مصادر البيانات المفتوحة,العلم,,,Content.meta
+SYS-142,Sys142,Sys142,com/daftari/app/build/sys/Sys142.kt,إقلاع أسرع,النظام,,,Baseline
+SYS-064,Sys64,Sys64,com/daftari/app/build/sys/Sys64.kt,سجل التحديثات,النظام,,,SysBChangelog
+SYS-086,Sys86,Sys86,com/daftari/app/build/sys/Sys86.kt,دليل المستخدم,العلم,,,user-guide
+SYS-094,Sys94,Sys94,com/daftari/app/build/sys/Sys94.kt,حواف المواقيت,العبادة,,,PrayerEngine.timesFor
+SYS-096,Sys96,Sys96,com/daftari/app/build/sys/Sys96.kt,قائمة المواد والتهديدات,النظام,,,jsonAsset
+SYS-055,Sys55,Sys55,com/daftari/app/build/sys/Sys55.kt,اللغة والاتجاه,النظام,,,SysBLang
+SYS-056,Sys56,Sys56,com/daftari/app/build/sys/Sys56.kt,تشفير البيانات الحساسة,النظام,,,Cipher
+SYS-066,Sys66,Sys66,com/daftari/app/build/sys/Sys66.kt,مصادر النصوص,العلم,,,SysBContent.items
+SYS-068,Sys68,Sys68,com/daftari/app/build/sys/Sys68.kt,الأصل والشرح,العلم,,,Content.meta
+SYS-078,Sys78,Sys78,com/daftari/app/build/sys/Sys78.kt,أخطاء الشبكة والملفات,النظام,,,SysBErrors
+SYS-049,Sys49,Sys49,com/daftari/app/build/sys/Sys49.kt,قارئ الشاشة,النظام,,,SysBA11y
+SYS-546,Sys546,Sys546,com/daftari/app/build/sys/Sys546.kt,واجهة الإضافات,النظام,,,Routes
+SYS-552,Sys552,Sys552,com/daftari/app/build/sys/Sys552.kt,التشخيص المحلي,النظام,,,CrashGuard
+SYS-120,Sys120,Sys120,com/daftari/app/build/sys/Sys120.kt,البطارية والذاكرة,النظام,,,ActivityManager
+SYS-037,Sys37,Sys37,com/daftari/app/build/sys/Sys37.kt,النسخ الاحتياطي,النظام,SysBBackup.setEveryHours:,,
+SYS-004,Sys04,Sys04,com/daftari/app/build/sys/Sys04.kt,خلفيات العمارة,التصميم,,,Canvas
