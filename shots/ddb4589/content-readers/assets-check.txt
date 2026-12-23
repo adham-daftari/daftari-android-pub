@@ -1,0 +1,5 @@
+new-muslim: 26780 bytes
+tibb: 10043 bytes
+topics: 12145 bytes
+pray-05: 16156 bytes
+pray-16: 7260 bytes
