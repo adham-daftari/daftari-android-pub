@@ -40,6 +40,11 @@ for pr in $PAIRS; do
 done
 LIST="$KEEP"
 : > "$OUT/failed.txt"
+# ٢٣ ديسمبر ٢٠٢٦ — **قايمة مسارات الشظية دي** (`coverage_register.py` بيقراها فبيكتب
+# سطور مساراته بس، مش ٤٩٤ سطر في كل شظية). وشظية ما اشتغلتش ما بتكتبش الملف ده،
+# فبتفضل ناقصة وباينة — مش بتتحول لـ`error` كأنها اتجرّبت.
+: > "$OUT/routes.txt"
+for r in $LIST; do echo "$r" >> "$OUT/routes.txt"; done
 echo "SHARD=$SHARD/$SHARDS ROUTES=$(echo $LIST | wc -w)"
 TAG="${TAG:-routes}"
 
@@ -228,5 +233,18 @@ done
 # المسار اللي لقطته فشلت بيبقى `shot=fail` و`verdict=unknown` — مش «متحقق».
 python3 tools/verify/coverage_register.py "$OUT" 2>&1 | tee -a "$OUT/VERDICT.txt"
 echo "ROUTE_SHOTS=$(ls "$OUT"/*.png 2>/dev/null | wc -l) FAILS=$fails"
+# ٢٣ ديسمبر ٢٠٢٦ — **شظية ناقصة تفشل، مش تتلوّن.** مسار في القايمة ومفيش له `VERDICT`
+# = الشظية ما وصلتلوش (إيموليتور وقع / الشغل اتقطع) — `SHARD_INCOMPLETE` و`exit 1`
+# عشان الرن يبقى أحمر ويتعاد، بدل CSV بيقول `error` على مسار عمره ما اتفتح.
+MISSING=""
+while read -r r; do
+  [ -n "$r" ] || continue
+  grep -q "^VERDICT $r " "$OUT/VERDICT.txt" || MISSING="$MISSING $r"
+done < "$OUT/routes.txt"
+if [ -n "$MISSING" ]; then
+  echo "SHARD_INCOMPLETE missing=$(echo $MISSING | wc -w) routes=$MISSING"
+  exit 1
+fi
+echo "SHARD_COMPLETE routes=$(grep -c . "$OUT/routes.txt")"
 [ "$fails" -eq 0 ] || exit 1
 exit 0

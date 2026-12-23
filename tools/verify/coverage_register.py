@@ -71,6 +71,13 @@ def main(argv):
             failed[name] = why
 
     rm = routes_map()
+    # ٢٣ ديسمبر ٢٠٢٦ — **سطور الشظية دي بس.** كان كل شظية بتكتب ٤٩٤ سطر، ٤٦٠ منهم
+    # `error` لأن مساراتها في شظية تانية — رقم كاذب في القايمة اللي بتتبعت للمستخدم.
+    only = None
+    rpath = os.path.join(out_dir, 'routes.txt')
+    if os.path.isfile(rpath):
+        only = {l.strip() for l in open(rpath, encoding='utf-8') if l.strip()}
+        rm = {k: v for k, v in rm.items() if k in only}
     shots = {f for f in os.listdir(out_dir) if f.endswith('.png')} if os.path.isdir(out_dir) else set()
     n_ok = n_empty = n_error = n_need = 0
     rows = []
