@@ -193,8 +193,10 @@ class Quran03 : Fragment() {
             val sura = com.daftari.app.U.parseInt(v[1]) ?: 0
             val ayah = com.daftari.app.U.parseInt(v[2]) ?: 0
             if (v[0].isBlank()) { Q2.say(c, "نص فاضي", "اكتب النص المقتبس أول."); return@ask }
-            if (sura !in 1..114 || ayah < 1) {
-                Q2.say(c, "موضع غير صحيح", "السورة من 1 إلى 114، والآية رقم موجب. الاقتباس من غير موضعه بيضلّ.")
+            // ٢٣ ديسمبر ٢٠٢٦ — التحقق من `Qa003Select` (وحدة مقيسة) بدل شرط مكتوب في الشاشة.
+            val bad = Qa003Select.validate(sura, ayah)
+            if (bad != null) {
+                Q2.say(c, "موضع غير صحيح", bad + " الاقتباس من غير موضعه بيضلّ.")
                 return@ask
             }
             Q3Quote.save(c, v[0], sura, ayah, v[3]); reload()
@@ -797,7 +799,7 @@ class Quran15 : Fragment() {
     private val days = listOf("السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة")
 
     /** فهرس اليوم في القايمة فوق: السبت ٠ (نفس ترتيب `Quran27`، مش ترتيب ISO). */
-    private fun todayIdx(): Int = (java.time.LocalDate.now().dayOfWeek.value + 1) % 7
+    private fun todayIdx(): Int = Qa015Schedule.dayIndex(java.time.LocalDate.now())
 
     private fun reload() {
         val c = requireContext(); col.removeAllViews()
@@ -813,7 +815,9 @@ class Quran15 : Fragment() {
         days.forEachIndexed { i, name ->
             val list = byDay[i] ?: return@forEachIndexed
             val line = ArrayList<String>()
-            list.sortedBy { it.optString("time") }.forEach { line.add(it.optString("time") + " " + it.optString("subject")) }
+            // ٢٣ ديسمبر ٢٠٢٦ — ترتيب رقمي: «8:30» كان بيجي بعد «20:00» بالترتيب النصي.
+            list.sortedWith(compareBy { Qa015Schedule.minutesOfDay(it.optString("time")) ?: Int.MAX_VALUE })
+                .forEach { line.add(it.optString("time") + " " + it.optString("subject")) }
             B4.hr(c, s, 3, 3)
             B4.row(c, s, name, line.joinToString(" · "),
                 B4.text(c, if (i == todayIdx()) "النهارده" else "", 10.5f, B4.gold(c), bold = true))
@@ -859,26 +863,18 @@ class Quran15 : Fragment() {
 
     private fun nextLesson(all: List<JSONObject>): Pair<String, JSONObject>? {
         if (all.isEmpty()) return null
+        // ٢٣ ديسمبر ٢٠٢٦ — الحساب في `Qa015Schedule`: الوقت غير الصالح بيرجع `null`
+        // بدل ما يتخطّى بصمت، والنتيجة أقرب موعد حقيقي.
         val now = java.time.LocalDateTime.now()
         var best: Pair<java.time.LocalDateTime, JSONObject>? = null
         for (o in all) {
-            val t = o.optString("time")
-            val hh = t.substringBefore(":").toIntOrNull() ?: continue
-            val mm = t.substringAfter(":", "0").toIntOrNull() ?: 0
-            for (add in 0..7) {
-                val d = now.toLocalDate().plusDays(add.toLong())
-                val idx = (d.dayOfWeek.value + 1) % 7
-                if (idx != o.optInt("day", 0).coerceIn(0, 6)) continue
-                val at = d.atTime(hh.coerceIn(0, 23), mm.coerceIn(0, 59))
-                if (at.isAfter(now)) {
-                    if (best == null || at.isBefore(best!!.first)) best = at to o
-                    break
-                }
-            }
+            val at = Qa015Schedule.nextOccurrence(now, o.optInt("day", 0), o.optString("time")) ?: continue
+            if (best == null || at.isBefore(best!!.first)) best = at to o
         }
         val b = best ?: return null
         val d = b.first
-        val txt = days[(d.dayOfWeek.value + 1) % 7] + " " + Q2.t(requireContext(), String.format(java.util.Locale.US, "%02d:%02d", d.hour, d.minute))
+        val txt = Qa015Schedule.DAY_NAMES[Qa015Schedule.dayIndex(d.toLocalDate())] + " " +
+            Q2.t(requireContext(), String.format(java.util.Locale.US, "%02d:%02d", d.hour, d.minute))
         return txt to b.second
     }
 
@@ -887,8 +883,16 @@ class Quran15 : Fragment() {
             "الساعة (20:30)" to "", "المكان" to ""), setOf(1)) { v ->
             if (v[0].isBlank()) return@ask
             val d = (com.daftari.app.U.parseInt(v[1]) ?: 1) - 1
+            // ٢٣ ديسمبر ٢٠٢٦ — الوقت بيتحقق ويتطبّع قبل التخزين؛ «25:99» كان بيتحفظ
+            // وبعدين بيتحصر بصمت لـ23:59، فالموعد المعروض مش المحسوب.
+            val rawTime = v[2].ifBlank { "20:00" }
+            val time = Qa015Schedule.normalize(rawTime)
+            if (time == null) {
+                Q2.say(c, "وقت غير صحيح", "اكتب الوقت بصيغة 20:30 — الساعة من 0 لـ23 والدقيقة من 0 لـ59.")
+                return@ask
+            }
             Q2.store(c, "q15").add(
-                Q2.o("subject" to v[0], "day" to d.coerceIn(0, 6), "time" to v[2].ifBlank { "20:00" }, "place" to v[3])
+                Q2.o("subject" to v[0], "day" to d.coerceIn(0, 6), "time" to time, "place" to v[3])
             )
             reload()
         }
@@ -922,31 +926,30 @@ class Quran16 : Fragment() {
 
         val s = Q.section(c, col, "إنجازاتي", "كل وسام ليه هدف رقمي", "★")
         Q.kv(c, s, "جلسات مسجّلة", Q2.c(c, sessions), bold = true)
-        Q.kv(c, s, "سلسلة الأيام", Q2.n(c, Q2.streak(days)), bold = true, color = B4.gold(c))
+        Q.kv(c, s, "سلسلة الأيام", Q2.n(c, Qa016Badges.streak(days, Q2.today())), bold = true, color = B4.gold(c))
 
+        // ٢٣ ديسمبر ٢٠٢٦ — الفتح والتقدّم بقوا من `Qa016Badges`: شرط واحد، وبلا قسمة على صفر.
         val rows = listOf(
-            Triple("قارئ منتظم", "15 جلسة قراءة", sessions.count { it.optString("kind") == "قراءة" } to 15),
-            Triple("حافظ مجتهد", "20 جلسة حفظ", sessions.count { it.optString("kind") == "حفظ" } to 20),
-            Triple("مراجع وفي", "20 جلسة مراجعة", sessions.count { it.optString("kind") == "مراجعة" } to 20),
-            Triple("مثابر", "سلسلة 7 أيام", Q2.streak(days) to 7),
-            Triple("مدوّن الفوائد", "10 اقتباسات محفوظة", quotes.size to 10),
-            Triple("ممتحن", "5 جولات اختبار", quizzes.size to 5),
-            Triple("طالب منتظم", "3 دروس في الجدول", lessons.size to 3),
-            Triple("صاحب هدف", "هدف مكتمل واحد", goals.count { it.optBoolean("done") } to 1)
+            Qa016Badges.Badge("read", "قارئ منتظم", "15 جلسة قراءة", sessions.count { it.optString("kind") == "قراءة" }, 15),
+            Qa016Badges.Badge("hifz", "حافظ مجتهد", "20 جلسة حفظ", sessions.count { it.optString("kind") == "حفظ" }, 20),
+            Qa016Badges.Badge("muraja", "مراجع وفي", "20 جلسة مراجعة", sessions.count { it.optString("kind") == "مراجعة" }, 20),
+            Qa016Badges.Badge("streak", "مثابر", "سلسلة 7 أيام", Qa016Badges.streak(days, Q2.today()), 7),
+            Qa016Badges.Badge("quotes", "مدوّن الفوائد", "10 اقتباسات محفوظة", quotes.size, 10),
+            Qa016Badges.Badge("quiz", "ممتحن", "5 جولات اختبار", quizzes.size, 5),
+            Qa016Badges.Badge("lessons", "طالب منتظم", "3 دروس في الجدول", lessons.size, 3),
+            Qa016Badges.Badge("goal", "صاحب هدف", "هدف مكتمل واحد", goals.count { it.optBoolean("done") }, 1)
         )
         val grid = Q.section(c, col, "الأوسمة", "مفتوح / مقفول", "◫")
-        rows.forEach { (title, target, pair) ->
-            val (have, need) = pair
-            val open = have >= need
+        rows.forEach { b ->
             B4.hr(c, grid, 3, 3)
-            B4.row(c, grid, title, target,
-                B4.text(c, if (open) "مفتوح" else Q2.n(c, have) + "/" + Q2.n(c, need), 12f,
-                    if (open) B4.ok(c) else B4.muted(c), bold = true))
-            grid.addView(B4.bar(c, (have.toFloat() / need.toFloat()).coerceIn(0f, 1f), 5).apply {
+            B4.row(c, grid, b.title, b.target,
+                B4.text(c, if (b.unlocked) "مفتوح" else Q2.n(c, b.have) + "/" + Q2.n(c, b.need), 12f,
+                    if (b.unlocked) B4.ok(c) else B4.muted(c), bold = true))
+            grid.addView(B4.bar(c, b.progress, 5).apply {
                 layoutParams = LinearLayout.LayoutParams(-1, B4.dp(c, 5)).apply { topMargin = B4.dp(c, 4) }
             })
         }
-        val openCount = rows.count { it.third.first >= it.third.second }
+        val openCount = Qa016Badges.unlockedCount(rows)
         val sum = Q.section(c, col, "الحصيلة", "المفتوح من الأوسمة", "▦")
         Q.kv(c, sum, "أوسمة مفتوحة", Q2.n(c, openCount) + " من " + Q2.c(c, rows), bold = true, color = B4.gold(c))
         Q.note(c, sum, "التقدّم بيتحسب من سجلاتك: الجلسات والاقتباسات والاختبارات والمواعيد. مفيش رقم بيتزوّد لوحده.")

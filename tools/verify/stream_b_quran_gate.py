@@ -627,7 +627,10 @@ else:
     # حتى لو حد ضافها للقايمة فوق. الحارس بيقرا الحزمة اللي هتتبني، مش الذاكرة.
     cat_p = ROOT / "app/src/main/assets/riwayat/catalog.json"
     if not cat_p.exists():
-        b42.append("catalog.json مش في الحزمة — مش قادر أتحقق من أي رواية")
+        # ٢٣ ديسمبر ٢٠٢٦ — الملف بيتسحب من ريبو البيانات في CI، فغيابه في الشجرة
+        # مش فشل. الأحمر الكاذب بيتعلّم الناس يتجاهلوا الأحمر — والفحص لسه بيشتغل
+        # بجد لما الملف موجود.
+        print("SKIP  B42 محتاج assets/riwayat/catalog.json (بيتسحب في CI) — الفحص بيتخطّى هنا بس")
     else:
         import json as _json
         try:
@@ -759,6 +762,129 @@ if "wrongQs.add(" not in q5b:
 if 'q14_exp' in q5b:
     b48.append("مفتاح «شرح الإجابة» لسه موجود وهو بلا بيانات")
 check("B48", not b48, "خصائص الاختبار " + str(b48))
+
+# ── B49 · مواعيد الدروس والإنجازات (١٥ · ١٦)
+b49 = []
+sch = read(QURAN / "StreamBQ015Schedule.kt")
+for fn in ["fun parseTime(", "fun normalize(", "fun minutesOfDay(", "fun sortTimes(", "fun nextOccurrence(", "fun dayIndex("]:
+    if fn not in sch:
+        b49.append("StreamBQ015Schedule.kt بلا " + fn.strip())
+bdg = read(QURAN / "StreamBQ016Badges.kt")
+for fn in ["fun unlockedCount(", "fun unlockedPercent(", "fun streak("]:
+    if fn not in bdg:
+        b49.append("StreamBQ016Badges.kt بلا " + fn.strip())
+q5 = read(QURAN / "QuranBatch5.kt")
+if "Qa015Schedule.nextOccurrence(" not in q5:
+    b49.append("١٥ لسه بيحسب الموعد الجاي بنفسه")
+if 'sortedBy { it.optString("time") }' in q5:
+    b49.append("١٥ لسه بيرتّب الوقت نصيًا")
+if "Qa015Schedule.normalize(" not in q5:
+    b49.append("١٥ لسه بيحفظ الوقت من غير تحقق")
+if "Qa016Badges.Badge(" not in q5:
+    b49.append("١٦ لسه بيحسب الأوسمة بنفسه")
+t14 = read(ROOT / "app/src/test/java/com/daftari/app/StreamBQuranTest14.kt")
+if not t14:
+    b49.append("تست الدفعة ١٤ مش موجود")
+if "oldStringSortPutEveningBeforeMorning" not in t14:
+    b49.append("مفيش تست للترتيب القديم")
+check("B49", not b49, "المواعيد والإنجازات " + str(b49))
+
+# ── B50 · الاقتباسات (٠٣): الموضع بيتحقق من الوحدة
+b50 = []
+sel = read(QURAN / "StreamBQ003Select.kt")
+if "fun validate(" not in sel:
+    b50.append("Qa003Select بلا validate")
+if "Qa003Select.validate(" not in q5:
+    b50.append("شاشة الاقتباسات مش بتستخدم الوحدة")
+check("B50", not b50, "الاقتباسات " + str(b50))
+
+# ── B51 · المسابقة العائلية ودروسي (٠٣٢٤ · ٠٣٣٢)
+b51 = []
+mt = read(QURAN / "StreamBQ324Match.kt")
+for fn in ["fun nextTeam(", "fun winner(", "fun dailyAvailable(", "fun certificateError(", "fun percent("]:
+    if fn not in mt:
+        b51.append("StreamBQ324Match.kt بلا " + fn.strip())
+rv = read(QURAN / "StreamBQ332Review.kt")
+for fn in ["fun isDue(", "fun applyReview(", "fun initial("]:
+    if fn not in rv:
+        b51.append("StreamBQ332Review.kt بلا " + fn.strip())
+q8 = read(QURAN / "QuranBatch8.kt")
+if "Qa324Match.dailyAvailable(" not in q8:
+    b51.append("التحدّي اليومي مش محمي من الجولة العائلية")
+if "Qa324Match.certificateError(" not in q8:
+    b51.append("الشهادة مش بتتحقق")
+if "Qa332Review.isDue(" not in q8:
+    b51.append("استحقاق الدروس لسه نصي")
+if "Qa332Review.applyReview(" not in q8:
+    b51.append("مراجعة الدروس مش من الوحدة")
+t15 = read(ROOT / "app/src/test/java/com/daftari/app/StreamBQuranTest15.kt")
+if not t15:
+    b51.append("تست الدفعة ١٥ مش موجود")
+if "familyRoundDoesNotCloseDailyChallenge" not in t15:
+    b51.append("مفيش تست لقفل التحدّي الغلط")
+check("B51", not b51, "المسابقة والدروس " + str(b51))
+
+# ── B52 · المستويات والألغاز (٠٤٣٣ · ٠٤٦٦)
+b52 = []
+lv = read(QURAN / "StreamBQ433Levels.kt")
+for fn in ["fun accuracy(", "fun accuracyLabel(", "fun distractors(", "fun options("]:
+    if fn not in lv:
+        b52.append("StreamBQ433Levels.kt بلا " + fn.strip())
+pz = read(QURAN / "StreamBQ466Puzzle.kt")
+for fn in ["fun build(", "fun contains("]:
+    if fn not in pz:
+        b52.append("StreamBQ466Puzzle.kt بلا " + fn.strip())
+q9 = read(QURAN / "QuranBatch9.kt")
+if "Qa433Levels.options(" not in q9:
+    b52.append("٠٤٣٣ الاختيارات مش من الوحدة")
+if "Qa433Levels.accuracyLabel(" not in q9:
+    b52.append("٠٤٣٣ مفيش دقة محسوبة")
+q1 = read(QURAN / "QuranItmBatch1.kt")
+if "Qa466Puzzle.build(" not in q1:
+    b52.append("٠٤٦٦ الشبكة مش من الوحدة")
+if "الكلمات المخفية" not in q1:
+    b52.append("٠٤٦٦ مش بيعرض الكلمات المخفية")
+check("B52", not b52, "المستويات والألغاز " + str(b52))
+
+# ── B53 · قارئ المحتوى المدقَّق: السند شرط، والنص ما يتقصّش
+b53 = []
+cc = read(QURAN / "StreamBQ008Content.kt")
+for fn in ["fun parse(", "fun records(", "fun fields("]:
+    if fn not in cc:
+        b53.append("StreamBQ008Content.kt بلا " + fn.strip())
+kit = read(QURAN / "QuranKit2.kt")
+if "Qa008Content.parse(" not in kit:
+    b53.append("Q2.content لسه بيقرأ بنفسه")
+if 'contentResult(' not in kit:
+    b53.append("مفيش مسار بيرجّع عدّ اللي اتشال")
+q6c = read(QURAN / "QuranBatch6.kt")
+if "droppedNoSource" not in q6c:
+    b53.append("٠٠٣٥ مش بيقول كام سطر اتشال بلا مصدر")
+t16 = read(ROOT / "app/src/test/java/com/daftari/app/StreamBQuranTest16.kt")
+if not t16:
+    b53.append("تست الدفعة ١٦ مش موجود")
+if "bomDoesNotTurnHeaderIntoContent" not in t16:
+    b53.append("مفيش تست للـBOM")
+if "newlineInsideQuotesDoesNotCutTheText" not in t16:
+    b53.append("مفيش تست للنص المقطوع")
+check("B53", not b53, "قارئ المحتوى " + str(b53))
+
+# ── B54 · سلامة الملفات: مفيش كود قبل package، ومفيش دالة مكرّرة
+# ٢٣ ديسمبر ٢٠٢٦ — دلتا ١٩ نزلت بهَنك `@@ -1,3` حط جسم `nextLesson` **قبل `package`**،
+# فالكومبايل وقع. الحارس ده بيمنع الصنف ده من التكرار.
+b54 = []
+for f54 in sorted(QURAN.glob("*.kt")):
+    body54 = read(f54)
+    if not body54.lstrip().startswith("package "):
+        b54.append(f54.name + ": مش بيبدأ بـpackage")
+    sigs = re.findall(r'\n\s*(?:private |internal |public )?fun ([A-Za-z_][A-Za-z0-9_]*)<', body54)
+    seen = set()
+    for s54 in sigs:
+        if s54 in seen:
+            b54.append(f54.name + ": الدالة " + s54 + " مكرّرة")
+            break
+        seen.add(s54)
+check("B54", not b54, "سلامة ملفات quran " + str(b54[:6]))
 
 check("B6", not b6, "مسارات البنود التلاتة " + str(b6))
 

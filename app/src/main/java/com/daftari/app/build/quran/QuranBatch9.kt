@@ -816,6 +816,8 @@ class Quran433 : Fragment() {
         val s = Q.section(c, col, "مستوى الحرف", "اختار اسم الحرف", "◈")
         kv9(c, s, "محاولات", Q2.n(c, st.optInt("a0", 0)))
         kv9(c, s, "صح", Q2.n(c, st.optInt("c0", 0)), B4.ok(c))
+        // ٢٣ ديسمبر ٢٠٢٦ — الدقة محسوبة ومختبرة، مش رقمين خام.
+        kv9(c, s, "الدقة", Qa433Levels.accuracyLabel(st.optInt("c0", 0), st.optInt("a0", 0)), B4.gold(c))
         val pair = Qa433.letters[probe % Qa433.letters.size]
         val ch = pair.first
         val name = pair.second
@@ -823,10 +825,9 @@ class Quran433 : Fragment() {
         big.gravity = android.view.Gravity.CENTER
         s.addView(big)
         if (picked.isBlank()) {
-            var options = ArrayList<String>()
-            options.add(name)
-            for (k in 1..2) options.add(Qa433.letters[(probe + k * 7) % Qa433.letters.size].second)
-            options = ArrayList(options.shuffled())
+            // ٢٣ ديسمبر ٢٠٢٦ — الاختيارات من `Qa433Levels`: مختلفة عن الصح وعن بعضها، ومقيسة.
+            val options = ArrayList(Qa433Levels.options(probe, Qa433.letters.size)
+                .map { Qa433.letters[it].second }.shuffled())
             for (op in options) {
                 B4.button(c, op, false) {
                     picked = op

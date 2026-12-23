@@ -34,6 +34,8 @@ class QItm0324 : Fragment() {
     private var scoreB = 0
     private var qIdx = 0
     private var picked = -1
+    // ٢٣ ديسمبر ٢٠٢٦ — الجولة العائلية ما بتقفلش تحدّي النهارده: لازم نعرف إحنا في أنهي واحد.
+    private var isDaily = false
     private var round: List<Triple<String, List<String>, Int>> = emptyList()
 
     private fun buildRound(c: Context, n: Int): List<Triple<String, List<String>, Int>> {
@@ -68,14 +70,17 @@ class QItm0324 : Fragment() {
         if (round.isEmpty()) {
             col.addView(B4.button(c, "ابدأ جولة عائلية") {
                 round = buildRound(requireContext(), 10); qIdx = 0; picked = -1; scoreA = 0; scoreB = 0; team = 0
+                isDaily = false
                 reload()
             })
             col.addView(B4.button(c, "تحدّي اليوم · 5 أسئلة", filled = false) {
-                if (Q2.store(requireContext(), "q324d").list().any { it.optString("day") == Q2.today() }) {
+                // ٢٣ ديسمبر ٢٠٢٦ — القرار من الوحدة: التحدّي بيتقفل بتحدّي اليوم نفسه بس.
+                val days = Q2.store(requireContext(), "q324d").list().map { it.optString("day") }
+                if (!Qa324Match.dailyAvailable(days, Q2.today())) {
                     Q2.say(requireContext(), "خلص", "تحدّي النهارده خلص. جاي بكرة إن شاء الله.")
                     return@button
                 }
-                round = buildRound(requireContext(), 5); qIdx = 0; picked = -1
+                round = buildRound(requireContext(), 5); qIdx = 0; picked = -1; isDaily = true
                 reload()
             })
         } else {
@@ -98,7 +103,7 @@ class QItm0324 : Fragment() {
             }
             if (picked >= 0) {
                 col.addView(B4.button(c, if (qIdx + 1 < round.size) "التالي" else "خلّص الجولة") {
-                    if (qIdx + 1 < round.size) { qIdx++; picked = -1; team = 1 - team; reload() } else finishRound(c)
+                    if (qIdx + 1 < round.size) { qIdx++; picked = -1; team = Qa324Match.nextTeam(team); reload() } else finishRound(c)
                 })
             }
             col.addView(B4.button(c, "إلغاء الجولة", filled = false) { round = emptyList(); reload() })
@@ -111,6 +116,9 @@ class QItm0324 : Fragment() {
                 if (v[0].isBlank()) { Q2.say(requireContext(), "ناقص", "اكتب الاسم."); return@ask }
                 val total = U.parseInt(v[1]) ?: 0
                 val got = U.parseInt(v[2]) ?: 0
+                // ٢٣ ديسمبر ٢٠٢٦ — كانت الشهادة بتقبل «٧ من ٥».
+                val bad = Qa324Match.certificateError(v[0], got, total)
+                if (bad != null) { Q2.say(requireContext(), "شهادة مش مظبوطة", bad); return@ask }
                 val txt = Q2.exportLines("شهادة إنجاز", listOf(
                     "الاسم: " + v[0], "التاريخ: " + Q2.today(),
                     "النتيجة: " + Q2.n(requireContext(), got) + " من " + Q2.n(requireContext(), total),
@@ -125,10 +133,13 @@ class QItm0324 : Fragment() {
     }
 
     private fun finishRound(c: Context) {
-        Q2.store(c, "q324d").add(Q2.o("day" to Q2.today(), "right" to (scoreA + scoreB), "total" to round.size))
-        val msg = "الفريق أ: " + Q2.n(c, scoreA) + " · الفريق ب: " + Q2.n(c, scoreB)
-        Q2.say(c, "خلصت الجولة", msg)
-        round = emptyList(); qIdx = 0; picked = -1
+        // ٢٣ ديسمبر ٢٠٢٦ — التسجيل في «تحدّي النهارده» بس لو الجولة هي التحدّي؛
+        // قبل كده الجولة العائلية (١٠ أسئلة) كانت بتقفل تحدّي اليوم (٥ أسئلة).
+        if (isDaily) {
+            Q2.store(c, "q324d").add(Q2.o("day" to Q2.today(), "right" to (scoreA + scoreB), "total" to round.size))
+        }
+        Q2.say(c, "خلصت الجولة", Qa324Match.resultLine(scoreA, scoreB))
+        round = emptyList(); qIdx = 0; picked = -1; isDaily = false
         reload()
     }
 
@@ -146,7 +157,9 @@ class QItm0332 : Fragment() {
     private fun reload() {
         val c = requireContext(); col.removeAllViews()
         val all = Q2.store(c, "q332").list()
-        val due = all.count { it.optString("due", "9999").let { d -> d <= Q2.today() } }
+        // ٢٣ ديسمبر ٢٠٢٦ — الاستحقاق من `Qa332Review` (تاريخ مش نص)، واللي تاريخه
+        // مش صالح يظهر مستحق بدل ما يختفي.
+        val due = all.count { Qa332Review.isDue(it.optString("due"), Q2.today()) }
 
         val s = Q.section(c, col, "دروسي", "مكتوبة بيدي ومربوطة", "✎")
         Q.kv(c, s, "الدروس", Q2.c(c, all), bold = true)
@@ -170,11 +183,10 @@ class QItm0332 : Fragment() {
                 setOnClickListener {
                     Q2.ask(requireContext(), "تقييم المراجعة 0-5", listOf("الدرجة" to "4"), setOf(0)) { v ->
                         val q = (U.parseInt(v[0]) ?: 4).coerceIn(0, 5)
-                        val ef = o.optDouble("ef", 2.5); val reps = o.optInt("reps", 0); val iv = o.optInt("iv", 0)
-                        val (ne, nr, ni) = Sm2.next(ef, reps, iv, q)
-                        val next = java.time.LocalDate.now().plusDays(ni.toLong()).toString()
+                        val st = Qa332Review.State(o.optDouble("ef", 2.5), o.optInt("reps", 0), o.optInt("iv", 0), o.optString("due"))
+                        val nx = Qa332Review.applyReview(st, q, Q2.today())
                         Q2.store(requireContext(), "q332").update(o.optString("id")) {
-                            it.put("ef", ne); it.put("reps", nr); it.put("iv", ni); it.put("due", next)
+                            it.put("ef", nx.ef); it.put("reps", nx.reps); it.put("iv", nx.interval); it.put("due", nx.due)
                         }
                         reload()
                     }
@@ -197,8 +209,9 @@ class QItm0332 : Fragment() {
             Q2.ask(requireContext(), "درس جديد", listOf("العنوان" to "", "النص" to "",
                 "ربط (سورة:آية أو رقم حديث)" to "")) { v ->
                 if (v[0].isBlank()) { Q2.say(requireContext(), "ناقص", "العنوان إجباري."); return@ask }
+                val init = Qa332Review.initial(Q2.today())
                 Q2.store(requireContext(), "q332").add(
-                    Q2.o("title" to v[0], "body" to v[1], "ref" to v[2], "ef" to 2.5, "reps" to 0, "iv" to 0, "due" to Q2.today())
+                    Q2.o("title" to v[0], "body" to v[1], "ref" to v[2], "ef" to init.ef, "reps" to init.reps, "iv" to init.interval, "due" to init.due)
                 )
                 reload()
             }

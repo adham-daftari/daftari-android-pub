@@ -699,9 +699,12 @@ class QItm0035 : Fragment() {
 
     private fun reload() {
         val c = requireContext(); col.removeAllViews()
-        val all = Q2.content(c, "quran_ulum_sciences")
+        val res = Q2.contentResult(c, "quran_ulum_sciences", "0035")
+        val all = res.rows.map { Q2.Row(it.itemId, it.key, it.text, it.source, it.grade, it.note) }
         val s = Q.section(c, col, "علوم القرآن", "خمسة أبواب", "▤")
         Q.kv(c, s, "مدخلات محمّلة", Q2.c(c, all), bold = true, color = B4.gold(c))
+        // ٢٣ ديسمبر ٢٠٢٦ — العدد اللي اتشال بلا مصدر بيتقال بدل ما يسكت.
+        if (res.droppedNoSource > 0) Q.note(c, s, "سطور بلا مصدر اتشالت: " + Q2.n(c, res.droppedNoSource) + " — مفيش نص بلا سنده.")
         Q.note(c, s, "المحتوى بيوصل من مسار المحتوى المدقَّق بصيغة item_id,key,text,source,grade,note — وsource إجباري.")
         topics.forEach { (key, title, sub) ->
             Q2.contentCard(c, col, title, sub, all.filter { it.key == key }, "محتاج مصدر — الباب ده مستني محتواه المدقَّق.")

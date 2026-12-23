@@ -223,25 +223,21 @@ object Q2 {
      */
     class Row(val item: String, val key: String, val text: String, val source: String, val grade: String, val note: String)
 
-    fun content(c: Context, name: String): List<Row> {
+    /**
+     * ٢٣ ديسمبر ٢٠٢٦ — القراءة في `Qa008Content`: BOM ما بيخليش سطر العنوان محتوى،
+     * والفاصلة والجذر الجديد جوّه التنصيص ما بيقصّوش النص، وأي سطر بلا مصدر بيتشال.
+     */
+    fun contentResult(c: Context, name: String, itemId: String = ""): Qa008Content.Result {
         val raw = try {
             val f = java.io.File(c.filesDir, name + ".csv")
             if (f.exists()) f.readText(Charsets.UTF_8)
             else c.assets.open(name + ".csv").bufferedReader(Charsets.UTF_8).use { it.readText() }
         } catch (e: Throwable) { "" }
-        if (raw.isBlank()) return emptyList()
-        val out = ArrayList<Row>()
-        raw.split('\n').forEach { line ->
-            val t = line.trim()
-            if (t.isEmpty() || t.startsWith("#")) return@forEach
-            val f = csvFields(t)
-            if (f.size < 4) return@forEach
-            if (f[0].equals("item_id", true)) return@forEach
-            if (f[3].isBlank()) return@forEach
-            out.add(Row(f[0], f[1], f[2], f[3], if (f.size > 4) f[4] else "", if (f.size > 5) f[5] else ""))
-        }
-        return out
+        return Qa008Content.parse(raw, itemId)
     }
+
+    fun content(c: Context, name: String): List<Row> =
+        contentResult(c, name).rows.map { Row(it.itemId, it.key, it.text, it.source, it.grade, it.note) }
 
     fun contentOf(c: Context, name: String, key: String): List<Row> = content(c, name).filter { it.key == key }
 

@@ -410,6 +410,10 @@ class Quran466 : Fragment() {
     private lateinit var col: LinearLayout
     private var note = ""
     private var grid: Array<Array<Char>>? = null
+    // ٢٣ ديسمبر ٢٠٢٦ — الكلمات اللي اتركبت واللي ما اتركبتش: شبكة من غير قايمة كلمات
+    // بتخلي المستخدم يدوّر على إيه؟
+    private var placed: List<String> = emptyList()
+    private var skipped: List<String> = emptyList()
 
     private fun reload() {
         val c = requireContext(); col.removeAllViews()
@@ -437,7 +441,12 @@ class Quran466 : Fragment() {
         val g = Q.section(c, col, "الكلمة المخفية", "شبكة بحث", "▦")
         B4.button(c, "ولّد شبكة", false) {
             if (ws.isEmpty()) { note = "محتاج كلمات أولًا"; reload() }
-            else { grid = Qa466.grid(ws, 8, System.currentTimeMillis()); note = "اتولّدت شبكة 8×8"; reload() }
+            else {
+                val pz = Qa466Puzzle.build(ws, 8, System.currentTimeMillis())
+                grid = pz.grid; placed = pz.placed; skipped = pz.skipped
+                note = "شبكة 8×8 · اتركبت " + pz.placed.size + " كلمة"
+                reload()
+            }
         }.let { g.addView(it) }
         val gr = grid
         if (gr != null) {
@@ -450,6 +459,8 @@ class Quran466 : Fragment() {
                 g.addView(r)
             }
             Q.note(c, g, "الحروف الزايدة عشوائية بمولّد بذرة — نفس البذرة بتدي نفس الشبكة.")
+            if (placed.isNotEmpty()) Q.note(c, g, "الكلمات المخفية: " + placed.joinToString(" · "))
+            if (skipped.isNotEmpty()) Q.note(c, g, "ما اتركبتش (أطول من الشبكة أو مش لاقية مكان): " + skipped.joinToString(" · "))
         }
 
         val m = Q.section(c, col, "متاهة الأسماء", "محتاجة قائمة بمصدر", "◈")
