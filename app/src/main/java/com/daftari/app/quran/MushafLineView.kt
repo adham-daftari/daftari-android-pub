@@ -727,6 +727,8 @@ class MushafLineView(ctx: Context) : View(ctx) {
     }
 
     companion object {
+        /** مدة الضغطة المطوّلة (QURAN-03) — قرار الوالد: ٤٠٠ مللي. */
+        const val LONG_PRESS_MS = 400L
         /**
          * عرض السطر عند قيمة `SCLX` معيّنة — للبحث الثنائي في الـfit.
          * بيرجّع الـpaint لحالته قبل القياس، عشان القياس اللي بعده يبقى على الوضع الطبيعي.
@@ -768,11 +770,6 @@ class MushafLineView(ctx: Context) : View(ctx) {
             }
             return w
         }
-    }
-
-    companion object {
-        /** مدة الضغطة المطوّلة — قرار الوالد: ٤٠٠ مللي. */
-        const val LONG_PRESS_MS = 400L
     }
 
 }
