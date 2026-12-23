@@ -17,7 +17,7 @@ adb shell settings put system screen_off_timeout 600000 >/dev/null 2>&1 || true
 adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
 
 # الباب اللي فيه أكتر أذكار لها مقاطع — من فهرس الأصوات جوه الحزمة نفسها
-read -r BAB CLIPPED <<EOF2
+IFS=$'\t' read -r BAB CLIPPED <<EOF2
 $(python3 - <<'PY'
 import json,zipfile,glob
 apk=sorted(glob.glob('apk/*.apk'))[0]
@@ -36,7 +36,7 @@ best=None
 for g in adh.get('groups',[]):
     n=sum(1 for e in g.get('entries',[]) if e.get('id') in ids)
     if n and (best is None or n>best[0]): best=(n,g['name'].replace('\n',' '))
-print((best[1] if best else 'NA'), best[0] if best else 0)
+print((best[1] if best else 'NA') + "\t" + str(best[0] if best else 0))
 PY
 )
 EOF2

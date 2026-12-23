@@ -129,6 +129,23 @@ for route in $LIST; do
   # `lib2-BooksN:20.png`، و`upload-artifact` بيرفض النقطتين (قيد أنظمة الملفات)،
   # فالجوب فشل بعد ما الصور اتصوّرت. الاسم بيتنضّف، والمسار الأصلي بيفضل في الـVERDICT.
   SAFE=$(printf '%s' "$route" | tr ':' '-')
+  # ٢٣ ديسمبر ٢٠٢٦ — **القارئ بيفتح على «الفهرس لسه ما بدأش» في أول ١٠ ثواني.**
+  # `LibraryBoot` بيبني فهرس ٦٦ ألف سجل في الخلفية، و`LibBook:` بيفتح القارئ مباشرة.
+  # اللقطة كانت بتاخد لحظة البناء فتسجّل شاشة فاضية. بنستنى لحد ١٨٠ ثانية وبنصوّر
+  # أول ما الشجرة تتغيّر، وبنحفظ اللوج (`READER_STATE`/`READER_ID`) عشان الحالة تبان بالحرف.
+  if [ "${route#LibBook:}" != "$route" ]; then
+    for k in $(seq 0 17); do
+      dump_ui "$OUT/$TAG-$SAFE-poll$k.xml"
+      T=$(texts_of "$OUT/$TAG-$SAFE-poll$k.xml")
+      echo "READER_POLL k=$k texts=$(printf '%s' "$T" | cut -c1-160)"
+      case "$T" in
+        *"لسه ما بدأش"*|*"بيتبني"*|*"استنى لحظة"*) sleep 10; continue;;
+      esac
+      echo "READER_READY k=$k"
+      break
+    done
+  fi
+  adb logcat -d 2>/dev/null | grep -E 'READER_STATE|READER_ID|READER_TITLE|DAFTARI_SOUND|LibraryBoot' | tail -20 > "$OUT/$TAG-$SAFE-log.txt"
   adb exec-out screencap -p > "$OUT/$TAG-$SAFE.png"
   dump_ui "$OUT/$TAG-$SAFE.xml"
   TXT=$(texts_of "$OUT/$TAG-$SAFE.xml")
