@@ -9,6 +9,7 @@ import android.graphics.Typeface
 import android.text.TextPaint
 import android.view.View
 import com.daftari.app.R
+import com.daftari.app.build.quran.Qa003Select
 
 /**
  * سطر مصحف مضبوط على عرض المساحة.
@@ -65,6 +66,25 @@ class MushafLineView(ctx: Context) : View(ctx) {
 
     /** ٢٢ ديسمبر ٢٠٢٦ — ترتيب السطر في الصفحة، للّوج. */
     var lineIndex = 0
+
+    /**
+     * ٢٣ ديسمبر ٢٠٢٦ — QURAN-03: **ضغطة مطوّلة على كلمة**. الـView هو اللي بيعرف
+     * الكلمة اللي تحت الإصبع (هندسته من الرسم نفسه)، والمستدعي هو اللي بيعرف الآية
+     * والسورة (بيانات الصفحة عنده). فالـView بيبلّغ `(line, wordIndex)` وبس.
+     * `null` = مفيش تحديد (زي شاشة مقاسات الوردة) — اللمس بيروح للأب زي الأول.
+     */
+    var onWordLongPress: ((line: Int, wordIndex: Int) -> Unit)? = null
+
+    // ٢٣ ديسمبر ٢٠٢٦ — هندسة آخر رسم، للضغط. مش حساب تاني: نفس `drawn` و`start`
+    // و`squeeze` اللي `onDraw` رسم بيهم، فالكلمة اللي تحت الإصبع هي اللي اترسمت.
+    private var hitWidths = FloatArray(0)
+    private var hitStart = 0f
+    private var hitTotal = 0f
+    private var hitScale = 1f
+    private var downX = 0f
+    private var downY = 0f
+    private var downAt = 0L
+    private var moved = false
 
     /**
      * ٢١ ديسمبر ٢٠٢٦ — **مقفول بقرار صاحب التطبيق** («المصحف مش بيفرش»). الكود القديم
@@ -412,6 +432,11 @@ class MushafLineView(ctx: Context) : View(ctx) {
         if (n == 1) {
             val ww = wordWidth(words[0])
             canvas.drawText(words[0], (avail - ww) / 2f, baseline, paint)
+            // ٢٣ ديسمبر ٢٠٢٦ — سطر كلمة واحدة بيتوسّط، فمداه للضغط هو مكانه المرسوم.
+            hitWidths = floatArrayOf(ww)
+            hitStart = (avail + ww) / 2f
+            hitTotal = ww
+            hitScale = 1f
             return
         }
 
@@ -523,6 +548,62 @@ class MushafLineView(ctx: Context) : View(ctx) {
         android.util.Log.i("DAFTARI", "DAFTARI_DRAWN page=" + page + " line=" + lineIndex +
             " actual_w=" + Math.round(drawnW) + " actual_left=" + Math.round(start - drawnW) +
             " avail_w=" + Math.round(avail) + " over=" + Math.round(drawnW - avail))
+        // ٢٣ ديسمبر ٢٠٢٦ — مدى كل كلمة للضغط: عرضها + المسافة اللي بعدها، فالمجموع
+        // = `natural` بالظبط (مفيش فجوة بين كلمتين ومفيش تراكب). الفهرس هنا هو نفس
+        // فهرس `words` لأن `stretchWithKashida` بترجّع نفس العدد (كشايد جوّه الكلمات).
+        hitWidths = FloatArray(drawn.size)
+        for (i in drawn.indices) hitWidths[i] = wordWidth(drawn[i]) + (if (i < drawn.size - 1) gap else 0f)
+        hitStart = start
+        hitTotal = natural
+        hitScale = squeeze
+    }
+
+    /**
+     * ٢٣ ديسمبر ٢٠٢٦ — رقم الكلمة تحت الإحداثي `x` (بإحداثيات الـView)، أو `-1`.
+     * الخط عربي: الكلمة الأولى على أقصى اليمين، والقسمة من اليمين (`Qa003Select.wordAt`).
+     * لو السطر اتضغط بـ`textScaleX`، الإحداثي بيرجع لفضاء ما قبل الضغط الأول.
+     */
+    private fun wordIndexAt(x: Float): Int {
+        if (hitWidths.isEmpty() || hitTotal <= 0f) return -1
+        val xPre = if (hitScale != 1f) hitStart + (x - hitStart) / hitScale else x
+        val xLocal = xPre - (hitStart - hitTotal)
+        return Qa003Select.wordAt(xLocal, hitWidths, hitTotal)
+    }
+
+    /**
+     * ٢٣ ديسمبر ٢٠٢٦ — **الضغط المطوّل: ٤٠٠ مللي بإصبع شبه ثابت.** الحركة بتلغي
+     * التحديد (السحب للصفحة التالية مش ضغطة)، واللمس بيرجع `true` عشان الـView
+     * يستقبل `ACTION_UP`. الأب (`HorizontalScrollView`/البيجر) بيسحب عادي لأنه
+     * بياخد الحدث بالـintercept بعد الـslop.
+     */
+    override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
+        val cb = onWordLongPress ?: return super.onTouchEvent(e)
+        val slop = android.view.ViewConfiguration.get(context).scaledTouchSlop.toFloat()
+        when (e.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> {
+                downX = e.x; downY = e.y
+                downAt = android.os.SystemClock.uptimeMillis(); moved = false
+                return true
+            }
+            android.view.MotionEvent.ACTION_MOVE -> {
+                if (Math.abs(e.x - downX) > slop || Math.abs(e.y - downY) > slop) moved = true
+                return true
+            }
+            android.view.MotionEvent.ACTION_UP -> {
+                val held = android.os.SystemClock.uptimeMillis() - downAt
+                if (!moved && held >= LONG_PRESS_MS) {
+                    val i = wordIndexAt(e.x)
+                    android.util.Log.e("DAFTARI_SELECT", "page=" + page + " line=" + lineIndex +
+                        " word=" + i + " words=" + hitWidths.size + " held_ms=" + held +
+                        " x=" + Math.round(e.x) + " start=" + Math.round(hitStart) +
+                        " total=" + Math.round(hitTotal))
+                    if (i >= 0) cb(lineIndex, i)
+                }
+                return true
+            }
+            android.view.MotionEvent.ACTION_CANCEL -> return true
+        }
+        return super.onTouchEvent(e)
     }
 
     /** حروف ما بتتوصلش باللي بعدها — الكشيدة بعدها بتكسر الكلمة. */
@@ -688,4 +769,10 @@ class MushafLineView(ctx: Context) : View(ctx) {
             return w
         }
     }
+
+    companion object {
+        /** مدة الضغطة المطوّلة — قرار الوالد: ٤٠٠ مللي. */
+        const val LONG_PRESS_MS = 400L
+    }
+
 }

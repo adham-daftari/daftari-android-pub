@@ -445,6 +445,96 @@ class MushafFragment : Fragment() {
         for (i in starts.indices) { val st = starts[i]; if (st.first < sura || (st.first == sura && st.second <= ayah)) p = i + 1 else break }
         return p
     }
+    /**
+     * ٢٣ ديسمبر ٢٠٢٦ — QURAN-03: **رقم الآية لكل كلمة في الصفحة المعروضة.**
+     *
+     * المصحف بيحط علامة نهاية الآية جوّه الكلمة نفسها (`U+06DD` + أرقام هندية)،
+     * فالكلمة اللي بعد آخر علامة بتخص الآية اللي بعدها. الصفحة بتبدأ في وسط آية
+     * (`starts[page-1].second`)، فالكلمات اللي قبل أول علامة بتخص آية بداية الصفحة —
+     * من غير ده أول آية في كل صفحة كانت هتطلع «مش آية» ومفيش اقتباس منها.
+     */
+    private fun pageAyahs(lines: List<List<String>>): List<List<Int>> {
+        val out = ArrayList<List<Int>>(lines.size)
+        var cur = starts.getOrNull(page - 1)?.second ?: 0
+        for (l in lines) {
+            val row = ArrayList<Int>(l.size)
+            for (w in l) {
+                val n = ayaOfMarker(w)
+                if (n > 0) cur = n
+                row.add(cur)
+            }
+            out.add(row)
+        }
+        return out
+    }
+
+    /** رقم الآية اللي الكلمة بتقفلها (`U+06DD` + أرقام هندية)، أو ٠ لو مش علامة نهاية. */
+    private fun ayaOfMarker(w: String): Int {
+        val i = w.lastIndexOf('\u06DD')
+        if (i < 0) return 0
+        var n = 0
+        for (k in i + 1 until w.length) {
+            val d = w[k]
+            if (d < '\u0660' || d > '\u0669') break
+            n = n * 10 + (d - '\u0660')
+        }
+        return n
+    }
+
+    /**
+     * ٢٣ ديسمبر ٢٠٢٦ — سورة الكلمة: بتبدأ بسورة الصفحة (`starts`)، وبتزيد سورة كل ما
+     * علامة نهاية ترجع لـ١ **بعد** أول علامة في الصفحة (الصفحة اللي فيها آخر سورة
+     * وأول اللي بعدها). الحساب بيتوقف **قبل** الكلمة المختارة، عشان كلمة آخر آية ١
+     * تفضل في سورتها مش في اللي بعدها.
+     */
+    private fun suraAt(lines: List<List<String>>, line: Int, index: Int): Int {
+        var sura = starts.getOrNull(page - 1)?.first ?: 1
+        var sawMarker = false
+        outer@ for (l in 0..line) {
+            val words = lines.getOrNull(l) ?: break
+            for (i in words.indices) {
+                if (l == line && i == index) break@outer
+                val n = ayaOfMarker(words[i])
+                if (n > 0) {
+                    if (sawMarker && n == 1 && sura < 114) sura++
+                    sawMarker = true
+                }
+            }
+        }
+        return sura
+    }
+
+    /**
+     * ٢٣ ديسمبر ٢٠٢٦ — QURAN-03: الضغطة المطوّلة بتحفظ الآية كاقتباس، وبتحكي للمستخدم
+     * بالحرف اللي حصل. الكلمة اللي مش آية (علامة/زخرفة) = مفيش اقتباس ورسالة تقول كده،
+     * مش حفظ صامت لنص فاضي.
+     */
+    private fun pickWord(lines: List<List<String>>, line: Int, index: Int) {
+        try {
+            val ayahs = pageAyahs(lines)
+            val aya = com.daftari.app.build.quran.Qa003Select.ayaAt(ayahs, line, index)
+            if (aya == null || aya < 1) {
+                android.util.Log.e("DAFTARI_SELECT", "page=" + page + " line=" + line + " word=" + index + " aya=none")
+                Toast.makeText(requireContext(), "الكلمة دي مش آية — مفيش اقتباس منها.", Toast.LENGTH_SHORT).show()
+                return
+            }
+            val text = com.daftari.app.build.quran.Qa003Select.ayaText(lines, ayahs, aya)
+            if (text.isBlank()) {
+                android.util.Log.e("DAFTARI_SELECT", "page=" + page + " line=" + line + " aya=" + aya + " text=empty")
+                Toast.makeText(requireContext(), "نص الآية مش موجود في الصفحة.", Toast.LENGTH_SHORT).show()
+                return
+            }
+            val sura = suraAt(lines, line, index)
+            com.daftari.app.build.quran.Q3Quote.save(requireContext(), text, sura, aya, "")
+            android.util.Log.e("DAFTARI_SELECT", "page=" + page + " line=" + line + " word=" + index +
+                " aya=" + aya + " sura=" + sura + " chars=" + text.length + " saved=1")
+            Toast.makeText(requireContext(),
+                "اتحفظ اقتباس: " + com.daftari.app.build.quran.Qa003Select.ref(sura, aya), Toast.LENGTH_SHORT).show()
+        } catch (e: Throwable) {
+            CrashGuard.log(e)
+        }
+    }
+
     private fun showMarks() {
         val l = AyahMarks.list(requireContext())
         if (l.isEmpty()) { android.widget.Toast.makeText(requireContext(), "لا توجد علامات بعد. اضغط أي آية ثم «علّم هذه الآية للمراجعة».", android.widget.Toast.LENGTH_LONG).show(); return }
@@ -871,6 +961,9 @@ class MushafFragment : Fragment() {
             // بدل ما يخمّن أي سطر في اللوج يخص أي شاشة.
             lv.page = page
             lv.lineIndex = idx
+            // ٢٣ ديسمبر ٢٠٢٦ — QURAN-03: ضغطة مطوّلة على كلمة → آية → نص → اقتباس.
+            // الـView بيبلّغ (سطر العرض، رقم الكلمة)؛ البيانات (الآية/السورة) من الصفحة هنا.
+            lv.onWordLongPress = { line, wi -> pickWord(display, line, wi) }
             // ٢٠ ديسمبر ٢٠٢٦ — التمديد بين الكلمات بس في الوضعين (شوف allowKashida):
             // الكشيدة جوه الكلمة بتتقري كأن الحروف اتفصلت، والقياس ورّى العيب في
             // الطولي والعرض الاتنين مش في الافتراش بس.
