@@ -49,6 +49,38 @@ run_one() {
 # `surah=108 from=2` وعدّت، و«من الآية ٢» للمستخدم اللي بدأ من الآية ١ غلط في الصلاة.
 run_one kawthar kawthar.wav "POSITION surah=108 from=1"
 run_one ikhlas ikhlas.wav "POSITION surah=112 from=1"
+# ٢٣ ديسمبر ٢٠٢٦ — **فرع «المحرك جاهز» على الشاشات.** الـprobe بيثبّت الموديل قبل
+# ما يشغّل المحرك، فالشاشتين لازم يقولوا الحقيقة الجديدة: `TasmeeScreen` يقول جاهز
+# ويطلّع طريق للشاشة الصوتية، و`TasmeeVoiceScreen` يقول جاهز وتطلّع زرار «ابدأ التسميع».
+# من غير كده الفرع ده مايتشافش غير على تليفون صاحب المشروع.
+shot_route() {
+  local route="$1"
+  adb shell am force-stop $PKG
+  adb shell am start -n $PKG/.MainActivity --es route "$route" >/dev/null 2>&1
+  sleep 6
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml "$OUT/$route.xml" >/dev/null 2>&1
+  adb exec-out screencap -p > "$OUT/$route.png" 2>/dev/null
+  grep -o 'text="[^"]*"' "$OUT/$route.xml" 2>/dev/null | sed 's/text="//;s/"$//' > "$OUT/$route.txt"
+  echo "---- $route"
+  cat "$OUT/$route.txt"
+}
+want_in() {
+  local route="$1" needle="$2"
+  if grep -q "$needle" "$OUT/$route.txt" 2>/dev/null; then
+    echo "SCREEN_$route=PASS [$needle]"
+  else
+    echo "SCREEN_$route=FAIL مش لاقي [$needle]"
+    FAILED=1
+  fi
+}
+shot_route TasmeeScreen
+want_in TasmeeScreen "محرّك الصوت جاهز"
+want_in TasmeeScreen "افتح «سمّع بالصوت»"
+shot_route TasmeeVoiceScreen
+want_in TasmeeVoiceScreen "المحرك جاهز"
+want_in TasmeeVoiceScreen "ابدأ التسميع"
+
 if [ "$FAILED" -eq 0 ]; then echo "TASMEE_PROBE=PASS"; exit 0; fi
 echo "TASMEE_PROBE=FAIL"
 exit 1
