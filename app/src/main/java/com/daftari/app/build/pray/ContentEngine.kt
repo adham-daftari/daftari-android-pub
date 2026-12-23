@@ -151,7 +151,11 @@ object Content {
         android.util.Log.d("DaftariContent", "empty: asset=" + asset + " what=" + what)
         val c = B2.card(ctx, 12, 12, 14)
         col.addView(c)
-        c.addView(B2.t(ctx, "المحتوى محتاج مصدر", 14f, 0xFF9B2C2C.toInt(), bold = true))
+        // ٢٣ ديسمبر ٢٠٢٦ — **رسالة واحدة للفراغ، بالكلمات اللي طلبها صاحب التطبيق.**
+        // «المحتوى محتاج مصدر» كانت بتتكلم بلغة داخلية، واللي بيشوفها مستخدم فاتح شاشة
+        // فاضية مش عارف يعني إيه «مصدر». النص اللي بيتعرض بقى «مش متاح في النسخة دي»،
+        // والسبب التفصيلي فضل في السطر اللي تحته مش اتشال.
+        c.addView(B2.t(ctx, "مش متاح في النسخة دي", 14f, 0xFF9B2C2C.toInt(), bold = true))
         c.addView(B2.t(ctx, what + " مش منشور، لأن مفيش نص مدقَّق بمصدره.", 11.5f, B2.INK).apply {
             setPadding(0, B2.dp(ctx, 4), 0, 0)
         })
