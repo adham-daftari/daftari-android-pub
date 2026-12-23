@@ -30,8 +30,10 @@ class SabhaWeekLettersTest {
         DayOfWeek.FRIDAY to "ج",
     )
 
+    private fun log() = SabhaLog(ApplicationProvider.getApplicationContext())
+
     @Test fun todayLetterMatchesTheRealWeekday() {
-        val week = SabhaLog.week()
+        val week = log().week()
         assertEquals("أسبوع السبحة لازم ٧ أيام", 7, week.size)
         val today = LocalDate.now()
         val last = week.last()
@@ -43,7 +45,7 @@ class SabhaWeekLettersTest {
     }
 
     @Test fun allSevenLettersFollowTheWeekOrder() {
-        val week = SabhaLog.week()
+        val week = log().week()
         val today = LocalDate.now()
         for ((i, cell) in week.withIndex()) {
             val d = today.minusDays((6 - i).toLong())
