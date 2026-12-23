@@ -1,0 +1,3 @@
+route,file,status,note
+TasmeeScreen,app/src/main/java/com/daftari/app/tasmee/TasmeeScreen.kt,ok,TEXTS=[تسميع يدوي | إنت اللي بتقرأ وإنت اللي بتعلّم على الكلمة اللي شكّيت فيها. التطبيق مش بيسمعك. | سورة الإخلاص · الآية 1 | قبل ما تبدأ — حدود التتبع | حدود المحاذاة | · المحاذاة على مستوى الكلمة: ب
+TasmeeVoiceScreen,app/src/main/java/com/daftari/app/tasmee/TasmeeVoiceScreen.kt,ok,TEXTS=[سمّع بالصوت | اقرا والتطبيق يسمعك ويقولك إنت عند أنهي آية. الميك بيتفتح لما تضغط «ابدأ التسميع»، وبيقفل لما تسيب الشاشة. | المحرك مش جاهز | محرّك التسميع بيتنزّل مرة واحدة أول استخدام، وبعدها ب
