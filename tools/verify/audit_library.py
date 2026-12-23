@@ -62,6 +62,28 @@ def audit_file(path):
                                   or PAGE.search(t) or AUTO.search(t) or SECTION.search(t)
                                   or TILDE.search(t))]
     latin = [t for t in recs if LATIN_WORD.search(t)]
+    # ٢٣ ديسمبر ٢٠٢٦ — **«قوس مفتوح» مش دايمًا قص.** في المغني العنوان الكامل بيفتح
+    # اقتباس «مسألة؛ قال: (…» وبيقفل بعد فقرات، فعدّاد الأقواس الخام بيعاقب العنوان
+    # الكامل. المقياس اللي بيفرق: قوس مفتوح **وطول العنوان ≤ ٦٦** = مقطوع عند سقف ٦٣.
+    # ده العمود اللي البوابة بتحكم بيه.
+    chapters = []
+    for line in open(path, encoding="utf-8"):
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            r = json.loads(line)
+        except Exception:
+            continue
+        ch = r.get("chapter")
+        if not ch:
+            continue
+        for t in (ch if isinstance(ch, list) else [ch]):
+            if isinstance(t, str) and t.strip():
+                chapters.append(t.strip())
+    trunc = sum(1 for t in chapters
+                if (t.count("(") + t.count("[") + t.count("«")) > (t.count(")") + t.count("]") + t.count("»"))
+                and len(t) <= 66)
     chars = sum(len(t) for t in recs)
     repl = sum(t.count("\ufffd") for t in recs)
     hindi = sum(len(HINDI.findall(t)) for t in recs)
@@ -69,6 +91,7 @@ def audit_file(path):
         "file": os.path.basename(path),
         "records": len(recs),
         "chars": chars,
+        "trunc": trunc,
         "empty": len(empty),
         "short": len(short),
         "dirty": len(dirty),
@@ -83,7 +106,7 @@ def audit_file(path):
     }
 
 
-GUARD_COLUMNS = ("empty", "short", "dirty", "latin", "replacement_char", "bad_json")
+GUARD_COLUMNS = ("empty", "short", "dirty", "latin", "replacement_char", "bad_json", "trunc")
 
 
 def guard(d):

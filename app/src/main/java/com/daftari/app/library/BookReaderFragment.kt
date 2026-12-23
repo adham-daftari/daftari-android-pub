@@ -41,6 +41,8 @@ class BookReaderFragment : Fragment() {
     private var loading = false
     private var done = false
     private var lastChapter = ""
+    // ٢٣ ديسمبر ٢٠٢٦ — العدد الكلي في وضع القراية المباشرة: عدد أسطر ملف الكتاب نفسه.
+    private var directTotal = 0
 
     private lateinit var col: LinearLayout
     private lateinit var sv: ScrollView
@@ -160,7 +162,9 @@ class BookReaderFragment : Fragment() {
                 if (n2 > 0) { android.util.Log.i("READER_ID", "mapped " + bookId + " -> " + alt + " records=" + n2); bookId = alt; total = n2 }
             }
         }
-        if (total == 0) android.util.Log.i("READER_ID", "not_indexed bookId=" + bookId + " title=" + bookTitle)
+        if (total == 0) android.util.Log.i("READER_ID", "not_indexed bookId=" + bookId + " title=" + bookTitle +
+            " index_built=" + (try { if (store?.isBuilt() == true) 1 else 0 } catch (e: Throwable) { -1 }) +
+            " boot=" + LibraryBoot.state.javaClass.simpleName)
         // ٢٠٢٦/١٢/٢٠ — اللوج بيقول **اسم الكتاب اللي اتفتح فعلًا** مش المعرّف بس.
         android.util.Log.i("READER_TITLE", "bookId=" + bookId + " title=" + bookTitle + " total=" + total)
         // الموضع: من الـarguments لو جاي من نتيجة بحث، وإلا المحفوظ.
@@ -188,6 +192,25 @@ class BookReaderFragment : Fragment() {
                 total = -1
                 if (bookTitle.isBlank() || bookTitle == bookId) bookTitle = cb.title
                 android.util.Log.i("READER_DIRECT", "bookId=" + bookId + " file=" + cb.file + " title=" + bookTitle)
+                // ٢٣ ديسمبر ٢٠٢٦ — **العدّاد كان بيقول الموضع بس، مش «٤٠ / ٣١٢٠».** في الوضع
+                // المباشر `bookRecordCount` بيرجّع صفر (الفهرس لسه بيتبني)، والصفر الكاذب
+                // مرفوض. فالعدد الكلي = عدد أسطر الملف، بيتعدّ مرة واحدة في الخلفية.
+                val f = cb.file
+                Thread({
+                    val n = try {
+                        requireContext().assets.open("library/books/" + f)
+                            .bufferedReader(Charsets.UTF_8).use { r ->
+                                var c = 0
+                                while (r.readLine() != null) c++
+                                c
+                            }
+                    } catch (e: Throwable) { CrashGuard.log(e); 0 }
+                    directTotal = n
+                    android.util.Log.i("READER_DIRECT_TOTAL", "bookId=" + bookId + " file=" + f + " lines=" + n)
+                    try {
+                        activity?.runOnUiThread { try { updatePos() } catch (e: Throwable) { CrashGuard.log(e) } }
+                    } catch (e: Throwable) { CrashGuard.log(e) }
+                }, "reader-lines").start()
             }
         }
         // ٢٣ ديسمبر ٢٠٢٦ — **الكتاب اللي بيتفتح على طول كان بيقول «الفهرس لسه ما بدأش» للأبد.**
@@ -435,7 +458,10 @@ class BookReaderFragment : Fragment() {
     private fun updatePos() {
         // «سجل ٤٠ من ٣١٢٠» — الرقم من قاعدة البيانات، مش من عدد المعروض.
         // الوضع المباشر: العدد الكلي مش معروف من غير الفهرس — بنقول الموضع بس.
-        posTv?.text = if (directMode) offset.toString() else offset.toString() + " / " + total.toString()
+        posTv?.text = if (directMode) {
+            // العدد الكلي من أسطر الملف لما يتعدّ، والموضع لوحده لحد ما يخلص العدّ.
+            if (directTotal > 0) offset.toString() + " / " + directTotal.toString() else offset.toString()
+        } else offset.toString() + " / " + total.toString()
     }
 
     // ------------------------------------------------------------------ الفهرس
