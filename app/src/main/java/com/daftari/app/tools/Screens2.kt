@@ -238,7 +238,9 @@ class KhushuScreen : ToolScreen() {
         act.window.attributes = act.window.attributes.also { it.screenBrightness = 0.01f }
         // مفيش شريط تنقّل سفلي بعد قرار المستخدم، فمش محتاج نخفيه وقت الخشوع
         running = true
-        val tv = TextView(ctx).apply { setBackgroundColor(Color.BLACK); setTextColor(AppColors.c_3a3a3a); textSize = 28f; gravity = Gravity.CENTER; text = com.daftari.app.U.digits(java.lang.String.format(java.util.Locale.ROOT, "%02d:00", min)) + "\nاضغط الشاشة للخروج"
+        // ٢٣ ديسمبر ٢٠٢٦ — النص كان `AppColors.c_3a3a3a` (رمادي 3A3A3A) وده لون برّه اللوحة:
+        // «التوكن مش تصريح مرور». على الشاشة السودة، الرمادي المعتمد هو `DesignTokens.MUTED` (A8B0C4).
+        val tv = TextView(ctx).apply { setBackgroundColor(Color.BLACK); setTextColor(com.daftari.app.ui.design.DesignTokens.MUTED); textSize = 28f; gravity = Gravity.CENTER; text = com.daftari.app.U.digits(java.lang.String.format(java.util.Locale.ROOT, "%02d:00", min)) + "\nاضغط الشاشة للخروج"
             isClickable = true; setOnClickListener { stop() } }
         black = tv
         (col.parent as? android.view.ViewGroup)?.let { it.removeAllViews(); it.addView(tv, android.view.ViewGroup.LayoutParams(-1, -1)) }
