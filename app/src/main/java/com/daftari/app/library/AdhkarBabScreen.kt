@@ -312,8 +312,11 @@ class AdhkarBabScreen : Fragment() {
                 val refsList = mapped?.refs.orEmpty()
                 val mappedType = mapped?.type ?: ""
                 if (refsList.isNotEmpty()) {
+                    // ٢٣ ديسمبر ٢٠٢٦ — **«؟» كانت غامضة.** المراجع شافها كأنها أيقونة ناقصة
+                    // (علامة استفهام لوحدها تحت سطر المصدر). هي في الحقيقة زرار بيفتح حوار
+                    // «مصدر الذكر». بقت مكتوبة بكلمتها: «المصدر».
                     srcRow.addView(TextView(ctx).apply {
-                        text = "؟"; textSize = 12f; gravity = Gravity.CENTER
+                        text = "المصدر"; textSize = 10f; gravity = Gravity.CENTER
                         setTextColor(ctx.resources.getColor(R.color.gold_text, null))
                         setPadding(dp(8), 0, 0, 0)
                         setOnClickListener {
@@ -454,7 +457,10 @@ class AdhkarBabScreen : Fragment() {
                 // لو الباب مش موجود في قايمة المصدر، مفيش معرّف نكتب بيه: مانكتبش مفتاح
                 // محدش بيقراه. (ده بالظبط اللي كان بيحصل قبل كده.)
                 if (gi < 0) return@forEachIndexed
-                if (prefs.getB("adh_counter", true)) card.addView(counter)
+                // ٢٣ ديسمبر ٢٠٢٦ — **«0» في آخر كل كارت كان بلا معنى.** العدّاد ده عدّاد
+                // ضغطات الذكر، ومكانه لما يكون للذكر عدد (cap > 1). الذكر اللي عدده مفتوح
+                // أو مرة واحدة كان بياخد «0» ثابت — رقم مش بيعبّر عن حاجة. بقى مايتعرضش.
+                if (prefs.getB("adh_counter", true) && cap > 1) card.addView(counter)
                 if (row.note.isNotBlank()) card.addView(TextView(ctx).apply {
                     text = row.note
                     textSize = 11f
