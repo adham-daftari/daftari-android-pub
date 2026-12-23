@@ -1,0 +1,99 @@
+package com.daftari.app
+
+import com.daftari.app.tasmee.SurahPosition
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/**
+ * قياس `SurahPosition` على **النص اللي المحرك طلعه فعلًا** من تسجيلات المستخدم.
+ *
+ * النصوص دي مش مكتوبة من عندنا: دي مخرجات `zipformer_p_arabic_v3.int8.onnx` على
+ * التسجيلات الخمسة (٢٣ ديسمبر ٢٠٢٦)، بحروفها المضاعفة و`ڇ` و`ۥ` زي ما طلعت.
+ * لو التطبيع أو التغطية اتغيّرت، الاختبار ده هو اللي هيقول.
+ *
+ * اللي مش مقيس هنا: دقة الصوت نفسه (مفيش نموذج في بيئة الاختبار) — بس اللي **مقيس**
+ * إن نفس النص الخام بيوصل لنفس الآيات.
+ */
+class SurahPositionTest {
+
+    private val kawthar = listOf(
+        "إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ",
+        "فَصَلِّ لِرَبِّكَ وَانْحَرْ",
+        "إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ"
+    )
+    private val asr = listOf(
+        "وَالْعَصْرِ",
+        "إِنَّ الْإِنسَانَ لَفِي خُسْرٍ",
+        "إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ"
+    )
+    private val ikhlas = listOf(
+        "قُلْ هُوَ اللَّهُ أَحَدٌ",
+        "اللَّهُ الصَّمَدُ",
+        "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+        "وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ"
+    )
+
+    private fun ayahsOf(sura: Int): List<String> = when (sura) {
+        108 -> kawthar
+        103 -> asr
+        112 -> ikhlas
+        else -> emptyList()
+    }
+
+    // النص الخام زي ما طلع من sherpa على تسجيل «الكوثر»
+    private val hypKawthar = "ءِننننَااطَينَااكَلكَوثَرفَصَللِۦۦلِرَببِكَوَنحَرءِننننَشَاانِءَكَهُوَلءَبڇتَر"
+    // «الإخلاص»
+    private val hypIkhlas = "قُلهُوَللَااهُءَحَدڇااهُصصَمَدڇلَميَلِدڇوَلَميُۥۥلَدڇوَلَميَكُللَهُۥۥكُفُوَنءَحَدڇ"
+    // «الكوثر + العصر» في تسجيل واحد (٣٤ ثانية)
+    private val hypBoth = "ءِننننَااااءَطَينَااكَلكَوثَرفَصَللِۦۦلِرَببِكَوَنحَرءِننننَشَاانِيَكَهُوَلءَبڇتَر" +
+        "وَلعَصرءِننننَلِںںںسَاانَلَفِۦۦخُسرءِننننَللَذِۦۦنَءَاامَنُۥۥوَعَمِلُصصَاالِحَااتِوَتَوَااصَوبِلحَققِوَتَوَااصَوبِصصَبڇر"
+
+    @Test
+    fun kawtharFromRealTranscript() {
+        val hit = SurahPosition.locate(hypKawthar, listOf(listOf(108), listOf(103), listOf(112)), ::ayahsOf)
+        assertNotNull("الكوثر: المحاذاة ما لقيتش آية", hit)
+        assertEquals(listOf(108), hit!!.unit)
+        assertEquals(1, hit.fromAyah)
+        assertEquals(3, hit.toAyah)
+    }
+
+    @Test
+    fun ikhlasFromRealTranscript() {
+        val hit = SurahPosition.locate(hypIkhlas, listOf(listOf(108), listOf(103), listOf(112)), ::ayahsOf)
+        assertNotNull("الإخلاص: المحاذاة ما لقيتش آية", hit)
+        assertEquals(listOf(112), hit!!.unit)
+        assertEquals(1, hit.fromAyah)
+        assertEquals(4, hit.toAyah)
+    }
+
+    @Test
+    fun twoSurahsInOneRecording() {
+        val hit = SurahPosition.locate(hypBoth, listOf(listOf(108), listOf(103), listOf(108, 103)), ::ayahsOf)
+        assertNotNull("الكوثر+العصر: المحاذاة ما لقيتش آية", hit)
+        assertEquals(listOf(108, 103), hit!!.unit)
+        assertEquals(1, hit.fromAyah)
+        assertEquals(6, hit.toAyah)
+    }
+
+    @Test
+    fun normalizationCollapsesEngineArtefacts() {
+        val n = SurahPosition.normalize("ءِننننَااطَينَااكَلكَوثَر")
+        // (١) مفيش حرف مكرر متتالي — `نننن` و`صص` بتاكل نسبة التشابه
+        for (i in 1 until n.length) assertTrue("حرف مكرر عند $i في $n", n[i] != n[i - 1])
+        // (٢) مفيش تشكيل ولا زخرفة ولا `ڇ` ولا أي حرف برّه [ء-ي]
+        for (c in n) {
+            assertTrue("حرف غريب $c في $n", c in '\u0621'..'\u064A')
+        }
+        assertTrue("`ڇ` لسه في $n", !n.contains('ڇ'))
+        // (٣) نفس الكلمة قبل وبعد التطبيع بتفضل قابلة للمطابقة
+        assertEquals(SurahPosition.normalize("الكوثر"), SurahPosition.normalize("الكَوثَر"))
+    }
+
+    @Test
+    fun emptyTranscriptGivesNothing() {
+        assertTrue(SurahPosition.locate("", listOf(listOf(108)), ::ayahsOf) == null)
+        assertTrue(SurahPosition.locate("   ", listOf(listOf(108)), ::ayahsOf) == null)
+    }
+}
