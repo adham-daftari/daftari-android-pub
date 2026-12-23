@@ -23,7 +23,10 @@ step() {
   echo "--- STEP $1 OK ---"
 }
 
-step adhan_screen 300
+# ٢٣ ديسمبر ٢٠٢٣ — **الفيديو آخر خطوة.** في الجولة اللي فاتت `adhan_screen` وقع لأن
+# `screenrecord` ماقالش ملف (`adb: error: failed to stat remote object '/sdcard/adhan.mp4'`)،
+# والجوب وقف قبل `adhan_audio_check` و`adhkar_sound_check` — فضاع الدليل المقيس بسبب
+# دليل مساعد. القياس الأول، والفيديو في الآخر.
 step adhan_audio_check 420
 step mushaf_selector_shots 300
 # ٢٣ ديسمبر ٢٠٢٦ — ضربت السقف: `STEP-TIMEOUT name=adhkar_source_shots seconds=300` وهي بتلف
@@ -34,3 +37,4 @@ step adhkar_sound_check 240
 # ٢٣ ديسمبر ٢٠٢٦ — ١٢ باب ≈ ١٠ دقايق، والسقف ٤٢٠ ثانية. ٦ أبواب ≈ ٥ دقايق: تخلص.
 export ADHKAR_GROUPS_LIMIT=6
 step adhkar_source_shots 420
+step adhan_screen 300

@@ -106,8 +106,20 @@ grep -E 'TOTAL|Native Heap|Dalvik Heap' "$OUT/meminfo-live.txt" 2>/dev/null | he
 echo "--- ذاكرة بعد ما قفلت ---"
 grep -E 'TOTAL PSS' "$OUT/meminfo-after.txt" 2>/dev/null | head -2 || true
 
+# ٢٣ ديسمبر ٢٠٢٦ — **إعادة محاولة واحدة.** `screenrecord` بيرجع ملف ناقص أو مفيش ملف
+# على الإيموليتور (اللوج: `failed to stat remote object '/sdcard/adhan.mp4'`). محاولة
+# تانية قبل الحكم، وبعدها الفشل يفضل فشل.
 if [ ! -s "$OUT/adhan.mp4" ]; then
-  echo "ADHAN_RECORD=FAILED — مفيش فيديو"
+  echo "ADHAN_RECORD=RETRY — مفيش فيديو في المحاولة الأولى"
+  adb shell rm -f /sdcard/adhan.mp4 >/dev/null 2>&1
+  adb shell screenrecord --time-limit 12 --bit-rate 6000000 /sdcard/adhan.mp4 >/dev/null 2>&1 &
+  REC2=$!
+  sleep 14
+  wait $REC2 2>/dev/null || true
+  adb pull /sdcard/adhan.mp4 "$OUT/adhan.mp4" 2>&1 | tail -2
+fi
+if [ ! -s "$OUT/adhan.mp4" ]; then
+  echo "ADHAN_RECORD=FAILED — مفيش فيديو بعد محاولتين"
   exit 1
 fi
 SIZE=$(stat -c%s "$OUT/adhan.mp4")
