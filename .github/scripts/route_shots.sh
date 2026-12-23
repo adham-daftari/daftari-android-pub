@@ -230,6 +230,9 @@ for pr in $LIST; do
       break
     done
   fi
+  adb logcat -d 2>/dev/null | grep -E 'READER_STATE|READER_ID|READER_TITLE|READER_FIRST|READER_WINDOW|READER_EMPTY_WINDOW|READER_DIRECT|BODY_NAMES|LIBRARY_BOOT|DAFTARI_SOUND|DAFTARI_MUSHAF' | tail -20 > "$OUT/$NAME-log.txt"
+  adb exec-out screencap -p > "$OUT/$NAME.png"
+  dump_ui "$OUT/$NAME.xml" || true
   # ٢٣ ديسمبر ٢٠٢٦ — **التحقق على جهاز لـ`DhikrNightMushaf` محتاج دوس، مش فتح بس.**
   # الشاشة بتتقاس من الشجرة، لكن سطر `DAFTARI_MUSHAF page=` بيتكتب لما المستخدم يدوس
   # «افتح المصحف على الجزء». فبندوس على شريحة الجزء ٢ وبعدها الزر — الإحداثيات من نفس
@@ -242,9 +245,6 @@ for pr in $LIST; do
     if [ -n "$XY2" ]; then adb shell input tap $XY2; sleep 3; fi
     echo "DHIKR_TAP juz_xy=${XY:-none} open_xy=${XY2:-none}"
   fi
-  adb logcat -d 2>/dev/null | grep -E 'READER_STATE|READER_ID|READER_TITLE|READER_FIRST|READER_WINDOW|READER_EMPTY_WINDOW|READER_DIRECT|BODY_NAMES|LIBRARY_BOOT|DAFTARI_SOUND|DAFTARI_MUSHAF' | tail -20 > "$OUT/$NAME-log.txt"
-  adb exec-out screencap -p > "$OUT/$NAME.png"
-  dump_ui "$OUT/$NAME.xml" || true
   # ٢٣ ديسمبر ٢٠٢٦ — **الحكم من دليلين، مش من غياب ملف.** غياب الـxml أو لوج ٠ سطر
   # = `error` مش `empty` (`tools/verify/route_verdict.py`). اللقطة بتفضل في المخرجات
   # عشان «مفيش صورة من غير سطر»، والـCSV هو اللي بيقول الحالة الحقيقية.
