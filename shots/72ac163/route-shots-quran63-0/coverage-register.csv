@@ -1,0 +1,495 @@
+route,file,status,note
+AdhanSettingsFragment,app/src/main/java/com/daftari/app/prayer/AdhanSettingsFragment.kt,error,مفيش لقطة ولا VERDICT
+AdhkarFragment,app/src/main/java/com/daftari/app/library/Adhkar2Screen.kt,error,مفيش لقطة ولا VERDICT
+AdhkarSections,app/src/main/java/com/daftari/app/library/AdhkarSectionsScreen.kt,error,مفيش لقطة ولا VERDICT
+AdminFragment,app/src/main/java/com/daftari/app/ui/misc/AdminFragment.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0956
+B4CalcLive,,error,مفيش لقطة ولا VERDICT
+B4FamilyLive,,error,مفيش لقطة ولا VERDICT
+B4HijriLive,,error,مفيش لقطة ولا VERDICT
+B4InheritLive,,error,مفيش لقطة ولا VERDICT
+B4LocationLive,,error,مفيش لقطة ولا VERDICT
+B4NotifLive,,error,مفيش لقطة ولا VERDICT
+B4SabhaLive,,error,مفيش لقطة ولا VERDICT
+B4SuraIndexLive,,error,مفيش لقطة ولا VERDICT
+B4SuraReaderLive,,error,مفيش لقطة ولا VERDICT
+B4TimersLive,,error,مفيش لقطة ولا VERDICT
+B4ToolsHubLive,,error,مفيش لقطة ولا VERDICT
+B4ToolsSettingsLive,,error,مفيش لقطة ولا VERDICT
+B4ZakatLive,,error,مفيش لقطة ولا VERDICT
+CardsQuizScreen,app/src/main/java/com/daftari/app/library/CardsQuizScreen.kt,error,مفيش لقطة ولا VERDICT
+CardsScreen,,error,مفيش لقطة ولا VERDICT
+ChangelogScreen,,error,مفيش لقطة ولا VERDICT
+CitationScreen,app/src/main/java/com/daftari/app/library/CitationScreen.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0450
+ColorStudioScreen,app/src/main/java/com/daftari/app/tools/ColorStudioScreen.kt,error,مفيش لقطة ولا VERDICT
+CondolenceScreen,app/src/main/java/com/daftari/app/build/blk6/CondolenceScreen.kt,error,مفيش لقطة ولا VERDICT
+CorrectionsScreen,app/src/main/java/com/daftari/app/tools/CorrectionsScreen.kt,error,مفيش لقطة ولا VERDICT
+CourseFragment,app/src/main/java/com/daftari/app/course/CourseFragment.kt,error,مفيش لقطة ولا VERDICT
+CoverageScreen,app/src/main/java/com/daftari/app/tools/CoverageScreen.kt,error,مفيش لقطة ولا VERDICT
+DayFragment,app/src/main/java/com/daftari/app/ui/day/DayFragment.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0327
+DhikrBle,app/src/main/java/com/daftari/app/build/dhikr/DhikrBle.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0200
+DhikrBreathing,app/src/main/java/com/daftari/app/build/dhikr/DhikrBreathing.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0224
+DhikrCircle,app/src/main/java/com/daftari/app/build/dhikr/DhikrCircle.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0526
+DhikrHiddenSabha,app/src/main/java/com/daftari/app/build/dhikr/DhikrHiddenSabha.kt,error,مفيش لقطة ولا VERDICT
+DhikrItikaf,app/src/main/java/com/daftari/app/build/dhikr/DhikrItikaf.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0340
+DhikrLibrary,app/src/main/java/com/daftari/app/build/dhikr/DhikrLibrary.kt,error,مفيش لقطة ولا VERDICT
+DhikrModuleCard,app/src/main/java/com/daftari/app/build/dhikr/DhikrModuleCard.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0480
+DhikrNightMushaf,app/src/main/java/com/daftari/app/build/dhikr/DhikrNightMushaf.kt,error,مفيش لقطة ولا VERDICT
+DhikrNotifTypes,app/src/main/java/com/daftari/app/build/dhikr/DhikrNotifTypes.kt,error,مفيش لقطة ولا VERDICT
+DhikrOccasions,app/src/main/java/com/daftari/app/build/dhikr/DhikrOccasions.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0212
+DhikrQrPlaces,app/src/main/java/com/daftari/app/build/dhikr/DhikrQrPlaces.kt,error,مفيش لقطة ولا VERDICT
+DhikrTibb,app/src/main/java/com/daftari/app/build/dhikr/DhikrTibb.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0047
+DhikrTravel,app/src/main/java/com/daftari/app/build/dhikr/DhikrTravel.kt,error,مفيش لقطة ولا VERDICT
+DocsLibrary,app/src/main/java/com/daftari/app/build/blk6/DocsLibrary.kt,error,مفيش لقطة ولا VERDICT
+DownloadsCenter,app/src/main/java/com/daftari/app/build/blk6/DownloadsCenter.kt,error,مفيش لقطة ولا VERDICT
+F01KidsMode,app/src/main/java/com/daftari/app/blk2/family/F01KidsMode.kt,error,مفيش لقطة ولا VERDICT
+F03ChildLib,app/src/main/java/com/daftari/app/blk2/family/F03ChildLib.kt,error,مفيش لقطة ولا VERDICT
+F04TarbiyaLib,app/src/main/java/com/daftari/app/blk2/family/F04TarbiyaLib.kt,error,مفيش لقطة ولا VERDICT
+F05FamilyLib,app/src/main/java/com/daftari/app/blk2/family/F05FamilyLib.kt,error,مفيش لقطة ولا VERDICT
+F06Marriage,app/src/main/java/com/daftari/app/blk2/family/F06Marriage.kt,error,مفيش لقطة ولا VERDICT
+F07Parenting,app/src/main/java/com/daftari/app/blk2/family/F07Parenting.kt,error,مفيش لقطة ولا VERDICT
+F09Accessibility,app/src/main/java/com/daftari/app/blk2/family/F09Accessibility.kt,error,مفيش لقطة ولا VERDICT
+F11HomeMusalla,app/src/main/java/com/daftari/app/blk2/family/F11HomeMusalla.kt,error,مفيش لقطة ولا VERDICT
+F12Council,app/src/main/java/com/daftari/app/blk2/family/F12Council.kt,error,مفيش لقطة ولا VERDICT
+F13WeeklyAkhlaq,app/src/main/java/com/daftari/app/blk2/family/F13WeeklyAkhlaq.kt,error,مفيش لقطة ولا VERDICT
+F15Holiday,app/src/main/java/com/daftari/app/blk2/family/F15Holiday.kt,error,مفيش لقطة ولا VERDICT
+F19Rights,app/src/main/java/com/daftari/app/blk2/family/F19Rights.kt,error,مفيش لقطة ولا VERDICT
+F20AgePaths,app/src/main/java/com/daftari/app/blk2/family/F20AgePaths.kt,error,مفيش لقطة ولا VERDICT
+F21Questions,app/src/main/java/com/daftari/app/blk2/family/F21Questions.kt,error,مفيش لقطة ولا VERDICT
+F22Table,app/src/main/java/com/daftari/app/blk2/family/F22Table.kt,error,مفيش لقطة ولا VERDICT
+F23Neighbors,app/src/main/java/com/daftari/app/blk2/family/F23Neighbors.kt,error,مفيش لقطة ولا VERDICT
+F24Charter,app/src/main/java/com/daftari/app/blk2/family/F24Charter.kt,error,مفيش لقطة ولا VERDICT
+F25MemoryBox,app/src/main/java/com/daftari/app/blk2/family/F25MemoryBox.kt,error,مفيش لقطة ولا VERDICT
+F26Scheduled,app/src/main/java/com/daftari/app/blk2/family/F26Scheduled.kt,error,مفيش لقطة ولا VERDICT
+F27Gifts,app/src/main/java/com/daftari/app/blk2/family/F27Gifts.kt,error,مفيش لقطة ولا VERDICT
+F28Kinship,app/src/main/java/com/daftari/app/blk2/family/F28Kinship.kt,error,مفيش لقطة ولا VERDICT
+FamilyScreen,,error,مفيش لقطة ولا VERDICT
+FastScreen,,error,مفيش لقطة ولا VERDICT
+GalleryScreen,app/src/main/java/com/daftari/app/ui/design/GalleryScreen.kt,error,مفيش لقطة ولا VERDICT
+GreetScreen,,error,مفيش لقطة ولا VERDICT
+HadithIndexScreen,app/src/main/java/com/daftari/app/library/HadithIndexScreen.kt,error,مفيش لقطة ولا VERDICT
+HifzFragment,,error,مفيش لقطة ولا VERDICT
+HijriFragment,app/src/main/java/com/daftari/app/ui/misc/HijriFragment.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0212
+HistoryFragment,app/src/main/java/com/daftari/app/ui/history/HistoryFragment.kt,error,مفيش لقطة ولا VERDICT
+IllustrationsScreen,app/src/main/java/com/daftari/app/tools/IllustrationsScreen.kt,error,مفيش لقطة ولا VERDICT
+InheritScreen,,error,مفيش لقطة ولا VERDICT
+Itm0044,app/src/main/java/com/daftari/app/build/sys/Itm0044.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0044
+Itm0061,app/src/main/java/com/daftari/app/build/sys/Itm0061.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0061
+Itm0068,app/src/main/java/com/daftari/app/build/sys/Itm0068.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0068
+Itm0087,app/src/main/java/com/daftari/app/build/sys/Itm0087.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0087
+Itm0090,app/src/main/java/com/daftari/app/build/sys/Itm0090.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0090
+Itm0175,app/src/main/java/com/daftari/app/build/sys/Itm0175.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0175
+Itm0180,app/src/main/java/com/daftari/app/build/sys/Itm0180.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0180
+Itm0186,app/src/main/java/com/daftari/app/build/sys/Itm0186.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0186
+Itm0188,app/src/main/java/com/daftari/app/build/sys/Itm0188.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0188
+Itm0197,app/src/main/java/com/daftari/app/build/sys/Itm0197.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0197
+Itm0206,app/src/main/java/com/daftari/app/build/sys/Itm0206.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0206
+Itm0208,app/src/main/java/com/daftari/app/build/sys/Itm0208.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0208 ITM-0209
+Itm0209,app/src/main/java/com/daftari/app/build/sys/Itm0209.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0209
+Itm0216,app/src/main/java/com/daftari/app/build/sys/Itm0216.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0216
+Itm0217,app/src/main/java/com/daftari/app/build/sys/Itm0217.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0217
+Itm0230,app/src/main/java/com/daftari/app/build/sys/Itm0230.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0230
+Itm0232,app/src/main/java/com/daftari/app/build/sys/Itm0232.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0232
+Itm0238,app/src/main/java/com/daftari/app/build/sys/Itm0238.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0238
+Itm0247,app/src/main/java/com/daftari/app/build/sys/Itm0247.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0247
+Itm0249,app/src/main/java/com/daftari/app/build/sys/Itm0249.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0249
+Itm0251,app/src/main/java/com/daftari/app/build/sys/Itm0251.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0251
+Itm0279,app/src/main/java/com/daftari/app/build/sys/Itm0279.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0279
+Itm0283,app/src/main/java/com/daftari/app/build/sys/Itm0283.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0283
+Itm081,app/src/main/java/com/daftari/app/build/sys/Itm081.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0081
+Itm105,app/src/main/java/com/daftari/app/build/sys/Itm105.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0105
+Itm107,app/src/main/java/com/daftari/app/build/sys/Itm107.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0107
+Itm111,app/src/main/java/com/daftari/app/build/sys/Itm111.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0111
+Itm113,app/src/main/java/com/daftari/app/build/sys/Itm113.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0113
+Itm117,app/src/main/java/com/daftari/app/build/sys/Itm117.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0117
+Itm145,app/src/main/java/com/daftari/app/build/sys/Itm145.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0073 ITM-0145
+Itm158,app/src/main/java/com/daftari/app/build/sys/Itm158.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0158
+Itm182,app/src/main/java/com/daftari/app/build/sys/Itm182.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0182
+Itm203,app/src/main/java/com/daftari/app/build/sys/Itm203.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0203 ITM-0524
+Itm233,app/src/main/java/com/daftari/app/build/sys/Itm233.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0233
+Itm243,app/src/main/java/com/daftari/app/build/sys/Itm243.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0243
+Itm255,app/src/main/java/com/daftari/app/build/sys/Itm255.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0255
+Itm263,app/src/main/java/com/daftari/app/build/sys/Itm263.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0263
+Itm335,app/src/main/java/com/daftari/app/build/sys/Itm335.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0335
+Itm339,app/src/main/java/com/daftari/app/build/sys/Itm339.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0339
+Itm345,app/src/main/java/com/daftari/app/build/sys/Itm345.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0345
+Itm351,app/src/main/java/com/daftari/app/build/sys/Itm351.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0351
+Itm387,app/src/main/java/com/daftari/app/build/sys/Itm387.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0387
+Itm453,app/src/main/java/com/daftari/app/build/sys/Itm453.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0263 ITM-0453
+Itm465,app/src/main/java/com/daftari/app/build/sys/Itm465.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0465 ITM-0467
+Itm467,app/src/main/java/com/daftari/app/build/sys/Itm467.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0113 ITM-0467
+Itm472,app/src/main/java/com/daftari/app/build/sys/Itm472.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0472
+Itm490,app/src/main/java/com/daftari/app/build/sys/Itm490.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0387 ITM-0490
+Itm520,app/src/main/java/com/daftari/app/build/sys/Itm520.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0520
+Itm524,app/src/main/java/com/daftari/app/build/sys/Itm524.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0524
+Itm529,app/src/main/java/com/daftari/app/build/sys/Itm529.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0529
+Itm547,app/src/main/java/com/daftari/app/build/sys/Itm547.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0547
+Itm566,app/src/main/java/com/daftari/app/build/sys/Itm566.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0566
+Itm577,app/src/main/java/com/daftari/app/build/sys/Itm577.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0577
+Itm598,app/src/main/java/com/daftari/app/build/sys/Itm598.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0598
+Itm605,app/src/main/java/com/daftari/app/build/sys/Itm605.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0605
+Itm615,app/src/main/java/com/daftari/app/build/sys/Itm615.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0615
+Itm617,app/src/main/java/com/daftari/app/build/sys/Itm617.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0617
+Itm625,app/src/main/java/com/daftari/app/build/sys/Itm625.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0345 ITM-0625
+Itm73,app/src/main/java/com/daftari/app/build/sys/Itm73.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0073
+Itm75,app/src/main/java/com/daftari/app/build/sys/Itm75.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0075
+Itm79,app/src/main/java/com/daftari/app/build/sys/Itm79.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0079
+JournalScreen,,error,مفيش لقطة ولا VERDICT
+K07Rulings,app/src/main/java/com/daftari/app/blk2/know/K07Rulings.kt,error,مفيش لقطة ولا VERDICT
+K12AgeFit,app/src/main/java/com/daftari/app/blk2/know/K12AgeFit.kt,error,مفيش لقطة ولا VERDICT
+K17Fatwa,app/src/main/java/com/daftari/app/blk2/know/K17Fatwa.kt,error,مفيش لقطة ولا VERDICT
+K20Seerah,app/src/main/java/com/daftari/app/blk2/know/K20Seerah.kt,error,مفيش لقطة ولا VERDICT
+K22Companions,app/src/main/java/com/daftari/app/blk2/know/K22Companions.kt,error,مفيش لقطة ولا VERDICT
+K26Research,app/src/main/java/com/daftari/app/blk2/know/K26Research.kt,error,مفيش لقطة ولا VERDICT
+K28Khutab,app/src/main/java/com/daftari/app/blk2/know/K28Khutab.kt,error,مفيش لقطة ولا VERDICT
+K29Articles,app/src/main/java/com/daftari/app/blk2/know/K29Articles.kt,error,مفيش لقطة ولا VERDICT
+K32References,app/src/main/java/com/daftari/app/blk2/know/K32References.kt,error,مفيش لقطة ولا VERDICT
+K34History,app/src/main/java/com/daftari/app/blk2/know/K34History.kt,error,مفيش لقطة ولا VERDICT
+K35Culture,app/src/main/java/com/daftari/app/blk2/know/K35Culture.kt,error,مفيش لقطة ولا VERDICT
+K41Epub,app/src/main/java/com/daftari/app/blk2/know/K41Epub.kt,error,مفيش لقطة ولا VERDICT
+K46Progress,app/src/main/java/com/daftari/app/blk2/know/K46Progress.kt,error,مفيش لقطة ولا VERDICT
+K50Scholars,app/src/main/java/com/daftari/app/blk2/know/K50Scholars.kt,error,مفيش لقطة ولا VERDICT
+KhatmaFragment,,error,مفيش لقطة ولا VERDICT
+KhatmaLockFragment,app/src/main/java/com/daftari/app/quran/KhatmaFragment.kt,error,مفيش لقطة ولا VERDICT
+KhatmaScreen,app/src/main/java/com/daftari/app/tools/KhatmaScreen.kt,error,مفيش لقطة ولا VERDICT
+KhushuScreen,,error,مفيش لقطة ولا VERDICT
+LedgerScreen,,error,مفيش لقطة ولا VERDICT
+LibScreenFragment,,error,مفيش لقطة ولا VERDICT
+LibraryFragment,app/src/main/java/com/daftari/app/library/LibraryFragment.kt,error,مفيش لقطة ولا VERDICT
+LicencesScreen,,error,مفيش لقطة ولا VERDICT
+MihrabScreen,app/src/main/java/com/daftari/app/tools/MihrabScreen.kt,error,مفيش لقطة ولا VERDICT
+Money04,,error,مفيش لقطة ولا VERDICT
+Money09,,error,مفيش لقطة ولا VERDICT
+Money13,,error,مفيش لقطة ولا VERDICT
+Money14,,error,مفيش لقطة ولا VERDICT
+Money15,,error,مفيش لقطة ولا VERDICT
+Money16,,error,مفيش لقطة ولا VERDICT
+Money17,,error,مفيش لقطة ولا VERDICT
+Money18,,error,مفيش لقطة ولا VERDICT
+Money21,,error,مفيش لقطة ولا VERDICT
+Money22,,error,مفيش لقطة ولا VERDICT
+Money23,,error,مفيش لقطة ولا VERDICT
+Money26,,error,مفيش لقطة ولا VERDICT
+Money27,,error,مفيش لقطة ولا VERDICT
+Money28,,error,مفيش لقطة ولا VERDICT
+Money29,,error,مفيش لقطة ولا VERDICT
+Money30,,error,مفيش لقطة ولا VERDICT
+MoreFragment,app/src/main/java/com/daftari/app/ui/misc/MoreFragment.kt,error,مفيش لقطة ولا VERDICT
+MoslayHomeFragment,app/src/main/java/com/daftari/app/ui/home/MoslayHomeFragment.kt,error,مفيش لقطة ولا VERDICT
+MosquesScreen,,error,مفيش لقطة ولا VERDICT
+MushafFragment,,error,مفيش لقطة ولا VERDICT
+MushafatCards,app/src/main/java/com/daftari/app/quran/MushafatCardsFragment.kt,ok,TEXTS=[المصاحف | كل رواية بنصها وعدّها. اضغط على الكارت تفتح المصحف عليها. | حفص | القارئ: عاصم الكوفي | نظام العد: الكوفي | عدد الآيات: 6236 آية | الحجم: 3.0 م.ب | الحالة: أسطر طبعة، مضغوطة على الشاش
+NahyScreen,,error,مفيش لقطة ولا VERDICT
+P03Profile,app/src/main/java/com/daftari/app/blk2/pray/P03Profile.kt,error,مفيش لقطة ولا VERDICT
+P04Steps,app/src/main/java/com/daftari/app/blk2/pray/P04Steps.kt,error,مفيش لقطة ولا VERDICT
+P05AdhanTrainer,app/src/main/java/com/daftari/app/blk2/pray/P05AdhanTrainer.kt,error,مفيش لقطة ولا VERDICT
+P06Imama,app/src/main/java/com/daftari/app/blk2/pray/P06Imama.kt,error,مفيش لقطة ولا VERDICT
+P07TenNights,app/src/main/java/com/daftari/app/blk2/pray/P07TenNights.kt,error,مفيش لقطة ولا VERDICT
+P08Wudu,app/src/main/java/com/daftari/app/blk2/pray/P08Wudu.kt,error,مفيش لقطة ولا VERDICT
+P09Volunteer,app/src/main/java/com/daftari/app/blk2/pray/P09Volunteer.kt,error,مفيش لقطة ولا VERDICT
+P10Fitra,app/src/main/java/com/daftari/app/blk2/pray/P10Fitra.kt,error,مفيش لقطة ولا VERDICT
+P12Medication,app/src/main/java/com/daftari/app/blk2/pray/P12Medication.kt,error,مفيش لقطة ولا VERDICT
+P14Friday,app/src/main/java/com/daftari/app/blk2/pray/P14Friday.kt,error,مفيش لقطة ولا VERDICT
+P15LeaveNow,app/src/main/java/com/daftari/app/blk2/pray/P15LeaveNow.kt,error,مفيش لقطة ولا VERDICT
+P16Istikhara,app/src/main/java/com/daftari/app/blk2/pray/P16Istikhara.kt,error,مفيش لقطة ولا VERDICT
+P17FlipSilence,app/src/main/java/com/daftari/app/blk2/pray/P17FlipSilence.kt,error,مفيش لقطة ولا VERDICT
+P18Khutba,app/src/main/java/com/daftari/app/blk2/pray/P18Khutba.kt,error,مفيش لقطة ولا VERDICT
+P19MosqueSilence,app/src/main/java/com/daftari/app/blk2/pray/P19MosqueSilence.kt,error,مفيش لقطة ولا VERDICT
+P22Qada,app/src/main/java/com/daftari/app/blk2/pray/P22Qada.kt,error,مفيش لقطة ولا VERDICT
+P24CalcLog,app/src/main/java/com/daftari/app/blk2/pray/P24CalcLog.kt,error,مفيش لقطة ولا VERDICT
+P25ClockDrift,app/src/main/java/com/daftari/app/blk2/pray/P25ClockDrift.kt,error,مفيش لقطة ولا VERDICT
+PathsScreen,,error,مفيش لقطة ولا VERDICT
+PdfMushafFragment,app/src/main/java/com/daftari/app/quran/PdfMushafFragment.kt,error,مفيش لقطة ولا VERDICT
+PlaceholderFragment,app/src/main/java/com/daftari/app/ui/misc/PlaceholderFragment.kt,error,مفيش لقطة ولا VERDICT
+PlayerFragment,app/src/main/java/com/daftari/app/quran/PlayerFragment.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0482
+PodcastsFragment,app/src/main/java/com/daftari/app/podcast/PodcastsFragment.kt,error,مفيش لقطة ولا VERDICT
+PrayCaution,,error,مفيش لقطة ولا VERDICT
+PrayDawn,app/src/main/java/com/daftari/app/build/pray/PrayDawn.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0502
+PrayDawnLog,app/src/main/java/com/daftari/app/build/pray/PrayDawnLog.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0503
+PrayDeafAccess,app/src/main/java/com/daftari/app/build/pray/PrayDeafAccess.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0202
+PrayEclipse,app/src/main/java/com/daftari/app/build/pray/PrayEclipse.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0508
+PrayEid,app/src/main/java/com/daftari/app/build/pray/PrayEid.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0062
+PrayFajrMission,app/src/main/java/com/daftari/app/build/pray/PrayFajrMission.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0129
+PrayFast,app/src/main/java/com/daftari/app/build/pray/PrayFast.kt,error,مفيش لقطة ولا VERDICT
+PrayFidya,app/src/main/java/com/daftari/app/build/pray/PrayFidya.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0378
+PrayFiqhBab,app/src/main/java/com/daftari/app/build/pray/PrayFiqhBab.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0288
+PrayFiqhEasy,app/src/main/java/com/daftari/app/build/pray/PrayFiqhEasy.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0040
+PrayHabits,app/src/main/java/com/daftari/app/build/pray/PrayHabits.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0537
+PrayIllnessMode,app/src/main/java/com/daftari/app/build/pray/PrayIllnessMode.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0394
+PrayKids,app/src/main/java/com/daftari/app/build/pray/PrayKids.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0319
+PrayLetters,app/src/main/java/com/daftari/app/build/pray/PrayLetters.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0239
+PrayLevels,app/src/main/java/com/daftari/app/build/pray/PrayLevels.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0579
+PrayMaterials,app/src/main/java/com/daftari/app/build/pray/PrayMaterials.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0375
+PrayNewMuslim,app/src/main/java/com/daftari/app/build/pray/PrayNewMuslim.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0285
+PrayNfcTag,app/src/main/java/com/daftari/app/build/pray/PrayNfcTag.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0199
+PrayRakatSmart,app/src/main/java/com/daftari/app/build/pray/PrayRakatSmart.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0137
+PrayRhythm,app/src/main/java/com/daftari/app/build/pray/PrayRhythm.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0227
+PrayRulings,app/src/main/java/com/daftari/app/build/pray/PrayRulings.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0023
+PraySchedule,app/src/main/java/com/daftari/app/build/pray/PraySchedule.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0391
+PrayScreenFast,app/src/main/java/com/daftari/app/build/pray/PrayScreenFast.kt,error,مفيش لقطة ولا VERDICT
+PraySeerah,app/src/main/java/com/daftari/app/build/pray/PraySeerah.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0294
+PraySky,app/src/main/java/com/daftari/app/build/pray/PraySky.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0148
+PrayTopics,app/src/main/java/com/daftari/app/build/pray/PrayTopics.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0183
+PrayTracker,app/src/main/java/com/daftari/app/build/pray/PrayTracker.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0020
+PrayVerifyGate,app/src/main/java/com/daftari/app/build/pray/PrayVerifyGate.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0245
+PrayWater,app/src/main/java/com/daftari/app/build/pray/PrayWater.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0542
+PrayWomenFiqh,app/src/main/java/com/daftari/app/build/pray/PrayWomenFiqh.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0311
+PrayWomenMode,app/src/main/java/com/daftari/app/build/pray/PrayWomenMode.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0393
+PrayerFragment,app/src/main/java/com/daftari/app/prayer/PrayerFragment.kt,error,مفيش لقطة ولا VERDICT
+PrayerPlusFragment,app/src/main/java/com/daftari/app/prayer/PrayerPlusFragment.kt,error,مفيش لقطة ولا VERDICT
+PrivacyScreen,,error,مفيش لقطة ولا VERDICT
+ProfileScreen,app/src/main/java/com/daftari/app/ui/misc/ProfileScreen.kt,error,مفيش لقطة ولا VERDICT
+QItm0014,,error,مفيش لقطة ولا VERDICT
+QItm0030,,error,مفيش لقطة ولا VERDICT
+QItm0032,,error,مفيش لقطة ولا VERDICT
+QItm0035,,error,مفيش لقطة ولا VERDICT
+QItm0036,,error,مفيش لقطة ولا VERDICT
+QItm0042,,error,مفيش لقطة ولا VERDICT
+QItm0049,,error,مفيش لقطة ولا VERDICT
+QItm0074,,error,مفيش لقطة ولا VERDICT
+QItm0078,,error,مفيش لقطة ولا VERDICT
+QItm0082,,error,مفيش لقطة ولا VERDICT
+QItm0084,,error,مفيش لقطة ولا VERDICT
+QItm0115,,error,مفيش لقطة ولا VERDICT
+QItm0171,,error,مفيش لقطة ولا VERDICT
+QItm0173,,error,مفيش لقطة ولا VERDICT
+QItm0177,,error,مفيش لقطة ولا VERDICT
+QItm0272,,error,مفيش لقطة ولا VERDICT
+QItm0280,,error,مفيش لقطة ولا VERDICT
+QItm0309,,error,مفيش لقطة ولا VERDICT
+QItm0324,,error,مفيش لقطة ولا VERDICT
+QItm0332,,error,مفيش لقطة ولا VERDICT
+QItm0337,,error,مفيش لقطة ولا VERDICT
+QItm0388,,error,مفيش لقطة ولا VERDICT
+QItm0397,,error,مفيش لقطة ولا VERDICT
+QItm0398,,error,مفيش لقطة ولا VERDICT
+QItm0401,,error,مفيش لقطة ولا VERDICT
+QItm0433,,error,مفيش لقطة ولا VERDICT
+QItm0435,,error,مفيش لقطة ولا VERDICT
+QItm0436,,error,مفيش لقطة ولا VERDICT
+QItm0437,,error,مفيش لقطة ولا VERDICT
+QItm0441,,error,مفيش لقطة ولا VERDICT
+QItm0442,,error,مفيش لقطة ولا VERDICT
+QItm0444,,error,مفيش لقطة ولا VERDICT
+QItm0446,,error,مفيش لقطة ولا VERDICT
+QItm0449,,error,مفيش لقطة ولا VERDICT
+QItm0456,,error,مفيش لقطة ولا VERDICT
+QItm0461,,error,مفيش لقطة ولا VERDICT
+QItm0462,,error,مفيش لقطة ولا VERDICT
+QItm0466,,error,مفيش لقطة ولا VERDICT
+QItm0482,,error,مفيش لقطة ولا VERDICT
+QItm0488,,error,مفيش لقطة ولا VERDICT
+QItm0489,,error,مفيش لقطة ولا VERDICT
+QItm0515,,error,مفيش لقطة ولا VERDICT
+QItm0519,,error,مفيش لقطة ولا VERDICT
+QItm0521,,error,مفيش لقطة ولا VERDICT
+QItm0531,,error,مفيش لقطة ولا VERDICT
+QItm0532,,error,مفيش لقطة ولا VERDICT
+QItm0580,,error,مفيش لقطة ولا VERDICT
+QadaScreen,,error,مفيش لقطة ولا VERDICT
+QiblaFragment,app/src/main/java/com/daftari/app/tools/QiblaScreen.kt,error,مفيش لقطة ولا VERDICT
+QrScreen,,error,مفيش لقطة ولا VERDICT
+QuizScreen,,error,مفيش لقطة ولا VERDICT
+Quran01,,error,مفيش لقطة ولا VERDICT
+Quran02,,ok,TEXTS=[مكتبة القرآن وعلومه | 20 تصنيفًا · المحتوى بيتفتح من مصدره | ▤ | التصنيفات | 20 | مدخلاتك المسجّلة | 0 | التصنيف اللي من غير شاشة جاهزة بيقبل منك مدخلات: عنوان + مصدر. المصدر إجباري، لأن أي نص 
+Quran03,,error,مفيش لقطة ولا VERDICT
+Quran04,,ok,TEXTS=[دفتر الأسرة | ستة أقسام في دفتر واحد | ▤ | القسم | مهام | عناصر القسم | 0 | إجمالي الدفتر | 0 | مهام]
+Quran049,,error,مفيش لقطة ولا VERDICT
+Quran05,,ok,TEXTS=[مؤقت التركيز | جلسة واحدة بتركيز واحد | ◷ | 00:00 | دراسة | قراءة | حفظ | مراجعة | ابدأ | إنهاء وتسجيل]
+Quran06,,error,مفيش لقطة ولا VERDICT
+Quran074,,ok,TEXTS=[دروس بمصدرها: 12 · خلصت: 0 | مبتدئ | متوسط | متقدم | العقيدة | الفقه | السيرة | التجويد | مبتدئ · العقيدة | الدرس بمصدره]
+Quran078,,error,مفيش لقطة ولا VERDICT
+Quran082,,ok,TEXTS=[سجل النهاردة: تسبيح 0 · صيام 0 · تسميع 0 | أسبوع | شهر | سنة | التسبيح | آخر 7 أيام | ▥ | المجموع | 0 | 0]
+Quran10,,error,مفيش لقطة ولا VERDICT
+Quran12,,ok,TEXTS=[البطاقات | تصدير واستيراد | ▤ | عدد البطاقات | 0 | منها مستحقة أو متأخرة | 0 | التصدير نص JSON بيتنسخ للحافظة. الاستيراد بيلزق نص JSON ويدمج — البطاقة المكرّرة (نفس الوجه) بتتخطى. | تصدير (نسخ 
+Quran13,,error,مفيش لقطة ولا VERDICT
+Quran14,,ok,TEXTS=[خصائص الاختبار | بتتطبّق على شاشة الاختبارات | ⚙ | الصعوبة | متوسط | سهل | متوسط | صعب | عدد الأسئلة | 10]
+Quran15,,error,مفيش لقطة ولا VERDICT
+Quran16,,ok,TEXTS=[إنجازاتي | كل وسام ليه هدف رقمي | ★ | جلسات مسجّلة | 0 | سلسلة الأيام | 0 | الأوسمة | مفتوح / مقفول | ◫]
+Quran21,,error,مفيش لقطة ولا VERDICT
+Quran23,,ok,TEXTS=[المنظومة | باب واحد لكل الأبواب | ◫ | الأبواب | 13 | مربوط بشاشة | 11 | من غير شاشة | 2 | مفضلاتك من الباب]
+Quran24,,error,مفيش لقطة ولا VERDICT
+Quran25,,ok,TEXTS=[شريط التشكيل | تشكيل سريع للنص | الأربعاء 14 رجب 1448 هـ · القاهرة | النص | اكتب وبعدها اضغط العلامة | ▤ | اكتب هنا… | َ | ُ | ِ]
+Quran26,,error,مفيش لقطة ولا VERDICT
+Quran27,,ok,TEXTS=[الورد | من صفحة · إلى صفحة · أيام الأسبوع | ⚙ | المدى | حدّد المدى | عدد الصفحات | 0 | أيام الورد | مفيش | لكل يوم]
+Quran28,,error,مفيش لقطة ولا VERDICT
+Quran29,,ok,TEXTS=[اللعبة | عثماني ↔ إملائي | ◉ | أزواج جاهزة | 0 | جولات | 0 | صحيح / خطأ | 0 / 0 | الدقة]
+Quran30,,error,مفيش لقطة ولا VERDICT
+Quran31,,ok,TEXTS=[خزانة المنظومات | متن · ناظم · عدد الأبيات | ▤ | المنظومات | 0 | مجموع الأبيات | 0 | الأبيات نفسها مش مكتوبة في التطبيق. الخزانة بتحفظ بيانات المتن ومصدره، والنص بييجي من مصدره لما يتحط. | المت
+Quran32,,error,مفيش لقطة ولا VERDICT
+Quran34,,ok,TEXTS=[الميزانية | توزيع وقت الحفظ | ◷ | دقايق اليوم | 30 | آيات في الدقيقة | 3 | طاقة اليوم | 90 آية | التقسيم]
+Quran35,,error,مفيش لقطة ولا VERDICT
+Quran37,,ok,TEXTS=[تمارين النحو | على نصوص القرآن | ◉ | عدد التمارين | 0 | بمصدر موثّق | 0 | محتاج مصدر | 0 | مفيش إعراب مكتوب من عندنا ولا تحليل آلي للآيات. كل تمرين بيتكتب بنصّه (الآية/الجزء + السؤال + الجواب +
+Quran39,,error,مفيش لقطة ولا VERDICT
+Quran442,,ok,TEXTS=[سورة مريم في أسبوع | قصة يوسف في عشرة أيام | جزء عمّ في شهر | سورة مريم في أسبوع · 7 يوم · مريم | أيام الخطة | اختر اليوم | ▤ | اليوم 1 | 1-14 · مريم | اليوم 2]
+Quran446,,error,مفيش لقطة ولا VERDICT
+Quran449,,ok,TEXTS=[تظليلات: 0 · بطاقات: 0 · مجموعات: 0 | الألوان الأربعة | كل لون ومعناه | ◈ | ذهبي | 0 | آية أتوقف عندها | ظلّل بلون ذهبي | أخضر | 0]
+Quran44A11y,app/src/main/java/com/daftari/app/build/sys/Quran44A11y.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0446
+Quran44Marks,app/src/main/java/com/daftari/app/build/sys/Quran44Marks.kt,ok,TEXTS=[تظليل جديد | 4 ألوان · وملاحظة لكل تظليل | ▮ | ظلّل مدى من آية | الألوان: أصفر · أخضر · أزرق · وردي. اللون بيتغير من قايمة التظليلات تحت. | تظليلاتي | 0 تظليل | ≡ | مفيش تظليل لسه. | الوسوم] · بنود: ITM-0449
+Quran456,,error,مفيش لقطة ولا VERDICT
+Quran45Words,app/src/main/java/com/daftari/app/build/sys/Quran45Words.kt,ok,TEXTS=[كلماتي | 0 كلمة | ✎ | أضف كلمة من المصحف | السجل | كل كلمة بمرجعها | ▤ | مفيش كلمات مسجّلة — أضف أول كلمة من آية | نص الآية معروض من قاعدة نص المصحف بتشكيله — الكلمة اللي بتكتبها هي المفتاح، وا · بنود: ITM-0456
+Quran461,,error,مفيش لقطة ولا VERDICT
+Quran462,,ok,TEXTS=[قاعدة نص المصحف مقروءة · 1 جدول | الجداول | أسماء وأعداد | ▤ | الجدول | صفوف | ayahs | 6236 | توزيع الجذور | بجدول ومصدر]
+Quran466,,error,مفيش لقطة ولا VERDICT
+Quran46Dash,app/src/main/java/com/daftari/app/build/sys/Quran46Dash.kt,ok,TEXTS=[لوحات القرآن | تكرار وأسماء | الأربعاء 14 رجب 1448 هـ · القاهرة | أكثر 15 كلمة | بعد تجريد التشكيل | ▦ | من | 2763 | ٱلله | 2265] · بنود: ITM-0462
+Quran46Games,app/src/main/java/com/daftari/app/build/sys/Quran46Games.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0466
+Quran46Stat,app/src/main/java/com/daftari/app/build/sys/Quran46Stat.kt,ok,TEXTS=[أرقام المصحف | محسوبة من القاعدة | ▤ | السور | 114 | الآيات | 6236 | الكلمات | 77881 | الحروف (بلا تشكيل)] · بنود: ITM-0461
+Quran482,,error,مفيش لقطة ولا VERDICT
+Quran488,,ok,TEXTS=[مواضع مسجّلة: 0 · خريطة الصفحات: محتاجة بيانات | سجّل موضع | 9 مواضع في الصفحة | ▦ | أعلى يمين | أعلى وسط | أعلى يسار | وسط يمين | وسط | وسط يسار]
+Quran489,,error,مفيش لقطة ولا VERDICT
+Quran48Mem,app/src/main/java/com/daftari/app/build/sys/Quran48Mem.kt,ok,TEXTS=[ذاكرة الصفحة | الآية → رقم صفحتها | ◉ | وَلَقَدْ ءَاتَيْنَا لُقْمَٰنَ ٱلْحِكْمَةَ أَنِ ٱشْكُرْ لِلَّهِ ۚ وَمَن يَشْكُرْ فَإِنَّمَا يَشْكُرُ لِنَفْسِهِۦ ۖ وَمَن كَفَرَ فَإِنَّ ٱللَّهَ غَنِىٌّ حَ · بنود: ITM-0489
+Quran48Timing,app/src/main/java/com/daftari/app/build/sys/Quran48Timing.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0482
+Quran48Vis,app/src/main/java/com/daftari/app/build/sys/Quran48Vis.kt,ok,TEXTS=[اختار السورة | ▦ | الفاتحة | البقرة | الكهف | يس | الرحمن | الملك | الواقعة | السورة رقم 1 — الفاتحة] · بنود: ITM-0488
+Quran515,,error,مفيش لقطة ولا VERDICT
+Quran519,,ok,TEXTS=[بنود في الصندوق: 0 · كل بند مشفّر AES-GCM | بند جديد | وصية · مكان وثيقة · تعليمات | &#128274; | أضف بند | الصندوق | اضغط لتفتح | ▤ | الصندوق فاضي | أي بند تكتبه بيتخزن مشفّر، وما بيتقراش على ج
+Quran51Kaffara,app/src/main/java/com/daftari/app/build/sys/Quran51Kaffara.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0515
+Quran51Trust,app/src/main/java/com/daftari/app/build/sys/Quran51Trust.kt,ok,TEXTS=[الصندوق | فاضي | &#128274; | الحالة | مفيش أمانة | اكتب الأمانة | هتتشفر قبل ما تتخزن | ✎ | النص اللي عايز يفضل مقفول | اقفل الصندوق] · بنود: ITM-0519 ITM-0521
+Quran521,,error,مفيش لقطة ولا VERDICT
+Quran52Heirs,app/src/main/java/com/daftari/app/build/sys/Quran52Heirs.kt,ok,TEXTS=[أنشئ الأجزاء | العدد اللي تختاره | ⚿ | عدد الأجزاء: 5 | الحد الأدنى للفتح: 3 | المطلوب للفتح | 3 من 5 | اقسم كلمة القفل | الأجزاء | مفيش أجزاء] · بنود: ITM-0519 ITM-0521
+Quran531,,error,مفيش لقطة ولا VERDICT
+Quran532,,ok,TEXTS=[التنقل الصوتي: مفعّل | الإيماءات | كل إيماءة ووصفها | ☰ | الإيماءة | الإجراء | الوصف المسموع | سحب لليمين | السابق | انتقل للآية السابقة]
+Quran53Braille,app/src/main/java/com/daftari/app/build/sys/Quran53Braille.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0531
+Quran53Voice,app/src/main/java/com/daftari/app/build/sys/Quran53Voice.kt,ok,TEXTS=[المساحة | اسحب في أي اتجاه | ✋ | بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ | الموضع | آية 1 من 7 · الفاتحة | بدائل الأزرار | الشغل نفسه متاح من الأزرار | ▭ | السابقة] · بنود: ITM-0532
+Quran580,,error,مفيش لقطة ولا VERDICT
+Quran58Resume,app/src/main/java/com/daftari/app/build/sys/Quran58Resume.kt,ok,TEXTS=[تابع من حيث توقفت | آخر موضع قراءة محفوظ | ▶ | السورة | 1 — الفاتحة | الآية | 1 | افتح القارئ هنا | حدد موضعك يدويًا | اختصارات مثبتة] · بنود: ITM-0580
+QuranFragment,app/src/main/java/com/daftari/app/quran/QuranFragment.kt,ok,TEXTS=[آخر موضع: سورة الفاتحة - آية 1 | أكمل القراءة | المصحف بصفحاته | 604 صفحة بخط مجمع الملك فهد، مع تلوين التجويد ودليل الألوان. | فتح المصحف | المصحف من ملف PDF | اقرأ مصحفك الملوّن بصيغة PDF الذ
+RakatScreen,,error,مفيش لقطة ولا VERDICT
+RamadanFragment,app/src/main/java/com/daftari/app/ui/misc/RamadanFragment.kt,error,مفيش لقطة ولا VERDICT
+ReviewersScreen,app/src/main/java/com/daftari/app/tools/ReviewersScreen.kt,error,مفيش لقطة ولا VERDICT
+S100SvgText,app/src/main/java/com/daftari/app/blk2/sys/S100SvgText.kt,error,مفيش لقطة ولا VERDICT
+S145Notification,app/src/main/java/com/daftari/app/blk2/sys/S145Notification.kt,error,مفيش لقطة ولا VERDICT
+S146Modern,app/src/main/java/com/daftari/app/blk2/sys/S146Modern.kt,error,مفيش لقطة ولا VERDICT
+S149Assets,app/src/main/java/com/daftari/app/blk2/sys/S149Assets.kt,error,مفيش لقطة ولا VERDICT
+S151Stability,app/src/main/java/com/daftari/app/blk2/sys/S151Stability.kt,error,مفيش لقطة ولا VERDICT
+S152Eink,app/src/main/java/com/daftari/app/blk2/sys/S152Eink.kt,error,مفيش لقطة ولا VERDICT
+S153Sun,app/src/main/java/com/daftari/app/blk2/sys/S153Sun.kt,error,مفيش لقطة ولا VERDICT
+S154Car,app/src/main/java/com/daftari/app/blk2/sys/S154Car.kt,error,مفيش لقطة ولا VERDICT
+S155Vault,app/src/main/java/com/daftari/app/blk2/sys/S155Vault.kt,error,مفيش لقطة ولا VERDICT
+S41Live,,error,مفيش لقطة ولا VERDICT
+S42Live,,error,مفيش لقطة ولا VERDICT
+S43Live,,error,مفيش لقطة ولا VERDICT
+S44Live,,error,مفيش لقطة ولا VERDICT
+S45Live,,error,مفيش لقطة ولا VERDICT
+S46Live,,error,مفيش لقطة ولا VERDICT
+S47Live,,error,مفيش لقطة ولا VERDICT
+S48Live,,error,مفيش لقطة ولا VERDICT
+S51Live,,error,مفيش لقطة ولا VERDICT
+S53Privacy,app/src/main/java/com/daftari/app/blk2/S53Privacy.kt,error,مفيش لقطة ولا VERDICT
+S54About,app/src/main/java/com/daftari/app/blk2/S54About.kt,error,مفيش لقطة ولا VERDICT
+S55Sources,app/src/main/java/com/daftari/app/blk2/S55Sources.kt,error,مفيش لقطة ولا VERDICT
+S56Licenses,app/src/main/java/com/daftari/app/blk2/S56Licenses.kt,error,مفيش لقطة ولا VERDICT
+S57Live,,error,مفيش لقطة ولا VERDICT
+S58Live,,error,مفيش لقطة ولا VERDICT
+S59Live,,error,مفيش لقطة ولا VERDICT
+S60Live,,error,مفيش لقطة ولا VERDICT
+S98Sky,app/src/main/java/com/daftari/app/blk2/sys/S98Sky.kt,error,مفيش لقطة ولا VERDICT
+SabhaFragment,app/src/main/java/com/daftari/app/ui/misc/SabhaFragment.kt,error,مفيش لقطة ولا VERDICT
+SuraReaderFragment,app/src/main/java/com/daftari/app/quran/SuraReaderFragment.kt,error,مفيش لقطة ولا VERDICT
+Sys04,app/src/main/java/com/daftari/app/build/sys/Sys04.kt,error,مفيش لقطة ولا VERDICT
+Sys06,app/src/main/java/com/daftari/app/build/sys/Sys06.kt,error,مفيش لقطة ولا VERDICT
+Sys08,app/src/main/java/com/daftari/app/build/sys/Sys08.kt,error,مفيش لقطة ولا VERDICT
+Sys101,app/src/main/java/com/daftari/app/build/sys/Sys101.kt,error,مفيش لقطة ولا VERDICT
+Sys102,app/src/main/java/com/daftari/app/build/sys/Sys102.kt,error,مفيش لقطة ولا VERDICT
+Sys103,,error,مفيش لقطة ولا VERDICT
+Sys104,,error,مفيش لقطة ولا VERDICT
+Sys11,app/src/main/java/com/daftari/app/build/sys/Sys11.kt,error,مفيش لقطة ولا VERDICT
+Sys112,app/src/main/java/com/daftari/app/build/sys/Sys112.kt,error,مفيش لقطة ولا VERDICT
+Sys120,app/src/main/java/com/daftari/app/build/sys/Sys120.kt,error,مفيش لقطة ولا VERDICT
+Sys124,app/src/main/java/com/daftari/app/build/sys/Sys124.kt,error,مفيش لقطة ولا VERDICT
+Sys13,app/src/main/java/com/daftari/app/build/sys/Sys13.kt,error,مفيش لقطة ولا VERDICT
+Sys131,app/src/main/java/com/daftari/app/build/sys/Sys131.kt,error,مفيش لقطة ولا VERDICT
+Sys134,app/src/main/java/com/daftari/app/build/sys/Sys134.kt,error,مفيش لقطة ولا VERDICT
+Sys135,app/src/main/java/com/daftari/app/build/sys/Sys135.kt,error,مفيش لقطة ولا VERDICT
+Sys136,,error,مفيش لقطة ولا VERDICT
+Sys137,,error,مفيش لقطة ولا VERDICT
+Sys138,app/src/main/java/com/daftari/app/build/sys/Sys138.kt,error,مفيش لقطة ولا VERDICT
+Sys139,,error,مفيش لقطة ولا VERDICT
+Sys142,app/src/main/java/com/daftari/app/build/sys/Sys142.kt,error,مفيش لقطة ولا VERDICT
+Sys143,,error,مفيش لقطة ولا VERDICT
+Sys144,,error,مفيش لقطة ولا VERDICT
+Sys147,,error,مفيش لقطة ولا VERDICT
+Sys24,app/src/main/java/com/daftari/app/build/sys/Sys24.kt,error,مفيش لقطة ولا VERDICT
+Sys25,app/src/main/java/com/daftari/app/build/sys/Sys25.kt,error,مفيش لقطة ولا VERDICT
+Sys26,app/src/main/java/com/daftari/app/build/sys/Sys26.kt,error,مفيش لقطة ولا VERDICT
+Sys27,app/src/main/java/com/daftari/app/build/sys/Sys27.kt,error,مفيش لقطة ولا VERDICT
+Sys28,,error,مفيش لقطة ولا VERDICT
+Sys284,app/src/main/java/com/daftari/app/build/sys/Sys284.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0284
+Sys29,app/src/main/java/com/daftari/app/build/sys/Sys29.kt,error,مفيش لقطة ولا VERDICT
+Sys30,,error,مفيش لقطة ولا VERDICT
+Sys301,app/src/main/java/com/daftari/app/build/sys/Sys301.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0301
+Sys31,app/src/main/java/com/daftari/app/build/sys/Sys31.kt,error,مفيش لقطة ولا VERDICT
+Sys317,app/src/main/java/com/daftari/app/build/sys/Sys317.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0317
+Sys318,app/src/main/java/com/daftari/app/build/sys/Sys318.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0318
+Sys32,app/src/main/java/com/daftari/app/build/sys/Sys32.kt,error,مفيش لقطة ولا VERDICT
+Sys320,app/src/main/java/com/daftari/app/build/sys/Sys320.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0320
+Sys32Preview,,error,مفيش لقطة ولا VERDICT
+Sys33,app/src/main/java/com/daftari/app/build/sys/Sys33.kt,error,مفيش لقطة ولا VERDICT
+Sys334,app/src/main/java/com/daftari/app/build/sys/Sys334.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0334
+Sys34,,error,مفيش لقطة ولا VERDICT
+Sys350,app/src/main/java/com/daftari/app/build/sys/Sys350.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0350
+Sys354,app/src/main/java/com/daftari/app/build/sys/Sys354.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0354
+Sys37,app/src/main/java/com/daftari/app/build/sys/Sys37.kt,error,مفيش لقطة ولا VERDICT
+Sys395,app/src/main/java/com/daftari/app/build/sys/Sys395.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0395
+Sys426,app/src/main/java/com/daftari/app/build/sys/Sys426.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0426
+Sys427,app/src/main/java/com/daftari/app/build/sys/Sys427.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0427
+Sys428,app/src/main/java/com/daftari/app/build/sys/Sys428.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0428
+Sys429,app/src/main/java/com/daftari/app/build/sys/Sys429.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0429
+Sys43,,error,مفيش لقطة ولا VERDICT
+Sys438,app/src/main/java/com/daftari/app/build/sys/Sys438.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0438
+Sys439,app/src/main/java/com/daftari/app/build/sys/Sys439.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0439
+Sys44,app/src/main/java/com/daftari/app/build/sys/Sys44.kt,error,مفيش لقطة ولا VERDICT
+Sys455,app/src/main/java/com/daftari/app/build/sys/Sys455.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0455
+Sys460,app/src/main/java/com/daftari/app/build/sys/Sys460.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0460
+Sys473,app/src/main/java/com/daftari/app/build/sys/Sys473.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0473
+Sys476,app/src/main/java/com/daftari/app/build/sys/Sys476.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0476
+Sys481,app/src/main/java/com/daftari/app/build/sys/Sys481.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0481
+Sys484,app/src/main/java/com/daftari/app/build/sys/Sys484.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0484
+Sys487,app/src/main/java/com/daftari/app/build/sys/Sys487.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0487
+Sys49,app/src/main/java/com/daftari/app/build/sys/Sys49.kt,error,مفيش لقطة ولا VERDICT
+Sys493,app/src/main/java/com/daftari/app/build/sys/Sys493.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0493
+Sys501,app/src/main/java/com/daftari/app/build/sys/Sys501.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0501
+Sys505,app/src/main/java/com/daftari/app/build/sys/Sys505.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0505
+Sys506,app/src/main/java/com/daftari/app/build/sys/Sys506.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0506
+Sys517,app/src/main/java/com/daftari/app/build/sys/Sys517.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0517
+Sys52,,error,مفيش لقطة ولا VERDICT
+Sys528,app/src/main/java/com/daftari/app/build/sys/Sys528.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0528
+Sys536,app/src/main/java/com/daftari/app/build/sys/Sys536.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0536
+Sys54,,error,مفيش لقطة ولا VERDICT
+Sys541,app/src/main/java/com/daftari/app/build/sys/Sys541.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0541
+Sys543,app/src/main/java/com/daftari/app/build/sys/Sys543.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0543
+Sys545,app/src/main/java/com/daftari/app/build/sys/Sys545.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0545
+Sys546,app/src/main/java/com/daftari/app/build/sys/Sys546.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0546
+Sys55,app/src/main/java/com/daftari/app/build/sys/Sys55.kt,error,مفيش لقطة ولا VERDICT
+Sys552,app/src/main/java/com/daftari/app/build/sys/Sys552.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0552
+Sys56,app/src/main/java/com/daftari/app/build/sys/Sys56.kt,error,مفيش لقطة ولا VERDICT
+Sys581,app/src/main/java/com/daftari/app/build/sys/Sys581.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0581
+Sys588,app/src/main/java/com/daftari/app/build/sys/Sys588.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0588
+Sys620,app/src/main/java/com/daftari/app/build/sys/Sys620.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0620
+Sys64,app/src/main/java/com/daftari/app/build/sys/Sys64.kt,error,مفيش لقطة ولا VERDICT
+Sys65,,error,مفيش لقطة ولا VERDICT
+Sys66,app/src/main/java/com/daftari/app/build/sys/Sys66.kt,error,مفيش لقطة ولا VERDICT
+Sys68,app/src/main/java/com/daftari/app/build/sys/Sys68.kt,error,مفيش لقطة ولا VERDICT
+Sys76,app/src/main/java/com/daftari/app/build/sys/Sys76.kt,error,مفيش لقطة ولا VERDICT
+Sys78,app/src/main/java/com/daftari/app/build/sys/Sys78.kt,error,مفيش لقطة ولا VERDICT
+Sys84,app/src/main/java/com/daftari/app/build/sys/Sys84.kt,error,مفيش لقطة ولا VERDICT
+Sys86,app/src/main/java/com/daftari/app/build/sys/Sys86.kt,error,مفيش لقطة ولا VERDICT
+Sys88,app/src/main/java/com/daftari/app/build/sys/Sys88.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0117 ITM-0145 ITM-0351
+Sys91,,error,مفيش لقطة ولا VERDICT
+Sys92,,error,مفيش لقطة ولا VERDICT
+Sys94,app/src/main/java/com/daftari/app/build/sys/Sys94.kt,error,مفيش لقطة ولا VERDICT
+Sys95,,error,مفيش لقطة ولا VERDICT
+Sys96,app/src/main/java/com/daftari/app/build/sys/Sys96.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0345
+Sys97,,error,مفيش لقطة ولا VERDICT
+Sys99,,error,مفيش لقطة ولا VERDICT
+TadabburFragment,app/src/main/java/com/daftari/app/quran/TadabburFragment.kt,error,مفيش لقطة ولا VERDICT
+TasksFragment,app/src/main/java/com/daftari/app/ui/tasks/TasksFragment.kt,error,مفيش لقطة ولا VERDICT
+TasmeeScreen,app/src/main/java/com/daftari/app/tasmee/TasmeeScreen.kt,ok,TEXTS=[تسميع يدوي | إنت اللي بتقرأ وإنت اللي بتعلّم على الكلمة اللي شكّيت فيها. التطبيق مش بيسمعك. | سورة الإخلاص · الآية 1 | قبل ما تبدأ — حدود التتبع | حدود المحاذاة | · المحاذاة على مستوى الكلمة: ب
+TilawaFragment,app/src/main/java/com/daftari/app/tasmee/TilawaScreen.kt,error,مفيش لقطة ولا VERDICT
+ToolsHub,,error,مفيش لقطة ولا VERDICT
+ToolsSettingsScreen,,error,مفيش لقطة ولا VERDICT
+TravelerScreen,,error,مفيش لقطة ولا VERDICT
+TrimScreen,,error,مفيش لقطة ولا VERDICT
+TypographyScreen,app/src/main/java/com/daftari/app/tools/TypographyScreen.kt,error,مفيش لقطة ولا VERDICT
+UiPackScreen,app/src/main/java/com/daftari/app/tools/UiPackScreen.kt,error,مفيش لقطة ولا VERDICT · بنود: ITM-0604
+WeeklyScreen,,error,مفيش لقطة ولا VERDICT
+WhatNowScreen,,error,مفيش لقطة ولا VERDICT
+ZakatFragment,app/src/main/java/com/daftari/app/ui/misc/ZakatFragment.kt,error,مفيش لقطة ولا VERDICT
