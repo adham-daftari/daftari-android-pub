@@ -56,7 +56,18 @@ adb wait-for-device
 adb shell settings put global window_animation_scale 0 >/dev/null 2>&1
 adb shell settings put global transition_animation_scale 0 >/dev/null 2>&1
 adb shell settings put global animator_duration_scale 0 >/dev/null 2>&1
-adb install -r apk/app-debug.apk 2>&1 | tail -2
+# ٢٣ ديسمبر ٢٠٢٦ — **١٢١ لقطة من الـ٤٩٤ كانت ديالوج إذن الموقع، مش شاشات.** المراجع
+# البصري قصّ البنفسجي `#2E112D` والتركواز `#008577` من الصور وطلعوا «Allow دفتري to
+# access this device's location?» — يعني ربع الجولة مش لقطات للتطبيق، والألوان الغريبة
+# اللي كانت بتتحسب «برّه اللوحة» كانت الديالوج نفسه. الإذن بيتوهب قبل أول تشغيل،
+# والـ`-g` بيدي كل الأذونات وقت التثبيت (موقع · إشعارات · تخزين).
+adb install -r -g apk/app-debug.apk 2>&1 | tail -2
+for perm in android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARSE_LOCATION \
+            android.permission.POST_NOTIFICATIONS android.permission.READ_EXTERNAL_STORAGE \
+            android.permission.READ_MEDIA_AUDIO android.permission.RECORD_AUDIO; do
+  adb shell pm grant com.daftari.app "$perm" >/dev/null 2>&1 || true
+done
+echo "PERMS_GRANTED=$(adb shell dumpsys package com.daftari.app | grep -c 'granted=true')"
 echo "INSTALL_EXIT=$?"
 # ٢١ ديسمبر ٢٠٢٦ — المقاس المطلوب لصفحة المراجعة: ١٠٨٠×٢٣٤٠.
 adb shell wm size 1080x2340 >/dev/null 2>&1
