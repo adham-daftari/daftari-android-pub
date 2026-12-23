@@ -517,11 +517,17 @@ class Quran082 : Fragment() {
     private fun reload() {
         val c = requireContext(); col.removeAllViews()
         val today = Qa082.snapshot(c)
-        banner9(c, col, "سجل النهاردة: تسبيح " + Q2.n(c, today.optInt("sabha", 0)) + " · صيام " + Q2.n(c, today.optInt("fast", 0)) + " · تسميع " + Q2.n(c, today.optInt("tilawa", 0)), B4.ok(c))
+        // ٢٣ ديسمبر ٢٠٢٦ — **سطر التسميع اتشال من السجل.** `TilawaStore.recordSession` مش
+        // بتتنادى من أي مكان (`grep` بيرجّع سطر التعريف بس) و`TilawaEngine.onSession` جسمها
+        // فاضي، فـ`tilawaToday` بترجع صفر كل يوم — والخط كان مسطّح على الصفر للأبد.
+        // قرار الوالد: «خط مسطّح على الصفر أسوأ من مفيش خط». يرجع السطر لما جلسة تسميع
+        // تخلص تنادي `recordSession` فعلًا — مش قبل كده.
+        banner9(c, col, "سجل النهاردة: تسبيح " + Q2.n(c, today.optInt("sabha", 0)) + " · صيام " + Q2.n(c, today.optInt("fast", 0)), B4.ok(c))
         col.addView(Q2.chipsRow(c, listOf("أسبوع", "شهر", "سنة"), range) { range = it; reload() })
         val days = if (range == 0) 7 else if (range == 1) 30 else 365
 
-        val fields = listOf("sabha" to "التسبيح", "fast" to "الصيام", "tilawa" to "التسميع", "hifz" to "أخطاء الحفظ")
+        // ٢٣ ديسمبر ٢٠٢٦ — `tilawa` مش في القايمة: مفيش كاتب للسجل (شوف تعليق البانر فوق).
+        val fields = listOf("sabha" to "التسبيح", "fast" to "الصيام", "hifz" to "أخطاء الحفظ")
         for ((f, label) in fields) {
             val list = Qa082.lastDays(c, days, f)
             val s = Q.section(c, col, label, if (range == 0) "آخر 7 أيام" else if (range == 1) "آخر 30 يوم" else "آخر سنة", "▥")
