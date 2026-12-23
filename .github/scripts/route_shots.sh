@@ -230,6 +230,18 @@ for pr in $LIST; do
       break
     done
   fi
+  # ٢٣ ديسمبر ٢٠٢٦ — **التحقق على جهاز لـ`DhikrNightMushaf` محتاج دوس، مش فتح بس.**
+  # الشاشة بتتقاس من الشجرة، لكن سطر `DAFTARI_MUSHAF page=` بيتكتب لما المستخدم يدوس
+  # «افتح المصحف على الجزء». فبندوس على شريحة الجزء ٢ وبعدها الزر — الإحداثيات من نفس
+  # الشجرة (`tools/verify/tap_text.py`)، مش من تقدير. المطلوب: `page=22` (أول صفحة الجزء ٢).
+  if [ "$route" = "DhikrNightMushaf" ]; then
+    XY=$(python3 tools/verify/tap_text.py "$OUT/$NAME.xml" "2" || true)
+    if [ -n "$XY" ]; then adb shell input tap $XY; sleep 2; fi
+    dump_ui "$OUT/$NAME-tap.xml"
+    XY2=$(python3 tools/verify/tap_text.py "$OUT/$NAME-tap.xml" "افتح المصحف" --prefix || true)
+    if [ -n "$XY2" ]; then adb shell input tap $XY2; sleep 3; fi
+    echo "DHIKR_TAP juz_xy=${XY:-none} open_xy=${XY2:-none}"
+  fi
   adb logcat -d 2>/dev/null | grep -E 'READER_STATE|READER_ID|READER_TITLE|READER_FIRST|READER_WINDOW|READER_EMPTY_WINDOW|READER_DIRECT|BODY_NAMES|LIBRARY_BOOT|DAFTARI_SOUND|DAFTARI_MUSHAF' | tail -20 > "$OUT/$NAME-log.txt"
   adb exec-out screencap -p > "$OUT/$NAME.png"
   dump_ui "$OUT/$NAME.xml" || true
