@@ -43,14 +43,13 @@ jobs:
           GIT_SSH_COMMAND="ssh -i ~/.ssh/data_key" git clone --depth 1 --quiet git@github.com:adham-daftari/daftari-data.git /tmp/daftari-data
           find app/src/main/assets -mindepth 1 ! -name .gitkeep -delete
           cp -a /tmp/daftari-data/. app/src/main/assets/
-          rm -rf app/src/main/assets/reference app/src/main/assets/verify app/src/main/assets/.git
+          rm -rf app/src/main/assets/reference app/src/main/assets/.git
           N=$(find app/src/main/assets -type f | wc -l)
           [ "$N" -ge 1300 ] || { echo "محتوى ناقص: $N ملف"; exit 1; }
       - name: Exclude reference from package
         run: |
           if [ -d app/src/main/assets/reference ]; then rm -rf app/src/main/assets/reference; fi
-          if [ -d app/src/main/assets/verify ]; then rm -rf app/src/main/assets/verify; fi
-          echo "ASSET_EXCLUDED reference+verify=YES"
+          echo "ASSET_EXCLUDED reference=YES"
       - name: Save content cache
         if: steps.cc.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -105,8 +104,12 @@ jobs:
           ssh-keyscan -H github.com >> ~/.ssh/known_hosts 2>/dev/null
           GIT_SSH_COMMAND="ssh -i ~/.ssh/data_key" git clone --depth 1 --filter=blob:none --sparse \
             git@github.com:adham-daftari/daftari-data.git /tmp/data
-          cd /tmp/data && GIT_SSH_COMMAND="ssh -i ~/.ssh/data_key" git sparse-checkout set verify/tasmee
-          cp verify/tasmee/*.wav /tmp/fx/
+          # ٢٣ ديسمبر ٢٠٢٦ — التسجيلات في `reference/tasmee` مش `verify/`:
+          # أي مجلد في ريبو المحتوى بيتنسخ جوّه `assets` وبيتشحن في الـAPK، وحارس
+          # «محتوى بلا قارئ» بيفشل البناء عليه (حصل فعلًا في 3e8f21e). `reference/`
+          # هو المجلد المستثنى من الحزمة في كل الوركفلوز، فصوت صاحب المشروع مايدخلش أي APK.
+          cd /tmp/data && GIT_SSH_COMMAND="ssh -i ~/.ssh/data_key" git sparse-checkout set reference/tasmee
+          cp reference/tasmee/*.wav /tmp/fx/
           cd - >/dev/null
           ls -l /tmp/fx
           # نفس الموديل اللي التطبيق بينزّله، بنفس الحجم والبصمة
