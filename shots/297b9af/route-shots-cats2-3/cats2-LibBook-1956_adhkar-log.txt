@@ -1,0 +1,20 @@
+12-23 08:15:53.967  2697  2697 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 08:15:54.023  2697  2697 I READER_ID: not_indexed bookId=cuyun title=عيون الأخبار
+12-23 08:15:54.023  2697  2697 I READER_TITLE: bookId=cuyun title=عيون الأخبار total=0
+12-23 08:15:54.023  2697  2697 I READER_DIRECT: bookId=cuyun file=cuyun.001.jsonl title=عيون الأخبار
+12-23 08:15:54.027  2697  2697 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 08:15:54.044  2697  2697 I READER_ID: not_indexed bookId=0458_asama-wa-sifat title=الأسماء والصفات للبيهقي
+12-23 08:15:54.044  2697  2697 I READER_TITLE: bookId=0458_asama-wa-sifat title=الأسماء والصفات للبيهقي total=0
+12-23 08:15:54.044  2697  2697 I READER_DIRECT: bookId=0458_asama-wa-sifat file=0458_asama-wa-sifat.001.jsonl title=الأسماء والصفات للبيهقي
+12-23 08:15:54.959  2697  2697 I READER_FIRST: bookId=0458_asama-wa-sifat first_text_ms=915 drawn=39 mode=direct
+12-23 08:15:54.959  2697  2697 I READER_DIRECT_WINDOW: bookId=0458_asama-wa-sifat drawn=39 offset=40
+12-23 08:16:08.293  2827  2827 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 08:16:08.358  2827  2827 I READER_ID: not_indexed bookId=0458_asama-wa-sifat title=الأسماء والصفات للبيهقي
+12-23 08:16:08.358  2827  2827 I READER_TITLE: bookId=0458_asama-wa-sifat title=الأسماء والصفات للبيهقي total=0
+12-23 08:16:08.359  2827  2827 I READER_DIRECT: bookId=0458_asama-wa-sifat file=0458_asama-wa-sifat.001.jsonl title=الأسماء والصفات للبيهقي
+12-23 08:16:08.370  2827  2827 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 08:16:08.398  2827  2827 I READER_ID: not_indexed bookId=1956_adhkar title=الأذكار للنووي ت الأرنؤوط
+12-23 08:16:08.398  2827  2827 I READER_TITLE: bookId=1956_adhkar title=الأذكار للنووي ت الأرنؤوط total=0
+12-23 08:16:08.398  2827  2827 I READER_DIRECT: bookId=1956_adhkar file=1956_adhkar.001.jsonl title=الأذكار للنووي ت الأرنؤوط
+12-23 08:16:09.302  2827  2827 I READER_FIRST: bookId=1956_adhkar first_text_ms=904 drawn=39 mode=direct
+12-23 08:16:09.302  2827  2827 I READER_DIRECT_WINDOW: bookId=1956_adhkar drawn=39 offset=40

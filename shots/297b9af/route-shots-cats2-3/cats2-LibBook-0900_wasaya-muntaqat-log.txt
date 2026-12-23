@@ -1,0 +1,6 @@
+12-23 08:15:10.661  2375  2375 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 08:15:10.760  2375  2375 I READER_ID: not_indexed bookId=0900_wasaya-muntaqat title=وصايا النبي ﷺ — منتقاة من الصحيحين والسنن
+12-23 08:15:10.760  2375  2375 I READER_TITLE: bookId=0900_wasaya-muntaqat title=وصايا النبي ﷺ — منتقاة من الصحيحين والسنن total=0
+12-23 08:15:10.760  2375  2375 I READER_DIRECT: bookId=0900_wasaya-muntaqat file=0900_wasaya-muntaqat.001.jsonl title=وصايا النبي ﷺ — منتقاة من الصحيحين والسنن
+12-23 08:15:12.222  2375  2375 I READER_FIRST: bookId=0900_wasaya-muntaqat first_text_ms=1462 drawn=39 mode=direct
+12-23 08:15:12.222  2375  2375 I READER_DIRECT_WINDOW: bookId=0900_wasaya-muntaqat drawn=39 offset=40
