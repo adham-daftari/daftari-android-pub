@@ -74,7 +74,10 @@ class AdhkarFragment : Fragment() {
             val done = s.items.indices.count { i ->
                 sp.getInt("adh_${day}_${s.id}_$i", 0) >= s.items[i].repeat
             }
-            if (prefs.getB("adh_counter", true)) {
+            // ٢٣ ديسمبر ٢٠٢٦ — **«0 من 1 مكتمل» في آخر كل باب بلا معنى.** نفس القاعدة اللي
+            // اتحطت في `AdhkarBabScreen` (`cap > 1`): العدّاد بيقيس تقدّم باب فيه أكتر من
+            // ذكر. باب فيه ذكر واحد أو مفيش، مفيش تقدّم يتقاس — الرقم كان بيفضل «0» ثابت.
+            if (prefs.getB("adh_counter", true) && s.items.size > 1) {
                 h.ib.tvSectionCount.visibility = View.VISIBLE
                 h.ib.tvSectionCount.text = U.digits("$done") + " من " + U.digits("${s.items.size}") + " مكتمل"
             } else h.ib.tvSectionCount.visibility = View.GONE
