@@ -185,7 +185,7 @@ jobs:
         run: |
           set -e
           python3 tools/verify/verify-tanzil-text.py app/src/main/assets/quran.db \
-            --ref tools/quran/tanzil-uthmani-v1.1.txt
+            --ref tools/quran/tanzil-uthmani-v1.1-marks.txt
           echo "QURAN_TEXT_GATE=OK"
 
       # ٢٣ ديسمبر ٢٠٢٦ — **الأربعة متعرّفين في أربع ملفات، واحد بقيمة مختلفة.**

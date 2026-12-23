@@ -68,36 +68,35 @@ def main():
     else:
         print('FAIL: اكتب مسار القاعدة أو --dump'); return 2
     print('db ayahs:',len(got))
-    # ملف تنزيل يدمج البسملة في أول آية من كل سورة (ما عدا ١ و٩). القاعدة بتفصلها.
-    BAS=ref[0][2]
-    VAR={BAS, '\u0628'+'\u0651'+BAS[1:]}
-    stripped=0
-    fixed=[]
-    for s_,a_,t_ in got:
-        fixed.append((s_,a_,t_))
-    norm=[]
-    for s_,a_,t_ in ref:
-        r=t_
-        if a_==1 and s_ not in (1,9):
-            for B in VAR:
-                if r.startswith(B):
-                    r=r[len(B):].lstrip(); stripped+=1; break
-        norm.append((s_,a_,r))
-    print('basmala prefixes stripped from ref:',stripped)
-    ref=norm
+    # ٢٣ ديسمبر ٢٠٢٦ — **سطر قصّ البسملة اتشال.** الفاحص كان بيشيل البسملة من المرجع
+    # قبل المقارنة، يعني كان مستحيل يقول إن القاعدة ناقصة بسملتها — بيتخطى السؤال اللي
+    # اتبنى عشانه. المرجع بقى نفس طبعة القاعدة بالحرف، والمقارنة على النص كامل.
+    #
+    # وفروق علامات الوقف (ۛ ۖ ۗ …) بتتطبع كبلاغ (`WAQF_DIFFS`) وبتتفصل عن فروق
+    # الحروف والكلمات، لأن الطبعة ممكن تختلف في العلامات وده مش تحريف نص.
+    WAQF = set('ۛۖۗۘۙۚۜ۝۞ۣ۟۠ۡۢۤۥۦۧۨ۩۪ۭ۫۬')
+    def bare(t):
+        return ''.join(ch for ch in t if ch not in WAQF).strip()
+    ref=[(s_,a_,t_) for s_,a_,t_ in ref]
     if len(got)!=len(ref):
         print('COUNT MISMATCH', len(got),'vs',len(ref)); return 1
-    diffs=0
+    diffs=0; waqf=0
     for (s1,a1,t1),(s2,a2,t2) in zip(got,ref):
         if (s1,a1)!=(s2,a2):
             print('KEY MISMATCH',(s1,a1),(s2,a2)); diffs+=1
         elif t1!=t2:
+            if bare(t1)==bare(t2):
+                waqf+=1
+                continue
             diffs+=1
-            if diffs<=5:
+            if diffs<=8:
                 print('DIFF %d:%d'%(s1,a1))
                 print('  db :',t1[:120])
                 print('  ref:',t2[:120])
-    print('total diffs:',diffs)
+    print('WAQF_DIFFS n=%d (بلاغ — علامات وقف بس)'%waqf)
+    print('QURAN_DIFF n=%d (حروف وكلمات)'%diffs)
+    print('QURAN_2_1_FIRST=' + ' '.join((dict(((s_,a_),t_) for s_,a_,t_ in got).get((2,1),'') or '').split()[:6]))
+    print('QURAN_2_1_MATCH=' + ('YES' if dict(((s_,a_),t_) for s_,a_,t_ in got).get((2,1)) == dict(((s_,a_),t_) for s_,a_,t_ in ref).get((2,1)) else 'NO'))
     return 0 if diffs==0 else 1
 
 if __name__=='__main__':

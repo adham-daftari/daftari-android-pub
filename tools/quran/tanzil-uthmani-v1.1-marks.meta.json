@@ -1,0 +1,10 @@
+{
+  "file": "tanzil-uthmani-v1.1-marks.txt",
+  "sha256": "54ea3b2f689f39dec2808361fec957f62a965ae029dcde7f9f21d65a844448e5",
+  "source": "https://tanzil.net/pub/download/index.php?quranType=uthmani&outType=txt-2&marks=true&agree=true",
+  "outType": "txt-2",
+  "marks": true,
+  "downloaded": "2026-12-23",
+  "ayahs": 6236,
+  "note": "نص تنزيل العثماني v1.1 بالعلامات (نفس طبعة قاعدة التطبيق: فيها ۛ ۖ ۗ). txt-2 = البسملة جوّه أول آية من كل سورة عدا التوبة. مرجع مقفول: تغيير البصمة = تغيير المرجع، وبيتسجّل بقرار."
+}
