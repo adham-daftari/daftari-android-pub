@@ -36,6 +36,7 @@ class BookReaderFragment : Fragment() {
     private var total = 0
     private var viewCreatedMs = 0L
     private var firstTextLogged = false
+    private var directMode = false
     private var loading = false
     private var done = false
     private var lastChapter = ""
@@ -162,6 +163,25 @@ class BookReaderFragment : Fragment() {
             } catch (e: Throwable) { CrashGuard.log(e) }
         }
 
+        // ٢٣ ديسمبر ٢٠٢٦ — **القارئ مايستناش فهرس الكتالوج كله.**
+        // المقيس: فهرس المكتبة ٦٦٬٤٢٦ سجل بيتبني على الجهاز في أول تشغيل، والقارئ كان
+        // واقف على «الفهرس لسه ما بدأش» لحد ما يخلص. والكتاب نفسه ملف jsonl مستقل:
+        // `bodyReader` بيقرا السطر اللي عايزه من ملفه مباشرة. فالقارئ بقى يقرا من الملف
+        // على طول، والفهرس يكمل في الخلفية للبحث. زمن أول فتح بقى زمن قراءة ٤٠ سطر.
+        if (total == 0) {
+            val cb = try {
+                LibraryCatalogLoader.load(ctx)?.books?.firstOrNull {
+                    it.id == bookId || (it.file.isNotBlank() && it.file.startsWith("$bookId.")) ||
+                        (bookTitle.isNotBlank() && it.title == bookTitle)
+                }
+            } catch (e: Throwable) { CrashGuard.log(e); null }
+            if (cb != null && cb.file.isNotBlank()) {
+                directMode = true
+                total = -1
+                if (bookTitle.isBlank() || bookTitle == bookId) bookTitle = cb.title
+                android.util.Log.e("READER_DIRECT", "bookId=" + bookId + " file=" + cb.file + " title=" + bookTitle)
+            }
+        }
         // ٢٣ ديسمبر ٢٠٢٦ — **الكتاب اللي بيتفتح على طول كان بيقول «الفهرس لسه ما بدأش» للأبد.**
         // `LibraryBoot` بيتشغّل من شاشة المكتبة، ومسار `LibBook:<id>` (أي فتح مباشر للكتاب)
         // بيعدّيها، فالحالة تفضل `NotStarted` ومفيش حاجة بتبدأها — والنتيجة لقطة فيها
@@ -228,6 +248,27 @@ class BookReaderFragment : Fragment() {
         if (loading || done) return
         loading = true
         try {
+            if (directMode) {
+                var i = offset
+                var drawnD = 0
+                while (drawnD < PAGE) {
+                    val rawD = bodyOf?.invoke(bookId, i) ?: break
+                    val tD = rawD.trim()
+                    if (tD.isNotEmpty()) { col.addView(recordView(tD)); drawnD++ }
+                    i++
+                }
+                offset = i
+                if (drawnD == 0) done = true
+                if (!firstTextLogged && drawnD > 0) {
+                    firstTextLogged = true
+                    android.util.Log.e("READER_FIRST", "bookId=" + bookId + " first_text_ms=" +
+                        (android.os.SystemClock.elapsedRealtime() - viewCreatedMs) + " drawn=" + drawnD + " mode=direct")
+                }
+                android.util.Log.e("READER_DIRECT_WINDOW", "bookId=" + bookId +
+                    " drawn=" + drawnD + " offset=" + offset)
+                updatePos(); savePos(offset)
+                return
+            }
             val st = store ?: return
             val window = st.bookRecords(bookId, offset, PAGE)
             if (window.isEmpty()) { done = true; return }
@@ -365,7 +406,8 @@ class BookReaderFragment : Fragment() {
 
     private fun updatePos() {
         // «سجل ٤٠ من ٣١٢٠» — الرقم من قاعدة البيانات، مش من عدد المعروض.
-        posTv?.text = offset.toString() + " / " + total.toString()
+        // الوضع المباشر: العدد الكلي مش معروف من غير الفهرس — بنقول الموضع بس.
+        posTv?.text = if (directMode) offset.toString() else offset.toString() + " / " + total.toString()
     }
 
     // ------------------------------------------------------------------ الفهرس
