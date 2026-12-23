@@ -1,0 +1,4 @@
+12-23 03:57:09.110  2366  2366 E READER_ID: not_indexed bookId=1681_bukhari title=
+12-23 03:57:09.110  2366  2366 E READER_TITLE: bookId=1681_bukhari title= total=0
+12-23 03:57:22.639  2503  2503 E READER_ID: not_indexed bookId=1681_bukhari title=
+12-23 03:57:22.639  2503  2503 E READER_TITLE: bookId=1681_bukhari title= total=0
