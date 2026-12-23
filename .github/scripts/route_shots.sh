@@ -145,7 +145,7 @@ for route in $LIST; do
       break
     done
   fi
-  adb logcat -d 2>/dev/null | grep -E 'READER_STATE|READER_ID|READER_TITLE|READER_FIRST|READER_WINDOW|READER_EMPTY_WINDOW|LIBRARY_BOOT|DAFTARI_SOUND' | tail -20 > "$OUT/$TAG-$SAFE-log.txt"
+  adb logcat -d 2>/dev/null | grep -E 'READER_STATE|READER_ID|READER_TITLE|READER_FIRST|READER_WINDOW|READER_EMPTY_WINDOW|READER_DIRECT|BODY_NAMES|LIBRARY_BOOT|DAFTARI_SOUND' | tail -20 > "$OUT/$TAG-$SAFE-log.txt"
   adb exec-out screencap -p > "$OUT/$TAG-$SAFE.png"
   dump_ui "$OUT/$TAG-$SAFE.xml"
   TXT=$(texts_of "$OUT/$TAG-$SAFE.xml")
