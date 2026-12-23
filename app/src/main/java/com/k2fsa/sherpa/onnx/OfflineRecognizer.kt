@@ -12,17 +12,12 @@ data class OfflineRecognizerResult(
 
     // valid only for TDT models
     val durations: FloatArray,
-
-    // The decoded word IDs. Empty for greedy search decoding, non-empty when
-    // an HLG graph is used, i.e. when ctcFstDecoderConfig.graph is set.
-    val words: IntArray = IntArray(0),
 )
 
 data class OfflineTransducerModelConfig(
     var encoder: String = "",
     var decoder: String = "",
     var joiner: String = "",
-    var qnnConfig: QnnConfig = QnnConfig(),
 )
 
 data class OfflineParaformerModelConfig(
@@ -32,7 +27,6 @@ data class OfflineParaformerModelConfig(
 
 data class OfflineNemoEncDecCtcModelConfig(
     var model: String = "",
-    var qnnConfig: QnnConfig = QnnConfig(),
 )
 
 data class OfflineDolphinModelConfig(
@@ -97,7 +91,6 @@ data class OfflineWhisperModelConfig(
     var tailPaddings: Int = 1000, // Padding added at the end of the samples
     var enableTokenTimestamps: Boolean = false,
     var enableSegmentTimestamps: Boolean = false,
-    var qnnConfig: QnnConfig = QnnConfig(),
 )
 
 data class OfflineCanaryModelConfig(
@@ -116,10 +109,6 @@ data class OfflineCohereTranscribeModelConfig(
     var useItn: Boolean = true,
 )
 
-data class OfflineW2vBertCtcModelConfig(
-    var model: String = "",
-)
-
 data class OfflineFireRedAsrModelConfig(
     var encoder: String = "",
     var decoder: String = "",
@@ -135,7 +124,6 @@ data class OfflineMoonshineModelConfig(
     var uncachedDecoder: String = "",
     var cachedDecoder: String = "",
     var mergedDecoder: String = "",
-    var qnnConfig: QnnConfig = QnnConfig(),
 )
 
 data class OfflineSenseVoiceModelConfig(
@@ -164,8 +152,6 @@ data class OfflineModelConfig(
     var canary: OfflineCanaryModelConfig = OfflineCanaryModelConfig(),
     var cohereTranscribe: OfflineCohereTranscribeModelConfig =
         OfflineCohereTranscribeModelConfig(),
-    var w2vBertCtc: OfflineW2vBertCtcModelConfig = OfflineW2vBertCtcModelConfig(),
-    var kaldi: KaldiModelConfig = KaldiModelConfig(),
     var teleSpeech: String = "",
     var numThreads: Int = 1,
     var debug: Boolean = false,
@@ -174,11 +160,6 @@ data class OfflineModelConfig(
     var tokens: String = "",
     var modelingUnit: String = "",
     var bpeVocab: String = "",
-)
-
-data class OfflineCtcFstDecoderConfig(
-    var graph: String = "",
-    var maxActive: Int = 3000,
 )
 
 data class OfflineRecognizerConfig(
@@ -193,7 +174,6 @@ data class OfflineRecognizerConfig(
     var ruleFsts: String = "",
     var ruleFars: String = "",
     var blankPenalty: Float = 0.0f,
-    var ctcFstDecoderConfig: OfflineCtcFstDecoderConfig = OfflineCtcFstDecoderConfig(),
 )
 
 class OfflineRecognizer(
@@ -207,9 +187,6 @@ class OfflineRecognizer(
             newFromAsset(assetManager, config)
         } else {
             newFromFile(config)
-        }
-        require(ptr != 0L) {
-            "Invalid OfflineRecognizerConfig: failed to create native OfflineRecognizer"
         }
     }
 
@@ -1016,25 +993,6 @@ fun getOfflineModelConfig(type: Int): OfflineModelConfig? {
             )
         }
 
-        62 -> {
-            val modelDir = "sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming"
-            return OfflineModelConfig(
-                transducer = OfflineTransducerModelConfig(
-                    encoder = "$modelDir/encoder.int8.onnx",
-                    decoder = "$modelDir/decoder.int8.onnx",
-                    joiner = "$modelDir/joiner.int8.onnx",
-                ),
-                tokens = "$modelDir/tokens.txt",
-                modelType = "nemo_transducer",
-            )
-        }
-
-        63 -> {
-            return OfflineModelConfig(
-                kaldi = KaldiModelConfig(modelDir = "vosk-model-small-en-us-0.15-onnx-int8"),
-            )
-        }
-
         9000 -> {
             val modelDir =
                 "sherpa-onnx-qnn-5-seconds-sense-voice-zh-en-ja-ko-yue-2024-07-17-int8-android-aarch64"
@@ -1489,46 +1447,6 @@ fun getOfflineModelConfig(type: Int): OfflineModelConfig? {
                     ),
                 ),
                 tokens = "$modelDir/tokens.txt",
-                debug = true,
-            )
-        }
-
-        9026 -> {
-            val modelDir =
-                "sherpa-onnx-qnn-reazonspeech-zipformer-transducer-ja-5s-2024-08-01-android-aarch64"
-            return OfflineModelConfig(
-                provider = "qnn",
-                transducer = OfflineTransducerModelConfig(
-                    encoder = "$modelDir/libencoder.so",
-                    decoder = "$modelDir/libdecoder.so",
-                    joiner = "$modelDir/libjoiner.so",
-                    qnnConfig = QnnConfig(
-                        backendLib = "libQnnHtp.so",
-                        systemLib = "libQnnSystem.so",
-                        contextBinary = "$modelDir/encoder.bin,$modelDir/decoder.bin,$modelDir/joiner.bin",
-                    ),
-                ),
-                tokens = "$modelDir/tokens.txt",
-                modelType = "transducer",
-                debug = true,
-            )
-        }
-
-        9027 -> {
-            // for Xiaomi 17 Pro
-            val modelDir =
-                "sherpa-onnx-qnn-SM8850-binary-reazonspeech-zipformer-transducer-ja-5s-2024-08-01"
-            return OfflineModelConfig(
-                provider = "qnn",
-                transducer = OfflineTransducerModelConfig(
-                    qnnConfig = QnnConfig(
-                        backendLib = "libQnnHtp.so",
-                        systemLib = "libQnnSystem.so",
-                        contextBinary = "$modelDir/encoder.bin,$modelDir/decoder.bin,$modelDir/joiner.bin",
-                    ),
-                ),
-                tokens = "$modelDir/tokens.txt",
-                modelType = "transducer",
                 debug = true,
             )
         }
