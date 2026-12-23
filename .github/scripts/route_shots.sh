@@ -246,7 +246,9 @@ for pr in $LIST; do
   fi
   # ٢٣ ديسمبر ٢٠٢٦ — **اللوج بعد الدوس، مش قبله.** السطر كان فوق بلوك
   # `DhikrNightMushaf`، فالصفحة اللي الشاشة فتحتها ماكانتش بتتسجّل أصلًا.
-  adb logcat -d 2>/dev/null | grep -E 'READER_STATE|READER_ID|READER_TITLE|READER_FIRST|READER_WINDOW|READER_EMPTY_WINDOW|READER_DIRECT|BODY_NAMES|LIBRARY_BOOT|DAFTARI_SOUND|DAFTARI_MUSHAF' | tail -20 > "$OUT/$NAME-log.txt"
+  # ٢٣ ديسمبر ٢٠٢٦ — **`TasmeeVoiceScreen-log.txt` طلع صفر بايت** لأن فلتر اللوج ما كانش
+  # فيه `DAFTARI_TASMEE` ولا `POSITION`. ملف فاضي مش «مفيش مشاكل» — دي أداة مش بتسمع.
+  adb logcat -d 2>/dev/null | grep -E 'READER_STATE|READER_ID|READER_TITLE|READER_FIRST|READER_WINDOW|READER_EMPTY_WINDOW|READER_DIRECT|BODY_NAMES|LIBRARY_BOOT|DAFTARI_SOUND|DAFTARI_MUSHAF|DAFTARI_TASMEE|TASMEE_|POSITION' | tail -20 > "$OUT/$NAME-log.txt"
   # ٢٣ ديسمبر ٢٠٢٦ — **الحكم من دليلين، مش من غياب ملف.** غياب الـxml أو لوج ٠ سطر
   # = `error` مش `empty` (`tools/verify/route_verdict.py`). اللقطة بتفضل في المخرجات
   # عشان «مفيش صورة من غير سطر»، والـCSV هو اللي بيقول الحالة الحقيقية.

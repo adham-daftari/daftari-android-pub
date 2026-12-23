@@ -291,7 +291,8 @@ class TasmeeScreen : Fragment() {
     }
 
     private fun pill(ctx: Context, label: String, primary: Boolean, onClick: () -> Unit): View =
-        Sys.text(ctx, label, 10.5f, if (primary) DesignTokens.CREAM else DesignTokens.INK, bold = true, gravity = Gravity.CENTER).apply {
+        // ٢٣ ديسمبر ٢٠٢٦ — نفس إصلاح التباين: نص الزر الذهبي حبر غامق (٧٫٧٢:١) بدل الكريمي (٢٫١٥:١).
+        Sys.text(ctx, label, 10.5f, DesignTokens.INK, bold = true, gravity = Gravity.CENTER).apply {
             setPadding(dp(14), dp(7), dp(14), dp(7))
             background = android.graphics.drawable.GradientDrawable().apply {
                 cornerRadius = Sys.dpf(ctx, 18f)

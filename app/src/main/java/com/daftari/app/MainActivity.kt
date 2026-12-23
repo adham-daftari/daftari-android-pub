@@ -470,6 +470,10 @@ class MainActivity : AppCompatActivity() {
         is Adhkar2Screen, is com.daftari.app.ui.adhkar.AdhkarFragment -> 2
         is SabhaFragment -> 3
         is com.daftari.app.hifz.PracticeScreen -> 1
+        // ٢٣ ديسمبر ٢٠٢٦ — التسميع (اليدوي والصوتي) جوّه باب القرآن، فتابه المصحف.
+        // قبل كده كانا `-1` (مش تاب)، فالمربّع الذهبي كان بيفضل على «الرئيسية» —
+        // والمراجع شاف ده في لقطة `TasmeeVoiceScreen`.
+        is com.daftari.app.tasmee.TasmeeVoiceScreen, is com.daftari.app.tasmee.TasmeeScreen -> 1
         is DoorsGridFragment, is com.daftari.app.ui.misc.ReviewedMoreScreen,
         is com.daftari.app.ui.misc.MoreFragment,
         is com.daftari.app.ui.onboarding.TourFragment -> 4

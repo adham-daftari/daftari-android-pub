@@ -229,7 +229,10 @@ class TasmeeVoiceScreen : Fragment() {
     }
 
     private fun pill(ctx: Context, label: String, primary: Boolean, onClick: () -> Unit): View =
-        Sys.text(ctx, label, 10.5f, if (primary) DesignTokens.CREAM else DesignTokens.INK,
+        // ٢٣ ديسمبر ٢٠٢٦ — **النص على الزر الذهبي حبر غامق، مش كريمي.** المراجع البصري
+        // قاس `CREAM` على `GOLD` = ٢٫١٥:١ (المطلوب ٤٫٥)، و`INK` على نفس الذهبي = ٧٫٧٢:١.
+        // نفس القاعدة اللي اتطبقت في مربّع التاب النشط.
+        Sys.text(ctx, label, 10.5f, DesignTokens.INK,
             bold = true, gravity = Gravity.CENTER).apply {
             setPadding(dp(14), dp(7), dp(14), dp(7))
             background = android.graphics.drawable.GradientDrawable().apply {
