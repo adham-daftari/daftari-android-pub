@@ -27,6 +27,7 @@ on:
 # | verifyTafsirPacksGuard | ١١٤ سورة · ٦٢٣٦ آية · صفر فاضية | `quran/madinah-604.json` (عدد الآيات) — **رقم من الملف مش من الذاكرة** |
 # | verifyContentReaderGuard | كل ملف محتوى له قارئ في الكود | قاعدة الوالد: «محتوى بلا قارئ = مش موجود» |
 # | verifyCodeLeak | صفر تسريب كود | البيسلاين |
+# | check_catalog_files.py | كل كتاب في الكتالوج له ملف متن · كل تصنيف له كتب | `library2/catalog.json` + `library/books/` نفسها (صفر قيمة مكتوبة بالإيد) |
 # ⛔ **قاعدة الرفع (الوالد، ٦:٤٨ص ٢٢ ديسمبر ٢٠٢٦): مفيش push وجولة لقطات pending أو شغالة.**
 # السبب مقيس: مجموعة `emulator-5554` بتسمح بجولة واحدة pending، والجولة الجديدة **بتلغي
 # الـpending القديمة**. ليلة ٢٢ ديسمبر رفعت `9d49d28` وجولة `Tadabbur shot 50973783407`
@@ -149,6 +150,16 @@ jobs:
       - name: Apply asset bridge (content lag)
 
         run: python3 .github/scripts/apply_asset_bridge.py
+
+      # ٢٣ ديسمبر ٢٠٢٦ — حارس مراجع المتون: أي كتاب في `library2/catalog.json` مالوش
+      # ملف متن في `library/books/` بيوقف البناء. الستة اللي كانوا بيقولوا «قيد التجهيز»
+      # مكانوش عيب كود — الكتالوج كان بيشاور على ملفات مش في ريبو المحتوى.
+      - name: Library catalog files guard (red selftest + scan)
+        run: |
+          set -e
+          python3 tools/verify/check_catalog_files.py --selftest
+          python3 tools/verify/check_catalog_files.py
+          echo "CATALOG_FILES_GATE=OK"
 
       # ٢٠٢٦/١٢/٢٠ — دلتا تصحيحات الأذكار (١١ تصحيحًا). ما بتعدّيش بصمت: معرّف ناقص أو قيمة
       # قديمة اتغيرت = فشل. مسجّلة في tools/DELTAS.md لحد ما مفتاح daftari-data يوصل.

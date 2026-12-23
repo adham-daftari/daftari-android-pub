@@ -97,6 +97,10 @@ jobs:
 
         run: python3 .github/scripts/apply_asset_bridge.py
 
+      # ٢٣ ديسمبر ٢٠٢٦ — نسخة ما تتبنيش بكتالوج بيشاور على متن مش في الحزمة.
+      - name: Library catalog files guard
+        run: python3 tools/verify/check_catalog_files.py
+
       - name: Assemble debug
         env:
           LANG: C.UTF-8
