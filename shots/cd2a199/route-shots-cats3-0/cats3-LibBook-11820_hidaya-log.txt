@@ -1,0 +1,20 @@
+12-23 09:55:48.248  2811  2811 E BODY_NAMES: count=51 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 09:55:48.329  2811  2811 I READER_ID: not_indexed bookId=0774_nihaya-fitan title=النهاية في الفتن والملاحم
+12-23 09:55:48.329  2811  2811 I READER_TITLE: bookId=0774_nihaya-fitan title=النهاية في الفتن والملاحم total=0
+12-23 09:55:48.330  2811  2811 I READER_DIRECT: bookId=0774_nihaya-fitan file=0774_nihaya-fitan.001.jsonl title=النهاية في الفتن والملاحم
+12-23 09:55:48.334  2811  2811 E BODY_NAMES: count=51 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 09:55:48.356  2811  2811 I READER_ID: not_indexed bookId=qudsi title=الأحاديث القدسية الأربعينية
+12-23 09:55:48.356  2811  2811 I READER_TITLE: bookId=qudsi title=الأحاديث القدسية الأربعينية total=0
+12-23 09:55:48.356  2811  2811 I READER_DIRECT: bookId=qudsi file=qudsi.001.jsonl title=الأحاديث القدسية الأربعينية
+12-23 09:55:49.198  2811  2811 I READER_FIRST: bookId=qudsi first_text_ms=842 drawn=39 mode=direct
+12-23 09:55:49.198  2811  2811 I READER_DIRECT_WINDOW: bookId=qudsi drawn=39 offset=40
+12-23 09:56:02.879  2914  2914 E BODY_NAMES: count=51 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 09:56:02.931  2914  2914 I READER_ID: not_indexed bookId=qudsi title=الأحاديث القدسية الأربعينية
+12-23 09:56:02.931  2914  2914 I READER_TITLE: bookId=qudsi title=الأحاديث القدسية الأربعينية total=0
+12-23 09:56:02.931  2914  2914 I READER_DIRECT: bookId=qudsi file=qudsi.001.jsonl title=الأحاديث القدسية الأربعينية
+12-23 09:56:02.938  2914  2914 E BODY_NAMES: count=51 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 09:56:02.968  2914  2914 I READER_ID: not_indexed bookId=11820_hidaya title=الهداية في شرح بداية المبتدي
+12-23 09:56:02.968  2914  2914 I READER_TITLE: bookId=11820_hidaya title=الهداية في شرح بداية المبتدي total=0
+12-23 09:56:02.968  2914  2914 I READER_DIRECT: bookId=11820_hidaya file=11820_hidaya.001.jsonl title=الهداية في شرح بداية المبتدي
+12-23 09:56:03.881  2914  2914 I READER_FIRST: bookId=11820_hidaya first_text_ms=913 drawn=39 mode=direct
+12-23 09:56:03.881  2914  2914 I READER_DIRECT_WINDOW: bookId=11820_hidaya drawn=39 offset=40
