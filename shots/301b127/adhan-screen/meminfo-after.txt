@@ -1,0 +1,57 @@
+Applications Memory Usage (in Kilobytes):
+Uptime: 72713 Realtime: 72713
+
+** MEMINFO in pid 2323 [com.daftari.app] **
+                   Pss  Private  Private     Swap      Rss     Heap     Heap     Heap
+                 Total    Dirty    Clean    Dirty    Total     Size    Alloc     Free
+                ------   ------   ------   ------   ------   ------   ------   ------
+  Native Heap    24084    24012        0        0    26584    31808    25900     1826
+  Dalvik Heap     1599     1460        0        0     5888     5471     2752     2719
+ Dalvik Other     1932     1652        0        0     2796                           
+        Stack      428      428        0        0      440                           
+       Ashmem        2        0        0        0        8                           
+    Other dev       16        0       16        0      224                           
+     .so mmap     3918      204      688        0    42096                           
+    .jar mmap     2235        0      240        0    26960                           
+    .apk mmap     1950        0       80        0    26984                           
+    .dex mmap    20783    20768        0        0    20876                           
+    .oat mmap       80        0        0        0     2356                           
+    .art mmap     7854     7416       24        0    20032                           
+   Other mmap      159       40       32        0     1640                           
+      Unknown      381      364        0        0      824                           
+        TOTAL    65421    56344     1080        0    65421    37279    28652     4545
+ 
+ App Summary
+                       Pss(KB)                        Rss(KB)
+                        ------                         ------
+           Java Heap:     8900                          25920
+         Native Heap:    24012                          26584
+                Code:    21980                         119880
+               Stack:      428                            440
+            Graphics:        0                              0
+       Private Other:     2104
+              System:     7997
+             Unknown:                                    4884
+ 
+           TOTAL PSS:    65421            TOTAL RSS:   177708      TOTAL SWAP (KB):        0
+ 
+ Objects
+               Views:       18         ViewRootImpl:        1
+         AppContexts:        5           Activities:        1
+              Assets:        4        AssetManagers:        0
+       Local Binders:       10        Proxy Binders:       29
+       Parcel memory:        4         Parcel count:       18
+    Death Recipients:        0      OpenSSL Sockets:        0
+            WebViews:        0
+ 
+ SQL
+         MEMORY_USED:     1006
+  PAGECACHE_OVERFLOW:      466          MALLOC_SIZE:      117
+ 
+ DATABASES
+      pgsz     dbsz   Lookaside(b)          cache  Dbname
+         4      636             17          1/6/1  /data/user/0/com.daftari.app/files/quran_page_map.sqlite3
+         4      104             15         9/84/1  /data/user/0/com.daftari.app/databases/review.db
+         4        8                         0/0/0    (attached) temp
+         4      104             17         0/17/1  /data/user/0/com.daftari.app/databases/review.db (3)
+         4     3136              8          0/5/0  /data/user/0/com.daftari.app/databases/quran.db
