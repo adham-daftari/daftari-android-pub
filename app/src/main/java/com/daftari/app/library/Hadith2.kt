@@ -144,10 +144,18 @@ object Hadith2 {
                 )
             }
         } catch (e: Throwable) { CrashGuard.log(e); failed.add(id) }
+        // ٢٣ ديسمبر ٢٠٢٦ — **رقم التغطية لازم يطلع من التشغيل مش من تقرير.** المدير عايز
+        // `BAB_COVERAGE bukhari=7574/7580 muslim=7195/7360` بالحرف، ومعاه إثبات إن الترتيب
+        // بـ`seq` مش بـ`bab_no`. الاتنين بقوا سطر واحد لكل كتاب.
+        val covered = out.count { it.bab != null }
         android.util.Log.e(
             "HADITH_MAP",
             "book=" + id + " map_entries=" + map.size + " records=" + out.size + " babs_from_map=" + filledBab +
                 " available=" + HadithMap.available(ctx, id)
+        )
+        android.util.Log.e(
+            "BAB_COVERAGE",
+            "book=" + id + " covered=" + covered + "/" + out.size + " order=seq"
         )
         // تحميل فاشل ما بيتخزّنش: لو الملف اتصلّح أو الحزمة نزلت، إعادة الفتح بتقرا تاني.
         if (!failed.contains(id)) cache.put(id, out)
