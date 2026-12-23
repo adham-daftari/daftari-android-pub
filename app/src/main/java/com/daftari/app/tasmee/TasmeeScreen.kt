@@ -262,11 +262,32 @@ class TasmeeScreen : Fragment() {
         })
     }
 
+    /**
+     * ٢٣ ديسمبر ٢٠٢٦ — **كلمات الآية زي ما هي في القاعدة، بالتشكيل.**
+     *
+     * كان بيرجّع `ReciteAlign.words(text)`، وهي **منطبَّعة للمحاذاة** (`normalize` بتشيل
+     * `\u064B..\u065F` وعلامات الوقف)، فالشاشة كانت بتعرض آية **بلا حركات** والنص في
+     * `quran.db` فيه حركات. المحاذاة بتطبّع بنفسها جوّه `ReciteAlign`، فمش محتاجة نسخة
+     * منطبَّعة هنا. ودي قاعدة صاحب المشروع: تشكيل كامل على الآيات.
+     */
     private fun words(): List<String> {
         val text = try { QuranDb.ayahs(ctxRef, sura).firstOrNull { it.first == ayah }?.second ?: "" } catch (e: Throwable) {
             CrashGuard.log(e); ""
         }
-        return ReciteAlign.words(text)
+        // دليل بالحرف في اللوج: النص اللي بيتحط في `TextView` بالـ`\u` بتاعه.
+        android.util.Log.i("DAFTARI_TASMEE", "TASMEE_AYAH sura=" + sura + " ayah=" + ayah +
+            " chars=" + text.length + " text=" + esc(text))
+        return text.split(' ').map { it.trim() }.filter { it.isNotBlank() }
+    }
+
+    /** النص بأكواد `\u` عشان الحركات تبان في اللوج مش تختفي في المحرّر. */
+    private fun esc(s: String): String {
+        val sb = StringBuilder()
+        for (c in s) {
+            if (c.code in 0x20..0x7e) sb.append(c)
+            else sb.append(String.format("\\u%04x", c.code))
+        }
+        return if (sb.length > 400) sb.substring(0, 400) else sb.toString()
     }
 
     private fun wordCount() = words().size
