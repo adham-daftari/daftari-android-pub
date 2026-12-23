@@ -106,7 +106,7 @@ class AyahTopicScreen(private val topicIndex: Int = 0) : Fragment() {
                 lastSura = it.sura
             }
             box.addView(Ui.quran(ctx, "﴿" + it.text + "﴾", 17f))
-            box.addView(Ui.source(ctx, "الآية " + com.daftari.app.U.digits(it.ayah.toString(), Prefs(ctx).arabicDigits)))
+            box.addView(Ui.source(ctx, "الآية " + com.daftari.app.U.digits(it.ayah.toString(), false)))
         }
         shown = end
         if (shown < resolved.size) {

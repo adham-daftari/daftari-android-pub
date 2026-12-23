@@ -56,7 +56,7 @@ class QuranFragment : Fragment() {
         refreshHeader()
     }
     private fun refreshHeader() {
-        val ar = prefs.arabicDigits
+        val ar = false
         b.tvLastRead.text = "آخر موضع: سورة " + QuranDb.SURA_NAMES[prefs.lastReadSura - 1] + " - آية " + U.digits("${prefs.lastReadAyah}", ar)
     }
     private fun doSearch() {
@@ -89,7 +89,7 @@ class QuranFragment : Fragment() {
             // عربي، ورقم السورة فوقه بيمشي على الإعداد — الصف الواحد كان بنظامين.
             // (الاتنين اللي في MushafFragment مثبّتين **بقرار** موثّق: الدايلوج لاتيني،
             // وجوّه المصحف هندي — دول مش عيب.)
-            h.ib.tvSuraInfo.text = com.daftari.app.ArCount.count(QuranDb.SURA_AYAH_COUNTS[pos].toLong(), "آية واحدة", "آيتان", "آيات", "آية", prefs.arabicDigits)
+            h.ib.tvSuraInfo.text = com.daftari.app.ArCount.count(QuranDb.SURA_AYAH_COUNTS[pos].toLong(), "آية واحدة", "آيتان", "آيات", "آية", false)
             h.ib.root.setOnClickListener { onClick(n) }
             h.ib.btnPlay.setOnClickListener {
                 parentFragmentManager.beginTransaction().replace(R.id.container, PlayerFragment.new(n)).addToBackStack("player").commit()

@@ -66,7 +66,7 @@ object W {
     }
     /** نفس القيمة، بمرور على إعداد الأرقام: الافتراضي غربي زي ما هو. */
     fun money(c: Context, v: Double): String =
-        com.daftari.app.U.digits(money(v), com.daftari.app.data.Prefs(c).arabicDigits)
+        com.daftari.app.U.digits(money(v), false)
 
     fun money(v: Double): String {
         val neg = v < 0; val a = Math.abs(v)
@@ -172,7 +172,7 @@ class B4CalcLive : Fragment() {
         val c = requireContext(); col.removeAllViews()
         val d = B4.card(ScopedPalette.b4(c), col)
         val res = CalcMath.eval(expr.toString())
-        d.addView(B4.text(ScopedPalette.b4(c), com.daftari.app.U.digits(expr.toString(), com.daftari.app.data.Prefs(c).arabicDigits).ifBlank { "0" }, 15f, B4.muted(ScopedPalette.b4(c))).apply { gravity = Gravity.START })
+        d.addView(B4.text(ScopedPalette.b4(c), com.daftari.app.U.digits(expr.toString(), false).ifBlank { "0" }, 15f, B4.muted(ScopedPalette.b4(c))).apply { gravity = Gravity.START })
         d.addView(B4.text(ScopedPalette.b4(c), if (res == null) "—" else W.money(c, res), 34f, B4.ink(ScopedPalette.b4(c)), bold = true).apply {
             gravity = Gravity.START; setPadding(0, B4.dp(c, 6), 0, 0)
         })

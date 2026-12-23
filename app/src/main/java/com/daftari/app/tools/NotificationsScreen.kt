@@ -18,7 +18,7 @@ class NotificationsScreen : ToolScreen() {
     override fun render(ctx: Context, col: LinearLayout) {
         this.col = col
         val p = Prefs(ctx)
-        val ar = p.arabicDigits
+        val ar = false
 
         val st = Ui.card(ctx, true)
         st.addView(Ui.heading(ctx, "الحالة الآن"))

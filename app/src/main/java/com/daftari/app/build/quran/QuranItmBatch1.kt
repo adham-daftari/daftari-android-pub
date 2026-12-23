@@ -50,7 +50,7 @@ object Qa446 {
 
     /** وصف آية: الرقم بالعربي جوّه الوصف. */
     fun ayahLabel(c: Context, sura: String, n: Int, text: String): String {
-        val ar = try { com.daftari.app.data.Prefs(c).arabicDigits } catch (e: Throwable) { true }
+        val ar = try { false } catch (e: Throwable) { true }
         return Qa446A11y.label(sura, n, text, ar)
     }
 

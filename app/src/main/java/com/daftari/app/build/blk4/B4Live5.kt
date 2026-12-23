@@ -28,7 +28,7 @@ import java.time.LocalDate
  * قاعدة الأرقام: كل رقم معروض محسوب من `QuranDb` أو `PrayerEngine` أو من إدخال المستخدم.
  * وكل حالة مش متاحة بتتعرض بحالتها، مش برقم بديل.
  */
-private fun ar(ctx: Context, v: Int): String = U.digits("$v", Prefs(ctx).arabicDigits)
+private fun ar(ctx: Context, v: Int): String = U.digits("$v", false)
 
 private fun pageOf(starts: List<Pair<Int, Int>>, sura: Int): Int {
     // صفحة أول آية من السورة = آخر صفحة بدايتها ≤ (sura, 1)، مش «أول صفحة بدايتها من السورة»:

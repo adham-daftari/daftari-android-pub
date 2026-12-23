@@ -303,11 +303,11 @@ class SabhaFragment : Fragment() {
         }
 
         statsRow?.removeAllViews()
-        statsRow?.addView(stat(ctx, d, U.digits("$today", prefs.arabicDigits), "النهاردة"))
+        statsRow?.addView(stat(ctx, d, U.digits("$today", false), "النهاردة"))
         statsRow?.addView(divider(ctx, d))
-        statsRow?.addView(stat(ctx, d, U.digits("${log.longestStreak()}", prefs.arabicDigits), "أطول سلسلة"))
+        statsRow?.addView(stat(ctx, d, U.digits("${log.longestStreak()}", false), "أطول سلسلة"))
         statsRow?.addView(divider(ctx, d))
-        statsRow?.addView(stat(ctx, d, U.digits("${log.weekTotal()}", prefs.arabicDigits), "الأسبوع"))
+        statsRow?.addView(stat(ctx, d, U.digits("${log.weekTotal()}", false), "الأسبوع"))
 
         weekRow?.removeAllViews()
         for ((name, n) in log.week()) {
@@ -317,7 +317,7 @@ class SabhaFragment : Fragment() {
                 layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
             }
             box.addView(TextView(ctx).apply {
-                text = U.digits("$n", prefs.arabicDigits)
+                text = U.digits("$n", false)
                 textSize = 12f
                 gravity = Gravity.CENTER
                 setTextColor(if (n > 0) com.daftari.app.ui.design.Tokens.accent else com.daftari.app.ui.design.OnPaper.onDark(ctx, R.color.muted))

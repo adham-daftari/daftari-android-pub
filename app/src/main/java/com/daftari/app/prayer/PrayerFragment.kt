@@ -69,7 +69,7 @@ class PrayerFragment : Fragment() {
     }
     private fun refresh() {
         todayTimes = PrayerEngine.timesFor(prefs, LocalDate.now())
-        val ar = prefs.arabicDigits
+        val ar = false
         b.tvCity.text = prefs.cityName
         b.btnMethod.text = "طريقة الحساب: " + (PrayerEngine.METHODS[prefs.method] ?: prefs.method)
         b.btnMadhhab.text = "مذهب العصر: " + (if (prefs.madhhab == "HANAFI") "حنفي" else "شافعي/جمهور")
@@ -108,7 +108,7 @@ class PrayerFragment : Fragment() {
      * الأرقام المفصولة بنقطتين تنقلب أو تُقصّ في العربية، والكلمات لا تنقلب ولا تُقصّ.
      */
     private fun remainingText(seconds: Long): String =
-        com.daftari.app.ui.home.Mihrab.leftText(seconds * 1000L, prefs.arabicDigits)
+        com.daftari.app.ui.home.Mihrab.leftText(seconds * 1000L, false)
 
     private fun modeLabel(m: String) = when (m) { "short" -> "إشعار قصير"; "vibrate" -> "اهتزاز"; "silent" -> "صامت"; else -> "أذان كامل" }
 
@@ -120,7 +120,7 @@ class PrayerFragment : Fragment() {
             val name = PrayerEngine.PRAYERS[pos]
             val d = todayTimes[name] ?: return
             h.ib.tvPName.text = name
-            h.ib.tvPTime.text = U.digits(PrayerEngine.fmt(prefs, name, d), prefs.arabicDigits)
+            h.ib.tvPTime.text = U.digits(PrayerEngine.fmt(prefs, name, d), false)
             if (name == "الشروق") { h.ib.btnPMode.visibility = View.INVISIBLE }
             else {
                 h.ib.btnPMode.visibility = View.VISIBLE

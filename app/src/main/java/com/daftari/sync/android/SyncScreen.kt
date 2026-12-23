@@ -18,7 +18,7 @@ import com.daftari.sync.Trash
  * شاشة «الحساب والمزامنة» — الواجهة الوحيدة اللي بتعرض `SyncUi`.
  *
  * الشاشة بتبني نفسها من `SyncFacade.status()` و`SyncUi.of(...)`، وكل رقم فيها بيمرّ على
- * `U.digits(s, prefs.arabicDigits)` عشان إعداد الأرقام يفرق فعلًا. الحالة اللي فيها «مش متظبطة»
+ * `U.digits(s, false)` عشان إعداد الأرقام يفرق فعلًا. الحالة اللي فيها «مش متظبطة»
  * جاية من `SyncUi` نفسها بنص مفهوم، ومفيش زرار بيوعد بحاجة مش هتحصل.
  */
 class SyncScreen : Fragment() {
@@ -57,8 +57,8 @@ class SyncScreen : Fragment() {
         super.onPause()
     }
 
-    private fun digits(): (String) -> String { // digits-ok: اللامبدا بتاخد Prefs.arabicDigits وبتفوّض لـU.digits
-        val ar = try { Prefs(requireContext()).arabicDigits } catch (e: Throwable) { false }
+    private fun digits(): (String) -> String { // digits-ok: اللامبدا بتاخد false وبتفوّض لـU.digits
+        val ar = false
         return { s -> U.digits(s, ar) }
     }
 

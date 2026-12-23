@@ -63,7 +63,7 @@ class PrayTracker : Fragment() {
         val counts = mapOf("time" to 0, "late" to 0, "missed" to 0, "open" to 0, "paused" to 0)
         val tally = counts.toMutableMap()
         val card = B2.card(ctx, 12, 12, 14)
-        col.addView(B2.section(ctx, U.gregorian(day, prefs.arabicDigits) + " · " + U.hijri(day, prefs.arabicDigits)))
+        col.addView(B2.section(ctx, U.gregorian(day, false) + " · " + U.hijri(day, false)))
         col.addView(card)
         for (p in PK.FIVE) {
             val st = PK.statusOf(ctx, p, day, log)
@@ -108,7 +108,7 @@ class PrayTracker : Fragment() {
         if ((tally["paused"] ?: 0) > 0) sum.addView(B2.statRow(ctx, "موقوفة بعذر", PK.n(ctx, tally["paused"] ?: 0)))
 
         // السنن الرواتب + الضحى + الوتر + قيام الليل
-        col.addView(B2.section(ctx, "السنن والنوافل", U.hijri(day, prefs.arabicDigits)))
+        col.addView(B2.section(ctx, "السنن والنوافل", U.hijri(day, false)))
         val sunan = PK.rows(ctx, "sunan")
         val sCard = B2.card(ctx, 12, 8, 14)
         col.addView(sCard)

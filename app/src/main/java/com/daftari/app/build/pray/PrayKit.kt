@@ -82,7 +82,7 @@ object PK {
         saveRows(c, k, rows(c, k).filter { it.optString("id") != id })
     }
 
-    fun ar(c: Context): Boolean = Prefs(c).arabicDigits
+    fun ar(c: Context): Boolean = false
     /** رقم بواجهة المستخدم: الافتراضي غربي، والهندي لو المستخدم اختاره. */
     fun n(c: Context, v: Int): String = U.digits(v.toString(), ar(c))
     fun ns(c: Context, s: String): String = U.digits(s, ar(c))

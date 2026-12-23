@@ -26,7 +26,7 @@ class ReviewersScreen : ToolScreen() {
             )
         )
 
-        val ar = Prefs(ctx).arabicDigits
+        val ar = false
         fun n(v: Int) = U.digits(v.toString(), ar)
         // فشل قراءة السجل ≠ سجل فاضي. الفاضي حالة مقصودة، والمش مقروء عطل.
         val reviewers = try {

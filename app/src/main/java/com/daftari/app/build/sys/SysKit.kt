@@ -74,10 +74,10 @@ object S {
     private fun pctLatin(v: Double): String = String.format(Locale.US, "%.0f%%", v)
 
     fun pct(c: Context, v: Double): String =
-        com.daftari.app.U.digits(pctLatin(v), com.daftari.app.data.Prefs(c).arabicDigits)
+        com.daftari.app.U.digits(pctLatin(v), false)
 
     fun fmt(c: Context, pattern: String, v: Double): String =
-        com.daftari.app.U.digits(String.format(Locale.US, pattern, v), com.daftari.app.data.Prefs(c).arabicDigits)
+        com.daftari.app.U.digits(String.format(Locale.US, pattern, v), false)
     fun today(): LocalDate = LocalDate.now()
 
     fun ask(c: Context, title: String, fields: List<Pair<String, String>>, numeric: Set<Int> = emptySet(), onOk: (List<String>) -> Unit) {

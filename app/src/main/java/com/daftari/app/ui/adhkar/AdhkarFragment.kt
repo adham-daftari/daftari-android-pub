@@ -51,7 +51,7 @@ class AdhkarFragment : Fragment() {
         parentFragmentManager.beginTransaction().replace(R.id.container, f).addToBackStack("tool").commit()
     }
     private fun refreshRemButtons() {
-        val ar = prefs.arabicDigits
+        val ar = false
         b.btnMorningRem.text = "تذكير أذكار الصباح: " + if (prefs.morningRem < 0) "مغلق" else U.digits(String.format(java.util.Locale.ROOT, "%d:%02d", prefs.morningRem / 60, prefs.morningRem % 60), ar)
         b.btnEveningRem.text = "تذكير أذكار المساء: " + if (prefs.eveningRem < 0) "مغلق" else U.digits(String.format(java.util.Locale.ROOT, "%d:%02d", prefs.eveningRem / 60, prefs.eveningRem % 60), ar)
     }
@@ -76,7 +76,7 @@ class AdhkarFragment : Fragment() {
             }
             if (prefs.getB("adh_counter", true)) {
                 h.ib.tvSectionCount.visibility = View.VISIBLE
-                h.ib.tvSectionCount.text = U.digits("$done", prefs.arabicDigits) + " من " + U.digits("${s.items.size}", prefs.arabicDigits) + " مكتمل"
+                h.ib.tvSectionCount.text = U.digits("$done", false) + " من " + U.digits("${s.items.size}", false) + " مكتمل"
             } else h.ib.tvSectionCount.visibility = View.GONE
             h.ib.root.setOnClickListener { onClick(s) }
         }

@@ -69,7 +69,7 @@ open class HomeFragment : Fragment() {
             val span = fajr - maghrib
             fun hhmm(t: Long): String {
                 val c = java.util.Calendar.getInstance().apply { timeInMillis = t }
-                return U.digits(String.format(java.util.Locale.ROOT, "%02d:%02d", c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE)), prefs.arabicDigits)
+                return U.digits(String.format(java.util.Locale.ROOT, "%02d:%02d", c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE)), false)
             }
             listOf(
                 PrayerCard.Row("منتصف الليل", hhmm(maghrib + span / 2), false, "extra"),
@@ -142,8 +142,8 @@ open class HomeFragment : Fragment() {
         val np = PrayerEngine.nextPrayer(prefs)
         var hero: com.daftari.app.ui.design.HomeHero.Holder? = null
         try {
-            val chip = if (dayOffset != 0L) "مواقيت يوم " + U.digits(Math.abs(dayOffset).toString(), prefs.arabicDigits) + if (dayOffset < 0) " يوم فات" else " يوم جاي" else if (np != null) "الصلاة القادمة: " + np.first else "الصلاة القادمة"
-            val dtext = U.hijri(today, prefs.arabicDigits) + " || " + U.gregorian(today, prefs.arabicDigits)
+            val chip = if (dayOffset != 0L) "مواقيت يوم " + U.digits(Math.abs(dayOffset).toString(), false) + if (dayOffset < 0) " يوم فات" else " يوم جاي" else if (np != null) "الصلاة القادمة: " + np.first else "الصلاة القادمة"
+            val dtext = U.hijri(today, false) + " || " + U.gregorian(today, false)
             hero = com.daftari.app.ui.design.HomeHero.build(ctx, chip, dtext, prefs.cityName,
                 { navDay(-1) }, { navDay(1) })
             // رأس الشاشة على أرقام المصلي: خلفية default_header_color (#FF029CCD) بزوايا سفلية 20dp
@@ -202,7 +202,7 @@ open class HomeFragment : Fragment() {
                 // الفرق بالمللي ثانية (مش بالثواني) — القسمة على 60000 على قيمة بالثواني كانت بتطلع «00 دقيقة»
                 val leftMs = (np.second.time - now).coerceAtLeast(0L)
                 val h = leftMs / 3_600_000L; val m = (leftMs % 3_600_000L) / 60_000L
-                U.digits(String.format("%d:%02d", h, m), prefs.arabicDigits)
+                U.digits(String.format("%d:%02d", h, m), false)
             }
         }
         upd()
@@ -224,7 +224,7 @@ open class HomeFragment : Fragment() {
             // سطر المصدر (٣.٤٨.١): المرجع مقسوم سطرين عشان رقم الآية ما يتلبسش على صفر
             ac.addView(Ui.source(ctx, "سورة " + QuranDb.SURA_NAMES[sura - 1]))
             // سطر المصدر كان بيتداخل: الرقم واللاتيني في سطر واحد بلا عزل. فصلناهم سطرين وعزلنا اللاتيني.
-            ac.addView(Ui.source(ctx, "الآية " + U.digits(pick.first.toString(), prefs.arabicDigits)))
+            ac.addView(Ui.source(ctx, "الآية " + U.digits(pick.first.toString(), false)))
             ac.addView(Ui.source(ctx, "\u2066Tanzil (CC BY 3.0)\u2069"))
         } catch (e: Throwable) {
             // ١٨ ديسمبر ٢٠٢٦: نص المصحف بقى ممكن يكون حزمة. لما الحزمة مش موجودة ولا متنزّلة،
@@ -250,7 +250,7 @@ open class HomeFragment : Fragment() {
             if (items.isEmpty()) throw IllegalStateException("no short hadith")
             val h = items[dayOfYear % items.size]
             ac.addView(Ui.body(ctx, h.second, 14f))
-            ac.addView(Ui.source(ctx, "صحيح البخاري، رقم " + U.digits(h.first.substringBefore('.'), prefs.arabicDigits)))
+            ac.addView(Ui.source(ctx, "صحيح البخاري، رقم " + U.digits(h.first.substringBefore('.'), false)))
         } catch (e: Throwable) { CrashGuard.log(e); ac.addView(Ui.muted(ctx, "تعذّر عرض حديث اليوم.")) }
         col.addView(ac)
 
@@ -263,8 +263,8 @@ open class HomeFragment : Fragment() {
         val todos = try { TodoStore.all(ctx) } catch (e: Throwable) { CrashGuard.log(e); mutableListOf() }
         val doneT = todos.count { it.done }
         val tasksLine = if (todos.isEmpty()) "المهام: لا مهام مضافة"
-            else "المهام: " + U.digits(doneT.toLong().toString(), prefs.arabicDigits) + " من " + U.digits(todos.size.toLong().toString(), prefs.arabicDigits)
-        pr.addView(Ui.muted(ctx, tasksLine + "   •   السبحة: " + U.digits(prefs.sabhaCount.toLong().toString(), prefs.arabicDigits)))
+            else "المهام: " + U.digits(doneT.toLong().toString(), false) + " من " + U.digits(todos.size.toLong().toString(), false)
+        pr.addView(Ui.muted(ctx, tasksLine + "   •   السبحة: " + U.digits(prefs.sabhaCount.toLong().toString(), false)))
         col.addView(pr)
         viewLifecycleOwner.lifecycleScope.launch {
             try {
@@ -273,7 +273,7 @@ open class HomeFragment : Fragment() {
                 val states = withContext(Dispatchers.IO) { AppDb.get(ctx).dao().prayerStates(today.toString()) }
                 val done = states.count { it.done }
                 if (isAdded) {
-                    prayersTv.text = "الصلوات المسجّلة: " + U.digits(done.toLong().toString(), prefs.arabicDigits) + " من " + U.digits("${com.daftari.app.prayer.PrayerEngine.FIVE.size}", prefs.arabicDigits); bar.progress = done
+                    prayersTv.text = "الصلوات المسجّلة: " + U.digits(done.toLong().toString(), false) + " من " + U.digits("${com.daftari.app.prayer.PrayerEngine.FIVE.size}", false); bar.progress = done
                     try {
                         val tms = PrayerEngine.timesFor(prefs, today)
                         val order = listOf("الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء")

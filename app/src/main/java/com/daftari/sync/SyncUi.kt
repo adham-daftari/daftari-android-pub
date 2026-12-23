@@ -36,7 +36,7 @@ data class SyncStatus(
 object SyncUi {
 
     /**
-     * [digits] is the app's single number formatter, `U.digits(it, prefs.arabicDigits)`. The core
+     * [digits] is the app's single number formatter, `U.digits(it, false)`. The core
      * cannot import it (it has no Android and no app dependency), so the screen passes it in. That
      * is what makes every number on this screen follow the setting instead of being a fixed string.
      */

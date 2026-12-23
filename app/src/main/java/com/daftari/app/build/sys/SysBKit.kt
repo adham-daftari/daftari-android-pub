@@ -26,7 +26,7 @@ import java.util.Locale
 object SB {
 
     /** إعداد الأرقام عند المستخدم — الافتراضي غربي (قراره ١٢ ديسمبر ٢٠٢٦). */
-    fun ar(c: Context): Boolean = try { com.daftari.app.data.Prefs(c).arabicDigits } catch (e: Throwable) { false }
+    fun ar(c: Context): Boolean = try { false } catch (e: Throwable) { false }
 
     /** رقم بالشكل المعتمد. */
     fun n(c: Context, v: Long): String = com.daftari.app.U.digits(v.toString(), ar(c))

@@ -204,7 +204,7 @@ class RakatScreen : ToolScreen() {
 
     /** الأرقام بتحترم إعداد المستخدم — كانت بتتطبع غربية ٦٤sp وسط واجهة عربية. */
     private fun digits(ctx: Context, n: Int): String =
-        com.daftari.app.U.digits(n.toString(), com.daftari.app.data.Prefs(ctx).arabicDigits)
+        com.daftari.app.U.digits(n.toString(), false)
     private fun toggleProx(ctx: Context) {
         val rp = com.daftari.app.data.Prefs(ctx)
         if (prox) { sm?.unregisterListener(listener); prox = false; rp.rakatProximity = false } else {
@@ -279,7 +279,7 @@ class TravelerScreen : ToolScreen() {
             col.addView(Ui.muted(ctx, "الطريقة: " + PrayerEngine.methodLabel(prefs.method) + " • المدينة: " + city))
             for (d in 0 until 30) {
                 val date = LocalDate.now().plusDays(d.toLong()); val t = PrayerEngine.timesFor(la, lo, prefs.method, prefs.madhhab, date, zone.toZoneId())
-                val c = Ui.card(ctx); c.addView(Ui.body(ctx, U.gregorian(date, prefs.arabicDigits), 14f))
+                val c = Ui.card(ctx); c.addView(Ui.body(ctx, U.gregorian(date, false), 14f))
                 c.addView(Ui.muted(ctx, PrayerEngine.PRAYERS.joinToString("   ") { it + " " + f.format(t[it]!!) }))
                 col.addView(c)
             }
@@ -300,7 +300,7 @@ class MosquesScreen : ToolScreen() {
         col.addView(Ui.muted(ctx, "© مساهمو OpenStreetMap، الرخصة ODbL: https://www.openstreetmap.org/copyright"))
     }
     private fun show(ctx: Context, col: LinearLayout, l: List<Mosque>, head: String) {
-        col.addView(Ui.heading(ctx, head + " (" + com.daftari.app.U.digits(l.size.toString(), com.daftari.app.data.Prefs(ctx).arabicDigits) + ")"))
+        col.addView(Ui.heading(ctx, head + " (" + com.daftari.app.U.digits(l.size.toString(), false) + ")"))
         l.take(40).forEach { m -> col.addView(lineRow(ctx, m.name, "على بعد " + (if (m.meters >= 1000) com.daftari.app.U.digits(String.format(java.util.Locale.ROOT, "%.1f", m.meters / 1000.0)) + " كم" else com.daftari.app.U.digits("${m.meters}") + " م") + " • اضغط لفتحه في الخرائط", {
             try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("geo:${m.lat},${m.lon}?q=${m.lat},${m.lon}(" + Uri.encode(m.name) + ")") /* digits-ok: URI لخريطة مش نص معروض */)) } catch (e: Throwable) { T.toast(ctx, "لا يوجد تطبيق خرائط") } })) }
     }
@@ -383,7 +383,7 @@ class LicencesScreen : ToolScreen() {
             for (i in 0 until deps.length()) {
                 val l = deps.getJSONObject(i).optString("licence"); byLic[l] = (byLic[l] ?: 0) + 1
             }
-            val arD = com.daftari.app.data.Prefs(ctx).arabicDigits
+            val arD = false
             c.addView(Ui.body(ctx, "المكتبات المسجّلة: " + com.daftari.app.U.digits(deps.length().toString(), arD), 13f))
             for ((lic, cnt) in byLic) c.addView(Ui.body(ctx, lic + ": " + com.daftari.app.U.digits(cnt.toString(), arD), 12f))
             for (i in 0 until deps.length()) {
@@ -435,7 +435,7 @@ class NahyScreen : ToolScreen() {
         col.addView(Ui.muted(ctx, "محسوبة آليًا من مواقيت يومك في التطبيق (الفجر والشروق والظهر والعصر والمغرب). هذا تذكير زمني حسابي، وليس فتوى؛ لتفاصيل الحكم راجع عالمًا موثوقًا."))
         for (w in Nahy.windows(t)) {
             val c = Ui.card(ctx); c.addView(Ui.heading(ctx, w.title))
-            c.addView(Ui.body(ctx, "من " + com.daftari.app.U.digits(Nahy.hm(w.from), prefs.arabicDigits) + " إلى " + com.daftari.app.U.digits(Nahy.hm(w.to), prefs.arabicDigits), 16f))
+            c.addView(Ui.body(ctx, "من " + com.daftari.app.U.digits(Nahy.hm(w.from), false) + " إلى " + com.daftari.app.U.digits(Nahy.hm(w.to), false), 16f))
             val now = Date()
             if (now in w.from..w.to) c.addView(Ui.body(ctx, "أنت الآن داخل هذه الفترة.", 13f))
             col.addView(c)

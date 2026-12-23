@@ -113,7 +113,7 @@ class PrayDawnLog : Fragment() {
             col.addView(card)
             val head = PK.hrow(ctx)
             head.addView(B2.t(ctx, if (r.optString("kind") == "fajr") "فجر" else "انتهاء الشفق", 14f, B2.INK, bold = true), LinearLayout.LayoutParams(0, -2, 1f))
-            head.addView(B2.chipView(ctx, U.gregorian(d, Prefs(ctx).arabicDigits), false))
+            head.addView(B2.chipView(ctx, U.gregorian(d, false), false))
             card.addView(head)
             card.addView(B2.t(ctx, "الرصد: " + hm(at) + "  ·  المحسوب: " + (if (c == null) "—" else hm(c)) +
                 (if (diff == null) "" else "  ·  الفرق " + PK.n(ctx, diff) + " دقيقة"), 11.5f, B2.MUTED).apply {

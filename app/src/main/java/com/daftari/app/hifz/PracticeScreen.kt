@@ -167,8 +167,8 @@ class PracticeScreen : Fragment() {
         add(col,button("عرض أدوات الحفظ السابقة") { push(HifzFragment()) })
     }
     /** كل رقم في الشاشة بيمر من هنا — نفس قاعدة الأرقام في باقي التطبيق (٢٠٢٦-١٢-١٣ ٠١:٤٠). */
-    private fun ar(v: Any): String = // digits-ok: wrapper بيفوّض لـU.digits وبيقرا Prefs.arabicDigits
-        com.daftari.app.U.digits("$v", com.daftari.app.data.Prefs(requireContext()).arabicDigits)
+    private fun ar(v: Any): String = // digits-ok: wrapper بيفوّض لـU.digits وبيقرا false
+        com.daftari.app.U.digits("$v", false)
 
     private fun refRange(list: List<PracticeStore.Ref>) = if (list.size == 1) "الآية ${ar(list.first().ayah)}" else "الآيات ${ar(list.first().ayah)} إلى ${ar(list.last().ayah)}"
     private fun choosePlan() {

@@ -351,7 +351,7 @@ object PrayerEngine {
         val c = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone(zoneOf(prefs)))
         c.time = d
         c.add(java.util.Calendar.MINUTE, if (prayer == "الشروق") 0 else prefs.offset(prayer))
-        return U.digits(String.format(java.util.Locale.ROOT, "%02d:%02d", c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE)), prefs.arabicDigits)
+        return U.digits(String.format(java.util.Locale.ROOT, "%02d:%02d", c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE)), false)
     }
 
     fun dateWithOffset(prefs: Prefs, prayer: String, d: Date): Date {

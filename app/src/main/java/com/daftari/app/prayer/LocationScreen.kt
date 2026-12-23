@@ -66,7 +66,7 @@ class LocationScreen : ToolScreen() {
 
     override fun render(ctx: Context, col: LinearLayout) {
         val p = Prefs(ctx)
-        val ar = p.arabicDigits
+        val ar = false
 
         col.removeAllViews()
         // الدهان على المحتوى بس. السطر اللي كان بيدهن الحاوية الأم كان بيحوّل صفحة
@@ -242,7 +242,7 @@ class LocationScreen : ToolScreen() {
 
     /** اسم اليوم + الهجري + المدينة — نفس صيغة كل الشاشات. */
     private fun headerDate(p: Prefs): String {
-        val ar = p.arabicDigits
+        val ar = false
         val today = java.time.LocalDate.now()
         val h = try { U.hijri(today, ar) } catch (e: Throwable) { "" }
         val days = arrayOf("الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد")

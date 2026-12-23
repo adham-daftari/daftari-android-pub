@@ -111,7 +111,7 @@ object B2 {
     fun dateLine(ctx: Context): String = try {
         val today = LocalDate.now()
         val city = Prefs(ctx).cityName
-        (U.weekday(today) + " " + U.hijri(today, Prefs(ctx).arabicDigits) + " · " + city).trim()
+        (U.weekday(today) + " " + U.hijri(today, false) + " · " + city).trim()
     } catch (e: Throwable) { CrashGuard.log(e); "" }
 
     /** حاوية الشاشة: خلفية + إطار ذهبي + سكرول + هيدر. بترجّع عمود المحتوى. */
@@ -351,8 +351,8 @@ object B2 {
      */
     fun moreNote(ctx: Context, shown: Int, total: Int): TextView? {
         if (total <= shown) return null
-        val a = com.daftari.app.U.digits(shown.toString(), com.daftari.app.data.Prefs(ctx).arabicDigits)
-        val b = com.daftari.app.U.digits(total.toString(), com.daftari.app.data.Prefs(ctx).arabicDigits)
+        val a = com.daftari.app.U.digits(shown.toString(), false)
+        val b = com.daftari.app.U.digits(total.toString(), false)
         return note(ctx, "معروض " + a + " من " + b)
     }
 

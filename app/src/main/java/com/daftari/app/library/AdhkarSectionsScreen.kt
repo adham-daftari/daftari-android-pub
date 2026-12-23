@@ -47,7 +47,7 @@ class AdhkarSectionsScreen : Fragment() {
         actx = ctx
         val p = Prefs(ctx); prefs = p
         val col = Sys.scrollColumn(ctx, 24).apply { Sys.paintScreen(this) }
-        val ar = p.arabicDigits
+        val ar = false
 
         val sections = try { AdhkarStore.get(ctx) } catch (e: Throwable) {
             CrashGuard.log(e); emptyList<AdhkarSection>()
@@ -244,7 +244,7 @@ class AdhkarSectionsScreen : Fragment() {
     }
 
     private fun headerDate(p: Prefs): String {
-        val ar = p.arabicDigits
+        val ar = false
         val today = LocalDate.now()
         val h = try { U.hijri(today, ar) } catch (e: Throwable) { "" }
         val days = arrayOf("الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد")

@@ -76,9 +76,9 @@ class Hadith2Screen : Fragment() {
             // ٢٠ ديسمبر ٢٠٢٦ — الجملة كانت بتقول «الترقيم متصل داخل الصحيح» وتوهم إنه ترقيم
             // الكتاب المطبوع. ده **ترتيب الملف** مش ترقيم الكتاب؛ ترقيم سنّة.كوم بيظهر في
             // كارت الحديث نفسه من `HadithMap`.
-            "والترتيب الداخلي للملف متصل من " + U.digits("$lo", prefs.arabicDigits) + " إلى " + U.digits("$hi", prefs.arabicDigits) +
-                (if (shared > 0) "، و" + com.daftari.app.ArCount.count(shared.toLong(), "حديث واحد", "حديثان", "أحاديث", "حديثًا", prefs.arabicDigits) + " بأكثر من نصّ لنفس الرقم" else "") +
-                (if (missing > 0) "، و" + com.daftari.app.ArCount.count(missing.toLong(), "رقم واحد", "رقمان", "أرقام", "رقمًا", prefs.arabicDigits) + " غير موجود" else "")
+            "والترتيب الداخلي للملف متصل من " + U.digits("$lo", false) + " إلى " + U.digits("$hi", false) +
+                (if (shared > 0) "، و" + com.daftari.app.ArCount.count(shared.toLong(), "حديث واحد", "حديثان", "أحاديث", "حديثًا", false) + " بأكثر من نصّ لنفس الرقم" else "") +
+                (if (missing > 0) "، و" + com.daftari.app.ArCount.count(missing.toLong(), "رقم واحد", "رقمان", "أرقام", "رقمًا", false) + " غير موجود" else "")
         }
     } catch (e: Throwable) { "والترتيب الداخلي للملف متصل" }
 
@@ -97,15 +97,15 @@ class Hadith2Screen : Fragment() {
                 col.addView(Ui.mutedOnDark(ctx, "تعذّر قراءة ملف أحاديث الكتاب ده من النسخة. ده نقص في النسخة نفسها مش في استخدامك — جرّب تقفل التطبيق وتفتحه تاني."))
                 return
             }
-            col.addView(Ui.mutedOnDark(ctx, "الأحاديث المعروضة " + com.daftari.app.ArCount.count(all.size.toLong(), "حديث واحد", "حديثان", "أحاديث", "حديثًا", prefs.arabicDigits) + "، " + numbering(all, prefs)))
+            col.addView(Ui.mutedOnDark(ctx, "الأحاديث المعروضة " + com.daftari.app.ArCount.count(all.size.toLong(), "حديث واحد", "حديثان", "أحاديث", "حديثًا", false) + "، " + numbering(all, prefs)))
             // ١٩ ديسمبر ٢٠٢٦ — الكتاب الناقص بيقول إنه ناقص. النص من `book_status.notice`.
             Hadith2.status(ctx, bookId)?.let { st ->
                 // ٢٠ ديسمبر ٢٠٢٦ — الإشعار جاي من `flags.json` بأرقام لاتينية («9 من 7589»)
                 // وبيتعرض خام في واجهة عربية. الأرقام تمر على U.digits زي أي رقم مرئي.
-                if (!st.complete) col.addView(Ui.mutedOnDark(ctx, U.digits(st.notice, prefs.arabicDigits)))
+                if (!st.complete) col.addView(Ui.mutedOnDark(ctx, U.digits(st.notice, false)))
             }
             for ((name, n) in Hadith2.kitabs(ctx, bookId)) {
-                col.addView(Ui.button(ctx, name + "  (" + U.digits("$n", prefs.arabicDigits) + ")") {
+                col.addView(Ui.button(ctx, name + "  (" + U.digits("$n", false) + ")") {
                     kitab = name; draw()
                 })
             }
@@ -133,10 +133,10 @@ class Hadith2Screen : Fragment() {
         val map = HadithMap.entry(ctx, r.book, r.number)
         val mapped = map != null && map.mapped && map.number != null
         val headText = when {
-            mapped -> Hadith2.bookTitle(r.book) + " · حديث " + U.digits(map!!.number!!, prefs.arabicDigits)
+            mapped -> Hadith2.bookTitle(r.book) + " · حديث " + U.digits(map!!.number!!, false)
             HadithMap.available(ctx, r.book) -> "الرقم ده مش موجود في المصدر — ما بنطبعش رقم من عندنا"
-            else -> "رقم " + U.digits("${r.number}", prefs.arabicDigits)
-        } + (if (r.variant > 1) " • رواية " + U.digits("${r.variant}", prefs.arabicDigits) else "")
+            else -> "رقم " + U.digits("${r.number}", false)
+        } + (if (r.variant > 1) " • رواية " + U.digits("${r.variant}", false) else "")
         val head = TextView(ctx).apply {
             text = headText
             textSize = 12f

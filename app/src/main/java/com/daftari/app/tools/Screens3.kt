@@ -113,7 +113,7 @@ class WhatNowScreen : ToolScreen() {
         val y = PrayerEngine.timesFor(prefs, today.minusDays(1))["المغرب"]!!
         val tf = PrayerEngine.timesFor(prefs, today.plusDays(1))["الفجر"]!!
         val r = WhatNow.compute(adj, y, tf, now, today.dayOfWeek == java.time.DayOfWeek.FRIDAY) ?: run { col.addView(Ui.muted(ctx, "تعذّر حساب الوقت — مواقيت النهارده مش مكتملة في الموقع ده.")); return }
-        val sky = TextView(ctx).apply { text = PrayerEngine.cityLabel(prefs) + "   " + U.digits(String.format(java.util.Locale.ROOT, "%02d:%02d", java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY), java.util.Calendar.getInstance().get(java.util.Calendar.MINUTE))) + "\n" + U.hijri(today, prefs.arabicDigits)
+        val sky = TextView(ctx).apply { text = PrayerEngine.cityLabel(prefs) + "   " + U.digits(String.format(java.util.Locale.ROOT, "%02d:%02d", java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY), java.util.Calendar.getInstance().get(java.util.Calendar.MINUTE))) + "\n" + U.hijri(today, false)
             textSize = 20f; setTextColor(ScopedPalette.CREAM); gravity = Gravity.CENTER; setPadding(T.dp(ctx, 16), T.dp(ctx, 28), T.dp(ctx, 16), T.dp(ctx, 28)); setShadowLayer(4f, 0f, 2f, 0x66000000)
             background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, ScopedPalette.sky(r.phase)).apply { cornerRadius = T.dp(ctx, 18).toFloat() } }
         col.addView(sky, LinearLayout.LayoutParams(-1, -2).apply { topMargin = T.dp(ctx, 10) })

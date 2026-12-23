@@ -34,7 +34,7 @@ class S70Week : Fragment() {
     private lateinit var col: LinearLayout
     private var note = ""
 
-    private fun num(c: Context, v: Int): String = U.digits(v.toString(), Prefs(c).arabicDigits)
+    private fun num(c: Context, v: Int): String = U.digits(v.toString(), false)
 
     private fun dayName(d: LocalDate): String =
         d.dayOfWeek.getDisplayName(TextStyle.FULL, Locale("ar"))

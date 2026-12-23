@@ -61,7 +61,7 @@ class DhikrItikaf : Fragment() {
         val total = DK.rows(ctx, "itikaf").size
         val card = B2.card(ctx, 12, 12, 14)
         col.addView(card)
-        card.addView(B2.statRow(ctx, "النهارده هجريًا", com.daftari.app.U.hijri(LocalDate.now(), prefs.arabicDigits), big = true))
+        card.addView(B2.statRow(ctx, "النهارده هجريًا", com.daftari.app.U.hijri(LocalDate.now(), false), big = true))
         card.addView(B2.statRow(ctx, "إنجاز العشر", DK.n(ctx, total) + " من " + DK.n(ctx, 40)))
         card.addView(B2.progress(ctx, DhikrMath.ashrProgress(total), 6))
         if (inTen) card.addView(B2.t(ctx, "إنت في العشر — الليلة " + DK.n(ctx, night), 13f, B2.INK, bold = true, center = true).apply {

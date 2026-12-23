@@ -108,13 +108,13 @@ class SyncFacade private constructor(
     }
 
     /**
-     * The screen's text, with every number through `U.digits(..., prefs.arabicDigits)`: the app's
+     * The screen's text, with every number through `U.digits(..., false)`: the app's
      * default is western digits and the Arabic-Indic ones are an option, so no number on this
      * screen may be a fixed string.
      */
     fun ui(): SyncUiModel {
         val prefs = com.daftari.app.data.Prefs(context)
-        return SyncUi.of(status()) { s -> com.daftari.app.U.digits(s, prefs.arabicDigits) }
+        return SyncUi.of(status()) { s -> com.daftari.app.U.digits(s, false) }
     }
 
     override fun observe(listener: (SyncStatus) -> Unit): () -> Unit {

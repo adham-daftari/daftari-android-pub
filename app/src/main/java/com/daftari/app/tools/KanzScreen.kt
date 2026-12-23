@@ -59,7 +59,7 @@ class KanzScreen : ToolScreen() {
     override fun render(ctx: Context, col: LinearLayout) {
         this.col = col
         val prefs = Prefs(ctx)
-        val ar = prefs.arabicDigits
+        val ar = false
         val sp = T.sp(ctx)
         val day = T.today()
 

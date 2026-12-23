@@ -65,7 +65,7 @@ class ColorStudioScreen : ToolScreen() {
 
         // عزل اتجاه (U+2066 … U+2069) عشان الرقم ونقطتيه ما يتقلبوش في النص العربي
         fun isolated(s: String) = "\u2066" + s + "\u2069"
-        val ratio = U.digits(String.format(Locale.US, "%.2f", t.inkRatio), prefs.arabicDigits).replace(".", "٫")
+        val ratio = U.digits(String.format(Locale.US, "%.2f", t.inkRatio), false).replace(".", "٫")
         col.addView(Ui.muted(ctx, "تباين النص مع البطاقة: " + isolated("$ratio : 1") + // digits-ok: الرقم على U.digits جوه ratio و isolated بتعزله
             if (t.correctedInk) " — صُحّح تلقائيًا حتى AA (4.5 : 1)." else " — مطابق حتى AA دون تصحيح."))
 
@@ -94,7 +94,7 @@ class ColorStudioScreen : ToolScreen() {
             }
         }
 
-        val btnRatio = U.digits(String.format(Locale.US, "%.2f", ColorStudio.contrastRatio(t.gold, t.onGold)), prefs.arabicDigits).replace(".", "٫")
+        val btnRatio = U.digits(String.format(Locale.US, "%.2f", ColorStudio.contrastRatio(t.gold, t.onGold)), false).replace(".", "٫")
         col.addView(Ui.muted(ctx, "تباين نص الزر مع لون التمييز: " + isolated("$btnRatio : 1") + " — هذا الموضع أكثر ما يقع فيه الخطأ، ويُصحَّح تلقائيًا.")) // digits-ok: الرقم على U.digits جوه btnRatio
 
         swatchRow("اللون الأساسي", ColorStudio.SWATCHES, pal.base) { prefs.colorBase = it }

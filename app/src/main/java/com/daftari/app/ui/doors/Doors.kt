@@ -232,7 +232,7 @@ class DoorFragment : Fragment() {
                 try { typeface = ctx.resources.getFont(com.daftari.app.R.font.amiri_bold) } catch (e: Throwable) {}
             })
             col.addView(head)
-            col.addView(Ui.muted(ctx, com.daftari.app.U.digits(all.size.toString(), com.daftari.app.data.Prefs(ctx).arabicDigits) + " وحدة في هذا الباب. الضغط على أي وحدة يفتحها."))
+            col.addView(Ui.muted(ctx, com.daftari.app.U.digits(all.size.toString(), false) + " وحدة في هذا الباب. الضغط على أي وحدة يفتحها."))
 
             // ── مستويات الظهور (ITM-0579) ──────────────────────────────────
             // أساسي (core/basic) بيظهر دايماً · شائع (common/tool) جوه الباب ·
@@ -281,7 +281,7 @@ class DoorFragment : Fragment() {
                       more: (Int) -> String, less: String) {
                 if (items.isEmpty()) return
                 // العنوان بيظهر بس لما الباب فيه أكتر من مستوى، عشان الباب البسيط ما يتزحمش
-                if (multi) col.addView(Ui.muted(ctx, title + " · " + U.digits(items.size.toString(), Prefs(ctx).arabicDigits) + " وحدة"))
+                if (multi) col.addView(Ui.muted(ctx, title + " · " + U.digits(items.size.toString(), false) + " وحدة"))
                 val open = expanded.contains(key)
                 val visible = if (open) items else items.take(MAX_PER_LEVEL)
                 visible.forEach { col.addView(rowOf(it)) }

@@ -68,7 +68,7 @@ class HadithIndexScreen : Fragment() {
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
-    private fun n(v: Int, prefs: Prefs) = U.digits("$v", prefs.arabicDigits)
+    private fun n(v: Int, prefs: Prefs) = U.digits("$v", false)
 
     private fun draw() {
         val ctx = requireContext()
@@ -95,7 +95,7 @@ class HadithIndexScreen : Fragment() {
         col.addView(Ui.headingOnDark(ctx, Hadith2.bookTitle(b)))
         // ٢٠ ديسمبر ٢٠٢٦ — نفس إصلاح Hadith2Screen: الإشعار بأرقام لاتينية من `flags.json`.
         Hadith2.status(ctx, b)?.let { st ->
-            if (!st.complete) col.addView(Ui.mutedOnDark(ctx, U.digits(st.notice, Prefs(ctx).arabicDigits)))
+            if (!st.complete) col.addView(Ui.mutedOnDark(ctx, U.digits(st.notice, false)))
         }
         col.addView(Ui.buttonSecondaryOnDark(ctx, "رجوع إلى الكتب") { book = null; kitab = null; bab = null; draw() })
 
@@ -108,8 +108,8 @@ class HadithIndexScreen : Fragment() {
             for (kb in index.kitabs) {
                 // ٢١ ديسمبر ٢٠٢٦ — «(٧ · ٢ بابًا)» كان ملتبس: الرقمين جنب بعض بفاصل في سياق RTL
                 // بيتقروا مقلوبين (صاحب التطبيق قراها «٢٠ · ٧»). الكلمات بتشيل الالتباس.
-                val hCount = com.daftari.app.ArCount.count(kb.total.toLong(), "حديث واحد", "حديثان", "أحاديث", "حديثًا", prefs.arabicDigits)
-                val bCount = com.daftari.app.ArCount.count(kb.babs.size.toLong(), "باب واحد", "بابان", "أبواب", "بابًا", prefs.arabicDigits)
+                val hCount = com.daftari.app.ArCount.count(kb.total.toLong(), "حديث واحد", "حديثان", "أحاديث", "حديثًا", false)
+                val bCount = com.daftari.app.ArCount.count(kb.babs.size.toLong(), "باب واحد", "بابان", "أبواب", "بابًا", false)
                 col.addView(Ui.button(ctx, kb.name + "  (" + hCount + " · " + bCount + ")") {
                     kitab = kb.name; bab = null; draw()
                 })
@@ -141,7 +141,7 @@ class HadithIndexScreen : Fragment() {
         for (r in inBab.sortedWith(compareBy({ it.number }, { it.variant }))) {
             val card = Ui.card(ctx)
             // ٢٠ ديسمبر ٢٠٢٦ — رقم سنّة.كوم من `HadithMap`، والرقم غير المربوط بيقول إنه مش في المصدر.
-            val numLabel = HadithMap.label(ctx, r.book, r.number) { U.digits(it, prefs.arabicDigits) }
+            val numLabel = HadithMap.label(ctx, r.book, r.number) { U.digits(it, false) }
                 ?: ("رقم " + n(r.number, prefs))
             card.addView(Ui.muted(ctx, numLabel + (if (r.variant > 1) " • رواية " + n(r.variant, prefs) else "")))
             card.addView(Ui.body(ctx, r.text, 15f))

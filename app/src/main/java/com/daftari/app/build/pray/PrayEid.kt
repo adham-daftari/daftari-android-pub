@@ -66,8 +66,8 @@ class PrayEid : Fragment() {
         val c1 = B2.card(ctx, 12, 12, 14)
         col.addView(c1)
         c1.addView(B2.t(ctx, "العيد الجاي", 13f, B2.INK, bold = true))
-        if (fitr != null) c1.addView(B2.statRow(ctx, "عيد الفطر (1 شوال)", U.gregorian(fitr, prefs.arabicDigits) + " · " + U.hijri(fitr, prefs.arabicDigits), big = true))
-        if (adha != null) c1.addView(B2.statRow(ctx, "عيد الأضحى (10 ذو الحجة)", U.gregorian(adha, prefs.arabicDigits) + " · " + U.hijri(adha, prefs.arabicDigits), big = true))
+        if (fitr != null) c1.addView(B2.statRow(ctx, "عيد الفطر (1 شوال)", U.gregorian(fitr, false) + " · " + U.hijri(fitr, false), big = true))
+        if (adha != null) c1.addView(B2.statRow(ctx, "عيد الأضحى (10 ذو الحجة)", U.gregorian(adha, false) + " · " + U.hijri(adha, false), big = true))
         c1.addView(B2.t(ctx, "محسوب بالتقويم الهجري (أم القرى) — وقد يختلف يوم الرؤية بيوم.", 10.5f, B2.MUTED).apply {
             setPadding(0, B2.dp(ctx, 6), 0, 0)
         })

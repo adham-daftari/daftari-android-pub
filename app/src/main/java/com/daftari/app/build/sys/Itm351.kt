@@ -24,7 +24,7 @@ class Itm351 : Fragment() {
     private fun reload() {
         val c = requireContext(); col.removeAllViews()
         val cur = SysBLang.code(c)
-        val digits = com.daftari.app.data.Prefs(c).arabicDigits
+        val digits = false
 
         val head = SB.n(c, SysBLang.totalKeys().toLong())
         SB.banner(c, col, "مفاتيح الواجهة المعروفة: " + head + " — والعربي والإنجليزي بس هما اللي مكتوبين.", B4.blue(c, B4.Pal.NEW))
@@ -48,18 +48,9 @@ class Itm351 : Fragment() {
         pick.addView(row)
         S.note(c, pick, "الشاشة دي بتسجّل اختيارك وبتعرض اتجاه الكتابة. تغيير اتجاه التطبيق كله بيحتاج إعادة تشغيل بعد ما الاختيار يتطبق.")
 
-        val d = S.section(c, col, "الأرقام", "غربية 123 أو هندية 0123", "▦")
-        B4.row(c, d, "الأرقام الهندية", if (digits) "مفعّلة" else "مقفولة", B4.toggle(c, digits))
-        d.getChildAt(d.childCount - 1).setOnClickListener {
-            val v = !digits
-            com.daftari.app.data.Prefs(c).arabicDigits = v
-            com.daftari.app.U.arabicMode = v
-            reload()
-        }
-        val sample = "المواقيت: 05:09 · 12:31 · 18:44"
-        SB.kv(c, d, "بالغربية", com.daftari.app.U.digits(sample, false)) // digits-ok: مقارنة النظامين مقصودة هنا
-        SB.kv(c, d, "بالهندية", com.daftari.app.U.digits(sample, true)) // digits-ok: مقارنة النظامين مقصودة هنا
-        S.note(c, d, "قرار المستخدم المسجّل: الأرقام الغربية 1 2 3 4 هي الافتراضي، والهندية اختيار. الاختيار بيحفظ في Prefs.arabicDigits وبيقراه U.digits في كل عرض.")
+        // ٢٣ ديسمبر ٢٠٢٦ — قسم «الأرقام» اتشال: مفيش تحويل في التطبيق، المصحف بس.
+
+        // ٢٣ ديسمبر ٢٠٢٦ — مقارنة النظامين اتشالت مع الإعداد نفسه: مفيش هندي برّه المصحف.
         B4.footer(c, col, "8 لغات مسجّلة · مترجم واحد ومعلَن")
     }
 

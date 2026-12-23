@@ -38,7 +38,7 @@ object Q2 {
     /** تحليل رقم من نص المستخدم (هندي أو لاتيني) — نفس محلّل `Q.num`. */
     fun num(s: String): Double = Q.num(s)
 
-    fun ar(c: Context): Boolean = try { Prefs(c).arabicDigits } catch (e: Throwable) { U.arabicMode }
+    fun ar(c: Context): Boolean = try { false } catch (e: Throwable) { U.arabicMode }
     fun n(c: Context, v: Int): String = U.digits(v.toString(), ar(c))
     fun n(c: Context, v: Long): String = U.digits(v.toString(), ar(c))
     fun n(c: Context, v: Double): String = U.digits(String.format(java.util.Locale.US, "%.0f", v), ar(c))

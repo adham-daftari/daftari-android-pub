@@ -242,7 +242,7 @@ class FatawaScreen : ToolScreen() {
     override fun render(ctx: Context, col: LinearLayout) {
         this.col = col
         val prefs = Prefs(ctx)
-        val ar = prefs.arabicDigits
+        val ar = false
 
         // سطر التعريف + دايرة التوثيق (العنوان فوقه من إطار الشاشة، مش مكرر)
         val head = LinearLayout(ctx).apply {
@@ -317,7 +317,7 @@ class FatawaScreen : ToolScreen() {
         val ctx = context ?: return
         val h = holder ?: return
         h.removeAllViews()
-        val ar = Prefs(ctx).arabicDigits
+        val ar = false
         try {
             if (query.trim().length >= 2) {
                 val res = FatawaRepo.search(ctx, query)
@@ -381,7 +381,7 @@ class FatawaListFragment : ToolScreen() {
         this.col = col
         val g = arguments?.getString("g") ?: "baz"
         val sec = arguments?.getString("sec") ?: ""
-        val ar = Prefs(ctx).arabicDigits
+        val ar = false
         val list = FatawaRepo.inSection(ctx, g, sec)
         val head = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -420,7 +420,7 @@ class FatawaReaderFragment : ToolScreen() {
         val i = arguments?.getInt("i") ?: 0
         val f = FatawaRepo.byIndex(ctx, i)
         if (f == null) { col.addView(Ui.muted(ctx, "الفتوى غير موجودة.")); return }
-        val ar = Prefs(ctx).arabicDigits
+        val ar = false
 
         val head = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL

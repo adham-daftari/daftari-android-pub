@@ -12,12 +12,12 @@ import java.util.Locale
  * عدة الحزمة ٦: الأرقام والوحدات والكلمات المشتركة بين الشاشات التلاتة.
  *
  * قاعدة واحدة بتحكم الملف ده: **مفيش رقم مكتوب جوه نص واجهة**. كل رقم بيتبني هنا، وبيمر على
- * `U.digits` بالراية اللي جاية من إعداد المستخدم (`Prefs.arabicDigits`)، فالافتراضي غربي زي
+ * `U.digits` بالراية اللي جاية من إعداد المستخدم (`false`)، فالافتراضي غربي زي
  * ما المستخدم قرر، والهندي اختيار.
  */
 object B6 {
 
-    fun arabic(c: Context): Boolean = try { Prefs(c).arabicDigits } catch (e: Throwable) { false }
+    fun arabic(c: Context): Boolean = try { false } catch (e: Throwable) { false }
 
     fun digits(c: Context, s: String): String = U.digits(s, arabic(c))
 

@@ -68,7 +68,7 @@ class TasmeeScreen : Fragment() {
      * أرقام عربية-هندية مهما كان إعداد المستخدم، بينما التطبيق بيعرض له اختيار «أرقام عربية».
      * الاختيار اللي بيتظبط ومش بيتنفّذ أسوأ من مفيش اختيار.
      */
-    private fun ar(): Boolean = try { (prefs ?: Prefs(ctxRef)).arabicDigits } catch (e: Throwable) { false }
+    private fun ar(): Boolean = false
 
     private fun draw() {
         val ctx = ctxRef

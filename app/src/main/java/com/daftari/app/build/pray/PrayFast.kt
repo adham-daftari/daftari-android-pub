@@ -129,7 +129,7 @@ class PrayFast : Fragment() {
         while (shown < 5 && d.isBefore(today.plusDays(70))) {
             val day = com.daftari.app.tools.FastPlan.labels(d, com.daftari.app.tools.Hijri.fields(d))
             if (day.labels.isNotEmpty() || day.banned) {
-                dCard.addView(B2.row(ctx, GlyphKind.MOON, U.gregorian(d, prefs.arabicDigits),
+                dCard.addView(B2.row(ctx, GlyphKind.MOON, U.gregorian(d, false),
                     if (day.banned) "لا يُصام" else day.labels.joinToString("، "),
                     chip = if (day.banned) "ممنوع" else "", chipDark = false))
                 shown++

@@ -58,7 +58,7 @@ class PraySeerah : Fragment() {
         PK.addW(nav, B2.button(ctx, "التالي", primary = false) { dayOffset += 1; build() }, 1f, 6)
         col.addView(nav)
 
-        col.addView(B2.section(ctx, "حلقة " + com.daftari.app.U.gregorian(d, com.daftari.app.data.Prefs(ctx).arabicDigits),
+        col.addView(B2.section(ctx, "حلقة " + com.daftari.app.U.gregorian(d, false),
             "الترتيب " + PK.n(ctx, idx) + " من 365"))
 
         if (episode == null) {

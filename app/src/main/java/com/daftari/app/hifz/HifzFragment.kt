@@ -51,7 +51,7 @@ class HifzFragment : Fragment() {
     override fun onResume() { super.onResume(); if (_b != null) refresh() }
 
     private fun refresh() {
-        val ar = prefs.arabicDigits
+        val ar = false
         val plans = HifzStore.plans(requireContext())
         val due = HifzStore.dueReviews(requireContext(), today)
         val mistakes = HifzStore.mistakes(requireContext())
@@ -78,7 +78,7 @@ class HifzFragment : Fragment() {
         override fun getItemCount() = plans.size
         override fun onBindViewHolder(h: VH, pos: Int) {
             val p = plans[pos]
-            val ar = prefs.arabicDigits
+            val ar = false
             val total = HifzStore.planTotal(requireContext(), p)
             h.ib.tvPlanTitle.text = p.title
             h.ib.pbPlan.max = total.coerceAtLeast(1); h.ib.pbPlan.progress = p.doneAyahs.coerceAtMost(total)
@@ -125,7 +125,7 @@ class HifzFragment : Fragment() {
                 2 -> pickJuz { juz ->
                     val (ss, sa) = JuzTable.start(juz)
                     val (es, ea) = if (juz == com.daftari.app.library.Khatma.TOTAL_JUZ) com.daftari.app.quran.QuranDb.SURA_NAMES.size to 6 else JuzTable.start(juz + 1).let { (ns, na) -> if (na == 1) (ns - 1) to QuranDb.SURA_AYAH_COUNTS[ns - 2] else ns to (na - 1) }
-                    pickDaily { d -> addPlan("الجزء " + U.digits("$juz", prefs.arabicDigits), ss, sa, es, ea, d) }
+                    pickDaily { d -> addPlan("الجزء " + U.digits("$juz", false), ss, sa, es, ea, d) }
                 }
             }
         }.show()
@@ -135,7 +135,7 @@ class HifzFragment : Fragment() {
             .setItems(QuranDb.SURA_NAMES) { _, w -> cb(w + 1) }.show()
     }
     private fun pickJuz(cb: (Int) -> Unit) {
-        val names = (1..30).map { "الجزء " + U.digits("$it", prefs.arabicDigits) }.toTypedArray()
+        val names = (1..30).map { "الجزء " + U.digits("$it", false) }.toTypedArray()
         AlertDialog.Builder(requireContext()).setTitle("اختر الجزء").setItems(names) { _, w -> cb(w + 1) }.show()
     }
     private fun pickRange(sura: Int, cb: (Int, Int) -> Unit) {
@@ -169,7 +169,7 @@ class HifzFragment : Fragment() {
         override fun getItemCount() = items.size
         override fun onBindViewHolder(h: VH, pos: Int) {
             val r = items[pos]
-            val ar = prefs.arabicDigits
+            val ar = false
             val stage = U.digits("${r.stage + 1}", ar) + "/" + U.digits("${HifzStore.REVIEW_STAGES.size}", ar)
             h.ib.tvReviewTitle.text = "سورة " + QuranDb.SURA_NAMES[r.sura - 1] + " (" + U.digits("${r.ayahFrom}", ar) + "-" + U.digits("${r.ayahTo}", ar) + ") — مرحلة " + stage
             h.ib.tvReviewTitle.setOnClickListener { openRange(r.sura, r.ayahFrom) }
@@ -208,7 +208,7 @@ class HifzFragment : Fragment() {
             if (text.isEmpty()) return@launch
             val words = text.split(" ")
             val hint = words.take(3).joinToString(" ")
-            val ar = prefs.arabicDigits
+            val ar = false
             AlertDialog.Builder(requireContext())
                 .setTitle("أكمل من عند: سورة " + QuranDb.SURA_NAMES[qs - 1] + " آية " + U.digits("$qa", ar))
                 .setMessage("«" + hint + "...»\n\nاسمع نفسك التكملة ثم اضغط \"أظهر الآية\".")
@@ -232,7 +232,7 @@ class HifzFragment : Fragment() {
         override fun getItemCount() = ks.size
         override fun onBindViewHolder(h: VH, pos: Int) {
             val k = ks[pos]
-            val ar = prefs.arabicDigits
+            val ar = false
             val perDay = com.daftari.app.quran.KhatmaPlan.pagesPerDay(k.days)
             val donePct = (k.donePages * 100 / 604).coerceAtMost(100)
             val endDate = LocalDate.parse(k.startDate).plusDays(k.days.toLong())
@@ -260,7 +260,7 @@ class HifzFragment : Fragment() {
         val vals = intArrayOf(7, 15, 30, 60, 90)
         AlertDialog.Builder(requireContext()).setTitle("مدة الختمة").setItems(opts) { _, w ->
             val input = EditText(requireContext()).apply {
-                setText("ختمة " + U.digits("${vals[w]}", prefs.arabicDigits) + " يوم")
+                setText("ختمة " + U.digits("${vals[w]}", false) + " يوم")
                 inputType = InputType.TYPE_CLASS_TEXT
             }
             AlertDialog.Builder(requireContext()).setTitle("اسم الختمة").setView(input)

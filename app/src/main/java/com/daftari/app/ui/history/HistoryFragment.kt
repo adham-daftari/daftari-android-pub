@@ -43,7 +43,7 @@ class HistoryFragment : Fragment() {
         lifecycleScope.launch {
             val days = withContext(Dispatchers.IO) { dao.allDays() }
             val habits = withContext(Dispatchers.IO) { dao.habitCounts() }
-            val ar = prefs.arabicDigits
+            val ar = false
             val count = days.size
             // **تقريب مش تقطيع.** `toInt()` كان بيحوّل ٦٩٫٩ لـ٦٩ — رقم أقل من الحقيقي في كل مرة.
             val avg = if (count == 0) null else days.map { it.progress }.average().roundToInt()

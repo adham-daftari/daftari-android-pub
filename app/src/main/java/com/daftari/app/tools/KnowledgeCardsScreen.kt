@@ -35,7 +35,7 @@ class KnowledgeCardsScreen : ToolScreen() {
         fun drawSaved() {
             savedBox.removeAllViews()
             val ids = prefs.savedCards()
-            savedBox.addView(Ui.heading(ctx, "خريطتي (" + U.digits(ids.size.toString(), prefs.arabicDigits) + ")"))
+            savedBox.addView(Ui.heading(ctx, "خريطتي (" + U.digits(ids.size.toString(), false) + ")"))
             if (ids.isEmpty()) {
                 savedBox.addView(Ui.muted(ctx, "لم تحفظ بطاقة بعد. اضغط «حفظ في خريطتي» في أي بطاقة لتظهر هنا."))
                 return
@@ -58,7 +58,7 @@ class KnowledgeCardsScreen : ToolScreen() {
             card.addView(Ui.heading(ctx, c.text))
             if (c.number != null) {
                 card.addView(TextView(ctx).apply {
-                    text = U.digits(c.number, prefs.arabicDigits)
+                    text = U.digits(c.number, false)
                     textSize = 30f
                     gravity = Gravity.CENTER
                     setTextColor(ctx.resources.getColor(com.daftari.app.R.color.accent, null))
@@ -119,7 +119,7 @@ class KnowledgeCardsScreen : ToolScreen() {
                     setPadding(0, T.dp(ctx, 6), 0, T.dp(ctx, 4))
                     isClickable = true
                     setTextColor(ctx.resources.getColor(com.daftari.app.R.color.accent, null))
-                    setOnClickListener { shareCardImage(ctx, c, prefs.arabicDigits) }
+                    setOnClickListener { shareCardImage(ctx, c, false) }
                 })
                 card.addView(Ui.muted(ctx, "الحالة: المشاركة متاحة — البطاقة من نص موثّق بمصدره."))
             } else {
@@ -132,13 +132,13 @@ class KnowledgeCardsScreen : ToolScreen() {
                 card.addView(Ui.muted(ctx, "الحالة: مقفولة — " + reason))
             }
             cardBox.addView(card)
-            cardBox.addView(Ui.muted(ctx, "بطاقة " + U.digits((index + 1).toString(), prefs.arabicDigits) +
-                " من " + U.digits(deck.size.toString(), prefs.arabicDigits)))
+            cardBox.addView(Ui.muted(ctx, "بطاقة " + U.digits((index + 1).toString(), false) +
+                " من " + U.digits(deck.size.toString(), false)))
         }
 
         fun stepBy(dir: Int) { index = KnowledgeCards.step(index, dir, deck.size); draw() }
 
-        col.addView(Ui.muted(ctx, U.digits(KnowledgeCards.pendingNote(), prefs.arabicDigits)))
+        col.addView(Ui.muted(ctx, U.digits(KnowledgeCards.pendingNote(), false)))
         col.addView(LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER

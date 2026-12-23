@@ -36,7 +36,7 @@ class MuhasabaScreen : ToolScreen() {
 
         // ١) بطاقة اليوم: اللي بيتحسب من السجل
         val card = Ui.card(ctx, true)
-        card.addView(Ui.heading(ctx, "مراجعة " + U.gregorian(today, prefs.arabicDigits)))
+        card.addView(Ui.heading(ctx, "مراجعة " + U.gregorian(today, false)))
         val auto = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         card.addView(auto)
         col.addView(card)
@@ -86,13 +86,13 @@ class MuhasabaScreen : ToolScreen() {
                 auto.removeAllViews()
                 val r0 = rows.firstOrNull()
                 if (r0 != null) {
-                    auto.addView(Ui.body(ctx, "صلوات مسجّلة: " + U.digits(r0.second.toString(), prefs.arabicDigits) + " من " + U.digits("${com.daftari.app.prayer.PrayerEngine.FIVE.size}", prefs.arabicDigits), 16f))
-                    auto.addView(Ui.body(ctx, "أعمال مسجّلة (ورد، تسبيح، بطاقات، قضاء، أذكار): " + U.digits(r0.third.toString(), prefs.arabicDigits), 15f))
+                    auto.addView(Ui.body(ctx, "صلوات مسجّلة: " + U.digits(r0.second.toString(), false) + " من " + U.digits("${com.daftari.app.prayer.PrayerEngine.FIVE.size}", false), 16f))
+                    auto.addView(Ui.body(ctx, "أعمال مسجّلة (ورد، تسبيح، بطاقات، قضاء، أذكار): " + U.digits(r0.third.toString(), false), 15f))
                 }
                 box.removeAllViews()
                 for ((d, p, e) in rows) {
                     val row = TextView(ctx).apply {
-                        text = U.gregorian(LocalDate.parse(d), prefs.arabicDigits) + "   —   صلوات " + U.digits(p.toString(), prefs.arabicDigits) + "   •   أعمال " + U.digits(e.toString(), prefs.arabicDigits)
+                        text = U.gregorian(LocalDate.parse(d), false) + "   —   صلوات " + U.digits(p.toString(), false) + "   •   أعمال " + U.digits(e.toString(), false)
                         textSize = 13.5f; setPadding(0, T.dp(ctx, 6), 0, T.dp(ctx, 6))
                         setTextColor(ctx.resources.getColor(com.daftari.app.R.color.ink, null))
                     }

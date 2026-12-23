@@ -29,7 +29,7 @@ class AdhkarSettingsScreen : ToolScreen() {
     private fun hm(m: Int, ar: Boolean) = U.digits(String.format(java.util.Locale.ROOT, "%02d:%02d", m / 60, m % 60), ar)
 
     override fun render(ctx: Context, col: LinearLayout) {
-        val p = Prefs(ctx); val ar = p.arabicDigits; val st = ThemeStore(ctx)
+        val p = Prefs(ctx); val ar = false; val st = ThemeStore(ctx)
 
         val c1 = Ui.card(ctx, true); c1.addView(Ui.heading(ctx, "أذكار الصباح والمساء"))
         c1.addView(Ui.body(ctx, "تذكير الصباح: " + (if (p.morningRem < 0) "مغلق" else hm(p.morningRem, ar)), 15f))

@@ -89,7 +89,7 @@ class DhikrOccasions : Fragment() {
             if (next != null) {
                 val days = java.time.temporal.ChronoUnit.DAYS.between(LocalDate.now(), next)
                 card.addView(B2.t(ctx, (if (days == 0L) "النهارده" else "بعد " + DK.n(ctx, days.toInt()) + " يوم") +
-                    " · " + U.gregorian(next, prefs.arabicDigits), 13f, B2.INK, bold = true).apply {
+                    " · " + U.gregorian(next, false), 13f, B2.INK, bold = true).apply {
                     setPadding(0, B2.dp(ctx, 4), 0, 0)
                 })
             }
@@ -105,7 +105,7 @@ class DhikrOccasions : Fragment() {
                 TodoStore.add(ctx, Todo("occ" + System.currentTimeMillis().toString(36),
                     r.optString("t") + " بعد " + DK.n(ctx, before) + " يوم", at.toString(), 9 * 60, 1, false, LocalDate.now().toString()))
                 try { AdhanScheduler.scheduleTodos(ctx) } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
-                Toast.makeText(ctx, "التذكير اتجدول " + U.digits(at.toString(), prefs.arabicDigits) + " الساعة 9 ص", Toast.LENGTH_LONG).show()
+                Toast.makeText(ctx, "التذكير اتجدول " + U.digits(at.toString(), false) + " الساعة 9 ص", Toast.LENGTH_LONG).show()
             }, 1.2f, 0)
             DK.addW(btn, B2.button(ctx, "احذف", primary = false) {
                 DK.dropRow(ctx, "occ", r.optString("id"))
@@ -124,7 +124,7 @@ class DhikrOccasions : Fragment() {
         val cCard = B2.card(ctx, 12, 10, 14)
         col.addView(cCard)
         val (hy, hm, hd) = U.hijriFields(LocalDate.now())
-        cCard.addView(B2.statRow(ctx, "النهارده هجريًا", U.hijri(LocalDate.now(), prefs.arabicDigits), big = true))
+        cCard.addView(B2.statRow(ctx, "النهارده هجريًا", U.hijri(LocalDate.now(), false), big = true))
         cCard.addView(B2.t(ctx, "التقويم: أم القرى مع تصحيح الهلال اللي ظبّطته (" + DK.n(ctx, prefs.hijriOffset) + " يوم). التاريخ الميلادي للمناسبة بيتغيّر كل سنة لأن السنة الهجرية أقصر.", 10.5f, B2.MUTED))
 
         col.addView(B2.note(ctx, "التذكير مهمة في مخزن مهام التطبيق وبيتبعت بإشعار حقيقي. الشاشة ما بتحسبش أي حكم (حول الزكاة وغيره محتاج شرطه من مصدر)."))

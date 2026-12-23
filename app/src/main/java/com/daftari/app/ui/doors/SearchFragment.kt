@@ -82,7 +82,7 @@ class SearchFragment : Fragment() {
                 results.addView(Ui.muted(ctx, "لا نتيجة لـ«" + query + "». جرّب كلمة أقصر."))
                 return
             }
-            results.addView(Ui.muted(ctx, com.daftari.app.U.digits(hits.size.toString(), com.daftari.app.data.Prefs(ctx).arabicDigits) + " نتيجة"))
+            results.addView(Ui.muted(ctx, com.daftari.app.U.digits(hits.size.toString(), false) + " نتيجة"))
             hits.forEach { item ->
                 val row = LinearLayout(ctx).apply {
                     orientation = LinearLayout.VERTICAL

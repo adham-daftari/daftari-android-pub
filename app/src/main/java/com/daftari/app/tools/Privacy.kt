@@ -22,7 +22,7 @@ class PrivacyScreen : ToolScreen() {
         val crashes = try { File(ctx.filesDir, "crash.log").readLines().count { it.trim() == "----" } } catch (e: Throwable) { 0 }
         s.addView(Ui.body(ctx, "وضع الأمان: " + (if (CrashGuard.safeMode(ctx)) "مفعّل (إقفالات متكررة سابقة، سيُرفع بعد دقيقة استقرار)" else "غير مفعّل"), 14f))
         s.addView(Ui.body(ctx, if (crashes == 0) "سجل الأعطال: لا سطور محفوظة على جهازك."
-            else "سجل الأعطال: " + com.daftari.app.ArCount.count(crashes.toLong(), "سطر واحد محفوظ", "سطران محفوظان", "أسطر محفوظة", "سطرًا محفوظًا", com.daftari.app.data.Prefs(ctx).arabicDigits) + " على جهازك.", 14f))
+            else "سجل الأعطال: " + com.daftari.app.ArCount.count(crashes.toLong(), "سطر واحد محفوظ", "سطران محفوظان", "أسطر محفوظة", "سطرًا محفوظًا", false) + " على جهازك.", 14f))
         col.addView(s)
 
         val l = Ui.card(ctx); l.addView(Ui.heading(ctx, "سجل موثوقية الأذان والتنبيهات"))

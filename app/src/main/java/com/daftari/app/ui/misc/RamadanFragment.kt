@@ -49,7 +49,7 @@ class RamadanFragment : Fragment() {
         }
     }
     private fun refresh() {
-        val ar = prefs.arabicDigits
+        val ar = false
         val today = LocalDate.now()
         val times = PrayerEngine.timesFor(prefs, today)
         val fajr = times["الفجر"]; val maghrib = times["المغرب"]

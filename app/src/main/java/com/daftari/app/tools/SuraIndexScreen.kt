@@ -29,7 +29,7 @@ class SuraIndexScreen : ToolScreen() {
     override fun render(ctx: Context, col: LinearLayout) {
         this.col = col
         val prefs = Prefs(ctx)
-        val ar = prefs.arabicDigits
+        val ar = false
 
         // الخلفية الكحلية والحشو زي كل الشاشات على النظام.
         // `col.removeAllViews()` بتشيل عنوان `ToolScreen` الأساسي والزخرفة بتاعته،
@@ -83,7 +83,7 @@ class SuraIndexScreen : ToolScreen() {
 
     /** اسم اليوم + الهجري + المدينة — نفس صيغة كل الشاشات. */
     private fun headerDate(prefs: Prefs): String {
-        val ar = prefs.arabicDigits
+        val ar = false
         val today = LocalDate.now()
         val h = try { U.hijri(today, ar) } catch (e: Throwable) { "" }
         val days = arrayOf("الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد")

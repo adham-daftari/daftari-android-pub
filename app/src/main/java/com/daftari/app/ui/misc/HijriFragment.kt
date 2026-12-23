@@ -26,7 +26,7 @@ class HijriFragment : Fragment() {
         Depth.attachFrame(v)
         Depth.deepenCards(v)
         val prefs = Prefs(requireContext())
-        val ar = prefs.arabicDigits
+        val ar = false
         val today = LocalDate.now()
         b.tvHijriToday.text = "اليوم: " + U.hijri(today, ar) + "\nالموافق: " + U.gregorian(today, ar)
         // نفس المناسبات الثابتة زي ما هي، بس الشهور بقت ١..١٢ بدل ٠..١١
@@ -74,7 +74,7 @@ class HijriFragment : Fragment() {
      */
     private fun renderMine() {
         val ctx = requireContext()
-        val ar = Prefs(ctx).arabicDigits
+        val ar = false
         // ١٥ ديسمبر ٢٠٢٦: الجذر هو `NestedScrollView` نفسه، وإضافة طفل تاني له مباشرةً
         // بترمي `IllegalStateException` (ScrollView بياخد طفل واحد بس) — يعني الشاشة كانت
         // بتقع أول ما يكون للمستخدم مناسبة شخصية. الإضافة بقت على الـLinearLayout جوه.

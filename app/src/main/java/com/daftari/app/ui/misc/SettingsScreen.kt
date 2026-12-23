@@ -112,13 +112,13 @@ class SettingsScreen : ToolScreen() {
     }
 
     override fun render(ctx: Context, col: LinearLayout) {
-        val p = Prefs(ctx); val st = ThemeStore(ctx); val ar = p.arabicDigits
+        val p = Prefs(ctx); val st = ThemeStore(ctx); val ar = false
         root = col
 
         // ١) الإعدادات العامة
         group(ctx, "الإعدادات العامة") {
             row(this, ctx, "اللغة", if (ar) "عربية، أرقام عربية" else "عربية، أرقام لاتينية", null)
-            addView(toggle(ctx, "أرقام عربية شرقية بدل الغربية", ar) { p.arabicDigits = it; U.arabicMode = it; restart() })
+            // ٢٣ ديسمبر ٢٠٢٦ — توجل الأرقام اتشال: التطبيق لاتيني، والمصحف هندي بس.
             row(this, ctx, "تفعيل الإشعارات", if (p.dhikrOn || p.iqamaOn || p.jumuahOn || p.fastOn) "مفعّلة" else "موقوفة", { openT(com.daftari.app.prayer.PrayerPlusFragment()) })
             row(this, ctx, "نمط صوت الأذان", "مضمّن أو ملفك", { openT(com.daftari.app.prayer.AdhanSettingsFragment()) })
             row(this, ctx, "العمل في الخلفية والمنبّهات الدقيقة", backgroundStatus(ctx), { backgroundHelp(ctx) })

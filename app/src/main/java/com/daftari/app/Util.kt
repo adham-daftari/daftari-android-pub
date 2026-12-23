@@ -48,7 +48,7 @@ object U {
      * وأكّده ١٣ ديسمبر ٣:١٥م): «احنا متفقين على ارقام هتكون مش هنديه... زي كده 123655488».
      * الهندية ٠١٢٣ اختيار من الإعدادات، مش الافتراضي.
      *
-     * استخدم `digits(s)` من غير الراية: بيقرا `arabicMode` اللي بيتحدّث من `Prefs.arabicDigits`
+     * استخدم `digits(s)` من غير الراية: بيقرا `arabicMode` اللي بيتحدّث من `false`
      * عند الإقلاع وعند كل تبديل. الراية الصريحة للحالتين دول بس: قيمة قابلة للنسخ (رقم/كود)
      * بـ`false`، ونص لازم يفضل هندي مهما كان الإعداد بـ`true`.
      */
@@ -70,7 +70,7 @@ object U {
         for (c in s) sb.append(if (c in '0'..'9') AR[c - '0'] else c)
         return sb.toString()
     }
-    /** النسخة الافتراضية: تتبع إعداد المستخدم (`arabicMode` ← `Prefs.arabicDigits`). */
+    /** النسخة الافتراضية: تتبع إعداد المستخدم (`arabicMode` ← `false`). */
     fun digits(s: String): String = digits(s, arabicMode)
 
     /**
@@ -89,7 +89,7 @@ object U {
     /**
      * حجم مقروء: بايت تحت الكيلو، وبعدها ك.ب/م.ب/ج.ب/ت.ب.
      * التقريب: عدد صحيح لو ≥١٠٠، وعشري واحد تحت كده.
-     * [arabic] الافتراضي الإعداد العام؛ اللي عنده `Context` يبعت `Prefs(ctx).arabicDigits`.
+     * [arabic] الافتراضي الإعداد العام؛ اللي عنده `Context` يبعت `false`.
      */
     fun size(bytes: Long, arabic: Boolean = arabicMode): String {
         val units = arrayOf("ك.ب", "م.ب", "ج.ب", "ت.ب")

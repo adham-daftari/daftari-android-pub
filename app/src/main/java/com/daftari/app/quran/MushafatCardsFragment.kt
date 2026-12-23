@@ -43,7 +43,7 @@ class MushafatCardsFragment : Fragment() {
 
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
         val ctx = requireContext()
-        val ar = Prefs(ctx).arabicDigits
+        val ar = false
         sizeViews.clear()
         val (sv, col) = Ui.page(ctx)
         col.addView(Ui.title(ctx, "المصاحف"))
@@ -130,7 +130,7 @@ class MushafatCardsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         // قياس الحجم من الملف نفسه، على خيط بره الـUI: ٨ ملفات × ~٢ ميجا.
         val ctx = context ?: return
-        val ar = Prefs(ctx).arabicDigits
+        val ar = false
         for ((key, tv) in sizeViews) {
             Thread {
                 val n = try {

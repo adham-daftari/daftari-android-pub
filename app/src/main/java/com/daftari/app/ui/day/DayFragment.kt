@@ -136,8 +136,8 @@ class DayFragment : Fragment() {
         dao = AppDb.get(requireContext()).dao()
         prefs = Prefs(requireContext())
         tasksAdapter = FixedTasksAdapter { id, done -> onTaskToggle(id, done) }
-        prayersAdapter = PrayersAdapter({ name, done -> onPrayerToggle(name, done) }, { name, time -> onPrayerTime(name, time) }, { t -> U.digits(t, prefs.arabicDigits) })
-        hoursAdapter = HoursAdapter({ hour, task, done -> onHourChange(hour, task, done) }, { h -> U.hourLabel(h, prefs.arabicDigits) })
+        prayersAdapter = PrayersAdapter({ name, done -> onPrayerToggle(name, done) }, { name, time -> onPrayerTime(name, time) }, { t -> U.digits(t, false) })
+        hoursAdapter = HoursAdapter({ hour, task, done -> onHourChange(hour, task, done) }, { h -> U.hourLabel(h, false) })
         b.rvTasks.layoutManager = LinearLayoutManager(requireContext()); b.rvTasks.adapter = tasksAdapter
         b.rvPrayers.layoutManager = LinearLayoutManager(requireContext()); b.rvPrayers.adapter = prayersAdapter
         b.rvHours.layoutManager = LinearLayoutManager(requireContext()); b.rvHours.adapter = hoursAdapter
@@ -214,12 +214,12 @@ class DayFragment : Fragment() {
                 val st = prayers[p]
                 p to ((st?.timeText ?: "") to (st?.done == true))
             }
-            val hrs = hourRows.map { Triple(U.hourLabel(it.hour, prefs.arabicDigits), it.task, it.done) }
+            val hrs = hourRows.map { Triple(U.hourLabel(it.hour, false), it.task, it.done) }
             val phrase = Phrases.list.getOrElse(if (day.phraseIndex in Phrases.list.indices) day.phraseIndex else 0) { "" }
             val dir = java.io.File(ctx.cacheDir, "shares").apply { mkdirs() }
             val f = java.io.File(dir, "day-" + dateStr() + ".pdf")
             java.io.FileOutputStream(f).use { out ->
-                PdfExporter.exportDay(ctx, out, day, U.gregorian(date, prefs.arabicDigits),
+                PdfExporter.exportDay(ctx, out, day, U.gregorian(date, false),
                     U.weekday(date), items, pr, hrs, phrase)
             }
             val uri = androidx.core.content.FileProvider.getUriForFile(ctx, "com.daftari.app.fileprovider", f)
@@ -271,7 +271,7 @@ class DayFragment : Fragment() {
             val done = prayers.filterValues { it.done }.keys
             val now = System.currentTimeMillis()
             val l = DayLine.build(times, now, done)
-            val d = { x: String -> U.digits(x, prefs.arabicDigits) }
+            val d = { x: String -> U.digits(x, false) }
             val status = if (l == null) "" else DayLine.phaseText(l, now, d) + " · " + DayLine.windowText(l, now, d)
             v.show(l, now, status.trim().removeSuffix("·").trim())
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
@@ -330,7 +330,7 @@ class DayFragment : Fragment() {
         bindingData = true
         // قرار المستخدم ١٥ ديسمبر ٢٠٢٦: أي شاشة بتعرض وقت صلاة تقول لمكان إيه
         b.tvWeekday.text = U.weekday(date) + " · " + PrayerEngine.cityLabel(prefs)
-        b.tvDates.text = U.gregorian(date, prefs.arabicDigits) + "\n" + U.hijri(date, prefs.arabicDigits)
+        b.tvDates.text = U.gregorian(date, false) + "\n" + U.hijri(date, false)
         b.etIntention.setText(day.intention); b.etIntention.setSelection(day.intention.length)
         b.tvPhrase.text = Phrases.list[if (day.phraseIndex in Phrases.list.indices) day.phraseIndex else 0]
         b.etQ1.setText(day.q1); b.etQ2.setText(day.q2); b.etQ3.setText(day.q3)
@@ -385,7 +385,7 @@ class DayFragment : Fragment() {
         day.progress = pct
         if (_b != null) {
             b.pbDay.progress = pct
-            b.tvProgress.text = U.digits("$pct", prefs.arabicDigits) + "٪"
+            b.tvProgress.text = U.digits("$pct", false) + "٪"
         }
     }
 
@@ -413,7 +413,7 @@ class DayFragment : Fragment() {
             p to t
         }.filter { it.second >= now }.minByOrNull { it.second }
         val merged = listOf(
-            if (next == null) "" else next.first + " بعد " + U.countdownAr(next.second, prefs.arabicDigits),
+            if (next == null) "" else next.first + " بعد " + U.countdownAr(next.second, false),
             rule
         ).filter { it.isNotEmpty() }.joinToString("\n")
         // ١٩ ديسمبر ٢٠٢٦ (قرار صاحبه): سطر التقدير لازم يبان تحذير مش عنوان.
@@ -440,7 +440,7 @@ class DayFragment : Fragment() {
         if (avail.isEmpty()) { Toast.makeText(requireContext(), "كل الساعات موجودة", Toast.LENGTH_SHORT).show(); return }
         val np = NumberPicker(requireContext())
         np.minValue = 0; np.maxValue = avail.size - 1
-        np.displayedValues = avail.map { U.hourLabel(it, prefs.arabicDigits) }.toTypedArray()
+        np.displayedValues = avail.map { U.hourLabel(it, false) }.toTypedArray()
         AlertDialog.Builder(requireContext()).setTitle("إضافة ساعة").setView(np)
             .setPositiveButton("إضافة") { _, _ ->
                 val h = avail[np.value]

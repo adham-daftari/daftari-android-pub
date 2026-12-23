@@ -25,8 +25,7 @@ object SysBProfile {
 
     /** مفاتيح التخصيص: «ملف الإعدادات|المفتاح». */
     private val KEYS = listOf(
-        "daftari|arabicDigits",
-        "daftari|reduce_motion",
+                "daftari|reduce_motion",
         "daftari|color_base",
         "daftari|color_accent",
         "daftari|color_paper",

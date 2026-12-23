@@ -68,8 +68,7 @@ class P03Profile : Fragment() {
         col.addView(B2.row(ctx, GlyphKind.MOON, "طريقة الحساب", value = PrayerEngine.methodLabel(prefs.method)))
         col.addView(B2.row(ctx, GlyphKind.BOOK, "المذهب في العصر", value = PrayerEngine.madhhabLabel(prefs.madhhab)))
         col.addView(B2.row(ctx, GlyphKind.PIN, "المدينة", value = prefs.cityName.ifBlank { "—" }))
-        col.addView(B2.row(ctx, GlyphKind.TARGET, "أرقام عربية", toggle = prefs.arabicDigits,
-            onClick = { prefs.arabicDigits = !prefs.arabicDigits }))
+        // ٢٣ ديسمبر ٢٠٢٦ — صف «أرقام عربية» اتشال (قرار المستخدم: لاتيني في التطبيق كله).
 
         col.addView(B2.section(ctx, "العرض"))
         col.addView(B2.row(ctx, GlyphKind.PALETTE, "الوضع الليلي", value = if (com.daftari.app.U.isDarkNow(ctx)) "مفعّل" else "مقفول"))

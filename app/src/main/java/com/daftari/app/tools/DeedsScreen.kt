@@ -83,9 +83,9 @@ class DeedsScreen : ToolScreen() {
                 for ((t, all) in rows) {
                     val r = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, T.dp(ctx, 7), 0, T.dp(ctx, 7)) }
                     r.addView(cell(ctx, t.first, 1f))
-                    r.addView(cell(ctx, U.digits("${t.second}", prefs.arabicDigits), 0.55f, center = true))
-                    r.addView(cell(ctx, U.digits("${t.third}", prefs.arabicDigits), 0.55f, center = true))
-                    r.addView(cell(ctx, U.digits("$all", prefs.arabicDigits), 0.55f, center = true))
+                    r.addView(cell(ctx, U.digits("${t.second}", false), 0.55f, center = true))
+                    r.addView(cell(ctx, U.digits("${t.third}", false), 0.55f, center = true))
+                    r.addView(cell(ctx, U.digits("$all", false), 0.55f, center = true))
                     body.addView(r)
                     body.addView(Ui.divider(ctx))
                 }

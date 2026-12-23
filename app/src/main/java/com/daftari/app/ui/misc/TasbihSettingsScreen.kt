@@ -29,7 +29,7 @@ class TasbihSettingsScreen : ToolScreen() {
     }
 
     override fun render(ctx: Context, col: LinearLayout) {
-        val p = Prefs(ctx); val ar = p.arabicDigits
+        val p = Prefs(ctx); val ar = false
         col.addView(Ui.muted(ctx, "التغييرات هنا تظهر في شاشة السبحة فورًا."))
 
         val c1 = Ui.card(ctx, true); c1.addView(Ui.heading(ctx, "الصوت"))

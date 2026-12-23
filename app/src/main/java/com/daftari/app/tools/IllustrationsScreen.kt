@@ -30,7 +30,7 @@ class IllustrationsScreen : ToolScreen() {
 
     override fun render(ctx: Context, col: LinearLayout) {
         val shipped = Illustrations.shipped
-        val ar = Prefs(ctx).arabicDigits
+        val ar = false
         col.addView(Ui.muted(ctx, "كل الرسوم مرسومة بالكود داخل التطبيق: لا توجد ملفات صور، ولا ذوات أرواح، ولا موسيقى. كل رسم أقل من " + U.digits("3", ar) + " كيلوبايت من بيانات المسار. سجل أصل كل رسم (المصدر والترخيص وإقرار خلوّه من ذوات الأرواح وحجم بياناته) في قسم «سجل الأصول» آخر الشاشة. والرسم الذي ليس له سجل لا يظهر هنا."))
         col.addView(Ui.muted(ctx, "عدد الرسوم في الحزمة: ${U.digits(shipped.size.toString(), ar)}"))
 
@@ -80,7 +80,7 @@ class IllustrationsScreen : ToolScreen() {
         col.addView(Ui.muted(ctx, "كل رسم وسجله: المصدر، والترخيص، وإقرار خلوّه من ذوات الأرواح، وحجم بياناته. والرسم الذي ليس له سجل لا يدخل الحزمة أصلًا."))
         for (r in shipped) {
             col.addView(TextView(ctx).apply {
-                text = "• ${r.title} — ${r.source} — ${r.license} — بلا ذوات أرواح ✓ — ${U.size(Illustrations.bytes(r.id).toLong(), Prefs(ctx).arabicDigits)}"
+                text = "• ${r.title} — ${r.source} — ${r.license} — بلا ذوات أرواح ✓ — ${U.size(Illustrations.bytes(r.id).toLong(), false)}"
                 textSize = 10f
                 setTextColor(ctx.resources.getColor(com.daftari.app.R.color.scoped_secondary_on_surface, null))
                 setPadding(0, T.dp(ctx, 3), 0, 0)

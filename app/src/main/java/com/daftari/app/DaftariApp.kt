@@ -64,7 +64,7 @@ class DaftariApp : Application() {
         try {
             val bootPrefs = com.daftari.app.data.Prefs(this)
             applyTheme(bootPrefs.themeMode)
-            U.arabicMode = bootPrefs.arabicDigits
+            // ٢٣ ديسمبر ٢٠٢٦ — `arabicMode` مابقاش بيتقرا من إعداد: التطبيق لاتيني دايمًا.
             U.hijriOffsetDays = bootPrefs.hijriOffset
         } catch (e: Throwable) { CrashGuard.log(e) }   // القيم الافتراضية بتفضل زي ما هي
         try {

@@ -86,7 +86,7 @@ class MoreFragment : Fragment() {
         val ctx = requireContext()
         val col = b.linksBox
         col.removeAllViews()
-        val ar = prefs.arabicDigits
+        val ar = false
 
         col.addView(Sys.header(ctx, "الإعدادات والنسخ الاحتياطي", headerSub()))
 
@@ -138,15 +138,9 @@ class MoreFragment : Fragment() {
                     .setPositiveButton("تم") { _, _ -> prefs.startHour = np.value; build() }
                     .setNegativeButton("إلغاء", null).show()
             },
-            Sys.row(
-                ctx, R.drawable.mh_glyph_more, "الأرقام",
-                if (ar) "هندية ٠١٢٣" else "عربية 1 2 3 4",
-                trailing = if (ar) "٠١٢٣" else "1 2 3 4"
-            ) {
-                prefs.arabicDigits = !ar
-                U.arabicMode = prefs.arabicDigits
-                build()
-            },
+            // ٢٣ ديسمبر ٢٠٢٦ — **إعداد «الأرقام» اتشال.** قرار المستخدم: التطبيق كله
+            // 1234، والهندي جوّه المصحف بس (`U.ayahNum`). إعداد يخالف القاعدة مش خيار.
+
             Sys.row(ctx, R.drawable.mh_glyph_library, "النسخ الاحتياطي", "تصدير الدفتر كاملًا أو استيراده") {
                 backupDialog()
             },
@@ -169,7 +163,7 @@ class MoreFragment : Fragment() {
 
     /** سطر تحت العنوان: تاريخ هجري · المدينة (زي .head .sub في التصميم). */
     private fun headerSub(): String {
-        val ar = prefs.arabicDigits
+        val ar = false
         val today = LocalDate.now()
         val h = try { U.hijri(today, ar) } catch (e: Throwable) { "" }
         val days = arrayOf("الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد")
@@ -225,7 +219,7 @@ class MoreFragment : Fragment() {
         val h = Math.abs(off) / 60
         val m = Math.abs(off) % 60
         val raw = sign + h + if (m > 0) ":" + String.format(java.util.Locale.ROOT, "%02d", m) else ""
-        U.digits(raw, prefs.arabicDigits)
+        U.digits(raw, false)
     } catch (e: Throwable) { "" }
 
     private fun pickButton(label: String, onClick: () -> Unit): android.widget.TextView =
@@ -282,7 +276,7 @@ class MoreFragment : Fragment() {
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); "" }
         return Sys.text(
             requireContext(),
-            "نسخة " + U.isolate(U.digits(name, prefs.arabicDigits)),
+            "نسخة " + U.isolate(U.digits(name, false)),
             11f, 0xFF8E96AA.toInt(), gravity = android.view.Gravity.CENTER
         ).apply {
             layoutParams = LinearLayout.LayoutParams(
@@ -343,7 +337,7 @@ class MoreFragment : Fragment() {
      * الرسالة الثابتة: الملف بيحل محل الأقدم منه بس، واللي أحدث على الجهاز مش بيتغير.
      */
     private fun reportImport(rep: BackupImport.Report) {
-        val ar = prefs.arabicDigits
+        val ar = false
         val ctx = requireContext()
         val msg = if (!rep.ok) {
             rep.message

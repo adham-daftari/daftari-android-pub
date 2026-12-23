@@ -177,7 +177,7 @@ class KhatmaScreen : ToolScreen() {
 
     /** أرقام غربية زي باقي التطبيق (قرار المستخدم: «خليها الأرقام التانية»). */
     // `toString()` كانت بترجّع أرقام غربية دايمًا، مهما كان إعداد المستخدم.
-    // `U.digits(s)` بلا راية بتقرا `U.arabicMode` (Util.kt:62) اللي بيتحدّث من `Prefs.arabicDigits`.
+    // `U.digits(s)` بلا راية بتقرا `U.arabicMode` (Util.kt:62) اللي بيتحدّث من `false`.
     private fun fmt(n: Int): String = com.daftari.app.U.digits(n.toString())
 
     /**

@@ -155,7 +155,7 @@ class LedgerScreen : ToolScreen() {
 class FastScreen : ToolScreen() {
     override val screenTitle = "صيام التطوع والأيام الفاضلة"
     override fun render(ctx: Context, col: LinearLayout) {
-        val ar = Prefs(ctx).arabicDigits
+        val ar = false
         val today = LocalDate.now()
         col.addView(Ui.muted(ctx, "تواريخ الأيام المعروفة محسوبة بالتقويم الهجري (أم القرى)، وقد يختلف يوم الرؤية الفعلي بيوم. لا نكتب فضائل من عندنا. ما لا يُصام (العيدان وأيام التشريق) نشير إليه بلا اقتراح."))
         val c = Ui.card(ctx, true); c.addView(Ui.heading(ctx, "الأيام الفاضلة القادمة"))
