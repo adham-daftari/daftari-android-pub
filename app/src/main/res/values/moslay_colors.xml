@@ -88,7 +88,10 @@
     <color name="dark_terra_cotta">#ffd45555</color>
     <color name="darker_blue">#ff1d254a</color>
     <color name="darkjunglegreen">#ff202020</color>
-    <color name="default_header_color">#ff029ccd</color>
+    <!-- ٢٣ ديسمبر ٢٠٢٦ — **الشريط الأزرق #029CCD كان اللون الوحيد برّه اللوحة:** عرض الشاشة
+         كامل، ٥٫٢٨٪ من الشاشة، ونصه أبيض = ٣٫١٦:١. اتغيّر لكحلي اللوحة `navy` (#0A1224):
+         أبيض عليه ≈ ١٩:١. -->
+    <color name="default_header_color">#ff0a1224</color>
     <color name="desert_sand2">#ffdbc2aa</color>
     <color name="desert_sand_2">#ffe6cdb2</color>
     <color name="design_snackbar_background_color">#ff323232</color>
