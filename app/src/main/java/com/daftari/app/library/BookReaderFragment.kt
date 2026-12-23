@@ -59,9 +59,18 @@ class BookReaderFragment : Fragment() {
         // يفتح الكتاب: `Routes.kt` بيبعت العنوان "" لأن المسار مش شايله. اللوج أثبتها:
         // `READER_TITLE: bookId=1673_fath-al-bari title= total=7508`. الفهرس نفسه شايل
         // `book_title` لكل سجل، فبناخده من هناك — مفيش عنوان مخترع ومفيش عنوان فاضي.
+        // ٢٣ ديسمبر ٢٠٢٦ — **العنوان كان بيطلع فاضي في الهيدر** (`READER_TITLE: title=` و٨١٧×١٢١px فاضي).
+        // السبب: العنوان كان بيتقرا من `store.bookTitleOf` بس، والفهرس مش فيه الكتاب.
+        // الكتالوج فيه `title` بالنص (`صحيح البخاري - ط السلطانية`) — فبنقراه **قبل** بناء
+        // الشريط، مش بعده.
+        val catBook = try {
+            LibraryCatalogLoader.load(ctx)?.books?.firstOrNull {
+                it.id == bookId || (it.file.isNotBlank() && it.file.startsWith("$bookId."))
+            }
+        } catch (e: Throwable) { CrashGuard.log(e); null }
         if (bookTitle.isBlank() || bookTitle == bookId) {
             val fromIndex = try { store?.bookTitleOf(bookId) ?: "" } catch (e: Throwable) { CrashGuard.log(e); "" }
-            if (fromIndex.isNotBlank()) bookTitle = fromIndex
+            bookTitle = fromIndex.ifBlank { catBook?.title ?: "" }.ifBlank { bookTitle }
         }
 
         val root = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
@@ -89,7 +98,9 @@ class BookReaderFragment : Fragment() {
         bar.addView(tocBtn)
         posTv = TextView(ctx).apply {
             text = ""; textSize = 12f; setTextColor(resources.getColor(R.color.muted, null))
-            setPadding(dp(8), 0, 0, 0)
+            // ٢٣ ديسمبر ٢٠٢٦ — الرقم كان لازق في حلقة الفهرس بفجوة ١px (آخر بكسل للرقم 83
+            // وأول بكسل للحلقة 85). الهامش بقى ١٠dp على الجهتين.
+            setPadding(dp(10), 0, dp(10), 0)
         }
         bar.addView(posTv)
         root.addView(bar)
@@ -146,12 +157,12 @@ class BookReaderFragment : Fragment() {
             } catch (e: Throwable) { CrashGuard.log(e); "" }
             if (alt.isNotBlank() && alt != bookId) {
                 val n2 = try { store?.bookRecordCount(alt) ?: 0 } catch (e: Throwable) { 0 }
-                if (n2 > 0) { android.util.Log.e("READER_ID", "mapped " + bookId + " -> " + alt + " records=" + n2); bookId = alt; total = n2 }
+                if (n2 > 0) { android.util.Log.i("READER_ID", "mapped " + bookId + " -> " + alt + " records=" + n2); bookId = alt; total = n2 }
             }
         }
-        if (total == 0) android.util.Log.e("READER_ID", "not_indexed bookId=" + bookId + " title=" + bookTitle)
+        if (total == 0) android.util.Log.i("READER_ID", "not_indexed bookId=" + bookId + " title=" + bookTitle)
         // ٢٠٢٦/١٢/٢٠ — اللوج بيقول **اسم الكتاب اللي اتفتح فعلًا** مش المعرّف بس.
-        android.util.Log.e("READER_TITLE", "bookId=" + bookId + " title=" + bookTitle + " total=" + total)
+        android.util.Log.i("READER_TITLE", "bookId=" + bookId + " title=" + bookTitle + " total=" + total)
         // الموضع: من الـarguments لو جاي من نتيجة بحث، وإلا المحفوظ.
         val saved = if (startRecord > 1) startRecord else savedPos()
         offset = (saved - 1).coerceAtLeast(0)
@@ -170,18 +181,13 @@ class BookReaderFragment : Fragment() {
         // `bodyReader` بيقرا السطر اللي عايزه من ملفه مباشرة. فالقارئ بقى يقرا من الملف
         // على طول، والفهرس يكمل في الخلفية للبحث. زمن أول فتح بقى زمن قراءة ٤٠ سطر.
         if (total == 0) {
-            val cb = try {
-                LibraryCatalogLoader.load(ctx)?.books?.firstOrNull {
-                    it.id == bookId || (it.file.isNotBlank() && it.file.startsWith("$bookId.")) ||
-                        (bookTitle.isNotBlank() && it.title == bookTitle)
-                }
-            } catch (e: Throwable) { CrashGuard.log(e); null }
+            val cb = catBook
             if (cb != null && cb.file.isNotBlank()) {
                 directMode = true
                 directFile = cb.file
                 total = -1
                 if (bookTitle.isBlank() || bookTitle == bookId) bookTitle = cb.title
-                android.util.Log.e("READER_DIRECT", "bookId=" + bookId + " file=" + cb.file + " title=" + bookTitle)
+                android.util.Log.i("READER_DIRECT", "bookId=" + bookId + " file=" + cb.file + " title=" + bookTitle)
             }
         }
         // ٢٣ ديسمبر ٢٠٢٦ — **الكتاب اللي بيتفتح على طول كان بيقول «الفهرس لسه ما بدأش» للأبد.**
@@ -236,7 +242,7 @@ class BookReaderFragment : Fragment() {
                 setPadding(0, dp(6), 0, 0)
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
             })
-            android.util.Log.e("READER_STATE", "bookId=" + bookId + " state=" + st.javaClass.simpleName)
+            android.util.Log.i("READER_STATE", "bookId=" + bookId + " state=" + st.javaClass.simpleName)
         }
         // ٢٣ ديسمبر ٢٠٢٦ — **زمن أول فتح:** من `onCreateView` لحد أول سطر متن على الشاشة.
         viewCreatedMs = android.os.SystemClock.elapsedRealtime()
@@ -283,10 +289,10 @@ class BookReaderFragment : Fragment() {
                 if (drawnD == 0) done = true
                 if (!firstTextLogged && drawnD > 0) {
                     firstTextLogged = true
-                    android.util.Log.e("READER_FIRST", "bookId=" + bookId + " first_text_ms=" +
+                    android.util.Log.i("READER_FIRST", "bookId=" + bookId + " first_text_ms=" +
                         (android.os.SystemClock.elapsedRealtime() - viewCreatedMs) + " drawn=" + drawnD + " mode=direct")
                 }
-                android.util.Log.e("READER_DIRECT_WINDOW", "bookId=" + bookId +
+                android.util.Log.i("READER_DIRECT_WINDOW", "bookId=" + bookId +
                     " drawn=" + drawnD + " offset=" + offset)
                 updatePos(); savePos(offset)
                 return
@@ -321,14 +327,14 @@ class BookReaderFragment : Fragment() {
             }
             if (!firstTextLogged && drawn > 0) {
                 firstTextLogged = true
-                android.util.Log.e("READER_FIRST", "bookId=" + bookId + " first_text_ms=" +
+                android.util.Log.i("READER_FIRST", "bookId=" + bookId + " first_text_ms=" +
                     (android.os.SystemClock.elapsedRealtime() - viewCreatedMs) + " drawn=" + drawn)
             }
-            android.util.Log.e("READER_WINDOW", "bookId=" + bookId + " offset=" + offset + " window=" + window.size +
+            android.util.Log.i("READER_WINDOW", "bookId=" + bookId + " offset=" + offset + " window=" + window.size +
                 " drawn=" + drawn + " rawNull=" + rawNull + " blank=" + blank +
                 " src0=" + window[0].srcFile + " line0=" + window[0].srcLine + " rec0=" + window[0].recordNumber)
             if (drawn == 0) {
-                android.util.Log.e("READER_EMPTY_WINDOW", "bookId=" + bookId + " offset=" + offset +
+                android.util.Log.i("READER_EMPTY_WINDOW", "bookId=" + bookId + " offset=" + offset +
                     " window=" + window.size + " rawNull=" + rawNull + " blank=" + blank)
                 if (col.childCount == 0) {
                     col.addView(TextView(requireContext()).apply {
