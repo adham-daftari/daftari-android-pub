@@ -177,6 +177,17 @@ jobs:
             --baseline app/src/main/assets/library/baseline_chars.json
           echo "CHARS_GATE=OK"
 
+      # ٢٣ ديسمبر ٢٠٢٦ — **حارس النص القرآني.** قاعدة المالك: «هذا كلام الله».
+      # نص مقدّس من غير حارس بيتغيّر ومحدش يعرف: الفحص اللي حصل ٢١ ديسمبر مكانش قابل
+      # للتكرار لأن ملف مرجع تنزيل مكانش في الريبو. المرجع بقى هنا مقفول بالبصمة والتاريخ،
+      # والفحص بيقارن القاعدة بالمرجع حرفًا بحرف ويفشل على أي فرق.
+      - name: Quran text guard (Tanzil v1.1, byte-exact)
+        run: |
+          set -e
+          python3 tools/verify/verify-tanzil-text.py app/src/main/assets/quran.db \
+            --ref tools/quran/tanzil-uthmani-v1.1.txt
+          echo "QURAN_TEXT_GATE=OK"
+
       # ٢٣ ديسمبر ٢٠٢٦ — **الأربعة متعرّفين في أربع ملفات، واحد بقيمة مختلفة.**
       # `design_tokens.xml` · `DesignTokens.kt` · `Tokens.kt` · `colors.xml`: نفس الألوان
       # بأربع نسخ، و`Tokens.CREAM` كان `#FAF7F1` واللوحة `#F8F1E0`. الحارس بيمسك أي انحراف.
