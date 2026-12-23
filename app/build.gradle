@@ -100,10 +100,43 @@ android {
         noCompress += ['sqlite3', 'db']
     }
 }
+// ٢٣ ديسمبر ٢٠٢٦ — **الـAAR بيتنزّل وقت البناء، مش متكمّد في الريبو.** ٥٨ ميجا ملف ثنائي
+// في مستودع كود مش مكانه. الترخيص Apache-2.0. النسخة مثبّتة (2.0.4) والملف بيتحقق
+// بحجمه قبل الاستخدام — لو نزل ناقص، البناء يفشل بالرسالة بدل ما يترجم برموز ناقصة.
+def SHERPA_AAR = file("${projectDir}/libs/sherpa-onnx.aar")
+def SHERPA_URL = 'https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.4/sherpa-onnx-2.0.4.aar'
+def SHERPA_BYTES = 58117176L
+tasks.register('fetchSherpa') {
+    description = 'ينزّل AAR بتاع sherpa-onnx (arm64-v8a · armeabi-v7a · x86 · x86_64) لو مش موجود.'
+    outputs.file(SHERPA_AAR)
+    doLast {
+        if (SHERPA_AAR.exists() && SHERPA_AAR.length() == SHERPA_BYTES) return
+        SHERPA_AAR.parentFile.mkdirs()
+        logger.lifecycle("SHERPA_FETCH ${SHERPA_URL}")
+        def ok = false
+        for (int i = 1; i <= 3 && !ok; i++) {
+            try {
+                new URL(SHERPA_URL).withInputStream { input ->
+                    SHERPA_AAR.withOutputStream { out -> out << input }
+                }
+                ok = SHERPA_AAR.length() == SHERPA_BYTES
+                if (!ok) logger.lifecycle("SHERPA_FETCH try=${i} bytes=${SHERPA_AAR.length()} expected=${SHERPA_BYTES}")
+            } catch (Exception e) {
+                logger.lifecycle("SHERPA_FETCH try=${i} failed: ${e.message}")
+            }
+        }
+        if (!ok) throw new GradleException("SHERPA_FETCH_FAIL: مش قادر أنزّل أو أتحقق من ${SHERPA_URL} (${SHERPA_BYTES} بايت).")
+        logger.lifecycle("SHERPA_OK bytes=${SHERPA_AAR.length()}")
+    }
+}
+tasks.matching { it.name == 'preBuild' }.configureEach { dependsOn 'fetchSherpa' }
+
 dependencies {
-    // ٢١ ديسمبر ٢٠٢٦ — محرك ONNX للتجويد، في debug بس لحد ما يتثبت إنه بيشتغل
-    // على أندرويد. مش في الـrelease: الموديل نفسه بيتنزّل مش بيتحط في الـAPK.
-    debugImplementation 'com.microsoft.onnxruntime:onnxruntime-android:1.20.0'
+    // ٢٣ ديسمبر ٢٠٢٦ — **`onnxruntime-android` اتشال.** كان مضاف لمحرك تجويد ومش مستدعى
+    // في أي كود (`grep onnxruntime` في الشجرة = صفر). ووجوده مع sherpa معناه **نسختين من
+    // نفس المكتبة الأصلية** في الحزمة — تعارض رموز في وقت التشغيل. sherpa جواه onnxruntime
+    // بتاعه، فمفيش داعي لاتنين.
+    implementation files("${projectDir}/libs/sherpa-onnx.aar")
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.robolectric:robolectric:4.11.1'
     testImplementation 'androidx.test:core:1.5.0'
