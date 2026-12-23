@@ -1,0 +1,25 @@
+Audio Focus stack entries (last is top of stack):
+Multi Audio Focus enabled :false
+   streamVolume:3
+   streamVolume:5
+   streamVolume:5
+   streamVolume:5
+- STREAM_ALARM:
+   streamVolume:6
+   streamVolume:5
+   streamVolume:7
+   streamVolume:5
+   streamVolume:11
+   streamVolume:5
+   streamVolume:6
+   streamVolume:5
+- VOLUME GROUP AUDIO_STREAM_ALARM:
+Ringer mode: 
+- zen mode:ZEN_MODE_OFF
+  AudioPlaybackConfiguration piid:15 type:android.media.SoundPool u/pid:1000/506 state:idle attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+  AudioPlaybackConfiguration piid:23 type:android.media.SoundPool u/pid:10121/719 state:idle attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+  AudioPlaybackConfiguration piid:31 type:android.media.MediaPlayer u/pid:10130/3019 state:started attr:AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_MUSIC flags=0x800 tags= bundle=null
+12-23 00:01:16:804 new player piid:15 uid/pid:1000/506 type:android.media.SoundPool attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+12-23 00:01:17:039 new player piid:23 uid/pid:10121/719 type:android.media.SoundPool attr:AudioAttributes: usage=USAGE_ASSISTANCE_SONIFICATION content=CONTENT_TYPE_SONIFICATION flags=0x800 tags= bundle=null
+06-21 19:30:19:685 new player piid:31 uid/pid:10130/3019 type:android.media.MediaPlayer attr:AudioAttributes: usage=USAGE_UNKNOWN content=CONTENT_TYPE_UNKNOWN flags=0x800 tags= bundle=null
+06-21 19:30:19:685 player piid:31 new AudioAttributes:AudioAttributes: usage=USAGE_ALARM content=CONTENT_TYPE_MUSIC flags=0x800 tags= bundle=null
