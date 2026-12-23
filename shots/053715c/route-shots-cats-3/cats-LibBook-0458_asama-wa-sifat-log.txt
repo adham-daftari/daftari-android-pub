@@ -1,0 +1,20 @@
+12-23 07:35:24.162  2448  2448 I READER_DIRECT_WINDOW: bookId=tibb drawn=39 offset=40
+12-23 07:35:38.044  2553  2553 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 07:35:38.082  2553  2553 I READER_ID: not_indexed bookId=tibb title=الطب النبوي
+12-23 07:35:38.082  2553  2553 I READER_TITLE: bookId=tibb title=الطب النبوي total=0
+12-23 07:35:38.082  2553  2553 I READER_DIRECT: bookId=tibb file=tibb.001.jsonl title=الطب النبوي
+12-23 07:35:38.085  2553  2553 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 07:35:38.096  2553  2553 I READER_ID: not_indexed bookId=cuyun title=عيون الأخبار
+12-23 07:35:38.096  2553  2553 I READER_TITLE: bookId=cuyun title=عيون الأخبار total=0
+12-23 07:35:38.096  2553  2553 I READER_DIRECT: bookId=cuyun file=0276IbnQutaybaDinawari.CuyunAkhbar.Shamela0023790-ara1.completed-d1198386.json title=عيون الأخبار
+12-23 07:35:38.633  2553  2553 I READER_DIRECT_WINDOW: bookId=cuyun drawn=0 offset=0
+12-23 07:35:52.731  2657  2657 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 07:35:52.783  2657  2657 I READER_ID: not_indexed bookId=cuyun title=عيون الأخبار
+12-23 07:35:52.786  2657  2657 I READER_TITLE: bookId=cuyun title=عيون الأخبار total=0
+12-23 07:35:52.786  2657  2657 I READER_DIRECT: bookId=cuyun file=0276IbnQutaybaDinawari.CuyunAkhbar.Shamela0023790-ara1.completed-d1198386.json title=عيون الأخبار
+12-23 07:35:52.793  2657  2657 E BODY_NAMES: count=50 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 07:35:52.808  2657  2657 I READER_ID: not_indexed bookId=0458_asama-wa-sifat title=الأسماء والصفات للبيهقي
+12-23 07:35:52.808  2657  2657 I READER_TITLE: bookId=0458_asama-wa-sifat title=الأسماء والصفات للبيهقي total=0
+12-23 07:35:52.808  2657  2657 I READER_DIRECT: bookId=0458_asama-wa-sifat file=0458_asama-wa-sifat.001.jsonl title=الأسماء والصفات للبيهقي
+12-23 07:35:53.440  2657  2657 I READER_FIRST: bookId=0458_asama-wa-sifat first_text_ms=632 drawn=39 mode=direct
+12-23 07:35:53.440  2657  2657 I READER_DIRECT_WINDOW: bookId=0458_asama-wa-sifat drawn=39 offset=40
