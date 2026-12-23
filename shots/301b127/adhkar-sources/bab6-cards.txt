@@ -1,0 +1,7 @@
+12-23 00:12:30.902  4747  4747 I DAFTARI_ADHKAR: card id=dhikr-002 mapped=true type=مقتطع
+12-23 00:12:30.905  4747  4747 I DAFTARI_ADHKAR: card id=dhikr-053 mapped=true type=مقتطع
+12-23 00:12:30.907  4747  4747 I DAFTARI_ADHKAR: card id=dhikr-054 mapped=true type=مقتطع
+12-23 00:12:30.912  4747  4747 I DAFTARI_ADHKAR: card id=dhikr-018 mapped=true type=مقتطع
+12-23 00:12:30.914  4747  4747 I DAFTARI_ADHKAR: card id=dhikr-019 mapped=true type=مقتطع
+12-23 00:12:30.915  4747  4747 I DAFTARI_ADHKAR: card id=dhikr-045 mapped=true type=مقتطع
+12-23 00:12:30.917  4747  4747 I DAFTARI_ADHKAR: card id=dhikr-052 mapped=true type=مقتطع
