@@ -34,6 +34,8 @@ class BookReaderFragment : Fragment() {
     private var startRecord = 1
     private var offset = 0
     private var total = 0
+    private var viewCreatedMs = 0L
+    private var firstTextLogged = false
     private var loading = false
     private var done = false
     private var lastChapter = ""
@@ -214,6 +216,8 @@ class BookReaderFragment : Fragment() {
             })
             android.util.Log.e("READER_STATE", "bookId=" + bookId + " state=" + st.javaClass.simpleName)
         }
+        // ٢٣ ديسمبر ٢٠٢٦ — **زمن أول فتح:** من `onCreateView` لحد أول سطر متن على الشاشة.
+        viewCreatedMs = android.os.SystemClock.elapsedRealtime()
         sv.post { try { loadNext() } catch (e: Throwable) { CrashGuard.log(e) } }
         return root
     }
@@ -251,6 +255,11 @@ class BookReaderFragment : Fragment() {
                     col.addView(chapterHead(item.chapter))
                 }
                 if (text.isNotBlank()) { col.addView(recordView(text)); drawn++ }
+            }
+            if (!firstTextLogged && drawn > 0) {
+                firstTextLogged = true
+                android.util.Log.e("READER_FIRST", "bookId=" + bookId + " first_text_ms=" +
+                    (android.os.SystemClock.elapsedRealtime() - viewCreatedMs) + " drawn=" + drawn)
             }
             android.util.Log.e("READER_WINDOW", "bookId=" + bookId + " offset=" + offset + " window=" + window.size +
                 " drawn=" + drawn + " rawNull=" + rawNull + " blank=" + blank +

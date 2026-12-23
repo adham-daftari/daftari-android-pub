@@ -100,9 +100,16 @@ object LibraryBoot {
                     val t0 = System.currentTimeMillis()
                     val r = store.buildResumableRefs(books) { b, n -> state = State.Building(b, n) }
                     lastBuildMillis = System.currentTimeMillis() - t0
+                    // ٢٣ ديسمبر ٢٠٢٦ — **قياس بالأرقام، مش إحساس:** زمن بناء الفهرس كامل
+                    // (٦٦ ألف سجل) على الجهاز. ده زمن «أول فتح للكتاب» عند المستخدم.
+                    android.util.Log.e("LIBRARY_BOOT", "build_ms=" + lastBuildMillis +
+                        " books=" + r.books + " records=" + r.records + " chars=" + r.chars)
                     state = State.Ready(r.books, r.records, r.chars)
                 } else {
                     val (b, n, c) = store.counts()
+                    // فهرس جاهز (prebuilt) — المفروض الرقم ده يبقى قريب من الصفر.
+                    android.util.Log.e("LIBRARY_BOOT", "prebuilt_ms=" +
+                        (System.currentTimeMillis() - t0) + " books=" + b + " records=" + n)
                     state = State.Ready(b, n, c)
                 }
                 onReady(state)
