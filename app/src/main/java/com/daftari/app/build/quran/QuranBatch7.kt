@@ -518,7 +518,11 @@ class QItm0280 : Fragment() {
 class QItm0309 : Fragment() {
     private lateinit var col: LinearLayout
     private var topic = 0
-    private val topics = listOf("نحو", "صرف", "بلاغة", "إملاء", "مفردات", "تمارين")
+    // ٢٣ ديسمبر ٢٠٢٦ — **باب «منظومات» جديد.** `manzumat_abyat.csv` (٨ أبيات بمصادرها)
+    // وصل الحزمة ومحصلش له قارئ، وحارس «محتوى بلا قارئ» مسكه في البناء:
+    // `verifyContentReaderGuard` فشل بـ«فيه محتوى في الحزمة ومفيش كود بيفتحه».
+    // الباب ده هو اللي بيفتحه — المنظومات من علوم العربية، فمكانها هنا.
+    private val topics = listOf("نحو", "صرف", "بلاغة", "إملاء", "مفردات", "منظومات", "تمارين")
 
     private fun norm(s: String): String =
         com.daftari.app.quran.QuranDb.normalize(s).replace(" ", "").trim()
@@ -527,7 +531,7 @@ class QItm0309 : Fragment() {
         val c = requireContext(); col.removeAllViews()
         val lessons = Q2.content(c, "arabic_lessons")
 
-        val s = Q.section(c, col, "اللغة العربية", "ستة أبواب", "▤")
+        val s = Q.section(c, col, "اللغة العربية", "سبعة أبواب", "▤")
         Q.kv(c, s, "دروس محمّلة", Q2.c(c, lessons), bold = true)
         Q.kv(c, s, "تمارين محمّلة", Q2.n(c, drills(c).size), bold = true, color = B4.gold(c))
         s.addView(Q2.chipsRow(c, topics, topic) { topic = it; reload() })
@@ -536,6 +540,11 @@ class QItm0309 : Fragment() {
             val key = listOf("nahw", "sarf", "balagha", "imla", "mufradat")[topic]
             Q2.contentCard(c, col, topics[topic], "دروس مرتبة بمصادرها", lessons.filter { it.key == key },
                 "باب لسه ما وصلش — الدروس بتوصل من مسار المحتوى المدقَّق.")
+        } else if (topic == 5) {
+            // الأبيات والمنظومات: كل بيت بسطره ومصدره.
+            val abyat = Q2.content(c, "manzumat_abyat")
+            Q2.contentCard(c, col, "منظومات وأبيات", "كل بيت بمصدره", abyat,
+                "محتاج مصدر — ملف المنظومات فاضي.")
         } else {
             val d = Q.section(c, col, "تمارين", "تصحيح فوري", "✎")
             val rows = drills(c)
