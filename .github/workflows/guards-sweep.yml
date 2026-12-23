@@ -177,6 +177,19 @@ jobs:
             --baseline app/src/main/assets/library/baseline_chars.json
           echo "CHARS_GATE=OK"
 
+      # ٢٣ ديسمبر ٢٠٢٦ — **`assets/` كان بره أي فحص.** الـsweep نفسه بيقول إن الحارس مش
+      # بيفحص الحزمة، يعني كل آية وحديث وكتاب مكتبة مالهمش حارس. الحارس موجود
+      # (`tools/verify/asset_guard.py`) وفيه سيلف-تست، والناقص كان توصيله.
+      # البوابة تفشل على **مسار في الكود ومش موجود في الحزمة** (عيب مؤكد).
+      # orphans وunregistered وno_living_beings بيطلعوا أرقام في اللوج لحد ما نشوف حجمهم
+      # ونقرر — بوابة على رقم لسه مش مقيس بتتقفل بعد أسبوع.
+      - name: Asset guard (red selftest + scan)
+        run: |
+          set -e
+          python3 tools/verify/asset_guard.py --selftest
+          python3 tools/verify/asset_guard.py --enforce
+          echo "ASSET_GATE=OK"
+
       # ٢٣ ديسمبر ٢٠٢٦ — **حارس النص القرآني.** قاعدة المالك: «هذا كلام الله».
       # نص مقدّس من غير حارس بيتغيّر ومحدش يعرف: الفحص اللي حصل ٢١ ديسمبر مكانش قابل
       # للتكرار لأن ملف مرجع تنزيل مكانش في الريبو. المرجع بقى هنا مقفول بالبصمة والتاريخ،
