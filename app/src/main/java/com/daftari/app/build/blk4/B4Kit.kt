@@ -101,7 +101,7 @@ object B4 {
             // النمط مرسوم بالكود (مفيش صورة)، وشدّته من إعداد المستخدم، ومقصوصة عند السقف.
             // ترتيب الطبقات: تدرّج → نمط → محتوى → فينييت.
             background = try { com.daftari.app.build.sys.SysBPatterns.pageBackground(c) }
-                         catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); android.graphics.drawable.ColorDrawable(navy(c, p)) }
+                         catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); android.graphics.drawable.ColorDrawable(navy(c)) }
             // الفينييت فوق المحتوى: `foreground` بيترسم بعد الأبناء وما بياخدش لمس.
             foreground = try { com.daftari.app.build.sys.SysBPatterns.vignette(c) }
                          catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); null }
@@ -164,7 +164,7 @@ object B4 {
         val box = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            background = rounded(c, cream(c, p), 22, if (goldBorder) gold(c) else null, 1)
+            background = rounded(c, cream(c), 22, if (goldBorder) gold(c) else null, 1)
             setPadding(dp(c, 16), dp(c, 14), dp(c, 16), dp(c, 14))
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(c, 12) }
         }
@@ -226,10 +226,10 @@ object B4 {
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         val colT = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
-        colT.addView(text(c, title, 17f, ink(c, p), bold = true))
-        if (sub.isNotBlank()) colT.addView(text(c, sub, 12f, muted(c, p)).apply { setPadding(0, dp(c, 2), 0, 0) })
+        colT.addView(text(c, title, 17f, ink(c), bold = true))
+        if (sub.isNotBlank()) colT.addView(text(c, sub, 12f, muted(c)).apply { setPadding(0, dp(c, 2), 0, 0) })
         row.addView(colT, LinearLayout.LayoutParams(0, -2, 1f))
-        if (glyph.isNotBlank()) row.addView(circle(c, glyph, 44, blue(c, p), gold(c), p), LinearLayout.LayoutParams(dp(c, 44), dp(c, 44)).apply { marginStart = dp(c, 12) })
+        if (glyph.isNotBlank()) row.addView(circle(c, glyph, 44, blue(c), gold(c)), LinearLayout.LayoutParams(dp(c, 44), dp(c, 44)).apply { marginStart = dp(c, 12) })
         card.addView(row)
     }
 
@@ -256,8 +256,8 @@ object B4 {
             setPadding(0, dp(c, com.daftari.app.ui.design.Density.padV(c) + 7), 0, dp(c, com.daftari.app.ui.design.Density.padV(c) + 7))
         }
         val colT = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_RTL }
-        colT.addView(text(c, title, com.daftari.app.ui.design.Density.textSp(c), titleColor ?: ink(c, p), bold = true))
-        if (sub.isNotBlank()) colT.addView(text(c, sub, 11.5f, muted(c, p)).apply { setPadding(0, dp(c, 2), 0, 0) })
+        colT.addView(text(c, title, com.daftari.app.ui.design.Density.textSp(c), titleColor ?: ink(c), bold = true))
+        if (sub.isNotBlank()) colT.addView(text(c, sub, 11.5f, muted(c)).apply { setPadding(0, dp(c, 2), 0, 0) })
         r.addView(colT, LinearLayout.LayoutParams(0, -2, 1f))
         if (end != null) r.addView(end, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(c, 10) })
         card.addView(r)
