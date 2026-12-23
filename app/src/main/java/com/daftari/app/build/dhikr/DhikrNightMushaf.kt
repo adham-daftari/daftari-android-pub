@@ -35,7 +35,11 @@ class DhikrNightMushaf : Fragment() {
         return sc.root
     }
 
-    private fun pageOfJuz(juz: Int): Int = ((juz - 1) * 20 + 1).coerceIn(1, 604)
+    /**
+     * أول صفحة في الجزء من جدول المصحف نفسه (`MushafFragment.pageOfJuz`) — مش معادلة.
+     * ٢٣ ديسمبر ٢٠٢٦: كانت `(juz-1)*20+1`، فـ٢٧ جزء من ٣٠ بيفتحوا صفحة غلط (الجزء ٢ = ٢٢).
+     */
+    private fun pageOfJuz(juz: Int): Int = com.daftari.app.quran.MushafFragment.pageOfJuz(juz)
 
     private fun build() {
         val ctx = ctx0
@@ -92,6 +96,12 @@ class DhikrNightMushaf : Fragment() {
         if (juzList.isNotEmpty()) {
             col.addView(B2.button(ctx, "افتح المصحف على الجزء " + DK.n(ctx, juzList.first())) {
                 try {
+                    // ٢٣ ديسمبر ٢٠٢٦ — **السطر اللي بيتقاس.** الشاشة كانت بتحسب أول صفحة
+                    // الجزء بمعادلة `(juz-1)*20+1` والجدول الصح في `MushafFragment`؛
+                    // ٢٧ جزء من ٣٠ كانوا بيفتحوا صفحة غلط. الباتش نقل الجدول، والسطر ده
+                    // بيطبع الصفحة اللي الشاشة فتحتها فعلًا عشان التحقق يبقى من اللوج
+                    // مش من الحساب.
+                    android.util.Log.e("DAFTARI_MUSHAF", "page=" + pageOfJuz(juzList.first()) + " juz=" + juzList.first())
                     val f = com.daftari.app.quran.MushafFragment.new(pageOfJuz(juzList.first()))
                     com.daftari.app.tools.T.push(this, f)
                 } catch (e: Throwable) { Toast.makeText(ctx, "تعذّر فتح المصحف", Toast.LENGTH_SHORT).show() }

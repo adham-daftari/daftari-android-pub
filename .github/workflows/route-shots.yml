@@ -42,6 +42,17 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 .github/scripts/require_green_build.py
 
+      # ٢٣ ديسمبر ٢٠٢٦ — **الحارس اللي بيقول فشل وهو ناجح أسوأ من مفيش حارس.** الرن
+      # ٥١٣٧٦٩٠٥٨٥٣ طلّع الأربع شوارد `failure` بـ`SHARD_INCOMPLETE missing=124` وكل
+      # مسار مصوّر، والسبب إن `routes.txt` كان بيتكتب `000|Route` والمقارنة على الاسم.
+      # السيلف-تستين دول بيتأكدوا إن البوابة والـCSV بيقروا نفس الحقيقة **قبل** ما
+      # نصدّق أي رقم منهم.
+      - name: Guard selftests (red before trusted)
+        run: |
+          set -euo pipefail
+          python3 tools/verify/shard_gate.py --selftest
+          python3 tools/verify/coverage_register.py --selftest
+
       - name: Resolve content revision
         id: content
         env:

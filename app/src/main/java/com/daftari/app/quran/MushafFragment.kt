@@ -77,6 +77,20 @@ class MushafFragment : Fragment() {
 
     companion object {
         fun new(page: Int) = MushafFragment().apply { arguments = Bundle().apply { putInt("page", page) } }
+
+        /**
+         * أول صفحة في كل جزء — ٣٠ مدخلًا للـ٣٠ جزءًا، من ترقيم المصحف المدني المطبوع.
+         *
+         * ٢٣ ديسمبر ٢٠٢٦ — الجدول ده كان معرَّف في الكلاس ومحدش بيقراه (كود ميت)،
+         * و`DhikrNightMushaf` كان بيحسب صفحة الجزء بمعادلة `(juz-1)*20+1`، فـ٢٧ جزء
+         * من ٣٠ كانوا بيفتحوا صفحة غلط (الجزء ٢ = ٢٢ والمعادلة بتدي ٢١). رقم الصفحة
+         * جزء من المصحف، فمصدره الجدول ده مش حسبة.
+         */
+        private val JUZ_PAGES = intArrayOf(1, 22, 42, 62, 82, 102, 121, 142, 162, 182, 201, 222, 242, 262, 282, 302, 322, 342, 362, 382, 402, 422, 442, 462, 482, 502, 522, 542, 562, 582)
+
+        /** أول صفحة في الجزء [juz] (١–٣٠). القيمة خارج المدى بترجع أول/آخر جزء، مش صفحة مخترعة. */
+        fun pageOfJuz(juz: Int): Int = JUZ_PAGES[(juz - 1).coerceIn(0, JUZ_PAGES.size - 1)]
+
         /** يقرأ فهرس الصفحات: لكل صفحة (سورة، آية) البداية */
         fun loadStarts(ctx: android.content.Context): List<Pair<Int, Int>> {
             val m = com.daftari.app.library.PageMap.starts(ctx)
@@ -656,7 +670,6 @@ class MushafFragment : Fragment() {
         return sb
     }
 
-    private val JUZ_PAGES = intArrayOf(1, 22, 42, 62, 82, 102, 121, 142, 162, 182, 201, 222, 242, 262, 282, 302, 322, 342, 362, 382, 402, 422, 442, 462, 482, 502, 522, 542, 562, 582)
     /**
      * جزء هيدر الصفحة من خريطة الصفحات (page_labeled_juz)، لا من جدول أجزاء محسوب.
      * ده الجزء اللي مطبوع على الصفحة نفسها، وممكن يختلف عن جزء الآية (ayah_juz) في 9 آيات.

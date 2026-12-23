@@ -44,7 +44,51 @@ def verdict_of(path):
     return 'unknown', 'من الكود: مفيش ألوان'
 
 
+def selftest():
+    """الحارس والكاتب لازم يقروا نفس الحقيقة.
+
+    ٢٣ ديسمبر ٢٠٢٦ — الحالة الحمرا الحقيقية: `routes.txt` بصيغة `idx|route`، فالكاشف
+    كتب CSV بهيدر بس (`routes=0`) والبوابة قالت `missing=124` — الاتنين بيقروا الملف
+    نفسه بفهمين مختلفين. السيلف-تست ده بيثبت إنهم بقوا متفقين: عدد صفوف الـCSV =
+    عدد مسارات `routes.txt`، وعدّاد `COVERAGE` = عدّاد سطور `VERDICT`.
+    """
+    import tempfile
+    ok = True
+    with tempfile.TemporaryDirectory() as d:
+        # (١) الحالة الحمرا: صيغة `idx|route` مع ٣ مسارات، واحد منهم بلا حكم.
+        open(os.path.join(d, 'routes.txt'), 'w', encoding='utf-8').write(
+            '000|AdhkarSections\n004|Quran078\n008|PrayerPlusFragment\n')
+        open(os.path.join(d, 'VERDICT.txt'), 'w', encoding='utf-8').write(
+            'VERDICT AdhkarSections ok TEXTS=[الأذكار]\n'
+            'VERDICT Quran078 empty TEXTS=[]\n')
+        for n in ('AdhkarSections', 'Quran078', 'PrayerPlusFragment'):
+            open(os.path.join(d, n + '.png'), 'wb').close()
+        main([d])
+        rows = list(csv.DictReader(open(os.path.join(d, 'coverage-register.csv'), encoding='utf-8')))
+        if len(rows) != 3:
+            print('COVERAGE_SELFTEST_FAIL: routes.txt فيه ٣ مسارات والـCSV كتب %d صف' % len(rows))
+            ok = False
+        got = {r['route']: r['status'] for r in rows}
+        if got.get('AdhkarSections') != 'ok' or got.get('Quran078') != 'empty':
+            print('COVERAGE_SELFTEST_FAIL: الحالة اتنقلت غلط: %s' % got)
+            ok = False
+        if got.get('PrayerPlusFragment') != 'error':
+            print('COVERAGE_SELFTEST_FAIL: مسار بلا VERDICT مش error: %s' % got.get('PrayerPlusFragment'))
+            ok = False
+        # (٢) البوابة على نفس المجلد لازم تقول ناقص واحد — نفس الحقيقة.
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import shard_gate
+        if shard_gate.gate(d) != 1:
+            print('COVERAGE_SELFTEST_FAIL: البوابة عدّت مسار بلا حكم')
+            ok = False
+    if ok:
+        print('COVERAGE_SELFTEST=OK')
+    return 0 if ok else 1
+
+
 def main(argv):
+    if '--selftest' in argv:
+        return selftest()
     out_dir = argv[0] if argv else 'route-shots'
     csv_path = os.path.join(out_dir, 'coverage-register.csv')
     verdicts = {}
@@ -73,15 +117,29 @@ def main(argv):
     rm = routes_map()
     # ٢٣ ديسمبر ٢٠٢٦ — **سطور الشظية دي بس.** كان كل شظية بتكتب ٤٩٤ سطر، ٤٦٠ منهم
     # `error` لأن مساراتها في شظية تانية — رقم كاذب في القايمة اللي بتتبعت للمستخدم.
+    # ٢٣ ديسمبر ٢٠٢٦ — **`routes.txt` بقى فيه `000|AdhkarSections`، والتصفية كانت
+    # بتقارن الاسم بالرقم والشرطة فيطلع صفر صفوف.** ده اللي كتب CSV بهيدر بس في الرن
+    # ٥١٣٧٦٩٠٥٨٥٣ وخلّى `COVERAGE routes=0` والبوابة تقول ناقص ١٢٤. الرقم بيتشال هنا،
+    # والترتيب بيتحفظ من الملف نفسه عشان الـCSV يمشي بترتيب الإرسال.
     only = None
+    order = []
     rpath = os.path.join(out_dir, 'routes.txt')
     if os.path.isfile(rpath):
-        only = {l.strip() for l in open(rpath, encoding='utf-8') if l.strip()}
+        for line in open(rpath, encoding='utf-8'):
+            name = line.strip()
+            if not name:
+                continue
+            if '|' in name:
+                name = name.split('|', 1)[1].strip()
+            if name and name not in order:
+                order.append(name)
+        only = set(order)
         rm = {k: v for k, v in rm.items() if k in only}
     shots = {f for f in os.listdir(out_dir) if f.endswith('.png')} if os.path.isdir(out_dir) else set()
     n_ok = n_empty = n_error = n_need = 0
     rows = []
-    for rid, fqn in sorted(rm.items()):
+    ordered = [(rid, rm[rid]) for rid in order if rid in rm] if order else sorted(rm.items())
+    for rid, fqn in ordered:
         f = file_of(fqn)
         safe = rid.replace(':', '-')
         has_shot = (safe + '.png') in shots
@@ -96,7 +154,10 @@ def main(argv):
             if status == 'ok' and any(k in why for k in ('لسه ما بدأش', 'بيتبني', 'محتاج بيانات', 'نسخة مختصرة')):
                 status = 'needs-data'
         elif has_shot:
-            status, note = 'ok', ''
+            # ٢٣ ديسمبر ٢٠٢٦ — **صورة بلا حكم مش «متحقق».** كان الفرع ده بيكتب `ok`
+            # لأي مسار عنده PNG، فاللقطة اللي اتصوّرت في نص مسار (السكربت قطع) كانت
+            # بتتحسب ناجحة. الصورة دليل وجود الشاشة، والحكم بيقول إن الشاشة اتقاست.
+            status, note = 'error', 'صورة موجودة بلا VERDICT — الشاشة مااتقاستش'
         elif safe in failed:
             status, note = 'error', failed.get(safe, '')
         else:

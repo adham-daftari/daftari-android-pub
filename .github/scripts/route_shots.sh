@@ -44,7 +44,11 @@ LIST="$KEEP"
 # سطور مساراته بس، مش ٤٩٤ سطر في كل شظية). وشظية ما اشتغلتش ما بتكتبش الملف ده،
 # فبتفضل ناقصة وباينة — مش بتتحول لـ`error` كأنها اتجرّبت.
 : > "$OUT/routes.txt"
-for r in $LIST; do echo "$r" >> "$OUT/routes.txt"; done
+# ٢٣ ديسمبر ٢٠٢٦ — **الاسم وحده في `routes.txt`، من غير `000|`.** الرقم لزم للقسمة على
+# الشوارد وبس؛ السطر كان بيتكتب بالصيغة الكاملة، فالبوابة (وبوابة الـCSV) كانوا بيدوّروا
+# على `^VERDICT 000|AdhkarSections ` وما بيلاقوش ولا سطر: `SHARD_INCOMPLETE missing=124`
+# على شظية مصوّرة كل مساراتها، و`COVERAGE routes=0` والـCSV بهيدر بس.
+for r in $LIST; do echo "${r#*|}" >> "$OUT/routes.txt"; done
 echo "SHARD=$SHARD/$SHARDS ROUTES=$(echo $LIST | wc -w)"
 TAG="${TAG:-routes}"
 
@@ -215,7 +219,7 @@ for pr in $LIST; do
       break
     done
   fi
-  adb logcat -d 2>/dev/null | grep -E 'READER_STATE|READER_ID|READER_TITLE|READER_FIRST|READER_WINDOW|READER_EMPTY_WINDOW|READER_DIRECT|BODY_NAMES|LIBRARY_BOOT|DAFTARI_SOUND' | tail -20 > "$OUT/$NAME-log.txt"
+  adb logcat -d 2>/dev/null | grep -E 'READER_STATE|READER_ID|READER_TITLE|READER_FIRST|READER_WINDOW|READER_EMPTY_WINDOW|READER_DIRECT|BODY_NAMES|LIBRARY_BOOT|DAFTARI_SOUND|DAFTARI_MUSHAF' | tail -20 > "$OUT/$NAME-log.txt"
   adb exec-out screencap -p > "$OUT/$NAME.png"
   dump_ui "$OUT/$NAME.xml" || true
   # ٢٣ ديسمبر ٢٠٢٦ — **الحكم من دليلين، مش من غياب ملف.** غياب الـxml أو لوج ٠ سطر
@@ -236,15 +240,8 @@ echo "ROUTE_SHOTS=$(ls "$OUT"/*.png 2>/dev/null | wc -l) FAILS=$fails"
 # ٢٣ ديسمبر ٢٠٢٦ — **شظية ناقصة تفشل، مش تتلوّن.** مسار في القايمة ومفيش له `VERDICT`
 # = الشظية ما وصلتلوش (إيموليتور وقع / الشغل اتقطع) — `SHARD_INCOMPLETE` و`exit 1`
 # عشان الرن يبقى أحمر ويتعاد، بدل CSV بيقول `error` على مسار عمره ما اتفتح.
-MISSING=""
-while read -r r; do
-  [ -n "$r" ] || continue
-  grep -q "^VERDICT $r " "$OUT/VERDICT.txt" || MISSING="$MISSING $r"
-done < "$OUT/routes.txt"
-if [ -n "$MISSING" ]; then
-  echo "SHARD_INCOMPLETE missing=$(echo $MISSING | wc -w) routes=$MISSING"
-  exit 1
-fi
-echo "SHARD_COMPLETE routes=$(grep -c . "$OUT/routes.txt")"
+# المقارنة في `shard_gate.py` (بيفهم الصيغتين، وعنده سيلف-تست أحمر) بدل `grep` جوّه
+# الحلقة — الحلقة كانت بتقارن نص بصيغة مختلفة عن نص الملف.
+python3 tools/verify/shard_gate.py "$OUT" || exit 1
 [ "$fails" -eq 0 ] || exit 1
 exit 0
