@@ -1,0 +1,16 @@
+12-23 09:54:51.593  2413  2413 E BODY_NAMES: count=51 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 09:54:51.649  2413  2413 I READER_ID: not_indexed bookId=nasikh title=الناسخ والمنسوخ للقاسم بن سلام
+12-23 09:54:51.649  2413  2413 I READER_TITLE: bookId=nasikh title=الناسخ والمنسوخ للقاسم بن سلام total=0
+12-23 09:54:51.650  2413  2413 I READER_DIRECT: bookId=nasikh file=nasikh.001.jsonl title=الناسخ والمنسوخ للقاسم بن سلام
+12-23 09:54:53.127  2413  2413 I READER_FIRST: bookId=nasikh first_text_ms=1478 drawn=39 mode=direct
+12-23 09:54:53.127  2413  2413 I READER_DIRECT_WINDOW: bookId=nasikh drawn=39 offset=40
+12-23 09:55:05.163  2530  2530 E BODY_NAMES: count=51 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 09:55:05.205  2530  2530 I READER_ID: not_indexed bookId=nasikh title=الناسخ والمنسوخ للقاسم بن سلام
+12-23 09:55:05.205  2530  2530 I READER_TITLE: bookId=nasikh title=الناسخ والمنسوخ للقاسم بن سلام total=0
+12-23 09:55:05.206  2530  2530 I READER_DIRECT: bookId=nasikh file=nasikh.001.jsonl title=الناسخ والمنسوخ للقاسم بن سلام
+12-23 09:55:05.210  2530  2530 E BODY_NAMES: count=51 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-23 09:55:05.227  2530  2530 I READER_ID: not_indexed bookId=0403_icjaz-quran title=إعجاز القرآن للباقلاني
+12-23 09:55:05.228  2530  2530 I READER_TITLE: bookId=0403_icjaz-quran title=إعجاز القرآن للباقلاني total=0
+12-23 09:55:05.228  2530  2530 I READER_DIRECT: bookId=0403_icjaz-quran file=0403_icjaz-quran.001.jsonl title=إعجاز القرآن للباقلاني
+12-23 09:55:06.059  2530  2530 I READER_FIRST: bookId=0403_icjaz-quran first_text_ms=832 drawn=39 mode=direct
+12-23 09:55:06.059  2530  2530 I READER_DIRECT_WINDOW: bookId=0403_icjaz-quran drawn=39 offset=40
