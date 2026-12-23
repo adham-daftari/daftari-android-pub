@@ -14,7 +14,7 @@ class F22Table : Fragment() {
         return Ledger.page(
             ctx, "مائدة الحديث", "أسئلة الجلسة العائلية",
             store, "table",
-            listOf("السؤال", "آخر مرة اتسأل (YYYY-MM-DD)"),
+            listOf("السؤال", "آخر مرة اتسأل (مثال: 2026-12-23)"),
             { n -> if (n == 0) "مفيش أسئلة مسجّلة" else com.daftari.app.ArCount.count(n.toLong(), "سؤال واحد", "سؤالان", "أسئلة", "سؤالًا", com.daftari.app.U.arabicMode) },
             { p -> p.getOrNull(0) ?: "" },
             { p -> (p.getOrNull(1) ?: "").let { if (it.isBlank()) "لسه ما اتسألش" else "اتسأل " + it } },

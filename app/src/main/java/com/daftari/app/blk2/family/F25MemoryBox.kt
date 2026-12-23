@@ -15,7 +15,7 @@ class F25MemoryBox : Fragment() {
         return Ledger.page(
             ctx, "صندوق الذكريات", "ذكريات البيت، محفوظة",
             store, "memory_box",
-            listOf("العنوان", "التاريخ (YYYY-MM-DD)", "الذكرى"),
+            listOf("العنوان", "التاريخ (مثال: 2026-12-23)", "الذكرى"),
             { n -> if (n == 0) "الصندوق فاضي" else com.daftari.app.ArCount.count(n.toLong(), "ذكرى واحدة في الصندوق", "ذكرَيان في الصندوق", "ذكريات في الصندوق", "ذكرى في الصندوق", com.daftari.app.U.arabicMode) },
             { p -> p.getOrNull(0) ?: "" },
             { p ->

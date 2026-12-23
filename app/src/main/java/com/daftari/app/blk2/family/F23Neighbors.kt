@@ -17,7 +17,7 @@ class F23Neighbors : Fragment() {
         return Ledger.page(
             ctx, "دفتر الجيران", "مين جنبك، وآخر مرة سلمت عليه",
             store, "neighbors",
-            listOf("الاسم", "الجهة (يمين / شمال / مقابل)", "آخر تواصل (YYYY-MM-DD)", "ملاحظة"),
+            listOf("الاسم", "الجهة (يمين / شمال / مقابل)", "آخر تواصل (مثال: 2026-12-23)", "ملاحظة"),
             { n -> if (n == 0) "مفيش جيران مسجّلين" else com.daftari.app.ArCount.count(n.toLong(), "جار واحد مسجّل", "جاران مسجّلان", "جيران مسجّلون", "جارًا مسجّلًا", com.daftari.app.U.arabicMode) },
             { p -> p.getOrNull(0) ?: "" },
             { p ->

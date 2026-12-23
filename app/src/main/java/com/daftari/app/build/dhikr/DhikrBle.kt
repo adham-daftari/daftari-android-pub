@@ -171,9 +171,9 @@ class DhikrBle : Fragment() {
         col.addView(B2.section(ctx, "حالة الأذونات"))
         val pCard = B2.card(ctx, 12, 10, 14)
         col.addView(pCard)
-        pCard.addView(B2.row(ctx, GlyphKind.SHIELD, "BLUETOOTH_SCAN", "مطلوب للمسح على أندرويد 12+",
+        pCard.addView(B2.row(ctx, GlyphKind.SHIELD, "إذن المسح بالبلوتوث", "مطلوب للمسح على أندرويد 12+",
             chip = if (hasPerms()) "متاح" else "ناقص", chipDark = hasPerms()))
-        pCard.addView(B2.row(ctx, GlyphKind.SHIELD, "BLUETOOTH_CONNECT", "مطلوب للاتصال بالجهاز",
+        pCard.addView(B2.row(ctx, GlyphKind.SHIELD, "إذن الاتصال بالبلوتوث", "مطلوب للاتصال بالجهاز",
             chip = if (hasPerms()) "متاح" else "ناقص", chipDark = hasPerms()))
         if (!hasPerms()) {
             pCard.addView(B2.t(ctx, "الأذونات موجودة في التطبيق، ولسه محتاجة موافقتك. من غيرها المسح مش هيشتغل.", 11f, 0xFFC9A227.toInt()).apply {

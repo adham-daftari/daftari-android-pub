@@ -22,7 +22,7 @@ class F26Scheduled : Fragment() {
         return Ledger.page(
             ctx, "رسائل بموعد", "رسالة لكل ابن، في يومها",
             store, "letters",
-            listOf("الابن/البنت", "المناسبة", "التاريخ (YYYY-MM-DD)", "نص الرسالة"),
+            listOf("الابن/البنت", "المناسبة", "التاريخ (مثال: 2026-12-23)", "نص الرسالة"),
             { n ->
                 val next = store.list("letters").mapNotNull { it.split("|").getOrNull(2) }.sorted().firstOrNull { it >= today.toString() }
                 val soon = if (next != null) " · أقرب موعد " + next else ""

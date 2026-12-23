@@ -44,8 +44,8 @@ class PrayLevels : Fragment() {
         col.addView(B2.section(ctx, "التوزيع الحالي", PK.n(ctx, items.size) + " وحدة"))
         val sCard = B2.card(ctx, 12, 10, 14)
         col.addView(sCard)
-        sCard.addView(B2.statRow(ctx, "أساسي (core/basic)", PK.n(ctx, core), big = true))
-        sCard.addView(B2.statRow(ctx, "شائع (common/tool)", PK.n(ctx, common)))
+        sCard.addView(B2.statRow(ctx, "أساسي", PK.n(ctx, core), big = true))
+        sCard.addView(B2.statRow(ctx, "شائع", PK.n(ctx, common)))
         sCard.addView(B2.statRow(ctx, "متقدم (advanced)", PK.n(ctx, adv)))
 
         col.addView(B2.section(ctx, "لكل باب"))

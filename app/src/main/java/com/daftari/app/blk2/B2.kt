@@ -477,8 +477,12 @@ object B2 {
                 topMargin = dp(ctx, 4)
             }
         }
-        // حارس الصفر: القيمة اللي كلها صفر بتتعرض «لا شيء» بدل «0».
-        val shown = value.trim().let { if (it == "0" || it == "٠") "لا شيء" else value }
+        // ٢٣ ديسمبر ٢٠٢٦ — **«لا شيء» كانت بتتسرّب كقيمة.** حارس الصفر هنا كان بيحوّل أي
+        // صفر لـ«لا شيء»، فالمستخدم بيقرا «لا شيء» جنب «الكتب» أو «الطهارة» ومش فاهم:
+        // دي مش شاشة فاضية بلا رسالة، دي ليبل بقيمة اسمها «لا شيء». (المراجع لقاها في
+        // PrayFiqhEasy · PraySeerah · PrayWomenFiqh — وكلها من نفس السطر ده.)
+        // القيمة الفاضية بقت رسالة مفهومة، والرقم بيتفضل رقم.
+        val shown = value.trim().let { if (it == "0" || it == "٠") "لسه مفيش" else value }
         line.addView(t(ctx, shown, if (big) 15f else 12.5f, INK, bold = true))
         line.addView(View(ctx).apply { layoutParams = LinearLayout.LayoutParams(0, 1, 1f) })
         // ٢٠ ديسمبر ٢٠٢٦ — MUTED (#6B7280) على CARD_IN (#D9D1C1) = تباين ٣٫٢:١، تحت ٤٫٥ لخط

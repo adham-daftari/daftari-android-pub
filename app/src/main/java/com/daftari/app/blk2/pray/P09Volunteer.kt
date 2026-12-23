@@ -62,7 +62,7 @@ class P09Volunteer : Fragment() {
 
         col.addView(B2.section(ctx, "خانة جديدة"))
         val task = field(ctx, "المهمة (مثال: فتح المسجد)")
-        val day = field(ctx, "اليوم (YYYY-MM-DD)")
+        val day = field(ctx, "اليوم (مثال: 2026-12-23)")
         val who = field(ctx, "الشخص")
         col.addView(task)
         col.addView(day)

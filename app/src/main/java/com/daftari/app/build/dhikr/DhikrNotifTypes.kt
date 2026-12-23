@@ -117,7 +117,7 @@ class DhikrNotifTypes : Fragment() {
     private data class Kind(val key: String, val label: String, val via: String, val hint: String)
 
     private val kinds = listOf(
-        Kind("prayer", "الصلاة", "صلاة", "تذكيرات الصلاة والإقامة موجودة في PrayerPlus"),
+        Kind("prayer", "الصلاة", "صلاة", "تذكيرات الصلاة والإقامة في شاشة تذكيرات الصلاة"),
         Kind("adhkar", "الأذكار", "صلاة", "صباح/مساء — بيكتب في مفاتيح التذكير اليومي"),
         Kind("wird", "الورد", "صلاة", "ورد الكنز — مفتاح التذكير اليومي"),
         Kind("hifz", "الحفظ", "صلاة", "تذكير التحفيظ اليومي"),

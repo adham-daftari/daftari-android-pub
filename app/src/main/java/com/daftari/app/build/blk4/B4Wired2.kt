@@ -187,7 +187,7 @@ class B4HijriLive : Fragment() {
             }
             g.addView(row)
         }
-        g.addView(B4.text(c, "التحويل محسوب بـIslamicCalendar على الجهاز، وطول الشهر من نفس الحساب — وبيختلف عن الرؤية في بلدك.", 10.5f, B4.muted(c)).apply { setPadding(0, B4.dp(c, 8), 0, 0) })
+        g.addView(B4.text(c, "التحويل محسوب بتقويم أم القرى على الجهاز، وطول الشهر من نفس الحساب — وبيختلف عن الرؤية في بلدك.", 10.5f, B4.muted(c)).apply { setPadding(0, B4.dp(c, 8), 0, 0) })
         B4.footer(c, col, "تحويل محلي بلا إنترنت")
     }
     override fun onCreateView(i: LayoutInflater, p: ViewGroup?, s: android.os.Bundle?): View {

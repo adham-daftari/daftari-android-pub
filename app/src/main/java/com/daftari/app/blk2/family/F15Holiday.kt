@@ -23,7 +23,7 @@ class F15Holiday : Fragment() {
         return Ledger.page(
             ctx, "برنامج الإجازة", "أنشطة الناشئة، بأيامها",
             store, "holiday",
-            listOf("النشاط", "اليوم (YYYY-MM-DD)", "المدة بالساعات (رقم)"),
+            listOf("النشاط", "اليوم (مثال: 2026-12-23)", "المدة بالساعات (رقم)"),
             { n ->
                 if (n == 0) "مفيش أنشطة مسجّلة"
                 else com.daftari.app.U.digits("$n") + " نشاط · " + com.daftari.app.U.digits("$days") + " يوم · " + com.daftari.app.U.digits(String.format("%.1f", hours)) + " ساعة"

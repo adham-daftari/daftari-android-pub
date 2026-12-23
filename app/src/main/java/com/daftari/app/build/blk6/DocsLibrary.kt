@@ -172,7 +172,7 @@ class DocsLibrary : Fragment() {
         head.addView(B4.text(c, "مكان التحرير (اختياري)", 12f, B4.muted(c)).apply { setPadding(0, B4.dp(c, 6), 0, 0) })
         head.addView(editText(c, place, "المدينة") { place = it })
         head.addView(B4.text(c, "تاريخ التحرير *", 12f, B4.ink(c), bold = true).apply { setPadding(0, B4.dp(c, 6), 0, 0) })
-        head.addView(editText(c, date, "YYYY-MM-DD") { date = it })
+        head.addView(editText(c, date, "مثال: 2026-12-23") { date = it })
 
         if (problems.isNotEmpty()) {
             val card = B4.card(c, col)

@@ -16,7 +16,7 @@ class F27Gifts : Fragment() {
         return Ledger.page(
             ctx, "سجل الهدايا", "اللي أخدته واللي إديته",
             store, "gifts",
-            listOf("الشخص", "المناسبة", "القيمة (رقم)", "التاريخ (YYYY-MM-DD)"),
+            listOf("الشخص", "المناسبة", "القيمة (رقم)", "التاريخ (مثال: 2026-12-23)"),
             { n ->
                 val sum = if (total > 0) " · إجمالي " + com.daftari.app.U.digits(String.format(java.util.Locale.ROOT, "%.0f", total)) else ""
                 (if (n == 0) "مفيش هدايا مسجّلة" else com.daftari.app.ArCount.count(n.toLong(), "هدية واحدة", "هديتان", "هدايا", "هدية", com.daftari.app.U.arabicMode)) + sum

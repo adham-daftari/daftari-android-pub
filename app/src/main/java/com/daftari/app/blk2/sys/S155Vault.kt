@@ -69,7 +69,7 @@ class S155Vault : Fragment() {
 
         col.addView(B2.section(ctx, "ضيف وثيقة"))
         val name = field(ctx, "اسم الوثيقة")
-        val date = field(ctx, "تاريخ الانتهاء (YYYY-MM-DD)")
+        val date = field(ctx, "تاريخ الانتهاء (مثال: 2026-12-23)")
         col.addView(name)
         col.addView(date)
         col.addView(B2.button(ctx, "احفظ الوثيقة").apply {
