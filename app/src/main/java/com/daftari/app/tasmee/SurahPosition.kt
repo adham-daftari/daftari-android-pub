@@ -60,7 +60,11 @@ object SurahPosition {
      * والنتيجة على الجهاز طلعت «من الآية ٢» — والاختبار في الساندبوكس ما مسكش العيب
      * لأنه بيستخدم نص نضيف من غير بسملة.
      */
-    fun stripBasmala(ayah: String): String {
+    fun stripBasmala(surah: Int, ayah: String): String {
+        // ٢٣ ديسمبر ٢٠٢٦ — **الفاتحة استثناء:** البسملة فيها آية من السبع، فشيلها
+        // بيخلّي المدى ١..٦ بدل ١..٧. و**التوبة** مالهاش بسملة أصلًا، والشرط تحت
+        // (`startsWith`) بيمنع أي قصّ على العميان — بنشيل بس لو النص بيبدأ بيها فعلًا.
+        if (surah == 1) return ayah
         val n = normalize(ayah)
         if (!n.startsWith(BASMALA)) return ayah
         val rest = ayah.trimStart()

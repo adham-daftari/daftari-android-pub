@@ -93,11 +93,50 @@ class SurahPositionTest {
         assertNotNull("قبل الإصلاح: المفروض المحاذاة تلاقي سورة", before)
         assertEquals("العيب اللي اتشاف على الجهاز", 2, before!!.fromAyah)
         val after = SurahPosition.locate(hypKawthar, listOf(listOf(108))) { s ->
-            if (s == 108) raw.map { SurahPosition.stripBasmala(it) } else emptyList()
+            if (s == 108) raw.map { SurahPosition.stripBasmala(s, it) } else emptyList()
         }
         assertNotNull(after)
         assertEquals(1, after!!.fromAyah)
         assertEquals(3, after.toAyah)
+    }
+
+    /** ٢٣ ديسمبر ٢٠٢٦ — الفاتحة: البسملة آية من السبع، فالمدى لازم يفضل ١..٧. */
+    @Test
+    fun fatihaKeepsItsSevenAyahs() {
+        val fatiha = listOf(
+            "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+            "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ",
+            "ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+            "مَٰلِكِ يَوْمِ ٱلدِّينِ",
+            "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
+            "ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ",
+            "صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ"
+        )
+        val hyp = fatiha.joinToString(" ")
+        val hit = SurahPosition.locate(hyp, listOf(listOf(1))) { s ->
+            if (s == 1) fatiha.map { SurahPosition.stripBasmala(s, it) } else emptyList()
+        }
+        assertNotNull(hit)
+        assertEquals(1, hit!!.fromAyah)
+        assertEquals(7, hit.toAyah)
+        assertEquals("آية الفاتحة الأولى ما تتلمسش", fatiha[0], SurahPosition.stripBasmala(1, fatiha[0]))
+    }
+
+    /** ٢٣ ديسمبر ٢٠٢٦ — التوبة مالهاش بسملة: ممنوع أي قصّ من أول آية. */
+    @Test
+    fun tawbaHasNoBasmalaAndIsNotTrimmed() {
+        val tawba = listOf(
+            "بَرَآءَةٌ مِّنَ ٱللَّهِ وَرَسُولِهِۦٓ إِلَى ٱلَّذِينَ عَٰهَدتُّم مِّنَ ٱلْمُشْرِكِينَ",
+            "فَسِيحُوا۟ فِى ٱلْأَرْضِ أَرْبَعَةَ أَشْهُرٍ وَٱعْلَمُوٓا۟ أَنَّكُمْ غَيْرُ مُعْجِزِى ٱللَّهِ",
+            "وَأَذَٰنٌ مِّنَ ٱللَّهِ وَرَسُولِهِۦٓ إِلَى ٱلنَّاسِ يَوْمَ ٱلْحَجِّ ٱلْأَكْبَرِ"
+        )
+        assertEquals("التوبة ما تتقصّش", tawba[0], SurahPosition.stripBasmala(9, tawba[0]))
+        val hit = SurahPosition.locate(tawba.joinToString(" "), listOf(listOf(9))) { s ->
+            if (s == 9) tawba.map { SurahPosition.stripBasmala(s, it) } else emptyList()
+        }
+        assertNotNull(hit)
+        assertEquals(1, hit!!.fromAyah)
+        assertEquals(3, hit.toAyah)
     }
 
     @Test

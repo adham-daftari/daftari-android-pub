@@ -157,7 +157,7 @@ object TasmeeEngine {
         fun ayahsOf(s: Int): List<String> = cache.getOrPut(s) {
             try {
                 // البسملة في أول آية من قاعدة التطبيق مش جزء من السورة (شوف stripBasmala)
-                QuranDb.ayahs(context, s).map { SurahPosition.stripBasmala(it.second) }
+                QuranDb.ayahs(context, s).map { SurahPosition.stripBasmala(s, it.second) }
             } catch (e: Throwable) {
                 Log.e(TAG, "TASMEE_QURAN ok=false sura=$s ${e.javaClass.simpleName}")
                 emptyList()
