@@ -51,11 +51,15 @@ def main(argv):
     vpath = os.path.join(out_dir, 'VERDICT.txt')
     if os.path.isfile(vpath):
         for line in open(vpath, encoding='utf-8'):
-            m = re.match(r'VERDICT (\S+) (.*)', line.strip())
+            m = re.match(r'VERDICT (\S+) (\S+) (.*)', line.strip())
             if not m:
                 continue
-            route, rest = m.group(1), m.group(2)
-            verdicts[route] = ('fail' if rest.startswith('EMPTY') else 'ok', rest[:160])
+            # ٢٣ ديسمبر ٢٠٢٦ — الهارنس بقى يكتب الحالة بنفسه (`ok/empty/error/needs-data`)
+            # من `route_verdict.py`: غياب الـxml أو لوج ٠ سطر = error، مش empty.
+            route, st, note = m.group(1), m.group(2), m.group(3)
+            if st not in ('ok', 'empty', 'error', 'needs-data'):
+                st, note = ('empty' if st.startswith('EMPTY') else 'ok'), (st + ' ' + note)
+            verdicts[route] = (st, note[:200])
     failed = {}
     fpath = os.path.join(out_dir, 'failed.txt')
     if os.path.isfile(fpath):
@@ -78,12 +82,12 @@ def main(argv):
         if rid in verdicts:
             v, why = verdicts[rid]
             note = why
-            if v == 'fail':
-                status = 'empty'
-            elif any(k in why for k in ('لسه ما بدأش', 'بيتبني', 'محتاج بيانات', 'نسخة مختصرة')):
-                status = 'needs-data'
+            if v in ('ok', 'empty', 'error', 'needs-data'):
+                status = v
             else:
-                status = 'ok'
+                status = 'empty' if v == 'fail' else 'ok'
+            if status == 'ok' and any(k in why for k in ('لسه ما بدأش', 'بيتبني', 'محتاج بيانات', 'نسخة مختصرة')):
+                status = 'needs-data'
         elif has_shot:
             status, note = 'ok', ''
         elif safe in failed:

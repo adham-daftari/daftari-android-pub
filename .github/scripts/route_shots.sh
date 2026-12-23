@@ -99,13 +99,12 @@ if [ "$LIST" = "TABS" ]; then
     sleep 6
     NAME=$(printf '%03d-%s' "$i" "${names[$i]}")
     adb exec-out screencap -p > "$OUT/$NAME.png"
-    dump_ui "$OUT/$NAME.xml"
-    TXT=$(texts_of "$OUT/$NAME.xml")
-    if [ -z "$TXT" ]; then
-      echo "VERDICT ${names[$i]} EMPTY — مفيش ولا نص في الشجرة" | tee -a "$OUT/VERDICT.txt"; fails=$((fails+1))
-      echo "$NAME  EMPTY — مفيش ولا نص في الشجرة" >> "$OUT/failed.txt"; rm -f "$OUT/$NAME.png"
-    else
-      echo "VERDICT ${names[$i]} TEXTS=[$TXT]" | tee -a "$OUT/VERDICT.txt"
+    dump_ui "$OUT/$NAME.xml" || true
+    V=$(python3 tools/verify/route_verdict.py "$OUT/$NAME.xml" "")
+    ST="${V%%	*}"; NOTE="${V#*	}"
+    echo "VERDICT ${names[$i]} $ST $NOTE" | tee -a "$OUT/VERDICT.txt"
+    if [ "$ST" != "ok" ]; then
+      echo "$NAME  $ST — $NOTE" >> "$OUT/failed.txt"; fails=$((fails+1))
     fi
   done
   echo "TAB_SHOTS=$(ls "$OUT"/*.png 2>/dev/null | wc -l) FAILS=$fails"
@@ -213,19 +212,15 @@ for pr in $LIST; do
   fi
   adb logcat -d 2>/dev/null | grep -E 'READER_STATE|READER_ID|READER_TITLE|READER_FIRST|READER_WINDOW|READER_EMPTY_WINDOW|READER_DIRECT|BODY_NAMES|LIBRARY_BOOT|DAFTARI_SOUND' | tail -20 > "$OUT/$NAME-log.txt"
   adb exec-out screencap -p > "$OUT/$NAME.png"
-  dump_ui "$OUT/$NAME.xml"
-  TXT=$(texts_of "$OUT/$NAME.xml")
-  # الشاشة الفاضية بتفضل شجرة من غير أي نص؛ الشاشة اللي فيها رسالة بتختلف عن كده.
-  if [ -z "$TXT" ]; then
-    echo "VERDICT $route EMPTY — مفيش ولا نص في الشجرة" | tee -a "$OUT/VERDICT.txt"; fails=$((fails+1))
-    # ٢٣ ديسمبر ٢٠٢٦ — الصورة الفاضية مش دليل على شاشة. بتتسجّل باسمها وسببها في failed.txt
-    # وبتتشال من المخرجات، عشان محدش يبعت للمستخدم صورة فاضية ويقول دي الشاشة.
-    echo "$NAME  EMPTY — مفيش ولا نص في شجرة الواجهة بعد ١٠ ثواني" >> "$OUT/failed.txt"
-    # ٢٣ ديسمبر ٢٠٢٦ — **الصورة الفاضية بتفضل في المخرجات.** الوالد عايز
-    # «مفيش صورة من غير سطر ومفيش سطر من غير صورة»، واللقطة الفاضية دليل على
-    # `status=empty` — والـCSV هو اللي بيمنع إنها تتبعت كأنها شاشة.
-  else
-    echo "VERDICT $route TEXTS=[$TXT]" | tee -a "$OUT/VERDICT.txt"
+  dump_ui "$OUT/$NAME.xml" || true
+  # ٢٣ ديسمبر ٢٠٢٦ — **الحكم من دليلين، مش من غياب ملف.** غياب الـxml أو لوج ٠ سطر
+  # = `error` مش `empty` (`tools/verify/route_verdict.py`). اللقطة بتفضل في المخرجات
+  # عشان «مفيش صورة من غير سطر»، والـCSV هو اللي بيقول الحالة الحقيقية.
+  V=$(python3 tools/verify/route_verdict.py "$OUT/$NAME.xml" "$OUT/$NAME-log.txt")
+  ST="${V%%	*}"; NOTE="${V#*	}"
+  echo "VERDICT $route $ST $NOTE" | tee -a "$OUT/VERDICT.txt"
+  if [ "$ST" != "ok" ]; then
+    echo "$NAME  $ST — $NOTE" >> "$OUT/failed.txt"; fails=$((fails+1))
   fi
 done
 # ٢٣ ديسمبر ٢٠٢٦ — **سجل التغطية من نفس الجولة، مش تقرير تاني.**
