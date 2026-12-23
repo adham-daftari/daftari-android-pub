@@ -80,6 +80,38 @@ PY
 adb shell pm grant com.daftari.app android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
 
 fails=0
+# ٢٣ ديسمبر ٢٠٢٦ — **التابات الخمسة مش مسارات.** `MoslayHomeFragment` كمسار بيرجّع
+# `EMPTY` (اتقاس في 51316347081: «مفيش ولا نص في الشجرة»)، والرئيسية الحقيقية هي تاب ٠
+# (`AstrolabePrayerPanel`). فالجولة بتفتح التطبيق عادي وتدوس كل تاب وتصوّره.
+if [ "$LIST" = "TABS" ]; then
+  adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
+  adb shell am start -n com.daftari.app/.MainActivity >/dev/null 2>&1
+  sleep 12
+  W_PX=$(adb shell wm size | tr -d '\r' | sed 's/.*: //' | cut -dx -f1)
+  H_PX=$(adb shell wm size | tr -d '\r' | sed 's/.*: //' | cut -dx -f2)
+  [ -n "$W_PX" ] || W_PX=1080
+  [ -n "$H_PX" ] || H_PX=2340
+  TABY=$((H_PX - 60))
+  names=(tab1_اليوم tab2_العبادة tab3_القرآن tab4_العلم tab5_المزيد)
+  for i in 0 1 2 3 4; do
+    X=$(( W_PX * (2*i + 1) / 10 ))
+    adb shell input tap "$X" "$TABY" >/dev/null 2>&1
+    sleep 6
+    NAME=$(printf '%03d-%s' "$i" "${names[$i]}")
+    adb exec-out screencap -p > "$OUT/$NAME.png"
+    dump_ui "$OUT/$NAME.xml"
+    TXT=$(texts_of "$OUT/$NAME.xml")
+    if [ -z "$TXT" ]; then
+      echo "VERDICT ${names[$i]} EMPTY — مفيش ولا نص في الشجرة" | tee -a "$OUT/VERDICT.txt"; fails=$((fails+1))
+      echo "$NAME  EMPTY — مفيش ولا نص في الشجرة" >> "$OUT/failed.txt"; rm -f "$OUT/$NAME.png"
+    else
+      echo "VERDICT ${names[$i]} TEXTS=[$TXT]" | tee -a "$OUT/VERDICT.txt"
+    fi
+  done
+  echo "TAB_SHOTS=$(ls "$OUT"/*.png 2>/dev/null | wc -l) FAILS=$fails"
+  [ "$fails" -eq 0 ] || exit 1
+  exit 0
+fi
 for pr in $LIST; do
   IDX="${pr%%|*}"; route="${pr#*|}"
   # ٢٢ ديسمبر ٢٠٢٦ — **شاشة مش ليها مسار: `TAP:<نص>`.**
