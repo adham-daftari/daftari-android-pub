@@ -1,0 +1,175 @@
+name: Library index shot
+
+# ٢٠ ديسمبر ٢٠٢٦ — لقطات التابات الخمسة (اليوم · العبادة · القرآن · العلم · المزيد)
+# وشاشة محتواها ناقص، بعين صاحب التطبيق لا بملخص الجولة. يدوي.
+permissions:
+  contents: write
+
+on:
+  workflow_dispatch:
+    inputs:
+      wait_max:
+        description: 'أقصى انتظار لبناء الفهرس بالثواني'
+        required: false
+        default: '900'
+      # ٢٣ ديسمبر ٢٠٢٦ — مستوى API مدخل صريح: فروق الـAPI (أذونات · PendingIntent ·
+      # exact alarms · إشعارات · scoped storage) بتظهر على الأجهزة مش في الكود.
+      api:
+        description: 'مستوى API للإموليتور (الافتراضي 30)'
+        required: false
+        default: '30'
+
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build must be green
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 .github/scripts/require_green_build.py
+
+      - name: Resolve content revision
+        id: content
+        env:
+          DATA_KEY: ${{ secrets.DATA_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          [ -n "${DATA_KEY:-}" ] || { echo "سر DATA_DEPLOY_KEY مش موجود"; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$DATA_KEY" > ~/.ssh/data_key && chmod 600 ~/.ssh/data_key
+          ssh-keyscan -H github.com >> ~/.ssh/known_hosts 2>/dev/null
+          SHA=$(GIT_SSH_COMMAND="ssh -i ~/.ssh/data_key" \
+                git ls-remote git@github.com:adham-daftari/daftari-data.git HEAD | cut -f1)
+          [ -n "$SHA" ] || { echo "تعذّر قراءة بصمة ريبو المحتوى"; exit 1; }
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Restore content cache
+        id: cc
+        uses: actions/cache/restore@v4
+        with:
+          path: app/src/main/assets
+          key: assets-${{ steps.content.outputs.sha }}
+
+      # ٢٢ ديسمبر ٢٠٢٦ — **حتى لو المحتوى جاي من الكاش.** النسخة اللي فاتت كانت بتمسح
+      # reference جوّه خطوة "Fetch content" المشروطة بـcache-miss، فمع cache hit المجلد
+      # فضل في الحزمة والحارس طلع `ASSET_EXCLUDED reference=NO`. الخطوة دي بتشتغل دايمًا.
+      - name: Exclude reference from package
+        run: |
+          if [ -d app/src/main/assets/reference ]; then
+            rm -rf app/src/main/assets/reference
+            echo "ASSET_EXCLUDED reference=YES — مراجع تخطيط، متشالة عن قصد مش ناسية"
+          else
+            echo "ASSET_EXCLUDED reference=YES — مش في الحزمة"
+          fi
+      - name: Fetch content (private daftari-data)
+        if: steps.cc.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          GIT_SSH_COMMAND="ssh -i ~/.ssh/data_key" \
+            git clone --depth 1 --quiet git@github.com:adham-daftari/daftari-data.git /tmp/daftari-data
+          mkdir -p app/src/main/assets
+          cp -a /tmp/daftari-data/. app/src/main/assets/
+          # ٢٢ ديسمبر ٢٠٢٦ — `reference/` مراجع تخطيط (١٧ ميجا) مش محتوى حزمة:
+          # مش بنشحنها في الـAPK ومش بنحتاج قارئ ليها. الحارس بيمسكها لو رجعت.
+          rm -rf app/src/main/assets/reference
+          if [ -d app/src/main/assets/reference ]; then echo "ASSET_EXCLUDED reference=NO — المجلد لسه في الحزمة"; else echo "ASSET_EXCLUDED reference=YES — مراجع تخطيط، متشالة عن قصد مش ناسية"; fi
+          rm -rf app/src/main/assets/.git
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '7.6.4'
+
+      - name: Apply placement delta (content lag)
+        run: python3 .github/scripts/apply_placement_delta.py
+      # ٢٠ ديسمبر ٢٠٢٦ — جسر الأصول: ١٢ ملف library2 + قواعد حارس العربية، مسجّلة في الريبو
+
+      # لحد ما تدخل ريبو المحتوى. المحتوى بيكسب لو موجود، والعدّاد بيطبع في كل بناء.
+
+      - name: Apply asset bridge (content lag)
+
+        run: python3 .github/scripts/apply_asset_bridge.py
+
+      # ٢٠٢٦/١٢/٢٠ — دلتا تصحيحات الأذكار (١١ تصحيحًا). ما بتعدّيش بصمت: معرّف ناقص أو قيمة
+      # قديمة اتغيرت = فشل. مسجّلة في tools/DELTAS.md لحد ما مفتاح daftari-data يوصل.
+      - name: Apply adhkar corrections (content delta)
+        # ٢٠٢٦/١٢/٢٠ — معطّلة مؤقتًا: ملف التصحيحات v4 بيفترض إن `source` نص حر، والمحتوى
+        # الحقيقي فيه `source` كائن {book, number, numbering, text_from, match}، و`grade`
+        # و`text_type` و`source_url` مش موجودة أصلًا. السكربت رفض ١٢/١٢ وكتب القيم الحقيقية
+        # في اللوج — وده المطلوب منه. التصحيحات محتاجة تتبعت بمخطط المحتوى مش بنص حر.
+        # تعطيل الخطوة عشان ما توقفش البناء، مش إلغاء للتصحيح.
+        if: false
+        run: python3 .github/scripts/apply_adhkar_corrections.py
+
+
+      - name: Assemble debug
+        run: gradle --no-daemon --stacktrace :app:assembleDebug
+
+      - name: Collect apk
+        run: |
+          mkdir -p apk
+          cp app/build/outputs/apk/debug/*.apk apk/app-debug.apk
+          ls -la apk/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: route-apk
+          path: apk/app-debug.apk
+          if-no-files-found: error
+
+  shots:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: route-apk
+          path: apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Reset adb
+        run: |
+          set +e
+          adb kill-server >/dev/null 2>&1 || true
+          adb start-server >/dev/null 2>&1 || true
+          adb devices || true
+          exit 0
+      - name: Emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          WAIT_MAX: ${{ github.event.inputs.wait_max }}
+        with:
+          api-level: ${{ github.event.inputs.api || 30 }}
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash .github/scripts/library_index_shot.sh
+      - name: Upload shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: library-index-shots
+          path: |
+            route-shots/*.png
+            route-shots/*.xml
+            route-shots/*.txt
+            route-shots/VERDICT.txt
+      - name: Publish shots to public branch
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/publish_shots.sh route-shots library-index-shots
