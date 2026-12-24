@@ -314,10 +314,15 @@ class BookReaderFragment : Fragment() {
                         // سكوت. القارئ بيقراه دلوقتي وبيعرضه تحت المتن.
                         sharhD = o.optString("sharh").trim()
                     } catch (e: Throwable) { }
-                    if (tD.isEmpty()) { i++; continue }
+                    // ٢٤ ديسمبر ٢٠٢٦ — **تلات أشكال للسجل، وكلها لازم تتعرض:**
+                    // (١) متن + شرح · (٢) كتلة شرح لوحدها (`matn` فاضي، زي كتب الفقه
+                    // المرقّمة بالصفحة) · (٣) سجل عادي بلا شرح. قبل التعديل ده
+                    // `if (tD.isEmpty()) continue` كان بيرمي الشكل (٢) بالكامل — ٧٢٦ سجل
+                    // في كتب الفقه كانوا هيتشالوا في سكوت زي ما الشرح اتشال قبله.
+                    if (tD.isEmpty() && sharhD.isEmpty()) { i++; continue }
                     if (drawnD >= PAGE) break
-                    col.addView(recordView(tD)); drawnD++
-                    if (sharhD.isNotEmpty()) col.addView(sharhView(sharhD))
+                    if (tD.isNotEmpty()) { col.addView(recordView(tD)); drawnD++ }
+                    if (sharhD.isNotEmpty()) col.addView(sharhView(sharhD, tD.isNotEmpty()))
                     i++
                 }
                 if (lines.isNotEmpty()) i = offset + lines.size
@@ -409,12 +414,14 @@ class BookReaderFragment : Fragment() {
      * الشكل: عنوان ذهبي صغير «الشرح» + النص بمقاس أصغر ولون أهدى، عشان يبان تابع
      * للمتن مش متن تاني (لو الاتنين بنفس الشكل المستخدم ما يفرّقش).
      */
-    private fun sharhView(t: String): View {
+    private fun sharhView(t: String, withLabel: Boolean): View {
         val ctx = requireContext()
         return LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(10), 0, dp(10), dp(12))
-            addView(TextView(ctx).apply {
+            // العنوان بس لما يكون فوقه متن. الكتلة اللي هي الشرح نفسه مش محتاجة تقول
+            // «الشرح» — زي ما الكتاب المطبوع ما بيكتبهاش.
+            if (withLabel) addView(TextView(ctx).apply {
                 text = "الشرح"
                 textSize = 12f
                 setTextColor(com.daftari.app.ui.design.Tokens.accent)
