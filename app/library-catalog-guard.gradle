@@ -1,0 +1,28 @@
+// حارس «كل ملف كتاب له سجل في الكتالوج» (٢٤ ديسمبر ٢٠٢٦).
+// السبب: الكتالوج بيسجّل ملف واحد لكل كتاب، والكتب الكبيرة مقسّمة أجزاء — ٦ ملفات
+// (٦٩ ميجا) كانت في الحزمة وما حدش يقدر يوصلها. الحارس بيمنع أي ملف جديد يتنسى،
+// وبيحسب الدَّين القديم من `tools/verify/library_parts_baseline.txt`.
+tasks.register('verifyLibraryCatalogGuard') {
+    group = 'verification'
+    description = 'كل library/books/*.jsonl له سجل كتالوج، وكل متن عنده شرحه.'
+    doLast {
+        def run = { List args ->
+            def out = new ByteArrayOutputStream()
+            def r = exec {
+                commandLine(['python3', 'tools/verify/library_catalog_guard.py'] + args)
+                workingDir rootProject.projectDir
+                standardOutput = out
+                errorOutput = out
+                ignoreExitValue = true
+            }
+            [code: r.exitValue, text: out.toString('UTF-8')]
+        }
+        def st = run(['--selftest'])
+        println "حارس الكتالوج (selftest): ${st.text.trim()}"
+        if (st.code != 0) throw new GradleException("حارس الكتالوج: الـselftest فشل.\n${st.text}")
+        def res = run([])
+        res.text.trim().readLines().each { println "حارس الكتالوج: ${it}" }
+        if (res.code != 0) throw new GradleException("حارس الكتالوج: ملف كتاب بلا سجل كتالوج.\n${res.text}")
+    }
+}
+tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'verifyLibraryCatalogGuard' }

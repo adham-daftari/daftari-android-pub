@@ -445,6 +445,7 @@ apply from: 'palette-guard.gradle'
 // ٢٢ ديسمبر ٢٠٢٦ — حارس الأصول: `assets/` مستثنى من git، فمكانش في أي مراجعة تلقائية.
 apply from: 'asset-guard.gradle'
 apply from: 'text-token-guard.gradle'
+apply from: 'library-catalog-guard.gradle'
 apply from: 'prefs-guard.gradle'
 
 // ٢٠ ديسمبر ٢٠٢٦ — الـselftest بتاع قواعد العربية جوه البناء.

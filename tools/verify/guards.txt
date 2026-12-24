@@ -17,3 +17,4 @@ verifyPaletteGuard
 verifyAssetGuard
 verifyPrefsGuard
 verifyTextTokenGuard
+verifyLibraryCatalogGuard
