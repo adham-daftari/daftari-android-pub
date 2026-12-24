@@ -205,7 +205,7 @@ class SabhaFragment : Fragment() {
         }
         // ٢٤ ديسمبر ٢٠٢٦ — ٢٦dp مش كفاية: شريط التابات بيرسم فوق المحتوى، وزر
         // «تصفير عدّاد اليوم» كان مقطوع نصّه (لقطة المراجع). بنحجز ارتفاع الشريط المقيس.
-        com.daftari.app.ui.design.TabInset.reserveBelow(sv, dp(8))
+        com.daftari.app.ui.design.TabInset.padContent(sv, dp(10))
         return sv
     }
 

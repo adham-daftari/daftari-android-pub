@@ -33,22 +33,25 @@ object TabInset {
     } catch (e: Throwable) { 0 }
 
     /**
-     * يحجز تحت `v` مساحة شريط النظام + شريط التابات، ويعيد الحجز بعد ما الشريط يتقاس.
-     * `v` لازم تكون مباشرة جوه `FrameLayout` (زي الـScrollView في `B2.screen`).
+     * يحجز أسفل **المحتوى** مساحة شريط التابات، ويعيد الحجز بعد ما الشريط يتقاس.
+     *
+     * ٢٤ ديسمبر ٢٠٢٦ — **الهامش على الـScrollView كان حل غلط:** بيقصّر النافذة، فبيسيب
+     * شريط فاضي كبير فوق التاب بار والمحتوى بيتزحلق تحته — زر «تصفير عدّاد اليوم» طلع
+     * بره الشاشة في لقطة `8827fde` بعد ما كان مقطوع. الحشوة جوه المحتوى بتخلي النافذة
+     * كاملة **وآخر عنصر يقف فوق الشريط** (مع `clipToPadding = false`).
      */
-    fun reserveBelow(v: View, extraPx: Int = 0) {
-        apply(v, extraPx)
-        v.post { apply(v, extraPx) }
+    fun padContent(scroll: View, extraPx: Int = 0) {
+        apply(scroll, extraPx)
+        scroll.post { apply(scroll, extraPx) }
     }
 
-    private fun apply(v: View, extraPx: Int) {
+    private fun apply(scroll: View, extraPx: Int) {
         try {
-            val lp = v.layoutParams as? FrameLayout.LayoutParams ?: return
-            val want = navBarHeight(v.context) + barHeight(v.context) + extraPx
-            if (lp.bottomMargin != want) {
-                lp.bottomMargin = want
-                v.layoutParams = lp
-            }
-        } catch (e: Throwable) { /* الهامش تحسين عرض، مش وظيفة */ }
+            val want = barHeight(scroll.context) + extraPx
+            if (want <= 0) return
+            val pad = scroll.paddingBottom
+            if (pad >= want) return
+            scroll.setPadding(scroll.paddingLeft, scroll.paddingTop, scroll.paddingRight, want)
+        } catch (e: Throwable) { /* الحشوة تحسين عرض، مش وظيفة */ }
     }
 }
