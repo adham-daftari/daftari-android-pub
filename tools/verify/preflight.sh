@@ -50,6 +50,10 @@ skip() {
 # زيادة في `TabInset.kt`، والـCI (بعد ~١٠ دقايق) هو اللي كشفه. الحارس ده بيمسك أشهر
 # غلطة تعديل جراحي من غير gradle. مثبت أحمر على الملف المكسور نفسه (`acfcf10` = -2).
 run "kotlin_balance"               python3 tools/verify/kotlin_balance.py app/src/main/java
+# ٢٤ ديسمبر ٢٠٢٦ — **الحقل اللي في السجل ومحدش بيقراه.** النهاردة اتكرر ٦ مرات
+# (sharh · ٧٢٦ كتلة · sharh_status · صف الصلاة · العدّاد · التاب). الحارس بيقارن
+# أسماء الحقول اللي القارئ بيقراها بأسماء الحقول اللي في أول سجل من كل كتاب.
+run "reader_fields"                python3 tools/verify/reader_fields.py --books app/src/main/assets/library/books
 run "text_token_guard"            python3 tools/verify/text_token_guard.py
 # ٢) كل مسار في Routes.open له سطر في قايمة الدخان.
 run "check_route_coverage"        python3 tools/verify/check_route_coverage.py
@@ -68,6 +72,7 @@ if [ "$QUICK" -eq 0 ]; then
   run "shard_gate --selftest"         python3 tools/verify/shard_gate.py --selftest
   run "text_token_guard --selftest"   python3 tools/verify/text_token_guard.py --selftest
   run "kotlin_balance --selftest"     python3 tools/verify/kotlin_balance.py --selftest
+  run "reader_fields --selftest"      python3 tools/verify/reader_fields.py --selftest
   run "audit_library --selftest"      python3 tools/verify/audit_library.py --selftest
   run "asset_guard --selftest"        python3 tools/verify/asset_guard.py --selftest
   # حوارس محتاجة شجرة `app/src/main/assets/` (بتتنسخ من ريبو المحتوى في CI).

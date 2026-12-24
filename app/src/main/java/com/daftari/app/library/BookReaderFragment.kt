@@ -303,12 +303,30 @@ class BookReaderFragment : Fragment() {
                             out
                         }
                 } catch (e: Throwable) { CrashGuard.log(e); ArrayList<String>() }
+                var lastChapterD = ""
                 for (line in lines) {
                     var tD = ""
                     var sharhD = ""
+                    var chapterD = ""
+                    var citeD = ""
                     try {
                         val o = org.json.JSONObject(line)
                         tD = o.optString("text").trim()
+                        // ٢٤ ديسمبر ٢٠٢٦ — **`chapter` و`volume`/`page` كانوا في السجل
+                        // ومش معروضين** (حارس `reader_fields` عدّهم: ٥٧ و٥٥ ملف). يعني
+                        // المستخدم بيقرا نص من غير ما يعرف بابه ولا صفحته في المطبوع.
+                        // الباب بيتكتب لما يتغير بس، والمصدر في سطر صغير تحت النص.
+                        chapterD = o.optString("chapter").trim()
+                        // ٢٤ ديسمبر ٢٠٢٦ — **`page_label` أوضح من الرقمين:** «ج1 · ص3»
+                        // أو «سورة الفاتحة · آية 1». بنستخدمه لو موجود، وإلا الجزء/الصفحة.
+                        citeD = o.optString("page_label").trim()
+                        if (citeD.isEmpty()) {
+                            val vol = o.optString("volume").trim()
+                            val pg = o.optString("page").trim()
+                            if (vol.isNotEmpty() || pg.isNotEmpty()) {
+                                citeD = listOf(vol, pg).filter { it.isNotEmpty() }.joinToString(" / ")
+                            }
+                        }
                         // ٢٤ ديسمبر ٢٠٢٦ — **الشرح كان بيتقرا وميتعرضش.** السجلات اللي
                         // معاها `sharh` كانت بتترسم كأنها متن لوحده، والشرح بيتشال في
                         // سكوت. القارئ بيقراه دلوقتي وبيعرضه تحت المتن.
@@ -321,8 +339,12 @@ class BookReaderFragment : Fragment() {
                     // في كتب الفقه كانوا هيتشالوا في سكوت زي ما الشرح اتشال قبله.
                     if (tD.isEmpty() && sharhD.isEmpty()) { i++; continue }
                     if (drawnD >= PAGE) break
+                    if (chapterD.isNotEmpty() && chapterD != lastChapterD) {
+                        col.addView(chapterHeader(chapterD)); lastChapterD = chapterD
+                    }
                     if (tD.isNotEmpty()) { col.addView(recordView(tD)); drawnD++ }
                     if (sharhD.isNotEmpty()) col.addView(sharhView(sharhD, tD.isNotEmpty()))
+                    if (citeD.isNotEmpty()) col.addView(citeLine(citeD))
                     i++
                 }
                 if (lines.isNotEmpty()) i = offset + lines.size
@@ -414,6 +436,26 @@ class BookReaderFragment : Fragment() {
      * الشكل: عنوان ذهبي صغير «الشرح» + النص بمقاس أصغر ولون أهدى، عشان يبان تابع
      * للمتن مش متن تاني (لو الاتنين بنفس الشكل المستخدم ما يفرّقش).
      */
+    /** عنوان الباب — بيتكتب لما يتغير بس، زي المطبوع. */
+    private fun chapterHeader(t: String): View = TextView(requireContext()).apply {
+        text = t
+        textSize = 15f
+        setTextColor(resources.getColor(R.color.ink, null))
+        setPadding(dp(6), dp(14), dp(6), dp(6))
+        layoutDirection = View.LAYOUT_DIRECTION_RTL
+        textDirection = View.TEXT_DIRECTION_RTL
+    }
+
+    /** سطر المصدر: الجزء / الصفحة في المطبوع. بلا لون لافت — معلومة، مش عنوان. */
+    private fun citeLine(t: String): View = TextView(requireContext()).apply {
+        text = t
+        textSize = 11f
+        setTextColor(resources.getColor(R.color.muted, null))
+        setPadding(dp(10), 0, dp(10), dp(10))
+        layoutDirection = View.LAYOUT_DIRECTION_RTL
+        textDirection = View.TEXT_DIRECTION_RTL
+    }
+
     private fun sharhView(t: String, withLabel: Boolean): View {
         val ctx = requireContext()
         return LinearLayout(ctx).apply {
