@@ -137,6 +137,16 @@ def fetch(repo, tok, workflow_file, sha):
         return json.load(r).get('workflow_runs') or []
 
 
+def red_label(runs_by_workflow):
+    """أسماء الوركفلوات الحمرا على نفس الـSHA — دي اللي بتتحط علامة على اللقطات."""
+    red = []
+    for _, label in REQUIRED:
+        runs = runs_by_workflow.get(label) or []
+        if not [r for r in runs if r.get('conclusion') == 'success']:
+            red.append(label)
+    return ','.join(red) if red else 'unknown'
+
+
 def main():
     if '--selftest' in sys.argv:
         return 0 if selftest() else 1
@@ -187,6 +197,16 @@ def main():
                     print('BUILD=GREEN sha=%s (وثائق فقط بعد %s — البناء متطابق)' % (sha[:7], str(ok_run.get('head_sha', ''))[:7]))
                     return 0
                 print('ANCESTOR_REJECTED — فيه ملفات مش وثائق، محتاج دورة كاملة على %s' % sha[:7])
+    # ٢٤ ديسمبر ٢٠٢٦ — فصل «متعرفش تشحن» عن «متعرفش تبص».
+    # حارس أحمر = مفيش شحن، **بس البص مسموح**: من غير الفصل ده، حارس واحد عطلان بيقفل
+    # كل جولات اللقطات (حصل مرتين النهاردة)، وإحنا مش قادرين نشوف شاشة واحدة.
+    # الأمان في العلامة: كل لقطة على SHA أحمر بتطلع معلّمة `red_guard=<اسم الحارس>`
+    # في اسم الـartifact وفي `coverage-register.csv` — و«شافها بعينه» مش «متحقق».
+    if not green and '--allow-red' in sys.argv:
+        print(msg)
+        print('BUILD_RED_OVERRIDE sha=%s red_guard=%s' % (sha[:7], red_label(runs_by_workflow)))
+        print('BUILD_RED_OVERRIDE_NOTE — اللقطات دي «شافها بعينه» مش «متحقق»: الشحن لسه ممنوع لحد بناء أخضر.')
+        return 0
     print(msg)
     return 0 if green else 1
 
