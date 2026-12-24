@@ -110,6 +110,7 @@ object TextKinds {
         val sb = SpannableStringBuilder(text)
         val ayah = ctx.getColor(R.color.reader_ayah)
         val idx = index(ctx)
+        var ayahSpans = 0
         var i = 0
         while (i <= n.length - MIN_KEY) {
             val cands = idx[n.substring(i, i + MIN_KEY)]
@@ -124,17 +125,28 @@ object TextKinds {
                 val last = (i + best - 1).coerceAtMost(map.size - 1)
                 val to = (map[last] + 1).coerceAtMost(text.length)
                 sb.setSpan(ForegroundColorSpan(ayah), from, to, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                ayahSpans++
                 i += best
             } else i++
         }
         val prophet = ctx.getColor(R.color.reader_prophet)
+        var prophetSpans = 0
         for (f in PROPHET_FORMS) {
             var at = text.indexOf(f)
             while (at >= 0) {
                 sb.setSpan(ForegroundColorSpan(prophet), at, at + f.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                prophetSpans++
                 at = text.indexOf(f, at + f.length)
             }
         }
+        // ٢٤ ديسمبر ٢٠٢٦ — **عداد اللون نفسه، في اللوج مش في الصورة.**
+        // لقطة الطحاوية طلعت كلها بلون واحد (`#0A1224` للحرفين) وصفر بكسل أزرق،
+        // ومحدش يعرف من الصورة إذا كان السبب إن `quran.db` مش مقروء ولا إن المطابقة
+        // فشلت. السطر ده بيقول العدد الحقيقي: آيات اتلوّنت + حجم فهرس الآيات.
+        // **العدّ منفصل:** لو جمعت الاتنين في رقم واحد، `spans=3` ممكن تكون ٣ أسماء نبي
+        // وصفر آيات، وأنا أقراها «التلوين شغال». الرقم اللي بيحكم على الآيات لازم يكون الآيات بس.
+        android.util.Log.i("READER_MARKS", "ayah=" + ayahSpans + " prophet=" + prophetSpans +
+            " idx=" + idx.size + " textlen=" + text.length)
         return sb
     }
 }
