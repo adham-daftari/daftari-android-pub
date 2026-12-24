@@ -93,10 +93,12 @@ if [ "$QUICK" -eq 0 ]; then
   run "hindi_digits --selftest"       python3 tools/verify/hindi_digits.py --selftest
   run "audit_library --selftest"      python3 tools/verify/audit_library.py --selftest
   run "asset_guard --selftest"        python3 tools/verify/asset_guard.py --selftest
+  run "check_tashkeel --selftest"     python3 tools/verify/check_tashkeel.py --selftest
   # حوارس محتاجة شجرة `app/src/main/assets/` (بتتنسخ من ريبو المحتوى في CI).
   if [ -d app/src/main/assets/library ]; then
     run "check_catalog_files"         python3 tools/verify/check_catalog_files.py
     run "audit_library --guard"       python3 tools/verify/audit_library.py --guard app/src/main/assets/library/books
+    run "check_tashkeel --guard"      python3 tools/verify/check_tashkeel.py --books app/src/main/assets/library/books
   else
     skip "catalog + audit_library" "مفيش assets محليًا (بتتنسخ في CI)"
   fi

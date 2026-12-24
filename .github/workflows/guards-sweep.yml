@@ -203,6 +203,18 @@ jobs:
             --baseline app/src/main/assets/library/baseline_chars.json
           echo "CHARS_GATE=OK"
 
+      # ٢٥ ديسمبر ٢٠٢٦ — **كلام الله مش بيتعرض بلا حركات.** جولة `sharh5` مسكت
+      # `TASHKEEL_MISSING` على `LibBook:usd`: «بسم الله الرحمن الرحيم» بلا تشكيل.
+      # المقيس: **٨٩٩ موضع في ٣٤ ملف** في ريبو المحتوى كانوا بلا حركات — اتصلحوا،
+      # والتصحيح مسجّل في `modified_version_ar` لكل كتاب في `credits.json`.
+      # الحركات مش حروف، فالمتن كما هو. الحارس بيفشل **بالملف والسطر**.
+      - name: Tashkeel guard (red selftest + scan)
+        run: |
+          set -e
+          python3 tools/verify/check_tashkeel.py --selftest
+          python3 tools/verify/check_tashkeel.py --books app/src/main/assets/library/books
+          echo "TASHKEEL_GATE=OK"
+
       # ٢٣ ديسمبر ٢٠٢٦ — **`assets/` كان بره أي فحص.** الـsweep نفسه بيقول إن الحارس مش
       # بيفحص الحزمة، يعني كل آية وحديث وكتاب مكتبة مالهمش حارس. الحارس موجود
       # (`tools/verify/asset_guard.py`) وفيه سيلف-تست، والناقص كان توصيله.
