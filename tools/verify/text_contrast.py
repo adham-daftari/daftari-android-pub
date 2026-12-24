@@ -250,6 +250,7 @@ def scan(xml_path, png_path):
     if img.px is None:
         return out
     skipped = 0
+    unmeasured = []
     for n in root.iter():
         if (n.get('package') or '') not in ('', 'com.daftari.app'):
             continue
@@ -263,11 +264,20 @@ def scan(xml_path, png_path):
         # التباين بيفترض إن النص مرئي كامل، و`tab_overlap` هو اللي بيحكم على ده.
         # من غير الترتيب ده، زر السبحة اتسجل «لون وحش ٢٫٥٠» وهو مش لون وحش — كان
         # مقصوص، والحارس كان بيقيس تدرّج حدّه. حكمه مكانه `TAB_OVERLAP_UNDER_BAR`.
-        if tab_overlap.tight_bottom(root, b[3]):
+        # ٢٥ ديسمبر ٢٠٢٦ — **المقطوع بيتقاس، اللازق بس هو اللي بيتخطّى.**
+        # كان بيتخطّى كل «لازق»، والمقطوع لازق بالتعريف — فـ`Sys102` («مسجد» ٢٨px من سطر
+        # ٦١px، زمردي على كحلي = ١٫٥٤) عدّى من الحارسين مع بعض: واحد شاله من التباين
+        # والتاني عدّاه كـ«لزوق». العنصر اللي صندوقه أقصر من حبره مرئي، ولونه بيتحاكم.
+        if tab_overlap.tight_bottom(root, b[3]) and not tab_overlap.is_clipped(root, b, t):
             skipped += 1
             continue
         m = measure(img, b)
         if not m:
+            # ٢٥ ديسمبر ٢٠٢٦ — **عنصر نصي مفيش له قياس = مش «نضيف»، ده أعمى.**
+            # `measure` بترجّع None لما تلاقي بكسل واحد سايد؛ وكانت النتيجة إن العنصر
+            # بيتشال من العدّاد ويعدّي. اتقاس على `Sys102`: «مسجد» و«سورة النساء · الآية
+            # 103» رجعوا None — والمراجع شافهم بعينه ١٫٥٤. القياس الغايب بيتقال، وبيفشل.
+            unmeasured.append((t[:40], b))
             continue
         r, bgc, inkc, total = m
         big = (b[3] - b[1]) >= LARGE_PX
@@ -276,6 +286,10 @@ def scan(xml_path, png_path):
             out.append((t[:40], round(r, 2), need, bgc, inkc, b))
     if skipped:
         print('TEXT_CONTRAST_SKIPPED_TIGHT=%d — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا' % skipped)
+    if unmeasured:
+        for t, b in unmeasured:
+            print('  TEXT_CONTRAST_UNMEASURED %s bounds=%s' % (t, b))
+    scan.unmeasured = getattr(scan, 'unmeasured', 0) + len(unmeasured)
     return out
 
 

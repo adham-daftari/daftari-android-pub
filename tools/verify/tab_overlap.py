@@ -80,6 +80,49 @@ def tabbar(root):
     return common, (b[1] if b else None)
 
 
+def median_text_height(root, bar=None):
+    """الارتفاع الوسيط لعناصر النص في الشاشة — المرجع اللي بيحكم على «مقطوع ولا لازق».
+
+    **من غير التاب بار:** عناوين التابات صناديقها عالية (٢٨٠px في القياس) وبترفع الوسيط
+    فيبقى كل سطر عادي «مقطوع». المرجع لازم يكون من محتوى الشاشة نفسه.
+    """
+    inside = set()
+    if bar is not None:
+        stack = [bar]
+        while stack:
+            n = stack.pop()
+            inside.add(n)
+            stack.extend(list(n))
+    hs = []
+    for n in root.iter():
+        if n in inside:
+            continue
+        t = (n.get('text') or '').strip()
+        if not t:
+            continue
+        b = _bounds(n)
+        if not b:
+            continue
+        h = b[3] - b[1]
+        if h > 0:
+            hs.append(h)
+    if not hs:
+        return 0
+    hs.sort()
+    return hs[len(hs) // 2]
+
+
+def _clipped(b, label, med):
+    """٢٥ ديسمبر ٢٠٢٦ — **لازق ≠ مقطوع.** عنصر بينتهي عند حدّ الشريط وارتفاعه معقول
+    (نص طويل بيتقصّ عند حدّ الـviewport) مش عيب. عنصر ارتفاعه **أقل بكتير** من سطر عادي
+    في نفس الشاشة = صندوقه أقصر من حبره = مقطوع، حتى لو حدّه على الحدّ بالظبط.
+    اتقاس على `Sys102`: «مسجد» ٢٨px و«خلفية كحلية…» ٢٥px والصف العادي في نفس الجدول ٦١px.
+    """
+    if label == '<بلا نص>' or not med:
+        return False
+    return (b[3] - b[1]) < 0.6 * med
+
+
 def scan_file(xml_path):
     try:
         root = ET.parse(xml_path).getroot()
@@ -91,6 +134,7 @@ def scan_file(xml_path):
     pm = _parent_map(root)
     hits = []
     flush = []
+    med = median_text_height(root, bar)
     for n in root.iter():
         t = (n.get('text') or '').strip()
         if not t:
@@ -133,6 +177,10 @@ def scan_file(xml_path):
         if b[3] > top:
             # تحت الشريط فعلًا: بكسلات من المحتوى متغطّية. ده العيب.
             hits.append((label, b[1], b[3], top))
+        elif b[3] > top - MIN_GAP and _clipped(b, label, med):
+            # ٢٥ ديسمبر ٢٠٢٦ — صندوق أقصر من حبره: ده **قطع** مش لزوق. `Sys102` كان
+            # بيعدّي هنا و«مسجد» مقطوع ٤٦٪ من سطره.
+            hits.append((label, b[1], b[3], top))
         elif b[3] > top - MIN_GAP:
             # ٢٥ ديسمبر ٢٠٢٦ — **لازق ≠ متغطّي.** أي شاشة محتواها أطول من المساحة بتتقصّ عند
             # حدّ الـviewport، وحدّ الـviewport هو حدّ الشريط بالظبط، فآخر عنصر ظاهر بينتهي عند
@@ -160,6 +208,14 @@ def tight_bottom(root, bottom):
     if top is None:
         return False
     return bottom > top - MIN_GAP
+
+
+def is_clipped(root, b, label=''):
+    """العنصر مقطوع (صندوقه أقصر من حبره) ولا لازق بس؟ — بيستخدمه حارس التباين."""
+    bar, top = tabbar(root)
+    if top is None or not b:
+        return False
+    return b[3] > top - MIN_GAP and _clipped(b, label, median_text_height(root, bar))
 
 
 def scan(d):
