@@ -47,7 +47,24 @@ class LibraryIndexBuilder {
         store.compact()
         println("LIBIDX built books=" + r.books + " records=" + r.records + " chars=" + r.chars)
         assertTrue("عدد السجلات قليل: " + r.records, r.records > 60000)
-        assertTrue("الفهرس مش مبني", store.isBuilt())
+        // ٢٤ ديسمبر ٢٠٢٦ — `isBuilt()` بترجّع Boolean، ولما تفشل مبتقولش ليه، و«مش مبني» مش
+        // تشخيص. الشغل هنا لازم يسمّي الشرط اللي وقع: الجداول، ولا العدّاد، ولا صفوف أقل من
+        // العدّاد، ولا MATCH بيرجّع صفر. الأربعة بيتقاسوا هنا من نفس الملف على القرص.
+        val chk = store.readableDatabase
+        val tables = chk.rawQuery(
+            "SELECT count(DISTINCT name) FROM sqlite_master WHERE name IN ('records','search','meta')",
+            null
+        ).use { if (it.moveToFirst()) it.getInt(0) else 0 }
+        val declared = chk.rawQuery("SELECT value FROM meta WHERE key='records_indexed'", null)
+            .use { if (it.moveToFirst()) it.getInt(0) else -1 }
+        val actual = chk.rawQuery("SELECT count(*) FROM records", null)
+            .use { if (it.moveToFirst()) it.getInt(0) else -1 }
+        val hit = chk.rawQuery(
+            "SELECT docid FROM search WHERE search MATCH ? LIMIT 1", arrayOf("\"الله\"")
+        ).use { it.moveToFirst() }
+        val why = "tables=" + tables + "/3 declared=" + declared + " actual=" + actual + " match=" + hit
+        println("LIBIDX isBuilt " + why)
+        assertTrue("الفهرس مش مبني — " + why, store.isBuilt())
 
         // استعلام حقيقي: لازم يرجع نتيجة، مش صفر.
         val hits = store.search("الصبر", 5)
