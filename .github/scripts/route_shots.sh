@@ -87,15 +87,17 @@ echo "SHOT_SIZE=$SIZE"
 # حارس بيقرا الشجرة أعمى على أول شاشة. الـdump كان محاولة واحدة وبلا صوت. الشاشة فيها
 # عدّاد حيّ («بعد ١ س ٣٨ د») بيتحدّث كل ثانية، و`uiautomator dump` بيستنى نافذة ساكنة.
 # العلاج هنا: ٣ محاولات، و`--compressed` كبديل، وكل محاولة فاشلة بتتكتب في اللوج.
+# ٢٤ ديسمبر ٢٠٢٦ — **رسالة الخطأ كانت بتترمي في `/dev/null`.** ست جولات ضاعت وأنا بدوّر
+# على سبب فشل الـdump وهو مكتوب ومحدش شايفه. كل محاولة بتكتب سببها في `$OUT/dump-errors.txt`.
 dump_ui() {
   adb shell rm -f /sdcard/ui.xml >/dev/null 2>&1
   local try
   for try in 1 2 3; do
-    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-    adb pull /sdcard/ui.xml "$1" >/dev/null 2>&1
+    adb shell uiautomator dump /sdcard/ui.xml >>"$OUT/dump-errors.txt" 2>&1
+    adb pull /sdcard/ui.xml "$1" >>"$OUT/dump-errors.txt" 2>&1
     [ -s "$1" ] && { [ "$try" -gt 1 ] && echo "DUMP_OK_TRY$try $1"; return 0; }
-    adb shell uiautomator dump --compressed /sdcard/ui.xml >/dev/null 2>&1
-    adb pull /sdcard/ui.xml "$1" >/dev/null 2>&1
+    adb shell uiautomator dump --compressed /sdcard/ui.xml >>"$OUT/dump-errors.txt" 2>&1
+    adb pull /sdcard/ui.xml "$1" >>"$OUT/dump-errors.txt" 2>&1
     [ -s "$1" ] && { echo "DUMP_OK_COMPRESSED $1"; return 0; }
     echo "DUMP_RETRY_FAIL $try $1"
     sleep 1
@@ -183,7 +185,7 @@ for pr in $LIST; do
         start_route="LibraryFragment"
       fi
       adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
-      adb shell am start -n com.daftari.app/.MainActivity --es route "$start_route" >/dev/null 2>&1
+      adb shell am start -n com.daftari.app/.MainActivity --es route "$start_route" --ez no_tick true >/dev/null 2>&1
       echo "TAP_SENT route=$start_route chain=$chain"
       sleep 10
       i=0
@@ -232,7 +234,7 @@ for pr in $LIST; do
       continue
   esac
   adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
-  adb shell am start -n com.daftari.app/.MainActivity --es route "$route" >/dev/null 2>&1
+  adb shell am start -n com.daftari.app/.MainActivity --es route "$route" --ez no_tick true >/dev/null 2>&1
   echo "ROUTE_SENT $route"
   sleep 10
   # ٢٢ ديسمبر ٢٠٢٦ — **اسم الملف مينفعش فيه نقطتين.** `BooksN:20` طلع ملف

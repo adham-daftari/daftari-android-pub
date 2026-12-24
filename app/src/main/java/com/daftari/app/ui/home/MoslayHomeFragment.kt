@@ -217,7 +217,17 @@ class MoslayHomeFragment : HomeFragment() {
                 handler.postDelayed(this, 1000L)
             }
         }
-        handler.postDelayed(tick!!, 1000L)
+        // ٢٤ ديسمبر ٢٠٢٦ — **خطاف اللقطات: العدّاد الحيّ بيتوقف لما الهارنس يطلبه.**
+        // العدّاد بيسيب نافذة الأندرويد متغيّرة، و`uiautomator dump` بيستنى نافذة ساكنة،
+        // فالشاشة دي ما طلّعتش شجرة في ٦ جولات — وكل حارس بيقرا الشجرة كان أعمى على أول شاشة.
+        // الإطار الأول كامل قبل السطر ده (`refresh()` + `updateAdhan(force=true)`)، فاللقطة
+        // هي نفس اللي المستخدم بيشوفها أول لحظة، بس مش بتتحدّث. سلوك المستخدم ما بيتغيّرش.
+        val noTick = activity?.intent?.getBooleanExtra("no_tick", false) == true
+        if (noTick) {
+            android.util.Log.i("DAFTARI_HOME", "no_tick=true — العدّاد الحيّ متوقف للقطعة")
+        } else {
+            handler.postDelayed(tick!!, 1000L)
+        }
 
         // ---- بطاقة المواقيت وشريط التاريخ (تتحرك مع سهمَي اليوم) ----
         renderDay(root, prefs, today, 0, next?.first)
