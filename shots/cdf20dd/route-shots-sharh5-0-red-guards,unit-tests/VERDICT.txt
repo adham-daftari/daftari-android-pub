@@ -1,0 +1,22 @@
+VERDICT AdhkarBabId:ch-132 ok TEXTS=[مِنْ أَنْوَاعِ الْخَيْرِ وَالآدَابِ الْجَامِعَةِ | 1 من 12 | إِذَا كَانَ جُنْحُ اللَّيْلِ – أَوْ أَمْسَيْتُم – فَكُفُّوا صِبْيَانَكُم، فَإِنَّ الشَّيَاطِينَ تَنْتَشِرُ حِينَئِذٍ، فَإِذَا ذَهَبَ سَاعَةٌ مِنَ اللَّيلِ فَخَلُّوهُمْ، وَأَغْلِقُوا الأَبْوَابَ وَاذْكُرُوا اسْمَ اللَّهِ؛ فَإِنَّ الشَّيطَانَ لَا يَفْتَحُ بَابًا مُغلَقًا، وَأَوْكُوا قِرَبَكُمْ، وَاذْكُرُوا اسْمَ اللَّهِ، وَخَمِّرُوا آنِيَتَكُم، وَاذْكُرُوا اسْمَ اللَّهِ، وَلَوْ أَنْ تَعْرُضُوا عَلَيْهَا شَيْئًا، وَأَطْفِئُوا مَصَابِيحَكُمْ | البخاري مع الفتح (10/ 88) برقم (5623)، ومسلم (3/ 1595) برقم (2012). | مقتطع من صحيح البخاري 5623 — صحيح | المصدر | بِسْمِ اللَّهِ اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبْثِ وَالْخَبائِث. | مقتطع من سنن النسائي 19 — الدرجة غير مذكورة في المصدر | المصدر | اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ، وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيتَ عَلَى إِبْرَاهِيمَ، وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ.]
+VERDICT QItm0309 ok TEXTS=[اللغة العربية | سبعة أبواب | ▤ | دروس محمّلة | 18 | تمارين محمّلة | 6 | نحو | صرف | بلاغة]
+VERDICT Sys541 ok TEXTS=[الاقتصاد في الماء | سجّل وضوءك · بلا أوامر | ◈ | ماء اليوم | لا شيء | هدفك اليومي | 1.0 لتر | عدد الوضوءات النهارده | لا شيء | إجمالي المسجّل]
+VERDICT Lib:exercises ok TEXTS=[المكتبة الإسلامية | لسه مفيش تمارين أضفتها. التمارين اللي بتكتبها بنفسك بتظهر هنا. | الرئيسية | المصحف | الأذكار | السبحة | المزيد]
+COVERAGE routes=2 ok=2 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=4 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=4 LAYOUT_FILES=0
+TAB_ACTIVE checked=4 gold=0 lapis=0 other=0 skipped=4
+HINDI_DIGITS hits=0
+TAB_IDENTITY screens=4 mapped=20 violations=0
+TAB_IDENTITY_GATE=OK
+TEXT_CONTRAST_SKIPPED_TIGHT=6 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST_SKIPPED_TIGHT=5 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST_SKIPPED_TIGHT=6 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST_SKIPPED_TIGHT=5 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST screens=4 measured=4 violations=0
+TAB_OVERLAP screens=4 measured=4 blind=0 violations=0 flush=3
+  TAB_OVERLAP_FLUSH AdhkarBabId-ch-132         اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ،  node_y=1663..2043 bar_top=2043
+  TAB_OVERLAP_FLUSH QItm0309                   الأفعال ثلاثة: ماضٍ ومضارع وأمر. ا node_y=1966..2043 bar_top=2043
+  TAB_OVERLAP_FLUSH Sys541                     <بلا نص>                           node_y=2015..2043 bar_top=2043
+TAB_OVERLAP_GATE=OK
+TASHKEEL screens=4 violations=0
