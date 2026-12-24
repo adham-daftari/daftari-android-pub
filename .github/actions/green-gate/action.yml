@@ -1,0 +1,33 @@
+name: green-gate
+description: >-
+  بوابة البناء: أخضر، أو أحمر **معلَّم** — فصل «متعرفش تشحن» عن «متعرفش تبص».
+  (٢٤ ديسمبر ٢٠٢٦ — اتعملت بعد ما نفس السطر اتصلّح في workflow وفضل في التاني،
+  فجولتين اتكلّفوا ساعة وفشلوا على «Build must be green».)
+inputs:
+  allow-red:
+    description: 'true = اسمح بالبص على SHA أحمر بعلامة · false = ارفض أي SHA أحمر (زي الشحن)'
+    required: false
+    default: 'true'
+outputs:
+  red_guard:
+    description: 'أسماء الوركفلوات الحمرا على نفس الـSHA (فاضية = البناء كان أخضر)'
+    value: ${{ steps.gate.outputs.red_guard }}
+runs:
+  using: composite
+  steps:
+    - id: gate
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        ARG=""
+        if [ "${{ inputs.allow-red }}" = "true" ]; then ARG="--allow-red"; fi
+        python3 .github/scripts/require_green_build.py $ARG | tee /tmp/gate.txt
+        RED=$(grep -o 'red_guard=[^ ]*' /tmp/gate.txt | head -1 | cut -d= -f2 || true)
+        echo "red_guard=$RED" >> "$GITHUB_OUTPUT"
+        if [ -n "$RED" ]; then
+          echo "GATE=RED_LABELLED red_guard=$RED — اللقطات دي «شافها بعينه» مش «متحقق»."
+        else
+          echo "GATE=GREEN"
+        fi

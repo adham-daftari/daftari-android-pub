@@ -46,20 +46,12 @@ jobs:
       # الأمان في العلامة: اسم الحارس الأحمر بيتكتب في **اسم الـartifact** وفي
       # عمود `built_on_red_guard` في `coverage-register.csv` — يعني العلامة تفضل مع
       # اللقطات نفسها. واللقطة على بناء أحمر **«شافها بعينه» مش «متحقق»**.
+      # ٢٤ ديسمبر ٢٠٢٦ — البوابة بقت action مركزي واحد بدل نسخة في كل workflow.
       - name: Build gate (green, or red and labelled)
         id: gate
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          python3 .github/scripts/require_green_build.py --allow-red | tee /tmp/gate.txt
-          RED=$(grep -o 'red_guard=[^ ]*' /tmp/gate.txt | head -1 | cut -d= -f2 || true)
-          echo "red_guard=$RED" >> "$GITHUB_OUTPUT"
-          if [ -n "$RED" ]; then
-            echo "GATE=RED_LABELLED red_guard=$RED — اللقطات دي شافها بعينه مش متحققة"
-          else
-            echo "GATE=GREEN"
-          fi
+        uses: ./.github/actions/green-gate
+        with:
+          allow-red: 'true'
 
       # ٢٣ ديسمبر ٢٠٢٦ — **الحارس اللي بيقول فشل وهو ناجح أسوأ من مفيش حارس.** الرن
       # ٥١٣٧٦٩٠٥٨٥٣ طلّع الأربع شوارد `failure` بـ`SHARD_INCOMPLETE missing=124` وكل
