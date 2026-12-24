@@ -1,0 +1,12 @@
+info: opened tap=65 111
+info: عن الطبعة
+info: الرواية: ورش&#10;القراءة: نافع المدني&#10;نظام العدّ: المدني الأخير&#10;عدد الآيات: 6214&#10;عدد الصفحات: 604&#10;الطبعة: غير محدد (نص رقمي، مش طبعة مطبوعة مسماة)&#10;مصدر النص: github.com — warsh.json&#10;https://github.com/quran-ws/quran-text/blob/main/data/mushaf/warsh.json&#10;الترخيص: بيانات Quran.ws — CC BY 4.0 · النص والخط من KFGQPC بحقوقهم&#10;https://creativecommons.org/licenses/by/4.0/&#10;الأسطر: مطبوعة — 8820 سطر
+selector: riwayah-lines=7
+selector: حفص
+selector: ورش
+selector: قالون
+selector: الدوري
+selector: السوسي
+selector: البزي
+selector: قنبل
+selector: FAIL قنبل معروض
