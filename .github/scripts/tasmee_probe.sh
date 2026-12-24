@@ -58,15 +58,19 @@ if [ -d /tmp/fx/calib ] && [ "$(ls /tmp/fx/calib/*.wav 2>/dev/null | wc -l)" -gt
   tail -2 "$OUT/push-calib.txt"
   adb shell am force-stop $PKG
   adb logcat -c
+  # ٢٤ ديسمبر ٢٠٢٦ — مخزن اللوج أكبر: مصحف كامل = مئات آلاف الحروف في سطور TASMEE_TEXT،
+  # والمخزن الافتراضي بيلفّ ويمسح أول الجولة قبل ما نقراها.
+  adb logcat -G 16M >/dev/null 2>&1
   adb shell am start -n $ACT --es dir /data/local/tmp/calib --es model /data/local/tmp/tilawa-model.bin > "$OUT/start-batch.txt" 2>&1
-  # ٢٩ سورة ≈ ١٥ ساعة صوت — الانتظار بحد أقصى ساعة جدار، وبنطبع اللي وصل.
+  # ٢٤ ديسمبر ٢٠٢٦ — السقف ٨٠٠٠ ث. القياس على ٤ سور (رن 51540668499) قال 0.078 ث جدار
+  # لكل ثانية صوت، يعني المصحف كامل (١٠٤٠٤٠ ث) ≈ ٦٦٢١ ث. السقف القديم (٣٦٠٠) كان هيقطع.
   i=0
-  while [ "$i" -lt 720 ]; do
+  while [ "$i" -lt 1600 ]; do
     sleep 5
     if adb logcat -d | grep -q 'TASMEE_BATCH done'; then break; fi
     i=$((i + 1))
   done
-  adb logcat -d | grep -E 'TASMEE_FILE|TASMEE_TEXT|POSITION|TASMEE_TIME|TASMEE_BATCH' > "$OUT/batch.txt"
+  adb logcat -d | grep -E 'TASMEE_FILE|TASMEE_TEXT|POSITION|TASMEE_TIME|TASMEE_WAV|TASMEE_BATCH' > "$OUT/batch.txt"
   echo "---- batch"
   tail -20 "$OUT/batch.txt"
   echo "BATCH_FILES=$(grep -c 'TASMEE_FILE' "$OUT/batch.txt")"

@@ -136,7 +136,18 @@ object TasmeeEngine {
                 // ٢٤ ديسمبر ٢٠٢٦ — **النص الكامل، في debug بس.** قياس «إنذار غلط لكل كلمة»
                 // على مصحف كامل محتاج النص اللي المحرك سمعه لكل ملف؛ من غير السطر ده
                 // مفيش قياس، وأي رقم «لكل كلمة» يبقى مخترع. في الإصدار مش بيتطبع.
-                if (com.daftari.app.BuildConfig.DEBUG) Log.i(TAG, "TASMEE_TEXT " + text)
+                // ٢٤ ديسمبر ٢٠٢٦ — **النص على أجزاء.** logcat بيقص الرسالة الطويلة عند
+                // حدود ~٤ ك.ب، وسورة البقرة نصها أكبر من كده بكتير. مصحف كامل كان هيوصل
+                // مقصوص والقياس يبقى غلط من غير ما حد يعرف. رقم الجزء في السطر والقارئ بيلمّهم.
+                if (com.daftari.app.BuildConfig.DEBUG) {
+                    val step = 3000
+                    val parts = maxOf(1, (text.length + step - 1) / step)
+                    for (k in 0 until parts) {
+                        val from = k * step
+                        val to = minOf(text.length, from + step)
+                        Log.i(TAG, "TASMEE_TEXT " + (k + 1) + "/" + parts + " " + text.substring(from, to))
+                    }
+                }
                 text
             } finally {
                 rec.release()

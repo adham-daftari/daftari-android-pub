@@ -196,6 +196,38 @@ def expected_text(db, surah):
     return ' '.join(r[0] for r in rows)
 
 
+BASMALA = ['بسم', 'الله', 'الرحمن', 'الرحيم']
+
+
+def strip_basmala(surah, exp, heard):
+    """البسملة بتتشال من **الطرفين** (قرار الوالد ٢٤ ديسمبر ٢٠٢٦).
+
+    في مصحفنا البسملة جوّه الآية الأولى بـ`ٱ` وشدة وتشكيل؛ المحرك بيكتبها «بسم الله
+    الرحمن الرحيم» عادي. لو شيلناها من طرف واحد بس، الحروف بتتحوّل «ساقطة» أو «زايدة»
+    على الفاضي. فبتتشال من المصحف ومن اللي اتسمع، والفاتحة والتوبة مستثنيين.
+    """
+    if surah in (1, 9) or len(exp) < 4 or len(heard) < 4:
+        return exp, heard
+    if all(norm(exp[i]) == norm(BASMALA[i]) for i in range(4)):
+        return exp[4:], heard[4:]
+    return exp, heard
+
+
+def cer(expected_words, heard_words):
+    """نسبة خطأ الحروف على النص المطبَّع (CER) — المقياس القياسي للـASR."""
+    import difflib as _dl
+    e = ''.join(norm(w) for w in expected_words)
+    g = ''.join(norm(w) for w in heard_words)
+    if not e:
+        return 0.0, 0, 0
+    sm = _dl.SequenceMatcher(None, e, g, autojunk=False)
+    bad = 0
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag != 'equal':
+            bad += max(i2 - i1, j2 - j1)
+    return bad / float(len(e)), len(e), bad
+
+
 def ts_norm(w):
     return norm(w)
 
@@ -251,11 +283,19 @@ def main(argv):
                 if exp0 and len(heard) < max(2, len(exp0) // 4):
                     heard, extra_runs = project_words(exp0, rec['text'])
                     projected = True
+                    # البسملة من الطرفين بعد سحب الحدود (بقى للكلمات حدود في اللي اتسمع)
+                    heard, _ = strip_basmala(int(m0.group(1)), heard, heard)
+                    exp0, heard = strip_basmala(int(m0.group(1)), exp0, heard)
         if db and rec['position']:
             m = re.search(r'surah=(\d+)', rec['position'])
             if m:
                 exp = expected_text(db, int(m.group(1))).split()
+                if not projected:
+                    exp, heard = strip_basmala(int(m.group(1)), exp, heard)
+                else:
+                    exp = exp0
                 s = score(exp, heard)
+                c_rate, c_n, c_bad = cer(exp, heard)
                 b = buckets(exp, s['hits'])
                 tot_e += s['expected']
                 tot_w += s['wrong']
@@ -264,6 +304,7 @@ def main(argv):
                 # ملاحظة قراءة الرقم: الاستبدال بيتحسب **اتنين** (كلمة ساقطة + كلمة زايدة)،
                 # فـ`wrong` مش عدد الكلمات الغلط — هو عدد الأخطاء. النسبة على عدد كلمات المصحف.
                 # تلات أرقام منفصلين (قرار الوالد): استبدال = ١ · ساقط · زايد
+                print('  TASMEE_CER   %-14s surah=%s chars=%d bad=%d cer=%.4f' % (name, m.group(1), c_n, c_bad, c_rate))
                 print('  TASMEE_SCORE %-14s surah=%s words=%d wrong=%d dropped=%d extra=%d rate=%.4f short_bad=%d/%d long_bad=%d/%d%s'
                       % (name, m.group(1), s['expected'], s['subs'], s['dropped'], s['extra'], s['rate'],
                          b['short_bad'], b['short'], b['long_bad'], b['long'],
