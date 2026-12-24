@@ -1,0 +1,23 @@
+VERDICT InheritScreen ok TEXTS=[حاسبة المواريث | تحسب هذه الشاشة الحالات البسيطة فقط: زوج أو زوجات، أب، أم، أبناء، بنات. لا تشمل الإخوة ولا الأجداد ولا أبناء الأبناء ولا غيرهم، فإن كان في الورثة أحد منهم فاسأل جهة مختصة. وهي مساعدة حسابية وليست فتوى. | الورثة | زوج (المتوفاة امرأة) | عدد الزوجات (المتوفى رجل) | − | 0 | + | أب | أم]
+VERDICT ProfileScreen ok TEXTS=[الملف الشخصي | الملف الشخصي | اسمك ومدينتك — كلها على جهازك | الاسم | اكتب اسمك (اختياري) | احفظ الاسم | بيظهر في الترحيب على الرئيسية | ✓ | الصورة الرمزية | هلال]
+VERDICT TadabburFragment ok TEXTS=[عن المشروع | عن المشروع | شاهد الفلم التعريفي بالمشروع | مركز المنهاج للإشراف والتدريب التربوي | ﴿ٱلۡحَمۡدُ لِلَّهِ ٱلَّذِيٓ أَنزَلَ عَلَىٰ عَبۡدِهِ ٱلۡكِتَٰبَ وَلَمۡ يَجۡعَل لَّهُۥ عِوَجَاۜ ۝ قَيِّمٗا لِّيُنذِرَ بَأۡسٗا شَدِيدٗا مِّن لَّدُنۡهُ وَيُبَشِّرَ ٱلۡمُؤۡمِنِينَ ٱلَّذِينَ يَعۡمَلُونَ ٱلصَّٰلِحَٰتِ أَنَّ لَهُمۡ أَجۡرًا حَسَنٗا ۝﴾ [الكهف: 1-2] .. أكمل نعمه على عباده بإنزال كتابه وحفظه وتيسيره، فلا نحصي ثناءً عليه، هو كما أثنى على نفسه سبحانه، والصلاة والسلام على خير من تعلم القرآن الكريم وعلمه وعمل به؛ نبينا محمد وعلى آله وصحبه، وبعد: | فإن من أراد الارتقاء في منازل العبودية والقرب من ربه يلزمه لتحصيل ذلك تحقيق المراد من إنزال القرآن الكريم، واتباع السنة النبوية الصحيحة، وهذا يحصل بفهمهما والعمل بهما على وفق سنة النبي ﷺ : ﴿قُلْ إِنْ كُنْتُمْ تُحِبُّونَ اللَّهَ فَاتَّبِعُونِي يُحْبِبْكُمُ اللَّهُ وَيَغْفِرْ لَكُمْ ذُنُوبَكُمْ وَاللَّهُ غَفُورٌ رَحِيمٌ ۝ ﴾ [آل عمران: 31] . | وإسهاماً من مركز المنهاج للإشراف والتدريب التربوي بالرياض في نهضة الأمة ومساعدتها على تحقيق المراد من إنزال القرآن الكريم أجرى دراسة لتوضيح مراتب أخذ القرآن الكريم الخمس؛ وهي: | تم]
+VERDICT PrayFidya ok TEXTS=[الفدية والكفارات والنذور | العدد من الآية، والقيمة من إيدك | فدية الصيام | البقرة 184 | عذر مستمر (كبر سن أو مرض لا يُرجى شفاؤه) مع القدرة على الإطعام | عدد الأيام | 0 | قيمة إطعام مسكين في اليوم | 0.00 | الحساب: 0 × 1 مسكين × 0.00 = 0.00]
+COVERAGE routes=4 ok=4 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=4 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=2 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=1 LAYOUT_CLIP_NOFRAME=1 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=4 LAYOUT_FILES=1
+TAB_ACTIVE checked=4 gold=3 lapis=0 other=0 skipped=1
+TEXT_CONTRAST screens=4 measured=4 violations=13
+  TEXT_CONTRAST_LOW ProfileScreen              ✓                              ratio=1.64 < 3.0 bg=(218, 212, 196) ink=(201, 162, 39)
+  TEXT_CONTRAST_LOW ProfileScreen              ‹                              ratio=1.77 < 3.0 bg=(226, 220, 202) ink=(201, 162, 39)
+  TEXT_CONTRAST_LOW ProfileScreen              ‹                              ratio=1.91 < 3.0 bg=(235, 228, 210) ink=(201, 162, 39)
+  TEXT_CONTRAST_LOW ProfileScreen              ‹                              ratio=1.91 < 3.0 bg=(235, 228, 210) ink=(201, 162, 39)
+  TEXT_CONTRAST_LOW ProfileScreen              ‹                              ratio=2.09 < 3.0 bg=(243, 238, 225) ink=(201, 162, 39)
+  TEXT_CONTRAST_LOW ProfileScreen              ✓                              ratio=2.13 < 3.0 bg=(245, 240, 229) ink=(201, 162, 39)
+  TEXT_CONTRAST_LOW InheritScreen              −                              ratio=2.17 < 3.0 bg=(248, 242, 227) ink=(201, 162, 39)
+  TEXT_CONTRAST_LOW InheritScreen              +                              ratio=2.17 < 3.0 bg=(248, 242, 227) ink=(201, 162, 39)
+  TEXT_CONTRAST_LOW InheritScreen              −                              ratio=2.17 < 3.0 bg=(248, 242, 227) ink=(201, 162, 39)
+  TEXT_CONTRAST_LOW InheritScreen              +                              ratio=2.17 < 3.0 bg=(248, 242, 227) ink=(201, 162, 39)
+  TEXT_CONTRAST_LOW InheritScreen              −                              ratio=2.17 < 3.0 bg=(248, 242, 227) ink=(201, 162, 39)
+  TEXT_CONTRAST_LOW InheritScreen              +                              ratio=2.17 < 3.0 bg=(248, 242, 227) ink=(201, 162, 39)
+  TEXT_CONTRAST_LOW TadabburFragment           تم                             ratio=2.40 < 3.0 bg=(254, 254, 254) ink=(201, 162, 39)
+TASHKEEL screens=4 violations=0
