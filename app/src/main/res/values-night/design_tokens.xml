@@ -14,6 +14,8 @@
     <color name="c_cream2">#242019</color>
     <color name="c_gold">#D9B44A</color>
     <color name="c_gold_dim">#D9B44A</color>
+    <!-- على الكحلي `#6E5410` مش مقروء — نفس ذهبي النص الليلي. -->
+    <color name="c_gold_ink">#D9B44A</color>
     <color name="c_ink">#F2EDE3</color>
     <color name="c_ink2">#BFB6A4</color>
     <color name="c_muted">#BFB6A4</color>

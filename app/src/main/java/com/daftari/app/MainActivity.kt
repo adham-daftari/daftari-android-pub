@@ -483,6 +483,10 @@ class MainActivity : AppCompatActivity() {
             else -> 1
         }
         // المصحف تاب ١ · الأذكار تاب ٢ · السبحة تاب ٣ (بعد تسمية ٢١ ديسمبر).
+        // ٢٤ ديسمبر ٢٠٢٦ — المراجع شاف مشغّل القرآن والتاب المنوّر «الرئيسية». الشاشة
+        // مكانتش في الجدول خالص (بترجع -1)، و`openUnit` كان بيلمس التاب بس لو >= 0،
+        // فالمربّع الذهبي بيفضل على تاب الشاشة اللي قبلها. الاتنين اتصلحوا.
+        is com.daftari.app.quran.PlayerFragment -> 1
         is com.daftari.app.quran.MushafFragment, is QuranFragment -> 1
         is Adhkar2Screen, is com.daftari.app.ui.adhkar.AdhkarFragment -> 2
         is SabhaFragment -> 3
@@ -543,7 +547,9 @@ class MainActivity : AppCompatActivity() {
             com.daftari.app.ui.design.ScrollKeeper.bind(f)
             // الشاشة اللي اتفتحت من بلاطة لازم تتحفظ كمان، عشان «يرجع لنفس الشاشة» يشتغل
             com.daftari.app.ui.design.NavMemo.remember(this, f)
-            val t = tabFor(f); if (t >= 0) paintTabs(t)
+            // ٢٤ ديسمبر ٢٠٢٦ — نفس عيب `openUnit` القديم: تاب الشاشة السابقة بيفضل منوّر
+            // على شاشة مش مسجّلة. المجهولة بتطفي التاب (paintTabs(-1)) بدل ما تكدب.
+            paintTabs(tabFor(f))
         } catch (e: Throwable) {
             CrashGuard.log(e)
             try { supportFragmentManager.beginTransaction().replace(R.id.container, f).addToBackStack("unit").commitAllowingStateLoss() } catch (e2: Throwable) { CrashGuard.log(e2) }

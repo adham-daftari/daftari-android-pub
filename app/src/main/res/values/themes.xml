@@ -71,7 +71,12 @@
     </style>
 
     <style name="Widget.Daftari.DialogButton.Positive" parent="Widget.Daftari.DialogButton">
-        <item name="android:textColor">@color/c_gold_dim</item>
+        <!-- ٢٤ ديسمبر ٢٠٢٦ — المراجع البصري قاس الزر ده على `PrayerFragment` («افتح الإعدادات»):
+             #C9A227 على #FFFFFF = ٢٫٤٢:١. السبب إن `android:textColor` **بيخسر** قدام
+             `textColor` (بدون android) اللي بييجي من MaterialComponents، فالزر كان بيرجع
+             لون التمييز. السطرين مع بعض عشان أي واحد فيهم يكسب، والاتنين مقروءين. -->
+        <item name="textColor">@color/c_gold_ink</item>
+        <item name="android:textColor">@color/c_gold_ink</item>
         <item name="android:textStyle">bold</item>
     </style>
     <style name="Shape.Daftari" parent="ShapeAppearance.MaterialComponents.MediumComponent">
