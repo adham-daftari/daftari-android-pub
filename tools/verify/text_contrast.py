@@ -24,6 +24,9 @@ import sys
 import tempfile
 import xml.etree.ElementTree as ET
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tab_overlap  # noqa: E402 — ترتيب الحوارس: «مرئي؟» قبل «مقروء؟»
+
 MIN_RATIO = 4.5
 MIN_RATIO_LARGE = 3.0
 # ٢٤ ديسمبر ٢٠٢٦ — **٤٠px كانت بتخلي نص ١٢sp «كبير».** اللقطات ١٠٨٠px عرض (٣x)،
@@ -246,6 +249,7 @@ def scan(xml_path, png_path):
     img = Pixels(png_path)
     if img.px is None:
         return out
+    skipped = 0
     for n in root.iter():
         if (n.get('package') or '') not in ('', 'com.daftari.app'):
             continue
@@ -255,6 +259,13 @@ def scan(xml_path, png_path):
         b = _bounds(n)
         if not b:
             continue
+        # ٢٤ ديسمبر ٢٠٢٦ — **العنصر اللي لازق في التاب بار مايتحاكمش على التباين.**
+        # التباين بيفترض إن النص مرئي كامل، و`tab_overlap` هو اللي بيحكم على ده.
+        # من غير الترتيب ده، زر السبحة اتسجل «لون وحش ٢٫٥٠» وهو مش لون وحش — كان
+        # مقصوص، والحارس كان بيقيس تدرّج حدّه. حكمه مكانه `TAB_OVERLAP_UNDER_BAR`.
+        if tab_overlap.tight_bottom(root, b[3]):
+            skipped += 1
+            continue
         m = measure(img, b)
         if not m:
             continue
@@ -263,6 +274,8 @@ def scan(xml_path, png_path):
         need = MIN_RATIO_LARGE if big else MIN_RATIO
         if r < need:
             out.append((t[:40], round(r, 2), need, bgc, inkc, b))
+    if skipped:
+        print('TEXT_CONTRAST_SKIPPED_TIGHT=%d — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا' % skipped)
     return out
 
 

@@ -24,6 +24,13 @@ import xml.etree.ElementTree as ET
 
 TABS = ('الرئيسية', 'المصحف', 'الأذكار', 'السبحة', 'المزيد')
 
+# ٢٤ ديسمبر ٢٠٢٦ — **«مش متغطّي» ≠ «مقروء».** زر «تصفير عدّاد اليوم» في السبحة حدّه
+# السفلي ٢٠٤٣ وشريط التابات بيبدأ ٢٠٤٤ — يعني هندسياً **مش تحته**، فالحارس قال أخضر
+# والزر باين مقطوع في اللقطة. السبب: الهوامش السفلية للزر (حدّه وظلّه وحشوته) كلها
+# جوه الشريط، والنص لازق في آخر بكسل. فالقاعدة بقت: آخر عنصر لازم يسيب **هامش**
+# قبل الشريط، مش بس ما يتغطّاش. ١٢px = ٤dp على ٣x.
+MIN_GAP = 12
+
 
 def _bounds(n):
     m = re.match(r'\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]', n.get('bounds') or '')
@@ -99,7 +106,47 @@ def scan_file(xml_path):
         b = _bounds(n)
         if b and b[3] > top:
             hits.append((t[:34], b[1], b[3], top))
-    return hits
+    # ٢٤ ديسمبر ٢٠٢٦ — **الأوراق اللي مالهاش نص كانت مش متغطّية بالحارس.** زر/كارت
+    # حدّه تحت الشريط ومكتوب جواه نص حدّه فوقه = العنصر مقطوع والحارس أخضر. بنفحص
+    # كل ورقة (عقدة مالهاش أطفال) بره الشريط: تغطية، أو لزوق في أقل من MIN_GAP.
+    rb = _bounds(root) or (0, 0, 1080, 2340)
+    screen_w = max(1, rb[2] - rb[0])
+    for n in root.iter():
+        if len(list(n)):
+            continue
+        b = _bounds(n)
+        if not b:
+            continue
+        if b[2] - b[0] >= 0.95 * screen_w and b[3] - b[1] >= 0.5 * (rb[3] - rb[1]):
+            continue  # حاوية/ScrollView، مش عنصر
+        c = n
+        inside_bar = False
+        while c is not None:
+            if c is bar:
+                inside_bar = True
+                break
+            c = pm.get(c)
+        if inside_bar:
+            continue
+        if b[3] > top:
+            hits.append(((n.get('text') or '').strip()[:34] or '<بلا نص>', b[1], b[3], top))
+        elif b[3] > top - MIN_GAP:
+            hits.append(((n.get('text') or '').strip()[:34] or '<بلا نص>', b[1], b[3], top))
+    # شيل التكرار (نص اتلقى مرتين: مرة كنص ومرة كورقة)
+    seen, uniq = set(), []
+    for h in hits:
+        if h not in seen:
+            seen.add(h)
+            uniq.append(h)
+    return uniq
+
+
+def tight_bottom(root, bottom):
+    """آخر عنصر لازق في التاب بار؟ (لحارس التباين: العنصر ده مش مرئي كامل)."""
+    bar, top = tabbar(root)
+    if top is None:
+        return False
+    return bottom > top - MIN_GAP
 
 
 def scan(d):
@@ -128,10 +175,27 @@ def main(argv):
             '<node text="كارت" bounds="[40,1900][1040,2000]" resource-id=""/>'
             '<node bounds="[0,2040][1080,2340]" resource-id="com.daftari.app:id/mh_tabbar"><node text="الرئيسية" bounds="[0,2050][200,2330]"/><node text="المصحف" bounds="[216,2050][416,2330]"/><node text="الأذكار" bounds="[432,2050][632,2330]"/><node text="السبحة" bounds="[648,2050][848,2330]"/><node text="المزيد" bounds="[864,2050][1064,2330]"/></node>'
             '</node></hierarchy>')
+        # ٢٤ ديسمبر ٢٠٢٦ — حالتين جديدتين للقاعدة الجديدة: **لازق** (تحت الشريط بـ٥px
+        # وليه هامش ٠) و**ورقة بلا نص** (زر حدّه تحت الشريط ومكتوب جواه نص فوقه).
+        # من غيرهم القاعدة الجديدة ما اتجرّبتش على العيب اللي اتعملت عشانه.
+        bar = ('<node bounds="[0,2040][1080,2340]" resource-id="com.daftari.app:id/mh_tabbar">'
+               '<node text="الرئيسية" bounds="[0,2050][200,2330]"/><node text="المصحف" bounds="[216,2050][416,2330]"/>'
+               '<node text="الأذكار" bounds="[432,2050][632,2330]"/><node text="السبحة" bounds="[648,2050][848,2330]"/>'
+               '<node text="المزيد" bounds="[864,2050][1064,2330]"/></node>')
+        open(os.path.join(d, 'Tight.xml'), 'w', encoding='utf-8').write(
+            '<hierarchy><node bounds="[0,0][1080,2340]">'
+            '<node text="زر لازق" bounds="[40,1900][1040,2035]" resource-id=""/>' + bar +
+            '</node></hierarchy>')
+        open(os.path.join(d, 'Bare.xml'), 'w', encoding='utf-8').write(
+            '<hierarchy><node bounds="[0,0][1080,2340]">'
+            '<node text="مكتوب" bounds="[40,1800][1040,1850]" resource-id=""/>'
+            '<node bounds="[40,1900][1040,2050]" resource-id="btn"/><node text="داخله" bounds="[60,1900][300,1940]"/>' + bar +
+            '</node></hierarchy>')
         s, out, blind = scan(d)
-        ok = len(out) == 1 and out[0][0] == 'Bad'
-        print('TAB_OVERLAP_SELFTEST=%s (شاشتين: واحدة مخالفة وواحدة نضيفة، اتلقّى %d)'
-              % ('OK' if ok else 'FAIL', len(out)))
+        got = sorted(set(o[0] for o in out))
+        ok = got == ['Bad', 'Bare', 'Tight']
+        print('TAB_OVERLAP_SELFTEST=%s (٤ شاشات: تغطية · نضيفة · لازق · ورقة بلا نص — اتلقّى %s)'
+              % ('OK' if ok else 'FAIL', ','.join(got) or 'مفيش'))
         return 0 if ok else 1
     d = argv[0] if argv and not argv[0].startswith('--') else '.'
     enforce = '--enforce' in argv
