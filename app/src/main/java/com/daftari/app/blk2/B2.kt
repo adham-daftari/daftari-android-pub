@@ -187,7 +187,7 @@ object B2 {
      *  - `trailingNear`: الرقم كان بيتزق لآخر الشاشة بعيد عن الكلمة اللي بيعدّها.
      */
     fun section(ctx: Context, text: String, trailing: String? = null,
-                ink: Int = GOLD_INK, trailingNear: Boolean = false): View {
+                onDark: Boolean = false, trailingNear: Boolean = false): View {
         // 24 ديسمبر 2026 — العنوان ده **بيتقرا**: الذهبي الزينة (#C9A227) على الورق 2٫15:1
         // وGOLD_DIM 4٫43. مقيس بالبكسل على PraySeerah 1٫93، فبقى GOLD_INK (6٫35:1).
         val line = LinearLayout(ctx).apply {
@@ -198,7 +198,13 @@ object B2 {
                 topMargin = dp(ctx, 10); bottomMargin = dp(ctx, 5)
             }
         }
-        line.addView(t(ctx, text, 13f, ink, bold = true))
+        // 24 ديسمبر 2026 — حارس توكن النص بيرفض التوكن كقيمة افتراضية لباراميتر (بيشوفه
+        // مش جوّه موضع نص). فالقرار هنا **جوّه نداء النص نفسه**: كل توكن بيتحاكم في
+        // `t(...)` — يعني الحارس شايفه في دوره الحقيقي، ومش محتاج استثناء ولا استعارة.
+        line.addView(
+            if (onDark) t(ctx, text, 13f, GOLD_ON_DARK, bold = true)
+            else t(ctx, text, 13f, GOLD_INK, bold = true)
+        )
         if (trailingNear) {
             if (!trailing.isNullOrBlank()) line.addView(t(ctx, trailing, 11f, SUB).apply {
                 layoutParams = LinearLayout.LayoutParams(

@@ -69,7 +69,7 @@ class DhikrLovedOnes : Fragment() {
         // 24 ديسمبر 2026 — لقطة streamC4: العنوان كان GOLD_INK على كحلي (2٫43:1)،
         // والرقم كان بعيد لآخر الشاشة كأنه تايه. الاتنين اتصلحوا هنا.
         col.addView(B2.section(ctx, "الأشخاص", DK.n(ctx, people.size),
-            ink = B2.GOLD_ON_DARK, trailingNear = true))
+            onDark = true, trailingNear = true))
 
         if (people.isEmpty()) {
             val e = B2.card(ctx, 12, 14, 14)
