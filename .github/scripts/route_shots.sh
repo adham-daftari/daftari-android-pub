@@ -306,7 +306,15 @@ fi
 python3 tools/verify/text_contrast.py "$OUT" 2>&1 | tee -a "$OUT/VERDICT.txt" || true
 # ٢٣ ديسمبر ٢٠٢٦ — **آية بلا تشكيل = فشل.** شاشة التسميع كانت بتعرض نسخة المحاذاة
 # المنطبَّعة بدل نص المصحف. الفحص من الشجرة نفسها (الحركات بتبان في `text`)، فمفيش رن زيادة.
-if QURAN_DB=app/src/main/assets/quran.db python3 tools/verify/tashkeel_guard.py "$OUT" --enforce > /tmp/tashkeel.out 2>&1; then
+# ٢٤ ديسمبر ٢٠٢٦ — قاعدة المصحف مش في الشيكأوت (المحتوى بيتسحب في جوب البناء بس)،
+# فبنطلّعها من الـAPK اللي بنشغّله أصلًا. غير كده الحارس بيبقى أعمى ويفشل كل جولة.
+QDB=app/src/main/assets/quran.db
+if [ ! -f "$QDB" ] && [ -f apk/app-debug.apk ]; then
+  mkdir -p /tmp/qdb
+  unzip -o -q apk/app-debug.apk 'assets/quran.db' -d /tmp/qdb 2>/dev/null
+  [ -f /tmp/qdb/assets/quran.db ] && QDB=/tmp/qdb/assets/quran.db && echo "QURAN_DB_FROM_APK bytes=$(stat -c %s "$QDB")"
+fi
+if QURAN_DB="$QDB" python3 tools/verify/tashkeel_guard.py "$OUT" --enforce > /tmp/tashkeel.out 2>&1; then
   cat /tmp/tashkeel.out | tee -a "$OUT/VERDICT.txt"
   echo "TASHKEEL_GATE=PASS"
 else

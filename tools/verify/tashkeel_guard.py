@@ -26,6 +26,7 @@ import xml.etree.ElementTree as ET
 
 MIN_CHARS = 20          # أقل طول منطبَّع نعتبره «آية» (أقل من كده بيطابق حتت عادية)
 DB = 'app/src/main/assets/quran.db'
+DB_GLOBS = ('app/src/main/assets/**/quran.db', 'assets/**/quran.db', '/tmp/qdb/**/quran.db')
 DIACRITIC = [(0x064B, 0x0652), (0x0670, 0x0670)]
 
 
@@ -148,7 +149,17 @@ def main(argv):
     if not args:
         print('usage: tashkeel_guard.py DIR [--enforce]')
         return 2
-    db = os.environ.get('QURAN_DB', DB)
+    db = os.environ.get('QURAN_DB', '')
+    if not db or not os.path.isfile(db):
+        # ٢٤ ديسمبر ٢٠٢٦ — المسار مش ثابت: جوب اللقطات مش بيسحب المحتوى في `assets`،
+        # فالقاعدة بتتطلّع من الـAPK نفسه. الحارس بيدوّر بدل ما يبقى أعمى.
+        for pat in DB_GLOBS:
+            hits = sorted(glob.glob(pat, recursive=True))
+            if hits:
+                db = hits[0]
+                break
+        else:
+            db = DB
     quran = Quran(db)
     if not quran.ok:
         print('TASHKEEL_BLIND: قاعدة المصحف مش موجودة (%s) — الحارس مش قادر يحكم.' % db)
