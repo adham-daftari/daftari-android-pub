@@ -172,3 +172,6 @@ Sura:9
 Tafsir:2:255
 Tafsir:1:1
 TasmeeVoiceScreen
+DhikrLovedOnes
+DhikrDuaRoster
+PrayMosqueIqama
