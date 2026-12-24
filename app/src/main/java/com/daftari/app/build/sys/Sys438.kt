@@ -29,7 +29,9 @@ class Sys438 : Fragment() {
         val before = col.childCount
         if (defs.isEmpty()) S2.empty(c, col, "تعريفات الاصطلاحات", "manzil")
         else for (e in defs) S2.entryBadged(c, col, e)
-        S2.drawnRow(c, s, "اصطلاحات على الشاشة", col.childCount - before, defs.size)
+        // M من الملف بالحارس نفسه (`Content.audit`)، وN من الشجرة — والمصدر المعلَن للشاشة
+        // هو `Content.audit`، فالحارس بيفضل شايفه.
+        S2.drawnRow(c, s, "اصطلاحات على الشاشة", col.childCount - before, Content.audit(c, "manzil").total)
 
         val today = java.time.LocalDate.now().toString()
         val rows = S.store(c, "s438").list()
