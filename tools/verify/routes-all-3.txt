@@ -222,6 +222,7 @@ S70Week
 S77Zenith
 AdhanGuardScreen
 HomeWidgetsScreen
+DhikrMorningSession
 Class:com.daftari.app.library.AdhkarSectionsScreen
 Class:com.daftari.app.library.SourceSheetScreen
 Class:com.daftari.app.library.Hadith2Screen
