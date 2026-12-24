@@ -1,0 +1,2 @@
+route,file,status,shot,note,built_on_red_guard
+DhikrDuaRoster,app/src/main/java/com/daftari/app/build/dhikr/DhikrDuaRoster.kt,ok,ok,TEXTS=[دفتر الدعاء بظهر الغيب | قائمة تدور عليها كل يوم | مفيش حد في القائمة | ضيف اسم واحد على الأقل، والشاشة تلف عليه يوم بيوم. | آخر 7 أيام | النهاردة | مفيش | أمس | مفيش | 22 ديسمبر 2026 م],"guards,unit-tests"
