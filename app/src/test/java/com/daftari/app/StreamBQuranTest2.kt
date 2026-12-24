@@ -116,8 +116,8 @@ class StreamBQuranTest2 {
     // و1448 … مش ١١:٤٢»، والوصف الصوتي بيتولد من النص فالنظام بيقرا «٢» غلط في جملة عربية.
     // العقد الجديد: رقم الآية لاتيني في الوصف **دايمًا**، والإعداد مش بيغيّره.
     @Test fun ayahNumberInTheSpokenLabelIsAlwaysLatin() {
-        assertEquals("٧", Qa446A11y.digits(7))
-        assertEquals("٢٥٥", Qa446A11y.digits(255))
+        // ٢٤ ديسمبر ٢٠٢٦ — `Qa446A11y.digits` والجدول الهندي بتاعها اتشالوا: دالة بتولّد
+        // أرقام ممنوعة ومش بتتنادى = فخ. التحقق بقى على الوصف نفسه.
         assertTrue(Qa446A11y.label("الطلاق", 2, "نص", true).contains("2"))
         assertTrue(Qa446A11y.label("الطلاق", 2, "نص", false).contains("2"))
         assertTrue(!Qa446A11y.label("الطلاق", 2, "نص", true).contains("٢"))

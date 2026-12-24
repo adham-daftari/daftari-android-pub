@@ -12,13 +12,6 @@ object Qa446A11y {
     const val GESTURE_THRESHOLD = 60f
     const val TEXT_LIMIT = 80
 
-    /** أرقام عربية-هندية ٠١٢٣٤٥٦٧٨٩ — للوصف المسموع جوه المصحف بس. */
-    fun digits(n: Int): String { // digits-ok: وحدة نقية بتتنادى في تست JVM بلا سياق، والتحويل ٠-٩ مطابق لجدول U.AR
-        val sb = StringBuilder()
-        for (ch in n.toString()) sb.append(if (ch in '0'..'9') ('٠' + (ch - '0')) else ch)
-        return sb.toString()
-    }
-
     /** «آية ٢ من سورة الطلاق. ومَن يتّقِ الله…» — الرقم والإعداد على حسب [arabicDigits]. */
     fun label(sura: String, ayah: Int, text: String, arabicDigits: Boolean): String {
         // ٢٤ ديسمبر ٢٠٢٦ — **الرقم هنا بيتقال للقارئ بلغة القارئ.** التطبيق بيقرا الأرقام

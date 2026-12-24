@@ -103,10 +103,9 @@ class StreamBQuranTest8 {
         assertTrue(Qa532Nav.describe(1, 2, "يس", 5, false).contains("واقفة"))
     }
 
-    @Test fun arabicDigitsVersionUsesIndicNumbers() {
-        val d = Qa532Nav.describeArabic(1, 2, "يس", 12, false)
-        assertTrue(d.contains("١٢"))
-    }
+    // ٢٤ ديسمبر ٢٠٢٦ — التست ده كان بيتأكد إن في نسخة من الوصف بأرقام هندية
+    // (`describeArabic`). النسخة دي اتشالت مع `Qa446A11y.digits` لأنها بتولّد أرقام
+    // ممنوعة ومش بتتنادى من أي شاشة. اللي بيفضل: الوصف اللاتيني، والتست اللي فوقه بيقيسه.
 
     @Test fun stepIsClampedToTheTotal() {
         assertTrue(Qa532Nav.describe(9, 5, "يس", 1, false).contains("5 من 5"))
