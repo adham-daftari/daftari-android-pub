@@ -111,11 +111,16 @@ class StreamBQuranTest2 {
 
     // ------------------------------------------------ 0446 · قارئ الشاشة
 
-    @Test fun ayahNumberFollowsTheDigitSetting() {
+    // ٢٤ ديسمبر ٢٠٢٦ — **الوصف المسموع مش شاشة.** التست كان بيفترض إن رقم الآية في الوصف
+    // بيتحوّل للهندي لما الإعداد مفعّل. القرار المسجّل (١٠ ديسمبر): «الأرقام تبقى 11:42
+    // و1448 … مش ١١:٤٢»، والوصف الصوتي بيتولد من النص فالنظام بيقرا «٢» غلط في جملة عربية.
+    // العقد الجديد: رقم الآية لاتيني في الوصف **دايمًا**، والإعداد مش بيغيّره.
+    @Test fun ayahNumberInTheSpokenLabelIsAlwaysLatin() {
         assertEquals("٧", Qa446A11y.digits(7))
         assertEquals("٢٥٥", Qa446A11y.digits(255))
-        assertTrue(Qa446A11y.label("الطلاق", 2, "نص", true).contains("٢"))
+        assertTrue(Qa446A11y.label("الطلاق", 2, "نص", true).contains("2"))
         assertTrue(Qa446A11y.label("الطلاق", 2, "نص", false).contains("2"))
+        assertTrue(!Qa446A11y.label("الطلاق", 2, "نص", true).contains("٢"))
     }
 
     @Test fun longTextIsCutAtTheLimit() {
