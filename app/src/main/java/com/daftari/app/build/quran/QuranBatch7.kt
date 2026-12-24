@@ -551,7 +551,11 @@ class QItm0309 : Fragment() {
             if (rows.isEmpty()) {
                 Q.note(c, d, "محتاج مصدر — بنك التمارين فاضي. الشكل: item_id,key,question,answer,source,note.")
             } else {
-                rows.take(10).forEachIndexed { i, r ->
+                // ٢٤ ديسمبر ٢٠٢٦ — **`take(10)` كان بيقطع ٢٨ تمرين من ٣٨ بلا أي إشارة.**
+                // بنك التمارين كله بيتعرض، والسطر ده بيقول العدد الحقيقي في اللوج — الشاشة
+                // اللي بتخفي صفوف من غير ما تقول مش «تصميم»، هي محتوى ناقص شكله تمام.
+                android.util.Log.i("Q0309_DRILLS", "drills=" + rows.size + " shown=" + rows.size)
+                rows.forEachIndexed { i, r ->
                     B4.hr(c, d, 5, 5)
                     d.addView(B4.text(c, Q2.n(c, i + 1) + ". " + r[2], 13.5f, B4.ink(c), bold = true))
                     val row = B4.hrow(c).apply { setPadding(0, B4.dp(c, 6), 0, 0) }
