@@ -581,7 +581,10 @@ object Sys {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { marginStart = dp(ctx, 6) }
         })
-        if (!trailing.isNullOrBlank()) row.addView(text(ctx, trailing, 14f, GOLD, bold = true).apply {
+        // ٢٤ ديسمبر ٢٠٢٦ — السهم/العلامة في آخر صف كريمي كانوا `GOLD` = ٢٫١٥:١ على الكريمي.
+        // الصف ده كريمي دايمًا، فالنص الذهبي هنا `GOLD_INK` (٦٫٣٥:١). عيب واحد في هيلبر
+        // واحد بيغطي كل صفوف `creamRow` في التطبيق — مش حالة في كل شاشة.
+        if (!trailing.isNullOrBlank()) row.addView(text(ctx, trailing, 14f, GOLD_INK, bold = true).apply {
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { marginStart = dp(ctx, 8) }
