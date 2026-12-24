@@ -91,8 +91,8 @@ class DhikrDuaRoster : Fragment() {
             }
         }
 
-        // آخر ٧ أيام: هل علّمت ولا لأ — الحقيقة من السجل، مش من عدّاد.
-        col.addView(B2.section(ctx, "آخر ٧ أيام"))
+        // آخر 7 أيام: هل علّمت ولا لأ — الحقيقة من السجل، مش من عدّاد.
+        col.addView(B2.section(ctx, "آخر " + com.daftari.app.U.digits("7") + " أيام"))
         val week = B2.card(ctx, 12, 10, 13)
         col.addView(week)
         for (off in 0..6) {
