@@ -187,7 +187,7 @@ class PrayTracker : Fragment() {
             val d = LocalDate.now().minusDays(off.toLong())
             var done = 0
             for (p in PK.FIVE) if (PK.statusOf(ctx, p, d, log) == "time" || PK.statusOf(ctx, p, d, log) == "late") done++
-            week.addView(B2.statRow(ctx, U.weekday(d) + " " + PK.n(ctx, d.dayOfMonth), PK.n(ctx, done) + " / " + PK.n(ctx, 5)))
+            week.addView(B2.statRow(ctx, U.weekday(d) + " " + PK.n(ctx, d.dayOfMonth), "⁦" + PK.n(ctx, done) + " / " + PK.n(ctx, 5) + "⁩"))
         }
 
         col.addView(B2.note(ctx, "الدفتر بيسجّل اللي إنت بتحطه. مفيش حساب تلقائي للفوائت ولا كفارة ولا حكم — اللي بتحسبه الشاشة هو الوقت من محرك الأذان نفسه."))

@@ -175,7 +175,10 @@ class AstrolabePrayerPanel : Fragment() {
             // قبل ما السجل يوصل بنكتب شرطة، مش صفر ومش نقاط.
             // ١٥ ديسمبر ٢٠٢٦: فشل القراءة بيتقال. قبل كده كان بيقع على «…» ويبان كأنه حالة عادية.
             countLabel.text=if(readFailed) "تعذّر قراءة السجل"
-                else "صلوات اليوم " + (if(!doneLoaded) "—" else U.digits("${doneKeys.size}")) + " / " + U.digits("5")
+                // ٢٤ ديسمبر ٢٠٢٦ — **«5 / 0» مكانش عدّاد مقلوب، ده ترتيب bidi.** الرقمين
+                // بيتقلبوا في السطر العربي فيطلع «٥ من ٠»: بسط أكبر من المقام، وكل مستخدم
+                // بيشوفه أول ما يفتح التطبيق. العزل (U+2066 … U+2069) بيخلّي «٠ / ٥» زي ما هو.
+                else "صلوات اليوم " + "\u2066" + (if(!doneLoaded) "—" else U.digits("${doneKeys.size}")) + " / " + U.digits("5") + "\u2069"
             rowsBox.removeAllViews()
             rowsBox.isClickable=false
             for(n in PrayerEngine.PRAYERS){
