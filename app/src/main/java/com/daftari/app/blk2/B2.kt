@@ -179,6 +179,8 @@ object B2 {
 
     /** عنوان قسم: نص ذهبي على اليمين + معيّن صغير، وعلى الشمال عدّاد/وصف باهت. */
     fun section(ctx: Context, text: String, trailing: String? = null): View {
+        // ٢٤ ديسمبر ٢٠٢٦ — العنوان ده **بيتقرا**: الذهبي الزينة (#C9A227) على الورق ٢٫١٥:١
+        // وGOLD_DIM ٤٫٤٣. مقيس بالبكسل على PraySeerah ١٫٩٣، فبقى GOLD_INK (٦٫٣٥:١).
         val line = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -187,7 +189,7 @@ object B2 {
                 topMargin = dp(ctx, 10); bottomMargin = dp(ctx, 5)
             }
         }
-        line.addView(t(ctx, text, 13f, GOLD, bold = true))
+        line.addView(t(ctx, text, 13f, GOLD_INK, bold = true))
         line.addView(Diamond(ctx, dp(ctx, 5), GOLD).apply {
             layoutParams = LinearLayout.LayoutParams(dp(ctx, 5), dp(ctx, 5)).apply { marginStart = dp(ctx, 5) }
         })

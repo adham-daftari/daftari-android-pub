@@ -121,7 +121,8 @@ class K07Rulings : Fragment() {
                     topMargin = B2.dp(ctx, 8); bottomMargin = B2.dp(ctx, 6)
                 }
             })
-            card.addView(B2.t(ctx, p.school, 11.5f, B2.GOLD, bold = true))
+            // ٢٤ ديسمبر ٢٠٢٦ — اسم المذهب ده نص على كارت كريمي: الذهبي الزينة مش لون قراءة.
+            card.addView(B2.t(ctx, p.school, 11.5f, B2.GOLD_INK, bold = true))
             card.addView(B2.t(ctx, p.text, 11.5f, B2.INK).apply { setLineSpacing(0f, 1.45f) })
             for (e in p.evidence) {
                 card.addView(B2.t(ctx, "دليل · " + e.kind + (if (e.ref.isNotBlank()) " — " + e.ref else ""), 10f, B2.MUTED).apply {
