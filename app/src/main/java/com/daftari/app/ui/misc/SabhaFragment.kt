@@ -203,10 +203,15 @@ class SabhaFragment : Fragment() {
             addView(col)
             setOnTouchListener { _, _ -> touchLightsUp(); false }
         }
-        // ٢٤ ديسمبر ٢٠٢٦ — ٢٦dp مش كفاية: شريط التابات بيرسم فوق المحتوى، وزر
-        // «تصفير عدّاد اليوم» كان مقطوع نصّه (لقطة المراجع). بنحجز ارتفاع الشريط المقيس.
-        com.daftari.app.ui.design.TabInset.padContent(sv, dp(10))
-        return sv
+        // ٢٤ ديسمبر ٢٠٢٦ — الزر «تصفير عدّاد اليوم» كان مقطوع عند شريط التابات. الحل
+        // اللي مشي: **جذر بلون الشاشة** والـScrollView بيسيب مساحة الشريط تحته (هامش).
+        // الحشوة جوه المحتوى ما زقّتش الزر لفوق، والهامش لوحده كشف خلفية الجذر الكريمية.
+        val shell = android.widget.FrameLayout(ctx).apply {
+            setBackgroundColor(dark)
+            addView(sv, android.widget.FrameLayout.LayoutParams(-1, -1))
+        }
+        com.daftari.app.ui.design.TabInset.reserveBelow(sv, dp(10))
+        return shell
     }
 
     override fun onResume() { super.onResume(); dimNow() }
