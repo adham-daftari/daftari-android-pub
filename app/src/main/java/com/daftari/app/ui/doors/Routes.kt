@@ -375,6 +375,7 @@ object Routes {
         "DhikrHiddenSabha" to "السبحة الخفية",
         "DhikrLovedOnes" to "مواقيت الأحبّة",
         "DhikrDuaRoster" to "دفتر الدعاء بظهر الغيب",
+        "PrayMosqueIqama" to "مواقيت جماعة مسجدي",
         "DhikrOccasions" to "مناسباتي الهجرية",
         "DhikrBreathing" to "تنفّس بإيقاع الذكر",
         "DhikrItikaf" to "العشر الأواخر",
@@ -1066,6 +1067,7 @@ object Routes {
             "DhikrHiddenSabha" -> com.daftari.app.build.dhikr.DhikrHiddenSabha()
             "DhikrLovedOnes" -> com.daftari.app.build.dhikr.DhikrLovedOnes()
             "DhikrDuaRoster" -> com.daftari.app.build.dhikr.DhikrDuaRoster()
+            "PrayMosqueIqama" -> com.daftari.app.build.dhikr.PrayMosqueIqama()
             "DhikrOccasions" -> com.daftari.app.build.dhikr.DhikrOccasions()
             "DhikrBreathing" -> com.daftari.app.build.dhikr.DhikrBreathing()
             "DhikrItikaf" -> com.daftari.app.build.dhikr.DhikrItikaf()
