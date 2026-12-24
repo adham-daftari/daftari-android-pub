@@ -1,0 +1,33 @@
+VERDICT MoslayHomeFragment error DUMP_FAIL — ملف شجرة الواجهة مش موجود (مفيش دليل)
+VERDICT ProfileScreen ok TEXTS=[الملف الشخصي | الملف الشخصي | اسمك ومدينتك — كلها على جهازك | الاسم | اكتب اسمك (اختياري) | احفظ الاسم | بيظهر في الترحيب على الرئيسية | ✓ | الصورة الرمزية | هلال]
+VERDICT PrayFidya ok TEXTS=[الفدية والكفارات والنذور | العدد من الآية، والقيمة من إيدك | فدية الصيام | البقرة 184 | عذر مستمر (كبر سن أو مرض لا يُرجى شفاؤه) مع القدرة على الإطعام | عدد الأيام | 0 | قيمة إطعام مسكين في اليوم | 0.00 | الحساب: 0 × 1 مسكين × 0.00 = 0.00]
+COVERAGE routes=3 ok=2 empty=0 error=1 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=4 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=2 LAYOUT_FILES=0
+TAB_ACTIVE checked=2 gold=2 lapis=0 other=0 skipped=0
+TEXT_CONTRAST screens=2 measured=2 violations=22
+  TEXT_CONTRAST_LOW ProfileScreen              ‹                              ratio=1.11 < 3.0 bg=(243, 235, 212) ink=(251, 247, 238)
+  TEXT_CONTRAST_LOW ProfileScreen              ‹                              ratio=1.11 < 3.0 bg=(239, 237, 232) ink=(232, 225, 212)
+  TEXT_CONTRAST_LOW PrayFidya                  عذر مستمر (كبر سن أو مرض لا يُرجى شفاؤه) ratio=1.14 < 4.5 bg=(217, 212, 198) ink=(232, 225, 212)
+  TEXT_CONTRAST_LOW PrayFidya                  حلف ثم حنث قبل التكفير         ratio=1.14 < 4.5 bg=(217, 212, 198) ink=(232, 225, 212)
+  TEXT_CONTRAST_LOW PrayFidya                  الرقم ده حساب، مش فتوى — راجع جهة الإفتا ratio=1.15 < 4.5 bg=(220, 211, 187) ink=(232, 225, 212)
+  TEXT_CONTRAST_LOW ProfileScreen              ‹                              ratio=1.15 < 3.0 bg=(220, 211, 187) ink=(232, 225, 212)
+  TEXT_CONTRAST_LOW ProfileScreen              ‹                              ratio=1.15 < 3.0 bg=(220, 211, 187) ink=(232, 225, 212)
+  TEXT_CONTRAST_LOW ProfileScreen              ✓                              ratio=1.18 < 4.5 bg=(203, 197, 182) ink=(202, 181, 118)
+  TEXT_CONTRAST_LOW ProfileScreen              ‹                              ratio=1.19 < 4.5 bg=(201, 192, 170) ink=(217, 209, 193)
+  TEXT_CONTRAST_LOW ProfileScreen              طريقة الحساب، الأذان، الإقامة  ratio=1.24 < 4.5 bg=(209, 203, 188) ink=(232, 225, 212)
+  TEXT_CONTRAST_LOW ProfileScreen              زخرفة بلا صور                  ratio=1.29 < 4.5 bg=(74, 85, 112) ink=(95, 102, 117)
+  TEXT_CONTRAST_LOW PrayFidya                  0                              ratio=1.32 < 4.5 bg=(216, 212, 200) ink=(248, 241, 224)
+  TEXT_CONTRAST_LOW PrayFidya                  0.00                           ratio=1.32 < 4.5 bg=(216, 212, 200) ink=(248, 241, 224)
+  TEXT_CONTRAST_LOW PrayFidya                  0                              ratio=1.32 < 4.5 bg=(216, 212, 200) ink=(248, 241, 224)
+  TEXT_CONTRAST_LOW PrayFidya                  0.00                           ratio=1.32 < 4.5 bg=(216, 212, 200) ink=(248, 241, 224)
+  TEXT_CONTRAST_LOW ProfileScreen              ✓                              ratio=1.35 < 4.5 bg=(222, 214, 194) ink=(251, 247, 238)
+  TEXT_CONTRAST_LOW PrayFidya                  الشرط: عذر مستمر (كبر سن أو مرض لا يُرجى ratio=1.39 < 4.5 bg=(197, 193, 180) ink=(232, 225, 212)
+  TEXT_CONTRAST_LOW ProfileScreen              تفضيلات الصلاة والمواقيت       ratio=1.63 < 4.5 bg=(175, 178, 184) ink=(232, 225, 212)
+  TEXT_CONTRAST_LOW ProfileScreen              احفظ الاسم                     ratio=1.67 < 4.5 bg=(165, 163, 155) ink=(217, 209, 193)
+  TEXT_CONTRAST_LOW PrayFidya                  الحساب لإطعام مسكين عن كل يوم. الحالة ال ratio=1.77 < 4.5 bg=(171, 157, 120) ink=(217, 209, 193)
+  TEXT_CONTRAST_LOW ProfileScreen              بيظهر في الترحيب على الرئيسية  ratio=1.95 < 4.5 bg=(148, 150, 154) ink=(217, 209, 193)
+  TEXT_CONTRAST_LOW PrayFidya                  الفدية والكفارات والنذور       ratio=2.46 < 3.0 bg=(22, 29, 45) ink=(84, 91, 104)
+TAB_OVERLAP screens=4 measured=4 blind=0 violations=0
+TAB_OVERLAP_GATE=OK
+TASHKEEL screens=4 violations=0

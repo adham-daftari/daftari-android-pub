@@ -1,0 +1,4 @@
+route,file,status,note
+MoslayHomeFragment,app/src/main/java/com/daftari/app/ui/home/MoslayHomeFragment.kt,error,DUMP_FAIL — ملف شجرة الواجهة مش موجود (مفيش دليل)
+ProfileScreen,app/src/main/java/com/daftari/app/ui/misc/ProfileScreen.kt,ok,TEXTS=[الملف الشخصي | الملف الشخصي | اسمك ومدينتك — كلها على جهازك | الاسم | اكتب اسمك (اختياري) | احفظ الاسم | بيظهر في الترحيب على الرئيسية | ✓ | الصورة الرمزية | هلال]
+PrayFidya,app/src/main/java/com/daftari/app/build/pray/PrayFidya.kt,ok,TEXTS=[الفدية والكفارات والنذور | العدد من الآية، والقيمة من إيدك | فدية الصيام | البقرة 184 | عذر مستمر (كبر سن أو مرض لا يُرجى شفاؤه) مع القدرة على الإطعام | عدد الأيام | 0 | قيمة إطعام مسكين في الي · بنود: ITM-0378
