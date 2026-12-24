@@ -164,6 +164,16 @@ jobs:
           python3 tools/verify/check_catalog_files.py
           echo "CATALOG_FILES_GATE=OK"
 
+      # ٢٤ ديسمبر ٢٠٢٦ — سجل المصادر: الملف مش بيدّعي أكتر من اللي فيه.
+      # البوابة هنا (فشل)، و`--warn-only` في preflight المحلي بس، لأن الـ٣٦ عيب
+      # محتوى في ريبو المحتوى مش هيتصلحوا في كوميت كود.
+      - name: Credits registry guard (red selftest + scan)
+        run: |
+          set -e
+          python3 tools/verify/check_credits.py --selftest
+          python3 tools/verify/check_credits.py
+          echo "CREDITS_GATE=OK"
+
       # ٢٤ ديسمبر ٢٠٢٦ — الستة متون (تحفة · الطحاوية · الواسطية · نخبة · الغاية · منهاج)
       # اتسجلوا في الكتالوج بـ`kind: matn` و`sharh_status: sharh_missing`، والحارس
       # (`check_catalog_files.py`) بيشترط لكل كتاب ملف متن. الملفات دي **مولَّدة** من

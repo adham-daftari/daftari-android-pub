@@ -63,6 +63,10 @@ run "text_token_guard"            python3 tools/verify/text_token_guard.py
 run "check_route_coverage"        python3 tools/verify/check_route_coverage.py
 # ٣) شاشات الدفعات: كل شاشة بتحفظ ولا لأ.
 run "stream_a_check"              python3 tools/verify/stream_a_check.py
+# ٢٤ ديسمبر ٢٠٢٦ — **سجل المصادر: تحذير محلي، بوابة في الـCI.** الملف بيتشحن من ريبو
+# المحتوى (٣٦ عيب محتوى: ٣٥ بلا حالة و`hisnmuslim` مؤكد بلا نص)، ومش هيتصلح في كوميت
+# كود. فمحليًا بيقول الرقم بـ`--warn-only`، وفي `guards-sweep` بيفشل فعلًا.
+run "check_credits (warn)"        python3 tools/verify/check_credits.py --warn-only
 # ٤) الشاشات اليتيمة (الاتجاه التاني) — لو السكربت موجود.
 # 3b) reversed ratios - WARNING not failure. "N / M" inside an Arabic paragraph
 # gets its two number runs reordered (see bidi_ratio.py). The script always exits
