@@ -52,7 +52,7 @@ sleep 1
 # الأساس لازم يكون شاشة اليوم *بالمسار* مش بالإقلاع العادي: التطبيق بيرجّع
 # آخر شاشة من الـprefs، فإقلاع عادي بعد خطوة الشارت خلّى الأساس نفسه هو
 # HistoryFragment (same_as_home=1 غلط على المسار الصح).
-adb shell am start -n "$ACT" --es route MoslayHomeFragment </dev/null >/dev/null 2>&1
+adb shell am start -n "$ACT" --es route MoslayHomeFragment --ez no_tick true </dev/null >/dev/null 2>&1
 sleep 8
 adb exec-out screencap -p > "$SHOTS/_baseline_home.png" 2>/dev/null
 base_sha=$(sha256sum "$SHOTS/_baseline_home.png" 2>/dev/null | cut -d" " -f1)
@@ -128,7 +128,7 @@ for route in "${ROUTES[@]}"; do
   adb logcat -c </dev/null >/dev/null 2>&1
   adb shell am force-stop "$PKG" </dev/null >/dev/null 2>&1
   sleep 1
-  adb shell am start -n "$ACT" --es route "$route" </dev/null >/dev/null 2>&1
+  adb shell am start -n "$ACT" --es route "$route" --ez no_tick true </dev/null >/dev/null 2>&1
   sleep "$WAIT"
   adb exec-out screencap -p > "$SHOTS/$safe.png" 2>/dev/null
 
@@ -149,8 +149,10 @@ for route in "${ROUTES[@]}"; do
   # same_home فاضي = مش مقاس. صفر = مقاس وطلع مش زي الرئيسية. واحد = زيها.
   title=""; same_home=""
   if [ "$DUMP" = "1" ]; then
-    adb shell uiautomator dump /sdcard/ui-route.xml </dev/null >/dev/null 2>&1
-    adb pull /sdcard/ui-route.xml "$SHOTS/$safe.xml" >/dev/null 2>&1
+    # ٢٤ ديسمبر ٢٠٢٦ — رسالة الفشل بتروح لملف: ست جولات ضاعت وأنا بدوّر على سبب
+    # فشل الـdump وهو مكتوب ومحدش شايفه.
+    adb shell uiautomator dump /sdcard/ui-route.xml </dev/null >>"$SHOTS/dump-errors.txt" 2>&1
+    adb pull /sdcard/ui-route.xml "$SHOTS/$safe.xml" >>"$SHOTS/dump-errors.txt" 2>&1
     title=$(ui_texts "$SHOTS/$safe.xml" | cut -d'|' -f1)
     if [ -z "$title" ]; then
       same_home=""
