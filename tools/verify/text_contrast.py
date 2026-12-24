@@ -150,6 +150,15 @@ def measure(img, b):
     ih = max(3, min(h // 4, max(0, h // 2 - 14)))
     if w - 2 * iw >= 8 and h - 2 * ih >= 8:
         b = (b[0] + iw, b[1] + ih, b[2] - iw, b[3] - ih)
+    # ٢٤ ديسمبر ٢٠٢٦ — **الخلفية مش واحدة لكل عقدة.** عقدة واحدة ممكن تكون نص على كارت
+    # كريمي وتحته شريط كحلي: القياس بخلفية واحدة (الأغلب) بيقول ٦٫٠٧ والصح ٤٫٣٥
+    # (MUTED على كريمي باهت `(212,206,191)`). فبنقيس كمان **بالأشرطة الأفقية** وناخد
+    # الأسوأ — الشريط اللي فيه الحرف بياخد خلفيته الحقيقية.
+    band = _measure_bands(img, b)
+    if band is not None:
+        worst = band
+    else:
+        worst = None
     counts = {}
     total = 0
     if getattr(img, 'im', None) is not None:
@@ -168,7 +177,16 @@ def measure(img, b):
                 if c[ci] > counts[k][3][ci]:
                     counts[k][3][ci] = c[ci]
             total += cnt
-        return _decide(counts, total)
+        res = _decide(counts, total, img, b)
+        # ٢٤ ديسمبر ٢٠٢٦ — **قياس بالتوكنات.** عقدة واحدة ممكن تكون أوسع من نصها: في
+        # `PrayRhythm` العقدة `[55,441][1025,503]` فيها كحلي كتير، والنص `MUTED` على
+        # كريمي باهت = ٤٫٣٥ (تحت ٤٫٥) — والقياس بخلفية واحدة قال «نضيف». الحل: لو جوه
+        # العقدة لون من بالِت التطبيق، اعتبره حبر واختبره على أرضية العقدة الحقيقية.
+        tok = _measure_local(img, b)
+        for cand in (tok, worst):
+            if cand and res and cand[0] < res[0]:
+                res = cand
+        return res
     y = b[1]
     while y < b[3]:
         x = b[0]
@@ -191,16 +209,112 @@ def measure(img, b):
                 total += 1
             x += 1
         y += 1
-    return _decide(counts, total)
+    res = _decide(counts, total, img, b)
+    if res and worst and worst[0] < res[0]:
+        return worst
+    return res
 
 
-def _decide(counts, total):
+def _measure_local(img, b):
+    """أسوأ تباين بين **لون توكن** في العقدة واللون الملاصق له بالبكسل.
+
+    ٢٤ ديسمبر ٢٠٢٦ — الخلفية مش حاجة واحدة لكل عقدة، ومش بالضرورة الأغلب في العقدة:
+    عقدة `PrayRhythm` فيها كحلي (١٨٠٠ بكسل) وكريمي (١٠٠٠)، والنص `MUTED` قاعد على
+    الكريمي. «خلفية العقدة = الأغلب» كانت بتدي ٢٫٨٢ (غلط) أو تتخلى عن القياس (أسوأ).
+    الصح إننا ناخد خلفية كل بكسل حبر من **جيرانه** — ده اللي العين بتشوفه.
+    """
+    if getattr(img, 'im', None) is None:
+        return None
+    crop = img.im.crop((b[0], b[1], b[2], b[3]))
+    w, h = crop.size
+    if w < 6 or h < 6:
+        return None
+    px = crop.load()
+    from collections import Counter
+    hist = Counter()
+    for j in range(h):
+        for i in range(w):
+            hist[px[i, j]] += 1
+    total = w * h
+    pals = palette()
+    inks = []
+    for c, cnt in hist.items():
+        if cnt / float(total) < 0.012:
+            continue
+        for name, pc in pals:
+            if max(abs(pc[k] - c[k]) for k in range(3)) <= 8:
+                inks.append((c, pc))
+                break
+    if not inks:
+        return None
+    worst = None
+    for ic, pc in inks:
+        rows = set()
+        for j in range(h):
+            for i in range(w):
+                if max(abs(px[i, j][k] - ic[k]) for k in range(3)) <= 10:
+                    rows.add(j)
+                    break
+        ink_h = (max(rows) - min(rows) + 1) if rows else 0
+        nb = Counter()
+        for j in range(1, h - 1):
+            for i in range(1, w - 1):
+                if max(abs(px[i, j][k] - ic[k]) for k in range(3)) > 10:
+                    continue
+                for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    q = px[i + di, j + dj]
+                    if max(abs(q[k] - ic[k]) for k in range(3)) > 20:
+                        nb[q] += 1
+        if not nb:
+            continue
+        bg = nb.most_common(1)[0][0]
+        r = ratio(pc, bg)
+        if worst is None or r < worst[0]:
+            worst = (r, bg, pc, total, ink_h)
+    return worst
+
+
+def _measure_bands(img, b):
+    """أدق تباين في أي شريط أفقي ٤px جوه العقدة — كل شريط بخلفيته هو."""
+    if getattr(img, 'im', None) is None:
+        return None
+    worst = None
+    y = b[1]
+    while y < b[3]:
+        band = img.im.crop((b[0], y, b[2], min(y + 4, b[3])))
+        cols = band.getcolors(maxcolors=1 << 20) or []
+        if cols:
+            counts, total = {}, 0
+            for cnt, c in cols:
+                k = (c[0] // 8, c[1] // 8, c[2] // 8)
+                if k not in counts:
+                    counts[k] = [0, [0, 0, 0], [255, 255, 255], [0, 0, 0]]
+                counts[k][0] += cnt
+                counts[k][1][0] += c[0] * cnt
+                counts[k][1][1] += c[1] * cnt
+                counts[k][1][2] += c[2] * cnt
+                for ci in range(3):
+                    if c[ci] < counts[k][2][ci]:
+                        counts[k][2][ci] = c[ci]
+                    if c[ci] > counts[k][3][ci]:
+                        counts[k][3][ci] = c[ci]
+                total += cnt
+            r = _decide(counts, total, img, b)
+            if r and (worst is None or r[0] < worst[0]):
+                worst = r
+        y += 4
+    return worst
+
+
+def _decide(counts, total, img=None, b=None):
     if total < 64:
         return None
     items = sorted(counts.values(), key=lambda v: -v[0])
     bgc = tuple(v // items[0][0] for v in items[0][1])
     if items[0][0] / float(total) < BG_MIN_SHARE:
-        return None
+        # ٢٤ ديسمبر ٢٠٢٦ — **مفيش خلفية غالبة ≠ مفيش نص.** قبل كده كان بيرجع None
+        # (العقدة بتتخطى بصمت، والعداد بيقول «نضيف»). بنقيس محليًا بدل ما نتخلى.
+        return _measure_local(img, b) if img is not None and b is not None else None
     # الحبر = اللون اللي بيغطي أكتر مساحة غير الخلفية (النص نفسه)، **مش الأبعد لونًا**.
     # اختيار «الأبعد» كان بيختار الحدّ أو الظلّ الغامق بدل الكريمي، فالعيب يعدّي.
     best = None
@@ -231,7 +345,7 @@ def _decide(counts, total):
     snap = _snap(inkc, bgc)
     if snap:
         inkc = snap[3]
-    return ratio(inkc, bgc), bgc, inkc, total
+    return ratio(inkc, bgc), bgc, inkc, total, (b[3] - b[1] if b else 0)
 
 
 def scan(xml_path, png_path):
@@ -255,8 +369,10 @@ def scan(xml_path, png_path):
         m = measure(img, b)
         if not m:
             continue
-        r, bgc, inkc, total = m
-        big = (b[3] - b[1]) >= LARGE_PX
+        r, bgc, inkc, total, ink_h = m
+        # ٢٤ ديسمبر ٢٠٢٦ — «نص كبير» بيتقاس بارتفاع **الحبر** مش بارتفاع العقدة:
+        # عقدة ٦٢px فيها نص ١٢sp كانت بتعدّي بحد ٣٫٠ وهي محتاجة ٤٫٥.
+        big = (ink_h or (b[3] - b[1])) >= LARGE_PX
         need = MIN_RATIO_LARGE if big else MIN_RATIO
         if r < need:
             out.append((t[:40], round(r, 2), need, bgc, inkc, b))
