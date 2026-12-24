@@ -1,0 +1,11 @@
+VERDICT LibBook:aqida-tahawiyya ok TEXTS=[متن العقيدة الطحاوية | فهرس | ⁦40 / 117⁩ | هذا ذكر بيان عقيدة أهل السنة والجماعة على مذهب فقهاء الملة أبي حنيفة النعمان بن ثابت الكوفي وأبي يوسف يعقوب بن إبراهيم الأنصاري وأبي عبد الله محمد بن الحسن الشيباني رضوان الله عليهم أجمعين وما يَعْتَقِدُونَ مِنْ أُصُولِ الدِّينِ وَيَدِينُونَ بِهِ رَبَّ العالمين (1) | الشرح | مفتاح الألوان | عنوان | آية | حديث | اسم النبي ﷺ]
+VERDICT AdhkarBab error ROUTE_NOT_FOUND — المسار ما اتفتحش؛ اللقطة بتاعة شاشة «القسم مش معروف» مش دليل
+COVERAGE routes=0 ok=0 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=3 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=2 LAYOUT_FILES=0
+TAB_ACTIVE checked=2 gold=1 lapis=0 other=0 skipped=1
+HINDI_DIGITS hits=0
+TAB_IDENTITY screens=3 mapped=20 violations=2
+  TAB_IDENTITY_WRONG LibBook-aqida-tahawiyya-poll0 expected=(مش مسجّلة)    shown=المزيد
+  TAB_IDENTITY_WRONG LibBook-aqida-tahawiyya    expected=(مش مسجّلة)    shown=المزيد
+TAB_IDENTITY_GATE=FAILED
