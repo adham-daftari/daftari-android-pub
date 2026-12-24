@@ -54,11 +54,16 @@ object AdhanGuard {
         o.optJSONObject(rowKey(date, prayer)) ?: org.json.JSONObject().also { o.put(rowKey(date, prayer), it) }
 
     /** وقت الأذان المتوقع لهذا اليوم من محرك المواقيت + تعديل المستخدم. */
-    fun expectedMs(ctx: Context, prayer: String, date: LocalDate = LocalDate.now()): Long? = try {
-        val prefs = Prefs(ctx)
-        val d = PrayerEngine.timesFor(prefs, date)[prayer] ?: return null
-        PrayerEngine.dateWithOffset(prefs, prayer, d).time
-    } catch (e: Throwable) { null }
+    fun expectedMs(ctx: Context, prayer: String, date: LocalDate = LocalDate.now()): Long? {
+        // ٢٤ ديسمبر ٢٠٢٦ — `return` جوه جسم تعبير مش مسموح في Kotlin (خطأ بناء من باتش
+        // PRAY-23). اتحوّل لجسم بلوك بنفس المنطق بالحرف: مفيش وقت للصلاة → null، وأي
+        // استثناء → null. **مفيش تغيير في السلوك.**
+        return try {
+            val prefs = Prefs(ctx)
+            val d = PrayerEngine.timesFor(prefs, date)[prayer] ?: return null
+            PrayerEngine.dateWithOffset(prefs, prayer, d).time
+        } catch (e: Throwable) { null }
+    }
 
     /**
      * «المنبّه ضرب». بيرجّع عدد الدقايق المتأخرة لو التأخير عدّى النافذة، وإلا null.
