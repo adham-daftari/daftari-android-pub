@@ -101,8 +101,8 @@ class DhikrQrPlaces : Fragment() {
         val aCard = B2.card(ctx, 12, 10, 14)
         col.addView(aCard)
         if (adh.isEmpty()) {
-            aCard.addView(B2.t(ctx, "الباب ده مش موجود في حزمة الأذكار على الجهاز — مفيش نص معروض.", 11.5f, 0xFFC9A227.toInt()))
-            aCard.addView(B2.t(ctx, "المحتوى لسه مش موثّق", 11f, 0xFFC9A227.toInt(), bold = true))
+            aCard.addView(B2.t(ctx, "الباب ده مش موجود في حزمة الأذكار على الجهاز — مفيش نص معروض.", 11.5f, B2.GOLD_INK))
+            aCard.addView(B2.t(ctx, "المحتوى لسه مش موثّق", 11f, B2.GOLD_INK, bold = true))
         } else {
             for (it in adh) {
                 aCard.addView(B2.t(ctx, it.text, 15f, B2.INK).apply {

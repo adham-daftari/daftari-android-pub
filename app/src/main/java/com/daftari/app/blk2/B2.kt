@@ -45,6 +45,8 @@ object B2 {
     @JvmField var TITLE = 0xFFF8F1E0.toInt()
     @JvmField var SUB = 0xFF9FB6C2.toInt()
     @JvmField var GOLD = com.daftari.app.ui.design.DesignTokens.GOLD
+    /** ذهبي-نص على الورق (٦٫٣٥:١ على الكريمي) — الذهبي نفسه ٢٫١٥:١، مش يصلح نص. */
+    @JvmField var GOLD_INK = com.daftari.app.ui.design.DesignTokens.GOLD_INK
     @JvmField var NAVY = com.daftari.app.ui.design.DesignTokens.LAPIS
     @JvmField var TRACK = 0xFFE8E1D4.toInt()
     @JvmField var TRACK_OFF = 0xFFD9D1C1.toInt()

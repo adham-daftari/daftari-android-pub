@@ -86,11 +86,11 @@ class PrayEclipse : Fragment() {
         col.addView(B2.section(ctx, "بطاقة الأحكام"))
         val rCard = B2.card(ctx, 12, 12, 14)
         col.addView(rCard)
-        rCard.addView(B2.t(ctx, "محتاج مصدر", 13f, 0xFFC9A227.toInt(), bold = true))
+        rCard.addView(B2.t(ctx, "محتاج مصدر", 13f, B2.GOLD_INK, bold = true))
         rCard.addView(B2.t(ctx, "صفة صلاة الكسوف، وعدد الركعات والركوعات، وما يُقال فيها، وآدابها (الصدقة والذكر والدعاء) — كلها مسائل شرعية محتاجة مصدرًا معتمدًا. الشاشة ما بتكتبش صفة من عندها.", 11f, B2.MUTED).apply {
             setPadding(0, B2.dp(ctx, 4), 0, 0)
         })
-        rCard.addView(B2.t(ctx, "المحتوى لسه مش موثّق", 11f, 0xFFC9A227.toInt(), bold = true).apply { setPadding(0, B2.dp(ctx, 4), 0, 0) })
+        rCard.addView(B2.t(ctx, "المحتوى لسه مش موثّق", 11f, B2.GOLD_INK, bold = true).apply { setPadding(0, B2.dp(ctx, 4), 0, 0) })
 
         col.addView(B2.section(ctx, "سجل صلاة الكسوف"))
         val sCard = B2.card(ctx, 12, 10, 14)

@@ -106,7 +106,7 @@ class PraySchedule : Fragment() {
             head.addView(B2.chipView(ctx, hm(startMin) + " — " + hm(endMin), true))
             card.addView(head)
             if (gaps.isEmpty()) {
-                card.addView(B2.t(ctx, "مفيش نافذة فاضية 10 دقايق أو أكتر جوّه الوقت — انقل ارتباط أو قصّره.", 11.5f, 0xFFC9A227.toInt()).apply {
+                card.addView(B2.t(ctx, "مفيش نافذة فاضية 10 دقايق أو أكتر جوّه الوقت — انقل ارتباط أو قصّره.", 11.5f, B2.GOLD_INK).apply {
                     setPadding(0, B2.dp(ctx, 6), 0, 0)
                 })
             } else {

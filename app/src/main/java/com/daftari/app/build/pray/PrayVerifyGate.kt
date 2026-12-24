@@ -85,7 +85,7 @@ class PrayVerifyGate : Fragment() {
         col.addView(B2.section(ctx, "مين بيعرض مواد برّه الحارس"))
         val oCard = B2.card(ctx, 12, 12, 14)
         col.addView(oCard)
-        oCard.addView(B2.t(ctx, "محتاج تعديل في ملفات تانية", 13f, 0xFFC9A227.toInt(), bold = true))
+        oCard.addView(B2.t(ctx, "محتاج تعديل في ملفات تانية", 13f, B2.GOLD_INK, bold = true))
         oCard.addView(B2.t(ctx, "شاشات المكتبة بتقرا من مخازنها مباشرة. فرض الحارس عليها لسه ما اتعملش — ومحتاج يتأكد الأول إن المخزن فيه حقل اعتماد.", 11f, B2.MUTED).apply {
             setPadding(0, B2.dp(ctx, 4), 0, 0)
         })

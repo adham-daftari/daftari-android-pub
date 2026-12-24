@@ -16,6 +16,10 @@
     <color name="c_cream2">#EFE3C9</color>
     <color name="c_gold">#C9A227</color>
     <color name="c_gold_dim">#8D6A18</color>
+    <!-- ٢٤ ديسمبر ٢٠٢٦ — ذهبي-نص: نفس عائلة الذهبي بدرجة أغمق للنص على الورق.
+         الذهبي #C9A227 على الكريمي = ٢٫١٥:١ (مش يصلح نص)، وده ٦٫٣٥ على الكريمي
+         و٧٫٠٣ على CARD و٤٫٧١ على الشريحة. مش لون خامس: نسخة قراءة من نفس اللون. -->
+    <color name="c_gold_ink">#6E5410</color>
     <color name="c_ink">#1B2436</color>
     <color name="c_ink2">#4A5570</color>
     <color name="c_muted">#A8B0C4</color>

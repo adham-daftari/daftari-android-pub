@@ -125,7 +125,7 @@ class DhikrCircle : Fragment() {
         col.addView(B2.section(ctx, "اللي مش هنا"))
         val nCard = B2.card(ctx, 12, 12, 14)
         col.addView(nCard)
-        nCard.addView(B2.t(ctx, "مزامنة بين أجهزة: محتاجة مكتبة", 13f, 0xFFC9A227.toInt(), bold = true))
+        nCard.addView(B2.t(ctx, "مزامنة بين أجهزة: محتاجة مكتبة", 13f, B2.GOLD_INK, bold = true))
         nCard.addView(B2.t(ctx, "الحلقة على جهاز واحد شغالة. الحلقة «القريبة» بين أجهزة على نفس المكان لسه ما اتعملتش — محتاجة مكتبة اتصال قريب، وإضافتها قرار مش مني.", 11f, B2.MUTED).apply {
             setPadding(0, B2.dp(ctx, 4), 0, 0)
         })

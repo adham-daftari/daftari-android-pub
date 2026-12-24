@@ -60,7 +60,8 @@ object Sys {
     val GREEN = DesignTokens.LAPIS
     val GREEN2 = 0xFF2B4E8C.toInt()
     val CHEV = 0xFF8E96AA.toInt()
-    val GOLD_TXT = DesignTokens.GOLD_DIM
+    // ٢٤ ديسمبر ٢٠٢٦ — كان GOLD_DIM (٤٫٤٣:١ على الكريمي، تحت ٤٫٥). النص الذهبي على الورق بقى GOLD_INK.
+    val GOLD_TXT = DesignTokens.GOLD_INK
 
     private fun goldA(alpha: Int) = Color.argb(alpha, 201, 162, 39)
 

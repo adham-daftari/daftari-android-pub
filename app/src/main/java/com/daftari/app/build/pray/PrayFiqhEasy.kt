@@ -67,11 +67,11 @@ class PrayFiqhEasy : Fragment() {
         col.addView(mCard)
         val rows = Content.visible(ctx, "fiqh-easy").filter { e -> madhhabs.any { e.tags.contains(it) } }
         if (rows.isEmpty()) {
-            mCard.addView(B2.t(ctx, "مفيش مسائل مقارنة معتمدة بعد", 12f, 0xFFC9A227.toInt(), bold = true))
+            mCard.addView(B2.t(ctx, "مفيش مسائل مقارنة معتمدة بعد", 12f, B2.GOLD_INK, bold = true))
             mCard.addView(B2.t(ctx, "الجدول جاهز بأربعة أعمدة: " + madhhabs.joinToString(" · ") + ". كل صف بيتقرا من مدخل معتمد وسومه فيها اسم المذهب.", 11f, B2.MUTED).apply {
                 setPadding(0, B2.dp(ctx, 4), 0, 0)
             })
-            mCard.addView(B2.t(ctx, "المحتوى لسه مش موثّق", 11f, 0xFFC9A227.toInt(), bold = true).apply { setPadding(0, B2.dp(ctx, 4), 0, 0) })
+            mCard.addView(B2.t(ctx, "المحتوى لسه مش موثّق", 11f, B2.GOLD_INK, bold = true).apply { setPadding(0, B2.dp(ctx, 4), 0, 0) })
         } else {
             PK.tableHead(ctx, mCard, listOf("المسألة") + madhhabs)
             for (e in rows) {

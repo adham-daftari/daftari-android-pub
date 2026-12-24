@@ -130,7 +130,7 @@ class PrayKids : Fragment() {
         col.addView(B2.section(ctx, "اللي محتاج محتوى"))
         val mCard = B2.card(ctx, 12, 12, 14)
         col.addView(mCard)
-        mCard.addView(B2.t(ctx, "قصص موثّقة وأناشيد", 13f, 0xFFC9A227.toInt(), bold = true))
+        mCard.addView(B2.t(ctx, "قصص موثّقة وأناشيد", 13f, B2.GOLD_INK, bold = true))
         mCard.addView(B2.t(ctx, "القصص محتاجة مصدرًا (سند/كتاب)، والأناشيد محتاجة ملف صوتي بترخيص. ما كتبتش قصصًا من عندي ولا حمّلت صوتًا.", 11f, B2.MUTED).apply {
             setPadding(0, B2.dp(ctx, 4), 0, 0)
         })

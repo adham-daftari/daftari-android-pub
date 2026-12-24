@@ -70,7 +70,7 @@ class PrayLevels : Fragment() {
         val vCard = B2.card(ctx, 12, 12, 14)
         col.addView(vCard)
         if (core == 0) {
-            vCard.addView(B2.t(ctx, "مفيش ولا وحدة بمستوى «أساسي»", 13f, 0xFFC9A227.toInt(), bold = true))
+            vCard.addView(B2.t(ctx, "مفيش ولا وحدة بمستوى «أساسي»", 13f, B2.GOLD_INK, bold = true))
             vCard.addView(B2.t(ctx, "المستوى التالت (أساسي) مش مستخدم في البيانات. الكود بيدعمه، والبيانات فيها core فعلًا — راجع الأرقام فوق. لو صفر، يبقى كل شيء بيتعامل كـ«شائع/متقدم» والمستوى التالت مش ظاهر للمستخدم.", 11f, B2.MUTED))
         } else {
             vCard.addView(B2.t(ctx, "المستويات التلاتة مستخدمة في البيانات", 13f, B2.INK, bold = true))

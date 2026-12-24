@@ -117,7 +117,7 @@ class PrayWomenMode : Fragment() {
         })
         val km = ctx.getSystemService(KeyguardManager::class.java)
         if (km == null || !km.isDeviceSecure) {
-            card.addView(B2.t(ctx, "جهازك بلا قفل شاشة — فعّل قفل من إعدادات الهاتف، وإلا الخصوصية دي على ضمانة إن الجهاز في إيدك.", 10.5f, 0xFFC9A227.toInt(), center = true).apply {
+            card.addView(B2.t(ctx, "جهازك بلا قفل شاشة — فعّل قفل من إعدادات الهاتف، وإلا الخصوصية دي على ضمانة إن الجهاز في إيدك.", 10.5f, B2.GOLD_INK, center = true).apply {
                 setPadding(0, B2.dp(ctx, 8), 0, 0)
             })
         }
@@ -235,11 +235,11 @@ class PrayWomenMode : Fragment() {
         col.addView(B2.section(ctx, "الأحكام"))
         val rCard = B2.card(ctx, 12, 12, 14)
         col.addView(rCard)
-        rCard.addView(B2.t(ctx, "محتاج مصدر", 13f, 0xFFC9A227.toInt(), bold = true))
+        rCard.addView(B2.t(ctx, "محتاج مصدر", 13f, B2.GOLD_INK, bold = true))
         rCard.addView(B2.t(ctx, "أحكام الحيض والصلاة والصيام مسائل شرعية محتاجة مصدرًا معتمدًا (كتاب فقه أو فتوى مجمع). الشاشة ما بتكتبش حكمًا من عندها، وما بتفتيش.", 11f, B2.MUTED).apply {
             setPadding(0, B2.dp(ctx, 4), 0, 0)
         })
-        rCard.addView(B2.t(ctx, "المحتوى لسه مش موثّق", 11f, 0xFFC9A227.toInt(), bold = true).apply {
+        rCard.addView(B2.t(ctx, "المحتوى لسه مش موثّق", 11f, B2.GOLD_INK, bold = true).apply {
             setPadding(0, B2.dp(ctx, 4), 0, 0)
         })
 

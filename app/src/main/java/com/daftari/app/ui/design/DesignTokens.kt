@@ -23,6 +23,9 @@ object DesignTokens {
     @ColorInt val GOLD = 0xFFC9A227.toInt()
     @ColorInt val GOLD2 = 0xFFC9A227.toInt()
     @ColorInt val GOLD_DIM = 0xFF8D6A18.toInt()
+    /** ٢٤ ديسمبر ٢٠٢٦ — **ذهبي-نص على الورق.** الذهبي نفسه على الكريمي ٢٫١٥:١، وGOLD_DIM
+     *  ٤٫٤٣ (تحت ٤٫٥). ده ٦٫٣٥ على الكريمي · ٧٫٠٣ على CARD · ٤٫٧١ على الشريحة. */
+    @ColorInt val GOLD_INK = 0xFF6E5410.toInt()
     @ColorInt val INK = 0xFF1B2436.toInt()
     @ColorInt val INK2 = 0xFF4A5570.toInt()
     @ColorInt val MUTED = 0xFFA8B0C4.toInt()

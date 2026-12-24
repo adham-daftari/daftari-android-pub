@@ -97,11 +97,11 @@ class DhikrItikaf : Fragment() {
         col.addView(B2.section(ctx, "اللي محتاج مصدر"))
         val mCard = B2.card(ctx, 12, 12, 14)
         col.addView(mCard)
-        mCard.addView(B2.t(ctx, "محتاج مصدر", 13f, 0xFFC9A227.toInt(), bold = true))
+        mCard.addView(B2.t(ctx, "محتاج مصدر", 13f, B2.GOLD_INK, bold = true))
         mCard.addView(B2.t(ctx, "فضائل الليالي وأدعية الاعتكاف وأحكامه (شروطه، ما يبطل به) مسائل شرعية محتاجة مصدرًا معتمدًا. الشاشة بتتتبّع أفعالك، مش بتكتب برنامجًا شرعيًا من عندها.", 11f, B2.MUTED).apply {
             setPadding(0, B2.dp(ctx, 4), 0, 0)
         })
-        mCard.addView(B2.t(ctx, "المحتوى لسه مش موثّق", 11f, 0xFFC9A227.toInt(), bold = true).apply { setPadding(0, B2.dp(ctx, 4), 0, 0) })
+        mCard.addView(B2.t(ctx, "المحتوى لسه مش موثّق", 11f, B2.GOLD_INK, bold = true).apply { setPadding(0, B2.dp(ctx, 4), 0, 0) })
 
         col.addView(B2.note(ctx, "الليالي بالتقويم الهجري على جهازك (أم القرى + تصحيح الهلال). التتبّع محلي، ومفيش أي عدد أو صيغة مكتوبة في الكود."))
     }

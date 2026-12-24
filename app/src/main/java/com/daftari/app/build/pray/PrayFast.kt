@@ -78,7 +78,7 @@ class PrayFast : Fragment() {
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             })
         } else {
-            card.addView(B2.t(ctx, "تعذّر حساب أوقات اليوم — راجع إعدادات المدينة", 12f, 0xFFC9A227.toInt()))
+            card.addView(B2.t(ctx, "تعذّر حساب أوقات اليوم — راجع إعدادات المدينة", 12f, B2.GOLD_INK))
         }
 
         col.addView(B2.section(ctx, "سجل اليوم"))

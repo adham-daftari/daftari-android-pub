@@ -107,11 +107,11 @@ class DhikrTravel : Fragment() {
         col.addView(B2.section(ctx, "أحكام القصر والجمع"))
         val rCard = B2.card(ctx, 12, 12, 14)
         col.addView(rCard)
-        rCard.addView(B2.t(ctx, "محتاج مصدر", 13f, 0xFFC9A227.toInt(), bold = true))
+        rCard.addView(B2.t(ctx, "محتاج مصدر", 13f, B2.GOLD_INK, bold = true))
         rCard.addView(B2.t(ctx, "شروط القصر والجمع (مسافة السفر، مدة الإقامة، الجمع تقديمًا وتأخيرًا) مسائل شرعية بشرطها. الشاشة ما بتفتيش فيها، وما بتكتبش حكمًا من عندها.", 11f, B2.MUTED).apply {
             setPadding(0, B2.dp(ctx, 4), 0, 0)
         })
-        rCard.addView(B2.t(ctx, "المحتوى لسه مش موثّق", 11f, 0xFFC9A227.toInt(), bold = true).apply { setPadding(0, B2.dp(ctx, 4), 0, 0) })
+        rCard.addView(B2.t(ctx, "المحتوى لسه مش موثّق", 11f, B2.GOLD_INK, bold = true).apply { setPadding(0, B2.dp(ctx, 4), 0, 0) })
 
         col.addView(B2.note(ctx, "القبلة والمواقيت محسوبة على الجهاز من إحداثيات المدينة المختارة. الأذكار من الحزمة المعتمدة بمصدرها."))
     }

@@ -103,7 +103,7 @@ class PrayNfcTag : Fragment() {
         col.addView(B2.section(ctx, "اللي لسه ناقص"))
         val pCard = B2.card(ctx, 12, 12, 14)
         col.addView(pCard)
-        pCard.addView(B2.t(ctx, "فتح الشاشة تلقائيًا لسه مش متاح", 13f, 0xFFC9A227.toInt(), bold = true))
+        pCard.addView(B2.t(ctx, "فتح الشاشة تلقائيًا لسه مش متاح", 13f, B2.GOLD_INK, bold = true))
         pCard.addView(B2.t(ctx, "إذن NFC موجود في التطبيق. اللي لسه ناقص إن التطبيق يفتح الشاشة لوحده أول ما تلمّس الوسم — دلوقتي بتفتحها إنت من الباب.", 11f, B2.MUTED).apply {
             setPadding(0, B2.dp(ctx, 4), 0, 0)
         })

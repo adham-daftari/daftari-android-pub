@@ -140,11 +140,11 @@ class PrayEid : Fragment() {
         col.addView(B2.section(ctx, "التكبير وصلاة العيد"))
         val c4 = B2.card(ctx, 12, 12, 14)
         col.addView(c4)
-        c4.addView(B2.t(ctx, "محتاج مصدر", 13f, 0xFFC9A227.toInt(), bold = true))
+        c4.addView(B2.t(ctx, "محتاج مصدر", 13f, B2.GOLD_INK, bold = true))
         c4.addView(B2.t(ctx, "نص التكبير، وعدد التكبيرات في صلاة العيد، وسننها وآدابها — كلها محتاجة مصدرًا معتمدًا. الشاشة ما بتكتبش نصًا دينيًا من عندها.", 11f, B2.MUTED).apply {
             setPadding(0, B2.dp(ctx, 4), 0, 0)
         })
-        c4.addView(B2.t(ctx, "المحتوى لسه مش موثّق", 11f, 0xFFC9A227.toInt(), bold = true).apply { setPadding(0, B2.dp(ctx, 4), 0, 0) })
+        c4.addView(B2.t(ctx, "المحتوى لسه مش موثّق", 11f, B2.GOLD_INK, bold = true).apply { setPadding(0, B2.dp(ctx, 4), 0, 0) })
 
         col.addView(B2.note(ctx, "الحاسبة بتضرب اللي إنت دخلته. موعد العيد محسوب بالتقويم وقد يختلف يوم الرؤية بيوم — العبرة بالإعلان الرسمي."))
     }
