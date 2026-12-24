@@ -29,6 +29,15 @@ class DaftariApp : Application() {
         // ١٤ ديسمبر ٢٠٢٦: كل خطوة في الإقلاع مسجّلة ومعزولة. أي واحدة تفشل، تتكتب في السجل
         // والتطبيق يكمل — بدل ما العملية تموت قبل ما تترسم شاشة، والمستخدم يشوف «بيتوقف».
         try { CrashGuard.install(this) } catch (e: Throwable) { android.util.Log.w("DaftariBoot", "install: ${e.message}") }
+        // ٢٤ ديسمبر ٢٠٢٦ — **الفهرس يتبني من الإقلاع، مش من أول شاشة تطلبه.**
+        // كان بيبدأ من `LibraryFragment` أو `DownloadsCenter` أو القارئ، فأي مسار بيفتح
+        // كتاب على طول (زي `LibBook:<id>`) بيوصل و`boot=NotStarted` — والقارئ يعرض ملف
+        // الكتاب مباشرة بلا تلوين آيات ولا بحث. المقيس في جولة `sharh3`:
+        // `READER_ID: not_indexed … index_built=0 boot=NotStarted`.
+        // `start` نفسه آمن للنداء المتكرر (compareAndSet) وبيشتغل على خيط لوحده،
+        // والفهرس بيتخزن فبعد أول مرة بيفتح فورًا. الفشل بيتسجل ومش بيوقف الإقلاع.
+        try { com.daftari.app.library.LibraryBoot.start(this) }
+        catch (e: Throwable) { android.util.Log.w("DaftariBoot", "library index start: ${e.message}") }
         // استرجاع قاعدة المراجعة من نسخة احتياطية: بتتنقل مكانها هنا، قبل أي حاجة تفتح القاعدة.
         // الكتابة فوق SQLite مفتوح بتخرّبه، فالنقل بيحصل مرة واحدة في أول الإقلاع.
         try { com.daftari.app.ui.misc.BackupZip.applyPendingReviewDb(this) } catch (e: Throwable) { CrashGuard.log(e) }
