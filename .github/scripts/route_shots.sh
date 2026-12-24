@@ -265,17 +265,26 @@ for pr in $LIST; do
   # فيها «بيتم تحميل المواقيت»، وكارت الصلاة مقيس `1827..2043` وهو في حالة التحميل —
   # يعني «أول نظرة» اللي بنقيس عليها مش الحالة اللي المستخدم بيشوفها بعد ثانية.
   # بنستنى النص يختفي (بحد أقصى ١٢ ثانية) قبل اللقطة.
-  for k in 1 2 3 4 5 6; do
+  # ٢٤ ديسمبر ٢٠٢٦ — **بحد أقصى ٣ محاولات.** جولة `homewait` (51519368979) استعملت ٦
+  # محاولات × ٣ إعادات، فالشاشة اتزنقت والـdump النهائي فشل: رجعنا `DUMP_FAIL` على شاشة
+  # كانت بتتسحب عادي قبل كده. الاستنى بقى قصير، والشجرة اللي في إيدنا مش بتترمي.
+  WAIT_XML=""
+  for k in 1 2 3; do
     dump_ui "$OUT/$NAME-wait.xml" || break
     T=$(texts_of "$OUT/$NAME-wait.xml")
     case "$T" in
-      *"بيتم تحميل"*|*"جارٍ التحميل"*|*"استنى لحظة"*) echo "WAIT_LOADING k=$k"; sleep 2; continue;;
+      *"بيتم تحميل"*|*"جارٍ التحميل"*|*"استنى لحظة"*) echo "WAIT_LOADING k=$k"; WAIT_XML="$OUT/$NAME-wait.xml"; sleep 2; continue;;
     esac
-    rm -f "$OUT/$NAME-wait.xml"
+    WAIT_XML="$OUT/$NAME-wait.xml"
     break
   done
   adb exec-out screencap -p > "$OUT/$NAME.png"
   dump_ui "$OUT/$NAME.xml" || true
+  # لو الشجرة النهائية فشلت، بناخد آخر شجرة اتسحبت قبل اللقطة (نفس الشاشة، مفيش لمس بينهم)
+  if [ ! -s "$OUT/$NAME.xml" ] && [ -s "$WAIT_XML" ]; then
+    mv "$WAIT_XML" "$OUT/$NAME.xml"
+    echo "TREE_FROM_WAIT $NAME — الشجرة النهائية فشلت، خدنا آخر واحدة قبل اللقطة"
+  fi
   # ٢٣ ديسمبر ٢٠٢٦ — **التحقق على جهاز لـ`DhikrNightMushaf` محتاج دوس، مش فتح بس.**
   # الشاشة بتتقاس من الشجرة، لكن سطر `DAFTARI_MUSHAF page=` بيتكتب لما المستخدم يدوس
   # «افتح المصحف على الجزء». فبندوس على شريحة الجزء ٢ وبعدها الزر — الإحداثيات من نفس
