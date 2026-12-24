@@ -34,7 +34,7 @@ MIN_RATIO_LARGE = 3.0
 # فنص تباينه ٣٫٠٩ و٤٫٣٥ بيعدّي وهو محتاج ٤٫٥.
 LARGE_PX = 72          # ارتفاع العقدة اللي بنعدّه «نص كبير» (٢٤sp على ٣x)
 INK_MIN_SHARE = 0.005  # أقل نسبة تغطية نعدّها حبر
-MERGE = 80             # ٢٤ ديسمبر ٢٠٢٦ — أي لون قريب من الخلفية بالمسافة دي بيتدمج فيها.
+MERGE = 45             # ٢٤ ديسمبر ٢٠٢٦ — أي لون قريب من الخلفية بالمسافة دي بيتدمج فيها.
                        # من غير الدمج، زوايا الشارة المستديرة بتورّي لون الكارت اللي تحتها
                        # كأنه «حبر»، فحارس التباين يقول ١٫٣٥ على شارة تباينها الحقيقي ٤٫٥.
 BG_MIN_SHARE = 0.20    # الخلفية لازم تغطي ٢٠٪ على الأقل، وإلا المساحة مش نص على خلفية
@@ -152,8 +152,11 @@ def measure(img, b):
     # ٢٤ ديسمبر ٢٠٢٦ — بنقيس **جوه** العقدة، مش على حدودها. حدود العقدة فيها زوايا
     # مستديرة بتورّي اللي تحتها، وحدود/ظل بلون قريب من الخلفية. القياس على الحدود
     # خلّى حارس التباين يقول ١٫٣٥ على شارة تباينها الحقيقي ٤٫٥ (النص جوه، الكريم في الزاوية).
-    iw = max(3, min(w // 4, max(0, w // 2 - 20)))
-    ih = max(3, min(h // 4, max(0, h // 2 - 14)))
+    # ٢٥ ديسمبر ٢٠٢٦ — الحشو النسبي (w//4) على صندوق ٧٨٩px = ١٩٧px من كل جنب، والنص
+    # العربي محاذي لليمين فبيقع كله جوّه الحشو ⇒ «الطهارة» و«كل الكتب» رجعوا «مفيش حبر»
+    # وهُم مرسومين. الحشو بقى ثابت وصغير: يشيل الحدّ والزاوية، وما يقصّش حرف.
+    iw = min(10, max(2, w // 24))
+    ih = min(6, max(2, h // 8))
     if w - 2 * iw >= 8 and h - 2 * ih >= 8:
         b = (b[0] + iw, b[1] + ih, b[2] - iw, b[3] - ih)
     counts = {}
@@ -200,6 +203,9 @@ def measure(img, b):
     return _decide(counts, total)
 
 
+NOINK = ('noink',)
+
+
 def _decide(counts, total):
     if total < 64:
         return None
@@ -232,7 +238,17 @@ def _decide(counts, total):
         if best is None or share > best[1]:
             best = (core, share, None)
     if best is None:
-        return None
+        # ٢٥ ديسمبر ٢٥٢٦ — **«مفيش حبر» حقيقة تصنيفية، مش قياس.** لو الصندوق مفيهوش
+        # ولا لون بعيد عن خلفيته (مسافة ≥ ٦٠) ولو بنسبة ٠٫٠٥٪، يبقى النص مكتوب في
+        # الشجرة ومش مرسوم على الشاشة — عيب، مش «عنصر مش مقيس».
+        # المقيس: ١٩ شارة «محتاج مصدر» ارتفاعها ٨px وصندوقها لون واحد (تغطية ١٠٠٪).
+        for cnt, ssum, lo, hi in items[1:]:
+            if cnt / float(total) < 0.0005:
+                continue
+            c = tuple(v // cnt for v in ssum)
+            if sum(abs(c[i] - bgc[i]) for i in range(3)) >= 45:
+                return None  # فيه حبر، بس مش قادرين نفصله — «مش مقيس»
+        return NOINK
     inkc, _share, _ = best
     snap = _snap(inkc, bgc)
     if snap:
@@ -251,6 +267,7 @@ def scan(xml_path, png_path):
         return out
     skipped = 0
     unmeasured = []
+    noink = []
     for n in root.iter():
         if (n.get('package') or '') not in ('', 'com.daftari.app'):
             continue
@@ -272,6 +289,10 @@ def scan(xml_path, png_path):
             skipped += 1
             continue
         m = measure(img, b)
+        if m == NOINK:
+            # نص في الشجرة ومش مرسوم في لقطته: الصندوق لون واحد، مفيش حدّ حرف واحد.
+            noink.append((t[:40], b))
+            continue
         if not m:
             # ٢٥ ديسمبر ٢٠٢٦ — **عنصر نصي مفيش له قياس = مش «نضيف»، ده أعمى.**
             # `measure` بترجّع None لما تلاقي بكسل واحد سايد؛ وكانت النتيجة إن العنصر
@@ -289,7 +310,14 @@ def scan(xml_path, png_path):
     if unmeasured:
         for t, b in unmeasured:
             print('  TEXT_CONTRAST_UNMEASURED %s bounds=%s' % (t, b))
+    if noink:
+        for t, b in noink:
+            print('  TEXT_CONTRAST_NO_INK %s bounds=%s' % (t, b))
+        # نفس شكل صف المخالفة (النسبة ٠) عشان البوابة تفشل زي أي نص تحت الحد.
+        for t, b in noink:
+            out.append((t, 0.0, MIN_RATIO, ('—', '—', '—'), ('—', '—', '—'), b))
     scan.unmeasured = getattr(scan, 'unmeasured', 0) + len(unmeasured)
+    scan.noink = getattr(scan, 'noink', 0) + len(noink)
     return out
 
 
