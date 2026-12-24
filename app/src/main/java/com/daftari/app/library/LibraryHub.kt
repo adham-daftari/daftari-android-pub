@@ -421,6 +421,20 @@ class LibScreenFragment : Fragment() {
                 if (r == null) { set(listOf(LibRow(1, "لا يوجد حديث بهذا الرقم في هذه البيانات (قد يكون من المستبعد لخلوّه أو تلفه)."), LibRow(1, LibNote.HADITH))); return true }
                 set(listOf(hadithHead(book, n), LibRow(1, r.first.name), LibRow(4, r.second)) + listOfNotNull(gradeRow(r.first.file, n)) + listOf(LibRow(5, ""), LibRow(1, LibNote.HADITH)))
             }
+            // ٢٤ ديسمبر ٢٠٢٦ — **«تمارين» و«العادات» كانوا مسجّلين في `Routes.labels`
+            // ومفيش فرع ليهم في `when (mode)`، فالمسار بيفتح عنوان وفراغ.** المسار اللي
+            // المستخدم بيشوفه لازم يوصّل لمحتواه، أو يقول له ليه مفيش محتوى.
+            "exercises", "habits" -> {
+                val cat = if (mode == "exercises") "exercise" else "habit"
+                val rows = mutableListOf<LibRow>()
+                rows.addAll(userRows(cat))
+                if (rows.isEmpty()) {
+                    rows.add(LibRow(1, if (mode == "exercises")
+                        "لسه مفيش تمارين أضفتها. التمارين اللي بتكتبها بنفسك بتظهر هنا."
+                    else "لسه مفيش عادات أضفتها. العادات اللي بتتابعها بنفسك بتظهر هنا."))
+                }
+                set(rows)
+            }
             "bookmarks" -> {
                 val rows = mutableListOf<LibRow>()
                 prefs.libBookmarks().sorted().forEach { k ->

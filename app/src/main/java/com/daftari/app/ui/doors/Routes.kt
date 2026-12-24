@@ -549,7 +549,27 @@ object Routes {
         // `open` جسمها تعبير، فقيمة آخر تعبير هي اللي بترجع. أول ما `if (Books:)` كانت
         // statement مستقل، نتيجتها كانت بتترمي والـ `when` اللي بعدها بترجّع null،
         // فالمسار يفتح «مش لاقيين القسم ده» — حصل فعلًا مع `BooksN:1` و`QpcPage:3`.
-        if (id.startsWith("Lib:")) com.daftari.app.library.LibScreenFragment.make(id.removePrefix("Lib:"))
+        // ٢٤ ديسمبر ٢٠٢٦ — **الاستعلام في المسار لازم يتفكّك.** `Lib:hd_secs?q=bukhari`
+        // كان بيوصل كـ`mode = "hd_secs?q=bukhari"` (مفيش فرع ليه) → عنوان وفراغ. المسارات
+        // السبعة اللي المراجع لقاها فاضية كلها من الباب ده.
+        if (id.startsWith("Lib:")) {
+            val rest = id.removePrefix("Lib:")
+            val qm = rest.indexOf('?')
+            val mode = if (qm >= 0) rest.substring(0, qm) else rest
+            var q = ""
+            var a = 0
+            if (qm >= 0) {
+                for (kv in rest.substring(qm + 1).split('&')) {
+                    val eq = kv.indexOf('=')
+                    if (eq <= 0) continue
+                    val k = kv.substring(0, eq)
+                    val v = kv.substring(eq + 1)
+                    if (k == "q") q = v
+                    if (k == "a") a = v.toIntOrNull() ?: 0
+                }
+            }
+            com.daftari.app.library.LibScreenFragment.make(mode, a, q)
+        }
         // ٢٠ ديسمبر ٢٠٢٦ — هوكس مسارات لمسار القارئ، عشان الفحص يوصله من غير دوس أعمى:
         // Books:<اسم التصنيف> · LibBook:<bookId>[:<رقم السجل>]
         else if (id.startsWith("Books:")) com.daftari.app.library.BooksListScreen.make(id.removePrefix("Books:"))
