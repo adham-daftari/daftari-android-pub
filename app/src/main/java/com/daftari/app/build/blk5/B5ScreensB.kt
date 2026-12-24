@@ -178,7 +178,7 @@ object S35 {
             background = roundRect(dp(ctx, 14f).toFloat(), CREAM)
             setPadding(dp(ctx, 12f), dp(ctx, 10f), dp(ctx, 12f), dp(ctx, 10f))
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(ctx, 8f) }
-            addView(tv(ctx, "‹", 18f, GOLD))
+            addView(tv(ctx, "‹", 18f, GOLD_INK))
             addView(iconCircle(ctx, icon, 38).apply {
                 layoutParams = LinearLayout.LayoutParams(dp(ctx, 38f), dp(ctx, 38f)).apply { marginStart = dp(ctx, 8f) }
             })
@@ -258,7 +258,7 @@ object S36 {
                 background = roundRect(dp(ctx, 14f).toFloat(), CREAM)
                 setPadding(dp(ctx, 12f), dp(ctx, 10f), dp(ctx, 12f), dp(ctx, 10f))
                 layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(ctx, 8f) }
-                addView(tv(ctx, "‹", 18f, GOLD))
+                addView(tv(ctx, "‹", 18f, GOLD_INK))
                 addView(iconCircle(ctx, icon, 40, false).apply {
                     layoutParams = LinearLayout.LayoutParams(dp(ctx, 40f), dp(ctx, 40f)).apply { marginStart = dp(ctx, 8f) }
                 })
@@ -355,7 +355,7 @@ object S38 {
             addView(tv(ctx, "سورة البقرة · آية الكرسي · عدد الآيات", 12f, MUTED_ON_CREAM).apply {
                 typeface = cairo(ctx); gravity = Gravity.RIGHT; setPadding(0, dp(ctx, 10f), 0, 0)
             })
-            addView(tv(ctx, "اسحب لليمين للبطاقة التالية ‹", 12f, GOLD).apply {
+            addView(tv(ctx, "اسحب لليمين للبطاقة التالية ‹", 12f, GOLD_INK).apply {
                 typeface = cairo(ctx); gravity = Gravity.CENTER; setPadding(0, dp(ctx, 12f), 0, 0)
             })
         })

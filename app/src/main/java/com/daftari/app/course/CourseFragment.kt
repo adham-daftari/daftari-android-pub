@@ -26,7 +26,11 @@ class CourseFragment : Fragment() {
         setPadding(0, 6, 0, 6)
     }
     private fun btn(t: String, f: () -> Unit) = com.google.android.material.button.MaterialButton(requireContext(), null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-        text = t; setOnClickListener { try { f() } catch (e: Throwable) { CrashGuard.log(e); Toast.makeText(requireContext(), "تعذّر فتح الدرس", Toast.LENGTH_SHORT).show() } }
+        text = t
+        // ٢٤ ديسمبر ٢٠٢٦ — الزر بياخد `colorPrimary` من الثيم = الذهبي، على كارت كريمي
+        // = ٢٫١٥:١. النص الذهبي على الورق هو `GOLD_INK` (٦٫٣٥:١).
+        setTextColor(com.daftari.app.ui.design.DesignTokens.GOLD_INK)
+        setOnClickListener { try { f() } catch (e: Throwable) { CrashGuard.log(e); Toast.makeText(requireContext(), "تعذّر فتح الدرس", Toast.LENGTH_SHORT).show() } }
     }
     private fun card() = LinearLayout(requireContext()).apply {
         orientation = LinearLayout.VERTICAL; setPadding(28, 22, 28, 22); background = resources.getDrawable(R.drawable.bg_card, null)

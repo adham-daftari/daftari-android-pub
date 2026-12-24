@@ -34,6 +34,8 @@ object B5 {
     val NAVY = com.daftari.app.ui.design.DesignTokens.BG          // خلفية الشاشة
     val CREAM = com.daftari.app.ui.design.DesignTokens.CREAM         // الكروت
     val GOLD = com.daftari.app.ui.design.DesignTokens.GOLD          // الذهبي
+    /** ذهبي-نص على الورق (٦٫٣٥:١ على الكريمي) — الذهبي نفسه ٢٫١٥:١، مش يصلح نص. */
+    val GOLD_INK = com.daftari.app.ui.design.DesignTokens.GOLD_INK
     val BLUE = com.daftari.app.ui.design.DesignTokens.LAPIS          // الأزرق
 
     /** كحلي أفتح بدرجة واحدة: أرضية الحقول والتابات على الخلفية */
@@ -423,7 +425,7 @@ object B5 {
             })
             if (trailingChevron) {
                 val ch = TextView(c).apply {
-                    text = "‹"; textSize = 18f; setTextColor(GOLD); gravity = Gravity.CENTER
+                    text = "‹"; textSize = 18f; setTextColor(GOLD_INK); gravity = Gravity.CENTER
                     layoutParams = LinearLayout.LayoutParams(dp(c, 22f), -2)
                 }
                 addView(ch)
@@ -450,7 +452,7 @@ object B5 {
                 addView(trailing)
             }
             if (chevron) addView(TextView(c).apply {
-                text = "‹"; textSize = 20f; setTextColor(GOLD)
+                text = "‹"; textSize = 20f; setTextColor(GOLD_INK)
                 layoutParams = LinearLayout.LayoutParams(dp(c, 18f), -2)
             })
             if (leading != null) {
