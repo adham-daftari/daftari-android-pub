@@ -34,13 +34,32 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      # علامة الجولة: فاضية = البناء كان أخضر · غير كده = أسماء الحوارس الحمرا.
+      red_guard: ${{ steps.gate.outputs.red_guard }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build must be green
+      # ٢٤ ديسمبر ٢٠٢٦ — **فصل «متعرفش تشحن» عن «متعرفش تبص»** (قرار الوالد).
+      # حارس أحمر = مفيش شحن، بس البص مسموح: قبل الفصل ده، حارس واحد عطلان كان بيقفل
+      # كل جولات اللقطات، وإحنا مش قادرين نشوف شاشة واحدة.
+      # الأمان في العلامة: اسم الحارس الأحمر بيتكتب في **اسم الـartifact** وفي
+      # عمود `built_on_red_guard` في `coverage-register.csv` — يعني العلامة تفضل مع
+      # اللقطات نفسها. واللقطة على بناء أحمر **«شافها بعينه» مش «متحقق»**.
+      - name: Build gate (green, or red and labelled)
+        id: gate
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 .github/scripts/require_green_build.py
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/require_green_build.py --allow-red | tee /tmp/gate.txt
+          RED=$(grep -o 'red_guard=[^ ]*' /tmp/gate.txt | head -1 | cut -d= -f2 || true)
+          echo "red_guard=$RED" >> "$GITHUB_OUTPUT"
+          if [ -n "$RED" ]; then
+            echo "GATE=RED_LABELLED red_guard=$RED — اللقطات دي شافها بعينه مش متحققة"
+          else
+            echo "GATE=GREEN"
+          fi
 
       # ٢٣ ديسمبر ٢٠٢٦ — **الحارس اللي بيقول فشل وهو ناجح أسوأ من مفيش حارس.** الرن
       # ٥١٣٧٦٩٠٥٨٥٣ طلّع الأربع شوارد `failure` بـ`SHARD_INCOMPLETE missing=124` وكل
@@ -149,6 +168,9 @@ jobs:
   shots:
     needs: build
     runs-on: ubuntu-latest
+    env:
+      # ٢٤ ديسمبر ٢٠٢٦ — العلامة بتوصل للـCSV من البيئة، مش من رسالة شات.
+      RED_GUARD: ${{ needs.build.outputs.red_guard }}
     # ٢١ ديسمبر ٢٠٢٦ — ٤ إيموليتورز متوازية: كل جزء بياخد مساراته (i % 4 == shard).
     # ٤٩٣ مسار على إموليتور واحد ≈ ٤–٥ ساعات؛ على ٤ ≈ ساعة. الترتيب محفوظ للتجميع.
     strategy:
@@ -228,7 +250,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: route-shots-${{ inputs.tag }}-${{ matrix.shard }}
+          name: route-shots-${{ inputs.tag }}-${{ matrix.shard }}${{ needs.build.outputs.red_guard != '' && format('-red-{0}', needs.build.outputs.red_guard) || '' }}
           path: |
             route-shots/*.png
             route-shots/*.xml
@@ -245,4 +267,4 @@ jobs:
         if: always()
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: bash .github/scripts/publish_shots.sh route-shots "route-shots-${{ inputs.tag }}-${{ matrix.shard }}"
+        run: bash .github/scripts/publish_shots.sh route-shots "route-shots-${{ inputs.tag }}-${{ matrix.shard }}${{ needs.build.outputs.red_guard != '' && format('-red-{0}', needs.build.outputs.red_guard) || '' }}"

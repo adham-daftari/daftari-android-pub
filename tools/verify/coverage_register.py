@@ -13,7 +13,13 @@
   `DesignTokens` → `new`؛ لو بيستخدم `Tokens.`/`AppColors`/ألوان مكتوبة → `old`؛ غير كده `unknown`.
   ده تصنيف آلي ومكتوب في `notes` إنه من الكود.
 """
-import csv, os, re, sys
+import csv
+import os
+import re
+import sys
+
+# ٢٤ ديسمبر ٢٠٢٦ — علامة الجولة على SHA أحمر (فاضية = البناء كان أخضر).
+RED_GUARD = (os.environ.get('RED_GUARD') or '').strip()
 
 
 def routes_map(path='app/src/main/java/com/daftari/app/ui/doors/Routes.kt'):
@@ -108,7 +114,10 @@ def merge(dirs):
     ok = sum(1 for r in seen.values() if shot_of(r) == 'ok')
     fail = sum(1 for r in seen.values() if shot_of(r) != 'ok')
     missing = [k for k in allr if k not in seen]
+    guards = sorted({(r.get('built_on_red_guard') or '').strip() for r in seen.values()} - {''})
     print('COVERAGE_SHOTS routes=%d ok=%d fail=%d missing=%d' % (len(allr), ok, fail, len(missing)))
+    if guards:
+        print('COVERAGE_SHOTS_RED_GUARD %s — اللقطات دي «شافها بعينه» على بناء أحمر، مش «متحقق».' % ','.join(guards))
     if missing:
         print('COVERAGE_MISSING ' + ' '.join(missing[:20]) + (' ...' if len(missing) > 20 else ''))
     return 0
@@ -204,7 +213,7 @@ def main(argv):
         # ٢٤ ديسمبر ٢٠٢٦ — عمود `shot` بقرار الوالد: لقطة فشلت = fail وماتتحسبش متحققة.
         # `ok` معناها الشاشة اتقاست **و** ليها صورة؛ أي حاجة تانية fail.
         shot = 'ok' if (status == 'ok' and has_shot) else 'fail'
-        rows.append([rid, f, status, shot, note])
+        rows.append([rid, f, status, shot, note, RED_GUARD])
         if status == 'ok': n_ok += 1
         elif status == 'empty': n_empty += 1
         elif status == 'needs-data': n_need += 1
@@ -212,7 +221,10 @@ def main(argv):
 
     with open(csv_path, 'w', encoding='utf-8', newline='') as fh:
         w = csv.writer(fh)
-        w.writerow(['route', 'file', 'status', 'shot', 'note'])
+        # ٢٤ ديسمبر ٢٠٢٦ — عمود العلامة: الجولة اللي بتشتغل على SHA فيه حارس أحمر
+        # لازم اللقطات تفضل معلّمة معاها، مش في رسالة شات حد يفتكرها.
+        # «شافها بعينه» ≠ «متحقق»: العلامة دي بتقول إن البناء اللي اتجرّب عليه كان أحمر.
+        w.writerow(['route', 'file', 'status', 'shot', 'note', 'built_on_red_guard'])
         w.writerows(rows)
     print('COVERAGE routes=%d ok=%d empty=%d error=%d needs-data=%d'
           % (len(rows), n_ok, n_empty, n_error, n_need))
