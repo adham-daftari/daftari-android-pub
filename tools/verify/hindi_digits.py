@@ -28,6 +28,11 @@ HINDI_RE = re.compile('[%s]' % HINDI)
 HIJRI_RE = re.compile(r'[%s]{2,4}\s*هـ' % HINDI)
 # آيات: علامة ﴿N﴾
 AYAH_RE = re.compile(r'﴿[%s]+﴾' % HINDI)
+# ٢٤ ديسمبر ٢٠٢٦ — **الاستثناء الهيكلي الوحيد: رقم آية بعلامة نهاية الآية `U+06DD`.**
+# كان فيه تعليق `digits-ok` فوق دالة تولّد الأرقام الهندية، وحد قراه يحسبه تصريحًا.
+# القاعدة الجديدة: الحارس بيقيس الاستثناء من **النص نفسه** — رقم بعلامة الآية يعدّي،
+# ونفس الرقم بلا العلامة مخالفة. مفيش كلمة سحرية تترخّص.
+AYAH_MARK_RE = re.compile('\u06DD[%s]+' % HINDI)
 # ملفات/شاشات المصحف — مستثناة
 QURAN_HINTS = ('quran', 'mushaf', 'sura', 'tafsir', 'tadabbur', 'ayah', 'qpc')
 
@@ -35,6 +40,7 @@ QURAN_HINTS = ('quran', 'mushaf', 'sura', 'tafsir', 'tadabbur', 'ayah', 'qpc')
 def clean(t):
     """يشيل الأجزاء المستثناة ويرجّع الباقي."""
     t = AYAH_RE.sub(' ', t)
+    t = AYAH_MARK_RE.sub(' ', t)
     t = HIJRI_RE.sub(' ', t)
     return t
 
@@ -101,10 +107,17 @@ def selftest():
         '<hierarchy><node text="ابن قيم الجوزية (ت ٧٥١هـ)"/></hierarchy>')
     open(os.path.join(d, 'OkLatin.xml'), 'w', encoding='utf-8').write(
         '<hierarchy><node text="الآية 119"/></hierarchy>')
+    # ٢٤ ديسمبر ٢٠٢٦ — الحالتان اللي بيقيسهم الاستثناء الهيكلي: رقم بعلامة الآية يعدّي،
+    # ونفس الرقم بلا العلامة يحمر.
+    open(os.path.join(d, 'OkAyahMark.xml'), 'w', encoding='utf-8').write(
+        '<hierarchy><node text="أُخرى\u06DD٨"/></hierarchy>')
+    open(os.path.join(d, 'BadNoMark.xml'), 'w', encoding='utf-8').write(
+        '<hierarchy><node text="أُخرى ٨"/></hierarchy>')
     hits = scan_xml(d)
-    ok = len(hits) == 1 and hits[0][0] == 'Bad'
-    print('HINDI_DIGITS_SELFTEST=%s (مخالف=%d · آية وهجري ولاتيني عدّوا)'
-          % ('OK' if ok else 'FAIL', len(hits)))
+    got = sorted(h[0] for h in hits)
+    ok = got == ['Bad', 'BadNoMark']
+    print('HINDI_DIGITS_SELFTEST=%s (مخالف=%d: %s · آية بعلامة وهجري ولاتيني عدّوا)'
+          % ('OK' if ok else 'FAIL', len(hits), ','.join(got)))
     return 0 if ok else 1
 
 
