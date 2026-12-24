@@ -1,0 +1,11 @@
+VERDICT SabhaFragment ok TEXTS=[السبحة | سبحان الله وبحمده | 33 | 99 | 100 | حر | 34 | اختر ذكرًا من الحزمة الموثقة | اهتزاز عند كل تسبيحة | 0]
+VERDICT LibraryFragment ok TEXTS=[المكتبة الإسلامية | تصنيفات المكتبة | عن الكتب | الكتب من ويكي مصدر: ⁦https://ar.wikisource.org⁩ — رخصة ⁦CC BY-SA 4.0⁩، والتغييرات مذكورة في بيانات كل كتاب.&#10;الكتب من الشاملة: ⁦https://shamela.ws⁩ — شروط الموقع تحفظ الحقوق لأصحابها ولا تمنح إعادة استخدام؛ الاستعمال شخصي.&#10;التفاصيل | ابحث في الأحاديث | الرئيسية | المصحف | الأذكار | السبحة | المزيد]
+COVERAGE routes=2 ok=2 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=2 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=2 LAYOUT_FILES=0
+TAB_ACTIVE checked=2 gold=2 lapis=0 other=0 skipped=0
+TEXT_CONTRAST screens=2 measured=2 violations=1
+  TEXT_CONTRAST_LOW SabhaFragment              تصفير عدّاد اليوم              ratio=2.50 < 4.5 bg=(38, 45, 61) ink=(108, 105, 90)
+TAB_OVERLAP screens=2 measured=2 blind=0 violations=0
+TAB_OVERLAP_GATE=OK
+TASHKEEL screens=2 violations=0
