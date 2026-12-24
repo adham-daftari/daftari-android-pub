@@ -38,6 +38,13 @@ PENDING = {
 UNRESOLVED_OK = {
     "app/src/main/java/com/daftari/app/ui/misc/PrefsDump.kt":
         "بيدوّر على كل ملفات التفضيلات وقت التشغيل بقصد — اسم الملف مش ثابت",
+    # ٢٤ ديسمبر ٢٠٢٦ — **المرآة كانت بتفشل على الملفين دول والحارس في Gradle بيعدّيهم**،
+    # لأن الاستثناءين مكتوبين في `sync-classification-guard.gradle` بس. مرآة بتقول أحمر
+    # وحارس بيقول أخضر = المرآة مش مرآة. الاستثناءين هنا بنفس السبب المكتوب هناك.
+    "app/src/main/java/com/daftari/app/build/sys/Sys37.kt":
+        "اسم معرّف محليًا (متغيّر حلقة) — الحارس مش بيقرا النطاق؛ وبيلف على FILES كلها بقصد (نسخ احتياطي)",
+    "app/src/main/java/com/daftari/app/build/sys/Sys84.kt":
+        'اسم معرّف محليًا (val p = spec.split("|")) — الحارس مش بيقرا النطاق؛ وبيقرا مفتاح بصيغة "ملف|مفتاح" بقصد (استعادة إعدادات)',
 }
 
 SP_ANY = re.compile(r'getSharedPreferences\(\s*([A-Za-z_][A-Za-z0-9_]*|"[^"]*")')

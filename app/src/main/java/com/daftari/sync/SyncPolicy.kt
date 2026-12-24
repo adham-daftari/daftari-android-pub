@@ -219,6 +219,30 @@ object SyncPolicy {
                 "nahyIstiwa", "nahyAsr", "hifz_rem", "morningRem", "eveningRem", "kanzReminderMin"
             )
         ),
+        // ٢٤ ديسمبر ٢٠٢٦ — الحارس (`verifySyncClassificationGuard`) رصد الملفين دول **جديدين
+        // وغير مصنَّفين** على `8351ab9`. الحارس كان صح: أي ملف تفضيلات مش مصنَّف بيتحجب من
+        // النسخة الاحتياطية بصمت. التصنيف تحت، ومكتوب سببه.
+        DataType(
+            id = "prefs:adhan_guard",
+            label = "سجل حراسة الأذان: هل المنبّه ضرب، وهل الصوت اشتغل، والتعويضات",
+            store = "SharedPreferences · adhan_guard · log_v1",
+            level = SyncLevel.LOCAL_ONLY,
+            granularity = "صف لكل أذان في اليوم بمفتاح `yyyy-MM-dd|الصلاة`",
+            reason = "ده سجل **الجهاز ده**: «المنبّه ضرب» و«الصوت اشتغل» معناهم صوت الجهاز اللي في " +
+                "إيد المستخدم، مش حقيقة مشتركة. ومزامنته **بتضرّ**: لو جهاز قال «اتشغّل»، التاني " +
+                "هيصدّق إن أذانه اشتغل ومش هيعوّضه — والمستخدم يفوّت الصلاة وهو مطمَّن.",
+            keys = listOf("log_v1")
+        ),
+        DataType(
+            id = "prefs:home_widgets",
+            label = "وحدات الشاشة الرئيسية: أنواعها وترتيبها وحجم كل وحدة",
+            store = "SharedPreferences · daftari_home_widgets · list_v1",
+            level = SyncLevel.LOCAL_ONLY,
+            granularity = "مصفوفة [{id, span}] بالترتيب",
+            reason = "ترتيب شبكة بيتعلق بعرض الشاشة: وحدة بعمودين مناسبة للموبايل ومش مناسبة لعمود " +
+                "واحد على التابلت. نفس سبب `prefs:look` — إعداد جهاز مش بيانات.",
+            keys = listOf("list_v1")
+        ),
         DataType(
             id = "prefs:runtime",
             label = "حالة تشغيل مؤقتة: الترحيب، الحوارات، الشاشة المطلوب فتحها، عرض بطاقة الختمة",
