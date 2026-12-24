@@ -62,6 +62,8 @@ object Sys {
     val CHEV = 0xFF8E96AA.toInt()
     // ٢٤ ديسمبر ٢٠٢٦ — كان GOLD_DIM (٤٫٤٣:١ على الكريمي، تحت ٤٫٥). النص الذهبي على الورق بقى GOLD_INK.
     val GOLD_TXT = DesignTokens.GOLD_INK
+    /** ذهبي-نص على الورق — نفس GOLD_TXT، الاسم ده للاستخدام جوه `Sys` نفسه. */
+    val GOLD_INK = DesignTokens.GOLD_INK
 
     private fun goldA(alpha: Int) = Color.argb(alpha, 201, 162, 39)
 
