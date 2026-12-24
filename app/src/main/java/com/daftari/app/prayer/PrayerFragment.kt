@@ -38,6 +38,8 @@ class PrayerFragment : Fragment() {
     private val ticker = object : Runnable { override fun run() { updateCountdown(); handler.postDelayed(this, 20000) } }
     private var todayTimes: Map<String, java.util.Date> = emptyMap()
 
+    /** نص زرار المدينة الأصلي من الـlayout — بنرجّعه لما الموقع يتحدد. */
+    private var pickCityLabel: CharSequence? = null
     private val locPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) locateByGps() else Toast.makeText(requireContext(), "بدون إذن الموقع، اختار مدينتك يدويًا", Toast.LENGTH_SHORT).show()
     }
@@ -70,7 +72,20 @@ class PrayerFragment : Fragment() {
     private fun refresh() {
         todayTimes = PrayerEngine.timesFor(prefs, LocalDate.now())
         val ar = false
-        b.tvCity.text = prefs.cityName
+        // ٢٤ ديسمبر ٢٠٢٦ — **مفيش صمت على موقع مش متحدد.** `Prefs.cityName` افتراضيها
+        // «القاهرة»، و`Prefs` نفسه بيقول «افتراضيات القاهرة ليست موقع مستخدم»،
+        // و`AdhanScheduler` بيرفض يجدول من غير `locationSet` — يعني الشاشة دي كانت
+        // المكان الوحيد اللي بيسكت. النتيجة: مستخدم في أسوان بيشوف مواقيت القاهرة
+        // باسم مدينته، ومش بيجيله أذان، فمش هيلاحظ الغلط غير من صلاته.
+        // الحل: الشاشة تقول الحقيقة — مواقيت افتراضية + زرار واضح. مفيش ادعاء.
+        if (pickCityLabel == null) pickCityLabel = b.btnPickCity.text
+        if (!prefs.locationSet) {
+            b.tvCity.text = "مواقيت " + prefs.cityName + " الافتراضية — حدّد مدينتك"
+            b.btnPickCity.text = "حدّد موقعي"
+        } else {
+            b.tvCity.text = prefs.cityName
+            b.btnPickCity.text = pickCityLabel
+        }
         b.btnMethod.text = "طريقة الحساب: " + (PrayerEngine.METHODS[prefs.method] ?: prefs.method)
         b.btnMadhhab.text = "مذهب العصر: " + (if (prefs.madhhab == "HANAFI") "حنفي" else "شافعي/جمهور")
         // ١٩ ديسمبر ٢٠٢٦: قاعدة خطوط العرض العالية بتظهر بس فوق ٤٨° — القاهرة وجدة ما يشوفوهاش.
@@ -98,7 +113,12 @@ class PrayerFragment : Fragment() {
     private fun updateCountdown() {
         if (_b == null) return
         val next = PrayerEngine.nextPrayer(prefs)
-        if (next == null) { b.tvNextPrayer.text = ""; b.tvCountdown.text = ""; return }
+        // ٢٤ ديسمبر ٢٠٢٦ — سطرين فاضيين مش رسالة. لو مفيش صلاة جاية، الشاشة تقول ليه.
+        if (next == null) {
+            b.tvNextPrayer.text = "مفيش صلاة جاية محسوبة"
+            b.tvCountdown.text = "المواقيت مش محسوبة — راجع مدينتك أو طريقة الحساب"
+            return
+        }
         b.tvNextPrayer.text = "الصلاة القادمة: " + next.first
         val diff = (next.second.time - System.currentTimeMillis()) / 1000
         b.tvCountdown.text = remainingText(diff)
@@ -118,9 +138,12 @@ class PrayerFragment : Fragment() {
         override fun getItemCount() = PrayerEngine.PRAYERS.size
         override fun onBindViewHolder(h: VH, pos: Int) {
             val name = PrayerEngine.PRAYERS[pos]
-            val d = todayTimes[name] ?: return
+            // ٢٤ ديسمبر ٢٠٢٦ — الصف كان بيختفي لو وقته مش محسوب (`?: return`)، فالمستخدم
+            // يشوف ٤ صلوات بدل ٦ ومش عارف ليه. الصف يفضل، والقيمة تقول الحقيقة.
+            val d = todayTimes[name]
             h.ib.tvPName.text = name
-            h.ib.tvPTime.text = U.digits(PrayerEngine.fmt(prefs, name, d))
+            h.ib.tvPTime.text = if (d == null) "مش محسوب"
+                else U.digits(PrayerEngine.fmt(prefs, name, d))
             if (name == "الشروق") { h.ib.btnPMode.visibility = View.INVISIBLE }
             else {
                 h.ib.btnPMode.visibility = View.VISIBLE
