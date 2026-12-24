@@ -581,6 +581,8 @@ object Routes {
         }
         // ٢٠ ديسمبر ٢٠٢٦ — هوكس مسارات لمسار القارئ، عشان الفحص يوصله من غير دوس أعمى:
         // Books:<اسم التصنيف> · LibBook:<bookId>[:<رقم السجل>]
+        // ٢٤ ديسمبر ٢٠٢٦ — مفتاح لمدخل «كل الكتب» عشان الجولة تقدر تلقطه بالاسم.
+        else if (id == "BooksAll") com.daftari.app.library.BooksListScreen.makeAll()
         else if (id.startsWith("Books:")) com.daftari.app.library.BooksListScreen.make(id.removePrefix("Books:"))
         // ٢٠ ديسمبر ٢٠٢٦ — مسار الفحص بالرقم: `BooksN:1`. الاسم العربي في `adb shell` بيتقطّع،
         // والفحص كان بيفتح شاشة «مش لاقيين القسم ده» ويقول القارئ مكسور.
