@@ -1,0 +1,11 @@
+12-24 15:22:48.630  4415  4415 I DAFTARI_ADHKAR: card id=dhikr-032 mapped=true type=مقتطع
+12-24 15:22:48.632  4415  4415 I DAFTARI_ADHKAR: card id=dhikr-033 mapped=true type=مقتطع
+12-24 15:22:48.633  4415  4415 I DAFTARI_ADHKAR: card id=dhikr-034 mapped=true type=مقتطع
+12-24 15:22:48.634  4415  4415 I DAFTARI_ADHKAR: card id=dhikr-035 mapped=true type=مقتطع
+12-24 15:22:48.635  4415  4415 I DAFTARI_ADHKAR: card id=dhikr-037 mapped=true type=مقتطع
+12-24 15:22:48.637  4415  4415 I DAFTARI_ADHKAR: card id=dhikr-040 mapped=true type=مقتطع
+12-24 15:22:48.639  4415  4415 I DAFTARI_ADHKAR: card id=dhikr-042 mapped=true type=مقتطع
+12-24 15:22:48.640  4415  4415 I DAFTARI_ADHKAR: card id=dhikr-043 mapped=true type=مقتطع
+12-24 15:22:48.644  4415  4415 I DAFTARI_ADHKAR: card id=dhikr-002 mapped=true type=مقتطع
+12-24 15:22:48.645  4415  4415 I DAFTARI_ADHKAR: card id=dhikr-053 mapped=true type=مقتطع
+12-24 15:22:48.646  4415  4415 I DAFTARI_ADHKAR: card id=dhikr-054 mapped=true type=مقتطع

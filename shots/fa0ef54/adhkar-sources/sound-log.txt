@@ -1,0 +1,1 @@
+12-24 15:18:58.867  2468  2468 I DAFTARI_SOUND: DAFTARI_SOUND id=hisn-082 file=sounds/adhkar/entry-000082_durahim.mp3 voice=حمد الدريهم state=started duration_ms=26175

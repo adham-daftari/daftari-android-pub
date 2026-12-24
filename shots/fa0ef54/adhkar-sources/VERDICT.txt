@@ -1,0 +1,8 @@
+GROUPS_BOUNDED measuring=6 of=133
+refs: NO-QUESTION-MARK-ON-SCREEN
+bab1 (الصباح والمساء): source_lines_shown=2 of 2
+bab2 (نوم): source_lines_shown=5 of 5
+bab3 (بعد الصلاة): source_lines_shown=2 of 2
+bab4 (الاستعاذة): source_lines_shown=8 of 8
+bab5 (استغفار من كتاب الدعوات): source_lines_shown=3 of 3
+bab6 (الدعاء لغيرك): source_lines_shown=4 of 4
