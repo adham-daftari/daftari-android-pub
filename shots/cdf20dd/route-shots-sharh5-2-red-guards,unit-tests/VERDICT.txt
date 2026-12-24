@@ -1,0 +1,22 @@
+VERDICT LibBook:qisas ok TEXTS=[قصص الأنبياء | فهرس | ⁦40 / 889⁩ | [] | مفتاح الألوان | عنوان | آية | حديث | اسم النبي ﷺ | متن]
+VERDICT Sys438 ok TEXTS=[السَّبَق والسَّبَقي والمَنزل | اصطلاحات بمصدرها + تسجيل يومي | ◈ | اصطلاحات على الشاشة | 3 من 3 | العدّاد بيعدّ الكروت اللي اترسمت على الشاشة دي، والمقارنة بإجمالي الملف. | المَنزِل | المَنزِل: أحد «منازل القرآن» السبعة التي كان الصحابة يحزّبون عليها، فكانوا يقرؤون القرآن في سبع ليالٍ: ثلاث سور، ثم خمس، ثم سبع، ثم تسع، ثم إحدى عشرة، ثم ثلاث عشرة، ثم المفصل وحده. فعلى هذا يكون المَنزِل مقدارَ اليوم الواحد من القراءة، فإذا تمّت سبعة منازل خُتم القرآن في أسبوع — وهذا فهمٌ من الحديث، لا نصٌّ منقول بهذا اللفظ. | المصدر: سنن أبي داود 1393 — باب تحزيب القرآن (حديث أوس بن حذيفة)؛ عون المعبود شرح سنن أبي داود — باب تحزيب القرآن؛ البرهان في علوم القرآن — الزركشي، فصل التحزيب والتجزئة | الحِزب]
+VERDICT PraySeerah ok TEXTS=[حلقة اليوم | سيرة وسير أنبياء وصحابة — 365 حلقة | لسه مفيش | حلقات السيرة — معتمد وظاهر | الأرقام من الملف المحمّل على الجهاز، مش من قائمة مكتوبة. | السابق | النهارده | التالي | حلقة 24 ديسمبر 2026 م | الترتيب 358 من 365]
+VERDICT Lib:tafsir_sura?a=2 ok TEXTS=[تفسير سورة البقرة | أ- | أ+ | المصدر: «تفسير القرآن العظيم» لابن كثير (ت 774هـ)، نقل ويكي مصدر العربية ⁦(ar.wikisource.org⁩، صفحات «تفسير ابن كثير»). الرخصة: ⁦CC BY-SA 4.0⁩ للنقل الرقمي، والنص تراثي. نص الآيات في العناوين من نقل ويكي مصدر أو من نص ⁦Tanzil (CC BY 3.0).⁩ حذفنا حواشي المحقق الحديثة لعدم تأكد رخصتها وأرقام إحالاتها. ويكي مصدر مفتوحة للتحرير: وجدنا وحذفنا إضافات دخيلة ظاهرة (ليست من ابن كثير) في سور إبراهيم والنمل والنجم، وقد لا نكون التقطنا كل شيء، فراجع طبعة مطبوعة محققة قبل النقل أو الاستشهاد. النقل الرقمي قد يحوي أخطاء طباعية، وبعض الصفحات منقولة من طبعتين بترتيب مختلف، فراجع الطبعات المحققة عند الحاجة. هذا نص تفسير وليس فتوى. | الٓمٓ | الآية 1 | بسم الله الرحمن الرحيم خمسة وعشرون ألفا وخمسمائة حرف، وستة آلاف ومائة وعشرون كلمة، ومائتان وستة وثمانون آية في عدد الكوفي وعدد علي بن أبي طالب رضي الله عنه. | مفتاح الألوان | الرئيسية | المصحف]
+COVERAGE routes=2 ok=2 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=5 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=4 LAYOUT_FILES=0
+TAB_ACTIVE checked=4 gold=1 lapis=0 other=0 skipped=3
+HINDI_DIGITS hits=0
+TAB_IDENTITY screens=5 mapped=20 violations=0
+TAB_IDENTITY_GATE=OK
+TEXT_CONTRAST_SKIPPED_TIGHT=5 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST_SKIPPED_TIGHT=5 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST_SKIPPED_TIGHT=5 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST_SKIPPED_TIGHT=6 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST screens=4 measured=4 violations=2
+  TEXT_CONTRAST_LOW PraySeerah                 حلقة 24 ديسمبر 2026 م          ratio=2.54 < 4.5 bg=(14, 21, 40) ink=(110, 84, 18)
+  TEXT_CONTRAST_LOW PraySeerah                 الأرقام من الملف المحمّل على الجهاز، مش  ratio=4.26 < 4.5 bg=(210, 204, 188) ink=(84, 91, 104)
+TAB_OVERLAP screens=5 measured=5 blind=0 violations=0 flush=1
+  TAB_OVERLAP_FLUSH Sys438                     التحزيب                            node_y=1980..2043 bar_top=2043
+TAB_OVERLAP_GATE=OK
+TASHKEEL screens=5 violations=0
