@@ -1,0 +1,8 @@
+VERDICT Class:LibraryCatsScreen ok TEXTS=[دفتري | الخميس 15 رجب 1448 هـ · لم تحدد مدينتك | المواقيت دي افتراضية — مش موقعك | حدد مدينتك عشان المواقيت تبقى لموقعك انت. | حدد مدينتك | الصلاة القادمة | العصر · 14:43&#10;بعد 1 س 9 د | صلوات اليوم 0 / 5 | الفجر   05:15 | الرئيسية]
+COVERAGE routes=0 ok=0 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=1 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=1 LAYOUT_FILES=0
+TAB_ACTIVE checked=1 gold=1 lapis=0 other=0 skipped=0
+TAB_IDENTITY screens=1 mapped=17 violations=1
+  TAB_IDENTITY_WRONG Class-LibraryCatsScreen    expected=(مش مسجّلة)    shown=الرئيسية
+TAB_IDENTITY_GATE=FAILED
