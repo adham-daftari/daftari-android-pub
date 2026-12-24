@@ -63,9 +63,39 @@ class BooksListScreen : Fragment() {
         // بدل ما تطلع فاضية.
         if (all) {
             val indexed = try { store?.indexedBooks().orEmpty() } catch (e: Throwable) { CrashGuard.log(e); emptyList() }
-            if (indexed.isEmpty()) {
+            // ٢٥ ديسمبر ٢٠٢٦ — **«ستة كتب في المكتبة» والتطبيق فيه ٥٧.**
+            // الفهرس بيتبني على الجهاز في ~٦ ثواني، و`indexedBooks()` بترجّع اللي اتبنى
+            // لحد دلوقتي. الشاشة كانت بتعرض الناقص كأنه كل المكتبة: العدد «ستة كتب في
+            // المكتبة» من `shelfLine(indexed.size)`، والصفوف ٦ كتب — والمستخدم بيدوس
+            // «كل الكتب» عشان يشوف مكتبته فيلاقي سُدسها. (`LibraryFragment` بيقول ٥٧
+            // من الكتالوج، فالاتنين مختلفين على نفس الشاشة.)
+            // القاعدة: العدد ما يتقالش إلا لما الفهرس يبقى **جاهز**. وقبل كده الشاشة
+            // بتقول شغل بيحصل وعدّاد حقيقي، زي `BookReaderFragment`.
+            val boot = LibraryBoot.state
+            if (boot !is LibraryBoot.State.Ready) {
+                val (l1, l2) = when (boot) {
+                    is LibraryBoot.State.Building -> Pair(
+                        "الفهرس بيتبني — " + boot.books + " كتاب · " + boot.records + " سجل لحد دلوقتي.",
+                        "كل الكتب هتظهر هنا أول ما يخلص. مفيش حاجة محتاجة منك."
+                    )
+                    is LibraryBoot.State.Failed -> Pair("تعذّر بناء فهرس المكتبة.", boot.message)
+                    else -> Pair("الفهرس لسه ما بدأش.", "كل الكتب هتظهر هنا أول ما يبدأ.")
+                }
                 col.addView(TextView(ctx).apply {
-                    text = "الفهرس لسه بيتجهّز، وكل الكتب هتظهر هنا أول ما يخلص."
+                    text = l1
+                    textSize = 14f; setTextColor(resources.getColor(R.color.muted, null))
+                    setPadding(0, dp(6), 0, 0)
+                    layoutDirection = View.LAYOUT_DIRECTION_RTL
+                })
+                col.addView(TextView(ctx).apply {
+                    text = l2
+                    textSize = 12f; setTextColor(resources.getColor(R.color.muted, null))
+                    setPadding(0, dp(4), 0, 0)
+                    layoutDirection = View.LAYOUT_DIRECTION_RTL
+                })
+            } else if (indexed.isEmpty()) {
+                col.addView(TextView(ctx).apply {
+                    text = "الفهرس جاهز ومفيهوش ولا كتاب. ده مش متوقع — بلّغ عنه."
                     textSize = 14f; setTextColor(resources.getColor(R.color.muted, null))
                     setPadding(0, dp(6), 0, 0)
                     layoutDirection = View.LAYOUT_DIRECTION_RTL
