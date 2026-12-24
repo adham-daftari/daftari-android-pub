@@ -36,11 +36,13 @@ object U {
      * واللي عايز الهندية ٠١٢٣ بيوّلها من الإعدادات. النص في الكود بيفضل لاتيني دايمًا،
      * والتحويل بيحصل وقت العرض عن طريق [digits] — قاعدة `latin_digits_allowed.txt`.
      */
-    @Volatile
     // ٢٤ ديسمبر ٢٠٢٦ — **`val` مش `var`.** الفحص على الشجرة كلها: صفر إسناد لـ`arabicMode`
     // (ولا حتى `= false`). كانت `var` باب مفتوح لأي حد يكتب `arabicMode = true` بكرة
     // فيقلب أرقام التطبيق كله من غير ما حد ياخد باله — والقرار إن التطبيق لاتيني
     // (٢٠٢٦-١٢-١٣) والتوجل نفسه اتشال (`SettingsScreen.kt:120` · `Prefs.kt:74`).
+    // **و`@Volatile` اتشال معاه:** `volatile` على حقل `val` مش قانوني في Java،
+    // و kapt وقف البناء (`illegal combination of modifiers: final and volatile`).
+    // ومع ثابت ما بيتغيرش، `volatile` مالوش معنى أصلًا.
     val arabicMode: Boolean = false
 
     /** ITM-0057: تصحيح المستخدم للتاريخ الهجري بالأيام (−٢..+٢)، بيتحدّث من `Prefs.hijriOffset`. */
