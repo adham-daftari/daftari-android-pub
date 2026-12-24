@@ -1,0 +1,14 @@
+VERDICT DhikrLovedOnes ok TEXTS=[مواقيت الأحبّة | مواقيتهم في مدنهم وساعة الدعاء لهم | الأشخاص | 0 | مفيش حد مضاف | ضيف اسم ومدينته، والشاشة تحسب مواقيته بساعته هو. | ضيف شخص | الأوقات محسوبة على الجهاز من إحداثيات مدينتهم، وبتوقيتهم المحلي مش توقيتك. الطريقة والمذهب من إعدادات التطبيق. اضغط طويل على أي شخص لحذفه. | مفيش تذكير مجدول لشخص في النسخة دي — الشاشة بتقول الوقت بس. ومفيش نص فضل أو دعاء مكتوب هنا: مكانه باب الأذكار بمصدره. | الرئيسية]
+VERDICT DhikrDuaRoster ok TEXTS=[دفتر الدعاء بظهر الغيب | قائمة تدور عليها كل يوم | مفيش حد في القائمة | ضيف اسم واحد على الأقل، والشاشة تلف عليه يوم بيوم. | آخر 7 أيام | النهاردة | مفيش | أمس | مفيش | 22 ديسمبر 2026 م]
+VERDICT PrayMosqueIqama ok TEXTS=[مواقيت جماعة مسجدي | إقامة مسجدك والعدّ التنازلي | مفيش مسجد مضاف | ضيف مسجدك واكتب مواقيت إقامته، والشاشة تحسب العدّ التنازلي. | ضيف مسجد | العدّ التنازلي بيتحسب بـ⁦java.time⁩ على توقيت الجهاز، فالتوقيت الصيفي والمناطق الزمنية من المكتبة نفسها. اضغط طويل على مسجد لحذفه. | الرئيسية | المصحف | الأذكار | السبحة]
+VERDICT Sabha error ROUTE_NOT_FOUND — المسار ما اتفتحش؛ اللقطة بتاعة شاشة «القسم مش معروف» مش دليل
+COVERAGE routes=3 ok=3 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=4 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=4 LAYOUT_FILES=0
+TAB_ACTIVE checked=4 gold=4 lapis=0 other=0 skipped=0
+TEXT_CONTRAST screens=4 measured=4 violations=2
+  TEXT_CONTRAST_LOW DhikrLovedOnes             الأشخاص                        ratio=2.43 < 4.5 bg=(19, 26, 43) ink=(110, 84, 18)
+  TEXT_CONTRAST_LOW DhikrDuaRoster             آخر 7 أيام                     ratio=2.48 < 4.5 bg=(16, 24, 42) ink=(110, 84, 18)
+TAB_OVERLAP screens=4 measured=4 blind=0 violations=0
+TAB_OVERLAP_GATE=OK
+TASHKEEL screens=4 violations=0
