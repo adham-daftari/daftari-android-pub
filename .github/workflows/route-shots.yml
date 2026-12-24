@@ -150,8 +150,24 @@ jobs:
         run: python3 .github/scripts/apply_adhkar_corrections.py
 
 
+      # ٢٤ ديسمبر ٢٠٢٦ — **`assembleDebug` بيعتمد على كل حوارس الـ`verify*`.**
+      # يعني حتى بعد ما البوابة تسمح بـ`--allow-red`، الـAPK نفسه ما كانش بيتبني على
+      # SHA أحمر، واللقطات ما كانتش بتشتغل. القاعدة اللي اتفقنا عليها: **التجميع شرط
+      # (مفيش APK = مفيش لقطة)، وحوارس البيانات ما تمنعش البص** — تتشال هنا بس،
+      # والجولة تطلع معلّمة، والشحن يفضل ممنوع.
       - name: Assemble debug
-        run: gradle --no-daemon --stacktrace :app:assembleDebug
+        env:
+          RED_GUARD: ${{ steps.gate.outputs.red_guard }}
+        run: |
+          set -euo pipefail
+          EX=""
+          if [ -n "${RED_GUARD:-}" ]; then
+            echo "ASSEMBLE_ON_RED_GUARD=$RED_GUARD — بناء للبص بس (حوارس البيانات مش هتمنعه)."
+            EX="-x verifyContentReaderGuard -x verifyDigitsGuard -x verifyRoutesPlacement -x verifyAssetGuard -x verifyLibraryCatalogGuard -x verifyGuardManifest"
+          else
+            echo "ASSEMBLE_GREEN — كل الحوارس بتشتغل."
+          fi
+          gradle --no-daemon --stacktrace :app:assembleDebug $EX
 
       - name: Collect apk
         run: |
