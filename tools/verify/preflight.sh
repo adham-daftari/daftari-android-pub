@@ -64,6 +64,10 @@ run "check_route_coverage"        python3 tools/verify/check_route_coverage.py
 # ٣) شاشات الدفعات: كل شاشة بتحفظ ولا لأ.
 run "stream_a_check"              python3 tools/verify/stream_a_check.py
 # ٤) الشاشات اليتيمة (الاتجاه التاني) — لو السكربت موجود.
+# 3b) reversed ratios - WARNING not failure. "N / M" inside an Arabic paragraph
+# gets its two number runs reordered (see bidi_ratio.py). The script always exits
+# 0, so the line shows OK with a count; the list itself goes to the log.
+run "bidi_ratio (تحذير)"           python3 tools/verify/bidi_ratio.py app/src/main/java
 if [ -f tools/verify/screens_reachability.py ]; then
   run "screens_reachability"      python3 tools/verify/screens_reachability.py
 else
@@ -72,6 +76,7 @@ fi
 
 # ---------------------------------------------------------------- سيلف-تستات
 if [ "$QUICK" -eq 0 ]; then
+  run "bidi_ratio --selftest"         python3 tools/verify/bidi_ratio.py --selftest
   run "coverage_register --selftest"  python3 tools/verify/coverage_register.py --selftest
   run "shard_gate --selftest"         python3 tools/verify/shard_gate.py --selftest
   run "text_token_guard --selftest"   python3 tools/verify/text_token_guard.py --selftest
