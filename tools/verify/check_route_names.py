@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""حارس أسماء المسارات — **قبل** أول لقطة، مش بعد ربع ساعة.
+
+٢٤ ديسمبر ٢٠٢٦ — جولة `sharh3` كتبت `AdhkarBab` · `BooksAll` · `BookReader:qisas`.
+التلاتة ما كانوش أسماء يقبلها `Routes.open`، فطلعوا `ROUTE_NOT_FOUND` في `failed.txt`
+**بعد** ما الجولة صوّرت. النتيجة: الجولة قاست شاشتين من خمسة، واللي قرا `VERDICT`
+شاف `ok` على حاجتين وحسب الجولة خلصت. اسم مسار غلط لازم يوقف الجولة قبل أول أمر `adb`.
+
+الاستخدام: check_route_names.py Name1 Name2 … [--routes app/src/main/java/.../Routes.kt]
+الخروج 0 لو كل الأسماء معروفة، و1 لو فيه اسم مش معروف (وبيطبع قايمة المعروف).
+"""
+import os
+import re
+import sys
+
+DEFAULT_ROUTES = 'app/src/main/java/com/daftari/app/ui/doors/Routes.kt'
+
+
+def known(routes_path):
+    src = open(routes_path, encoding='utf-8').read()
+    keys, prefixes = set(), set()
+    for line in src.splitlines():
+        code = line.split('//')[0]
+        for m in re.finditer(r'"([A-Za-z0-9_]+)"\s*->', code):
+            keys.add(m.group(1))
+        for m in re.finditer(r'id\.startsWith\("([A-Za-z0-9_]+):"\)', code):
+            prefixes.add(m.group(1))
+        for m in re.finditer(r'id\s*==\s*"([A-Za-z0-9_]+)"', code):
+            keys.add(m.group(1))
+    return keys, prefixes
+
+
+def main(argv):
+    routes = DEFAULT_ROUTES
+    if '--routes' in argv:
+        routes = argv[argv.index('--routes') + 1]
+        argv = [a for a in argv if a != '--routes' and a != routes]
+    if not os.path.isfile(routes):
+        print('ROUTE_NAMES_FAIL — مفيش %s، والحارس مش قادر يفحص' % routes)
+        return 1
+    keys, prefixes = known(routes)
+    names = [a for a in argv if a and not a.startswith('--')]
+    if not names:
+        print('ROUTE_NAMES_FAIL — مفيش أسماء تتفحص')
+        return 1
+    bad = []
+    for n in names:
+        base = re.split(r'[:.-]', n, 1)[0]
+        if n in keys or base in prefixes or base in keys:
+            continue
+        bad.append(n)
+    if bad:
+        print('ROUTE_NAMES_UNKNOWN=%d — الجولة ما بتبدأش بأسماء مش معروفة.' % len(bad))
+        for n in bad:
+            print('  UNKNOWN %s' % n)
+        print('  معروف: keys=%d prefixes=%d (زي: %s)'
+              % (len(keys), len(prefixes), ' · '.join(sorted(list(prefixes))[:8])))
+        return 1
+    print('ROUTE_NAMES_OK=%d' % len(names))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

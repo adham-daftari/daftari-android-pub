@@ -58,6 +58,14 @@ if [ "$NROUTES" -eq 0 ]; then
   echo "SHARD_EMPTY $SHARD/$SHARDS — مفيش مسارات في الشظية دي (مش فشل)"
   exit 0
 fi
+# ٢٤ ديسمبر ٢٠٢٦ — **أسماء المسارات تتحقق قبل أول أمر `adb`.** جولة `sharh3` كتبت
+# `AdhkarBab` و`BooksAll` و`BookReader:qisas`، والتلاتة مش أسماء يقبلها `Routes.open`،
+# فطلعوا `ROUTE_NOT_FOUND` بعد التصوير. الجولة قاست ٢ من ٥ والـVERDICT قراها ناجحة.
+# اسم غلط = وقفة فورية بالقايمة، مش سطر في `failed.txt` بعد ربع ساعة.
+python3 tools/verify/check_route_names.py $LIST || {
+  echo "ROUTE_NAMES_GATE=FAILED — الجولة ما بدأتش: أسماء مسارات مش معروفة."
+  exit 1
+}
 TAG="${TAG:-routes}"
 
 adb wait-for-device
