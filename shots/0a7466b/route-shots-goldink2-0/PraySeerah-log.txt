@@ -1,0 +1,1 @@
+12-24 04:04:20.688  2860  2860 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
