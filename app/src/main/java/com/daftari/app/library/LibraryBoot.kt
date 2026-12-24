@@ -88,9 +88,17 @@ object LibraryBoot {
                 if (!db.exists()) copyPrebuilt(app, db)
                 val store = LibraryStore(app, db.name)
                 val tStart = System.currentTimeMillis()
-                val already = db.exists() && store.isBuilt()
+                val books = readBookRefs(app)
+                // ٢٥ ديسمبر ٢٠٢٦ — **`isBuilt()` مش كفاية للحكم على «خلص».**
+                // اتقاس في جولة `sharh4` على إموليتور حقيقي: `LIBRARY_BOOT prebuilt_ms=61
+                // books=20 records=67081` — الفهرس فيه ٢٠ كتاب من ٥٧، والتطبيق بيقول «جاهز»
+                // وبيفتح القارئ على مكتبة ناقصة بلا رسالة. السبب: `isBuilt()` بتقارن العدّاد
+                // بالصفوف، والعدّاد بيتكتب بعد كل كتاب — فبناء اتقطع في النص بيبان «مبني».
+                // الحكم الصح: عدد الكتب المفهرسة ضد عدد الكتب الموجودة فعلًا في الحزمة.
+                val expectedBooks = books.map { it.id }.distinct().size
+                val already = db.exists() && store.isBuilt() &&
+                    expectedBooks > 0 && store.counts().first >= expectedBooks
                 if (!already) {
-                    val books = readBookRefs(app)
                     if (books.isEmpty()) {
                         // الكتب مش في النسخة دي ولا في حزمة متنزّلة — رسالة واضحة بدل مكتبة فاضية
                         state = State.Failed(missingBooksMessage(app))

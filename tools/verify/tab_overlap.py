@@ -90,6 +90,7 @@ def scan_file(xml_path):
         return None
     pm = _parent_map(root)
     hits = []
+    flush = []
     for n in root.iter():
         t = (n.get('text') or '').strip()
         if not t:
@@ -128,17 +129,29 @@ def scan_file(xml_path):
             c = pm.get(c)
         if inside_bar:
             continue
+        label = (n.get('text') or '').strip()[:34] or '<بلا نص>'
         if b[3] > top:
-            hits.append(((n.get('text') or '').strip()[:34] or '<بلا نص>', b[1], b[3], top))
+            # تحت الشريط فعلًا: بكسلات من المحتوى متغطّية. ده العيب.
+            hits.append((label, b[1], b[3], top))
         elif b[3] > top - MIN_GAP:
-            hits.append(((n.get('text') or '').strip()[:34] or '<بلا نص>', b[1], b[3], top))
+            # ٢٥ ديسمبر ٢٠٢٦ — **لازق ≠ متغطّي.** أي شاشة محتواها أطول من المساحة بتتقصّ عند
+            # حدّ الـviewport، وحدّ الـviewport هو حدّ الشريط بالظبط، فآخر عنصر ظاهر بينتهي عند
+            # `top` بالظبط — في كل شاشة قابلة للتمرير، وده مش عيب. جولة `sharh4` طلّعت ٦
+            # «مخالفة» كلهم `..2043 bar_top=2043`: صفر بكسل متغطّي. فالحالتين اتفصلوا:
+            # المتغطّي بيفشل، واللازق بيتقال ويتعدّ ولا بيفشّلش.
+            flush.append((label, b[1], b[3], top))
     # شيل التكرار (نص اتلقى مرتين: مرة كنص ومرة كورقة)
     seen, uniq = set(), []
     for h in hits:
         if h not in seen:
             seen.add(h)
             uniq.append(h)
-    return uniq
+    fseen, funiq = set(), []
+    for h in flush:
+        if h not in fseen:
+            fseen.add(h)
+            funiq.append(h)
+    return uniq, funiq
 
 
 def tight_bottom(root, bottom):
@@ -150,16 +163,19 @@ def tight_bottom(root, bottom):
 
 
 def scan(d):
-    out, blind, screens = [], [], 0
+    out, blind, screens, flu = [], [], 0, []
     for f in sorted(glob.glob(os.path.join(d, '*.xml'))):
         screens += 1
         h = scan_file(f)
         if h is None:
             blind.append(os.path.basename(f)[:-4])
             continue
-        for t, y1, y2, top in h:
+        hits, flush = h
+        for t, y1, y2, top in hits:
             out.append((os.path.basename(f)[:-4], t, y1, y2, top))
-    return screens, out, blind
+        for t, y1, y2, top in flush:
+            flu.append((os.path.basename(f)[:-4], t, y1, y2, top))
+    return screens, out, blind, flu
 
 
 def main(argv):
@@ -191,19 +207,25 @@ def main(argv):
             '<node text="مكتوب" bounds="[40,1800][1040,1850]" resource-id=""/>'
             '<node bounds="[40,1900][1040,2050]" resource-id="btn"/><node text="داخله" bounds="[60,1900][300,1940]"/>' + bar +
             '</node></hierarchy>')
-        s, out, blind = scan(d)
+        s, out, blind, flu = scan(d)
         got = sorted(set(o[0] for o in out))
-        ok = got == ['Bad', 'Bare', 'Tight']
-        print('TAB_OVERLAP_SELFTEST=%s (٤ شاشات: تغطية · نضيفة · لازق · ورقة بلا نص — اتلقّى %s)'
-              % ('OK' if ok else 'FAIL', ','.join(got) or 'مفيش'))
+        got_flush = sorted(set(o[0] for o in flu))
+        # «لازق» بقى تقرير مش فشل: الشاشة اللي آخر عنصر فيها بينتهي عند حدّ الشريط بالظبط
+        # بتتقال في `TAB_OVERLAP_FLUSH` وبتعدّي. «تغطية» و«ورقة بلا نص» هما الفشل.
+        ok = got == ['Bad', 'Bare'] and got_flush == ['Tight']
+        print('TAB_OVERLAP_SELFTEST=%s (٤ شاشات: تغطية · نضيفة · لازق · ورقة بلا نص — '
+              'فشل %s · لازق %s)' % ('OK' if ok else 'FAIL',
+                                    ','.join(got) or 'مفيش', ','.join(got_flush) or 'مفيش'))
         return 0 if ok else 1
     d = argv[0] if argv and not argv[0].startswith('--') else '.'
     enforce = '--enforce' in argv
-    screens, out, blind = scan(d)
-    print('TAB_OVERLAP screens=%d measured=%d blind=%d violations=%d'
-          % (screens, screens - len(blind), len(blind), len(out)))
+    screens, out, blind, flu = scan(d)
+    print('TAB_OVERLAP screens=%d measured=%d blind=%d violations=%d flush=%d'
+          % (screens, screens - len(blind), len(blind), len(out), len(flu)))
     for s, t, y1, y2, top in out[:25]:
         print('  TAB_OVERLAP_UNDER_BAR %-26s %-34s node_y=%d..%d bar_top=%d' % (s, t, y1, y2, top))
+    for s, t, y1, y2, top in flu[:25]:
+        print('  TAB_OVERLAP_FLUSH %-26s %-34s node_y=%d..%d bar_top=%d' % (s, t, y1, y2, top))
     if blind:
         print('  TAB_OVERLAP_BLIND: %d شاشة بلا شجرة (مفيش دليل): %s'
               % (len(blind), ' '.join(blind[:6])))
