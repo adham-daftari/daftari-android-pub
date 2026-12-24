@@ -14,6 +14,7 @@
     python3 tools/verify/tasmee_score.py LOG --quran /tmp/quran.db
     python3 tools/verify/tasmee_score.py --selftest
 """
+import difflib
 import os
 import re
 import sqlite3
@@ -23,10 +24,19 @@ DIAC = re.compile(r'[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]')
 
 
 def norm(w):
+    """تطبيع الحروف للمقارنة.
+
+    ٢٤ ديسمبر ٢٠٢٦ — التطبيع الأول كان ناقص، والقياس على رن 51540668499 ورّم فرق كبير
+    مش كله من المحرك: المحرك بيكتب «ءحد» والمصحف «أَحَد»، و«كفونءحد» مقابل «كُفُوًا أَحَد».
+    كل صور الهمزة بقت ألف واحدة، والتطويل بيتشال، والحرف المكرّر المتزحلق بيتلمّ
+    (المحرك توكناته حرفية فبيطلع «لل» و«سس») — على **الطرفين** بنفس القاعدة.
+    """
     w = DIAC.sub('', w)
-    w = w.replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا')
-    w = w.replace('ى', 'ي').replace('ة', 'ه')
+    for a, b in (('أ', 'ا'), ('إ', 'ا'), ('آ', 'ا'), ('ٱ', 'ا'), ('ء', 'ا'),
+                 ('ؤ', 'ا'), ('ئ', 'ا'), ('ى', 'ي'), ('ة', 'ه')):
+        w = w.replace(a, b)
     w = re.sub(r'[^\u0621-\u064A]', '', w)
+    w = re.sub(r'(.)\1+', r'\1', w)
     return w
 
 
@@ -71,6 +81,59 @@ def align(a, b):
             extra += 1
             j -= 1
     return subs, dropped, extra, matched, sorted(hits)
+
+
+
+def _chars_with_owner(words):
+    """حروف المصحف بلا مسافات + مالك كل حرف (رقم كلمته)."""
+    chars, owner = [], []
+    for wi, w in enumerate(words):
+        for ch in norm(w):
+            chars.append(ch)
+            owner.append(wi)
+    return ''.join(chars), owner
+
+
+def project_words(expected_words, heard_text):
+    """**حدود الكلمات بتتسحب من المصحف على اللي اتسمع.**
+
+    ٢٤ ديسمبر ٢٠٢٦ — المحرك بتاعنا توكناته **حرفية**: `res/raw/tasmee_tokens.txt` مفيهوش
+    علامة بداية كلمة (`▁` صفر مرة)، فالنص بيطلع ملزوق: «بِسمِللَااهِررَحمَاان». أول جولة
+    قياس (رن 51540668499) طلّعت `dropped=187` من ١٨٨ كلمة لسورة الجمعة — وده مش غلط
+    المحرك، ده **أداة القياس** كانت بتقسم على مسافات مش موجودة.
+
+    الحل: محاذاة حرف بحرف مع نص المصحف، وكل كلمة مصحف بتاخد الحروف اللي قابلتها.
+    - كلمة مالهاش حروف = **ساقطة**
+    - كلمة ليها حروف مش زي كلمتها = **غلط** (استبدال/تشويه)
+    - حروف مسمعة مش بتاعة أي كلمة = **زيادة**
+
+    بيرجّع (heard_words, extra_runs).
+    """
+    exp_chars, owner = _chars_with_owner(expected_words)
+    got = norm(heard_text)
+    got = re.sub(r'\s+', '', got)
+    if not exp_chars or not got:
+        return [''] * len(expected_words), 0
+    sm = difflib.SequenceMatcher(None, exp_chars, got, autojunk=False)
+    seg = [''] * len(expected_words)
+    extra_runs = 0
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag == 'equal':
+            for k in range(i2 - i1):
+                seg[owner[i1 + k]] += got[j1 + k]
+        elif tag in ('replace', 'insert') and j2 > j1:
+            # حروف مسمعة مالهاش أصل: بتتحسب على الكلمة اللي جنبها (فتطلع «غلط»)
+            # إلا لو مفيش كلمة جنبها خالص، فدي زيادة حقيقية.
+            near = None
+            if i1 < len(owner):
+                near = owner[i1]
+            elif i1 > 0:
+                near = owner[i1 - 1]
+            if near is None:
+                extra_runs += 1
+            else:
+                seg[near] += got[j1:j2]
+    return seg, extra_runs
 
 
 def score(expected_words, heard_words):
@@ -133,6 +196,10 @@ def expected_text(db, surah):
     return ' '.join(r[0] for r in rows)
 
 
+def ts_norm(w):
+    return norm(w)
+
+
 def main(argv):
     if '--selftest' in argv:
         exp = 'بسم الله الرحمن الرحيم'.split()
@@ -146,8 +213,18 @@ def main(argv):
         # تشكيل وهمزات مايفرقوش
         s3 = score(['الرحمن'], ['الرَّحْمَن'])
         ok3 = s3['dropped'] == 0 and s3['extra'] == 0
-        print('TASMEE_SCORE_SELFTEST=%s' % ('OK' if (ok1 and ok2 and ok3) else 'FAIL'))
-        return 0 if (ok1 and ok2 and ok3) else 1
+        # نص ملزوق (المحرك بتاعنا مالوش علامة كلمة): الحدود بتتسحب من المصحف،
+        # وكلمة ناقصة حرف واحد لازم تطلع «غلط» مش «ساقطة».
+        W = ['قل', 'هو', 'الله', 'احد']
+        seg, runs = project_words(W, 'قلهواللهحد')
+        ok4 = ([ts_norm(x) for x in seg[:3]] == [ts_norm(w) for w in W[:3]]
+               and ts_norm(seg[3]) != ts_norm(W[3]))
+        seg2, runs2 = project_words(W, 'قلهواللهاحد')
+        ok5 = [ts_norm(x) for x in seg2] == [ts_norm(w) for w in W]
+        ok = ok1 and ok2 and ok3 and ok4 and ok5
+        print('TASMEE_SCORE_SELFTEST=%s (مسافات %s · ساقط %s · تشكيل %s · ملزوق %s · ملزوق سليم %s)'
+              % ('OK' if ok else 'FAIL', ok1, ok2, ok3, ok4, ok5))
+        return 0 if ok else 1
     if not argv:
         print('usage: tasmee_score.py LOG --quran DB')
         return 2
@@ -165,6 +242,15 @@ def main(argv):
             print('  TASMEE_NO_TEXT %s' % name)
             continue
         heard = rec['text'].split()
+        projected = False
+        if db and rec['position']:
+            # لو اللي اتسمع ملزوق (محرك حرفي)، بنسحب حدود الكلمات من المصحف الأول.
+            m0 = re.search(r'surah=(\d+)', rec['position'])
+            if m0:
+                exp0 = expected_text(db, int(m0.group(1))).split()
+                if exp0 and len(heard) < max(2, len(exp0) // 4):
+                    heard, extra_runs = project_words(exp0, rec['text'])
+                    projected = True
         if db and rec['position']:
             m = re.search(r'surah=(\d+)', rec['position'])
             if m:
@@ -178,9 +264,10 @@ def main(argv):
                 # ملاحظة قراءة الرقم: الاستبدال بيتحسب **اتنين** (كلمة ساقطة + كلمة زايدة)،
                 # فـ`wrong` مش عدد الكلمات الغلط — هو عدد الأخطاء. النسبة على عدد كلمات المصحف.
                 # تلات أرقام منفصلين (قرار الوالد): استبدال = ١ · ساقط · زايد
-                print('  TASMEE_SCORE %-14s surah=%s words=%d wrong=%d dropped=%d extra=%d rate=%.4f short_bad=%d/%d long_bad=%d/%d'
+                print('  TASMEE_SCORE %-14s surah=%s words=%d wrong=%d dropped=%d extra=%d rate=%.4f short_bad=%d/%d long_bad=%d/%d%s'
                       % (name, m.group(1), s['expected'], s['subs'], s['dropped'], s['extra'], s['rate'],
-                         b['short_bad'], b['short'], b['long_bad'], b['long']))
+                         b['short_bad'], b['short'], b['long_bad'], b['long'],
+                         ' (حدود الكلمات مسحوبة من المصحف)' if projected else ''))
                 per_surah.setdefault(int(m.group(1)), [0, 0, 0, 0])
                 agg = per_surah[int(m.group(1))]
                 agg[0] += s['expected']; agg[1] += s['subs']; agg[2] += s['dropped']; agg[3] += s['extra']
