@@ -50,11 +50,21 @@ class MushafatCardsFragment : Fragment() {
         col.addView(Ui.star(ctx))
         col.addView(Ui.muted(ctx, "كل رواية بنصها وعدّها. اضغط على الكارت تفتح المصحف عليها."))
         // ٢٣ ديسمبر ٢٠٢٦ — الحقيقة اللي الكارت لازم يقولها بدل ما يوطّد وهم «تنزيل»:
-        // النسخ الثمانية مدمجة في التطبيق، فمفيش حاجة تتنزّل. لو المطلوب تصغير الحجم،
-        // ده شغل تاني (نقل الروايات لپاكيتات بتنزّل) — مش زرار في الكارت.
-        col.addView(Ui.muted(ctx, "النسخ الثمانية مدمجة في التطبيق — مفيش تنزيل مطلوب."))
-
+        // النسخ مدمجة في التطبيق، فمفيش حاجة تتنزّل.
+        // ٢٥ ديسمبر ٢٠٢٦ — **«الثمانية» كانت رقمًا بيوعد بحاجة مش موجودة.** قنبل بلا
+        // بيانات أسطر (٧ بنص كامل + ١ أسطرها محسوبة بالملاءمة)، فالجملة الثابتة كانت
+        // بتقول للمستخدم إن الثمانية كاملين. الرقم بقى **محسوب من الفهرس نفسه**
+        // (`has_printed_lines`)، ومفيش رقم مكتوب بالإيد.
         val list = catalog()
+        val printedCount = list.count { it.optBoolean("has_printed_lines", false) }
+        val fitCount = list.size - printedCount
+        if (list.isNotEmpty()) {
+            col.addView(Ui.muted(ctx,
+                "النسخ المدمجة في التطبيق: " + U.digits(list.size.toString(), ar) +
+                    " — " + U.digits(printedCount.toString(), ar) + " بنص كامل" +
+                    (if (fitCount > 0) "، و" + U.digits(fitCount.toString(), ar) + " أسطرها بالملاءمة (معلَّمة على كارتِها)" else "") +
+                    ". مفيش تنزيل مطلوب."))
+        }
         if (list.isEmpty()) {
             // مفيش فهرس = مفيش كروت. مش قايمة مخترعة ولا كارت فاضي.
             col.addView(Ui.card(ctx).apply { addView(Ui.body(ctx, "فهرس الروايات مش في النسخة.", 14f)) })
