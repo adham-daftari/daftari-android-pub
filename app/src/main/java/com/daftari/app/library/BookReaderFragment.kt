@@ -424,7 +424,9 @@ class BookReaderFragment : Fragment() {
             if (withLabel) addView(TextView(ctx).apply {
                 text = "الشرح"
                 textSize = 12f
-                setTextColor(com.daftari.app.ui.design.Tokens.accent)
+                // ٢٤ ديسمبر ٢٠٢٦ — **الذهبي كنص على ورق فاتح = ٢٫١٥:١**، وحارس
+                // `verifyAccentText` مسكها في البناء. النص على الورق بـ`GOLD_INK`.
+                setTextColor(com.daftari.app.ui.design.DesignTokens.GOLD_INK)
                 setPadding(0, 0, 0, dp(4))
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
             })
