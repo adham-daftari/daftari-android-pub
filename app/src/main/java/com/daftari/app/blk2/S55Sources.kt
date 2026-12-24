@@ -16,7 +16,7 @@ class S55Sources : Fragment() {
         val card = B2.card(ctx, 12, 12, 13)
         card.addView(B2.t(ctx, s.name, 12.5f, B2.INK, bold = true))
         card.addView(B2.t(ctx, "الحالة: " + s.status, 10f, B2.MUTED))
-        if (s.what.isNotBlank()) card.addView(B2.t(ctx, s.what, 11f, B2.INK2).apply {
+        if (s.what.isNotBlank()) card.addView(B2.t(ctx, s.what, 11f, B2.MUTED).apply {
             setLineSpacing(0f, 1.4f)
             layoutParams = android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = B2.dp(ctx, 4) }
         })
