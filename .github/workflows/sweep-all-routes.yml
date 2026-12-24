@@ -32,10 +32,17 @@ jobs:
       # مصدره ريبو خاص (`daftari-data`) وبيتسحب هنا بمفتاح قراءة فقط مخزّن كـsecret.
       # المفتاح عمره ما بيطبع: مفيش `set -x` ولا `echo` على المتغيّر.
       # ٢٠ ديسمبر ٢٠٢٦ — بوابة BUILD_RED: مفيش لقطات ولا قياس على كوميت البناء فيه أحمر.
-      - name: Build must be green
+      # ٢٤ ديسمبر ٢٠٢٦ — نفس بوابة route-shots: فصل «متعرفش تشحن» عن «متعرفش تبص».
+      - name: Build gate (green, or red and labelled)
+        id: gate
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 .github/scripts/require_green_build.py
+        run: |
+          set -euo pipefail
+          python3 .github/scripts/require_green_build.py --allow-red | tee /tmp/gate.txt
+          RED=$(grep -o 'red_guard=[^ ]*' /tmp/gate.txt | head -1 | cut -d= -f2 || true)
+          echo "red_guard=$RED" >> "$GITHUB_OUTPUT"
+          if [ -n "$RED" ]; then echo "GATE=RED_LABELLED red_guard=$RED — شافها بعينه، مش متحقق"; else echo "GATE=GREEN"; fi
       - name: Resolve content revision
         id: content
         env:
@@ -124,8 +131,18 @@ jobs:
 
         run: python3 .github/scripts/apply_asset_bridge.py
 
+      # ٢٤ ديسمبر ٢٠٢٦ — assembleDebug بيعتمد على حوارس verify*، فبناء على SHA أحمر كان مستحيل.
       - name: Assemble debug
-        run: gradle --no-daemon --stacktrace :app:assembleDebug
+        env:
+          RED_GUARD: ${{ steps.gate.outputs.red_guard }}
+        run: |
+          set -euo pipefail
+          EX=""
+          if [ -n "${RED_GUARD:-}" ]; then
+            echo "ASSEMBLE_ON_RED_GUARD=$RED_GUARD"
+            EX="-x verifyContentReaderGuard -x verifyDigitsGuard -x verifyRoutesPlacement -x verifyAssetGuard -x verifyLibraryCatalogGuard -x verifyGuardManifest"
+          fi
+          gradle --no-daemon --stacktrace :app:assembleDebug $EX
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
