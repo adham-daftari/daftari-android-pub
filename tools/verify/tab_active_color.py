@@ -120,7 +120,9 @@ def check(xml_path, png_path):
         if lapis >= max(5, seen // 20):
             return 'lapis', 'gold=%d lapis=%d of %d' % (gold, lapis, seen)
         return 'other', 'gold=%d lapis=%d other=%d of %d' % (gold, lapis, other, seen)
-        return 'skip', 'no tab bar'
+    # ٢٣ ديسمبر ٢٠٢٦ — السطر ده كان جوه الحلقة (بعد `return`)، فشاشة **مالهاش شريط تابات**
+    # كانت بترجّع `None`، والجولة وقعت بـ`TypeError` وطبع `TAB_ACTIVE_GATE=FAIL` كدب.
+    return 'skip', 'no tab bar'
 
 
 def _make(path, rgb):

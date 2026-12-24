@@ -117,7 +117,7 @@ if [ "$LIST" = "TABS" ]; then
     X=$(( W_PX * (2*i + 1) / 10 ))
     adb shell input tap "$X" "$TABY" >/dev/null 2>&1
     sleep 6
-    NAME=$(printf '%03d-%s' "$i" "${names[$i]}")
+    NAME=$(printf '%03d-%s' "$i" "${names[$i]}" | tr ':' '-' | tr -d '?*<>|"\\' | tr '/' '_')
     adb exec-out screencap -p > "$OUT/$NAME.png"
     dump_ui "$OUT/$NAME.xml" || true
     V=$(python3 tools/verify/route_verdict.py "$OUT/$NAME.xml" "")
@@ -210,7 +210,10 @@ for pr in $LIST; do
   # ٢٢ ديسمبر ٢٠٢٦ — **اسم الملف مينفعش فيه نقطتين.** `BooksN:20` طلع ملف
   # `lib2-BooksN:20.png`، و`upload-artifact` بيرفض النقطتين (قيد أنظمة الملفات)،
   # فالجوب فشل بعد ما الصور اتصوّرت. الاسم بيتنضّف، والمسار الأصلي بيفضل في الـVERDICT.
-  SAFE=$(printf '%s' "$route" | tr ':' '-')
+  # ٢٤ ديسمبر ٢٠٢٦ — **`?` كمان.** جولة `full1` وقعت في رفع الـartifact:
+  # `Lib-hd_secs?q=bukhari-log.txt` — علامة الاستفهام مش مسموحة في مسار الـartifact،
+  # فالشردات الأربعة فشلت **بعد ما كل اللقطات اتصوّرت** ومافيش أرشيف اتطلّع.
+  SAFE=$(printf '%s' "$route" | tr ':' '-' | tr -d '?*<>|"\\' | tr '/' '_')
   # ٢٣ ديسمبر ٢٠٢٦ — قرار الوالد: **اسم الملف = اسم المسار نفسه، مش رقم**.
   # الترتيب بيتحفظ في `coverage-register.csv` (اللي بيتكتب من نفس الجولة).
   NAME="$SAFE"
