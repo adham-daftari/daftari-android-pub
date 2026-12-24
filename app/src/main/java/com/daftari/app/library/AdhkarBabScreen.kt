@@ -541,6 +541,22 @@ class AdhkarBabScreen : Fragment() {
                 } catch (x: Throwable) { CrashGuard.log(x) }
             }
         }
+        // ٢٤ ديسمبر ٢٠٢٦ — **الزر اتقاس ٢ بكسل في الـXML وهو شغال فعلًا.**
+        // المستخدم بيقول «الصوت مش شغال» واللوج بيقول `state=started`. الصورة مش كفاية
+        // تفرّق بين «الارتفاع اتحسب صفر» و«الأب قصّه»: السطر ده بيقول الأرقام الاتنين
+        // بعد التخطيط، فالجولة الجاية تجيب سبب مش تخمين.
+        row.post {
+            try {
+                val parent = row.parent as? android.view.View
+                android.util.Log.i(
+                    "ADHKAR_PLAYBTN",
+                    "btn_h=" + btn.height + " btn_measured=" + btn.measuredHeight +
+                        " row_h=" + row.height + " row_measured=" + row.measuredHeight +
+                        " parent_h=" + (parent?.height ?: -1) +
+                        " density=" + ctx.resources.displayMetrics.density
+                )
+            } catch (x: Throwable) { CrashGuard.log(x) }
+        }
         row.addView(btn)
         if (clip != null) {
             row.addView(TextView(ctx).apply {
