@@ -1,0 +1,13 @@
+VERDICT DhikrLovedOnes ok TEXTS=[مواقيت الأحبّة | مواقيتهم في مدنهم وساعة الدعاء لهم | الأشخاص | 0 | مفيش حد مضاف | ضيف اسم ومدينته، والشاشة تحسب مواقيته بساعته هو. | الأوقات محسوبة على الجهاز من إحداثيات مدينتهم، وبتوقيتهم المحلي مش توقيتك. الطريقة والمذهب من إعدادات التطبيق. اضغط طويل على أي شخص لحذفه. | مفيش تذكير مجدول لشخص في النسخة دي — الشاشة بتقول الوقت بس. ومفيش نص فضل أو دعاء مكتوب هنا: مكانه باب الأذكار بمصدره. | ضيف شخص | الرئيسية]
+VERDICT DhikrDuaRoster ok TEXTS=[دفتر الدعاء بظهر الغيب | قائمة تدور عليها كل يوم | مفيش حد في القائمة | ضيف اسم واحد على الأقل، والشاشة تلف عليه يوم بيوم. | آخر 7 أيام | النهاردة | مفيش | أمس | مفيش | 22 ديسمبر 2026 م]
+VERDICT SabhaFragment ok TEXTS=[السبحة | سبحان الله وبحمده | 33 | 99 | 100 | حر | 34 | اختر ذكرًا من الحزمة الموثقة | اهتزاز عند كل تسبيحة | 0]
+VERDICT LibraryFragment ok TEXTS=[المكتبة الإسلامية | تصنيفات المكتبة | عن الكتب | الكتب من ويكي مصدر: ⁦https://ar.wikisource.org⁩ — رخصة ⁦CC BY-SA 4.0⁩، والتغييرات مذكورة في بيانات كل كتاب.&#10;الكتب من الشاملة: ⁦https://shamela.ws⁩ — شروط الموقع تحفظ الحقوق لأصحابها ولا تمنح إعادة استخدام؛ الاستعمال شخصي.&#10;التفاصيل | ابحث في الأحاديث | الرئيسية | المصحف | الأذكار | السبحة | المزيد]
+COVERAGE routes=4 ok=4 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=4 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=4 LAYOUT_FILES=0
+TAB_ACTIVE checked=4 gold=4 lapis=0 other=0 skipped=0
+TEXT_CONTRAST screens=4 measured=4 violations=1
+  TEXT_CONTRAST_LOW SabhaFragment              تصفير عدّاد اليوم              ratio=2.50 < 4.5 bg=(38, 45, 61) ink=(108, 105, 90)
+TAB_OVERLAP screens=4 measured=4 blind=0 violations=0
+TAB_OVERLAP_GATE=OK
+TASHKEEL screens=4 violations=0

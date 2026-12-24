@@ -1,0 +1,5 @@
+route,file,status,shot,note,built_on_red_guard
+DhikrLovedOnes,app/src/main/java/com/daftari/app/build/dhikr/DhikrLovedOnes.kt,ok,ok,TEXTS=[مواقيت الأحبّة | مواقيتهم في مدنهم وساعة الدعاء لهم | الأشخاص | 0 | مفيش حد مضاف | ضيف اسم ومدينته، والشاشة تحسب مواقيته بساعته هو. | الأوقات محسوبة على الجهاز من إحداثيات مدينتهم، وبتوقيتهم ال,"guards,unit-tests"
+DhikrDuaRoster,app/src/main/java/com/daftari/app/build/dhikr/DhikrDuaRoster.kt,ok,ok,TEXTS=[دفتر الدعاء بظهر الغيب | قائمة تدور عليها كل يوم | مفيش حد في القائمة | ضيف اسم واحد على الأقل، والشاشة تلف عليه يوم بيوم. | آخر 7 أيام | النهاردة | مفيش | أمس | مفيش | 22 ديسمبر 2026 م],"guards,unit-tests"
+SabhaFragment,app/src/main/java/com/daftari/app/ui/misc/SabhaFragment.kt,ok,ok,TEXTS=[السبحة | سبحان الله وبحمده | 33 | 99 | 100 | حر | 34 | اختر ذكرًا من الحزمة الموثقة | اهتزاز عند كل تسبيحة | 0],"guards,unit-tests"
+LibraryFragment,app/src/main/java/com/daftari/app/library/LibraryFragment.kt,ok,ok,TEXTS=[المكتبة الإسلامية | تصنيفات المكتبة | عن الكتب | الكتب من ويكي مصدر: ⁦https://ar.wikisource.org⁩ — رخصة ⁦CC BY-SA 4.0⁩، والتغييرات مذكورة في بيانات كل كتاب.&#10;الكتب من الشاملة: ⁦https://shame,"guards,unit-tests"
