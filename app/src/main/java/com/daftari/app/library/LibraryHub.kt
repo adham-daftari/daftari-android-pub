@@ -424,14 +424,14 @@ class LibScreenFragment : Fragment() {
             // ٢٤ ديسمبر ٢٠٢٦ — **«تمارين» و«العادات» كانوا مسجّلين في `Routes.labels`
             // ومفيش فرع ليهم في `when (mode)`، فالمسار بيفتح عنوان وفراغ.** المسار اللي
             // المستخدم بيشوفه لازم يوصّل لمحتواه، أو يقول له ليه مفيش محتوى.
-            "exercises", "habits" -> {
-                val cat = if (mode == "exercises") "exercise" else "habit"
+            // ٢٤ ديسمبر ٢٠٢٦ — «العادات» مش هنا: `onCreate` بيحوّلها لـ`health_cat` مع
+            // `q=habits` قبل ما `mode` تتقرا، ففرع ليها هنا كان بيبقى كود ميت.
+            "exercises" -> {
+                val cat = "exercise"
                 val rows = mutableListOf<LibRow>()
                 rows.addAll(userRows(cat))
                 if (rows.isEmpty()) {
-                    rows.add(LibRow(1, if (mode == "exercises")
-                        "لسه مفيش تمارين أضفتها. التمارين اللي بتكتبها بنفسك بتظهر هنا."
-                    else "لسه مفيش عادات أضفتها. العادات اللي بتتابعها بنفسك بتظهر هنا."))
+                    rows.add(LibRow(1, "لسه مفيش تمارين أضفتها. التمارين اللي بتكتبها بنفسك بتظهر هنا."))
                 }
                 set(rows)
             }
@@ -591,7 +591,21 @@ class LibScreenFragment : Fragment() {
                         rows.add(LibRow(5, ""))
                     }
                 }
-                if (!found) rows.add(LibRow(4, "الملف مش موجود"))
+                // ٢٤ ديسمبر ٢٠٢٦ — «الملف مش موجود» كانت كدبة: الملف موجود، المسار بس
+                // جاي بلا قسم. `Lib-health_cat` من غير `q` بقى يعرض الأقسام، واللي مش
+                // موجود بقى يقول «مفيش قسم بالاسم ده» مش «الملف مش موجود».
+                if (!found) {
+                    if (q.isBlank()) {
+                        rows.add(LibRow(1, "اختار قسم من أقسام الصحة والعادات:"))
+                        if (cats != null) for (k in 0 until cats.length()) {
+                            val c = cats.getJSONObject(k)
+                            rows.add(LibRow(2, c.optString("t"), "افتح القسم") { open(make("health_cat", 0, c.optString("k"))) })
+                        }
+                        if (cats == null || cats.length() == 0) rows.add(LibRow(1, "ملف الصحة والعادات مش في الحزمة."))
+                    } else {
+                        rows.add(LibRow(1, "مفيش قسم بالاسم «" + q + "» في ملف الصحة والعادات."))
+                    }
+                }
                 val mine = when (q) { "habits" -> userRows("habit"); "exercises" -> userRows("exercise"); "recipes" -> userRows("recipe"); else -> emptyList() }
                 if (mine.isNotEmpty()) { rows.add(LibRow(3, "ما أضفتَه")); rows.addAll(mine) }
                 rows.add(LibRow(2, "إضافة أو تعديل من لوحة الإدارة", "") { open(com.daftari.app.ui.misc.AdminFragment()) })
