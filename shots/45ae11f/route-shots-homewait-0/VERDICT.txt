@@ -1,0 +1,6 @@
+VERDICT MoslayHomeFragment error DUMP_FAIL — ملف شجرة الواجهة مش موجود (مفيش دليل)
+COVERAGE routes=1 ok=0 empty=0 error=1 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_BLIND: مفيش ملفات XML في /home/runner/work/daftari-android-pub/daftari-android-pub/route-shots — الحارس مش قادر يحكم.
+TAB_ACTIVE checked=0 gold=0 lapis=0 other=0 skipped=0
+TAB_ACTIVE_BLIND: مفيش لقطة اتقرت — الحارس مش قادر يحكم.
