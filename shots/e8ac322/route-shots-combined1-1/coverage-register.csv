@@ -1,0 +1,4 @@
+route,file,status,note
+CourseFragment,app/src/main/java/com/daftari/app/course/CourseFragment.kt,ok,TEXTS=[دورة التجويد | المتن: «تحفة الأطفال في تجويد القرآن» للإمام سليمان بن حسين الجمزوري (فرغ من نظمها سنة ١١٩٨ هـ). الأمثلة والأسئلة مأخوذة من وسم التجويد في نص Tanzil لحفص عن عاصم. | المستوى الأول
+PrayerFragment,app/src/main/java/com/daftari/app/prayer/PrayerFragment.kt,ok,TEXTS=[لكي يصل الأذان في وقته | بعض الأجهزة بتوقف التطبيقات في الخلفية. استثني دفتري من توفير البطارية من إعدادات الجهاز. | لاحقًا | افتح الإعدادات]
+PrayWomenMode,app/src/main/java/com/daftari/app/build/pray/PrayWomenMode.kt,ok,TEXTS=[السجل | بيانات محفوظة ومشفّرة على جهازك | الشاشة دي مقفولة | بتتفتح بقفل جهازك (بصمة أو نمط أو رقم). المحتوى مشفّر بمفتاح في خزنة أندرويد، ومش بيتزامن ولا بيتبعت لأي مكان. | افتح | جهازك بلا قف · بنود: ITM-0393
