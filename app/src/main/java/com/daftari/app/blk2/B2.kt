@@ -260,14 +260,25 @@ object B2 {
         titleColor: Int = INK,
         onClick: (() -> Unit)? = null
     ): View {
+        val rh = dp(ctx, com.daftari.app.ui.design.Density.rowH(ctx))
         val line = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             background = round(ctx, CARD, 11, 1, CARD_EDGE)
             setPadding(dp(ctx, 8), dp(ctx, com.daftari.app.ui.design.Density.padV(ctx)), dp(ctx, 8), dp(ctx, com.daftari.app.ui.design.Density.padV(ctx)))
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, com.daftari.app.ui.design.Density.rowH(ctx))).apply {
+            // ٢٥ ديسمبر ٢٠٢٦ — **سطر الوصف كان بيتقصّ بالكامل في الصفوف بارتفاع ثابت.**
+            // المقيس على `PrayFiqhEasy` و`PrayWomenFiqh`: عقدة نص «محتاج مصدر» ارتفاعها
+            // **8px** (≈٢٫٧dp) وصندوقها **لون واحد** — يعني النص مكتوب في الشجرة ومش مرسوم
+            // على الشاشة. الحساب: ارتفاع الصف 34dp ناقص الحشو 6dp = 28dp، والعنوان 13sp
+            // (≈١٧dp) + الوصف 10sp (≈١٣dp) + فراغ 1dp = 31dp. الصف اللي فيه وصف بياخد
+            // ارتفاعه الطبيعي (بحد أدنى 34dp)، واللي مفيش فيه وصف بيفضل 34dp زي ما هو.
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                if (sub.isNullOrBlank()) rh else ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply {
                 topMargin = dp(ctx, 4)
             }
+            minimumHeight = rh
             if (onClick != null) {
                 isClickable = true
                 setOnClickListener { try { onClick() } catch (e: Throwable) { CrashGuard.log(e) } }

@@ -112,6 +112,14 @@ def check_file(path, idx, src_root=SRC):
         obj, const = m.group(1), m.group(2)
         if obj in SKIP_PREFIX:
             continue
+        # ٢٥ ديسمبر ٢٠٢٦ — **`Paint.Style.FILL` كان بيتقرا «Style.FILL»**، و`Style`
+        # ده نوع جوّه `Paint` (مكتبة) مش كائن المشروع. الحارس كان بيلاقي `Style` في
+        # الفهرس (كائن المشروع اسمه نفس الاسم) فيقارن `FILL` بعضويته ويقول «مش معرّف».
+        # خمس إصابات كاذبة على `B2.kt`، وظهرت أول ما الملف اتغيّر — يعني كانت هتوقف
+        # أي شغل في الملف ده للأبد. القاعدة: المؤهّل اللي قبله نوع مكتبة ⇒ مش شغلنا.
+        if re.search(r'\b(Paint|Color|Gravity|Typeface|Path|Matrix|PorterDuff)\.$',
+                     src[max(0, m.start() - 12):m.start()]):
+            continue
         if obj not in idx:
             continue  # كائن من مكتبة — مش شغلنا
         if const not in idx[obj]:

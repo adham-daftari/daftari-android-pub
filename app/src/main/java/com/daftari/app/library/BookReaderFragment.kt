@@ -320,7 +320,12 @@ class BookReaderFragment : Fragment() {
                         // ومش معروضين** (حارس `reader_fields` عدّهم: ٥٧ و٥٥ ملف). يعني
                         // المستخدم بيقرا نص من غير ما يعرف بابه ولا صفحته في المطبوع.
                         // الباب بيتكتب لما يتغير بس، والمصدر في سطر صغير تحت النص.
-                        chapterD = o.optString("chapter").trim()
+                        // ٢٥ ديسمبر ٢٠٢٦ — **`[]` كانت بتترسم في هيدر `LibBook:qisas`.**
+                        // السبب: في المتون `chapter` **قائمة** (`"chapter": []` في ١٧ سجل من
+                        // قصص الأنبياء)، و`optString` على قائمة بيرجّع `toString()` = «[]» —
+                        // فالباب اللي مفيش فيه باب كان بيترسم كنص «[]» على الشاشة،
+                        // وTalkBack بيقراها. القاعدة: عقدة نص بلا محتوى ما تترسمش.
+                        chapterD = chapterText(o.opt("chapter"))
                         // ٢٤ ديسمبر ٢٠٢٦ — **`page_label` أوضح من الرقمين:** «ج1 · ص3»
                         // أو «سورة الفاتحة · آية 1». بنستخدمه لو موجود، وإلا الجزء/الصفحة.
                         citeD = o.optString("page_label").trim()
@@ -418,6 +423,16 @@ class BookReaderFragment : Fragment() {
             updatePos()
             savePos(offset)
         } catch (e: Throwable) { CrashGuard.log(e) } finally { loading = false }
+    }
+
+    /** `chapter` بييجي نص أو **قائمة** (أو قائمة فاضية). القائمة الفاضية = مفيش باب. */
+    private fun chapterText(v: Any?): String = when (v) {
+        null, org.json.JSONObject.NULL -> ""
+        is org.json.JSONArray -> (0 until v.length())
+            .map { v.optString(it).trim() }
+            .filter { it.isNotEmpty() }
+            .joinToString(" · ")
+        else -> v.toString().trim().let { if (it == "[]" || it == "null" || it == "{}") "" else it }
     }
 
     private fun chapterHead(t: String): View = TextView(requireContext()).apply {
