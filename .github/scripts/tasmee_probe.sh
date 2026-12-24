@@ -47,6 +47,31 @@ run_one() {
 }
 # ٢٣ ديسمبر ٢٠٢٦ — الشرط بقى يشمل `from=1` مش السورة بس: جولة `3e8f21e` طلعت
 # `surah=108 from=2` وعدّت، و«من الآية ٢» للمستخدم اللي بدأ من الآية ١ غلط في الصلاة.
+# ٢٤ ديسمبر ٢٠٢٦ — **وضع الدفعة: تلاوة كاملة بدل ملف واحد.** لو الوركفلو نزّل
+# `/tmp/fx/calib` (سور من mp3quran)، بنرفع المجلد ونشغّل النشاط بـ`--es dir` مرة
+# واحدة. كل ملف بيطبع `TASMEE_FILE` + `TASMEE_TEXT` + `POSITION` + `TASMEE_TIME`،
+# وزمن الجدار ده هو اللي بيطلع «ثانية صوت لكل ثانية جدار».
+if [ -d /tmp/fx/calib ] && [ "$(ls /tmp/fx/calib/*.wav 2>/dev/null | wc -l)" -gt 0 ]; then
+  adb shell rm -rf /data/local/tmp/calib
+  adb shell mkdir -p /data/local/tmp/calib
+  adb push /tmp/fx/calib/. /data/local/tmp/calib/ > "$OUT/push-calib.txt" 2>&1
+  tail -2 "$OUT/push-calib.txt"
+  adb shell am force-stop $PKG
+  adb logcat -c
+  adb shell am start -n $ACT --es dir /data/local/tmp/calib --es model /data/local/tmp/tilawa-model.bin > "$OUT/start-batch.txt" 2>&1
+  # ٢٩ سورة ≈ ١٥ ساعة صوت — الانتظار بحد أقصى ساعة جدار، وبنطبع اللي وصل.
+  i=0
+  while [ "$i" -lt 720 ]; do
+    sleep 5
+    if adb logcat -d | grep -q 'TASMEE_BATCH done'; then break; fi
+    i=$((i + 1))
+  done
+  adb logcat -d | grep -E 'TASMEE_FILE|TASMEE_TEXT|POSITION|TASMEE_TIME|TASMEE_BATCH' > "$OUT/batch.txt"
+  echo "---- batch"
+  tail -20 "$OUT/batch.txt"
+  echo "BATCH_FILES=$(grep -c 'TASMEE_FILE' "$OUT/batch.txt")"
+  echo "BATCH_POSITIONS=$(grep -c 'POSITION surah=' "$OUT/batch.txt")"
+fi
 run_one kawthar kawthar.wav "POSITION surah=108 from=1"
 run_one ikhlas ikhlas.wav "POSITION surah=112 from=1"
 # ٢٣ ديسمبر ٢٠٢٦ — **فرع «المحرك جاهز» على الشاشات.** الـprobe بيثبّت الموديل قبل
