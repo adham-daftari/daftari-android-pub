@@ -126,7 +126,9 @@ class TadabburFragment : Fragment() {
 
         // ٠) المقدمة: أول مرة يفتح الشاشة بس، والزر في الهيدر بيرجّعها في أي وقت.
         //    النص من الحزمة (`tadabbur/intro.json`) بحرفه — مفيش نص مقدمة مكتوب في الكود.
-        if (!introSeen()) {
+        // ٢٤ ديسمبر ٢٠٢٦ — وضع اللقطات: المقدمة بتظهر مرة لكل تثبيت، والـCI بيثبّت جديد كل
+        // جولة، فالديالوج كان بيغطّي الشاشة في كل لقطة والشاشة نفسها ما بتتصورش.
+        if (!introSeen() && !com.daftari.app.ui.design.ShotMode.on(activity)) {
             sv.post { if (isAdded && !isDetached) try { showIntro(false) } catch (e: Throwable) { CrashGuard.log(e) } }
         }
 

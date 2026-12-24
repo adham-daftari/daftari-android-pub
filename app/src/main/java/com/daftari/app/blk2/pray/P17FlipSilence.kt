@@ -87,6 +87,12 @@ class P17FlipSilence : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        // ٢٤ ديسمبر ٢٠٢٦ — وضع اللقطات: مستشعر التسارع بيسلّم عيّنة مع كل حركة، والنافذة
+        // ما بتهدأش أبدًا. مش بنسجّله في وضع التصوير؛ الشاشة بتترسم من غير قراءة حيّة.
+        if (com.daftari.app.ui.design.ShotMode.on(activity)) {
+            android.util.Log.i("DAFTARI_SHOT", "P17FlipSilence no_tick=true — المستشعر مش مسجّل")
+            return
+        }
         try {
             val sm = requireContext().getSystemService(Context.SENSOR_SERVICE) as SensorManager
             val s = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) ?: return

@@ -222,7 +222,7 @@ class MoslayHomeFragment : HomeFragment() {
         // فالشاشة دي ما طلّعتش شجرة في ٦ جولات — وكل حارس بيقرا الشجرة كان أعمى على أول شاشة.
         // الإطار الأول كامل قبل السطر ده (`refresh()` + `updateAdhan(force=true)`)، فاللقطة
         // هي نفس اللي المستخدم بيشوفها أول لحظة، بس مش بتتحدّث. سلوك المستخدم ما بيتغيّرش.
-        val noTick = activity?.intent?.getBooleanExtra("no_tick", false) == true
+        val noTick = com.daftari.app.ui.design.ShotMode.on(activity)
         if (noTick) {
             android.util.Log.i("DAFTARI_HOME", "no_tick=true — العدّاد الحيّ متوقف للقطعة")
         } else {

@@ -108,7 +108,13 @@ class PlayerFragment : Fragment() {
             }
             override fun onNothingSelected(p: AdapterView<*>?) {}
         }
-        h.post(poll)
+        // ٢٤ ديسمبر ٢٠٢٦ — وضع اللقطات: poll كل ٣٠٠ مللي معناه نافذة مش ساكنة أبدًا،
+        // فالـdump بيفشل والشاشة ما بتتصورش. الشاشة بتتبني كاملة قبل السطر ده.
+        if (com.daftari.app.ui.design.ShotMode.on(activity)) {
+            android.util.Log.i("DAFTARI_SHOT", "PlayerFragment no_tick=true — الـpoll متوقف")
+        } else {
+            h.post(poll)
+        }
         return ScrollView(ctx).apply { addView(root) }
     }
 
