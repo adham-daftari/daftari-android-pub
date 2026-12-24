@@ -438,7 +438,7 @@ class BookReaderFragment : Fragment() {
      */
     /** عنوان الباب — بيتكتب لما يتغير بس، زي المطبوع. */
     private fun chapterHeader(t: String): View = TextView(requireContext()).apply {
-        text = t
+        text = com.daftari.app.U.latin(t)
         textSize = 15f
         setTextColor(resources.getColor(R.color.ink, null))
         setPadding(dp(6), dp(14), dp(6), dp(6))
@@ -473,7 +473,7 @@ class BookReaderFragment : Fragment() {
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
             })
             addView(TextView(ctx).apply {
-                text = t
+                text = com.daftari.app.U.latin(t)
                 textSize = 15f
                 setTextColor(resources.getColor(R.color.muted, null))
                 try { typeface = resources.getFont(R.font.amiri) } catch (e: Throwable) {}
@@ -492,7 +492,7 @@ class BookReaderFragment : Fragment() {
             TextKinds.Kind.HADITH -> resources.getColor(R.color.reader_hadith, null)
             else -> resources.getColor(R.color.ink, null)
         }
-        text = try { TextKinds.marked(ctx, t, base) } catch (e: Throwable) { CrashGuard.log(e); t }
+        text = try { TextKinds.marked(ctx, com.daftari.app.U.latin(t), base) } catch (e: Throwable) { CrashGuard.log(e); t }
         // سطر قياس واحد لكل سجل: الفحص بيعدّ الأنواع من اللوج مش من اللقطة.
         android.util.Log.e("READER_KIND", "kind=" + kind.name + " len=" + t.length)
         textSize = 17f

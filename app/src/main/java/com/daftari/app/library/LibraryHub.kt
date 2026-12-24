@@ -1279,20 +1279,26 @@ class LibScreenFragment : Fragment() {
             val box = h.itemView as LinearLayout
             val tv = box.getChildAt(0) as TextView
             val res = resources
+            // ٢٤ ديسمبر ٢٠٢٦ — **الأرقام الهندية الجاية من المحتوى.** نص الصفوف بييجي
+            // من الكتب والفتاوى، وفيه «الآية ١١٩» و«حديث ٥٤٧١». القاعدة 1234 بس،
+            // والتحويل هنا (نقطة عرض واحدة) مش في كل شاشة. المصحف والهجري مستثنيين
+            // جوه `U.latin` نفسها.
+            val shownText = com.daftari.app.U.latin(r.text)
+            val shownSub = com.daftari.app.U.latin(r.sub)
             when (r.kind) {
                 1 -> { tv.textSize = 11f; tv.setTextColor(res.getColor(if (scopedHub) R.color.scoped_secondary_on_surface else R.color.muted, null)) }
                 2 -> { tv.textSize = 16f; tv.setTextColor(res.getColor(if (scopedHub) R.color.scoped_ink_on_surface else R.color.heading, null)); tv.setTypeface(tv.typeface, android.graphics.Typeface.BOLD) }
                 3 -> { tv.textSize = bodySize + 2f; tv.setTextColor(res.getColor(R.color.accent_text, null)); try { tv.typeface = res.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
                 else -> { tv.textSize = bodySize; tv.setTextColor(res.getColor(R.color.ink, null)); try { tv.typeface = res.getFont(R.font.amiri) } catch (e: Throwable) {}; tv.setTextIsSelectable(true) }
             }
-            if (r.kind == 4 && ReaderMark.hasMarks(r.text)) {
-                tv.text = bodySpanned(r.text, res.getColor(R.color.accent_text, null))
-            } else if (r.color != null && r.text.length > 2) {
-                val ss = android.text.SpannableString(r.text); ss.setSpan(android.text.style.ForegroundColorSpan(r.color), 0, 2, 0)
-                ss.setSpan(android.text.style.ForegroundColorSpan(res.getColor(R.color.accent_text, null)), 2, r.text.length, 0); tv.text = ss
-            } else tv.text = com.daftari.app.U.bidi(r.text)
+            if (r.kind == 4 && ReaderMark.hasMarks(shownText)) {
+                tv.text = bodySpanned(shownText, res.getColor(R.color.accent_text, null))
+            } else if (r.color != null && shownText.length > 2) {
+                val ss = android.text.SpannableString(shownText); ss.setSpan(android.text.style.ForegroundColorSpan(r.color), 0, 2, 0)
+                ss.setSpan(android.text.style.ForegroundColorSpan(res.getColor(R.color.accent_text, null)), 2, shownText.length, 0); tv.text = ss
+            } else tv.text = com.daftari.app.U.bidi(shownText)
             val sub = box.getChildAt(1) as TextView
-            sub.text = com.daftari.app.U.bidi(r.sub); sub.visibility = if (r.sub.isBlank()) View.GONE else View.VISIBLE
+            sub.text = com.daftari.app.U.bidi(shownSub); sub.visibility = if (r.sub.isBlank()) View.GONE else View.VISIBLE
             box.setOnClickListener(if (r.onClick != null) View.OnClickListener { try { r.onClick.invoke() } catch (e: Throwable) { CrashGuard.log(e) } } else null)
             box.isClickable = r.onClick != null
         }

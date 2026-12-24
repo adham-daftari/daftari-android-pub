@@ -78,7 +78,13 @@ def scan_kotlin(root):
         for i, line in enumerate(src.splitlines(), 1):
             code = line.split('//')[0]
             for t in KOTLIN_STR.findall(code):
-                if HINDI_RE.search(clean(t)):
+                # ٢٤ ديسمبر ٢٠٢٦ — **جدول التحويل نفسه مستثنى**: نص كل حروفه أرقام
+                # هندية (`AR_DIGITS = "٠١٢٣٤٥٦٧٨٩"`) بيانات تحويل مش نص معروض.
+                # الشرط «كل حروفه أرقام» مقصود: جملة فيها رقم واحد تفضل مخالفة.
+                body = clean(t).strip()
+                if body and all(c in HINDI or c.isspace() for c in body):
+                    continue
+                if HINDI_RE.search(body):
                     hits.append(('%s:%d' % (os.path.basename(f), i), t[:70]))
                     break
     return hits

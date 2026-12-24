@@ -1,3 +1,3 @@
-route,file,label,what_the_shot_must_show
-Sys102,com/daftari/app/build/sys/Sys102.kt,تخطيطات الرئيسية,"٣ معاينات (هادئ · غني · مسجد) مرسومة بمكوّنات التطبيق + قسم «الفرق بينهم» + فوتر «معاينة بس — مفيش اختيار بيتحفظ»"
-Sys26,com/daftari/app/build/sys/Sys26.kt,ترتيب الرئيسية,"٤ صفوف مرقّمة بأسماء الأقسام وبادج «ثابت» + فوتر «الرأس والمواقيت أول حاجة · المزيد آخر واحد»"
+screen,needs,what_the_shot_must_show,why
+Sys102,device screenshot,3 home layouts rendered with app components,preview with no data source and no store
+Sys26,device screenshot,home sections order applied from user's saved order,key s26_sections removed in 1ca0a25d — now display-only preview
