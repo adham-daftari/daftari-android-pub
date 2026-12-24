@@ -119,6 +119,8 @@ class SabhaFragment : Fragment() {
         ring = BeadRingView(ctx).apply {
             layoutParams = LinearLayout.LayoutParams(-1, (295 * d).toInt()).apply { topMargin = (4 * d).toInt() }
             onTap = { tap() }
+            // مادة الخرزة (DHIKR-14) — بتتقرا هنا وبتتكتب من «إعدادات التسبيح».
+            material = prefs.getI("sabha_bead", 0)
             isFocusable = true; isClickable = true
             isFocusableInTouchMode = true
             // أزرار الصوت بتسبّح من غير ما تلمس الشاشة: مفيدة والإيد ماسكة السلسلة أو
@@ -228,9 +230,9 @@ class SabhaFragment : Fragment() {
     /**
      * لمسة واحدة = تسبيحة واحدة: تتحفظ في سجل اليوم، وتُهزّ الجهاز أو تُصوّت لو الإعداد مفتوح.
      *
-     * «كل ١٠٠ تسبيحة» هو **الفاصل نفسه** اللي في جملة الإعداد — مفيش إعداد تاني للفاصل،
-     * والتوجل هو المفتاح. (قبل ١٤ ديسمبر ٢٠٢٦ كان التوجلان بيحفظوا مفتاحين ومحدش بيقراهم:
-     * جملة بتوصف سلوك مش موجود.)
+     * الفاصل عند **٣٣ و١٠٠** (وكل ٣٣ خرزة في الحلقة) — والتوجل هو المفتاح.
+     * (قبل ١٤ ديسمبر ٢٠٢٦ كان التوجلان بيحفظوا مفتاحين ومحدش بيقراهم: جملة بتوصف سلوك مش موجود.
+     * وقبل ٢٤ ديسمبر ٢٠٢٦ كان الفاصل عند ١٠٠ بس — DHIKR-14 وسّعه لـ٣٣.)
      * «أو عند بلوغ الهدف» = `Prefs.sabhaTarget` اللي المستخدم بيغيّره من نفس الشاشة.
      */
     private fun tap() {
@@ -238,13 +240,16 @@ class SabhaFragment : Fragment() {
         val now = log.bump()
         prefs.sabhaCount = now
 
+        // ٢٤ ديسمبر ٢٠٢٦ (DHIKR-14) — الفاصل بقى عند **٣٣ و١٠٠**: السبحة ٣٣ خرزة،
+        // فالفاصل عند رجوع الحلقة لنقطتها (٣٣ · ٦٦ · ٩٩) وعند المئة. قبل كده كان ١٠٠ بس.
         val atHundred = now % 100 == 0
+        val atBead33 = now % 33 == 0
         val target = prefs.sabhaTarget
         val atTarget = target > 0 && now == target
-        val strong = prefs.getB("sabha_vib_target", true) && (atHundred || atTarget)
+        val strong = prefs.getB("sabha_vib_target", true) && (atHundred || atBead33 || atTarget)
 
-        if (strong) buzz(120)
-        else if (prefs.getB("sabha_vib_each", true)) buzz(28)
+        if (strong) buzz(true)
+        else if (prefs.getB("sabha_vib_each", true)) buzz(false)
 
         if (atHundred && prefs.getB("sabha_snd_100", false)) {
             // صوت المكتبة المختار لو موجود؛ ولو مفيش (مكتبة الأصوات خرجت من الحزمة بقرار تراخيص)
@@ -260,13 +265,28 @@ class SabhaFragment : Fragment() {
             }
         }
         refresh()
+        // نبضة بصرية على الخرزة اللي اتعدّت — **بعد** `refresh()` عشان `filled` يكون محدَّث،
+        // وعرض بس: العدّ اتحفظ قبلها فمفيش أي تأثير على الرقم.
+        ring?.pulse()
     }
 
-    private fun buzz(ms: Long) {
+    /**
+     * اهتزاز التسبيحة (DHIKR-14) — نمط من إعداد `sabha_vib_pattern`:
+     * 0 خفيف · 1 متوسط (الافتراضي) · 2 قوي. الفاصل بيبقى **نبضتين** بنفس النمط عشان يتعرف بالإيد.
+     * ليه إعداد مش رقم في الكود: شدة الاهتزاز بتختلف من جهاز لجهاز، والمستخدم هو اللي يحسّها.
+     */
+    private fun buzz(strong: Boolean) {
+        val pattern = try { prefs.getI("sabha_vib_pattern", 1) } catch (e: Throwable) { 1 }
+        val amp = when (pattern) { 0 -> 110; 2 -> 255; else -> 190 }
+        val ms = when (pattern) { 0 -> 18L; 2 -> 55L; else -> 32L }
         try {
-            val vib = requireContext().getSystemService(Vibrator::class.java)
-            if (Build.VERSION.SDK_INT >= 26) vib?.vibrate(VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE))
-            else @Suppress("DEPRECATION") vib?.vibrate(ms)
+            val vib = requireContext().getSystemService(Vibrator::class.java) ?: return
+            if (Build.VERSION.SDK_INT >= 26) {
+                val eff = if (strong)
+                    VibrationEffect.createWaveform(longArrayOf(0, ms, 70, ms), intArrayOf(0, amp, 0, amp), -1)
+                else VibrationEffect.createOneShot(ms, amp)
+                vib.vibrate(eff)
+            } else @Suppress("DEPRECATION") vib.vibrate(if (strong) ms * 2 + 70 else ms)
         } catch (e: Throwable) { }
     }
 

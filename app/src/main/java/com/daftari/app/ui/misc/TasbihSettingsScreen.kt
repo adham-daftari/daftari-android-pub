@@ -54,8 +54,30 @@ class TasbihSettingsScreen : ToolScreen() {
 
         val c2 = Ui.card(ctx); c2.addView(Ui.heading(ctx, "الاهتزاز"))
         c2.addView(toggle(ctx, "اهتزاز بعد كل تسبيحة", p.getB("sabha_vib_each", true)) { p.putB("sabha_vib_each", it) })
-        c2.addView(toggle(ctx, "اهتزاز بعد كل " + U.digits("100", ar) + " تسبيحة (أو عند بلوغ الهدف)", p.getB("sabha_vib_target", true)) { p.putB("sabha_vib_target", it) })
+        c2.addView(toggle(ctx, "اهتزاز الفاصل عند ٣٣ و١٠٠ (أو عند بلوغ الهدف)", p.getB("sabha_vib_target", true)) { p.putB("sabha_vib_target", it) })
+        // DHIKR-14 — شدة الاهتزاز: الإحساس بيختلف من جهاز لجهاز، فالمستخدم يختار.
+        val vp = p.getI("sabha_vib_pattern", 1)
+        val vpNames = arrayOf("خفيف", "متوسط", "قوي")
+        c2.addView(Ui.body(ctx, "شدة الاهتزاز: " + vpNames[vp.coerceIn(0, 2)], 15f))
+        c2.addView(ScopedPalette.uiButton(ctx, "اختيار شدة الاهتزاز") {
+            AlertDialog.Builder(ctx).setTitle("شدة الاهتزاز").setItems(vpNames) { _, w ->
+                p.putI("sabha_vib_pattern", w); render(ctx, col)
+            }.setNegativeButton("إلغاء", null).show()
+        })
         col.addView(c2)
+
+        // DHIKR-14 — مادة الخرز: زجاج · خشب · حجر. الفرق شكل وتظليل وحافة، مش لون خامس.
+        val c5 = Ui.card(ctx); c5.addView(Ui.heading(ctx, "شكل الخرز"))
+        val bm = p.getI("sabha_bead", 0)
+        val bmNames = arrayOf("زجاج", "خشب", "حجر")
+        c5.addView(Ui.body(ctx, "المادة: " + bmNames[bm.coerceIn(0, 2)], 15f))
+        c5.addView(ScopedPalette.uiButton(ctx, "اختيار مادة الخرز") {
+            AlertDialog.Builder(ctx).setTitle("مادة الخرز").setItems(bmNames) { _, w ->
+                p.putI("sabha_bead", w); render(ctx, col)
+            }.setNegativeButton("إلغاء", null).show()
+        })
+        c5.addView(Ui.muted(ctx, "المادة بتغيّر شكل الخرزة وتظليلها وحافتها في حلقة السبحة، والعدّ ما بيتغيّرش."))
+        col.addView(c5)
 
         val c3 = Ui.card(ctx); c3.addView(Ui.heading(ctx, "حجم الخط"))
         val fs = p.getI("sabha_font", 0)

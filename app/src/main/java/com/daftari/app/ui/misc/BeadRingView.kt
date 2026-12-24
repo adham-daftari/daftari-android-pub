@@ -35,6 +35,32 @@ class BeadRingView @JvmOverloads constructor(c: Context, a: AttributeSet? = null
     var openTarget: Boolean = false
         set(v) { field = v; invalidate() }
 
+    /**
+     * مادة الخرزة (DHIKR-14): 0 = زجاج · 1 = خشب · 2 = حجر.
+     * المادة بتتفرّق بالشكل والتظليل والحافة، **مش بلون جديد** — اللوحة أربعة ألوان:
+     * كحلي الصفحة · كريمي · ذهبي · زمردي، وأي فرق تاني بيبقى شفافية أو حافة.
+     */
+    var material: Int = 0
+        set(v) { field = v.coerceIn(0, 2); invalidate() }
+
+    // ── حركة الخرزة (DHIKR-14) ───────────────────────────────────────────────
+    // الخرزة الأخيرة اللي اتعدّت بتنبض مرة واحدة مع اللمسة: بتكبر ٤٥٪ وترجع في ٢٤٠ مللي.
+    // ده رد فعل بصري بس — **مش بيلمس العدّ ولا بيأجّله**.
+    private var pulseIdx = -1
+    private var pulseT = 1f
+    private var pulseAnim: android.animation.ValueAnimator? = null
+
+    /** نبضة على آخر خرزة ملوّنة. بتتنادى من العدّاد بعد ما الرقم يتحفظ. */
+    fun pulse() {
+        pulseIdx = (filled - 1).coerceAtLeast(0)
+        pulseAnim?.cancel()
+        pulseAnim = android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 240
+            addUpdateListener { a -> pulseT = a.animatedValue as Float; invalidate() }
+            start()
+        }
+    }
+
     var onTap: (() -> Unit)? = null
 
     // ١٦ ديسمبر ٢٠٢٦: من الموارد بدل ثوابت — تتبدّل مع الوضع الليلي.
@@ -51,6 +77,9 @@ class BeadRingView @JvmOverloads constructor(c: Context, a: AttributeSet? = null
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = ScopedPalette.EMERALD; textAlign = Paint.Align.CENTER; typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL)
     }
+
+    /** نفس اللون بشفافية — الفرق في المادة شفافية وحافة، مش لون خامس. */
+    private fun withAlpha(c: Int, a: Float): Int = Color.argb((a * 255).toInt().coerceIn(0, 255), Color.red(c), Color.green(c), Color.blue(c))
 
     override fun onMeasure(w: Int, h: Int) {
         val want = (260 * resources.displayMetrics.density).toInt()
@@ -79,8 +108,31 @@ class BeadRingView @JvmOverloads constructor(c: Context, a: AttributeSet? = null
             val ang = Math.toRadians(-90.0 + i * 360.0 / n)
             val bx = cx + (r * .87f * Math.cos(ang)).toFloat()
             val by = cy + (r * .87f * Math.sin(ang)).toFloat()
-            fillPaint.color = if (i < filled) ScopedPalette.EMERALD else ScopedPalette.GOLD
-            canvas.drawCircle(bx, by, beadR, fillPaint)
+            val base = if (i < filled) ScopedPalette.EMERALD else ScopedPalette.GOLD
+            // نبضة الخرزة اللي اتعدّت لسه: بتكبر وترجع. باقي الخرزات ثابتة.
+            val scale = if (i == pulseIdx) 1f + 0.45f * (1f - pulseT) else 1f
+            val rr = beadR * scale
+            when (material) {
+                1 -> {
+                    // خشب: سطح مطفي — كريمي باهت وحافة ذهبية/زمردية، بلا لمعة.
+                    fillPaint.color = withAlpha(ScopedPalette.CREAM, if (i < filled) 0.62f else 0.30f)
+                    canvas.drawCircle(bx, by, rr, fillPaint)
+                    beadPaint.color = base; beadPaint.strokeWidth = d * 1.4f
+                    canvas.drawCircle(bx, by, rr, beadPaint)
+                }
+                2 -> {
+                    // حجر: مصمت + نقطة غامقة جوه (ملمس محفور) + حافة رفيعة.
+                    fillPaint.color = base; canvas.drawCircle(bx, by, rr, fillPaint)
+                    beadPaint.color = withAlpha(Color.BLACK, 0.28f); beadPaint.strokeWidth = d
+                    canvas.drawCircle(bx, by, rr * 0.52f, beadPaint)
+                }
+                else -> {
+                    // زجاج: مصمت + لمعة بيضاء صغيرة أعلى اليسار.
+                    fillPaint.color = base; canvas.drawCircle(bx, by, rr, fillPaint)
+                    beadPaint.color = withAlpha(Color.WHITE, 0.38f); beadPaint.strokeWidth = d
+                    canvas.drawCircle(bx - rr * 0.30f, by - rr * 0.30f, rr * 0.30f, beadPaint)
+                }
+            }
         }
         numPaint.textSize = r * (if (count >= 1000) 0.42f else 0.55f)
         canvas.drawText(count.toString(), cx, cy + numPaint.textSize * 0.34f, numPaint)
