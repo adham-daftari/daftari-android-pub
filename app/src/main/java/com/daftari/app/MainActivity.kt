@@ -321,7 +321,8 @@ class MainActivity : AppCompatActivity() {
             supportFragmentManager.beginTransaction().setTransition(androidx.fragment.app.FragmentTransaction.TRANSIT_FRAGMENT_FADE).replace(R.id.container, f).commitNowAllowingStateLoss()
             com.daftari.app.ui.design.ScrollKeeper.bind(f)
             com.daftari.app.ui.design.NavMemo.remember(this, f)
-            val t = tabFor(f); if (t >= 0) paintTabs(t)
+            // ٢٤ ديسمبر ٢٠٢٦ — المجهول بيطفي التاب بدل ما يسيب تاب اللي قبله.
+            paintTabs(tabFor(f))
         } catch (e: Throwable) {
             // ١٤ ديسمبر ٢٠٢٦: كان بيبلع الرمي في صمت، فالعيب كان بيبان كأن «التاب مش شغال»
             // بدل ما يقول إيه اللي حصل. التاج ده هو اللي بيقرا منه أي حد شايف logcat.
@@ -493,6 +494,13 @@ class MainActivity : AppCompatActivity() {
         is DoorsGridFragment, is com.daftari.app.ui.misc.ReviewedMoreScreen,
         is com.daftari.app.ui.misc.MoreFragment,
         is com.daftari.app.ui.onboarding.TourFragment -> 4
+        // ٢٤ ديسمبر ٢٠٢٦ — التاب كان بيكدب في ٣ شاشات: أي شاشة مش في الجدول بترجع -1،
+        // و`openUnit` كان `if (t >= 0) paintTabs(t)` — يعني تاب الشاشة اللي قبلها بيفضل
+        // منوّر. المراجع شاف المكتبة والتاب بيقول «السبحة» (اللي قبلها كان السبحة)،
+        // والأذكار والتاب بيقول «الرئيسية». المجهولة بقت تطفي التاب بدل ما تكدب.
+        is com.daftari.app.build.dhikr.DhikrDuaRoster,
+        is com.daftari.app.build.dhikr.DhikrLovedOnes -> 2
+        is com.daftari.app.library.LibraryFragment -> 4
         else -> -1
     }
 

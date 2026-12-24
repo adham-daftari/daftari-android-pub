@@ -146,6 +146,10 @@ object B2 {
             if (id > 0) ctx.resources.getDimensionPixelSize(id) else 0
         } catch (e: Throwable) { 0 }
         root.addView(sv, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT).apply { bottomMargin = navInset })
+        // ٢٤ ديسمبر ٢٠٢٦ — **`navInset` لوحده مش كفاية.** شريط التابات بتاع التطبيق
+        // (`mh_tabbar`) بيرسم فوق الـcontainer، فآخر عنصر كان بيروح تحته ومقطوع نصّه
+        // (شاشة السبحة: زر «تصفير عدّاد اليوم»). بنحجز ارتفاعه المقيس كمان.
+        com.daftari.app.ui.design.TabInset.reserveBelow(sv)
         // الإطار الذهبي المحفور (17 ديسمبر 2026): الإطار بيتحط بنفسه على 6dp من الحافة
         // بزاوية 14dp، فالهوامش هنا صفر — الـdrawable هو اللي بيحدد البُعد.
         root.addView(View(ctx).apply {
