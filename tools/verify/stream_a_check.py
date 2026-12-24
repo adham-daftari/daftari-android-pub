@@ -208,6 +208,25 @@ def check_row(root, row, existing_routes, manifest_ids, routes_md):
 
     # 7 · «بتحفظ» لازم تبقى حقيقة: قراءة من مخزن وكتابة فيه. زرار بيغيّر View بس مش شاشة.
     store_decl = (row.get('store') or '').strip()
+    # ٢٤ ديسمبر ٢٠٢٦ — مخزن من نوع `Prefs` بخاصية، مش مفتاح خام: `prefs:<الخاصية>`.
+    # الشاشة بتكتب خاصية `Prefs` (وده مخزن حقيقي: SharedPreferences "daftari")، والقارئ
+    # ممكن يكون شاشة تانية — عشان كده بنطلب قراءة في نفس الملف، والمانيفست بيقول القارئ.
+    if store_decl.startswith('prefs:'):
+        field = store_decl.split(':', 1)[1].strip()
+        WR = r'\.%s\s*=\s*[^=]' % re.escape(field)
+        if 'Prefs(' not in src:
+            errs.append('store: المانيفست بيقول بتحفظ في Prefs، والملف مش بيفتح Prefs')
+        if not re.search(WR, src):
+            errs.append('store: الخاصية «%s» مش بتتكتب في الملف' % field)
+        if len(re.findall(r'\.%s\b' % re.escape(field), src)) < 2:
+            errs.append('store: الخاصية «%s» مش بتتقرا في الملف' % field)
+        hit = False
+        for m in re.finditer(r'(?:setOnClickListener|B4\.button\(|SB\.action\(|S\.ask\(|S\.confirm\(|S\.seg\(|SA\.slider\(|SA\.chips\()', src):
+            if re.search(WR, src[m.start():m.start() + 2500]):
+                hit = True; break
+        if not hit:
+            errs.append('store: مفيش زرار بيكتب الخاصية «%s»' % field)
+        store_decl = ''
     if store_decl:
         # الكتابة المقصودة: كتابة على المخزن نفسه، مش أي `.put(` على JSONObject عابر.
         # ٢٣ ديسمبر ٢٠٢٦ — الأنماط القديمة كانت بتفوّت `S.prefs(requireContext()).put`
@@ -219,14 +238,8 @@ def check_row(root, row, existing_routes, manifest_ids, routes_md):
                  r'S\.prefs\(.*?\)\.put|'
                  r'\bp\.put(?:Bool|Int|String|Long|Float|List|Set)?\(|'
                  r'SysB\w+\.(?:set|add|remove|restore|save|toggle)\(|'
-                 r'\.bump\(\)|FastLog\.toggle\()|'
-                 # ٢٤ ديسمبر ٢٠٢٦ — **`Prefs` مخزن حقيقي** (SharedPreferences). الحارس كان
-                 # بيعرّف «مخزن» = `S.store(...)` بس، فرفض `Sys581` وهي بتحفظ في
-                 # `Prefs.simpleMode` وليه قارئ شغّال (`AstrolabePrayerPanel.kt:82`).
-                 r'(?:\bprefs?|Prefs\([^)]*\))\.[A-Za-z_]\w*\s*=(?!=)')
-        READ = (r'\.(?:get|getInt|getB|getBool|getString|list|raw|days|today|week|donePages|i|s|b)\s*\('
-                # قراءة خاصية من `Prefs` — نفس فكرة الكتابة فوق.
-                r'|(?:\bprefs?|Prefs\([^)]*\))\.[A-Za-z_]\w*\b')
+                 r'\.bump\(\)|FastLog\.toggle\()')
+        READ = r'\.(?:get|getInt|getB|getBool|getString|list|raw|days|today|week|donePages|i|s|b)\s*\('
         # مخزن متسند لمتغيّر: `val st = S.store(c, "k")` ثم `st.add(o)`.
         store_vars = re.findall(r'val\s+(\w+)\s*=\s*S?\.?store\(', src)
         for v in store_vars:

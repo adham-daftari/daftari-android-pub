@@ -87,4 +87,5 @@ SYS-505,Sys505,Sys505,com/daftari/app/build/sys/Sys505.kt,تصدير السجل,
 SYS-620,Sys620,Sys620,com/daftari/app/build/sys/Sys620.kt,قبل وبعد,النظام,,,Content.audit
 SYS-27,Sys27,Sys27,com/daftari/app/build/sys/Sys27.kt,الاختصارات,الرئيسية,,,SysAHome.allLabels
 SYS-354,Sys354,Sys354,com/daftari/app/build/sys/Sys354.kt,الخطوط,الإعدادات,s354_fonts,,
-SYS-581,Sys581,Sys581,com/daftari/app/build/sys/Sys581.kt,الوضع المبسّط,النظام,simpleMode,,
+SYS-581,Sys581,Sys581,com/daftari/app/build/sys/Sys581.kt,الوضع المبسّط,الرئيسية,prefs:simpleMode,,
+SYS-31,Sys31,Sys31,com/daftari/app/build/sys/Sys31.kt,الحركة,الإعدادات,S.prefs:s31_degree,,
