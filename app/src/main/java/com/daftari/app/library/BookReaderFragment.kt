@@ -304,12 +304,20 @@ class BookReaderFragment : Fragment() {
                         }
                 } catch (e: Throwable) { CrashGuard.log(e); ArrayList<String>() }
                 for (line in lines) {
-                    val tD = try {
-                        org.json.JSONObject(line).optString("text").trim()
-                    } catch (e: Throwable) { "" }
+                    var tD = ""
+                    var sharhD = ""
+                    try {
+                        val o = org.json.JSONObject(line)
+                        tD = o.optString("text").trim()
+                        // ٢٤ ديسمبر ٢٠٢٦ — **الشرح كان بيتقرا وميتعرضش.** السجلات اللي
+                        // معاها `sharh` كانت بتترسم كأنها متن لوحده، والشرح بيتشال في
+                        // سكوت. القارئ بيقراه دلوقتي وبيعرضه تحت المتن.
+                        sharhD = o.optString("sharh").trim()
+                    } catch (e: Throwable) { }
                     if (tD.isEmpty()) { i++; continue }
                     if (drawnD >= PAGE) break
                     col.addView(recordView(tD)); drawnD++
+                    if (sharhD.isNotEmpty()) col.addView(sharhView(sharhD))
                     i++
                 }
                 if (lines.isNotEmpty()) i = offset + lines.size
@@ -395,6 +403,36 @@ class BookReaderFragment : Fragment() {
      * آية كاملة → لون الآية · حديث → لون الحديث · اللي نوعه مش معروف → لون المتن.
      * والآية اللي جوّه حديث/متن واسم النبي ﷺ بيتلوّنوا جوّه السطر من [TextKinds].
      */
+    /**
+     * ٢٤ ديسمبر ٢٠٢٦ — **عرض الشرح.** قبل كده `sharh` كان بيتقرا من السجل وميتعرضش
+     * خالص: المستخدم بيشوف المتن ومش شايف الشرح اللي جنبه، مع إنه مسلَّم ومدقَّق.
+     * الشكل: عنوان ذهبي صغير «الشرح» + النص بمقاس أصغر ولون أهدى، عشان يبان تابع
+     * للمتن مش متن تاني (لو الاتنين بنفس الشكل المستخدم ما يفرّقش).
+     */
+    private fun sharhView(t: String): View {
+        val ctx = requireContext()
+        return LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(10), 0, dp(10), dp(12))
+            addView(TextView(ctx).apply {
+                text = "الشرح"
+                textSize = 12f
+                setTextColor(com.daftari.app.ui.design.Tokens.accent)
+                setPadding(0, 0, 0, dp(4))
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+            })
+            addView(TextView(ctx).apply {
+                text = t
+                textSize = 15f
+                setTextColor(resources.getColor(R.color.muted, null))
+                try { typeface = resources.getFont(R.font.amiri) } catch (e: Throwable) {}
+                setLineSpacing(dp(4).toFloat(), 1.3f)
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                textDirection = View.TEXT_DIRECTION_RTL
+            })
+        }
+    }
+
     private fun recordView(t: String): View = TextView(requireContext()).apply {
         val ctx = requireContext()
         val kind = try { TextKinds.kindOf(ctx, t) } catch (e: Throwable) { CrashGuard.log(e); TextKinds.Kind.MATN }
