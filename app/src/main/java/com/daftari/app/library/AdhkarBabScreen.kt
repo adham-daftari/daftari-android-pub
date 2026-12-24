@@ -29,6 +29,13 @@ class AdhkarBabScreen : Fragment() {
         fun make(groupName: String): AdhkarBabScreen = AdhkarBabScreen().apply {
             arguments = Bundle().apply { putString(ARG, groupName) }
         }
+        /**
+         * ٢٤ ديسمبر ٢٠٢٦ — **باب افتراضي للمسار المجرّد `AdhkarBab`:** أول باب في الفهرس.
+         * جولة اللقطات كتبت `AdhkarBab` بلا معرّف فطلعت `ROUTE_NOT_FOUND`، والشاشة دي فيها
+         * زر التشغيل اللي مقاسه ٢px — يعني العيب كان بلا دليل.
+         */
+        fun first(): AdhkarBabScreen = AdhkarBabScreen()
+
         /** نفس الشاشة بمعرّف الباب (`ch-132`) — مسار الفحص، بيتفادى تحويل الاسم العربي. */
         fun makeById(groupId: String): AdhkarBabScreen = AdhkarBabScreen().apply {
             arguments = Bundle().apply { putString(ARG_ID, groupId) }
@@ -44,7 +51,12 @@ class AdhkarBabScreen : Fragment() {
         val name = arguments?.getString(ARG) ?: ""
         val gid = arguments?.getString(ARG_ID) ?: ""
         val group = Adhkar2.groups(ctx).let { gs ->
-            if (gid.isNotBlank()) gs.firstOrNull { it.id == gid } else gs.firstOrNull { it.name == name }
+            when {
+                gid.isNotBlank() -> gs.firstOrNull { it.id == gid }
+                name.isNotBlank() -> gs.firstOrNull { it.name == name }
+                // مسار مجرّد (`AdhkarBab`) — أول باب، مش شاشة «مش لاقيين القسم».
+                else -> gs.firstOrNull()
+            }
         }
         // ٢٠ ديسمبر ٢٠٢٦: اسم باب مش موجود كان بيرسم **صفحة فاضية بلا رسالة**
         // (شوفناها بالعين في رن f43aab8 لما الـroute وصل مقطوع). دلوقتي بتقولها وبتدّي رجوع.

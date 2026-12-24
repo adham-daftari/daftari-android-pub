@@ -608,6 +608,7 @@ object Routes {
         // ١٩ ديسمبر ٢٠٢٦ — مسار فحص: `AdhkarBab:<اسم الباب>` يفتح الباب مباشرة.
         // ليه: فهرس الأذكار قايمة بتتسكرول، والوصول لباب تحت الشجرة كان بيحتاج سكرول
         // لكل باب (الرن قعد ٤٠ دقيقة على ١٥ باب واتلغى). المسار بيشيل السكرول من الحساب.
+        else if (id == "AdhkarBab") com.daftari.app.library.AdhkarBabScreen.first()
         else if (id.startsWith("AdhkarBab:")) com.daftari.app.library.AdhkarBabScreen.make(id.removePrefix("AdhkarBab:"))
         // ٢٠ ديسمبر ٢٠٢٦ — مسار الفحص بالمعرّف: `AdhkarBabId:ch-132` بدل اسم الباب.
         // ليه: الاسم العربي بالتشكيل والفراغات بيتقطّع في `adb shell` (والاسم اللي مبيوصلش

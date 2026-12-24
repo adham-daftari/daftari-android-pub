@@ -62,6 +62,32 @@ def load_map(kotlin_path):
     return out
 
 
+def route_class_map(kotlin_path):
+    """بادئة المسار → اسم الصنف، من `Routes.kt`.
+
+    ٢٤ ديسمبر ٢٠٢٦ — **الحارس كان بيقارن اسم ملف اللقطة باسم الصنف.** اسم اللقطة
+    `LibBook-aqida-tahawiyya` مش اسم صنف، فالحارس قال «مش مسجّلة» وطلب تاب مش منوّر —
+    والكود **مسجّل** `BookReaderFragment -> 4` فعلًا. النتيجة: TAB_IDENTITY_WRONG
+    على شاشة سليمة، وحارس بيصرخ على شغل صح بيتمسح بعد يومين.
+    الحل: بادئة اسم اللقطة مسار، والمسار بيوصّل لصنف من `Routes.kt`.
+    """
+    out = {}
+    try:
+        src = open(kotlin_path, encoding='utf-8').read()
+    except Exception:
+        return out
+    for line in src.splitlines():
+        code = line.split('//')[0]
+        m = re.search(r'id\.startsWith\("([A-Za-z0-9_]+):"\)\s*([A-Za-z0-9_.]+)', code)
+        if m:
+            out[m.group(1)] = m.group(2).split('.')[-1]
+            continue
+        m2 = re.search(r'id\s*==\s*"([A-Za-z0-9_]+)"\s*([A-Za-z0-9_.]+)', code)
+        if m2:
+            out[m2.group(1)] = m2.group(2).split('.')[-1]
+    return out
+
+
 def selected_tab(root):
     """اسم الخانة المنوّرة في شريط التابات، أو None لو مفيش ولا واحدة."""
     bar, _top = tab_overlap.tabbar(root)
@@ -77,7 +103,7 @@ def selected_tab(root):
     return None
 
 
-def check_file(xml_path, tabmap):
+def check_file(xml_path, tabmap, routes=None):
     """(اسم الشاشة، المتوقّع، اللي باين) — أو None لو الشجرة مش قابلة للقراءة."""
     name = os.path.basename(xml_path)[:-4]
     try:
@@ -86,16 +112,22 @@ def check_file(xml_path, tabmap):
         return None
     actual = selected_tab(root)
     exp_n = tabmap.get(name)
+    # اسم اللقطة مش اسم صنف: جرّب بادئة المسار (`LibBook` → `BookReaderFragment`).
+    if exp_n is None and routes:
+        prefix = name.split('-')[0].split('_')[0]
+        cls = routes.get(prefix)
+        if cls:
+            exp_n = tabmap.get(cls)
     if exp_n is None or exp_n < 0 or exp_n >= len(TABS):
         return (name, None, actual)
     return (name, TABS[exp_n], actual)
 
 
-def scan(d, tabmap):
+def scan(d, tabmap, routes=None):
     out, blind, screens = [], [], 0
     for f in sorted(glob.glob(os.path.join(d, '*.xml'))):
         screens += 1
-        r = check_file(f, tabmap)
+        r = check_file(f, tabmap, routes)
         if r is None:
             blind.append(os.path.basename(f)[:-4])
             continue
@@ -161,7 +193,8 @@ def main(argv):
     if '--kotlin' in argv:
         kot = argv[argv.index('--kotlin') + 1]
     tabmap = load_map(kot)
-    screens, out, blind = scan(d, tabmap)
+    routes = route_class_map('app/src/main/java/com/daftari/app/ui/doors/Routes.kt')
+    screens, out, blind = scan(d, tabmap, routes)
     print('TAB_IDENTITY screens=%d mapped=%d violations=%d'
           % (screens, len(tabmap), len(out)))
     for name, exp, actual in out[:25]:
