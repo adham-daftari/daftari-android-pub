@@ -132,6 +132,22 @@ jobs:
       # ٢٤ ديسمبر ٢٠٢٦ — **تلاوة كاملة، مش ٣٢٣ كلمة.** المدخل `surahs` بيجيب السور
       # من mp3quran ويحوّلها 16kHz mono (نفس معدل المحرك) — الصوت ما بيتخزّنش في
       # ريبو المحتوى (١٫٧ جيجا لـ٢٩ سورة).
+      # ٢٤ ديسمبر ٢٠٢٦ — **الرنر ماعندهوش ffmpeg.** أول جولة calib3 (51539962908) وقعت
+      # عند سطر ٦ بـ`ffmpeg: command not found` بعد ما نزّلت الـmp3 — يعني الصوت اتجاب
+      # والتحويل ماحصلش، والـprobe ماتعملش أصلًا. بنثبّته وبنفشل بصوت عالي لو مش موجود.
+      - name: Ensure ffmpeg
+        if: inputs.surahs != ''
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            echo "ffmpeg مش موجود — بنثبّته"
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+          fi
+          command -v ffmpeg || { echo "FFMPEG_FAIL مش موجود ومش اتثبّت"; exit 1; }
+          command -v ffprobe || { echo "FFMPEG_FAIL ffprobe مش موجود"; exit 1; }
+          ffmpeg -version | head -1
+
       - name: Fetch full-recitation fixtures
         if: inputs.surahs != ''
         env:
