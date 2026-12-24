@@ -120,7 +120,7 @@ if [ "$LIST" = "TABS" ]; then
     NAME=$(printf '%03d-%s' "$i" "${names[$i]}" | tr ':' '-' | tr -d '?*<>|"\\' | tr '/' '_')
     adb exec-out screencap -p > "$OUT/$NAME.png"
     dump_ui "$OUT/$NAME.xml" || true
-    V=$(python3 tools/verify/route_verdict.py "$OUT/$NAME.xml" "")
+    V=$(python3 tools/verify/route_verdict.py "$OUT/$NAME.xml" "" "$OUT/$NAME.png")
     ST="${V%%	*}"; NOTE="${V#*	}"
     echo "VERDICT ${names[$i]} $ST $NOTE" | tee -a "$OUT/VERDICT.txt"
     if [ "$ST" != "ok" ]; then
@@ -255,7 +255,9 @@ for pr in $LIST; do
   # ٢٣ ديسمبر ٢٠٢٦ — **الحكم من دليلين، مش من غياب ملف.** غياب الـxml أو لوج ٠ سطر
   # = `error` مش `empty` (`tools/verify/route_verdict.py`). اللقطة بتفضل في المخرجات
   # عشان «مفيش صورة من غير سطر»، والـCSV هو اللي بيقول الحالة الحقيقية.
-  V=$(python3 tools/verify/route_verdict.py "$OUT/$NAME.xml" "$OUT/$NAME-log.txt")
+  # ٢٤ ديسمبر ٢٠٢٦ — بنمرّر اللقطة كمان: «شاشة فاضية بعنوان» بتتعدّ `ok` من النصوص،
+  # والقياس على نسبة اللون الواحد هو اللي بيمسكها.
+  V=$(python3 tools/verify/route_verdict.py "$OUT/$NAME.xml" "$OUT/$NAME-log.txt" "$OUT/$NAME.png")
   ST="${V%%	*}"; NOTE="${V#*	}"
   echo "VERDICT $route $ST $NOTE" | tee -a "$OUT/VERDICT.txt"
   if [ "$ST" != "ok" ]; then
