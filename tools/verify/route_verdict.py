@@ -57,6 +57,13 @@ def verdict(xml_path, log_path, png_path=None):
     share = single_color_share(png_path) if png_path and os.path.isfile(png_path) else None
     if share is not None and share > 0.90 and len(ts) <= 3:
         return 'empty', 'EMPTY_SCREEN single_color=%.1f%% texts=%d %s' % (share * 100, len(ts), ' | '.join(ts[:3]))
+    # ٢٤ ديسمبر ٢٠٢٦ — **لقطة شاشة «القسم مش معروف» مش دليل.** بعتت مسار غلط
+    # (`Lib-wb_secq=wabil&a=0` بدل `Lib:wb_sec?q=wabil&a=0`)، والتطبيق عرض شاشة
+    # «مش لاقيين القسم ده» — والحارس قال `ok` لأن فيها ٨ نصوص. يعني مسار غلط في
+    # أي جولة بيعدّي كأنه شاشة سليمة، وحارس التشكيل بيرجع `violations=0` على شاشة
+    # مفيها ولا آية. المسار اللي ما اتفتحش = `error`، مش `ok`.
+    if any('مش لاقيين القسم ده' in t for t in ts):
+        return 'error', 'ROUTE_NOT_FOUND — المسار ما اتفتحش؛ اللقطة بتاعة شاشة «القسم مش معروف» مش دليل'
     if ts:
         return 'ok', 'TEXTS=[' + ' | '.join(ts[:10]) + ']'
     if log_lines == 0:
