@@ -309,6 +309,17 @@ fi
 # على النص الصغير، وخانة التاب اللي فيها لون الصفحة حوالين المربّع) — بوابة بتصرخ كده
 # بتتشال. بيتطبع كل جولة لحد ما الدقة تتحسن.
 python3 tools/verify/text_contrast.py "$OUT" 2>&1 | tee -a "$OUT/VERDICT.txt" || true
+# ٢٤ ديسمبر ٢٠٢٦ — **عقدة تحت التاب بار.** `LAYOUT_CLIP_RISK=0` قال «مفيش قصّ» في جولة
+# فيها كارت مقطوع عند التاب بار، لأن حارس القصّ بيقيس تجاوز الأب مش تغطية الشريط.
+# القياس من الشجرة (مفيش رن زيادة). الشاشات اللي شجرتها ما اتسحبتش بتتطبع كـBLIND.
+if python3 tools/verify/tab_overlap.py "$OUT" --enforce > /tmp/tabover.out 2>&1; then
+  cat /tmp/tabover.out | tee -a "$OUT/VERDICT.txt"
+  echo "TAB_OVERLAP_GATE=PASS"
+else
+  cat /tmp/tabover.out | tee -a "$OUT/VERDICT.txt"
+  echo "TAB_OVERLAP_GATE=FAIL"
+  exit 1
+fi
 # ٢٣ ديسمبر ٢٠٢٦ — **آية بلا تشكيل = فشل.** شاشة التسميع كانت بتعرض نسخة المحاذاة
 # المنطبَّعة بدل نص المصحف. الفحص من الشجرة نفسها (الحركات بتبان في `text`)، فمفيش رن زيادة.
 # ٢٤ ديسمبر ٢٠٢٦ — قاعدة المصحف مش في الشيكأوت (المحتوى بيتسحب في جوب البناء بس)،
