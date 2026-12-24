@@ -382,7 +382,7 @@ class LibScreenFragment : Fragment() {
             "hd_secs" -> {
                 val b = HadithStore.book(ctx, q) ?: run { msg?.text = "تعذّر تحميل الكتاب."; return true }
                 val rows = mutableListOf(LibRow(1, LibNote.HADITH)); if (HadithStore.mixed(q)) rows.add(LibRow(1, LibNote.MIXED))
-                b.secs.forEachIndexed { i, s -> rows.add(LibRow(2, "${i + 1}. ${s.name}", com.daftari.app.ArCount.count(s.count.toLong(), "حديث واحد", "حديثان", "أحاديث", "حديثًا") + "، من ${HadithStore.fmt(s.first)} إلى ${HadithStore.fmt(s.last)}") { open(make("hd_sec", i, q)) }) }
+                b.secs.forEachIndexed { i, s -> rows.add(LibRow(2, "${i + 1}. ${s.name}", com.daftari.app.ArCount.count(s.count.toLong(), "حديث واحد", "حديثان", "أحاديث", "حديثًا")) { open(make("hd_sec", i, q)) }) }
                 rows.add(LibRow(1, "أرقام استبعدناها لخلوّها أو تلف نصها في المصدر (" + U.digits("${b.excluded.size}") + "): " + b.excluded.joinToString("، ")))
                 set(rows)
                 search?.setOnEditorActionListener { v, _, _ ->
@@ -983,7 +983,10 @@ class LibScreenFragment : Fragment() {
     } catch (e: Throwable) { CrashGuard.log(e); null }
     private fun hadithHead(book: String, n: String): LibRow {
         var rr: LibRow? = null
-        val r = LibRow(3, "حديث " + com.daftari.app.U.digits(n), if (isBm(book, n)) "★ محفوظ" else "☆ اضغط للحفظ") {
+        // ٢٤ ديسمبر ٢٠٢٦ — **الرقم اتشال من العنوان.** الترقيم من `fawazahmed0`، و`LibNote.HADITH`
+        // نفسه بيقول إنه ممكن يختلف عن الطبعة المطبوعة. القاعدة: الرقم يظهر بس لو مطابق
+        // لترقيم طبعة معروفة للمستخدم — ومش مطابق، فمش بيتعرض.
+        val r = LibRow(3, "حديث", if (isBm(book, n)) "★ محفوظ" else "☆ اضغط للحفظ") {
             val on = toggleBm(book, n); rr?.sub = if (on) "★ محفوظ" else "☆ اضغط للحفظ"; rv?.adapter?.notifyDataSetChanged()
         }
         rr = r; return r

@@ -156,13 +156,12 @@ class KanzScreen : ToolScreen() {
                 card.addView(Ui.source(ctx, (when (o.optString("book")) {
                     "bukhari" -> "صحيح البخاري"; "muslim" -> "صحيح مسلم"; "tirmidhi" -> "سنن الترمذي"
                     "abudawud" -> "سنن أبي داود"; "nasai" -> "سنن النسائي"; "ibnmajah" -> "سنن ابن ماجه"; else -> "موطأ مالك"
-                }) + "، رقم " + U.digits(o.optString("num"), ar)))
+                })))
                 val gr = o.optJSONArray("grades")
                 if (gr != null && gr.length() > 0) {
                     val line = (0 until gr.length()).joinToString(" • ") { g -> gr.getJSONArray(g).let { a -> a.optString(0) + ": " + a.optString(1) } }
                     card.addView(Ui.source(ctx, "الدرجة كما في البيانات: " + line))
                 }
-                card.addView(Ui.muted(ctx, "الترقيم حسب بيانات الأحاديث المضمّنة، وقد يختلف عن ترقيم الطبعات المطبوعة."))
 
                 // العدّاد والهدف
                 card.addView(Ui.body(ctx, "اليوم: " + U.digits("$done", ar) + " من " + U.digits("$goal", ar) +
