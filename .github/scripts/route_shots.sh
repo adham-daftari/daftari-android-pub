@@ -75,11 +75,25 @@ adb shell wm density 440 >/dev/null 2>&1
 SIZE=$(adb shell wm size | tr -d '\r'); echo "DEVICE=${DEVICE:-phone} SIZE=$SIZE"
 echo "SHOT_SIZE=$SIZE"
 
+# ٢٤ ديسمبر ٢٠٢٦ — **`MoslayHomeFragment` ما طلّعش شجرة في نسختين**، وده معناه إن كل
+# حارس بيقرا الشجرة أعمى على أول شاشة. الـdump كان محاولة واحدة وبلا صوت. الشاشة فيها
+# عدّاد حيّ («بعد ١ س ٣٨ د») بيتحدّث كل ثانية، و`uiautomator dump` بيستنى نافذة ساكنة.
+# العلاج هنا: ٣ محاولات، و`--compressed` كبديل، وكل محاولة فاشلة بتتكتب في اللوج.
 dump_ui() {
   adb shell rm -f /sdcard/ui.xml >/dev/null 2>&1
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-  adb pull /sdcard/ui.xml "$1" >/dev/null 2>&1
-  [ -s "$1" ] || { echo "DUMP_MISSING $1"; return 1; }
+  local try
+  for try in 1 2 3; do
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+    adb pull /sdcard/ui.xml "$1" >/dev/null 2>&1
+    [ -s "$1" ] && { [ "$try" -gt 1 ] && echo "DUMP_OK_TRY$try $1"; return 0; }
+    adb shell uiautomator dump --compressed /sdcard/ui.xml >/dev/null 2>&1
+    adb pull /sdcard/ui.xml "$1" >/dev/null 2>&1
+    [ -s "$1" ] && { echo "DUMP_OK_COMPRESSED $1"; return 0; }
+    echo "DUMP_RETRY_FAIL $try $1"
+    sleep 1
+  done
+  echo "DUMP_MISSING $1"
+  return 1
 }
 
 texts_of() { python3 - "$1" <<'PY'
@@ -120,6 +134,12 @@ if [ "$LIST" = "TABS" ]; then
     NAME=$(printf '%03d-%s' "$i" "${names[$i]}" | tr ':' '-' | tr -d '?*<>|"\\' | tr '/' '_')
     adb exec-out screencap -p > "$OUT/$NAME.png"
     dump_ui "$OUT/$NAME.xml" || true
+    # ٢٤ ديسمبر ٢٠٢٦ — **صورة موجودة وشجرة مش موجودة = عيب في الهارنس، مش حالة شاشة.**
+    # من غير السطر ده الشارد بيسقّط بـ`DUMP_FAIL` صامت، ومحدش يعرف إن الشاشة أصلًا
+    # مش مقيسة. البوابة (`route_verdict`) بتحوّلها `error`، والسطر ده بيسجّل السبب.
+    if [ -s "$OUT/$NAME.png" ] && [ ! -s "$OUT/$NAME.xml" ]; then
+      echo "SHOT_WITHOUT_TREE $NAME — اللقطة موجودة والشجرة لأ (الحوارس عمياء على الشاشة دي)" | tee -a "$OUT/failed.txt"
+    fi
     V=$(python3 tools/verify/route_verdict.py "$OUT/$NAME.xml" "" "$OUT/$NAME.png")
     ST="${V%%	*}"; NOTE="${V#*	}"
     echo "VERDICT ${names[$i]} $ST $NOTE" | tee -a "$OUT/VERDICT.txt"
