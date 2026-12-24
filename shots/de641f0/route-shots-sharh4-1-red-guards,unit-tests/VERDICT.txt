@@ -1,0 +1,32 @@
+VERDICT BooksAll ok TEXTS=[كل الكتب | الفهرس لسه بيتجهّز، وكل الكتب هتظهر هنا أول ما يخلص. | الرئيسية | المصحف | الأذكار | السبحة | المزيد]
+VERDICT Sys102 ok TEXTS=[أشكال الرئيسية | معاينة — الشكل الحالي ثابت | ▦ | هادئ | 5:09 الفجر | · آية اليوم | · وردك | · المهام | غني | 5:09 الفجر · بعد 42 دقيقة]
+VERDICT PrayFiqhEasy ok TEXTS=[الفقه الميسّر | فهرس الكتب ومقارنة المذاهب | لسه مفيش | الفقه الميسّر — معتمد وظاهر | الأرقام من الملف المحمّل على الجهاز، مش من قائمة مكتوبة. | الكتب | الطهارة | محتاج مصدر | ناقص | الصلاة]
+VERDICT Lib-hd_secs?q=bukhari error ROUTE_NOT_FOUND — المسار ما اتفتحش؛ اللقطة بتاعة شاشة «القسم مش معروف» مش دليل
+COVERAGE routes=2 ok=2 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=4 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=4 LAYOUT_FILES=0
+TAB_ACTIVE checked=4 gold=1 lapis=0 other=0 skipped=3
+HINDI_DIGITS hits=0
+TAB_IDENTITY screens=4 mapped=20 violations=0
+TAB_IDENTITY_GATE=OK
+TEXT_CONTRAST_SKIPPED_TIGHT=5 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST_SKIPPED_TIGHT=5 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST_SKIPPED_TIGHT=5 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST_SKIPPED_TIGHT=7 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST screens=4 measured=4 violations=12
+  TEXT_CONTRAST_LOW PrayFiqhEasy               الكتب                          ratio=2.48 < 4.5 bg=(109, 83, 16) ink=(15, 22, 41)
+  TEXT_CONTRAST_LOW PrayFiqhEasy               الأرقام من الملف المحمّل على الجهاز، مش  ratio=4.26 < 4.5 bg=(210, 204, 188) ink=(84, 91, 104)
+  TEXT_CONTRAST_LOW PrayFiqhEasy               ناقص                           ratio=4.46 < 4.5 bg=(216, 208, 192) ink=(84, 91, 104)
+  TEXT_CONTRAST_LOW PrayFiqhEasy               ناقص                           ratio=4.46 < 4.5 bg=(216, 208, 192) ink=(84, 91, 104)
+  TEXT_CONTRAST_LOW PrayFiqhEasy               ناقص                           ratio=4.46 < 4.5 bg=(216, 208, 192) ink=(84, 91, 104)
+  TEXT_CONTRAST_LOW PrayFiqhEasy               ناقص                           ratio=4.46 < 4.5 bg=(216, 208, 192) ink=(84, 91, 104)
+  TEXT_CONTRAST_LOW PrayFiqhEasy               ناقص                           ratio=4.46 < 4.5 bg=(216, 208, 192) ink=(84, 91, 104)
+  TEXT_CONTRAST_LOW PrayFiqhEasy               ناقص                           ratio=4.46 < 4.5 bg=(216, 208, 192) ink=(84, 91, 104)
+  TEXT_CONTRAST_LOW PrayFiqhEasy               ناقص                           ratio=4.46 < 4.5 bg=(216, 208, 192) ink=(84, 91, 104)
+  TEXT_CONTRAST_LOW PrayFiqhEasy               ناقص                           ratio=4.46 < 4.5 bg=(216, 208, 192) ink=(84, 91, 104)
+  TEXT_CONTRAST_LOW PrayFiqhEasy               ناقص                           ratio=4.46 < 4.5 bg=(216, 208, 192) ink=(84, 91, 104)
+  TEXT_CONTRAST_LOW PrayFiqhEasy               ناقص                           ratio=4.46 < 4.5 bg=(216, 208, 192) ink=(84, 91, 104)
+TAB_OVERLAP screens=4 measured=4 blind=0 violations=2
+  TAB_OVERLAP_UNDER_BAR Sys102                     مسجد                               node_y=2015..2043 bar_top=2043
+  TAB_OVERLAP_UNDER_BAR Sys102                     خلفية كحلية وآية بخط المصحف في الر node_y=2018..2043 bar_top=2043
+TAB_OVERLAP_GATE=FAILED
