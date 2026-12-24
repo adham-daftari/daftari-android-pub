@@ -412,6 +412,11 @@ def main(argv):
         # خالص. سطر تحذير بيعدّي = بوابة بتقول «نضيف» وهي ما بصّتش.
         print('LAYOUT_CLIP_BLIND: في XML ومفيش لقطات مقروءة — CLIP_RISK ما اتقاسش '
               '(محتاج PIL أو ImageMagick على الـrunner).')
+        # ٢٤ ديسمبر ٢٠٢٦ — **حارس مش قادر يقيس = حارس فاشل، مش حارس بيحذّر.** كان بيطبع
+        # السطر ده ويكمّل بصفر مخالفات، فالـCI كان بيقول «مفيش قصّ» وهو أعمى تمامًا.
+        if enforce:
+            print('LAYOUT_CLIP_FAIL: الحارس أعمى في وضع --enforce — مش هنقول إن الشاشة سليمة.')
+            return 2
     for name, text, nb, pb, ink in clip_rows:
         print('  CLIP_RISK %-28s %-34s ink=%dpx node=%s parent=%s' % (name, text, ink, nb, pb))
     for f, hits in bad_files[:40]:

@@ -280,6 +280,11 @@ echo "ROUTE_SHOTS=$(ls "$OUT"/*.png 2>/dev/null | wc -l) FAILS=$fails"
 # إطار/خلفية مرسومة — مقيس بالبكسل من اللقطة، مش تخمين). `EDGE` لوحده (نص لازق في
 # حدّ أب مالهوش إطار) قياس مش بوابة، لأن مفيش حاجة مرسومة تقصّه.
 # ٢٣ ديسمبر ٢٠٢٦ — البوابة بقت تفشل الرن فعلًا: قبل كده كانت بتطبع `FAIL` وتكمّل.
+# ٢٤ ديسمبر ٢٠٢٦ — **القياس لازم يبقى ممكن في نفس الشِل اللي بيشغّل الحارس.** خطوة
+# `pip install pillow` في الـworkflow بتشتغل على الـrunner، والسكربت ده بيشتغل جوه
+# سياق الإموليتور؛ لو الصورة مش موجودة هنا، الحارس بيبقى أعمى (LAYOUT_PIXELS=0).
+python3 -c "import PIL" 2>/dev/null || python3 -m pip install --quiet pillow >/dev/null 2>&1 || true
+python3 -c "import PIL; print('LAYOUT_PIL_OK')" || echo "LAYOUT_PIL_MISSING — الحارس هيقول LAYOUT_CLIP_FAIL"
 if python3 tools/verify/layout_overflow.py "$OUT" --enforce > /tmp/layout.out 2>&1; then
   cat /tmp/layout.out | tee -a "$OUT/VERDICT.txt"
   echo "LAYOUT_OVERFLOW_GATE=PASS"
