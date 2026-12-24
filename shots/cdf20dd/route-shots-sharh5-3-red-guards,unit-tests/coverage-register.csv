@@ -1,0 +1,3 @@
+route,file,status,shot,note,built_on_red_guard
+Sys517,app/src/main/java/com/daftari/app/build/sys/Sys517.kt,ok,ok,TEXTS=[مخطط توزيع الزكاة | ثمانية مصارف · نسب منك | ◈ | المبلغ | لا شيء | مجموع النسب | 0% | أسماء المصارف | سورة التوبة:60 | التعريف التفصيلي لكل مصرف من ملف بمصدره (ملف المصارف) — مفيش تعريف مكتوب م · بنود: ITM-0517,"guards,unit-tests"
+PrayWomenFiqh,app/src/main/java/com/daftari/app/build/pray/PrayWomenFiqh.kt,ok,ok,TEXTS=[فقه المرأة والأقليات | أبواب موثّقة، ومصدرها معاها | لسه مفيش | فقه المرأة والأقليات — معتمد وظاهر | الأرقام من الملف المحمّل على الجهاز، مش من قائمة مكتوبة. | فقه المرأة | الطهارة والحيض | محت · بنود: ITM-0311,"guards,unit-tests"
