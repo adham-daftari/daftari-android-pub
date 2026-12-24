@@ -27,6 +27,16 @@ class AdhanReceiver : BroadcastReceiver() {
         com.daftari.app.tools.T.logEvent(ctx, "adhan", "fired")
         val prayer = intent.getStringExtra(AdhanScheduler.EXTRA_PRAYER) ?: return
         val kind = intent.getStringExtra(AdhanScheduler.EXTRA_KIND) ?: "adhan"
+        // PRAY-23 — حراسة الأذان: «ضرب» بيتسجل هنا من الريسيفر نفسه، ولو التأخير عدّى نافذة
+        // التعويض (١٥ دقيقة) بنبعت تنبيه بدل صوت متأخر: أذان الفجر بعد ساعتين مش أذان.
+        if (kind == "adhan") {
+            val lateMin = AdhanGuard.markFired(ctx, prayer, System.currentTimeMillis())
+            if (lateMin != null) {
+                AdhanGuard.alertLate(ctx, prayer, lateMin)
+                AdhanScheduler.reschedule(ctx)
+                return
+            }
+        }
         val prefs = Prefs(ctx)
         // ١٩ ديسمبر ٢٠٢٦ — مسار فحص: بنجدول منبّه حقيقي بعد ثواني ونرجّع.
         // ليه: `am broadcast` من الشل مابيديش استثناء بدء خدمة أمامية، فالفحص كان

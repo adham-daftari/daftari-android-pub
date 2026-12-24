@@ -60,6 +60,9 @@ object Routes {
         "TasksFragment" to "المهام",
         "DayFragment" to "دفتر اليوم",
         "WeeklyScreen" to "التقرير الأسبوعي",
+        "S69Goals" to "أهدافي",
+        "S70Week" to "أسبوعي الإيماني",
+        "S77Zenith" to "الاستواء",
         "MoreFragment" to "الإعدادات والنسخ الاحتياطي",
         "ToolsSettingsScreen" to "إعدادات الأدوات",
         "LicencesScreen" to "تراخيص المصادر",
@@ -375,14 +378,17 @@ object Routes {
         "DhikrHiddenSabha" to "السبحة الخفية",
         "DhikrLovedOnes" to "مواقيت الأحبّة",
         "DhikrDuaRoster" to "دفتر الدعاء بظهر الغيب",
+        "AdhanGuardScreen" to "حراسة الأذان",
         "PrayMosqueIqama" to "مواقيت جماعة مسجدي",
         "DhikrOccasions" to "مناسباتي الهجرية",
         "DhikrBreathing" to "تنفّس بإيقاع الذكر",
+        "HomeWidgetsScreen" to "وحدات الرئيسية",
         "DhikrItikaf" to "العشر الأواخر",
         "DhikrModuleCard" to "بطاقة الوحدة",
         "DhikrCircle" to "حلقة الذكر",
         "DhikrBle" to "عدّاد BLE",
         "Itm73" to "التعلّم والاختبارات",
+        "DhikrMorningSession" to "جلسة الصباح",
         "Itm79" to "البرنامج اليومي",
         "Itm203" to "الطباعة والتصدير",
         "Itm233" to "المجتمع بلا حسابات",
@@ -1067,14 +1073,17 @@ object Routes {
             "DhikrHiddenSabha" -> com.daftari.app.build.dhikr.DhikrHiddenSabha()
             "DhikrLovedOnes" -> com.daftari.app.build.dhikr.DhikrLovedOnes()
             "DhikrDuaRoster" -> com.daftari.app.build.dhikr.DhikrDuaRoster()
+            "AdhanGuardScreen" -> com.daftari.app.prayer.AdhanGuardScreen()
             "PrayMosqueIqama" -> com.daftari.app.build.dhikr.PrayMosqueIqama()
             "DhikrOccasions" -> com.daftari.app.build.dhikr.DhikrOccasions()
             "DhikrBreathing" -> com.daftari.app.build.dhikr.DhikrBreathing()
+            "HomeWidgetsScreen" -> com.daftari.app.build.dhikr.HomeWidgetsScreen()
             "DhikrItikaf" -> com.daftari.app.build.dhikr.DhikrItikaf()
             "DhikrModuleCard" -> com.daftari.app.build.dhikr.DhikrModuleCard()
             "DhikrCircle" -> com.daftari.app.build.dhikr.DhikrCircle()
             "DhikrBle" -> com.daftari.app.build.dhikr.DhikrBle()
             "Itm73" -> com.daftari.app.build.sys.Itm73()
+            "DhikrMorningSession" -> com.daftari.app.build.dhikr.DhikrMorningSession()
             "Itm79" -> com.daftari.app.build.sys.Itm79()
             "Itm203" -> com.daftari.app.build.sys.Itm203()
             "Itm233" -> com.daftari.app.build.sys.Itm233()
@@ -1115,6 +1124,9 @@ object Routes {
             "Itm615" -> com.daftari.app.build.sys.Itm615()
             "Itm625" -> com.daftari.app.build.sys.Itm625()
             "Itm0197" -> com.daftari.app.build.sys.Itm0197()
+            "S69Goals" -> com.daftari.app.build.sys.S69Goals()
+            "S70Week" -> com.daftari.app.build.sys.S70Week()
+            "S77Zenith" -> com.daftari.app.build.sys.S77Zenith()
             else -> null
         }
     } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); null }

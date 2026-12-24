@@ -217,3 +217,11 @@ Class:com.daftari.app.tools.WhatNowScreen
 Class:com.daftari.app.ui.day.DayFragment
 Class:com.daftari.app.ui.misc.SabhaFragment
 Class:com.daftari.app.ui.misc.SettingsScreen
+S69Goals
+S70Week
+S77Zenith
+AdhanGuardScreen
+HomeWidgetsScreen
+DhikrMorningSession
+Class:com.daftari.app.library.AdhkarSectionsScreen
+Class:com.daftari.app.library.SourceSheetScreen

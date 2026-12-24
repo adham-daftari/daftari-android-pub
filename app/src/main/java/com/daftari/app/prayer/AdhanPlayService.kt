@@ -82,6 +82,8 @@ class AdhanPlayService : Service() {
             }
             android.util.Log.i("ADHAN_PLAY", "path=" + java.io.File(path).name + " state=started dur=" + (mp?.duration ?: -1))
             playing = true
+            // PRAY-23 — دليل إن الصوت اشتغل فعلًا، مش إن الطلب اتبعت.
+            try { AdhanGuard.markPlayed(this, title) } catch (e: Throwable) { CrashGuard.log(e) }
             startMs = SystemClock.elapsedRealtime()
             // PRAY-17: إيماءة قلب الهاتف بتسكت الأذان — المستشعر مسجّل طول ما الصوت شغال بس.
             startFlipWatch()

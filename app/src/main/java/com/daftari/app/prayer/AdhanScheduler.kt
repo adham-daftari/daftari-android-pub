@@ -33,6 +33,10 @@ object AdhanScheduler {
         val prefs = Prefs(ctx)
         // تذكيرات الأذكار: نفس نقطة إعادة الجدولة (إقلاع · تغيير وقت · تغيير إعداد).
         try { com.daftari.app.build.dhikr.DhikrNotifs.schedule(ctx, com.daftari.app.build.dhikr.DhikrNotifs.active(ctx)) } catch (e: Throwable) { CrashGuard.log(e) }
+        // PRAY-23 — تعويض أذان وقته عدّى في آخر ١٥ دقيقة ومفيش أثر إن صوته اشتغل ولا «تمت».
+        // compensate() بيسجّل «تعويض» قبل ما يبعت، فالنداء المتكرر (الريسيفر بينادي reschedule)
+        // بيلاقيه مسجّل ومش بيعوّض تاني — تعويض واحد بس.
+        try { AdhanGuard.compensate(ctx) } catch (e: Throwable) { CrashGuard.log(e) }
         val am = ctx.getSystemService(AlarmManager::class.java)
         val now = System.currentTimeMillis()
         // ١٤ ديسمبر ٢٠٢٦ — مراجعة أول إقلاع، بند ١: المواقيت بتتحسب من `prefs.lat/lon`، وافتراضهم
