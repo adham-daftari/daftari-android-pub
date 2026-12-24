@@ -354,11 +354,17 @@ class SabhaFragment : Fragment() {
                 gravity = Gravity.CENTER
                 setTextColor(if (n > 0) com.daftari.app.ui.design.Tokens.accent else com.daftari.app.ui.design.OnPaper.onDark(ctx, R.color.muted))
             })
+            // ٢٤ ديسمبر ٢٠٢٦ — الاسم المختصر («اثنين» · «ثلاثاء») أطول من حرف، فالمقاس
+            // ١٠sp عشان السبعة يفضلوا في سطر، وآخر خانة (النهاردة) بلون الذهب.
             box.addView(TextView(ctx).apply {
                 text = name
-                textSize = 12f
+                textSize = 10f
+                maxLines = 1
                 gravity = Gravity.CENTER
-                setTextColor(cream)
+                setTextColor(
+                    if (name == com.daftari.app.Util.U.weekdayShort(java.time.LocalDate.now()))
+                        com.daftari.app.ui.design.Tokens.accent else cream
+                )
             })
             weekRow?.addView(box)
         }
