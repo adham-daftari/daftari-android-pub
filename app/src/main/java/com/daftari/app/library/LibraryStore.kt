@@ -33,6 +33,12 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
         // (الفهرس 287 ميجا بدل ~90) على نفس المحتوى.
         db.execSQL("""CREATE VIRTUAL TABLE search USING fts4(body_norm, content='', tokenize=unicode61)""")
         db.execSQL("CREATE INDEX idx_records_book ON records(book_id)")
+        // ٢٤ ديسمبر ٢٠٢٦ — القيد اللي بيمنع التكرار من أصله. اتقاس في CI على `9caed8e`:
+        // declared=138,983 و actual=264,312 على نفس الملف — أي **بانيين اشتغلوا على نفس
+        // الفهرس** (تست بينشئ LibraryStore، وLibraryBoot اللي بينادى من DaftariApp.onCreate).
+        // `records` مكانش فيه أي قيد فكان كل باني بيحط صفوفه، والعدّاد بيقول رقم واحد بس.
+        // القيد هنا بيخلّي التكرار **مستحيل** مش ممسوك، والعدّاد بعد كده بيساوي الصفوف.
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS idx_records_unique ON records(book_id, src_file, src_line)")
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -120,7 +126,7 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
         val version = db.rawQuery("SELECT value FROM meta WHERE key='index_version'", null).use {
             if (it.moveToFirst()) it.getInt(0) else 0
         }
-        if (version < 2) {
+        if (version < 3) {
             // ٢٠٢٦/١٢/٢٠ — العيب اللي كان بيمنع بناء الفهرس من أصله: `search` جدول fts4 بـ
             // content='' (contentless)، وSQLite بيرفض `DELETE FROM` عليه: «SQL logic error».
             // يعني أول بناء على أي جهاز كان بيرمي استثناء هنا، والفهرس ما كانش بيتبني أبدًا
@@ -131,7 +137,11 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
             db.execSQL("DROP TABLE IF EXISTS search")
             db.execSQL("CREATE VIRTUAL TABLE search USING fts4(body_norm, content='', tokenize=unicode61)")
             db.execSQL("DELETE FROM meta")
-            db.execSQL("INSERT OR REPLACE INTO meta(key,value) VALUES('index_version','2')")
+            db.execSQL("INSERT OR REPLACE INTO meta(key,value) VALUES('index_version','3')")
+            // ٢٤ ديسمبر ٢٠٢٦ — الترقية لـ٣ بتضيف القيد الفريد. الفهرس القديم فيه صفوف مكرّرة
+            // (المسح فوق بيمسحها)، و`CREATE UNIQUE INDEX` على جدول فيه تكرار بيفشل، فالترتيب
+            // هنا مقصود: مسح ثم قيد.
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS idx_records_unique ON records(book_id, src_file, src_line)")
         }
         val done = doneBooks()
         var indexed = countRecords()
@@ -175,7 +185,14 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
                         // ملفات الحزمة. النص الكامل بيتقرا بس لما المستخدم يفتح السجل.
                         put("snippet", SearchText.collapseSpaces(it.text).take(240))
                     }
-                    val rowId = db.insert("records", null, cv)
+                    // ٢٤ ديسمبر ٢٠٢٦ — `CONFLICT_IGNORE` مش `insert` عادي: مع القيد الفريد،
+                    // الصف المكرّر بيرجع -1، وساعتها **مش بنعدّه** ومش بنحط له صف في `search`.
+                    // قبل كده العدّاد كان بيزيد والصف مبيتزودش (أو بيتزود مرتين من بانيين)،
+                    // والنتيجة `isBuilt()` تقول «مش مبني» على فهرس فيه ٢٦٤ ألف صف.
+                    val rowId = db.insertWithOnConflict(
+                        "records", null, cv, SQLiteDatabase.CONFLICT_IGNORE
+                    )
+                    if (rowId < 0L) continue
                     db.execSQL(
                         "INSERT INTO search(docid, body_norm) VALUES(?, ?)",
                         arrayOf(rowId, SearchText.norm(it.text))
