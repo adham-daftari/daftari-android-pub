@@ -1,0 +1,13 @@
+12-24 21:39:48.777  2432  2432 E BODY_NAMES: count=63 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-24 21:39:48.930  2432  2432 I READER_ID: not_indexed bookId=usd title=أسد الغابة index_built=0 boot=Building
+12-24 21:39:48.930  2432  2432 I READER_TITLE: bookId=usd title=أسد الغابة total=0
+12-24 21:39:48.930  2432  2432 I READER_DIRECT: bookId=usd file=usd.001.jsonl title=أسد الغابة
+12-24 21:39:49.150  2432  2476 I READER_DIRECT_TOTAL: bookId=usd file=usd.001.jsonl lines=3697
+12-24 21:39:50.553  2432  2432 I READER_FIRST: bookId=usd first_text_ms=1623 drawn=39 mode=direct
+12-24 21:39:50.553  2432  2432 I READER_DIRECT_WINDOW: bookId=usd drawn=39 offset=40
+12-24 21:40:04.309  2552  2577 E LIBRARY_BOOT: prebuilt_ms=93 books=10 records=48260
+12-24 21:40:04.404  2552  2552 E BODY_NAMES: count=63 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-24 21:40:04.484  2552  2552 I READER_ID: not_indexed bookId=usd title=أسد الغابة index_built=1 boot=Ready
+12-24 21:40:04.485  2552  2552 I READER_TITLE: bookId=usd title=أسد الغابة total=0
+12-24 21:40:04.485  2552  2552 I READER_DIRECT: bookId=usd file=usd.001.jsonl title=أسد الغابة
+12-24 21:40:04.639  2552  2594 I READER_DIRECT_TOTAL: bookId=usd file=usd.001.jsonl lines=3697
