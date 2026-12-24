@@ -190,7 +190,8 @@ abstract class ToolScreen : Fragment() {
         row.addView(tv, LinearLayout.LayoutParams(0, -2, 1f))
         var v = value
         val num = TextView(ctx).apply { text = com.daftari.app.U.digits("$v"); textSize = 18f; gravity = Gravity.CENTER; minWidth = T.dp(ctx, 36); setTextColor(ctx.resources.getColor(R.color.heading, null)) }
-        fun b(t: String, d: Int) = TextView(ctx).apply { text = t; textSize = 22f; gravity = Gravity.CENTER; isClickable = true; setTextColor(ctx.resources.getColor(R.color.gold, null))
+        fun b(t: String, d: Int) = TextView(ctx).apply { text = t; textSize = 22f; gravity = Gravity.CENTER; isClickable = true; // ٢٤ ديسمبر ٢٠٢٦ — «+» و«−» كانوا `R.color.gold` على كارت كريمي = ٢٫١٧:١.
+            setTextColor(com.daftari.app.ui.design.DesignTokens.GOLD_INK)
             minWidth = T.dp(ctx, 44); minHeight = T.dp(ctx, 44); contentDescription = if (d > 0) "زيادة" else "إنقاص"
             setOnClickListener { v = (v + d).coerceIn(min, max); num.text = "$v"; try { onChange(v) } catch (e: Throwable) { CrashGuard.log(e) } } }
         row.addView(b("−", -1)); row.addView(num); row.addView(b("+", 1))
