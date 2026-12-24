@@ -42,8 +42,10 @@ class Sys517 : Fragment() {
         S.note(c, s, "التعريف التفصيلي لكل مصرف من ملف بمصدره (ملف المصارف) — مفيش تعريف مكتوب من الذاكرة هنا.")
 
         val defs = S2.partial(c, "masarif")
+        val before = col.childCount
         if (defs.isEmpty()) S2.empty(c, col, "تعريفات المصارف", "masarif")
         else for (e in defs) S2.entryBadged(c, col, e)
+        S2.drawnRow(c, s, "تعريفات على الشاشة", col.childCount - before, defs.size)
 
         val card = B4.card(c, col)
         B4.cardHead(c, card, "النسب", "المجموع لازم 100٪", "◇")

@@ -24,11 +24,12 @@ class Sys438 : Fragment() {
         val c = requireContext()
         col.removeAllViews()
         val s = S.section(c, col, "السَّبَق والسَّبَقي والمَنزل", "اصطلاحات بمصدرها + تسجيل يومي", "◈")
-        S2.guardRow(c, s, "اصطلاحات معتمدة", Content.audit(c, "manzil"))
-
+        // ٢٤ ديسمبر ٢٠٢٦ — العدّاد بعد الرسم: فرق `col.childCount` هو اللي المستخدم شايفه.
         val defs = S2.partial(c, "manzil")
+        val before = col.childCount
         if (defs.isEmpty()) S2.empty(c, col, "تعريفات الاصطلاحات", "manzil")
         else for (e in defs) S2.entryBadged(c, col, e)
+        S2.drawnRow(c, s, "اصطلاحات على الشاشة", col.childCount - before, defs.size)
 
         val today = java.time.LocalDate.now().toString()
         val rows = S.store(c, "s438").list()

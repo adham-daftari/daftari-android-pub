@@ -57,6 +57,22 @@ object S2 {
     }
 
     /** عدّاد حارس الاعتماد: «معتمد وظاهر — كذا من كذا». الأرقام من الملف المحمّل. */
+    /**
+     * ٢٤ ديسمبر ٢٠٢٦ — **العدّاد بيعدّ اللي المستخدم شايفه، مش اللي في الملف.**
+     *
+     * `guardRow` كانت بتعدّ `audit.visible` = المداخل اللي عدّت الشروط **في الملف قبل الرسم**،
+     * والشاشة بترسم من `partial` (فلتر تاني). النتيجة: «٣ من ٣» بتطمّن على الملف مش على
+     * الشاشة — ومدخل بلا مصدر بيترسم ومش بيتحسب، فممكن «٣ من ٣» وتحتها ٤ كروت.
+     *
+     * [drawn] بيتقاس بـ`col.childCount` قبل اللوب وبعده، و[total] من الملف.
+     */
+    fun drawnRow(c: Context, card: LinearLayout, label: String, drawn: Int, total: Int) {
+        S.kv(c, card, label, n(drawn) + " من " + n(total), bold = true,
+            color = if (drawn > 0) B4.ok(c) else B4.bad(c))
+        if (total > drawn) S.kv(c, card, "في الملف ومش على الشاشة", n(total - drawn))
+        S.note(c, card, "العدّاد بيعدّ الكروت اللي اترسمت على الشاشة دي، والمقارنة بإجمالي الملف.")
+    }
+
     fun guardRow(c: Context, card: LinearLayout, label: String, a: Content.Audit) {
         S.kv(c, card, label, n(a.visible) + " من " + n(a.total), bold = true,
             color = if (a.visible > 0) B4.ok(c) else B4.bad(c))

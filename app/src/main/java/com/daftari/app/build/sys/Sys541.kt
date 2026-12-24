@@ -34,14 +34,19 @@ class Sys541 : Fragment() {
 
         val s = S.section(c, col, "الاقتصاد في الماء", "سجّل وضوءك · بلا أوامر", "◈")
         S.kv(c, s, "ماء اليوم", if (sumToday <= 0.0) "لا شيء" else S.fmt(c, "%.1f", sumToday) + " لتر", bold = true)
-        S.kv(c, s, "معدلك اليومي", S.fmt(c, "%.1f", target) + " لتر", bold = true)
+        // ٢٤ ديسمبر ٢٠٢٦ — **«معدلك اليومي 1.0 لتر» مع صفر تسجيل = رقم شكله مقيس وهو مش مقيس.**
+        // `target` إعداد بافتراضي 1.0 مكتوب في الكود، مش متوسط محسوب من سجلات. فالاسم
+        // بقى «هدفك» — ده اللي هو فعلًا، مش معدل اتقاس.
+        S.kv(c, s, "هدفك اليومي", S.fmt(c, "%.1f", target) + " لتر", bold = true)
         S.kv(c, s, "عدد الوضوءات النهارده", S2.n(today.size), bold = true)
         S.kv(c, s, "إجمالي المسجّل", S2.n(all.size) + " وضوء", bold = true)
         S.note(c, s, "الشاشة بتسجّل وبتقارن. ما بتقولش «إسراف» ولا «تقصير» — الرقم ليك.")
 
         val defs = S2.partial(c, "water")
+        val before = col.childCount
         if (defs.isEmpty()) S2.empty(c, col, "أدلة الاقتصاد في الماء", "water")
         else for (e in defs) S2.entryBadged(c, col, e)
+        S2.drawnRow(c, s, "أدلة على الشاشة", col.childCount - before, defs.size)
 
         val card = B4.card(c, col)
         B4.cardHead(c, card, "تسجيل", "كمية الوضوء الواحد", "◇")
