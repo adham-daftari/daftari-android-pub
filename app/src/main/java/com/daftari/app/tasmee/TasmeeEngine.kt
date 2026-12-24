@@ -133,6 +133,10 @@ object TasmeeEngine {
                 // مختلف عن الساندبوكس، السطر ده بيقول إن الفرق في النص نفسه مش في القياس.
                 val head = if (text.length > 40) text.substring(0, 40) else text
                 Log.i(TAG, "TASMEE_ENGINE ok=true text_chars=" + text.length + " head=" + head)
+                // ٢٤ ديسمبر ٢٠٢٦ — **النص الكامل، في debug بس.** قياس «إنذار غلط لكل كلمة»
+                // على مصحف كامل محتاج النص اللي المحرك سمعه لكل ملف؛ من غير السطر ده
+                // مفيش قياس، وأي رقم «لكل كلمة» يبقى مخترع. في الإصدار مش بيتطبع.
+                if (com.daftari.app.BuildConfig.DEBUG) Log.i(TAG, "TASMEE_TEXT " + text)
                 text
             } finally {
                 rec.release()
