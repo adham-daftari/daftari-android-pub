@@ -1,0 +1,4 @@
+route,file,status,shot,note,built_on_red_guard
+DhikrLovedOnes,app/src/main/java/com/daftari/app/build/dhikr/DhikrLovedOnes.kt,ok,ok,TEXTS=[مواقيت الأحبّة | مواقيتهم في مدنهم وساعة الدعاء لهم | الأشخاص | 0 | مفيش حد مضاف | ضيف اسم ومدينته، والشاشة تحسب مواقيته بساعته هو. | ضيف شخص | الأوقات محسوبة على الجهاز من إحداثيات مدينتهم، وب,"guards,unit-tests"
+DhikrDuaRoster,app/src/main/java/com/daftari/app/build/dhikr/DhikrDuaRoster.kt,ok,ok,TEXTS=[دفتر الدعاء بظهر الغيب | قائمة تدور عليها كل يوم | مفيش حد في القائمة | ضيف اسم واحد على الأقل، والشاشة تلف عليه يوم بيوم. | آخر 7 أيام | النهاردة | مفيش | أمس | مفيش | 22 ديسمبر 2026 م],"guards,unit-tests"
+PrayMosqueIqama,app/src/main/java/com/daftari/app/build/dhikr/PrayMosqueIqama.kt,ok,ok,TEXTS=[مواقيت جماعة مسجدي | إقامة مسجدك والعدّ التنازلي | مفيش مسجد مضاف | ضيف مسجدك واكتب مواقيت إقامته، والشاشة تحسب العدّ التنازلي. | ضيف مسجد | العدّ التنازلي بيتحسب بـ⁦java.time⁩ على توقيت الجهاز,"guards,unit-tests"
