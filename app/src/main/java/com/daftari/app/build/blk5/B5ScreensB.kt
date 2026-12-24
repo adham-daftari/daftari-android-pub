@@ -10,6 +10,7 @@ import com.daftari.app.build.blk5.B5.CREAM_45
 import com.daftari.app.build.blk5.B5.CREAM_65
 import com.daftari.app.build.blk5.B5.CREAM_LINE
 import com.daftari.app.build.blk5.B5.GOLD
+import com.daftari.app.build.blk5.B5.GOLD_INK
 import com.daftari.app.build.blk5.B5.GOLD_55
 import com.daftari.app.build.blk5.B5.ICON_BEADS
 import com.daftari.app.build.blk5.B5.ICON_BELL
