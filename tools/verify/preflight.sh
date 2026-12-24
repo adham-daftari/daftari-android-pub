@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# بوابة ما قبل الـpush — **الحوارس اللي بتشتغل من غير gradle ولا إيمولايتر**.
+#
+# ٢٤ ديسمبر ٢٠٢٦ — اتعملت بعد خسارتين في نفس اليوم:
+#   ١) إصلاح `U.digits` فضل في الشغل من غير `git add`، فالحارس حمر على `main`.
+#   ٢) `ink: Int = GOLD_INK` في `B2.section` كسر `verifyTextTokenGuard`، والجولة الكاملة
+#      (٤٠ دقيقة × ٤ إيمولايترز) فشلت على حارس بيتلقط في ٥ ثواني محليًا.
+#
+# القاعدة: **مفيش push من غير ما السكربت ده يعدّي**. كل حارس هنا بيشتغل offline وبيسيب
+# الشجرة زي ما هي (الفحص بس)، و`--selftest` بيزرع مخالفة ويتأكد إن الحارس بيحمر.
+#
+# الاستخدام:
+#   bash tools/verify/preflight.sh          # كل الفحوص
+#   bash tools/verify/preflight.sh --quick  # الفحوص السريعة بس (بدون سيلف-تستات الشجرة)
+set -uo pipefail
+cd "$(dirname "$0")/../.." || exit 2
+
+QUICK=0
+[ "${1:-}" = "--quick" ] && QUICK=1
+
+FAIL=0
+PASS=0
+SKIP=0
+FAILED_NAMES=""
+
+run() {
+  local name="$1"; shift
+  local out code
+  out=$("$@" 2>&1)
+  code=$?
+  if [ $code -eq 0 ]; then
+    PASS=$((PASS + 1))
+    printf 'PREFLIGHT OK    %-42s %s\n' "$name" "$(printf '%s' "$out" | tail -1 | cut -c1-90)"
+  else
+    FAIL=$((FAIL + 1))
+    FAILED_NAMES="$FAILED_NAMES $name"
+    printf 'PREFLIGHT RED   %-42s\n' "$name"
+    printf '%s\n' "$out" | tail -12 | sed 's/^/                /'
+  fi
+}
+
+skip() {
+  SKIP=$((SKIP + 1))
+  printf 'PREFLIGHT SKIP  %-42s %s\n' "$1" "$2"
+}
+
+# ---------------------------------------------------------------- حوارس الشجرة
+# ١) توكن النص مش تعبئة — اللي كسر الجولة النهاردة.
+run "text_token_guard"            python3 tools/verify/text_token_guard.py
+# ٢) كل مسار في Routes.open له سطر في قايمة الدخان.
+run "check_route_coverage"        python3 tools/verify/check_route_coverage.py
+# ٣) شاشات الدفعات: كل شاشة بتحفظ ولا لأ.
+run "stream_a_check"              python3 tools/verify/stream_a_check.py
+# ٤) الشاشات اليتيمة (الاتجاه التاني) — لو السكربت موجود.
+if [ -f tools/verify/screens_reachability.py ]; then
+  run "screens_reachability"      python3 tools/verify/screens_reachability.py
+else
+  skip "screens_reachability" "مش موجود في الشجرة"
+fi
+
+# ---------------------------------------------------------------- سيلف-تستات
+if [ "$QUICK" -eq 0 ]; then
+  run "coverage_register --selftest"  python3 tools/verify/coverage_register.py --selftest
+  run "shard_gate --selftest"         python3 tools/verify/shard_gate.py --selftest
+  run "text_token_guard --selftest"   python3 tools/verify/text_token_guard.py --selftest
+  run "audit_library --selftest"      python3 tools/verify/audit_library.py --selftest
+  run "asset_guard --selftest"        python3 tools/verify/asset_guard.py --selftest
+  # حوارس محتاجة شجرة `app/src/main/assets/` (بتتنسخ من ريبو المحتوى في CI).
+  if [ -d app/src/main/assets/library ]; then
+    run "check_catalog_files"         python3 tools/verify/check_catalog_files.py
+    run "audit_library --guard"       python3 tools/verify/audit_library.py --guard app/src/main/assets/library/books
+  else
+    skip "catalog + audit_library" "مفيش assets محليًا (بتتنسخ في CI)"
+  fi
+fi
+
+# ---------------------------------------------------------------- ملخّص
+echo "---------------------------------------------------------------"
+echo "PREFLIGHT_SUMMARY pass=$PASS fail=$FAIL skip=$SKIP"
+if [ $FAIL -ne 0 ]; then
+  echo "PREFLIGHT FAILED — مفيش push. الحوارس الحمرا:$FAILED_NAMES"
+  echo "كل واحد فيهم بيتشغّل في CI، وفشله هناك بيكلّف جولة كاملة (٤٠ دقيقة × ٤ إيمولايترز)."
+  exit 1
+fi
+echo "PREFLIGHT GREEN — الشجرة عدّت الحوارس اللي بتشتغل من غير gradle."
+echo "اللي لسه مش مغطّى هنا (بيحتاج gradle): verifyDigitsGuard · verifyRoutesPlacement · verifyGuardManifest · verifyPaletteGuard."
