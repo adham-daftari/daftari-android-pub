@@ -261,6 +261,19 @@ for pr in $LIST; do
       break
     done
   fi
+  # ٢٤ ديسمبر ٢٠٢٦ — **اللقطة كانت بتاخد الشاشة وهي لسه بتحمّل.** شجرة الصفحة الرئيسية
+  # فيها «بيتم تحميل المواقيت»، وكارت الصلاة مقيس `1827..2043` وهو في حالة التحميل —
+  # يعني «أول نظرة» اللي بنقيس عليها مش الحالة اللي المستخدم بيشوفها بعد ثانية.
+  # بنستنى النص يختفي (بحد أقصى ١٢ ثانية) قبل اللقطة.
+  for k in 1 2 3 4 5 6; do
+    dump_ui "$OUT/$NAME-wait.xml" || break
+    T=$(texts_of "$OUT/$NAME-wait.xml")
+    case "$T" in
+      *"بيتم تحميل"*|*"جارٍ التحميل"*|*"استنى لحظة"*) echo "WAIT_LOADING k=$k"; sleep 2; continue;;
+    esac
+    rm -f "$OUT/$NAME-wait.xml"
+    break
+  done
   adb exec-out screencap -p > "$OUT/$NAME.png"
   dump_ui "$OUT/$NAME.xml" || true
   # ٢٣ ديسمبر ٢٠٢٦ — **التحقق على جهاز لـ`DhikrNightMushaf` محتاج دوس، مش فتح بس.**
