@@ -46,7 +46,16 @@ data class CatalogBook(
     /** اسم ملف المتن المعلن في الكتالوج (`_file`)، أو "" لو الكتالوج مالوش متن. */
     val file: String = "",
     /** المتن موجود فعلًا في الحزمة؟ بيتقاس من الأصول، مش من فلاج مكتوب بالإيد. */
-    val present: Boolean = false
+    val present: Boolean = false,
+    /**
+     * ٢٤ ديسمبر ٢٠٢٦ — **`id` الجوّه، اللي ساعات بيساوي معرّف الفهرس.**
+     * الكتالوج بيستخدم **مفتاح** قصير (`qisas` · `shamail`) كمعرّف في التصنيفات،
+     * وبعض المداخل معرّفها الجوّه هو معرّف الفهرس (`932_qisas-anbiya` · `23647_shamail`).
+     * القارئ كان بياخد المفتاح، فـ`bookRecordCount("qisas")` = صفر، ومطابقة العنوان
+     * الكاملة بتفشل لأن عنوان الفهرس أطول («قصص الأنبياء من البداية والنهاية - ت عبد الواحد»).
+     * النتيجة: الكتاب يتلاقى في الرفّ ويفتح على صفر سجل. الحقل ده هو الطريق التاني.
+     */
+    val indexId: String = ""
 )
 
 data class LibraryCatalog(
@@ -160,7 +169,8 @@ object LibraryCatalogLoader {
                         digitization = o.optString("digitization_source"),
                         licenceKey = o.optString("license"),
                         file = file,
-                        present = file.isNotBlank() && textExists(ctx, file)
+                        present = file.isNotBlank() && textExists(ctx, file),
+                        indexId = o.optString("id").trim().takeIf { it.isNotBlank() && it != id }.orEmpty()
                     )
                 )
             }

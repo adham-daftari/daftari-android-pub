@@ -150,14 +150,18 @@ class BookReaderFragment : Fragment() {
         if (total == 0) {
             val alt = try {
                 // العنوان ممكن يكون فاضي (مسار الفحص `LibBook:<id>`)، فبنجيبه من الكتالوج بالمعرّف.
+                val entry = LibraryCatalogLoader.load(requireContext())?.books?.firstOrNull { it.id == bookId }
                 var t = bookTitle
-                if (t.isBlank() || t == bookId) {
-                    t = LibraryCatalogLoader.load(requireContext())?.books
-                        ?.firstOrNull { it.id == bookId }?.title ?: bookTitle
-                }
-                // ١) المعرّف الرقمي → معرّف الفهرس (`2348` → `2348_riyad-salihin`)،
-                // ٢) وإلا مطابقة عنوان **كاملة**، وإلا مفيش تحويل.
-                store?.bookIdByNumericPrefix(bookId) ?: store?.indexIdForTitle(t) ?: ""
+                if (t.isBlank() || t == bookId) t = entry?.title ?: bookTitle
+                // ٢٤ ديسمبر ٢٠٢٦ — **الطريق اللي كان ناقص:** الكتالوج بيحمل `id` جوّه المدخل
+                // ساعات بيساوي معرّف الفهرس (`qisas` → `932_qisas-anbiya` · `shamail` →
+                // `23647_shamail`). من غيره الكتاب بيتلاقى في الرفّ ويفتح على صفر سجل،
+                // لأن مطابقة العنوان كاملة والعنوان في الفهرس أطول.
+                val byIndexId = entry?.indexId
+                    ?.takeIf { it.isNotBlank() && (store?.bookRecordCount(it) ?: 0) > 0 }.orEmpty()
+                // ١) معرّف الفهرس المكتوب في الكتالوج، ٢) المعرّف الرقمي → slug،
+                // ٣) وإلا مطابقة عنوان **كاملة**، وإلا مفيش تحويل.
+                byIndexId.ifBlank { store?.bookIdByNumericPrefix(bookId) ?: store?.indexIdForTitle(t) ?: "" }
             } catch (e: Throwable) { CrashGuard.log(e); "" }
             if (alt.isNotBlank() && alt != bookId) {
                 val n2 = try { store?.bookRecordCount(alt) ?: 0 } catch (e: Throwable) { 0 }

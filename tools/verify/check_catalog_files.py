@@ -38,6 +38,27 @@ def _stem(name):
     return base
 
 
+def _norm_title(s):
+    """نفس تطبيع `LibraryStore.normTitle`: تشكيل وتطويل بيتشالوا، والهمزات والألف المقصورة
+    والتاء المربوطة بتتوحّد، والمسافات بتتشال. من غيره مقارنة العناوين بتفشل على «أ/ا». """
+    out = []
+    for ch in s:
+        c = ord(ch)
+        if 0x0610 <= c <= 0x061A or 0x064B <= c <= 0x065F or c == 0x0670 or c == 0x0640:
+            continue
+        if ch in 'أإآٱ':
+            out.append('ا')
+        elif ch == 'ى':
+            out.append('ي')
+        elif ch == 'ة':
+            out.append('ه')
+        elif ch.isspace():
+            continue
+        else:
+            out.append(ch)
+    return ''.join(out)
+
+
 def _records(path):
     """عدد السجلات اللي فيها متن حقيقي. أول سطر في كل `.jsonl` رأس ميتاداتا بلا `text`."""
     n = 0
@@ -137,14 +158,51 @@ def check(assets):
     for st in orphans:
         print(f'INDEX_BOOK_WITHOUT_CATALOG book={st}')
 
-    bad = len(missing) + len(empty) + len(catless) + len(orphans)
+    # ٢٤ ديسمبر ٢٠٢٦ — **كتاب في الرفّ بيفتح على صفر سجل.** القارئ بيحل المعرّف بثلاث
+    # طرق (`BookReaderFragment`): معرّف الفهرس المكتوب في الكتالوج (`id` جوّه المدخل)،
+    # المعرّف الرقمي، أو تطابق عنوان كامل. المقيس: `qisas` و`shamail` مش معرّفهم معرّف
+    # الفهرس، وعنوانهم في الكتالوج أقصر من عنوان الفهرس، فما كانش ليهم أي طريق.
+    # الحارس ده بيرفض أي كتاب مالوش طريق، وبيسمّيه بالاسم.
+    index_ids = {_stem(os.path.basename(p)) for p in glob.glob(os.path.join(books_dir, '*.jsonl'))}
+    index_titles = {}
+    for path in glob.glob(os.path.join(books_dir, '*.jsonl')):
+        st = _stem(os.path.basename(path))
+        try:
+            with open(path, encoding='utf-8', errors='replace') as fh:
+                first = fh.readline().strip()
+            if first:
+                t = (json.loads(first).get('book') or '').strip()
+                if t:
+                    index_titles[st] = _norm_title(t)
+        except Exception:
+            pass
+    by_title = {}
+    for st, t in index_titles.items():
+        by_title.setdefault(t, []).append(st)
+    unreachable = []
+    for bid, entry in books.items():
+        entry = entry or {}
+        inner = str(entry.get('id') or '').strip()
+        title = str(entry.get('title') or '').strip()
+        if bid in index_ids or (inner and inner in index_ids):
+            continue
+        hits = by_title.get(_norm_title(title), []) if title else []
+        if len(hits) == 1:
+            continue
+        unreachable.append((bid, title, len(hits)))
+    for bid, title, n in unreachable:
+        print(f'CATALOG_BOOK_CANNOT_REACH_INDEX book={bid} title={title} title_matches={n}')
+
+    bad = len(missing) + len(empty) + len(catless) + len(orphans) + len(unreachable)
     if bad:
         print(f'CATALOG_GUARD FAIL — {bad} عيب: {len(missing)} كتاب بلا ملف · '
               f'{len(empty)} ملف بلا متن · {len(catless)} تصنيف بلا كتب · '
-              f'{len(orphans)} كتاب في الفهرس بلا مدخل كتالوج')
+              f'{len(orphans)} كتاب في الفهرس بلا مدخل كتالوج · '
+              f'{len(unreachable)} كتاب في الرفّ بلا طريق للفهرس')
         return 1
     print(f'CATALOG_GUARD OK — كل كتاب في الكتالوج له متن، وكل تصنيف له كتب، '
-          f'وكل كتاب في الفهرس له مدخل كتالوج ({len(covered)} معرّف مغطّى)')
+          f'وكل كتاب في الفهرس له مدخل كتالوج ({len(covered)} معرّف مغطّى)، '
+          f'وكل كتاب في الرفّ بيوصل للفهرس')
     return 0
 
 
@@ -175,6 +233,14 @@ def selftest():
         ('أحمر: تصنيف بلا كتب', empty_cat, good_file, 1),
         # ٢٤ ديسمبر ٢٠٢٦ — الحالة اللي الحارس ده اتضاف عشانها: كتاب في الفهرس
         # (ملف jsonl) مالوش مدخل في الكتالوج، فبيتلاقى في البحث وما يتلاقاش في الرفّ.
+        # ٢٤ ديسمبر ٢٠٢٦ — كتاب في الرفّ بلا طريق للفهرس: مفتاحه مش معرّف فهرس،
+        # ومعرّفه الجوّه مختلف، وعنوانه مش مطابق لعنوان الفهرس.
+        ('أحمر: كتاب في الرفّ مش بيوصل للفهرس',
+         {'categories': [{'name': 'تصنيف', 'books': ['k1']}],
+          'books': {'k1': {'title': 'قصص الأنبياء', 'file': 'idx_a.001.jsonl',
+                           'id': 'other-id'}}},
+         {'idx_a.001.jsonl': [{'book': 'رأس'}, {'text': 'بسم الله'}],
+          'idx_b.001.jsonl': [{'book': 'قصص الأنبياء من البداية والنهاية'}, {'text': 'بسم الله'}]}, 1),
         ('أحمر: كتاب في الفهرس بلا مدخل كتالوج', ok_cat,
          {'b1.001.jsonl': [{'book': 'رأس'}, {'text': 'بسم الله'}],
           'orphan.001.jsonl': [{'book': 'رأس'}, {'text': 'بسم الله'}]}, 1),
