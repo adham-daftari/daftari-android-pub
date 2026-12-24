@@ -1,0 +1,26 @@
+VERDICT CourseFragment ok TEXTS=[دورة التجويد | المتن: «تحفة الأطفال في تجويد القرآن» للإمام سليمان بن حسين الجمزوري (فرغ من نظمها سنة ١١٩٨ هـ). الأمثلة والأسئلة مأخوذة من وسم التجويد في نص Tanzil لحفص عن عاصم. | المستوى الأول — أول المتن (1–2) | 1. النون الساكنة والتنوين | فتح الدرس | 2. الميم والنون المشددتان | فتح الدرس | المستوى الثاني — وسط المتن (3–4) | 3. الميم الساكنة | فتح الدرس]
+VERDICT ToolsHub ok TEXTS=[أدواتي | كل الأدوات في مكان واحد، شغالة على جهازك | كل ما هنا يعمل على جهازك ويُحفظ عليه، ويدخل في النسخة الاحتياطية. لا نصوص شرعية من تأليفنا. | ماذا أفعل الآن؟ | الصلاة الحاضرة والتالية والضحى والثلث الأخير | ‹ | عدّاد الركعات | لمس أو قرب اليد، مع اهتزاز | ‹ | وضع الخشوع]
+VERDICT PrayerFragment ok TEXTS=[لكي يصل الأذان في وقته | بعض الأجهزة بتوقف التطبيقات في الخلفية. استثني دفتري من توفير البطارية من إعدادات الجهاز. | لاحقًا | افتح الإعدادات]
+VERDICT PraySeerah ok TEXTS=[حلقة اليوم | سيرة وسير أنبياء وصحابة — 365 حلقة | لسه مفيش | حلقات السيرة — معتمد وظاهر | الأرقام من الملف المحمّل على الجهاز، مش من قائمة مكتوبة. | السابق | النهارده | التالي | حلقة 24 ديسمبر 2026 م | الترتيب 358 من 365]
+VERDICT PrayWomenMode ok TEXTS=[السجل | بيانات محفوظة ومشفّرة على جهازك | الشاشة دي مقفولة | بتتفتح بقفل جهازك (بصمة أو نمط أو رقم). المحتوى مشفّر بمفتاح في خزنة أندرويد، ومش بيتزامن ولا بيتبعت لأي مكان. | افتح | جهازك بلا قفل شاشة — فعّل قفل من إعدادات الهاتف، وإلا الخصوصية دي على ضمانة إن الجهاز في إيدك. | الرئيسية | المصحف | الأذكار | السبحة]
+COVERAGE routes=5 ok=5 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=5 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=5 LAYOUT_FILES=0
+TAB_ACTIVE checked=5 gold=4 lapis=0 other=0 skipped=1
+TEXT_CONTRAST screens=5 measured=5 violations=15
+  TEXT_CONTRAST_LOW CourseFragment             فتح الدرس                      ratio=2.15 < 3.0 bg=(248, 241, 224) ink=(201, 162, 39)
+  TEXT_CONTRAST_LOW CourseFragment             فتح الدرس                      ratio=2.15 < 3.0 bg=(248, 241, 224) ink=(201, 162, 39)
+  TEXT_CONTRAST_LOW CourseFragment             فتح الدرس                      ratio=2.15 < 3.0 bg=(248, 241, 224) ink=(201, 162, 39)
+  TEXT_CONTRAST_LOW CourseFragment             فتح الدرس                      ratio=2.15 < 3.0 bg=(248, 241, 224) ink=(201, 162, 39)
+  TEXT_CONTRAST_LOW CourseFragment             فتح الدرس                      ratio=2.15 < 3.0 bg=(248, 241, 224) ink=(201, 162, 39)
+  TEXT_CONTRAST_LOW ToolsHub                   ‹                              ratio=2.33 < 3.0 bg=(249, 251, 250) ink=(201, 162, 39)
+  TEXT_CONTRAST_LOW ToolsHub                   ‹                              ratio=2.35 < 3.0 bg=(252, 252, 249) ink=(201, 162, 39)
+  TEXT_CONTRAST_LOW ToolsHub                   ‹                              ratio=2.36 < 3.0 bg=(253, 252, 248) ink=(201, 162, 39)
+  TEXT_CONTRAST_LOW ToolsHub                   ‹                              ratio=2.37 < 3.0 bg=(253, 253, 248) ink=(201, 162, 39)
+  TEXT_CONTRAST_LOW ToolsHub                   ‹                              ratio=2.38 < 3.0 bg=(255, 253, 248) ink=(201, 162, 39)
+  TEXT_CONTRAST_LOW ToolsHub                   ‹                              ratio=2.38 < 3.0 bg=(254, 253, 248) ink=(201, 162, 39)
+  TEXT_CONTRAST_LOW ToolsHub                   ‹                              ratio=2.38 < 3.0 bg=(254, 253, 248) ink=(201, 162, 39)
+  TEXT_CONTRAST_LOW PrayerFragment             لاحقًا                         ratio=2.40 < 3.0 bg=(254, 254, 254) ink=(201, 162, 39)
+  TEXT_CONTRAST_LOW PrayerFragment             افتح الإعدادات                 ratio=2.40 < 3.0 bg=(254, 254, 254) ink=(201, 162, 39)
+  TEXT_CONTRAST_LOW CourseFragment             المتن: «تحفة الأطفال في تجويد القرآن» لل ratio=2.55 < 3.0 bg=(18, 16, 14) ink=(74, 85, 112)
+TASHKEEL screens=5 violations=0
