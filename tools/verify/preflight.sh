@@ -67,6 +67,9 @@ run "stream_a_check"              python3 tools/verify/stream_a_check.py
 # 3b) reversed ratios - WARNING not failure. "N / M" inside an Arabic paragraph
 # gets its two number runs reordered (see bidi_ratio.py). The script always exits
 # 0, so the line shows OK with a count; the list itself goes to the log.
+# 3c) symbols: does Obj.CONST exist inside Obj? B2.INK2 passed every guard here and
+# died in CI with Unresolved reference. Seconds, no kotlinc.
+run "check_symbols (changed)"      python3 tools/verify/check_symbols.py --changed
 run "bidi_ratio (تحذير)"           python3 tools/verify/bidi_ratio.py app/src/main/java
 if [ -f tools/verify/screens_reachability.py ]; then
   run "screens_reachability"      python3 tools/verify/screens_reachability.py
@@ -76,6 +79,7 @@ fi
 
 # ---------------------------------------------------------------- سيلف-تستات
 if [ "$QUICK" -eq 0 ]; then
+  run "check_symbols --selftest"      python3 tools/verify/check_symbols.py --selftest
   run "bidi_ratio --selftest"         python3 tools/verify/bidi_ratio.py --selftest
   run "coverage_register --selftest"  python3 tools/verify/coverage_register.py --selftest
   run "shard_gate --selftest"         python3 tools/verify/shard_gate.py --selftest
