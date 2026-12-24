@@ -28,8 +28,60 @@ MIN_RATIO = 4.5
 MIN_RATIO_LARGE = 3.0
 LARGE_PX = 40          # ارتفاع العقدة اللي بنعدّه «نص كبير»
 INK_MIN_SHARE = 0.005  # أقل نسبة تغطية نعدّها حبر
+MERGE = 80             # ٢٤ ديسمبر ٢٠٢٦ — أي لون قريب من الخلفية بالمسافة دي بيتدمج فيها.
+                       # من غير الدمج، زوايا الشارة المستديرة بتورّي لون الكارت اللي تحتها
+                       # كأنه «حبر»، فحارس التباين يقول ١٫٣٥ على شارة تباينها الحقيقي ٤٫٥.
 BG_MIN_SHARE = 0.20    # الخلفية لازم تغطي ٢٠٪ على الأقل، وإلا المساحة مش نص على خلفية
 
+
+# ٢٤ ديسمبر ٢٠٢٦ — «التصحيح للون المُعلَن».
+# النص الصغير جدًا (١٠–١٣sp) ما بيوصلش لون الحبر الكامل في أي بكسل: أغمق بكسل بيكون
+# خليط ٤٥٪ بين الحبر والخلفية. القياس على البكسل الأغمق بيقول ٢٫٧٥ لنص لونه المُعلَن
+# INK وتباينه الحقيقي ١٢٫٦ — يعني الحارس كان بيبلّغ عن عيب مش موجود.
+# الحل: لو البكسل الأغمق واقع على خط الخلط بين لون من بالِت التطبيق والخلفية، نرجّعه
+# للون المُعلَن ونقيس بيه. لو مفيش لون مُعلَن يفسّره، يفضل بكسل زي ما هو (عيب حقيقي).
+_PALETTE = None
+_PALETTE_SRC = [
+    ('app/src/main/java/com/daftari/app/blk2/B2.kt', r'(?:var|val)\s+([A-Z][A-Z0-9_]+)\s*=\s*0x([0-9A-Fa-f]{8})'),
+    ('app/src/main/java/com/daftari/app/ui/blk3/DeepChrome.kt', r'(?:var|val)\s+([A-Z][A-Z0-9_]+)\s*=\s*0x([0-9A-Fa-f]{8})'),
+]
+
+
+def palette():
+    global _PALETTE
+    if _PALETTE is not None:
+        return _PALETTE
+    _PALETTE = []
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    for rel, pat in _PALETTE_SRC:
+        try:
+            src = open(os.path.join(root, rel), encoding='utf-8').read()
+        except Exception:
+            continue
+        for name, hexv in re.findall(pat, src):
+            v = int(hexv, 16)
+            _PALETTE.append((name, ((v >> 16) & 0xFF, (v >> 8) & 0xFF, v & 0xFF)))
+    return _PALETTE
+
+
+def _snap(core, bgc):
+    """(لون مُعلَن، تغطية) لو البكسل الأغمق واقع على خط الخلط بين لون من بالِت التطبيق
+    والخلفية، وإلا None. إسقاط على القطعة المستقيمة مش مطابقة نقطة بنقطة: النص الرفيع
+    بيطلع على تغطية مختلفة لكل قناة، فالمطابقة النقطية كانت بتفوّت الحالات الحقيقية."""
+    best = None
+    for name, c in palette():
+        d = [c[i] - bgc[i] for i in range(3)]
+        dd = sum(x * x for x in d)
+        if dd < 400:
+            continue
+        v = [core[i] - bgc[i] for i in range(3)]
+        a = sum(v[i] * d[i] for i in range(3)) / float(dd)
+        if a < 0.30 or a > 1.02:
+            continue
+        perp = max(abs(v[i] - a * d[i]) for i in range(3))
+        if perp <= 8 and (best is None or perp < best[0]):
+            best = (perp, min(a, 1.0), name, c)
+    return best
 
 def _bounds(node):
     m = re.match(r'\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]', node.get('bounds') or '')
@@ -91,6 +143,13 @@ def measure(img, b):
     h = b[3] - b[1]
     if w < 8 or h < 8:
         return None
+    # ٢٤ ديسمبر ٢٠٢٦ — بنقيس **جوه** العقدة، مش على حدودها. حدود العقدة فيها زوايا
+    # مستديرة بتورّي اللي تحتها، وحدود/ظل بلون قريب من الخلفية. القياس على الحدود
+    # خلّى حارس التباين يقول ١٫٣٥ على شارة تباينها الحقيقي ٤٫٥ (النص جوه، الكريم في الزاوية).
+    iw = max(3, min(w // 4, max(0, w // 2 - 20)))
+    ih = max(3, min(h // 4, max(0, h // 2 - 14)))
+    if w - 2 * iw >= 8 and h - 2 * ih >= 8:
+        b = (b[0] + iw, b[1] + ih, b[2] - iw, b[3] - ih)
     counts = {}
     total = 0
     if getattr(img, 'im', None) is not None:
@@ -98,11 +157,16 @@ def measure(img, b):
         for cnt, c in (img.im.crop((b[0], b[1], b[2], b[3])).getcolors(maxcolors=1 << 20) or []):
             k = (c[0] // 8, c[1] // 8, c[2] // 8)
             if k not in counts:
-                counts[k] = [0, [0, 0, 0]]
+                counts[k] = [0, [0, 0, 0], [255, 255, 255], [0, 0, 0]]
             counts[k][0] += cnt
             counts[k][1][0] += c[0] * cnt
             counts[k][1][1] += c[1] * cnt
             counts[k][1][2] += c[2] * cnt
+            for ci in range(3):
+                if c[ci] < counts[k][2][ci]:
+                    counts[k][2][ci] = c[ci]
+                if c[ci] > counts[k][3][ci]:
+                    counts[k][3][ci] = c[ci]
             total += cnt
         return _decide(counts, total)
     y = b[1]
@@ -114,11 +178,16 @@ def measure(img, b):
                 # تكميم خفيف: التدرّج والحواف المضادة ما تعملش ملايين ألوان
                 k = (c[0] // 8, c[1] // 8, c[2] // 8)
                 if k not in counts:
-                    counts[k] = [0, [0, 0, 0]]
+                    counts[k] = [0, [0, 0, 0], [255, 255, 255], [0, 0, 0]]
                 counts[k][0] += 1
                 counts[k][1][0] += c[0]
                 counts[k][1][1] += c[1]
                 counts[k][1][2] += c[2]
+                for ci in range(3):
+                    if c[ci] < counts[k][2][ci]:
+                        counts[k][2][ci] = c[ci]
+                    if c[ci] > counts[k][3][ci]:
+                        counts[k][3][ci] = c[ci]
                 total += 1
             x += 1
         y += 1
@@ -135,22 +204,34 @@ def _decide(counts, total):
     # الحبر = اللون اللي بيغطي أكتر مساحة غير الخلفية (النص نفسه)، **مش الأبعد لونًا**.
     # اختيار «الأبعد» كان بيختار الحدّ أو الظلّ الغامق بدل الكريمي، فالعيب يعدّي.
     best = None
-    for cnt, s in items[1:]:
+    for cnt, s, lo, hi in items[1:]:
         share = cnt / float(total)
         if share < INK_MIN_SHARE:
             continue
         c = tuple(v // cnt for v in s)
-        # لون قريب من الخلفية = نفس الخلفية مقسومة على خانتين بالتكميم، مش حبر.
-        if sum(abs(c[i] - bgc[i]) for i in range(3)) < 90:
+        # لون قريب من الخلفية = نفس الخلفية مقسومة على خانتين بالتكميم، أو حافة مستديرة
+        # بتورّي اللي تحت الخلفية، مش حبر.
+        if sum(abs(c[i] - bgc[i]) for i in range(3)) < MERGE:
             continue
         # **الأغلب مساحة بين الألوان البعيدة عن الخلفية** = حبر النص. جرّبت «الأبعد لونًا»
         # (بياخد الحدّ/الظلّ) و«أسوأ تباين» (بياخد هالة التحوّل المضاد) — الاتنين فوّتوا
         # الزر الكريمي-على-ذهبي. الإعداد ده هو اللي مسك العيب فعلًا على لقطة حقيقية.
+        # ٢٤ ديسمبر ٢٠٢٦ — النص الرفيع: متوسط الخانة بيدي لون «مخلوط» مع الخلفية، فالتباين
+        # يطلع أقل من الحقيقي (مثال: MUTED على كريم = ٥٫١، والمتوسط قال ٢٫٧٥). بناخد نواة
+        # الحبر: البكسل الأبعد عن الخلفية جوه الخانة المختارة — ده اللون اللي التطبيق حاطّه.
+        core = tuple(lo)
+        far = tuple(hi)
+        if sum(abs(far[i] - bgc[i]) for i in range(3)) > sum(abs(core[i] - bgc[i]) for i in range(3)):
+            core = far
         if best is None or share > best[1]:
-            best = (c, share)
+            best = (core, share, None)
     if best is None:
         return None
-    return ratio(best[0], bgc), bgc, best[0], total
+    inkc, _share, _ = best
+    snap = _snap(inkc, bgc)
+    if snap:
+        inkc = snap[3]
+    return ratio(inkc, bgc), bgc, inkc, total
 
 
 def scan(xml_path, png_path):
