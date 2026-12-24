@@ -35,6 +35,8 @@ class TasmeeVoiceScreen : Fragment() {
 
     private lateinit var column: LinearLayout
 
+    private lateinit var store: TasmeeStore
+
     /** بيسجّل دلوقتي؟ (الزرار بيقلب بين «ابدأ» و«إيقاف») */
     private var recording = false
 
@@ -50,10 +52,40 @@ class TasmeeVoiceScreen : Fragment() {
     /** سطر توضيحي تحت الزرار (سبب الفشل أو حالة التنزيل) — بنص صريح، مش سكوت. */
     private var note: String? = null
 
+    // ---- ٢٤ ديسمبر ٢٠٢٦: وضع الإخفاء (الكلمة اللي اتقالت تسقط) ----
+
+    /** اختياري، والافتراضي مقفول — الاختيار محفوظ في [TasmeeStore.hideSaid]. */
+    private var hideMode = false
+
+    /** خطة العرض من آخر تسميع: كلمة بكلمة، اتقالت ولا لأ. `null` = مفيش نص نعرضه. */
+    private var plan: TasmeeDrop.Plan? = null
+
+    /** كام كلمة اتسقطت في العرض التدريجي (بتزيد واحدة كل [REVEAL_STEP_MS]). */
+    private var shownDrops = 0
+
+    /** النص اللي بيتحدّث في مكانه — مش بنعيد رسم الشاشة كل خطوة. */
+    private var verseView: android.widget.TextView? = null
+
+    /** عدّاد الإسقاط تحت النص. */
+    private var countView: android.widget.TextView? = null
+
+    /** الخطوة الجاية في العرض التدريجي — بتتشال مع الشاشة. */
+    private var ticker: Runnable? = null
+
+    private companion object {
+        /** سرعة الإسقاط التدريجي. */
+        const val REVEAL_STEP_MS = 180L
+
+        /** ظل ذهبي خفيف على الكلمة الجاية — علامة موضع، **مش** علامة غلط. */
+        const val CURSOR_TINT = 0x33C9A227
+    }
+
     private fun dp(v: Int) = Sys.dp(requireContext(), v)
 
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
         val ctx = requireContext()
+        store = TasmeeStore(ctx)
+        hideMode = store.hideSaid
         column = Sys.scrollColumn(ctx, 26).apply { Sys.paintScreen(this) }
         draw()
         return ScrollView(ctx).apply {
@@ -72,6 +104,7 @@ class TasmeeVoiceScreen : Fragment() {
     override fun onDestroyView() {
         stopAsked = true
         recording = false
+        stopReveal()
         super.onDestroyView()
     }
 
@@ -126,6 +159,57 @@ class TasmeeVoiceScreen : Fragment() {
         }
         column.addView(card)
 
+        // ---- وضع الإخفاء: زرار مستقل، والافتراضي مقفول ----
+        // ٢٤ ديسمبر ٢٠٢٦ — القرار: الوضع **اختياري**. اللي بيفتح الشاشة أول مرة مش لازم
+        // يتفاجئ بشاشة بتفضى؛ ولو حبّه، بيفتحه بضغطة ويفضل مفتوح زي ما سابه.
+        val toggle = pill(ctx, if (hideMode) "وضع الإخفاء: مفتوح" else "وضع الإخفاء: مقفول", false) {
+            hideMode = !hideMode
+            store.hideSaid = hideMode
+            if (!hideMode) { stopReveal(); shownDrops = 0 }
+            draw()
+        }
+        toggle.layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(8) }
+        column.addView(toggle)
+
+        // ---- الآية: الكلمة اللي اتقالت سقطت، والجاية عليها علامة ----
+        val p = plan
+        if (hideMode && p != null && p.total > 0) {
+            column.addView(Sys.section(ctx, "الآية — اللي اتقال سقط"))
+            val card2 = Sys.card(ctx)
+            val b2 = LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(12), dp(12), dp(12), dp(12))
+            }
+            // النص بيتحط مرة واحدة، وبعد كده بيتحدّث في مكانه — إعادة رسم الشاشة كل
+            // خطوة كانت هتزحزح السكرول وتقطع الإسقاط.
+            val tv = Sys.text(ctx, "", 18f, DesignTokens.INK).apply {
+                setLineSpacing(Sys.dpf(ctx, 8f), 1f)
+                textDirection = View.TEXT_DIRECTION_RTL
+            }
+            verseView = tv
+            b2.addView(tv)
+            val cnt = Sys.text(ctx, "", 9.5f, Sys.INK, bold = true).apply { setPadding(0, dp(8), 0, 0) }
+            countView = cnt
+            b2.addView(cnt)
+            b2.addView(Sys.text(ctx,
+                "اللي اختفى = المحرك أكد إنك قلته. اللي عليه ظل ذهبي = الكلمة اللي جاية تقراها. " +
+                    "الكلمة اللي المحرك مش واثق فيها بتفضل ظاهرة — الإخفاء الغلط يخلّيك تفتكر إنك غلط وإنت صح.",
+                9f, Sys.INK2).apply { setPadding(0, dp(6), 0, 0) })
+            // حدود الوضع مكتوبة على الشاشة، مش في التوثيق: الإخفاء بيتمشي **بعد** التسجيل
+            // بترتيب اللي اتسمع، مش لحظة بلحظة (المحرك بيحلل بعد ما توقف).
+            b2.addView(Sys.text(ctx,
+                "الإخفاء بيمشي بترتيب اللي اتسمع بعد ما التسجيل يخلص — مش لحظة بلحظة.",
+                8.5f, Sys.SUB).apply { setPadding(0, dp(4), 0, 0) })
+            card2.addView(b2)
+            column.addView(card2)
+            renderVerse()
+        } else {
+            verseView = null
+            countView = null
+        }
+
         val l = line
         if (l != null) {
             column.addView(Sys.card(ctx).apply {
@@ -154,23 +238,31 @@ class TasmeeVoiceScreen : Fragment() {
         busy = true
         stopAsked = false
         line = null
+        // تسميع جديد = خطة جديدة؛ عرض قديم بيفضل على الشاشة يبقى كدب.
+        stopReveal()
+        plan = null
+        shownDrops = 0
         note = "بيسمعك… الحد الأقصى دقيقتين."
         draw()
         val act = activity
         thread(name = "tasmee-voice") {
             var msg: String? = null
             var out: String? = null
+            var nextPlan: TasmeeDrop.Plan? = null
             try {
                 val wav = TasmeeAudio.record(ctx, 120_000) { stopAsked }
                 if (wav == null) {
                     msg = "مفيش تسجيل — الميك ما اتفتحش. اتأكد من إذن الميك في الإعدادات."
                 } else {
                     recording = false
-                    val hit = TasmeeEngine.run(ctx, wav)
-                    if (hit == null) {
+                    val outcome = TasmeeEngine.runOutcome(ctx, wav)
+                    if (outcome == null || outcome.hit == null) {
                         msg = "ما سمعتش آية معروفة. اقرا أقرب للميك وجرّب تاني."
                     } else {
-                        out = sentence(hit)
+                        out = sentence(outcome.hit)
+                        // ٢٤ ديسمبر ٢٠٢٦ — الخطة بتتحسب هنا، على الخيط الجانبي: قاعدة المصحف
+                        // والمحاذاة مش شغل واجهة. الواجهة بتستقبلها جاهزة.
+                        nextPlan = buildPlan(ctx, outcome.hit, outcome.text)
                     }
                 }
             } catch (e: Throwable) {
@@ -182,15 +274,107 @@ class TasmeeVoiceScreen : Fragment() {
                 stopAsked = false
                 val finMsg = msg
                 val finOut = out
+                val finPlan = nextPlan
                 act?.runOnUiThread {
                     if (isAdded) {
                         line = finOut
                         note = finMsg
+                        plan = finPlan
+                        shownDrops = 0
                         draw()
+                        if (hideMode && finPlan != null) startReveal()
                     }
                 }
             }
         }
+    }
+
+    /**
+     * ٢٤ ديسمبر ٢٠٢٦ — **خطة الإخفاء من اللي المحرك سمعه.**
+     *
+     * بناخد كلمات **الآيات اللي الموضع وقف عليها** زي ما هي في القاعدة (بالتشكيل) ونحاذيها
+     * مع نص المحرك. كلمات برّه المدى مابتتعرضش أصلًا، فمفيش كلمة "ساقطة" في مكان ما
+     * اتقراش. البسملة بتتشال من أول آية بنفس دالة الموضع (`SurahPosition.stripBasmala`)
+     * — وإلا حروفها الزايدة بتنزّل تغطية أول كلمة والحكم عليها بيبقى غلط.
+     */
+    private fun buildPlan(ctx: Context, hit: SurahPosition.Hit, heard: String): TasmeeDrop.Plan? {
+        val sura = hit.unit.firstOrNull() ?: return null
+        val ayahs = try {
+            QuranDb.ayahs(ctx, sura)
+        } catch (e: Throwable) {
+            CrashGuard.log(e)
+            return null
+        }
+        val words = ArrayList<String>()
+        for (row in ayahs) {
+            val num = row.first
+            if (num < hit.fromAyah || num > hit.toAyah) continue
+            val text = if (num == hit.fromAyah) SurahPosition.stripBasmala(sura, row.second) else row.second
+            for (w in text.split(' ')) if (w.isNotBlank()) words.add(w.trim())
+        }
+        if (words.isEmpty()) return null
+        return TasmeeDrop.plan(words, heard)
+    }
+
+    /**
+     * رسم النص. **الكلمة بتتحط كاملة بحركاتها** — التقطيع على المسافات بس، فالكلمة وحدة
+     * واحدة ومفيش قصّ جوّه الكلمة ولا حركات بتسيب الجذر. الإخفاء لون شفاف على مدى
+     * الكلمة كلها، والمسافة بتفضل في مكانها فالسطر مايتزحزحش والمستخدم مايضيعش.
+     */
+    private fun renderVerse() {
+        val tv = verseView ?: return
+        val p = plan ?: return
+        val order = p.dropOrder()
+        val upto = shownDrops.coerceIn(0, order.size)
+        val dropped = HashSet<Int>(upto * 2 + 1)
+        for (k in 0 until upto) dropped.add(order[k])
+        val sb = android.text.SpannableStringBuilder()
+        for ((i, w) in p.words.withIndex()) {
+            val start = sb.length
+            sb.append(w.text)
+            val end = sb.length
+            if (dropped.contains(i)) {
+                sb.setSpan(
+                    android.text.style.ForegroundColorSpan(0x00000000), start, end,
+                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            } else if (i == p.cursor) {
+                sb.setSpan(
+                    android.text.style.BackgroundColorSpan(CURSOR_TINT), start, end,
+                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
+            if (i < p.words.size - 1) sb.append(" ")
+        }
+        tv.text = sb
+        countView?.text = "اتسقط " + dropped.size + " من " + p.total + " كلمة"
+    }
+
+    /** الإسقاط التدريجي: كلمة كل [REVEAL_STEP_MS]، بترتيب اللي اتسمع. */
+    private fun startReveal() {
+        val p = plan ?: return
+        stopReveal()
+        shownDrops = 0
+        renderVerse()
+        val order = p.dropOrder()
+        if (order.isEmpty()) return
+        val v = view ?: return
+        val r = object : Runnable {
+            override fun run() {
+                if (!isAdded) return
+                shownDrops = (shownDrops + 1).coerceAtMost(order.size)
+                renderVerse()
+                if (shownDrops < order.size) v.postDelayed(this, REVEAL_STEP_MS)
+            }
+        }
+        ticker = r
+        v.postDelayed(r, REVEAL_STEP_MS)
+    }
+
+    private fun stopReveal() {
+        val r = ticker ?: return
+        view?.removeCallbacks(r)
+        ticker = null
     }
 
     /** الجملة اللي المستخدم بيشوفها — سورة بالاسم ومدى الآيات. */

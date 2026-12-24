@@ -188,9 +188,20 @@ object TasmeeEngine {
         return hit
     }
 
-    /** المسار كامل: ملف صوت ← نص ← `POSITION`. */
-    fun run(context: Context, wav: File): SurahPosition.Hit? {
+    /**
+     * ٢٤ ديسمبر ٢٠٢٦ — **النص والموضع مع بعض.**
+     * وضع الإخفاء محتاج نص المحرك نفسه مش الموضع بس: الإسقاط بيتقرر من محاذاة النص
+     * المسمع مع كلمات الآية. `run` بترجّع الموضع بس، فكان لازم مسار بيرجّع الاتنين
+     * من غير ما يتشغّل المحرك مرتين (التشغيل تقيل: ١١ ثانية لسورة كاملة في الساندبوكس).
+     */
+    data class Outcome(val text: String, val hit: SurahPosition.Hit?)
+
+    /** نص المحرك + الموضع. `null` معناه إن المحرك ما اشتغلش (سبب في اللوج). */
+    fun runOutcome(context: Context, wav: File): Outcome? {
         val text = recognize(context, wav) ?: return null
-        return position(context, text)
+        return Outcome(text, position(context, text))
     }
+
+    /** المسار كامل: ملف صوت ← نص ← `POSITION`. */
+    fun run(context: Context, wav: File): SurahPosition.Hit? = runOutcome(context, wav)?.hit
 }

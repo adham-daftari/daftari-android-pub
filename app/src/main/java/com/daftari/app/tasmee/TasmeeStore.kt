@@ -71,6 +71,15 @@ class TasmeeStore(ctx: Context) {
         get() = prefs.getB("ts_limits_seen", false)
         set(v) { prefs.putB("ts_limits_seen", v) }
 
+    /**
+     * ٢٤ ديسمبر ٢٠٢٦ — **وضع الإخفاء اختياري، والافتراضي مقفول.**
+     * اللي بيفتح شاشة التسميع أول مرة مش لازم يتفاجئ بشاشة بتفضى؛ الوضع بيتفتح بضغطة
+     * ويفضل مفتوح زي ما المستخدم سابه. الاختيار محفوظ في نفس مكان باقي إعدادات التسميع.
+     */
+    var hideSaid: Boolean
+        get() = prefs.getB("ts_hide_said", false)
+        set(v) { prefs.putB("ts_hide_said", v) }
+
     /** تسجيل المستخدم محفوظ في ملفات التطبيق، ومفيش نسخة بتطلع منها. */
     fun recordingsDir(ctx: Context) = java.io.File(ctx.filesDir, "tasmee").apply { mkdirs() }
 
