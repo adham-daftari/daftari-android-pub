@@ -37,6 +37,9 @@ OBJ = re.compile(r'\b(?:object|class)\s+([A-Z][A-Za-z0-9_]*)')
 MEMBER = re.compile(r'\b(?:const\s+)?(?:val|var|fun)\s+([A-Za-z_][A-Za-z0-9_]*)')
 # `Name.CONST` — الكائن بحرف كبير، والثابت بحروف كبيرة
 REF = re.compile(r'\b([A-Z][A-Za-z0-9_]*)\.([A-Z][A-Z0-9_]{1,})\b')
+# مدخلات الـenum: `enum class Kind { MATN, AYAH, HADITH }`
+ENUM = re.compile(r'\benum\s+class\b')
+ENUM_ENTRY = re.compile(r'\b([A-Z][A-Z0-9_]{1,})\b')
 
 # أسماء مش كائناتنا: مفاتيح JSON، ألوان، أنواع نظام
 SKIP_PREFIX = {
@@ -73,7 +76,12 @@ def members_of(src, start):
                 break
     body = src[i:end]
     out = set(MEMBER.findall(body))
-    # أسماء أنواع جوه الكائن (`data class X`) مش ثوابت، بس بنسيبها برضه
+    # ٢٤ ديسمبر ٢٠٢٦ — **مدخلات الـenum مش `val` ولا `fun`، والحارس كان بيصرخ عليها.**
+    # أول تشغيل على `BookReaderFragment` طلع ٣ مخالفات كاذبة (`Kind.MATN` · `AYAH` ·
+    # `HADITH`) — وهي مدخلات enum سليمة. `enum class Kind { MATN, AYAH }` مدخلاتها
+    # أسماء بحروف كبيرة ومفصولة بفواصل. بنلمّهم لنفس الجسم.
+    if ENUM.search(src[max(0, i - 120):i]):
+        out.update(ENUM_ENTRY.findall(body))
     return out
 
 

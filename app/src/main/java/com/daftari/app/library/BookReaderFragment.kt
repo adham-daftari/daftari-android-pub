@@ -552,10 +552,14 @@ class BookReaderFragment : Fragment() {
     private fun updatePos() {
         // «سجل ٤٠ من ٣١٢٠» — الرقم من قاعدة البيانات، مش من عدد المعروض.
         // الوضع المباشر: العدد الكلي مش معروف من غير الفهرس — بنقول الموضع بس.
+        // ٢٤ ديسمبر ٢٠٢٦ — **العدّاد كان بيطلع «117 / 40» في اللقطة** (المقام قبل البسط):
+        // نفس عيب «٥ / ٠» في الرئيسية. العزل (U+2066 … U+2069) بيخلي الرقمين بترتيبهم.
+        val L = "\u2066"
+        val R = "\u2069"
         posTv?.text = if (directMode) {
             // العدد الكلي من أسطر الملف لما يتعدّ، والموضع لوحده لحد ما يخلص العدّ.
-            if (directTotal > 0) offset.toString() + " / " + directTotal.toString() else offset.toString()
-        } else offset.toString() + " / " + total.toString()
+            if (directTotal > 0) L + offset.toString() + " / " + directTotal.toString() + R else offset.toString()
+        } else L + offset.toString() + " / " + total.toString() + R
     }
 
     // ------------------------------------------------------------------ الفهرس

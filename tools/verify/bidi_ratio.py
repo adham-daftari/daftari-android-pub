@@ -26,7 +26,10 @@ import sys
 
 # السطر فيه « / » حرفيًا، ومفيهوش عزل، وفيه رقمين على الأقل حوله.
 SLASH = re.compile(r'"\s*/\s*"')
-DIGITISH = re.compile(r'(\d|\$\{|U\.digits|\.n\(|PK\.n|DK\.n|Ar\.n)')
+# ٢٤ ديسمبر ٢٠٢٦ — `.toString()` و`offset`/`total` ونظايرهم: قارئ الكتاب كان بيبني
+# «offset.toString() + " / " + total.toString()» وطلع «117 / 40» في اللقطة، والحارس
+# عدّاه لأن مفيش رقم حرفي في السطر. العلامة دي بتوسّعه للحالة اللي فاتته فعلًا.
+DIGITISH = re.compile(r'(\d|\$\{|U\.digits|\.n\(|PK\.n|DK\.n|Ar\.n|\.toString\(\)|\boffset\b|\btotal\b|\bpos\b|\bcount\b)')
 ISOLATED = ('\u2066', '\u2069', '\\u2066', '\\u2069')
 
 # سطور مش نِسَب: تواريخ وتحقّقات داخلية

@@ -505,6 +505,11 @@ class MainActivity : AppCompatActivity() {
         is com.daftari.app.build.dhikr.DhikrDuaRoster,
         is com.daftari.app.build.dhikr.DhikrLovedOnes -> 2
         is com.daftari.app.library.LibraryFragment -> 4
+        // ٢٤ ديسمبر ٢٠٢٦ — **قارئ الكتاب كان بيلمس «الرئيسية»** (مقيس في لقطة
+        // `LibBook:aqida-tahawiyya`): الشاشة مش في الجدول، فكانت بترجع -1 والتاب
+        // بيفضل على اللي قبلها. قارئ الكتاب جوّه المكتبة، فتابه «المزيد» (٤).
+        is com.daftari.app.library.BookReaderFragment,
+        is com.daftari.app.library.BooksListScreen -> 4
         else -> -1
     }
 
