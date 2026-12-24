@@ -14,7 +14,10 @@
   • `status_ar` فاضي = فشل (كل مصدر لازم يقول حالته).
   • `status_ar` بيبدأ بـ«مؤكد» و`licence_text` فاضي = فشل.
   • `licence_text` فاضي و`status_ar` = «معلّق» = يعدّي (ده معنى «معلّق»).
-  • `link_url` فاضي مع `render: true` = فشل (مصدر بيتعرض بلا رابط).
+  • `link_url` فاضي مع `render: true` = فشل **إلا لو السطر بيقول ليه**: مصدر مطبوع بلا نسخة
+    رقمية موثّقة مشكلة حقيقية، وإخفاؤه كدب بالسكوت. فالقاعدة الأدق: **لينك فاضي + سبب مكتوب
+    («مفيش رابط» في `notice_ar` أو `sources_note_ar`) = يعدّي · لينك فاضي بلا سبب = فشل.**
+    الحارس مش بقى أسمن — بقى بيسأل سؤالًا أدق.
   • **`render != false` و`status_ar` فاضي = فشل** — السطر ده **بيتعرض للمستخدم** بلا حالة،
     وده مش «حالة ناقصة»: ده سطر بيوعد بحاجة مش مقولة. اللي مش جاهز يا `معلّق` يا `render:false`.
   • **كتاب في `library2/catalog.json` بلا سطر بنفس الـ`id` = فشل** (٢٤ ديسمبر ٢٠٢٦).
@@ -50,7 +53,7 @@ def check(path, warn_only=False, catalog=None):
     if not sources:
         print('CREDITS_GUARD FAIL — مفيش مصادر في %s' % path)
         return 1
-    no_status, confirmed_blank, no_link, shown_no_status = [], [], [], []
+    no_status, confirmed_blank, no_link, shown_no_status, no_link_excused = [], [], [], [], []
     for e in sources:
         sid = e.get('id') or '(بلا id)'
         st = (e.get('status_ar') or '').strip()
@@ -60,7 +63,12 @@ def check(path, warn_only=False, catalog=None):
         elif st.startswith('مؤكد') and not lt:
             confirmed_blank.append(sid)
         if e.get('render') is True and not (e.get('link_url') or '').strip():
-            no_link.append(sid)
+            # ٢٤ ديسمبر ٢٠٢٦ — القاعدة الأدق: لينك فاضي مسموح لو السطر بيقول ليه.
+            excuse = ((e.get('notice_ar') or '') + ' ' + (e.get('sources_note_ar') or '')).strip()
+            if 'مفيش رابط' in excuse:
+                no_link_excused.append(sid)
+            else:
+                no_link.append(sid)
         if e.get('render') is not False and not st:
             shown_no_status.append(sid)
     print('CREDITS_GUARD sources=%d schema=%s' % (len(sources), doc.get('schema', '?')))
@@ -102,7 +110,10 @@ def check(path, warn_only=False, catalog=None):
                  len(shown_no_status), len(confirmed_blank), len(no_link),
                  len(missing_books)))
         return 0 if warn_only else 1
-    print('CREDITS_GUARD OK — كل مصدر له حالة، وكل «مؤكد» له نص، وكل معروض له رابط، '
+    if no_link_excused:
+        print('CREDITS_GUARD بلا رابط بسبب مكتوب: %d — %s'
+              % (len(no_link_excused), ', '.join(no_link_excused[:8])))
+    print('CREDITS_GUARD OK — كل مصدر له حالة، وكل «مؤكد» له نص، وكل معروض له رابط أو سبب، '
           'وكل كتاب في الكتالوج له سطر')
     return 0
 
@@ -127,6 +138,10 @@ def selftest():
                                             'render': False}])
     no_link = write('nolink.json', [{'id': 'e', 'status_ar': 'مؤكد', 'licence_text': 'نص',
                                      'render': True}])
+    no_link_excused = write('nolinkexcused.json', [{'id': 'f', 'status_ar': 'معلّق',
+                                                   'licence_text': '',
+                                                   'render': True, 'link_url': '',
+                                                   'notice_ar': 'المصدر مطبوع — مفيش نسخة رقمية موثّقة، فمفيش رابط.'}])
     cat_full = os.path.join(d, 'cat2.json')
     json.dump({'books': {'a': {}, 'z': {}}}, open(cat_full, 'w', encoding='utf-8'))
     cat_empty = os.path.join(d, 'cat0.json')
@@ -137,6 +152,7 @@ def selftest():
             ('أحمر: بلا حالة', no_status, 1, None),
             ('أحمر: مؤكد بلا نص', confirmed_blank, 1, None),
             ('أحمر: معروض بلا رابط', no_link, 1, None),
+            ('أخضر: بلا رابط بسبب مكتوب', no_link_excused, 0, None),
             ('أحمر: كتاب في الكتالوج بلا سطر', ok, 1, cat_full),
             ('أخضر: كتالوج فاضي', ok, 0, cat_empty)):
         got = 0 if check(path, catalog=cat) == 0 else 1
