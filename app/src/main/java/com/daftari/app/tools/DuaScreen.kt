@@ -103,7 +103,7 @@ class DuaScreen : ToolScreen() {
         } catch (e: Throwable) { CrashGuard.log(e); tp.addView(note("لم يُضف بعد — يحتاج مراجع")) }
         col.addView(tp)
 
-        // ٣) الرقية من السنة: النص برقمه من بيانات البخاري المضمّنة
+        // ٣) الرقية من السنة: النص من بيانات البخاري المضمّنة، والإسناد بيظهر مع النص بس
         val sn = card()
         sn.addView(title("الرقية من السنة"))
         try {
@@ -114,13 +114,23 @@ class DuaScreen : ToolScreen() {
                 val key = h.optString("book"); val n = h.optString("n")
                 sn.addView(title(h.optString("t")))
                 val found = try { HadithStore.find(ctx, key, n) } catch (e: Throwable) { CrashGuard.log(e); null }
-                if (found != null) sn.addView(ScopedPalette.creamText(Depth.naskhText(ctx, found.second, 15f)))
-                // المصدر في حبّة ذهبية زي «رواه البخاري» في المرجع — بدل سطر رمادي بيضيع.
-                sn.addView(Depth.goldPill(ctx, (if (key == "bukhari") "صحيح البخاري" else key) + "، رقم " + U.digits(n)).apply {
-                    layoutParams = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
-                    ).apply { topMargin = T.dp(ctx, 6) }
-                })
+                if (found != null) {
+                    sn.addView(ScopedPalette.creamText(Depth.naskhText(ctx, found.second, 15f)))
+                    // ٢٤ ديسمبر ٢٠٢٦ — الحبّة **جوه** الشرط، وبلا رقم.
+                    // (أ) كانت برّه: لو `find` رجّع null كان المستخدم بيشوف «صحيح البخاري، رقم ٥٠١٧»
+                    //     ومفيش تحتها ولا كلمة — إسناد لحاجة مش معروضة، وده أسوأ من رقم غلط.
+                    // (ب) والرقم اتشال: `n` جاي من `ruqya.json` وبيتحل على بيانات `fawazahmed0`
+                    //     المضمّنة، و`LibNote.HADITH` نفسه بيقول إن الترقيم ده ممكن يختلف عن
+                    //     الطبعات المطبوعة. رقم مش متحقق ملزوق باسم كتاب صريح = إسناد كاذب.
+                    sn.addView(Depth.goldPill(ctx, if (key == "bukhari") "صحيح البخاري" else key).apply {
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+                        ).apply { topMargin = T.dp(ctx, 6) }
+                    })
+                } else {
+                    // الشاشة ما تسكتش: تقول إن النص مش موجود، ومتقولش اسم الكتاب كأنه إسناد.
+                    sn.addView(note("الحديث مش موجود في النسخة المضمّنة — الإسناد بيظهر مع النص بس."))
+                }
                 sn.addView(Ui.divider(ctx))
             }
         } catch (e: Throwable) { CrashGuard.log(e); sn.addView(note("لم يُضف بعد — يحتاج مراجع")) }

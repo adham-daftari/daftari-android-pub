@@ -1175,7 +1175,9 @@ class LibScreenFragment : Fragment() {
                             var cnt = 0
                             loop@ for (ch in data) for (h in ch.second) {
                                 if (SearchText.matches(h.second, q)) {
-                                    rows.add(LibRow(3, "حديث " + U.digits("${h.first}"), ch.first)); rows.add(LibRow(4, h.second)); cnt++
+                                    // ٢٤ ديسمبر ٢٠٢٦ — الرقم اتشال زي رفّ الحديث: ترقيم `fawazahmed0` مش مطابق للطبعة المطبوعة،
+                                    // و`LibNote.HADITH` نفسه بيقول كده. القاعدة: رقم بلا طبعة = ضوضاء.
+                                    rows.add(LibRow(3, "حديث", ch.first)); rows.add(LibRow(4, h.second)); cnt++
                                     if (cnt >= SEARCH_CAP) break@loop
                                 }
                             }
@@ -1193,7 +1195,7 @@ class LibScreenFragment : Fragment() {
                 val ch = data?.getOrNull(a)
                 if (ch == null) { msg?.text = "تعذّر فتح الباب."; return@launch }
                 val rows = mutableListOf(LibRow(1, ch.first.ifBlank { "(بلا عنوان)" }))
-                ch.second.forEach { rows.add(LibRow(3, "حديث " + U.digits("${it.first}"))); rows.add(LibRow(4, it.second)) }
+                ch.second.forEach { rows.add(LibRow(3, "حديث")); rows.add(LibRow(4, it.second)) }
                 rows.add(LibRow(1, LibNote.ADAB)); set(rows)
             }
         }
