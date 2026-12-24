@@ -73,38 +73,6 @@ object U {
     /** النسخة الافتراضية: تتبع إعداد المستخدم (`arabicMode` ← `false`). */
     fun digits(s: String): String = digits(s, arabicMode)
 
-    private const val AR_DIGITS = "٠١٢٣٤٥٦٧٨٩"
-
-    /**
-     * ٢٤ ديسمبر ٢٠٢٦ — **الأرقام الهندية الجاية من المحتوى.** قاعدة المستخدم (١٠ ديسمبر):
-     * 1234 بس. `digits` بتحوّل اللاتيني لعربي، لكن النص الجاي من الكتب والفتاوى فيه أرقام
-     * هندية **مكتوبة في المصدر** («الآية ١١٩» · «حديث ٥٤٧١» · «إسلام هاوس ٢٥٢٢»)،
-     * و`digits` ما بتمسهاش. الدالة دي بترجّعها لاتيني وقت العرض.
-     *
-     * **المستثنى باتفاق مع صاحب التطبيق:** أرقام جوّه علامة الآية ﴿…﴾ (جزء من النص
-     * القرآني)، والسنين الهجرية اللي بعدها «هـ» زي «(ت ٧٥١هـ)».
-     */
-    fun latin(s: String): String {
-        if (s.isEmpty()) return s
-        val sb = StringBuilder(s.length)
-        var inAyah = false
-        var i = 0
-        while (i < s.length) {
-            val c = s[i]
-            if (c == '\uFD3F') { inAyah = true; sb.append(c); i++; continue }
-            if (c == '\uFD3E') { inAyah = false; sb.append(c); i++; continue }
-            val idx = AR_DIGITS.indexOf(c)
-            if (idx >= 0 && !inAyah) {
-                var j = i
-                while (j < s.length && AR_DIGITS.indexOf(s[j]) >= 0) j++
-                val after = if (j < s.length) s[j] else ' '
-                if (after == 'هـ' || after == 'ه') { sb.append(s, i, j); i = j; continue }
-                sb.append(('0' + idx))
-            } else sb.append(c)
-            i++
-        }
-        return sb.toString()
-    }
 
     /**
      * رقم آية **جوّه علامة الآية** ﴿…﴾ — عربي-هندي دايمًا، مهما كان إعداد أرقام المستخدم.
@@ -147,9 +115,34 @@ object U {
         }
     }.joinToString("").trim().toIntOrNull()
 
+    /**
+     * ٢٤ ديسمبر ٢٠٢٦ — **الأرقام الهندية الجاية من المحتوى.** قاعدة المستخدم (١٠ ديسمبر):
+     * 1234 بس. `digits` بتحوّل اللاتيني لعربي، لكن النص الجاي من الكتب والفتاوى فيه أرقام
+     * هندية **مكتوبة في المصدر** («الآية ١١٩» · «حديث ٥٤٧١»)، و`digits` ما بتمسهاش.
+     * الدالة دي بترجّعها لاتيني وقت العرض.
+     *
+     * **المستثنى باتفاق مع صاحب التطبيق:** أرقام جوّه علامة الآية ﴿…﴾ (جزء من النص
+     * القرآني)، والسنين الهجرية اللي بعدها «ه» زي «(ت ٧٥١هـ)».
+     */
     fun latin(s: String): String {
-        val sb = StringBuilder()
-        for (c in s) { val i = AR.indexOf(c); sb.append(if (i >= 0) ('0' + i) else c) }
+        if (s.isEmpty()) return s
+        val sb = StringBuilder(s.length)
+        var inAyah = false
+        var i = 0
+        while (i < s.length) {
+            val c = s[i]
+            if (c == '\uFD3F') { inAyah = true; sb.append(c); i++; continue }
+            if (c == '\uFD3E') { inAyah = false; sb.append(c); i++; continue }
+            val idx = AR.indexOf(c)
+            if (idx >= 0 && !inAyah) {
+                var j = i
+                while (j < s.length && AR.indexOf(s[j]) >= 0) j++
+                val after = if (j < s.length) s[j] else ' '
+                if (after == 'ه') { sb.append(s, i, j); i = j; continue }
+                sb.append(('0' + idx))
+            } else sb.append(c)
+            i++
+        }
         return sb.toString()
     }
 
