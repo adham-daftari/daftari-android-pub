@@ -1,0 +1,306 @@
+--------- beginning of system
+12-24 15:24:17.089   494   574 W RuleEvaluation: Integrity rule files are not available.
+12-24 15:24:17.089   494   536 I PackageManager: Integrity check passed for file:///data/app/vmdl1181573222.tmp
+12-24 15:24:17.095   494   520 I ActivityManager: Force stopping com.daftari.app appid=10130 user=-1: installPackageLI
+12-24 15:24:17.095   494   520 I ActivityManager: Killing 4759:com.daftari.app/u0a130 (adj 0): stop com.daftari.app due to installPackageLI
+12-24 15:24:17.096   494   520 W ActivityTaskManager: Force removing ActivityRecord{980b4c4 u0 com.daftari.app/.MainActivity t25 f}}: app died, no saved state
+--------- beginning of main
+12-24 15:24:17.108   267   267 I Zygote  : Process 4759 exited due to signal 9 (Killed)
+12-24 15:24:17.108   494   536 I PackageManager: Update package com.daftari.app code path from /data/app/~~mKsWVRAntUqCDrOOCZmTaw==/com.daftari.app-HNcflTMJvvsU2TD4b98Hjw== to /data/app/~~xPPBHZJGZN9bvlFsr1nFaw==/com.daftari.app-mnRAnpcBOSqAE9mnWWVdVQ==; Retain data and using new
+12-24 15:24:17.108   494   536 I PackageManager: Update package com.daftari.app resource path from /data/app/~~mKsWVRAntUqCDrOOCZmTaw==/com.daftari.app-HNcflTMJvvsU2TD4b98Hjw== to /data/app/~~xPPBHZJGZN9bvlFsr1nFaw==/com.daftari.app-mnRAnpcBOSqAE9mnWWVdVQ==; Retain data and using new
+--------- beginning of kernel
+12-24 15:24:17.427     0     0 I binder  : undelivered transaction 142253, process died.
+12-24 15:24:17.112   494   536 D CompatibilityChangeReporter: Compat change id reported: 135549675; UID 10130; state: ENABLED
+12-24 15:24:17.112   494   536 I PackageManager: Permission ownership changed. Updating all permissions.
+12-24 15:24:17.127   494   536 D PackageManager: Instant App installer not found with android.intent.action.INSTALL_INSTANT_APP_PACKAGE
+12-24 15:24:17.127   494   536 D PackageManager: Clear ephemeral installer activity
+12-24 15:24:17.128   494   520 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:17.128   494   520 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:17.128   494   520 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:17.128   494   520 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:17.128   494   520 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:17.128   494   520 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:17.128   494   520 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:17.128   494   520 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:17.128   494   520 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:17.128   494   520 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:17.128   494   520 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:17.128   494   520 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:17.128   494   520 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:17.128   494   520 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:17.128   494   520 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:17.128   494   520 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:17.128   494   520 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:17.128   494   520 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:17.128   494   520 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:17.128   494   520 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:17.131   494  2611 W WindowManager: Failed looking up window session=Session{fb5be43 4759:u0a10130} callers=com.android.server.wm.WindowManagerService.windowForClientLocked:5425 com.android.server.wm.WindowState$DeathRecipient.binderDied:2810 android.os.IBinder$DeathRecipient.binderDied:305 
+12-24 15:24:17.131   494  2611 I WindowManager: WIN DEATH: null
+12-24 15:24:17.137   494   514 W ActivityManager: setHasOverlayUi called on unknown pid: 4759
+12-24 15:24:17.142   494   522 I libprocessgroup: Successfully killed process cgroup uid 10130 pid 4759 in 44ms
+12-24 15:24:17.153   410   549 E installd: Couldn't opendir /data/app/vmdl1181573222.tmp: No such file or directory
+12-24 15:24:17.153   410   549 E installd: Failed to delete /data/app/vmdl1181573222.tmp: No such file or directory
+12-24 15:24:17.154  2400  2621 I abb     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-24 15:24:17.156   494   536 I ActivityManager: Force stopping com.daftari.app appid=10130 user=0: pkg removed
+12-24 15:24:17.158   291  1545 D goldfish-address-space: claimShared: Ask to claim region [0x3f6c6b000 0x3f764f000]
+12-24 15:24:17.163   291  1545 D goldfish-address-space: claimShared: Ask to claim region [0x3f49e4000 0x3f53c8000]
+12-24 15:24:17.166   291  1545 D goldfish-address-space: claimShared: Ask to claim region [0x3f53c8000 0x3f5dac000]
+12-24 15:24:17.168   494   520 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REMOVED dat=package:com.daftari.app flg=0x4000010 (has extras) } to com.android.gallery3d/.app.PackagesMonitor
+12-24 15:24:17.168   494   520 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.daftari.app flg=0x4000010 (has extras) } to com.android.packageinstaller/.PackageInstalledReceiver
+12-24 15:24:17.168   494   520 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.daftari.app flg=0x4000010 (has extras) } to com.android.gallery3d/.app.PackagesMonitor
+12-24 15:24:17.176   494   519 E system_server: No package ID 7f found for ID 0x7f0804e6.
+12-24 15:24:17.176   494   519 E system_server: No package ID 7f found for ID 0x7f120fce.
+12-24 15:24:17.176   494   519 E system_server: No package ID 7f found for ID 0x7f120fce.
+12-24 15:24:17.176   494   519 E system_server: No package ID 7f found for ID 0x7f0804eb.
+12-24 15:24:17.176   494   519 E system_server: No package ID 7f found for ID 0x7f120fcf.
+12-24 15:24:17.176   494   519 E system_server: No package ID 7f found for ID 0x7f120fcf.
+12-24 15:24:17.176   494   519 E system_server: No package ID 7f found for ID 0x7f08044f.
+12-24 15:24:17.176   494   519 E system_server: No package ID 7f found for ID 0x7f120fcd.
+12-24 15:24:17.176   494   519 E system_server: No package ID 7f found for ID 0x7f120fcd.
+12-24 15:24:17.176   494   519 E system_server: No package ID 7f found for ID 0x7f08044f.
+12-24 15:24:17.176   494   519 E system_server: No package ID 7f found for ID 0x7f120fd0.
+12-24 15:24:17.176   494   519 E system_server: No package ID 7f found for ID 0x7f120fd0.
+12-24 15:24:17.198   494   568 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS | 
+12-24 15:24:17.201   494   494 I Telecom : DefaultDialerCache: Refreshing default dialer for user 0: now com.android.dialer: DDC.oR@AH4
+12-24 15:24:17.199   494   568 I chatty  : uid=1000(system) InputReader identical 1 line
+12-24 15:24:17.200   494   568 I InputReader: Reconfiguring input devices, changes=KEYBOARD_LAYOUTS | 
+12-24 15:24:17.203   633   633 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_REMOVED
+12-24 15:24:17.205   633   633 V AvrcpMediaPlayerList: mPackageChangedBroadcastReceiver: action: android.intent.action.PACKAGE_ADDED
+12-24 15:24:17.205   633   633 D AvrcpMediaPlayerList: Name of package changed: com.daftari.app
+12-24 15:24:17.214  1325  1325 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.daftari.app. Reason: package android.intent.action.PACKAGE_REMOVED
+12-24 15:24:17.326   981  1002 I id.ext.service: Background concurrent copying GC freed 3481(203KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 1771KB/3543KB, paused 26us total 165.579ms
+12-24 15:24:17.365   494   494 W Looper  : Slow dispatch took 128ms main h=com.android.server.media.MediaRouter2ServiceImpl$UserHandler c=com.android.server.media.-$$Lambda$MediaRoute2ProviderWatcher$3cuM1Rvi-5yUvcYL_p9NxdTvpDk@edbff51 m=0
+12-24 15:24:17.391   494  2611 W system_server: Long monitor contention with owner android.fg (511) at boolean com.android.server.pm.UserManagerService$LocalService.isUserUnlockingOrUnlocked(int)(UserManagerService.java:5064) waiters=3 in boolean com.android.server.pm.UserManagerService$LocalService.isUserUnlockingOrUnlocked(int) for 147ms
+12-24 15:24:17.392   494  1036 W system_server: Long monitor contention with owner android.fg (511) at boolean com.android.server.pm.UserManagerService$LocalService.isUserUnlockingOrUnlocked(int)(UserManagerService.java:5064) waiters=5 in boolean com.android.server.pm.UserManagerService$LocalService.isUserUnlockingOrUnlocked(int) for 147ms
+12-24 15:24:17.393   494   511 W Looper  : Slow dispatch took 171ms android.fg h=android.os.Handler c=<recycled PooledLambda@6f088b7> m=0
+12-24 15:24:17.394   494   511 W Looper  : Slow delivery took 206ms android.fg h=android.os.Handler c=<recycled PooledLambda@29c2824> m=0
+12-24 15:24:17.404  1325  1325 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.daftari.app. Reason: package android.intent.action.PACKAGE_ADDED
+12-24 15:24:17.468   909   909 D CarrierSvcBindHelper: No carrier app for: 0
+12-24 15:24:17.472   909   909 D CarrierSvcBindHelper: No carrier app for: 0
+12-24 15:24:17.483   909   909 D CarrierConfigLoader: mHandler: 9 phoneId: 0
+12-24 15:24:17.521   494   511 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10125; state: DISABLED
+12-24 15:24:17.521   494   521 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10125; state: DISABLED
+12-24 15:24:17.571   267   267 D Zygote  : Forked child process 5163
+12-24 15:24:17.571   494   521 W ActivityManager: Slow operation: 51ms so far, now at startProcess: returned from zygote!
+12-24 15:24:17.571   494   521 W ActivityManager: Slow operation: 51ms so far, now at startProcess: done updating battery stats
+12-24 15:24:17.571   494   521 W ActivityManager: Slow operation: 51ms so far, now at startProcess: building log message
+12-24 15:24:17.571   494   521 I ActivityManager: Start proc 5163:com.android.permissioncontroller/u0a125 for service {com.android.permissioncontroller/com.android.permissioncontroller.permission.service.PermissionControllerServiceImpl}
+12-24 15:24:17.571   494   521 W ActivityManager: Slow operation: 51ms so far, now at startProcess: starting to update pids map
+12-24 15:24:17.571   494   521 W ActivityManager: Slow operation: 51ms so far, now at startProcess: done updating pids map
+12-24 15:24:17.575  5163  5163 W ssioncontrolle: Unexpected CPU variant for X86 using defaults: x86_64
+12-24 15:24:17.580   651   670 I ndroid.systemu: Background concurrent copying GC freed 77904(3494KB) AllocSpace objects, 10(200KB) LOS objects, 49% free, 7361KB/14MB, paused 21us total 419.364ms
+12-24 15:24:17.613   494   519 W VoiceInteractionManager: no available voice recognition services found for user 0
+12-24 15:24:17.614  2142  2152 I adbd    : jdwp connection from 5163
+12-24 15:24:17.679   494   511 W Looper  : Drained
+12-24 15:24:17.685   494   504 I system_server: Background concurrent copying GC freed 146839(7609KB) AllocSpace objects, 76(3392KB) LOS objects, 49% free, 10MB/21MB, paused 90us total 523.383ms
+12-24 15:24:17.732  5163  5163 D ApplicationLoaders: Returning zygote-cached class loader: /system/framework/android.test.base.jar
+12-24 15:24:17.839  5163  5163 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-24 15:24:17.843  5163  5163 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-24 15:24:17.873  5163  5163 I CarUiInstaller: CarUiInstaller started for com.android.permissioncontroller
+12-24 15:24:17.882  5163  5181 I PermissionControllerServiceImpl: Updating user sensitive for uid 10130
+12-24 15:24:19.230  5191  5193 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-24 15:24:19.290  5194  5194 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 15:24:19.294  5194  5194 I AndroidRuntime: Using default boot image
+12-24 15:24:19.294  5194  5194 I AndroidRuntime: Leaving lock profiling enabled
+12-24 15:24:19.296  5194  5194 I app_process: Core platform API reporting enabled, enforcing=false
+12-24 15:24:19.369  5194  5194 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-24 15:24:19.369  5194  5194 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+12-24 15:24:19.379  5194  5194 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+12-24 15:24:19.381  5194  5194 I app_process: The ClassLoaderContext is a special shared library.
+12-24 15:24:19.395  5194  5194 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+12-24 15:24:19.401  5194  5194 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 15:24:19.407  5194  5194 D AndroidRuntime: Shutting down VM
+12-24 15:24:19.853   494   514 D EventSequenceValidator: inc AccIntentStartedEvents to 2
+12-24 15:24:19.853   494  2132 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.daftari.app/.prayer.AdhanFullScreen (has extras)} from uid 0
+12-24 15:24:19.860   400   400 I perfetto: ing_service_impl.cc:758 Configured tracing session 12, #sources:1, duration:5000 ms, #buffers:1, total buffer size:4096 KB, total sessions:1, uid:1071 session name: ""
+12-24 15:24:19.860   399   399 I perfetto: probes_producer.cc:230  Ftrace setup (target_buf=12)
+12-24 15:24:19.863  5216  5218 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+12-24 15:24:19.863   494   514 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10130; state: DISABLED
+12-24 15:24:19.863   494   521 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10130; state: ENABLED
+12-24 15:24:19.878   267   267 D Zygote  : Forked child process 5224
+12-24 15:24:19.879   494   521 I ActivityManager: Start proc 5224:com.daftari.app/u0a130 for pre-top-activity {com.daftari.app/com.daftari.app.prayer.AdhanFullScreen}
+12-24 15:24:19.881   399   399 I perfetto: ftrace_procfs.cc:176    enabled ftrace
+12-24 15:24:20.201     0     0 W perfetto: enabled ftrace
+12-24 15:24:19.882   651  4680 D KeyguardViewMediator: setOccluded true
+12-24 15:24:19.899   651   651 D KeyguardViewMediator: adjustStatusBarLocked: mShowing=false mOccluded=true isSecure=false force=false --> flags=0x0
+12-24 15:24:19.912   291  1545 D goldfish-address-space: claimShared: Ask to claim region [0x3f5dac000 0x3f6790000]
+12-24 15:24:20.024  5224  5224 I com.daftari.ap: Late-enabling -Xcheck:jni
+12-24 15:24:20.034  5224  5224 I com.daftari.ap: Unquickening 12 vdex files!
+12-24 15:24:20.034  5224  5224 W com.daftari.ap: Unexpected CPU variant for X86 using defaults: x86_64
+12-24 15:24:20.043  2142  2152 I adbd    : jdwp connection from 5224
+12-24 15:24:20.045   494  1036 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:20.045   494  1036 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:20.045   494  1036 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:20.045   494  1036 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:20.045   494  1036 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:20.045   494  1036 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:20.045   494  1036 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:20.045   494  1036 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:20.045   494  1036 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:20.045   494  1036 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:20.045   494  1036 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:20.045   494  1036 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:20.045   494  1036 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:20.045   494  1036 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:20.045   494  1036 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:20.045   494  1036 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:20.045   494  1036 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:20.045   494  1036 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:20.045   494  1036 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:20.045   494  1036 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-24 15:24:20.445  5224  5224 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-24 15:24:20.445  5224  5224 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-24 15:24:20.535  5224  5224 I DAFTARI_ADHAN: screen_start prayer=المغرب duration_ms=60000
+12-24 15:24:20.541  5224  5255 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+12-24 15:24:20.543  5224  5224 W Looper  : Loop again would have the queued messages be executed before this one completed.
+12-24 15:24:20.548  5224  5255 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+12-24 15:24:20.549  5224  5255 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+12-24 15:24:20.574  5224  5253 D HostConnection: HostConnection::get() New Host Connection established 0x7609617f42d0, tid 5253
+12-24 15:24:20.584  5224  5253 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-24 15:24:20.585   157   157 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+12-24 15:24:20.587  5224  5253 D EGL_emulation: eglCreateContext: 0x760951818d20: maj 3 min 0 rcv 3
+12-24 15:24:20.620  5224  5253 D EGL_emulation: eglMakeCurrent: 0x760951818d20: ver 3 0 (tinfo 0x7608f1832d50) (first time)
+12-24 15:24:20.626   291  1545 D goldfish-address-space: claimShared: Ask to claim region [0x3f49e4000 0x3f53c8000]
+12-24 15:24:20.627   157   157 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-24 15:24:20.627  5224  5253 I Gralloc4: mapper 4.x is not supported
+12-24 15:24:20.627  5224  5253 D HostConnection: createUnique: call
+12-24 15:24:20.627  5224  5253 D HostConnection: HostConnection::get() New Host Connection established 0x7609617f2290, tid 5253
+12-24 15:24:20.628  5224  5253 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-24 15:24:20.628  5224  5253 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f3ffe000 size 0x2000
+12-24 15:24:20.636  5224  5253 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-24 15:24:20.638   291  1545 D goldfish-address-space: claimShared: Ask to claim region [0x3f53c8000 0x3f5dac000]
+12-24 15:24:20.643   291  1545 D goldfish-address-space: claimShared: Ask to claim region [0x3f8000000 0x3f89e4000]
+12-24 15:24:20.680   494  1257 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-24 15:24:20.860   494   514 D EventSequenceValidator: dec AccIntentStartedEvents to 1
+12-24 15:24:20.861   494   519 D ArtManagerInternalImpl: /data/misc/iorapd/com.daftari.app/156/com.daftari.app.prayer.AdhanFullScreen/compiled_traces/compiled_trace.pb doesn't exist
+12-24 15:24:20.862   494   519 I ActivityTaskManager: Displayed com.daftari.app/.prayer.AdhanFullScreen: +1s5ms
+12-24 15:24:20.884  5224  5256 I DAFTARI_ADHAN: decode slot=0 ms=26
+12-24 15:24:20.901  5224  5224 I DAFTARI_ADHAN: slot=0 decode_ms=26 main_ms=0 bytes=4147200 size=1080x2211
+12-24 15:24:20.942  5224  5256 I DAFTARI_ADHAN: decode slot=1 ms=30
+12-24 15:24:24.059   291  1545 D goldfish-address-space: claimShared: Ask to claim region [0x3f5dac000 0x3f6790000]
+12-24 15:24:24.150   157   157 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-24 15:24:24.150  5261  5261 I Gralloc4: mapper 4.x is not supported
+12-24 15:24:24.190  5261  5261 D HostConnection: createUnique: call
+12-24 15:24:24.191  5261  5261 D HostConnection: HostConnection::get() New Host Connection established 0x7e3294313590, tid 5261
+12-24 15:24:24.191  5261  5261 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-24 15:24:24.191  5261  5261 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f3ffe000 size 0x2000
+12-24 15:24:24.262  5261  5261 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-24 15:24:24.866   399   399 I perfetto: probes_producer.cc:329  Producer stop (id=12)
+12-24 15:24:24.867   400   400 I perfetto: ng_service_impl.cc:1948 Tracing session 12 ended, total sessions:0
+12-24 15:24:24.931   399   399 I perfetto: ftrace_procfs.cc:183    disabled ftrace
+12-24 15:24:24.936   413  5220 I iorapd  : Perfetto TraceBuffer saved to file: /data/misc/iorapd/com.daftari.app/156/com.daftari.app.prayer.AdhanFullScreen/raw_traces/1798125864936252691.perfetto_trace.pb
+12-24 15:24:25.189     0     0 W perfetto: disabled ftrace
+12-24 15:24:25.731  5224  5263 D ProfileInstaller: Installing profile for com.daftari.app
+12-24 15:24:27.369  5264  5269 I OMXClient: IOmx service obtained
+12-24 15:24:27.485   437   752 I OMXMaster: makeComponentInstance(OMX.google.h264.encoder) in android.hardwar process
+12-24 15:24:27.608  5264  5269 W OMXUtils: do not know color format 0x7f000789 = 2130708361
+12-24 15:24:27.619  5264  5269 I ACodec  : setupAVCEncoderParameters with [profile: Baseline] [level: Level41]
+12-24 15:24:27.620  5264  5269 I ACodec  : [OMX.google.h264.encoder] cannot encode color aspects. Ignoring.
+12-24 15:24:27.620  5264  5269 I ACodec  : [OMX.google.h264.encoder] cannot encode HDR static metadata. Ignoring.
+12-24 15:24:27.620  5264  5269 I ACodec  : setupVideoEncoder succeeded
+12-24 15:24:27.620  5264  5269 W OMXUtils: do not know color format 0x7f000789 = 2130708361
+12-24 15:24:27.620   437   844 E OMXNodeInstance: getConfig(0xf3700a90:google.h264.encoder, ConfigLatency(0x6f800005)) ERROR: Undefined(0x80001001)
+12-24 15:24:27.620   437   844 E OMXNodeInstance: getConfig(0xf3700a90:google.h264.encoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+12-24 15:24:27.626   437   844 D GraphicBufferSource: setting dataspace: 0x104, acquired=0
+12-24 15:24:27.626   437   844 D GraphicBufferSource: requesting color aspects (R:2(Limited), P:1(BT709_5), M:1(BT709_5), T:3(SMPTE170M))
+12-24 15:24:27.688   430   863 W ResourceManagerService: Ignoring request to add new resource entry with value <= 0
+12-24 15:24:27.690   437  5271 D SoftAVCEnc: Params width 1080 height 2400 level 50 colorFormat 0
+12-24 15:24:27.778  5264  5264 D MPEG4Writer: PreAllocation disabled. fallocate : Operation not supported on transport endpoint, 95
+12-24 15:24:27.790   157   157 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-24 15:24:27.790   437   844 I Gralloc4: mapper 4.x is not supported
+12-24 15:24:27.801   437   844 D HostConnection: createUnique: call
+12-24 15:24:27.801   437   844 D HostConnection: HostConnection::get() New Host Connection established 0xf3700f60, tid 844
+12-24 15:24:27.802   437   844 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-24 15:24:27.802   437   844 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f3ffe000 size 0x2000
+12-24 15:24:27.806   157   157 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.allocator@4.0::IAllocator/default in either framework or device manifest.
+12-24 15:24:27.806   437   844 W Gralloc4: allocator 3.x is not supported
+12-24 15:24:27.807   291  1545 D goldfish-address-space: claimShared: Ask to claim region [0x3f5dac000 0x3f6790000]
+12-24 15:24:27.812   437   844 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-24 15:24:27.819   437   835 D GraphicBufferSource: got buffer with new dataSpace #104
+12-24 15:24:27.820  5264  5269 D ACodec  : dataspace changed to 0x10c10000 (R:2(Limited), P:1(BT709_5), M:1(BT709_5), T:3(SMPTE170M)) (R:2(Limited), S:1(BT709), T:3(SMPTE_170M))
+12-24 15:24:27.821   157   157 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-24 15:24:27.821  5264  5270 I Gralloc4: mapper 4.x is not supported
+12-24 15:24:27.825  5264  5270 D HostConnection: createUnique: call
+12-24 15:24:27.825  5264  5270 D HostConnection: HostConnection::get() New Host Connection established 0x7cfc484b26d0, tid 5270
+12-24 15:24:27.825  5264  5270 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-24 15:24:27.826  5264  5270 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f3ffe000 size 0x2000
+12-24 15:24:27.833  5264  5270 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-24 15:24:27.845   291  1545 D goldfish-address-space: claimShared: Ask to claim region [0x3f6c6b000 0x3f764f000]
+12-24 15:24:27.874  5264  5264 D MPEG4Writer: fpathconf _PC_FILESIZEBITS:64
+12-24 15:24:27.874  5264  5264 D MPEG4Writer: File size limit set to 4503599627370495 bytes implicitly
+12-24 15:24:27.875  5264  5264 D MPEG4Writer: MP4WtrCtrlHlpLooper Started
+12-24 15:24:27.875  5264  5264 I MPEG4Writer: limits: 4503599627370495/0 bytes/us, bit rate: -1 bps and the estimated moov size 3192 bytes
+12-24 15:24:27.884  5264  5275 D MPEG4Writer: kWhatNoIOErrorSoFar
+12-24 15:24:27.923   494   525 E libprocessgroup: AddTidToCgroup failed to write '5278'; fd=63: Invalid argument
+12-24 15:24:27.923   494   525 E libprocessgroup: Failed to add task into cgroup
+12-24 15:24:27.923   494   525 W libprocessgroup: ExecuteForTask failed for aggregate profile: Invalid argument
+12-24 15:24:27.947   291  1545 D goldfish-address-space: claimShared: Ask to claim region [0x3f89e4000 0x3f93c8000]
+12-24 15:24:28.040   291  1545 D goldfish-address-space: claimShared: Ask to claim region [0x3f93c8000 0x3f9dac000]
+12-24 15:24:28.349  5264  5276 I MPEG4Writer: setStartTimestampUs: 462409774
+12-24 15:24:28.349  5264  5276 I MPEG4Writer: Earliest track starting time: 462409774
+12-24 15:24:29.982  5224  5224 I DAFTARI_ADHAN: swap=1 main_ms=1 bytes=8294400 ready_bytes=0 at_ms=9124 prefetched=true
+12-24 15:24:30.108  5224  5256 I DAFTARI_ADHAN: decode slot=2 ms=121
+12-24 15:24:36.295   291  1545 D goldfish-address-space: claimShared: Ask to claim region [0x3f9dac000 0x3fa790000]
+12-24 15:24:36.421   157   157 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-24 15:24:36.421  5310  5310 I Gralloc4: mapper 4.x is not supported
+12-24 15:24:36.437  5310  5310 D HostConnection: createUnique: call
+12-24 15:24:36.481  5310  5310 D HostConnection: HostConnection::get() New Host Connection established 0x7ef8e3729790, tid 5310
+12-24 15:24:36.481  5310  5310 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-24 15:24:36.482  5310  5310 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f3ffe000 size 0x2000
+12-24 15:24:36.532  5310  5310 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-24 15:24:39.061  5224  5224 I DAFTARI_ADHAN: swap=2 main_ms=0 bytes=8294400 ready_bytes=0 at_ms=18203 prefetched=true
+12-24 15:24:39.472  5224  5256 I DAFTARI_ADHAN: decode slot=3 ms=410
+12-24 15:24:47.272   494   519 I ActivityManager: Killing 1658:com.android.localtransport/1000 (adj 985): empty #17
+12-24 15:24:47.294   267   267 I Zygote  : Process 1658 exited due to signal 9 (Killed)
+12-24 15:24:47.316   494   522 I libprocessgroup: Successfully killed process cgroup uid 1000 pid 1658 in 42ms
+12-24 15:24:48.124  5224  5224 I DAFTARI_ADHAN: swap=3 main_ms=1 bytes=8294400 ready_bytes=0 at_ms=27266 prefetched=true
+12-24 15:24:48.308  5224  5256 I DAFTARI_ADHAN: decode slot=4 ms=184
+12-24 15:24:49.929  5264  5277 I MPEG4Writer: setStartTimestampUs: 462409774
+12-24 15:24:49.968   437   835 W GraphicBufferSource: released unpopulated slots: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63]
+12-24 15:24:50.255  5264  5264 D MPEG4Writer: reset()
+12-24 15:24:50.255  5264  5264 D MPEG4Writer: Video track stopping. Stop source
+12-24 15:24:50.255  5264  5264 D MPEG4Writer: Video track source stopping
+12-24 15:24:50.255  5264  5264 D MPEG4Writer: Video track source stopped
+12-24 15:24:50.255  5264  5276 V MediaWriter: Track event err/info msg:101, trackId:1, type:1000,val:-1011
+12-24 15:24:50.255  5264  5276 I MPEG4Writer: Received total/0-length (77/0) buffers and encoded 77 frames. - Video
+12-24 15:24:50.255  5264  5277 V MediaWriter: Track event err/info msg:101, trackId:2, type:1000,val:-1011
+12-24 15:24:50.255  5264  5277 W MPEG4Writer: 0-duration samples found: 1
+12-24 15:24:50.255  5264  5277 I MPEG4Writer: Received total/0-length (1/0) buffers and encoded 1 frames. - Metadata
+12-24 15:24:50.256  5264  5264 D MPEG4Writer: Video track stopped. Status:0. Stop source
+12-24 15:24:50.256  5264  5264 D MPEG4Writer: Metadata track stopping. Stop source
+12-24 15:24:50.256  5264  5264 D MPEG4Writer: Metadata track source stopping
+12-24 15:24:50.256  5264  5264 D MPEG4Writer: Metadata track source stopped
+12-24 15:24:50.256  5264  5264 D MPEG4Writer: Metadata track stopped. Status:0. Stop source
+12-24 15:24:50.256  5264  5264 D MPEG4Writer: Duration from tracks range is [0, 21745076] us
+12-24 15:24:50.256  5264  5274 D MPEG4Writer: 0 chunks are written in the last batch
+12-24 15:24:50.256  5264  5264 D MPEG4Writer: WriterThread stopped. Status:0
+12-24 15:24:50.256  5264  5264 I MPEG4Writer: Adjust the moov start time from 462409774 us -> 462409774 us
+12-24 15:24:50.256  5264  5264 I MPEG4Writer: MOOV atom was written to the file
+12-24 15:24:50.256  5264  5264 D MPEG4Writer: release()
+12-24 15:24:50.283  5264  5264 D MPEG4Writer: MP4WtrCtrlHlpLooper stopped
+12-24 15:24:50.283  5264  5264 D MPEG4Writer: Top 5 write durations(microseconds): #1:24 #2:30 #3:32 #4:44 #5:45
+12-24 15:24:50.320  1325  1926 I MediaProvider: Begin Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///sdcard/adhan.mp4 flg=0x1400010 cmp=com.android.providers.media.module/com.android.providers.media.MediaService }
+12-24 15:24:50.365  5264  5264 D ScreenRecord: success
+12-24 15:24:50.365  5264  5264 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-24 15:24:50.374  5264  5264 I BpBinder: onLastStrongRef automatically unlinking death recipients: <uncached descriptor>
+12-24 15:24:50.376  5264  5264 I hw-BpHwBinder: onLastStrongRef automatically unlinking death recipients
+12-24 15:24:50.382  1325  1926 W ModernMediaScanner: Failed to visit /sdcard/adhan.mp4: java.nio.file.AccessDeniedException: /sdcard/adhan.mp4
+12-24 15:24:50.400  1325  1926 I MediaProvider: Scanned internal due to REASON_DEMAND, found 0 items in 33ms, 0 inserts 0 updates 0 deletes
+12-24 15:24:50.312  1325  1325 W com.android.providers.media.module: type=1400 audit(0.0:45): avc: denied { read } for comm=4173796E635461736B202331 name="primary" dev="tmpfs" ino=24240 scontext=u:r:mediaprovider_app:s0:c129,c256,c512,c768 tcontext=u:object_r:mnt_pass_through_file:s0 tclass=lnk_file permissive=0 app=com.android.providers.media.module
+12-24 15:24:50.712     0     0 I         : screenrecord (5264) used greatest stack depth: 10392 bytes left
+12-24 15:24:50.424  1325  1926 I MediaProvider: End Intent { act=android.intent.action.MEDIA_SCANNER_SCAN_FILE dat=file:///sdcard/adhan.mp4 flg=0x1400010 cmp=com.android.providers.media.module/com.android.providers.media.MediaService }
+12-24 15:24:50.348  1325  1325 W com.android.providers.media.module: type=1400 audit(0.0:46): avc: denied { read } for comm=4173796E635461736B202331 name="primary" dev="tmpfs" ino=24240 scontext=u:r:mediaprovider_app:s0:c129,c256,c512,c768 tcontext=u:object_r:mnt_pass_through_file:s0 tclass=lnk_file permissive=0 app=com.android.providers.media.module
+12-24 15:24:50.364  1325  1325 I chatty  : uid=10129(com.android.providers.media.module) identical 3 lines
+12-24 15:24:50.376  1325  1325 W com.android.providers.media.module: type=1400 audit(0.0:50): avc: denied { read } for comm=4173796E635461736B202331 name="primary" dev="tmpfs" ino=24240 scontext=u:r:mediaprovider_app:s0:c129,c256,c512,c768 tcontext=u:object_r:mnt_pass_through_file:s0 tclass=lnk_file permissive=0 app=com.android.providers.media.module
+12-24 15:24:55.389   291  1545 D goldfish-address-space: claimShared: Ask to claim region [0x3f5dac000 0x3f6790000]
+12-24 15:24:55.461   157   157 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+12-24 15:24:55.462  5369  5369 I Gralloc4: mapper 4.x is not supported
+12-24 15:24:55.471  5369  5369 D HostConnection: createUnique: call
+12-24 15:24:55.472  5369  5369 D HostConnection: HostConnection::get() New Host Connection established 0x7c0a137472d0, tid 5369
+12-24 15:24:55.472  5369  5369 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-24 15:24:55.472  5369  5369 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f3ffe000 size 0x2000
+12-24 15:24:55.503  5369  5369 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-24 15:24:57.199  5224  5224 I DAFTARI_ADHAN: swap=4 main_ms=1 bytes=8294400 ready_bytes=0 at_ms=36340 prefetched=true
+12-24 15:24:57.224  5224  5256 I DAFTARI_ADHAN: decode slot=5 ms=25
+12-24 15:24:58.355  5224  5249 I com.daftari.ap: Explicit concurrent copying GC freed 4468(151KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 2727KB/5455KB, paused 11us total 4.221ms
+12-24 15:24:58.924     0     0 D logd    : logdr: UID=0 GID=0 PID=5379 n tail=0 logMask=99 pid=0 start=0ns timeout=0ns
