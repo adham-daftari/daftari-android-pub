@@ -203,7 +203,11 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
                 db.execSQL("INSERT OR IGNORE INTO meta(key,value) VALUES('done:'||?, '1')", arrayOf(b.file))
                 db.execSQL("INSERT OR IGNORE INTO meta(key,value) VALUES('bid:'||?, '1')", arrayOf(b.id))
                 seen = doneBookIds()
-                db.execSQL("INSERT OR REPLACE INTO meta(key,value) VALUES('records_indexed', ?)", arrayOf(indexed.toString()))
+                // ٢٤ ديسمبر ٢٠٢٦ — العدّاد = **صفوف الفهرس**، مش اللي النَداء ده زادهم.
+                // اتقاس على `3f73bf6`: بانيين على نفس الملف، والتاني كل صفوفه اترفضت
+                // (CONFLICT_IGNORE) فعدّاده وقف عند 19,855 والفهرس فيه ٢٦٤ ألف. الرقم اللي
+                // بيتكتب لازم يوصف الملف، مش الشوط اللي كتبه.
+                db.execSQL("INSERT OR REPLACE INTO meta(key,value) VALUES('records_indexed', ?)", arrayOf(countRecords().toString()))
                 db.execSQL("INSERT OR REPLACE INTO meta(key,value) VALUES('books_indexed', ?)", arrayOf(seen.toString()))
                 db.execSQL("INSERT OR REPLACE INTO meta(key,value) VALUES('chars_indexed', ?)", arrayOf(chars.toString()))
                 db.setTransactionSuccessful()
@@ -212,7 +216,8 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
             }
             onProgress(seen, indexed)
         }
-        db.execSQL("INSERT OR REPLACE INTO meta(key,value) VALUES('records_indexed', ?)", arrayOf(indexed.toString()))
+        val totalRows = countRecords()
+        db.execSQL("INSERT OR REPLACE INTO meta(key,value) VALUES('records_indexed', ?)", arrayOf(totalRows.toString()))
         db.execSQL("INSERT OR REPLACE INTO meta(key,value) VALUES('books_indexed', ?)", arrayOf(seen.toString()))
         db.execSQL("INSERT OR REPLACE INTO meta(key,value) VALUES('chars_indexed', ?)", arrayOf(chars.toString()))
         // تكرار = نفس (الكتاب، الملف، السطر) مرتين. لازم صفر بعد أي إعادة بناء.
@@ -222,14 +227,15 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
                 null
             ).use { if (it.moveToFirst()) it.getInt(0) else -1 }
         } catch (e: Throwable) { -1 }
-        val rows = countRecords()
         android.util.Log.e(
             "INDEX_TOTAL",
-            "books=" + seen + " records=" + indexed + " rows_in_db=" + rows +
+            "books=" + seen + " inserted_now=" + indexed + " rows_in_db=" + totalRows +
                 " files=" + filesDone + " lines_read=" + linesTotal +
                 " diff=" + (linesTotal - indexed) + " dup=" + dup
         )
-        return BuildResult(seen, indexed, chars)
+        // اللي بيرجع للنداء هو إجمالي الفهرس — نفس الرقم اللي اتكتب في `meta`، عشان
+        // `isBuilt()` والاختبار والتقرير يقروا رقم واحد.
+        return BuildResult(seen, totalRows, chars)
     }
 
     /** الكتب المكتملة كما هي مخزّنة في الفهرس (للاختبارات وأدوات البناء). */
