@@ -214,7 +214,11 @@ def expected_text(db, surah):
         rows = con.execute('SELECT text FROM quran WHERE surah=? ORDER BY ayah', (surah,)).fetchall()
     finally:
         con.close()
-    return ' '.join(r[0] for r in rows)
+    # ٢٤ ديسمبر ٢٠٢٦ — **علامات الوقف مش كلمات.** نص المصحف فيه `ۚ ۖ ۞` كتوكنات
+    # مستقلة بين الكلمات، وكانت بتتحسب كلمات «ساقطة» (١١ كلمة في سورة الجمعة لوحدها).
+    # الكلمة = اللي فيها حرف عربي بعد التطبيع.
+    words = [w for w in ' '.join(r[0] for r in rows).split() if norm(w)]
+    return ' '.join(words)
 
 
 BASMALA = ['بسم', 'الله', 'الرحمن', 'الرحيم']
@@ -299,6 +303,36 @@ def wdist(a, b):
             cur[j] = min(del_c, ins_c, sub_c)
         prev = cur
     return prev[m]
+
+
+
+def coverage(expected_words, heard_text):
+    """**محاذاة قسرية على النص المعروف** — تغطية كل كلمة من اللي اتسمع.
+
+    ٢٤ ديسمبر ٢٠٢٦ — ده المسار اللي طلبه الوالد بدل التحويل الحر: إحنا عارفين الآية،
+    فالسؤال مش «إيه اللي اتقال» بل «الكلمة رقم ك في الآية اتقالت ولا لأ». بنحاذي حروف
+    الآية مع الحروف المسمعة، وكل كلمة بتاخد نسبة حروفها اللي اتقابلت. الكلمة **الساقطة**
+    هي اللي تغطيتها منخفضة — وده الرقم اللي المستخدم عايزه (١٠٠٪ على الساقط).
+
+    بيرجّع list of (word, matched, total, ratio).
+    """
+    exp_chars, owner = _chars_with_owner(expected_words)
+    got = re.sub(r'\s+', '', norm(heard_text))
+    matched = [0] * len(expected_words)
+    total = [0] * len(expected_words)
+    for wi in owner:
+        total[wi] += 1
+    if exp_chars and got:
+        sm = difflib.SequenceMatcher(None, exp_chars, got, autojunk=False)
+        for tag, i1, i2, j1, j2 in sm.get_opcodes():
+            if tag == 'equal':
+                for k in range(i2 - i1):
+                    matched[owner[i1 + k]] += 1
+    out = []
+    for wi, w in enumerate(expected_words):
+        t = total[wi]
+        out.append((w, matched[wi], t, (matched[wi] / float(t)) if t else 0.0))
+    return out
 
 
 def cer(expected_words, heard_words):
@@ -401,6 +435,15 @@ def main(argv):
                          s['w_hist'], s['rate'],
                          b['short_bad'], b['short'], b['long_bad'], b['long'],
                          ' (حدود الكلمات مسحوبة من المصحف)' if projected else ''))
+                cov = coverage(exp, rec['text'])
+                covered = sum(1 for c in cov if c[3] >= 0.8)
+                partial = sum(1 for c in cov if 0.4 <= c[3] < 0.8)
+                missing = sum(1 for c in cov if c[3] < 0.4)
+                print('  TASMEE_COVER %-14s surah=%s words=%d covered=%d partial=%d missing=%d'
+                      % (name, m.group(1), len(cov), covered, partial, missing))
+                miss = [c[0] for c in cov if c[3] < 0.4]
+                if miss:
+                    print('    TASMEE_MISSING ' + ' | '.join(miss[:12]) + (' ...' if len(miss) > 12 else ''))
                 per_surah.setdefault(int(m.group(1)), [0, 0, 0, 0])
                 agg = per_surah[int(m.group(1))]
                 agg[0] += s['expected']; agg[1] += s['subs']; agg[2] += s['dropped']; agg[3] += s['extra']

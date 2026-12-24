@@ -219,8 +219,14 @@ def check_row(root, row, existing_routes, manifest_ids, routes_md):
                  r'S\.prefs\(.*?\)\.put|'
                  r'\bp\.put(?:Bool|Int|String|Long|Float|List|Set)?\(|'
                  r'SysB\w+\.(?:set|add|remove|restore|save|toggle)\(|'
-                 r'\.bump\(\)|FastLog\.toggle\()')
-        READ = r'\.(?:get|getInt|getB|getBool|getString|list|raw|days|today|week|donePages|i|s|b)\s*\('
+                 r'\.bump\(\)|FastLog\.toggle\()|'
+                 # ٢٤ ديسمبر ٢٠٢٦ — **`Prefs` مخزن حقيقي** (SharedPreferences). الحارس كان
+                 # بيعرّف «مخزن» = `S.store(...)` بس، فرفض `Sys581` وهي بتحفظ في
+                 # `Prefs.simpleMode` وليه قارئ شغّال (`AstrolabePrayerPanel.kt:82`).
+                 r'(?:\bprefs?|Prefs\([^)]*\))\.[A-Za-z_]\w*\s*=(?!=)')
+        READ = (r'\.(?:get|getInt|getB|getBool|getString|list|raw|days|today|week|donePages|i|s|b)\s*\('
+                # قراءة خاصية من `Prefs` — نفس فكرة الكتابة فوق.
+                r'|(?:\bprefs?|Prefs\([^)]*\))\.[A-Za-z_]\w*\b')
         # مخزن متسند لمتغيّر: `val st = S.store(c, "k")` ثم `st.add(o)`.
         store_vars = re.findall(r'val\s+(\w+)\s*=\s*S?\.?store\(', src)
         for v in store_vars:
