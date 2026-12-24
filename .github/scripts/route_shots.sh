@@ -49,7 +49,15 @@ LIST="$KEEP"
 # على `^VERDICT 000|AdhkarSections ` وما بيلاقوش ولا سطر: `SHARD_INCOMPLETE missing=124`
 # على شظية مصوّرة كل مساراتها، و`COVERAGE routes=0` والـCSV بهيدر بس.
 for r in $LIST; do echo "${r#*|}" >> "$OUT/routes.txt"; done
-echo "SHARD=$SHARD/$SHARDS ROUTES=$(echo $LIST | wc -w)"
+NROUTES=$(echo $LIST | wc -w)
+echo "SHARD=$SHARD/$SHARDS ROUTES=$NROUTES"
+# ٢٤ ديسمبر ٢٠٢٤ — **شظية بلا مسارات مش فشل.** جولة مسار واحد على ٤ شوارد خلّت ٣ شوارد
+# ترجع حمراء: الحوارس (تاب بار · تشكيل · قصّ) شافت صفر لقطات وقالت «أعمى = فشل»،
+# والجولة كلها اتقرت فاشلة وهي شغالة. الشظية الفاضية بتقولها وتخرج ناجحة.
+if [ "$NROUTES" -eq 0 ]; then
+  echo "SHARD_EMPTY $SHARD/$SHARDS — مفيش مسارات في الشظية دي (مش فشل)"
+  exit 0
+fi
 TAG="${TAG:-routes}"
 
 adb wait-for-device
