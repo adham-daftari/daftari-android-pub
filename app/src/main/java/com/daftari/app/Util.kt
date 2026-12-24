@@ -36,14 +36,16 @@ object U {
      * واللي عايز الهندية ٠١٢٣ بيوّلها من الإعدادات. النص في الكود بيفضل لاتيني دايمًا،
      * والتحويل بيحصل وقت العرض عن طريق [digits] — قاعدة `latin_digits_allowed.txt`.
      */
-    // ٢٤ ديسمبر ٢٠٢٦ — **`val` مش `var`.** الفحص على الشجرة كلها: صفر إسناد لـ`arabicMode`
-    // (ولا حتى `= false`). كانت `var` باب مفتوح لأي حد يكتب `arabicMode = true` بكرة
-    // فيقلب أرقام التطبيق كله من غير ما حد ياخد باله — والقرار إن التطبيق لاتيني
-    // (٢٠٢٦-١٢-١٣) والتوجل نفسه اتشال (`SettingsScreen.kt:120` · `Prefs.kt:74`).
-    // **و`@Volatile` اتشال معاه:** `volatile` على حقل `val` مش قانوني في Java،
-    // و kapt وقف البناء (`illegal combination of modifiers: final and volatile`).
-    // ومع ثابت ما بيتغيرش، `volatile` مالوش معنى أصلًا.
-    val arabicMode: Boolean = false
+    // ٢٤ ديسمبر ٢٠٢٦ — **رجعت `var` لأن `val` كسرت التستات.** كوميت `b8ffc52` حوّلها لـ`val`
+    // بكومنت بيقول «صفر إسناد في الشجرة كلها» — والفحص كان على `app/src/main` بس،
+    // والتستات بتسندها في ٣ مواضع (`LibraryLocationDigitsTest.kt:20` · `UtilTest.kt:15` ·
+    // `UtilTest.kt:47`) عشان تختبر التحويل نفسه مش حالة الإعداد. النتيجة:
+    // `e: ... : Val cannot be reassigned` في `compileDebugUnitTestKotlin`.
+    // **الرقم الافتراضي فضل لاتيني** (قرار المستخدم ٢٠٢٦-١٢-١٣) والتوجل لسه مشال من
+    // الإعدادات (`SettingsScreen.kt:120` · `Prefs.kt:74`) — القيمة `false` زي ما هي،
+    // واللي اتغير إن الحقل يقبل الإسناد تاني. **و`@Volatile` رجع معاه** لأن
+    // `volatile` على `var` قانوني، والحقل بيتقرا من خيوط غير خيط الإقلاع.
+    @Volatile var arabicMode: Boolean = false
 
     /** ITM-0057: تصحيح المستخدم للتاريخ الهجري بالأيام (−٢..+٢)، بيتحدّث من `Prefs.hijriOffset`. */
     @Volatile
