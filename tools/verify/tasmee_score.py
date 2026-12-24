@@ -31,12 +31,18 @@ def norm(w):
     كل صور الهمزة بقت ألف واحدة، والتطويل بيتشال، والحرف المكرّر المتزحلق بيتلمّ
     (المحرك توكناته حرفية فبيطلع «لل» و«سس») — على **الطرفين** بنفس القاعدة.
     """
+    # ٢٤ ديسمبر ٢٠٢٦ — الألف الخنجرية (U+0670) حرف علة في الرسم مش تشكيل:
+    # «أَعْطَيْنَٰكَ» = اعطيناك. لو اتحذفت، المحرك اللي بيكتب الألف كاملة بيبان غلط.
+    w = w.replace('\u0670', 'ا')
     w = DIAC.sub('', w)
     for a, b in (('أ', 'ا'), ('إ', 'ا'), ('آ', 'ا'), ('ٱ', 'ا'), ('ء', 'ا'),
                  ('ؤ', 'ا'), ('ئ', 'ا'), ('ى', 'ي'), ('ة', 'ه')):
         w = w.replace(a, b)
     w = re.sub(r'[^\u0621-\u064A]', '', w)
     w = re.sub(r'(.)\1+', r'\1', w)
+    # ٢٤ ديسمبر ٢٠٢٦ — الألف/الياء في آخر الكلمة (ألف الإطلاق) مش بتتلفظ:
+    # «ءَامَنُوا» ← امنو · «إِنَّا» ← ان. بتتشال من الطرفين.
+    w = re.sub(r'[اى]+$', '', w)
     return w
 
 
@@ -137,10 +143,14 @@ def project_words(expected_words, heard_text):
 
 
 def score(expected_words, heard_words):
-    exp = [norm(w) for w in expected_words]
-    got = [norm(w) for w in heard_words]
+    exp = [core(w) for w in expected_words]
+    got = [core(w) for w in heard_words]
     subs, dropped, extra, matched, hits = align(exp, got)
+    exp_sk = [skel(w) for w in expected_words]
+    got_sk = [skel(w) for w in heard_words]
+    sk_bad = sum(1 for a, b in zip(exp_sk, got_sk) if a != b) + abs(len(exp_sk) - len(got_sk))
     return {
+        'skel_bad': sk_bad,
         'expected': len(exp), 'heard': len(got), 'matched': matched,
         'subs': subs, 'dropped': dropped, 'extra': extra,
         'wrong': subs + dropped + extra,
@@ -208,9 +218,48 @@ def strip_basmala(surah, exp, heard):
     """
     if surah in (1, 9) or len(exp) < 4 or len(heard) < 4:
         return exp, heard
-    if all(norm(exp[i]) == norm(BASMALA[i]) for i in range(4)):
+    # في مصحفنا البسملة جوّه الآية الأولى لكل سورة ما عدا الفاتحة والتوبة — فالتعرف
+    # عليها من أول كلمة كفاية، ومقارنة الأربع كلمات بالحرف بتفشل مع الألف الخنجرية
+    # («ٱلرَّحْمَٰنِ» بتطلع «الرحمان» مش «الرحمن»).
+    if norm(exp[0]).startswith('بسم'):
         return exp[4:], heard[4:]
     return exp, heard
+
+
+
+# ٢٤ ديسمبر ٢٠٢٦ — **طبقة تانية: بادئات الكلمة** (قرار الوالد).
+# المحرك بيسقط أداة التعريف وحروف العطف/الجر من أول الكلمة — عُرف كتابي مش خطأ تلاوة:
+# ٱلصَّمَدُ ← صمد · وَلِرَبِّكَ ← ربك · يُولَدْ ← يلد. مقارنة الكلمة بالحرف بتعلّمها «غلط»
+# وهي صح. فالطرفين بيتقارنوا بعد شيل البادئة من الأول.
+PREFIXES = ('وال', 'فال', 'بال', 'كال', 'لال', 'ولل', 'فلل', 'لل', 'ال',
+            'و', 'ف', 'ب', 'ك', 'ل')
+
+
+def core(w):
+    """الكلمة بعد التشكيل والهمزات **وبادئتها** — نفس القاعدة على الطرفين."""
+    w = norm(w)
+    changed = True
+    while changed:
+        changed = False
+        for p in PREFIXES:
+            if w.startswith(p) and len(w) - len(p) >= 2:
+                w = w[len(p):]
+                changed = True
+                break
+    return w
+
+
+SKEL_DROP = 'اوين'
+
+
+def skel(w):
+    """هيكل الحروف: الكلمة بلا حروف المد (ا و ي) وبلا نون طرفية.
+
+    ٢٤ ديسمبر ٢٠٢٦ — المحرك بيسقط حروف المد جوه الكلمة: «فِى» ← ف · «قُدُّوس» ← قدس ·
+    «عَزِيز» ← عز · «رَسُولًا» ← رسل. الكلمة مسموعة صح والحرف الطويل مش مكتوب.
+    المقياس ده بيقيس **هل الكلمة اتسمعت** مش **هل رسمها مطابق**.
+    """
+    return re.sub(r'[' + SKEL_DROP + ']', '', core(w))
 
 
 def cer(expected_words, heard_words):
@@ -265,7 +314,7 @@ def main(argv):
     if '--quran' in argv:
         db = argv[argv.index('--quran') + 1]
     files = read_log(log)
-    tot_e = tot_w = tot_d = tot_x = 0
+    tot_e = tot_w = tot_d = tot_x = tot_sk = 0
     per_surah = {}
     print('TASMEE_FILES n=%d' % len(files))
     for name in sorted(files):
@@ -283,8 +332,9 @@ def main(argv):
                 if exp0 and len(heard) < max(2, len(exp0) // 4):
                     heard, extra_runs = project_words(exp0, rec['text'])
                     projected = True
-                    # البسملة من الطرفين بعد سحب الحدود (بقى للكلمات حدود في اللي اتسمع)
-                    heard, _ = strip_basmala(int(m0.group(1)), heard, heard)
+                    # البسملة من الطرفين بعد سحب الحدود (بقى للكلمات حدود في اللي اتسمع).
+                    # ٢٤ ديسمبر ٢٠٢٦ — نداء واحد بس: النداء التاني كان بيشيل ٤ كلمات زيادة
+                    # من اللي اتسمع فالكلمات كلها بتزحف وتطلع «غلط» على الفاضي.
                     exp0, heard = strip_basmala(int(m0.group(1)), exp0, heard)
         if db and rec['position']:
             m = re.search(r'surah=(\d+)', rec['position'])
@@ -301,12 +351,13 @@ def main(argv):
                 tot_w += s['wrong']
                 tot_d += s['dropped']
                 tot_x += s['extra']
+                tot_sk += s['skel_bad']
                 # ملاحظة قراءة الرقم: الاستبدال بيتحسب **اتنين** (كلمة ساقطة + كلمة زايدة)،
                 # فـ`wrong` مش عدد الكلمات الغلط — هو عدد الأخطاء. النسبة على عدد كلمات المصحف.
                 # تلات أرقام منفصلين (قرار الوالد): استبدال = ١ · ساقط · زايد
                 print('  TASMEE_CER   %-14s surah=%s chars=%d bad=%d cer=%.4f' % (name, m.group(1), c_n, c_bad, c_rate))
-                print('  TASMEE_SCORE %-14s surah=%s words=%d wrong=%d dropped=%d extra=%d rate=%.4f short_bad=%d/%d long_bad=%d/%d%s'
-                      % (name, m.group(1), s['expected'], s['subs'], s['dropped'], s['extra'], s['rate'],
+                print('  TASMEE_SCORE %-14s surah=%s words=%d wrong=%d wrong_skel=%d dropped=%d extra=%d rate=%.4f short_bad=%d/%d long_bad=%d/%d%s'
+                      % (name, m.group(1), s['expected'], s['subs'], s['skel_bad'], s['dropped'], s['extra'], s['rate'],
                          b['short_bad'], b['short'], b['long_bad'], b['long'],
                          ' (حدود الكلمات مسحوبة من المصحف)' if projected else ''))
                 per_surah.setdefault(int(m.group(1)), [0, 0, 0, 0])
@@ -317,6 +368,8 @@ def main(argv):
     if tot_e:
         print('TASMEE_TOTAL words=%d subs=%d dropped=%d extra=%d rate=%.4f (%.2f%% لكل كلمة)'
               % (tot_e, tot_w - tot_d - tot_x, tot_d, tot_x, tot_w / float(tot_e), 100.0 * tot_w / tot_e))
+        print('TASMEE_TOTAL_SKEL words=%d wrong_skel=%d rate=%.4f (%.2f%% — «الكلمة اتسمعت؟» بلا حروف المد)'
+              % (tot_e, tot_sk, tot_sk / float(tot_e), 100.0 * tot_sk / tot_e))
     if per_surah:
         print('TASMEE_PER_SURAH (السور اللي فيها أخطاء، مرتبة بالنسبة):')
         rows = [(sid, a) for sid, a in per_surah.items() if a[1] + a[2] + a[3] > 0]
