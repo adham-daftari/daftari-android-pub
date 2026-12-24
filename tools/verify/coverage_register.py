@@ -86,9 +86,39 @@ def selftest():
     return 0 if ok else 1
 
 
+def merge(dirs):
+    """بيلمّ سجلات الشظايا ويقارن بقايمة المسارات الكاملة — عشان رقم التسليم يبقى واحد.
+
+    ٢٤ ديسمبر ٢٠٢٦ — «مسار مش في أي شظية» ≠ «مسار فشل». الأول `missing` والتاني `fail`.
+    """
+    seen = {}
+    for d in dirs:
+        f = os.path.join(d, 'coverage-register.csv')
+        if not os.path.isfile(f):
+            continue
+        for r in csv.DictReader(open(f, encoding='utf-8')):
+            seen.setdefault(r['route'], r)
+    allr = routes_map()
+    # سجلات قديمة مالهاش عمود shot: بنستنتج من status عشان الرقم التاريخي يفضل مقروء.
+    def shot_of(r):
+        v = (r.get('shot') or '').strip()
+        if v:
+            return v
+        return 'ok' if (r.get('status') or '').strip() == 'ok' else 'fail'
+    ok = sum(1 for r in seen.values() if shot_of(r) == 'ok')
+    fail = sum(1 for r in seen.values() if shot_of(r) != 'ok')
+    missing = [k for k in allr if k not in seen]
+    print('COVERAGE_SHOTS routes=%d ok=%d fail=%d missing=%d' % (len(allr), ok, fail, len(missing)))
+    if missing:
+        print('COVERAGE_MISSING ' + ' '.join(missing[:20]) + (' ...' if len(missing) > 20 else ''))
+    return 0
+
+
 def main(argv):
     if '--selftest' in argv:
         return selftest()
+    if '--merge' in argv:
+        return merge([a for a in argv if not a.startswith('--')])
     out_dir = argv[0] if argv else 'route-shots'
     csv_path = os.path.join(out_dir, 'coverage-register.csv')
     verdicts = {}
@@ -171,7 +201,10 @@ def main(argv):
         ids = sorted(set(re.findall(r'(?:QURAN|ITM)-\d+', open(f, encoding='utf-8').read()))) if f else []
         if ids:
             note = (note + ' · ' if note else '') + 'بنود: ' + ' '.join(ids)
-        rows.append([rid, f, status, note])
+        # ٢٤ ديسمبر ٢٠٢٦ — عمود `shot` بقرار الوالد: لقطة فشلت = fail وماتتحسبش متحققة.
+        # `ok` معناها الشاشة اتقاست **و** ليها صورة؛ أي حاجة تانية fail.
+        shot = 'ok' if (status == 'ok' and has_shot) else 'fail'
+        rows.append([rid, f, status, shot, note])
         if status == 'ok': n_ok += 1
         elif status == 'empty': n_empty += 1
         elif status == 'needs-data': n_need += 1
@@ -179,7 +212,7 @@ def main(argv):
 
     with open(csv_path, 'w', encoding='utf-8', newline='') as fh:
         w = csv.writer(fh)
-        w.writerow(['route', 'file', 'status', 'note'])
+        w.writerow(['route', 'file', 'status', 'shot', 'note'])
         w.writerows(rows)
     print('COVERAGE routes=%d ok=%d empty=%d error=%d needs-data=%d'
           % (len(rows), n_ok, n_empty, n_error, n_need))
