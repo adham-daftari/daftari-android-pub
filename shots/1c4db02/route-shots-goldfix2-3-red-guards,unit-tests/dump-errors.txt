@@ -1,0 +1,8 @@
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 9.2 MB/s (14013 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 26.2 MB/s (28422 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 22.7 MB/s (25088 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.3 MB/s (12893 bytes in 0.042s)
