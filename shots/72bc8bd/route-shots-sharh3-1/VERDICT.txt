@@ -1,0 +1,13 @@
+VERDICT AdhanGuardScreen ok TEXTS=[حراسة الأذان | كل أذان النهاردة: وقته، وضرب ولا لأ، والصوت اشتغل ولا لأ. لو المنبّه ضرب والنظام قتل الصوت، التطبيق بيعوّض مرة واحدة داخل 15 دقيقة ويكتب السبب. بعد 15 دقيقة مفيش صوت متأخر — تنبيه بس. | الفجر · 03:15 | مفيش أثر إنه ضرب | تمت | الظهر · 09:56 | مفيش أثر إنه ضرب | تمت | العصر · 12:43 | مفيش أثر إنه ضرب]
+COVERAGE routes=1 ok=1 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=1 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=1 LAYOUT_FILES=0
+TAB_ACTIVE checked=1 gold=0 lapis=0 other=0 skipped=1
+HINDI_DIGITS hits=0
+TAB_IDENTITY screens=1 mapped=20 violations=0
+TAB_IDENTITY_GATE=OK
+TEXT_CONTRAST_SKIPPED_TIGHT=5 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST screens=1 measured=1 violations=0
+TAB_OVERLAP screens=1 measured=1 blind=0 violations=0
+TAB_OVERLAP_GATE=OK
+TASHKEEL screens=1 violations=0
