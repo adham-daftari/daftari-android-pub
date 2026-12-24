@@ -62,7 +62,15 @@ fi
 # `AdhkarBab` و`BooksAll` و`BookReader:qisas`، والتلاتة مش أسماء يقبلها `Routes.open`،
 # فطلعوا `ROUTE_NOT_FOUND` بعد التصوير. الجولة قاست ٢ من ٥ والـVERDICT قراها ناجحة.
 # اسم غلط = وقفة فورية بالقايمة، مش سطر في `failed.txt` بعد ربع ساعة.
-python3 tools/verify/check_route_names.py $LIST || {
+# ٢٤ ديسمبر ٢٠٢٦ — **العيب اللي كان هنا:** `LIST` بعد القسمة على الشوارد بقى أزواج
+# `000|اسم`، والبوابة كانت بتستقبل الزوج كامل، فالحارس بيقرا `000|AdhkarBabId:ch-132`
+# ويشوف البادئة `000|AdhkarBabId` مش معروفة ⇒ **`ROUTE_NAMES_UNKNOWN` على كل اسم، في كل
+# جولة، دايمًا.** جولة `sharh4` وقفت أربع شظايا على ١٥ اسم كلهم صح: بوابة بتصرخ على كل
+# مدخل مش بوابة. الاسم بيتشال منه الرقم الأول (`routes.txt` كان بيعملها صح، البوابة لأ)،
+# وبيتمرّر كعنصر مصفوفة مش كلمة في سطر أوامر — عشان `?` في `Lib-hd_secs?q=…` ما يتوسّعش.
+GATE_NAMES=()
+for r in $LIST; do GATE_NAMES+=("${r#*|}"); done
+python3 tools/verify/check_route_names.py "${GATE_NAMES[@]}" || {
   echo "ROUTE_NAMES_GATE=FAILED — الجولة ما بدأتش: أسماء مسارات مش معروفة."
   exit 1
 }
