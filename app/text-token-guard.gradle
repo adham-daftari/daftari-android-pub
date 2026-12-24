@@ -1,0 +1,30 @@
+// حارس «توكن النص مش تعبئة» (٢٤ ديسمبر ٢٠٢٦).
+// `GOLD_INK` توكن **نص**: ذهبي مغمّق للقراءة على الورق. استخدامه خلفية/تعبئة بيعكس
+// الدور — النص اللي فوقه بيبقى هو اللي بيقع. حارس البكسل بيمسك الأثر بعد ما يحصل؛
+// الحارس ده بيمنعه من أصله.
+// الأداة: tools/verify/text_token_guard.py — الـselftest بيشتغل جوه كل بناء،
+// وبيزرع مخالفتين ويتأكد إنه بيرجّعهم (حارس ما بيتحققش من نفسه بيموت بصمت).
+tasks.register('verifyTextTokenGuard') {
+    group = 'verification'
+    description = 'توكنات النص (GOLD_INK · GOLD_TXT) في مواضع نص بس.'
+    doLast {
+        def run = { List args ->
+            def out = new ByteArrayOutputStream()
+            def r = exec {
+                commandLine(['python3', 'tools/verify/text_token_guard.py'] + args)
+                workingDir rootProject.projectDir
+                standardOutput = out
+                errorOutput = out
+                ignoreExitValue = true
+            }
+            [code: r.exitValue, text: out.toString('UTF-8')]
+        }
+        def st = run(['--selftest'])
+        println "حارس توكن النص (selftest): ${st.text.trim()}"
+        if (st.code != 0) throw new GradleException("حارس توكن النص: الـselftest فشل.\n${st.text}")
+        def res = run([])
+        res.text.trim().readLines().each { println "حارس توكن النص: ${it}" }
+        if (res.code != 0) throw new GradleException("حارس توكن النص: توكن نص مستخدم تعبئة.\n${res.text}")
+    }
+}
+tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'verifyTextTokenGuard' }

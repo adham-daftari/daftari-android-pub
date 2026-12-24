@@ -16,3 +16,4 @@ verifyTafsirPacksGuard
 verifyPaletteGuard
 verifyAssetGuard
 verifyPrefsGuard
+verifyTextTokenGuard
