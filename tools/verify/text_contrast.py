@@ -248,7 +248,10 @@ def main(argv):
                 rows.append((os.path.basename(x)[:-4],) + h)
         measured += 1
     print('TEXT_CONTRAST screens=%d measured=%d violations=%d' % (checked, measured, fails))
-    for name, text, r, need, bgc, inkc, b in rows[:40]:
+    # ٢٤ ديسمبر ٢٠٢٦ — **كل الصفوف، مش ٤٠.** التحليل بيمشي على الأزواج المتكرّرة
+    # (توكن واحد بيعمل عشرات العيوب)، و٤٠ صف مش كفاية تبان كل الأزواج.
+    rows.sort(key=lambda r: r[2])
+    for name, text, r, need, bgc, inkc, b in rows[:400]:
         print('  TEXT_CONTRAST_LOW %-26s %-30s ratio=%.2f < %.1f bg=%s ink=%s' % (name, text, r, need, bgc, inkc))
     if '--enforce' in argv:
         if measured == 0:
