@@ -66,7 +66,10 @@ class DhikrLovedOnes : Fragment() {
         col.addView(B2.t(ctx, "مواقيتهم في مدنهم وساعة الدعاء لهم", 11f, B2.SUB, center = true))
 
         val people = DK.rows(ctx, "loved")
-        col.addView(B2.section(ctx, "الأشخاص", DK.n(ctx, people.size)))
+        // 24 ديسمبر 2026 — لقطة streamC4: العنوان كان GOLD_INK على كحلي (2٫43:1)،
+        // والرقم كان بعيد لآخر الشاشة كأنه تايه. الاتنين اتصلحوا هنا.
+        col.addView(B2.section(ctx, "الأشخاص", DK.n(ctx, people.size),
+            ink = B2.GOLD_ON_DARK, trailingNear = true))
 
         if (people.isEmpty()) {
             val e = B2.card(ctx, 12, 14, 14)
@@ -130,14 +133,14 @@ class DhikrLovedOnes : Fragment() {
             }
         }
 
+        col.addView(B2.note(ctx, "الأوقات محسوبة على الجهاز من إحداثيات مدينتهم، وبتوقيتهم المحلي مش توقيتك. الطريقة والمذهب من إعدادات التطبيق. اضغط طويل على أي شخص لحذفه."))
+        col.addView(B2.note(ctx, "مفيش تذكير مجدول لشخص في النسخة دي — الشاشة بتقول الوقت بس. ومفيش نص فضل أو دعاء مكتوب هنا: مكانه باب الأذكار بمصدره."))
         col.addView(B2.button(ctx, "ضيف شخص") { addPerson() }.apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                 topMargin = B2.dp(ctx, 10)
             }
         })
 
-        col.addView(B2.note(ctx, "الأوقات محسوبة على الجهاز من إحداثيات مدينتهم، وبتوقيتهم المحلي مش توقيتك. الطريقة والمذهب من إعدادات التطبيق. اضغط طويل على أي شخص لحذفه."))
-        col.addView(B2.note(ctx, "مفيش تذكير مجدول لشخص في النسخة دي — الشاشة بتقول الوقت بس. ومفيش نص فضل أو دعاء مكتوب هنا: مكانه باب الأذكار بمصدره."))
     }
 
     /** الثلث الأخير من الليل في مدينتهم: مغرب يومهم ← فجر اليوم اللي بعده. */

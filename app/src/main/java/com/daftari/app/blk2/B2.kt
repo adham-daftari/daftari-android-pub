@@ -22,10 +22,10 @@ import com.daftari.app.ui.design.Depth
 import java.time.LocalDate
 
 /**
- * لغة شكل «v8 الليلي» لشاشات ٤١–٦٠: خلفية كحلي، إطار ذهبي رفيع، هيدر بعنوان وسطر تاريخ،
+ * لغة شكل «v8 الليلي» لشاشات 41–60: خلفية كحلي، إطار ذهبي رفيع، هيدر بعنوان وسطر تاريخ،
  * كروت كريمية بحواف كبيرة، صفوف أيقونتها دايرة كحلي على اليمين.
  *
- * كل المقاسات بالـdp على شبكة ٣٦٠dp زي صور التصميم (1080px ÷ 3).
+ * كل المقاسات بالـdp على شبكة 360dp زي صور التصميم (1080px ÷ 3).
  * الألوان هنا مأخوذة بالقياس من صور التصميم نفسها (سكربت عيّنات على البكسل)،
  * ومافيش لون منها ليه مقابل في `res/values/colors.xml` — التفاصيل في تقرير التسليم.
  */
@@ -45,8 +45,10 @@ object B2 {
     @JvmField var TITLE = 0xFFF8F1E0.toInt()
     @JvmField var SUB = 0xFF9FB6C2.toInt()
     @JvmField var GOLD = com.daftari.app.ui.design.DesignTokens.GOLD
-    /** ذهبي-نص على الورق (٦٫٣٥:١ على الكريمي) — الذهبي نفسه ٢٫١٥:١، مش يصلح نص. */
+    /** ذهبي-نص على الورق (6٫35:1 على الكريمي) — الذهبي نفسه 2٫15:1، مش يصلح نص. */
     @JvmField var GOLD_INK = com.daftari.app.ui.design.DesignTokens.GOLD_INK
+    /** ذهبي-نص على الخلفية الكحلية (7٫7:1) — `GOLD_INK` عليها 2٫43:1. */
+    @JvmField var GOLD_ON_DARK = com.daftari.app.ui.design.DesignTokens.GOLD_ON_DARK
     @JvmField var NAVY = com.daftari.app.ui.design.DesignTokens.LAPIS
     @JvmField var TRACK = 0xFFE8E1D4.toInt()
     @JvmField var TRACK_OFF = 0xFFD9D1C1.toInt()
@@ -117,14 +119,14 @@ object B2 {
     } catch (e: Throwable) { CrashGuard.log(e); "" }
 
     /** حاوية الشاشة: خلفية + إطار ذهبي + سكرول + هيدر. بترجّع عمود المحتوى. */
-    // ٢١ ديسمبر ٢٠٢٦ — الشاشة بقت بتعرض الـScrollView نفسه: قارئ الحديث محتاج يسمع السكرول
+    // 21 ديسمبر 2026 — الشاشة بقت بتعرض الـScrollView نفسه: قارئ الحديث محتاج يسمع السكرول
     // عشان يحمّل النافذة اللي بعدها (كتاب متصل، مش صفحة واحدة).
     class Screen(val root: FrameLayout, val col: LinearLayout, val sv: ScrollView)
 
     fun screen(ctx: Context, title: String, sub: String? = null, date: String? = null): Screen {
         load(ctx)
         val root = FrameLayout(ctx).apply { setBackgroundColor(BG) }
-        // ضوء الصفحة والفينييت (١٨ ديسمبر ٢٠٢٦): طبقة على الجذر تحت كل العناصر.
+        // ضوء الصفحة والفينييت (18 ديسمبر 2026): طبقة على الجذر تحت كل العناصر.
         Depth.pageLight(root)
         val col = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
@@ -136,7 +138,7 @@ object B2 {
             isFillViewport = true
             addView(col, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
-        // ٢٢ ديسمبر ٢٠٢٦ — **نفس عيب `Ui.page` و`TadabburFragment`، مرة تالتة:** الإطار
+        // 22 ديسمبر 2026 — **نفس عيب `Ui.page` و`TadabburFragment`، مرة تالتة:** الإطار
         // الذهبي والـScrollView بيمتدوا لآخر الشاشة، فآخر كارت في شاشة الحديث بيروح
         // تحت شريط التابات. الهامش بقى **على الحاوية** بارتفاع شريط النظام من النظام.
         val navInset = try {
@@ -144,8 +146,8 @@ object B2 {
             if (id > 0) ctx.resources.getDimensionPixelSize(id) else 0
         } catch (e: Throwable) { 0 }
         root.addView(sv, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT).apply { bottomMargin = navInset })
-        // الإطار الذهبي المحفور (١٧ ديسمبر ٢٠٢٦): الإطار بيتحط بنفسه على ٦dp من الحافة
-        // بزاوية ١٤dp، فالهوامش هنا صفر — الـdrawable هو اللي بيحدد البُعد.
+        // الإطار الذهبي المحفور (17 ديسمبر 2026): الإطار بيتحط بنفسه على 6dp من الحافة
+        // بزاوية 14dp، فالهوامش هنا صفر — الـdrawable هو اللي بيحدد البُعد.
         root.addView(View(ctx).apply {
             background = Depth.frameDrawable(ctx)
             isClickable = false
@@ -156,7 +158,7 @@ object B2 {
                 topMargin = dp(ctx, 8)
             }
         })
-        // نجمة ثمانية صغيرة تحت العنوان — زخرفة المرجع (١٧ ديسمبر ٢٠٢٦).
+        // نجمة ثمانية صغيرة تحت العنوان — زخرفة المرجع (17 ديسمبر 2026).
         col.addView(Depth.star(ctx).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                 topMargin = dp(ctx, 6)
@@ -178,9 +180,16 @@ object B2 {
     }
 
     /** عنوان قسم: نص ذهبي على اليمين + معيّن صغير، وعلى الشمال عدّاد/وصف باهت. */
-    fun section(ctx: Context, text: String, trailing: String? = null): View {
-        // ٢٤ ديسمبر ٢٠٢٦ — العنوان ده **بيتقرا**: الذهبي الزينة (#C9A227) على الورق ٢٫١٥:١
-        // وGOLD_DIM ٤٫٤٣. مقيس بالبكسل على PraySeerah ١٫٩٣، فبقى GOLD_INK (٦٫٣٥:١).
+    /**
+     * 24 ديسمبر 2026 — `ink` و`trailingNear` بقرار من لقطة `streamC4`:
+     *  - `ink`: الشاشات الكحلية كانت بترسم العنوان بـ`GOLD_INK` (6٫35:1 على الورق،
+     *    2٫43:1 على الكحلي) — فبقى ليها `GOLD_ON_DARK`.
+     *  - `trailingNear`: الرقم كان بيتزق لآخر الشاشة بعيد عن الكلمة اللي بيعدّها.
+     */
+    fun section(ctx: Context, text: String, trailing: String? = null,
+                ink: Int = GOLD_INK, trailingNear: Boolean = false): View {
+        // 24 ديسمبر 2026 — العنوان ده **بيتقرا**: الذهبي الزينة (#C9A227) على الورق 2٫15:1
+        // وGOLD_DIM 4٫43. مقيس بالبكسل على PraySeerah 1٫93، فبقى GOLD_INK (6٫35:1).
         val line = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -189,7 +198,16 @@ object B2 {
                 topMargin = dp(ctx, 10); bottomMargin = dp(ctx, 5)
             }
         }
-        line.addView(t(ctx, text, 13f, GOLD_INK, bold = true))
+        line.addView(t(ctx, text, 13f, ink, bold = true))
+        if (trailingNear) {
+            if (!trailing.isNullOrBlank()) line.addView(t(ctx, trailing, 11f, SUB).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    marginStart = dp(ctx, 6)
+                }
+            })
+            return line
+        }
         line.addView(Diamond(ctx, dp(ctx, 5), GOLD).apply {
             layoutParams = LinearLayout.LayoutParams(dp(ctx, 5), dp(ctx, 5)).apply { marginStart = dp(ctx, 5) }
         })
@@ -202,7 +220,7 @@ object B2 {
     fun card(ctx: Context, padH: Int = 12, padV: Int = 10, radius: Int = 13, role: com.daftari.app.ui.design.Depth.Role = com.daftari.app.ui.design.Depth.Role.CARD): LinearLayout =
         LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            // **نقطة دخول العمق لكل التطبيق.** ١١٥ ملف بينادوا على `B2.card` فبياخدوا
+            // **نقطة دخول العمق لكل التطبيق.** 115 ملف بينادوا على `B2.card` فبياخدوا
             // نظام الارتفاع ده تلقائيًا. قبل كده كان `elevation = 2dp` مسطّحة واحدة،
             // والظل المرسوم (تلات طبقات) كان بيدور بحسابه — دلوقتي المستوى هو المدخل.
             background = Depth.cardBg(ctx, light = false, strokeColor = CARD_EDGE, radiusDp = radius.toFloat(), role = role)
@@ -274,7 +292,7 @@ object B2 {
             layoutParams = LinearLayout.LayoutParams(dp(ctx, 34), dp(ctx, 18)).apply { marginStart = dp(ctx, 8) }
         })
         // **سهم = وعد بفعل** (من `batch46`). `onClick` بيتوصّل فوق أصلًا، فالحارس هنا بيمنع
-        // السهم من أي صف بلا فعل — ٥١ صف في ١٣ ملف كان بيوعد ومفيش حاجة بتحصل.
+        // السهم من أي صف بلا فعل — 51 صف في 13 ملف كان بيوعد ومفيش حاجة بتحصل.
         if (chevron && onClick != null) line.addView(com.daftari.app.library.ChevronLeft(ctx, GOLD, 13, false).apply {
             layoutParams = LinearLayout.LayoutParams(dp(ctx, 13), dp(ctx, 13)).apply { marginStart = dp(ctx, 8) }
         })
@@ -318,7 +336,7 @@ object B2 {
         return holder
     }
 
-    /** شريط مقسّم: ٧ خانات، الممتلئ ذهبي والباقي باهت (شاشات ٤٤ و٤٨). */
+    /** شريط مقسّم: 7 خانات، الممتلئ ذهبي والباقي باهت (شاشات 44 و48). */
     fun segments(ctx: Context, total: Int, filled: Int, heightDp: Number = 4): View {
         val line = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -348,7 +366,7 @@ object B2 {
 
     /** سطر ملاحظة أسفل الشاشة (باهت، وسط). */
     /**
-     * إفصاح عن قايمة مقصوصة: «معروض ١٢ من ٤٠».
+     * إفصاح عن قايمة مقصوصة: «معروض 12 من 40».
      *
      * الشاشات كانت بتعرض `.take(N)` من غير ما تقول إن فيه باقي — فالمستخدم يفتكر إن دي
      * القايمة كلها. بيرجّع null لو مفيش قص، فما بيتضافش سطر زيادة.
@@ -362,7 +380,7 @@ object B2 {
 
     /**
      * ملاحظة صغيرة تحت المحتوى.
-     * ⚠ لونها [SUB] — **للعمود الكحلي بس**. [SUB] على [CARD_IN] الكريمي = ١.٣٩:١ (نص مش متشاف).
+     * ⚠ لونها [SUB] — **للعمود الكحلي بس**. [SUB] على [CARD_IN] الكريمي = 1.39:1 (نص مش متشاف).
      * جوّه كارت كريمي استخدم [INK] مباشرة (`t(ctx, text, 10.5f, INK)`).
      */
     fun note(ctx: Context, text: String): TextView = t(ctx, text, 10.5f, SUB, center = true).apply {
@@ -393,9 +411,9 @@ object B2 {
     }
 
     /**
-     * ٢١ ديسمبر ٢٠٢٦ — شريط تبويبات **بيتسحب أفقيًا** لما الأسماء تطول.
+     * 21 ديسمبر 2026 — شريط تبويبات **بيتسحب أفقيًا** لما الأسماء تطول.
      *
-     * `tabbar` بتقسّم العرض بالتساوي (وزن ١ لكل تاب)، فسبعة أسماء كتب على ١٠٨٠px
+     * `tabbar` بتقسّم العرض بالتساوي (وزن 1 لكل تاب)، فسبعة أسماء كتب على 1080px
      * طلّعت «سنن أبي» · «سنن» · «سنن ابن» · «صحيح» — بدايات أسماء مش أسماء.
      * هنا كل تاب بياخد عرضه الطبيعي، والشريط بيتسحب لو مجموعهم زاد عن الشاشة.
      */
@@ -481,7 +499,7 @@ object B2 {
                 topMargin = dp(ctx, 4)
             }
         }
-        // ٢٣ ديسمبر ٢٠٢٦ — **«لا شيء» كانت بتتسرّب كقيمة.** حارس الصفر هنا كان بيحوّل أي
+        // 23 ديسمبر 2026 — **«لا شيء» كانت بتتسرّب كقيمة.** حارس الصفر هنا كان بيحوّل أي
         // صفر لـ«لا شيء»، فالمستخدم بيقرا «لا شيء» جنب «الكتب» أو «الطهارة» ومش فاهم:
         // دي مش شاشة فاضية بلا رسالة، دي ليبل بقيمة اسمها «لا شيء». (المراجع لقاها في
         // PrayFiqhEasy · PraySeerah · PrayWomenFiqh — وكلها من نفس السطر ده.)
@@ -489,7 +507,7 @@ object B2 {
         val shown = value.trim().let { if (it == "0" || it == "٠") "لسه مفيش" else value }
         line.addView(t(ctx, shown, if (big) 15f else 12.5f, INK, bold = true))
         line.addView(View(ctx).apply { layoutParams = LinearLayout.LayoutParams(0, 1, 1f) })
-        // ٢٠ ديسمبر ٢٠٢٦ — MUTED (#6B7280) على CARD_IN (#D9D1C1) = تباين ٣٫٢:١، تحت ٤٫٥ لخط
+        // 20 ديسمبر 2026 — MUTED (#6B7280) على CARD_IN (#D9D1C1) = تباين 3٫2:1، تحت 4٫5 لخط
         // صغير، فالسطور كانت بتبان «معطّلة» وهي إعدادات المستخدم بيعدّلها. بقت INK + حجم أكبر.
         line.addView(t(ctx, label, if (big) 12f else 11.5f, INK))
         return line
