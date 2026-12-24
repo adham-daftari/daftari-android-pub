@@ -388,7 +388,6 @@ object Routes {
         "DhikrCircle" to "حلقة الذكر",
         "DhikrBle" to "عدّاد BLE",
         "Itm73" to "التعلّم والاختبارات",
-        "DhikrMorningSession" to "جلسة الصباح",
         "Itm79" to "البرنامج اليومي",
         "Itm203" to "الطباعة والتصدير",
         "Itm233" to "المجتمع بلا حسابات",
@@ -1083,7 +1082,6 @@ object Routes {
             "DhikrCircle" -> com.daftari.app.build.dhikr.DhikrCircle()
             "DhikrBle" -> com.daftari.app.build.dhikr.DhikrBle()
             "Itm73" -> com.daftari.app.build.sys.Itm73()
-            "DhikrMorningSession" -> com.daftari.app.build.dhikr.DhikrMorningSession()
             "Itm79" -> com.daftari.app.build.sys.Itm79()
             "Itm203" -> com.daftari.app.build.sys.Itm203()
             "Itm233" -> com.daftari.app.build.sys.Itm233()
