@@ -76,15 +76,22 @@ def route_class_map(kotlin_path):
         src = open(kotlin_path, encoding='utf-8').read()
     except Exception:
         return out
-    for line in src.splitlines():
-        code = line.split('//')[0]
-        m = re.search(r'id\.startsWith\("([A-Za-z0-9_]+):"\)\s*([A-Za-z0-9_.]+)', code)
+    lines = [l.split('//')[0] for l in src.splitlines()]
+    for i, code in enumerate(lines):
+        # `startsWith("LibBook:") {` بيفتح بلوك والصنف في السطر اللي بعده، فبندوّر
+        # في السطر نفسه وبعده بسطرين.
+        m = re.search(r'id\.startsWith\("([A-Za-z0-9_]+):"\)', code)
         if m:
-            out[m.group(1)] = m.group(2).split('.')[-1]
+            key = m.group(1)
+        else:
+            m2 = re.search(r'id\s*==\s*"([A-Za-z0-9_]+)"', code)
+            key = m2.group(1) if m2 else None
+        if key is None:
             continue
-        m2 = re.search(r'id\s*==\s*"([A-Za-z0-9_]+)"\s*([A-Za-z0-9_.]+)', code)
-        if m2:
-            out[m2.group(1)] = m2.group(2).split('.')[-1]
+        window = ' '.join(lines[i:i + 3])
+        cls = re.search(r'([A-Za-z0-9_]+)\.(?:make|new|makeById|makeByNumber|first)\(', window)
+        if cls:
+            out[key] = cls.group(1)
     return out
 
 
