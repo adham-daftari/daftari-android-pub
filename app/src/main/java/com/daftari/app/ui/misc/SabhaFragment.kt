@@ -362,7 +362,7 @@ class SabhaFragment : Fragment() {
                 maxLines = 1
                 gravity = Gravity.CENTER
                 setTextColor(
-                    if (name == com.daftari.app.Util.U.weekdayShort(java.time.LocalDate.now()))
+                    if (name == com.daftari.app.U.weekdayShort(java.time.LocalDate.now()))
                         com.daftari.app.ui.design.Tokens.accent else cream
                 )
             })

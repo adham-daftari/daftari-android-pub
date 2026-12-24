@@ -46,6 +46,14 @@ object TabInset {
         v.post { apply(v, extraPx) }
     }
 
-}
+    private fun apply(v: View, extraPx: Int) {
+        try {
+            val lp = v.layoutParams as? FrameLayout.LayoutParams ?: return
+            val want = navBarHeight(v.context) + barHeight(v.context) + extraPx
+            if (lp.bottomMargin != want) {
+                lp.bottomMargin = want
+                v.layoutParams = lp
+            }
+        } catch (e: Throwable) { /* الهامش تحسين عرض، مش وظيفة */ }
     }
 }
