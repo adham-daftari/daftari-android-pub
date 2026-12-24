@@ -16,23 +16,23 @@ object TajweedStore {
 
     // مفتاح الألوان الرسمي
     val RULES: Map<Char, Pair<String, Int>> = mapOf(
-        'h' to ("همزة الوصل" to AppColors.c_aaaaaa),
-        's' to ("حرف ساكن (لا ينطق)" to AppColors.c_aaaaaa),
-        'l' to ("اللام الشمسية" to AppColors.c_aaaaaa),
-        'n' to ("مد طبيعي (حركتان)" to AppColors.c_537fff),
-        'p' to ("مد جائز (2/4/6)" to AppColors.c_4050ff),
-        'm' to ("مد لازم (6 حركات)" to AppColors.c_000ebc),
-        'q' to ("قلقلة" to AppColors.c_dd0008),
-        'o' to ("مد واجب (4-5)" to AppColors.c_2144c1),
-        'c' to ("إخفاء شفوي" to AppColors.c_d500b7),
-        'f' to ("إخفاء" to AppColors.c_9400a8),
-        'w' to ("إدغام شفوي" to AppColors.c_58b800),
-        'i' to ("إقلاب" to AppColors.c_26bffd),
-        'a' to ("إدغام بغنة" to AppColors.c_169777),
-        'u' to ("إدغام بغير غنة" to AppColors.c_169200),
-        'd' to ("إدغام متجانسين" to AppColors.c_a1a1a1),
-        'b' to ("إدغام متقاربين" to AppColors.c_a1a1a1),
-        'g' to ("غنة (حركتان)" to AppColors.c_ff7e1e)
+        'h' to ("همزة الوصل" to AppColors.c_tj_silent),
+        's' to ("حرف ساكن (لا ينطق)" to AppColors.c_tj_silent),
+        'l' to ("اللام الشمسية" to AppColors.c_tj_silent),
+        'n' to ("مد طبيعي (حركتان)" to AppColors.c_tj_madd),
+        'p' to ("مد جائز (2/4/6)" to AppColors.c_tj_madd),
+        'm' to ("مد لازم (6 حركات)" to AppColors.c_tj_madd),
+        'q' to ("قلقلة" to AppColors.c_tj_qalaqah),
+        'o' to ("مد واجب (4-5)" to AppColors.c_tj_madd),
+        'c' to ("إخفاء شفوي" to AppColors.c_tj_ikhafaSh),
+        'f' to ("إخفاء" to AppColors.c_tj_ikhafa),
+        'w' to ("إدغام شفوي" to AppColors.c_tj_idgham),
+        'i' to ("إقلاب" to AppColors.c_tj_iqlab),
+        'a' to ("إدغام بغنة" to AppColors.c_tj_idgham),
+        'u' to ("إدغام بغير غنة" to AppColors.c_tj_idgham),
+        'd' to ("إدغام متجانسين" to AppColors.c_tj_idghamMut),
+        'b' to ("إدغام متقاربين" to AppColors.c_tj_idghamMut),
+        'g' to ("غنة (حركتان)" to AppColors.c_tj_ghunnah)
     )
 
     private const val AYAH_COUNTS = "7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6"

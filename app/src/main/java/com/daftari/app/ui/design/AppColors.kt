@@ -6,6 +6,22 @@ package com.daftari.app.ui.design
  * الأسماء مؤقتة بالـhex لحد ما نظام التصميم يوصل ويسمّيها بأسمائه الوظيفية.
  */
 object AppColors {
+    // ٢٤ ديسمبر ٢٠٢٦ — **مفتاح التجويد المعتمد: ١٧ قاعدة ← ٩ ألوان.**
+    // تسعة من أربعتاشر لونًا كانوا فاشلين على كريمي اللوحة (#F8F1E0): AAAAAA 2.06 ·
+    // 26BFFD 1.87 · 58B800 2.25 · FF7E1E 2.26 · A1A1A1 2.29 … والذنب ذنب المفتاح مش
+    // النص. التسعة دول كلهم ≥ 4.88 على نفس الكريمي، والتفريق بين قواعد العائلة الواحدة
+    // بالرقم (٢ · ٢-٤-٦ · ٤-٦ · ٦) مش بدرجة لون — قرار صاحب التطبيق: «أربع درجات أزرق
+    // للمد مش مفتاح… ومفتاح ما يتقراش = مفتاح كدّاب».
+    const val c_tj_madd      = 0xFF3A5FD9.toInt()   // المدّ: طبيعي · جائز · لازم · واجب — 4.88
+    const val c_tj_qalaqah   = 0xFFC11C13.toInt()   // قلقلة — 5.42
+    const val c_tj_ikhafa    = 0xFFB00097.toInt()   // إخفاء — 5.66
+    const val c_tj_ikhafaSh  = 0xFF0E6E5C.toInt()   // إخفاء شفوي — 5.48
+    const val c_tj_idgham    = 0xFF387200.toInt()   // إدغام بغنة · بغير غنة · شفوي — 5.22
+    const val c_tj_idghamMut = 0xFF6A3FA0.toInt()   // متجانسين · متقاربين — 6.59
+    const val c_tj_iqlab     = 0xFF0A6E8F.toInt()   // إقلاب — 5.12
+    const val c_tj_ghunnah   = 0xFFA85000.toInt()   // غنّة — 4.89
+    const val c_tj_silent    = 0xFF5E6573.toInt()   // ما لا يُنطق: همزة وصل · ساكن · لام شمسية — 5.20
+
     const val c_000000 = 0xFF000000.toInt()
     const val c_000ebc = 0xFF000EBC.toInt()
     const val c_029ccd = 0xFF029CCD.toInt()

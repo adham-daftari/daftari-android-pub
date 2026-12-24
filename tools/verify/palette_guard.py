@@ -231,6 +231,21 @@ for _n in TAJWEED_NAMES:
         TAJWEED.add(_v)
 
 
+# ٢٤ ديسمبر ٢٠٢٦ — **الحارس العكسي: لون تجويد في واجهة مش بتعرض آية = تسرّب.**
+# الحارس القديم كان بيقرا ألوان `TajweedStore` بالاسم ويعدّيها **في أي ملف** — يعني أي
+# لون تجويد يقدر يتسرّب لشاشة مش قارئة قرآن ومحدش ياخد باله. القاعدة الجديدة: ألوان
+# التجويد مسموحة **بس** في الملفات اللي بتستورد/بتستخدم `TajweedStore`، والقايمة
+# محسوبة من الشجرة مش مكتوبة بالإيد.
+AYAH_FILES = set()
+for _f in JAVA.rglob('*.kt'):
+    try:
+        _t = _f.read_text('utf-8', errors='ignore')
+    except Exception:
+        continue
+    if 'TajweedStore' in _t and _f.name != 'TajweedStore.kt':
+        AYAH_FILES.add(str(_f).split('com/daftari/app/')[-1])
+
+
 def _near(a, b, tol=1):
     pa, pb = _rgb_hex(a), _rgb_hex(b)
     return all(abs(pa[i] - pb[i]) <= tol for i in range(3))
@@ -302,6 +317,11 @@ def scan_file(path, ctx):
             ok, why = verdict(rgb, alpha)
             if not ok:
                 hits.append((i, line.strip()[:110], rgb, alpha, why, 'حرفي 0x'))
+            elif rgb in TAJWEED and rel not in AYAH_FILES:
+                # ٢٤ ديسمبر ٢٠٢٦ — **تسرّب مفتاح التجويد.** اللون مسجّل، بس الملف ده
+                # مش بيعرض آية (مش بيستورد `TajweedStore`)، فمينفعش يلبس لون تجويد.
+                hits.append((i, line.strip()[:110], rgb, alpha,
+                             'لون تجويد في ملف مش بيعرض آية', 'تسرّب مفتاح'))
         for m in re.finditer(r'AppColors\.(c_[A-Za-z0-9_]+)', line):
             rgb = colors.get(m.group(1), '??????')
             if rgb == '??????':
