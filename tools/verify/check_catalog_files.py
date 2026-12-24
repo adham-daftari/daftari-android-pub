@@ -262,6 +262,9 @@ def selftest():
         print(f'SELFTEST FAIL — {bad} حالة من {len(cases)}')
         return 1
     print(f'SELFTEST OK — {len(cases)} حالة، الحارس بيمسك الحمرا وبيسيب الأخضر')
+    # ٢٤ ديسمبر ٢٠٢٦ — الحالات الحمرا بتطبع `CATALOG_GUARD FAIL — …` وهي بتثبت إن الحارس
+    # شغال. السطر ده بيقول العدد المتوقّع، فاللي بيقرا اللوج ما يحسبهاش فشل حقيقي.
+    print('SELFTEST_EXPECTED_RED=%d' % sum(1 for c in cases if c[3] != 0))
     return 0
 
 

@@ -210,6 +210,10 @@ def selftest():
             print(f"SELFTEST FAIL — {bad} حالة من {len(cases)}")
             return 1
         print(f"SELFTEST OK — {len(cases)} حالة، الحارس بيمسك الحمرا وبيسيب الأخضر")
+        # ٢٤ ديسمبر ٢٠٢٦ — الحالات الحمرا بتطبع `AUDIT_GUARD FAIL — …` وهي بتثبت إن الحارس
+        # بيمسك. جولة `b0916ae` اتقري فيها `65 > 60` عيبَ محتوى وهو حالة اختبار. السطر ده
+        # بيقول العدد المتوقّع صراحةً.
+        print("SELFTEST_EXPECTED_RED=%d" % sum(1 for c in cases if c[2] != 0))
         return 0
     finally:
         shutil.rmtree(root, ignore_errors=True)
