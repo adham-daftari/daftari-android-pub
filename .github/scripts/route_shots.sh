@@ -234,7 +234,15 @@ for pr in $LIST; do
       continue
   esac
   adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
-  adb shell am start -n com.daftari.app/.MainActivity --es route "$route" --ez no_tick true >/dev/null 2>&1
+  # ٢٤ ديسمبر ٢٠٢٦ — **`Class:` = شاشة بتتفتح من `Modules.ALL` أو `go(...)`، مالهاش مفتاح
+  # في `Routes`.** ٤٢ شاشة كده كانت بره أي تغطية (منها الفتاوى بـ١١٩٣ فتوى). بتتفتح
+  # بخطاف `screen_debug` (debug بس) اللي بياخد الـFQN.
+  case "$route" in
+    Class:*)
+      adb shell am start -n com.daftari.app/.MainActivity --es screen_debug "${route#Class:}" --ez no_tick true >/dev/null 2>&1 ;;
+    *)
+      adb shell am start -n com.daftari.app/.MainActivity --es route "$route" --ez no_tick true >/dev/null 2>&1 ;;
+  esac
   echo "ROUTE_SENT $route"
   sleep 10
   # ٢٢ ديسمبر ٢٠٢٦ — **اسم الملف مينفعش فيه نقطتين.** `BooksN:20` طلع ملف

@@ -153,6 +153,22 @@ class MainActivity : AppCompatActivity() {
                 return
             }
         } catch (e: Throwable) { CrashGuard.log(e) }
+        // ٢٤ ديسمبر ٢٠٢٦ — خطاف تشخيص للقطات: يفتح شاشة **بالكلاس** لأن شاشات
+        // `Modules.ALL` (٢٣ وحدة) و`go(...)` في أدواتي (٤٤ نداء) مالهاش مفتاح في
+        // `Routes`، فكانت ٦٧ شاشة بره أي تغطية — والفتاوى (١١٩٣ فتوى) واحدة منهم.
+        // **`BuildConfig.DEBUG` بس، والاسم `screen_debug` مش `screen`:** باب بيفتح أي
+        // كلاس بالاسم في نسخة تتسلم = أي تطبيق على الجهاز يقدر يفتح شاشات داخلية.
+        // ده أداة قياس، مش ميزة.
+        if (com.daftari.app.BuildConfig.DEBUG) {
+            try {
+                val raw = i?.getStringExtra("screen_debug")
+                if (!raw.isNullOrBlank()) {
+                    val fqn = raw.trim().let { if (it.startsWith("com.")) it else "com.daftari.app." + it }
+                    val f = Class.forName(fqn).getDeclaredConstructor().newInstance()
+                    if (f is androidx.fragment.app.Fragment) { openUnit(f); return }
+                }
+            } catch (e: Throwable) { CrashGuard.log(e) }
+        }
         try { when (i?.getStringExtra("tab")) {
             "prayer" -> show(com.daftari.app.ui.design.AstrolabePrayerPanel.open(true))
             "quran" -> show(QuranFragment())
