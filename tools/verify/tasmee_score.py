@@ -149,7 +149,18 @@ def score(expected_words, heard_words):
     exp_sk = [skel(w) for w in expected_words]
     got_sk = [skel(w) for w in heard_words]
     sk_bad = sum(1 for a, b in zip(exp_sk, got_sk) if a != b) + abs(len(exp_sk) - len(got_sk))
+    # الوزن المرجّح: كلمة اتعلّمت غلط لو مسافة التعديل المرجّحة > ٠
+    w_bad = 0
+    w_hist = {}
+    for a, b in zip(expected_words, heard_words):
+        d = wdist(core(a), core(b))
+        w_hist[min(d, 3)] = w_hist.get(min(d, 3), 0) + 1
+        if d > 0:
+            w_bad += 1
+    w_bad += abs(len(expected_words) - len(heard_words))
     return {
+        'wrong_w': w_bad,
+        'w_hist': w_hist,
         'skel_bad': sk_bad,
         'expected': len(exp), 'heard': len(got), 'matched': matched,
         'subs': subs, 'dropped': dropped, 'extra': extra,
@@ -262,6 +273,34 @@ def skel(w):
     return re.sub(r'[' + SKEL_DROP + ']', '', core(w))
 
 
+
+LONG_VOWELS = 'اوي'
+
+
+def wdist(a, b):
+    """مسافة تعديل **مرجّحة**: حذف/إدخال حرف مد (ا · و · ي) بتكلفة صفر.
+
+    ٢٤ ديسمبر ٢٠٢٦ — تعريف الوالد: **هوية الكلمة بحروفها الساكنة.** المحرك بيسقط
+    حروف المد بانتظام (فِى ← ف · قُدُّوس ← قدس · عَزِيز ← عز · رَسُولًا ← رسل · يَتْلُوا ← يتل)،
+    والمد بيتحكم بالزمن مش بالحرف — وده شغل طبقة التجويد لوحدها. فالكلمة بتتحسب
+    «اتسمعت» لو وصلنا لها بحذف/إدخال حروف مد مجانًا. أي حرف ساكن مختلف = خطأ كلمة.
+    """
+    n, m = len(a), len(b)
+    prev = [0] * (m + 1)
+    for j in range(1, m + 1):
+        prev[j] = prev[j - 1] + (0 if b[j - 1] in LONG_VOWELS else 1)
+    for i in range(1, n + 1):
+        cur = [prev[0] + (0 if a[i - 1] in LONG_VOWELS else 1)] + [0] * m
+        for j in range(1, m + 1):
+            ca, cb = a[i - 1], b[j - 1]
+            del_c = prev[j] + (0 if ca in LONG_VOWELS else 1)
+            ins_c = cur[j - 1] + (0 if cb in LONG_VOWELS else 1)
+            sub_c = prev[j - 1] + (0 if ca == cb else 1)
+            cur[j] = min(del_c, ins_c, sub_c)
+        prev = cur
+    return prev[m]
+
+
 def cer(expected_words, heard_words):
     """نسبة خطأ الحروف على النص المطبَّع (CER) — المقياس القياسي للـASR."""
     import difflib as _dl
@@ -314,7 +353,7 @@ def main(argv):
     if '--quran' in argv:
         db = argv[argv.index('--quran') + 1]
     files = read_log(log)
-    tot_e = tot_w = tot_d = tot_x = tot_sk = 0
+    tot_e = tot_w = tot_d = tot_x = tot_sk = tot_ww = 0
     per_surah = {}
     print('TASMEE_FILES n=%d' % len(files))
     for name in sorted(files):
@@ -352,12 +391,14 @@ def main(argv):
                 tot_d += s['dropped']
                 tot_x += s['extra']
                 tot_sk += s['skel_bad']
+                tot_ww += s['wrong_w']
                 # ملاحظة قراءة الرقم: الاستبدال بيتحسب **اتنين** (كلمة ساقطة + كلمة زايدة)،
                 # فـ`wrong` مش عدد الكلمات الغلط — هو عدد الأخطاء. النسبة على عدد كلمات المصحف.
                 # تلات أرقام منفصلين (قرار الوالد): استبدال = ١ · ساقط · زايد
                 print('  TASMEE_CER   %-14s surah=%s chars=%d bad=%d cer=%.4f' % (name, m.group(1), c_n, c_bad, c_rate))
-                print('  TASMEE_SCORE %-14s surah=%s words=%d wrong=%d wrong_skel=%d dropped=%d extra=%d rate=%.4f short_bad=%d/%d long_bad=%d/%d%s'
-                      % (name, m.group(1), s['expected'], s['subs'], s['skel_bad'], s['dropped'], s['extra'], s['rate'],
+                print('  TASMEE_SCORE %-14s surah=%s words=%d wrong_char=%d wrong_w=%d dropped=%d extra=%d w_hist=%s rate=%.4f short_bad=%d/%d long_bad=%d/%d%s'
+                      % (name, m.group(1), s['expected'], s['subs'], s['wrong_w'], s['dropped'], s['extra'],
+                         s['w_hist'], s['rate'],
                          b['short_bad'], b['short'], b['long_bad'], b['long'],
                          ' (حدود الكلمات مسحوبة من المصحف)' if projected else ''))
                 per_surah.setdefault(int(m.group(1)), [0, 0, 0, 0])
@@ -370,6 +411,8 @@ def main(argv):
               % (tot_e, tot_w - tot_d - tot_x, tot_d, tot_x, tot_w / float(tot_e), 100.0 * tot_w / tot_e))
         print('TASMEE_TOTAL_SKEL words=%d wrong_skel=%d rate=%.4f (%.2f%% — «الكلمة اتسمعت؟» بلا حروف المد)'
               % (tot_e, tot_sk, tot_sk / float(tot_e), 100.0 * tot_sk / tot_e))
+        print('TASMEE_TOTAL_WEIGHTED words=%d wrong_w=%d rate=%.4f (%.2f%% — إنذار غلط، حذف حرف المد مجاني)'
+              % (tot_e, tot_ww, tot_ww / float(tot_e), 100.0 * tot_ww / tot_e))
     if per_surah:
         print('TASMEE_PER_SURAH (السور اللي فيها أخطاء، مرتبة بالنسبة):')
         rows = [(sid, a) for sid, a in per_surah.items() if a[1] + a[2] + a[3] > 0]
