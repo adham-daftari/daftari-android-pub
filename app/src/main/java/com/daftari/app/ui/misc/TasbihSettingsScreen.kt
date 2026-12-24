@@ -54,7 +54,7 @@ class TasbihSettingsScreen : ToolScreen() {
 
         val c2 = Ui.card(ctx); c2.addView(Ui.heading(ctx, "الاهتزاز"))
         c2.addView(toggle(ctx, "اهتزاز بعد كل تسبيحة", p.getB("sabha_vib_each", true)) { p.putB("sabha_vib_each", it) })
-        c2.addView(toggle(ctx, "اهتزاز الفاصل عند ٣٣ و١٠٠ (أو عند بلوغ الهدف)", p.getB("sabha_vib_target", true)) { p.putB("sabha_vib_target", it) })
+        c2.addView(toggle(ctx, "اهتزاز الفاصل عند 33 و100 (أو عند بلوغ الهدف)", p.getB("sabha_vib_target", true)) { p.putB("sabha_vib_target", it) })
         // DHIKR-14 — شدة الاهتزاز: الإحساس بيختلف من جهاز لجهاز، فالمستخدم يختار.
         val vp = p.getI("sabha_vib_pattern", 1)
         val vpNames = arrayOf("خفيف", "متوسط", "قوي")

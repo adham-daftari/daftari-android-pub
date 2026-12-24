@@ -360,6 +360,17 @@ else
   echo "TAB_ACTIVE_GATE=FAIL"
   exit 1
 fi
+# ٢٤ ديسمبر ٢٠٢٦ — **قاعدة الأرقام: 1234 بس.** الفحص على **النص اللي الشاشة عرضته**
+# (شجرة الواجهة)، لأن الأرقام الهندية اللي لقتها الجولة جاية من المحتوى مش من الكود.
+# المصحف (﴿١﴾) والسنين الهجرية (ت ٧٥١هـ) مستثنيين باتفاق مع صاحب التطبيق.
+if python3 tools/verify/hindi_digits.py --xml "$OUT" > /tmp/hindi.out 2>&1; then
+  cat /tmp/hindi.out | tee -a "$OUT/VERDICT.txt"
+  echo "HINDI_DIGITS_GATE=PASS"
+else
+  cat /tmp/hindi.out | tee -a "$OUT/VERDICT.txt"
+  echo "HINDI_DIGITS_GATE=FAIL"
+  exit 1
+fi
 # ٢٤ ديسمبر ٢٠٢٦ — **التاب لازم يكون تاب الشاشة، مش لون ذهبي وبس.** `TAB_ACTIVE` كان
 # بيقيس اللون، فعدّى على ٣ شاشات تابها بتاع شاشة تانية (المكتبة ← «السبحة»، الأذكار ←
 # «الرئيسية»). الجدول المتوقّع بيتقرا من `MainActivity.tabFor` نفسه، فأي شاشة جديدة

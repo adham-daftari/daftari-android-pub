@@ -1,0 +1,128 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""حارس «مفيش أرقام هندية في نص عربي» — قاعدة المستخدم من ١٠ ديسمبر: 1234 بس.
+
+٢٤ ديسمبر ٢٠٢٦ — الجولة الكاملة لقت **٨ شاشات** فيها أرقام هندية في نص عربي:
+`Sys473` · `QItm0442` · `Sys301` · `PathsScreen` · `QItm0030` · `CourseFragment` ·
+`QItm0074` · `Itm263`. وحارس الأرقام الموجود في gradle عدّاهم، لأنهم **جايين من
+نصوص/data مش من `U.digits`**. فالقاعدة محتاجة فاحص بيقرا **النص المعروض** نفسه.
+
+**المستثنى (باتفاق مع صاحب التطبيق):**
+  • **المصحف وآياته**: `﴿١﴾`، وملفات/شاشات المصحف والتفسير.
+  • **السنين الهجرية** زي «(ت ٧٥١هـ)» — عُرف عربي، مش عدّاد.
+
+الوضعان:
+    python3 tools/verify/hindi_digits.py --xml DIR        # شجرة الواجهة من جولة اللقطات
+    python3 tools/verify/hindi_digits.py --kotlin app/src/main/java   # نصوص الكود
+    python3 tools/verify/hindi_digits.py --selftest
+"""
+import argparse
+import glob
+import os
+import re
+import sys
+
+HINDI = '٠١٢٣٤٥٦٧٨٩'
+HINDI_RE = re.compile('[%s]' % HINDI)
+# سنوات هجرية: «(ت ٧٥١هـ)» أو «٧٥١هـ»
+HIJRI_RE = re.compile(r'[%s]{2,4}\s*هـ' % HINDI)
+# آيات: علامة ﴿N﴾
+AYAH_RE = re.compile(r'﴿[%s]+﴾' % HINDI)
+# ملفات/شاشات المصحف — مستثناة
+QURAN_HINTS = ('quran', 'mushaf', 'sura', 'tafsir', 'tadabbur', 'ayah', 'qpc')
+
+
+def clean(t):
+    """يشيل الأجزاء المستثناة ويرجّع الباقي."""
+    t = AYAH_RE.sub(' ', t)
+    t = HIJRI_RE.sub(' ', t)
+    return t
+
+
+def is_quran(path):
+    low = path.lower()
+    return any(h in low for h in QURAN_HINTS)
+
+
+def scan_xml(d):
+    hits = []
+    for f in sorted(glob.glob(os.path.join(d, '**', '*.xml'), recursive=True)):
+        if is_quran(os.path.basename(f)):
+            continue
+        try:
+            s = open(f, encoding='utf-8', errors='replace').read()
+        except Exception:
+            continue
+        for t in re.findall(r'text="([^"]*)"', s):
+            if HINDI_RE.search(clean(t)):
+                hits.append((os.path.basename(f)[:-4], t[:70]))
+                break
+    return hits
+
+
+KOTLIN_STR = re.compile(r'"([^"\\\n]{2,200})"')
+
+
+def scan_kotlin(root):
+    hits = []
+    for f in sorted(glob.glob(os.path.join(root, '**', '*.kt'), recursive=True)):
+        if is_quran(f):
+            continue
+        try:
+            s = open(f, encoding='utf-8').read()
+        except Exception:
+            continue
+        # ٢٤ ديسمبر ٢٠٢٦ — **التعليقات مش نص معروض.** الحارس كان بيحمر على تعليق فيه
+        # مثال «٥:٣٠» في `PrayMosqueIqama`. بنشيل `/* */` و`//` قبل الفحص.
+        src = re.sub(r'/\*.*?\*/', ' ', s, flags=re.S)
+        for i, line in enumerate(src.splitlines(), 1):
+            code = line.split('//')[0]
+            for t in KOTLIN_STR.findall(code):
+                if HINDI_RE.search(clean(t)):
+                    hits.append(('%s:%d' % (os.path.basename(f), i), t[:70]))
+                    break
+    return hits
+
+
+def selftest():
+    import tempfile
+    d = tempfile.mkdtemp()
+    open(os.path.join(d, 'Bad.xml'), 'w', encoding='utf-8').write(
+        '<hierarchy><node text="الآية ١١٩"/></hierarchy>')
+    open(os.path.join(d, 'OkAyah.xml'), 'w', encoding='utf-8').write(
+        '<hierarchy><node text="بِسْمِ ٱللَّهِ ﴿١﴾"/></hierarchy>')
+    open(os.path.join(d, 'OkHijri.xml'), 'w', encoding='utf-8').write(
+        '<hierarchy><node text="ابن قيم الجوزية (ت ٧٥١هـ)"/></hierarchy>')
+    open(os.path.join(d, 'OkLatin.xml'), 'w', encoding='utf-8').write(
+        '<hierarchy><node text="الآية 119"/></hierarchy>')
+    hits = scan_xml(d)
+    ok = len(hits) == 1 and hits[0][0] == 'Bad'
+    print('HINDI_DIGITS_SELFTEST=%s (مخالف=%d · آية وهجري ولاتيني عدّوا)'
+          % ('OK' if ok else 'FAIL', len(hits)))
+    return 0 if ok else 1
+
+
+def main(argv):
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--xml')
+    ap.add_argument('--kotlin')
+    ap.add_argument('--selftest', action='store_true')
+    a = ap.parse_args(argv)
+    if a.selftest:
+        return selftest()
+    hits = []
+    if a.xml and os.path.isdir(a.xml):
+        hits = scan_xml(a.xml)
+    elif a.kotlin and os.path.isdir(a.kotlin):
+        hits = scan_kotlin(a.kotlin)
+    else:
+        print('HINDI_DIGITS SKIP — مفيش مسار')
+        return 0
+    print('HINDI_DIGITS hits=%d' % len(hits))
+    for where, t in hits[:40]:
+        print('  HINDI_DIGITS_HIT %-34s %s' % (where, t))
+    return 1 if hits else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
