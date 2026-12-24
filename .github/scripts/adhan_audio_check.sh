@@ -140,7 +140,12 @@ sleep 20
 write_prefs on
 adb shell appops set com.daftari.app USE_FULL_SCREEN_INTENT allow >/dev/null 2>&1
 # ٢٣ ديسمبر ٢٠٢٦ — دليل مستقل عن الهارنس: هل منبّهات التطبيق رجعت بعد البوت؟
-adb shell dumpsys alarm 2>/dev/null | grep -c 'com.daftari.app' > "$OUT/restart-alarms.txt"
+# 24 Dec 2026 - the count alone is not evidence. dumpsys alarm mentions the same
+# alarm in several sections (RTC / Pending alarm batches / Past-due), so "12 lines"
+# is not "12 alarms". Save the full dump so each alarm can be read by type, time and
+# tag; the count stays only as a quick comparison.
+adb shell dumpsys alarm 2>/dev/null > "$OUT/restart-alarms-full.txt"
+grep -c 'com.daftari.app' "$OUT/restart-alarms-full.txt" > "$OUT/restart-alarms.txt"
 echo "restart: alarms_after_boot=$(cat "$OUT/restart-alarms.txt" 2>/dev/null)" >> "$OUT/VERDICT.txt"
 state restart
 
