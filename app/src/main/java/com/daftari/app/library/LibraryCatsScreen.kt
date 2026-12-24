@@ -62,6 +62,23 @@ class LibraryCatsScreen : Fragment() {
             return ScrollView(ctx).apply { addView(col) }
         }
 
+        // 24 Dec 2026 - one logcat line per category when the screen opens. The screen
+        // said preparing while the same data says every category is ready, and nobody could
+        // tell why from a picture. This turns empty-screen-with-correct-code into
+        // "category X is preparing, first missing file Y" in the log next to the shot.
+        try {
+            val byId = cat.books.associateBy { it.id }
+            for (c in cat.categories) {
+                val missing = if (c.ready) "" else
+                    (c.bookIds.mapNotNull { byId[it] }.firstOrNull { !it.present }?.file ?: "(book not in index)")
+                android.util.Log.i(
+                    "DAFTARI_LIBCAT",
+                    "cat=" + c.name + " state=" + (if (c.ready) "ready" else "preparing") +
+                        " books=" + c.bookIds.size + " missing=" + missing
+                )
+            }
+        } catch (e: Throwable) { CrashGuard.log(e) }
+
         col.addView(TextView(ctx).apply {
             text = cat.headerLine()
             textSize = 11f
