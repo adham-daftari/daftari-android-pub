@@ -1,0 +1,6 @@
+12-24 15:15:37.890  2775  2775 I DAFTARI_ADHAN: swap=2 main_ms=0 bytes=8294400 ready_bytes=0 at_ms=18214 prefetched=true
+12-24 15:15:37.906  2775  2881 I DAFTARI_ADHAN: decode slot=3 ms=16
+12-24 15:15:47.317  2947  2947 I DAFTARI_ADHAN: schedtest at=+6s
+12-24 15:15:53.324  2947  2947 I DAFTARI_ADHAN: service_start accepted=false err=[none] — مش دليل صوت؛ الدليل ADHAN_PLAY
+12-24 15:15:53.327  2947  2947 I DAFTARI_ADHAN: fallback_channel=adhan_full err=[none]
+12-24 15:15:53.327  2947  2947 I DAFTARI_ADHAN: decide prayer=المغرب mayRing=false ringer=0 filter=3 override=false channels=true reason=[الموبايل مكتوم أو على الاهتزاز + وضع عدم الإزعاج مفعّل] choice=default
