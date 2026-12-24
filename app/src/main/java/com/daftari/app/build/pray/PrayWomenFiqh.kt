@@ -68,11 +68,11 @@ class PrayWomenFiqh : Fragment() {
         col.addView(B2.section(ctx, "قرارات المجامع"))
         val cCard = B2.card(ctx, 12, 12, 14)
         col.addView(cCard)
-        cCard.addView(B2.t(ctx, "محتاج مصدر", 13f, B2.GOLD_INK, bold = true))
+        cCard.addView(B2.t(ctx, "محتاج مصدر", 13f, B2.GOLD_ON_DARK, bold = true))
         cCard.addView(B2.t(ctx, "قرارات المجامع الفقهية بتنزل كمدخلات مصدرها «قرار مجمع … رقم …» — ما كتبتش قرارًا ولا نسبته لجهة. المدخل اللي مصدره قرار مجمع بيظهر بنص مصدره زي أي مدخل تاني.", 11f, B2.MUTED).apply {
             setPadding(0, B2.dp(ctx, 4), 0, 0)
         })
-        cCard.addView(B2.t(ctx, "المحتوى لسه مش موثّق", 11f, B2.GOLD_INK, bold = true).apply { setPadding(0, B2.dp(ctx, 4), 0, 0) })
+        cCard.addView(B2.t(ctx, "المحتوى لسه مش موثّق", 11f, B2.GOLD_ON_DARK, bold = true).apply { setPadding(0, B2.dp(ctx, 4), 0, 0) })
 
         col.addView(B2.note(ctx, "أبواب الفقه دي حساسة (حيض ونكاح وعبادات في بلاد غير مسلمة)، فحارس الاعتماد هنا بيمنع أي مدخل بلا مصدر من الظهور، حتى لو النص مكتوب."))
     }

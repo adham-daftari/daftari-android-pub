@@ -46,8 +46,14 @@ def main(argv):
         return 1
     bad = []
     for n in names:
-        base = re.split(r'[:.-]', n, 1)[0]
-        if n in keys or base in prefixes or base in keys:
+        # ٢٥ ديسمبر ٢٠٢٦ — **الفصل على `:` بس.** كان `[:.-]`، فـ`Lib-exercises` بيتقسم عند
+        # الشرطة ويطلع بادئته `Lib` — وهي بادئة معروفة ⇒ **الحارس بيقبل اسمًا `Routes.open`
+        # بيرفضه**. جولة `sharh4` طلّعت ٣ أسماء كده (`Lib-exercises` · `Lib-hd_secs?q=…` ·
+        # `Lib-tafsir_sura?a=…`) وبوابة الأسماء عدّتهم، والجولة اكتشفتهم بـ`ROUTE_NOT_FOUND`
+        # بعد ١٥ دقيقة. المسار في التطبيق `Lib:<mode>?q=…`، والفاصل `:` وبس.
+        head = n.split('?', 1)[0]
+        base = head.split(':', 1)[0]
+        if n in keys or head in keys or base in prefixes or base in keys:
             continue
         bad.append(n)
     if bad:
