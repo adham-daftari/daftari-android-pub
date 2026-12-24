@@ -360,6 +360,18 @@ else
   echo "TAB_ACTIVE_GATE=FAIL"
   exit 1
 fi
+# ٢٤ ديسمبر ٢٠٢٦ — **التاب لازم يكون تاب الشاشة، مش لون ذهبي وبس.** `TAB_ACTIVE` كان
+# بيقيس اللون، فعدّى على ٣ شاشات تابها بتاع شاشة تانية (المكتبة ← «السبحة»، الأذكار ←
+# «الرئيسية»). الجدول المتوقّع بيتقرا من `MainActivity.tabFor` نفسه، فأي شاشة جديدة
+# لازم تسجّل تابها في الكود، واللي مش مسجّلة المفروض ما ينوّرش لها تاب.
+if python3 tools/verify/tab_identity.py "$OUT" --kotlin app/src/main/java/com/daftari/app/MainActivity.kt > /tmp/tabid.out 2>&1; then
+  cat /tmp/tabid.out | tee -a "$OUT/VERDICT.txt"
+  echo "TAB_IDENTITY_GATE=PASS"
+else
+  cat /tmp/tabid.out | tee -a "$OUT/VERDICT.txt"
+  echo "TAB_IDENTITY_GATE=FAIL"
+  exit 1
+fi
 # ٢٣ ديسمبر ٢٠٢٦ — **تباين النص مقيس على اللقطة.** قايمة `Contrast.kt` المكتوبة بالإيد
 # فوّتت زر كريمي-على-ذهبي (٢٫١٥) لأن الزوج مش فيها. القياس ده بيقرا لون الحبر والخلفية
 # من البكسل نفسه. **دلوقتي قياس مش بوابة:** لسه فيه إيجابيات كاذبة (هالة التحوّل المضاد

@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""حارس «التاب النشط هو تاب الشاشة» — بيقارن **الهوية**، مش اللون.
+
+٢٤ ديسمبر ٢٠٢٦ — المراجع شاف ٣ من ٤ شاشات والتاب النشط فيها **شاشة تانية**: المكتبة
+والتاب بيقول «السبحة»، والأذكار والتاب بيقول «الرئيسية». `TAB_ACTIVE` في
+`tab_active_color.py` كان أخضر في الأربعة، لأنه بيقيس **لون** المربّع النشط (ذهبي؟)
+مش **مين** النشط. حارس بيقيس اللون بيعدّي على تاب غلط لونه صح.
+
+السبب في الكود: `openUnit` كان `if (t >= 0) paintTabs(t)`، و`tabFor` بترجع `-1` لأي
+شاشة مش في جدولها — فتاب الشاشة اللي قبلها بيفضل منوّر.
+
+**الجدول المتوقّع بيتقرا من الكود نفسه** (`MainActivity.tabFor` / `tabForLegacy`)،
+مش مكتوب هنا بالإيد: أي شاشة جديدة لازم تسجّل تابها في الكود عشان تابها ينوّر،
+والحارس بيقارن اللي الكود بيقوله باللي المستخدم شايفه. مفيش جدول تاني يتنسى.
+
+  • الشاشة مسجّلة بتاب ن → الخانة المنوّرة لازم تكون بنفس الاسم.
+  • الشاشة مش مسجّلة (ولا `else` سابها `-1`) → **مفيش خانة تنوّر**.
+
+    python3 tools/verify/tab_identity.py DIR --kotlin app/src/main/java/com/daftari/app/MainActivity.kt
+    python3 tools/verify/tab_identity.py --selftest
+"""
+import glob
+import os
+import re
+import sys
+import tempfile
+import xml.etree.ElementTree as ET
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tab_overlap  # noqa: E402 — نفس تعريف شريط التابات، تعريف واحد
+
+TABS = tab_overlap.TABS
+
+
+def load_map(kotlin_path):
+    """اسم الصنف (بآخر جزء) → رقم التاب، من `tabFor`/`tabForLegacy` في الكود."""
+    out = {}
+    try:
+        src = open(kotlin_path, encoding='utf-8').read()
+    except Exception:
+        return out
+    # ٢٤ ديسمبر ٢٠٢٦ — **الفرع ممكن يكون على أكتر من سطر**: `is A,` ثم `is B -> 2`.
+    # قراءة سطر سطر كانت بتضيّع أول اسم في كل فرع متعدّد الأسطر (DhikrDuaRoster اتقرا
+    # «مش مسجّلة» وهو مسجّل). بنجمّع لحد ما نلاقي `->`.
+    buf = ''
+    for line in src.splitlines():
+        code = line.split('//')[0]
+        if not code.strip():
+            continue
+        buf = (buf + ' ' + code).strip() if buf else code.strip()
+        if '->' not in buf:
+            continue
+        left, _, right = buf.partition('->')
+        buf = ''
+        m = re.match(r'\s*(-?\d+)\s*$', right)
+        if not m:
+            continue
+        n = int(m.group(1))
+        for name in re.findall(r'\bis\s+([A-Za-z0-9_.]+)', left):
+            out[name.split('.')[-1]] = n
+    return out
+
+
+def selected_tab(root):
+    """اسم الخانة المنوّرة في شريط التابات، أو None لو مفيش ولا واحدة."""
+    bar, _top = tab_overlap.tabbar(root)
+    if bar is None:
+        return None
+    for n in bar.iter():
+        if (n.get('selected') or '') != 'true':
+            continue
+        for c in n.iter():
+            t = (c.get('text') or '').strip()
+            if t in TABS:
+                return t
+    return None
+
+
+def check_file(xml_path, tabmap):
+    """(اسم الشاشة، المتوقّع، اللي باين) — أو None لو الشجرة مش قابلة للقراءة."""
+    name = os.path.basename(xml_path)[:-4]
+    try:
+        root = ET.parse(xml_path).getroot()
+    except Exception:
+        return None
+    actual = selected_tab(root)
+    exp_n = tabmap.get(name)
+    if exp_n is None or exp_n < 0 or exp_n >= len(TABS):
+        return (name, None, actual)
+    return (name, TABS[exp_n], actual)
+
+
+def scan(d, tabmap):
+    out, blind, screens = [], [], 0
+    for f in sorted(glob.glob(os.path.join(d, '*.xml'))):
+        screens += 1
+        r = check_file(f, tabmap)
+        if r is None:
+            blind.append(os.path.basename(f)[:-4])
+            continue
+        name, exp, actual = r
+        if exp is None:
+            # شاشة مش مسجّلة: المفروض مفيش تاب منوّر (أو تاب الشاشة دي نفسها لو
+            # الكود بيسجّلها تحت اسم تاني). أي تاب منوّر هنا = تاب شاشة تانية.
+            if actual is not None:
+                out.append((name, '(مش مسجّلة)', actual))
+            continue
+        if actual != exp:
+            out.append((name, exp, actual if actual else '(مفيش)'))
+    return screens, out, blind
+
+
+def _tree(selected):
+    cells = ''.join(
+        '<node text="%s" bounds="[%d,2133][%d,2182]"%s/>'
+        % (t, 1080 - (i + 1) * 216, 1080 - i * 216, ' selected="true"' if t == selected else '')
+        for i, t in enumerate(reversed(TABS)))
+    return ('<hierarchy><node bounds="[0,0][1080,2340]"><node text="عنوان" bounds="[40,100][1040,200]"/>'
+            '<node bounds="[0,2040][1080,2340]" resource-id="com.daftari.app:id/mh_tabbar">%s</node>'
+            '</node></hierarchy>' % cells)
+
+
+def selftest():
+    d = tempfile.mkdtemp()
+    kot = os.path.join(d, 'MainActivity.kt')
+    open(kot, 'w', encoding='utf-8').write(
+        'fun tabForLegacy(f: Fragment): Int = when (f) {\n'
+        '    is SabhaFragment -> 3\n'
+        '    is com.daftari.app.library.LibraryFragment -> 4\n'
+        '    is DhikrDuaRoster, is DhikrLovedOnes -> 2\n'
+        '    else -> -1\n}\n')
+    tabmap = load_map(kot)
+    cases = [
+        ('SabhaFragment', 'السبحة', True),      # مسجّلة ٣ والمنوّر السبحة = صح
+        ('LibraryFragment', 'السبحة', False),   # مسجّلة ٤ والمنوّر السبحة = العيب اللي شفناه
+        ('DhikrDuaRoster', 'الرئيسية', False),  # مسجّلة ٢ والمنوّر الرئيسية = العيب
+        ('UnknownScreen', 'الرئيسية', False),   # مش مسجّلة وتاب منوّر = تاب شاشة تانية
+        ('UnknownScreen', None, True),          # مش مسجّلة ومفيش تاب منوّر = صح
+    ]
+    ok = True
+    for name, selected, expect_clean in cases:
+        open(os.path.join(d, name + '.xml'), 'w', encoding='utf-8').write(_tree(selected))
+        r = check_file(os.path.join(d, name + '.xml'), tabmap)
+        _n, exp, actual = r
+        clean = (exp == actual) if exp is not None else (actual is None)
+        if clean != expect_clean:
+            print('TAB_IDENTITY_SELFTEST FAIL: %s selected=%s → exp=%s actual=%s (متوقع %s)'
+                  % (name, selected, exp, actual, 'نضيف' if expect_clean else 'مخالفة'))
+            ok = False
+    print('TAB_IDENTITY_SELFTEST=%s (%d حالة: تاب صح · تاب شاشة تانية · شاشة مش مسجّلة)' %
+          ('OK' if ok else 'FAIL', len(cases)))
+    return 0 if ok else 1
+
+
+def main(argv):
+    if '--selftest' in argv:
+        return selftest()
+    d = argv[0] if argv and not argv[0].startswith('--') else '.'
+    kot = 'app/src/main/java/com/daftari/app/MainActivity.kt'
+    if '--kotlin' in argv:
+        kot = argv[argv.index('--kotlin') + 1]
+    tabmap = load_map(kot)
+    screens, out, blind = scan(d, tabmap)
+    print('TAB_IDENTITY screens=%d mapped=%d violations=%d'
+          % (screens, len(tabmap), len(out)))
+    for name, exp, actual in out[:25]:
+        print('  TAB_IDENTITY_WRONG %-26s expected=%-14s shown=%s' % (name, exp, actual))
+    if blind:
+        print('  TAB_IDENTITY_BLIND: %d شاشة بلا شجرة' % len(blind))
+    gate = 'FAILED' if out else 'OK'
+    print('TAB_IDENTITY_GATE=%s' % gate)
+    return 1 if out else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))
