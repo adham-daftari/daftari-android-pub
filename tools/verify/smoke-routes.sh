@@ -128,7 +128,13 @@ for route in "${ROUTES[@]}"; do
   adb logcat -c </dev/null >/dev/null 2>&1
   adb shell am force-stop "$PKG" </dev/null >/dev/null 2>&1
   sleep 1
-  adb shell am start -n "$ACT" --es route "$route" --ez no_tick true </dev/null >/dev/null 2>&1
+  # ٢٤ ديسمبر ٢٠٢٦ — شاشات مالهاش مفتاح في Routes (بتتبنى مباشرة في الكود):
+  # بتتفتح بخطاف التشخيص `screen_debug` بالاسم الكامل (MainActivity.kt:157-170، DEBUG فقط).
+  # السطر في القايمة بيبدأ بـ`screen:` — من غيره التطبيق يفتح RouteMissingScreen ويطلع «عيب» كاذب.
+  case "$route" in
+    screen:*) adb shell am start -n "$ACT" --es screen_debug "${route#screen:}" --ez no_tick true </dev/null >/dev/null 2>&1 ;;
+    *)        adb shell am start -n "$ACT" --es route "$route" --ez no_tick true </dev/null >/dev/null 2>&1 ;;
+  esac
   sleep "$WAIT"
   adb exec-out screencap -p > "$SHOTS/$safe.png" 2>/dev/null
 
