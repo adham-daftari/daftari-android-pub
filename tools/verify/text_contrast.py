@@ -204,6 +204,7 @@ def measure(img, b):
 
 
 NOINK = ('noink',)
+NONUNIFORM = ('nonuniform',)
 
 
 def _decide(counts, total):
@@ -211,6 +212,14 @@ def _decide(counts, total):
         return None
     items = sorted(counts.values(), key=lambda v: -v[0])
     bgc = tuple(v // items[0][0] for v in items[0][1])
+    # ٢٥ ديسمبر ٢٠٢٦ — **بوابة «الخلفية ≥ ٢٠٪» بقت تصنيف، مش صمت.** السبب الحقيقي اللي
+    # كانت بتسقط عشانه هو إن السطح مش لون واحد: تدرّج فيه ٦ درجات كل واحدة ~١٥٪. ولما
+    # السطح مش موحّد **مفيش نسبة تباين واحدة أصلاً** — أي رقم بيبقى متوسطًا لحاجة مش
+    # موحّدة، والمتوسط بيبان كأنه قياس (وده اللي طلّع ١٫١٣ لنص تباينه ١٥).
+    if items[0][0] / float(total) < 0.50:
+        big = sum(1 for it in items if it[0] / float(total) >= 0.05)
+        if big >= 3:
+            return NONUNIFORM
     if items[0][0] / float(total) < BG_MIN_SHARE:
         return None
     # الحبر = اللون اللي بيغطي أكتر مساحة غير الخلفية (النص نفسه)، **مش الأبعد لونًا**.
@@ -253,6 +262,17 @@ def _decide(counts, total):
     snap = _snap(inkc, bgc)
     if snap:
         inkc = snap[3]
+    # ٢٥ ديسمبر ٢٠٢٦ — **لما السطح اللي ورا النص مش لون واحد، مفيش «نسبة تباين» أصلاً.**
+    # أي رقم بيطلع ساعتها بيبقى متوسطًا لحاجة مش موحّدة، والمتوسط بيبان كأنه قياس — وده
+    # اللي طلّع ١٫١٣ لنص تباينه ١٥. الأداة بترفض تجاوب: تصنيف بالاسم والحدود.
+    # السطح = كل لون بعيد عن الحبر بـ ٤٥ أو أكتر (يعني مش الحبر نفسه).
+    surfaces = [(cnt, tuple(v // cnt for v in ssum)) for cnt, ssum, lo, hi in items
+                if sum(abs((v // cnt) - inkc[i]) for i, v in enumerate(ssum)) >= 45]
+    if len(surfaces) >= 2:
+        a, b = surfaces[0], surfaces[1]
+        if (a[0] / float(total) >= 0.10 and b[0] / float(total) >= 0.10
+                and sum(abs(a[1][i] - b[1][i]) for i in range(3)) >= 30):
+            return NONUNIFORM
     return ratio(inkc, bgc), bgc, inkc, total
 
 
@@ -268,6 +288,7 @@ def scan(xml_path, png_path):
     skipped = 0
     unmeasured = []
     noink = []
+    nonuniform = []
     for n in root.iter():
         if (n.get('package') or '') not in ('', 'com.daftari.app'):
             continue
@@ -289,6 +310,10 @@ def scan(xml_path, png_path):
             skipped += 1
             continue
         m = measure(img, b)
+        if m == NONUNIFORM:
+            # السطح مش لون واحد: مفيش نسبة تباين واحدة تتقال. تصنيف، ومعدود بالاسم.
+            nonuniform.append((t[:40], b))
+            continue
         if m == NOINK:
             # نص في الشجرة ومش مرسوم في لقطته: الصندوق لون واحد، مفيش حدّ حرف واحد.
             noink.append((t[:40], b))
@@ -310,6 +335,9 @@ def scan(xml_path, png_path):
     if unmeasured:
         for t, b in unmeasured:
             print('  TEXT_CONTRAST_UNMEASURED %s bounds=%s' % (t, b))
+    if nonuniform:
+        for t, b in nonuniform:
+            print('  TEXT_CONTRAST_NON_UNIFORM_SURFACE %s bounds=%s' % (t, b))
     if noink:
         for t, b in noink:
             print('  TEXT_CONTRAST_NO_INK %s bounds=%s' % (t, b))
@@ -318,6 +346,7 @@ def scan(xml_path, png_path):
             out.append((t, 0.0, MIN_RATIO, ('—', '—', '—'), ('—', '—', '—'), b))
     scan.unmeasured = getattr(scan, 'unmeasured', 0) + len(unmeasured)
     scan.noink = getattr(scan, 'noink', 0) + len(noink)
+    scan.nonuniform = getattr(scan, 'nonuniform', 0) + len(nonuniform)
     return out
 
 
