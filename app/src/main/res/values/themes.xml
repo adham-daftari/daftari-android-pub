@@ -41,7 +41,10 @@
         <item name="colorSurface">@color/c_card</item>
         <item name="colorOnSurface">@color/c_ink</item>
         <item name="android:colorBackground">@color/c_card</item>
-        <item name="colorPrimary">@color/c_gold</item>
+        <!-- ٢٤ ديسمبر ٢٠٢٦ — **`colorPrimary` هنا هو لون نص أزرار الحوار** في
+             MaterialComponents، مش لون زينة. كان `c_gold` (#C9A227) على كارت فاتح =
+             ٢٫٤٢:١ (مقيس بالبكسل). بقى `c_gold_ink` (٦٫٣٥:١). -->
+        <item name="colorPrimary">@color/c_gold_ink</item>
         <item name="colorOnPrimary">@color/c_cream</item>
         <item name="colorSecondary">@color/c_gold</item>
         <item name="colorOnSecondary">@color/c_ink</item>
@@ -72,10 +75,12 @@
 
     <style name="Widget.Daftari.DialogButton.Positive" parent="Widget.Daftari.DialogButton">
         <!-- ٢٤ ديسمبر ٢٠٢٦ — المراجع البصري قاس الزر ده على `PrayerFragment` («افتح الإعدادات»):
-             #C9A227 على #FFFFFF = ٢٫٤٢:١. السبب إن `android:textColor` **بيخسر** قدام
-             `textColor` (بدون android) اللي بييجي من MaterialComponents، فالزر كان بيرجع
-             لون التمييز. السطرين مع بعض عشان أي واحد فيهم يكسب، والاتنين مقروءين. -->
-        <item name="textColor">@color/c_gold_ink</item>
+             #C9A227 على #FFFFFF = ٢٫٤٢:١. و`android:textColor` لوحده **بيخسر** قدام لون
+             التمييز اللي MaterialComponents بيحسبه من `colorPrimary`، فالثيم تحت بقى
+             `colorPrimary` = `c_gold_ink`.
+             **ومحاولة أولى فشلت واتصلحت:** كتبت `<item name="textColor">` بدون `android:`
+             — وده **مش attr في النظام**، فوقف البناء كله بـAAPT (`attr/textColor not found`).
+             الصح: `android:textColor` + `colorPrimary`، والاتنين موجودين. -->
         <item name="android:textColor">@color/c_gold_ink</item>
         <item name="android:textStyle">bold</item>
     </style>
