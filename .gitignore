@@ -11,3 +11,7 @@ keystore/
 *.keystore
 signing.properties
 local.properties
+
+# ٢٤ ديسمبر ٢٠٢٦ — البايت كود المترجم مش كود: بيتغيّر مع كل تشغيل وبيلوّث الفرق.
+__pycache__/
+*.pyc
