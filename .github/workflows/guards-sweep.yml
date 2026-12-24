@@ -30,6 +30,7 @@ on:
 # | audit_library.py --chars-guard | مجموع حروف كل متن ≥ خط الأساس (تسامح ٠٫١٪) | `daftari-data/library/baseline_chars.json` (من ملفات شاميلا المعتمدة) |
 # | audit_library.py | صفر سجل وسخ/لاتيني/FFFD/JSON فاسد/قصير في كل متن | `tools/verify/audit_library.py` نفسه (القواعد موثّقة فيه) — مفيش رقم مكتوب بالإيد |
 # | check_catalog_files.py | كل كتاب في الكتالوج له ملف متن · كل تصنيف له كتب | `library2/catalog.json` + `library/books/` نفسها (صفر قيمة مكتوبة بالإيد) |
+# | mutoon_to_corpus.py --check | كل ملف `library/books/mutoon-*.jsonl` مطابق لـ`mutoon.csv` بايت ببايت | `mutoon.csv` هو المصدر الوحيد — الملفات **مُخرَج مولَّد** بيتكتب من الأول، مش نسخة تانية |
 # ⛔ **قاعدة الرفع (الوالد، ٦:٤٨ص ٢٢ ديسمبر ٢٠٢٦): مفيش push وجولة لقطات pending أو شغالة.**
 # السبب مقيس: مجموعة `emulator-5554` بتسمح بجولة واحدة pending، والجولة الجديدة **بتلغي
 # الـpending القديمة**. ليلة ٢٢ ديسمبر رفعت `9d49d28` وجولة `Tadabbur shot 50973783407`
@@ -162,6 +163,21 @@ jobs:
           python3 tools/verify/check_catalog_files.py --selftest
           python3 tools/verify/check_catalog_files.py
           echo "CATALOG_FILES_GATE=OK"
+
+      # ٢٤ ديسمبر ٢٠٢٦ — الستة متون (تحفة · الطحاوية · الواسطية · نخبة · الغاية · منهاج)
+      # اتسجلوا في الكتالوج بـ`kind: matn` و`sharh_status: sharh_missing`، والحارس
+      # (`check_catalog_files.py`) بيشترط لكل كتاب ملف متن. الملفات دي **مولَّدة** من
+      # `mutoon.csv` بسكربت `mutoon_to_corpus.py` — والسكربت في ريبو المحتوى وبيوصل هنا
+      # جوّه `assets/`. البوابة دي بتفشل لو حد عدّل الملفات بإيده أو نسي يعيد التوليد بعد
+      # دفعة جديدة من المتون: المصدر واحد والمخرج بيتمسح ويتولد تاني.
+      - name: Mutoon corpus sync (mutoon.csv → library/books)
+        run: |
+          set -e
+          python3 app/src/main/assets/tools/mutoon_to_corpus.py --selftest
+          python3 app/src/main/assets/tools/mutoon_to_corpus.py --check \
+            --csv app/src/main/assets/mutoon.csv \
+            --books app/src/main/assets/library/books
+          echo "MUTOON_CORPUS_GATE=OK"
 
       # ٢٣ ديسمبر ٢٠٢٦ — **«٢٤/٢٤ بيرسموا متن» مش دليل نضافة.** عشرين ملف متن دخلوا
       # المكتبة وفيهم `ms####` و`@QB@` و`PageV01P213` وHTML في كل سجل، والجولة عدّت
