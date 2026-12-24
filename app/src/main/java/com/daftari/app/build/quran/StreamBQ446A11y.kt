@@ -21,7 +21,12 @@ object Qa446A11y {
 
     /** «آية ٢ من سورة الطلاق. ومَن يتّقِ الله…» — الرقم والإعداد على حسب [arabicDigits]. */
     fun label(sura: String, ayah: Int, text: String, arabicDigits: Boolean): String {
-        val num = if (arabicDigits) digits(ayah) else ayah.toString()
+        // ٢٤ ديسمبر ٢٠٢٦ — **الرقم هنا بيتقال للقارئ بلغة القارئ.** التطبيق بيقرا الأرقام
+        // بصوت عربي فونيمى، والأرقام العربية-الهندية (٢) بتتقري «اثنين» في السياق ده صح،
+        // لكن الوصف الصوتي بيتولد من النص، والترجمة الصوتية بتاعة النظام بتقرا «٢» غلط في
+        // جملة عربية. القرار: **رقم الآية في الوصف الصوتي لاتيني دايمًا**، مش تابع لإعداد
+        // عرض الأرقام — الإعداد ده للشاشة، والوصف الصوتي مش شاشة.
+        val num = ayah.toString()
         val body = if (text.length > TEXT_LIMIT) text.substring(0, TEXT_LIMIT) + "…" else text
         return "آية " + num + " من سورة " + sura + ". " + body
     }

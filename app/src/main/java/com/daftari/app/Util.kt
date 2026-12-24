@@ -37,7 +37,11 @@ object U {
      * والتحويل بيحصل وقت العرض عن طريق [digits] — قاعدة `latin_digits_allowed.txt`.
      */
     @Volatile
-    var arabicMode: Boolean = false
+    // ٢٤ ديسمبر ٢٠٢٦ — **`val` مش `var`.** الفحص على الشجرة كلها: صفر إسناد لـ`arabicMode`
+    // (ولا حتى `= false`). كانت `var` باب مفتوح لأي حد يكتب `arabicMode = true` بكرة
+    // فيقلب أرقام التطبيق كله من غير ما حد ياخد باله — والقرار إن التطبيق لاتيني
+    // (٢٠٢٦-١٢-١٣) والتوجل نفسه اتشال (`SettingsScreen.kt:120` · `Prefs.kt:74`).
+    val arabicMode: Boolean = false
 
     /** ITM-0057: تصحيح المستخدم للتاريخ الهجري بالأيام (−٢..+٢)، بيتحدّث من `Prefs.hijriOffset`. */
     @Volatile
