@@ -167,7 +167,10 @@ mods2 = {
     "StreamBQ515Zakat.kt": ["fun fitr(", "fun fitrTotal(", "fun money("],
     "StreamBQ082Series.kt": ["fun days(", "fun series(", "fun total(", "fun previous(", "fun delta("],
     "StreamBQ436Plan.kt": ["fun steps(", "fun totalMs(", "fun clock("],
-    "StreamBQ446A11y.kt": ["fun digits(", "fun label(", "fun gesture("],
+    # ٢٤ ديسمبر ٢٠٢٦ — `fun digits(` اتشال بقرار صاحب المشروع: دالة بتولّد أرقام هندية
+    # ومش بتتنادى = فخ. الحارس بقى بيتأكد من العقد الجديد: الوصف والإيماءة موجودين،
+    # ومفيش مولّد أرقام هندية في الملف (بيتقاس في B8b).
+    "StreamBQ446A11y.kt": ["fun label(", "fun gesture("],
     "StreamBQ032Mask.kt": ["fun masked(", "fun wordCount("],
 }
 missing2 = []
@@ -180,6 +183,17 @@ for name, fns in mods2.items():
         if fn not in s:
             missing2.append(name + " بلا " + fn.strip())
 check("B8", not missing2, "وحدات الدفعة التانية " + str(missing2))
+
+# B8b — ٢٤ ديسمبر ٢٠٢٦: **مفيش مولّد أرقام هندية في ملف الوصف.** القاعدة 1234 في
+# التطبيق كله، والاستثناء الوحيد أرقام الآيات بعلامة U+06DD. الدالة اللي كانت بتولّد
+# الهندي اتشالت، والحارس ده بيمنع رجوعها بأي اسم.
+import os as _os
+_a11y = _os.path.join(ROOT, 'app/src/main/java/com/daftari/app/build/quran/StreamBQ446A11y.kt')
+_a11y_src = open(_a11y, encoding='utf-8').read() if _os.path.isfile(_a11y) else ''
+_a11y_code = re.sub(r'/\*.*?\*/', ' ', _a11y_src, flags=re.S)
+_a11y_code = '\n'.join(l.split('//')[0] for l in _a11y_code.splitlines())
+check("B8b", ('\u0660' not in _a11y_code) and ('٠' not in _a11y_code),
+      "مولّد أرقام هندية رجع في StreamBQ446A11y")
 
 b9 = []
 s515 = read(QURAN / "QuranItmBatch3.kt")
