@@ -1,0 +1,16 @@
+VERDICT LibBook:aqida-tahawiyya ok TEXTS=[متن العقيدة الطحاوية | فهرس | 40 / 117 | هذا ذكر بيان عقيدة أهل السنة والجماعة على مذهب فقهاء الملة أبي حنيفة النعمان بن ثابت الكوفي وأبي يوسف يعقوب بن إبراهيم الأنصاري وأبي عبد الله محمد بن الحسن الشيباني رضوان الله عليهم أجمعين وما يَعْتَقِدُونَ مِنْ أُصُولِ الدِّينِ وَيَدِينُونَ بِهِ رَبَّ العالمين (1) | الشرح | مفتاح الألوان | عنوان | آية | حديث | اسم النبي ﷺ]
+VERDICT Sys102 ok TEXTS=[أشكال الرئيسية | معاينة — الشكل الحالي ثابت | ▦ | هادئ | 5:09 الفجر | · آية اليوم | · وردك | · المهام | غني | 5:09 الفجر · بعد 42 دقيقة]
+COVERAGE routes=1 ok=1 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=3 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=2 LAYOUT_FILES=0
+TAB_ACTIVE checked=2 gold=0 lapis=0 other=0 skipped=2
+HINDI_DIGITS hits=0
+TAB_IDENTITY screens=3 mapped=18 violations=0
+TAB_IDENTITY_GATE=OK
+TEXT_CONTRAST_SKIPPED_TIGHT=5 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST_SKIPPED_TIGHT=7 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST screens=2 measured=2 violations=0
+TAB_OVERLAP screens=3 measured=3 blind=0 violations=2
+  TAB_OVERLAP_UNDER_BAR Sys102                     مسجد                               node_y=2015..2043 bar_top=2043
+  TAB_OVERLAP_UNDER_BAR Sys102                     خلفية كحلية وآية بخط المصحف في الر node_y=2018..2043 bar_top=2043
+TAB_OVERLAP_GATE=FAILED
