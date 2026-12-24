@@ -17,6 +17,10 @@
   • `link_url` فاضي مع `render: true` = فشل (مصدر بيتعرض بلا رابط).
   • **`render != false` و`status_ar` فاضي = فشل** — السطر ده **بيتعرض للمستخدم** بلا حالة،
     وده مش «حالة ناقصة»: ده سطر بيوعد بحاجة مش مقولة. اللي مش جاهز يا `معلّق` يا `render:false`.
+  • **كتاب في `library2/catalog.json` بلا سطر بنفس الـ`id` = فشل** (٢٤ ديسمبر ٢٠٢٦).
+    كان ٣٧ من ٥٧ كتاب بلا سطر — منهم البخاري وفتح الباري وشرح النووي والمغني — وشاشة
+    المصادر مش بتقول عنهم حاجة. **التغطية بالـ`id` مش بالاسم في `what_ar`**: التسامح ده
+    هو اللي خلّى ١٤ كتاب يختفوا جوه سطر مجموعة واحد.
 
 **القاعدة اللي الحارس بيحققها: الملف مش بيدّعي أكتر من اللي فيه.**
 مش بيثبت إن الرخصة صح — بيثبت إن السجل **مش بيكدب على نفسه**. الباقي للمدقق.
@@ -30,9 +34,10 @@ import sys
 import tempfile
 
 DEFAULT = 'app/src/main/assets/credits.json'
+CATALOG = 'app/src/main/assets/library2/catalog.json'
 
 
-def check(path, warn_only=False):
+def check(path, warn_only=False, catalog=None):
     if not os.path.isfile(path):
         print('CREDITS_GUARD SKIP — مفيش %s (بيتشحن من ريبو المحتوى)' % path)
         return 0
@@ -67,17 +72,38 @@ def check(path, warn_only=False):
         print('  CREDITS_NO_LINK id=%s' % sid)
     for sid in shown_no_status:
         print('  CREDITS_SHOWN_WITHOUT_STATUS id=%s' % sid)
-    bad = len(no_status) + len(confirmed_blank) + len(no_link)
+    # ٢٤ ديسمبر ٢٠٢٦ — القاعدة الخامسة: كل كتاب في الكتالوج له سطر بنفس الـ`id`.
+    missing_books = []
+    if catalog and os.path.isfile(catalog):
+        try:
+            cat = json.load(open(catalog, encoding='utf-8'))
+            books = cat.get('books') or {}
+            keys = list(books.keys()) if isinstance(books, dict) else [b.get('id') for b in books]
+            have = {e.get('id') for e in sources}
+            missing_books = [b for b in keys if b and b not in have]
+        except Exception as e:
+            print('CREDITS_GUARD FAIL — الكتالوج مش مقروء: %s' % e)
+            return 1
+        print('CREDITS_GUARD catalog books=%d covered=%d missing=%d'
+              % (len(keys), len(keys) - len(missing_books), len(missing_books)))
+        for b in missing_books:
+            print('  CREDITS_BOOK_WITHOUT_ROW id=%s' % b)
+    elif catalog:
+        print('CREDITS_GUARD SKIP — مفيش كتالوج على %s' % catalog)
+
+    bad = len(no_status) + len(confirmed_blank) + len(no_link) + len(missing_books)
     if bad:
         # ٢٤ ديسمبر ٢٠٢٦ — الوضع الافتراضي **بوابة** (فشل). `--warn-only` للـpreflight
         # المحلي بس، لأن الملف بيتشحن من ريبو المحتوى و٣٦ عيب محتوى مش هيتصلحوا في كوميت
         # كود. البوابة الحقيقية مكانها الـCI بعد ما المحتوى يتصلح — مش تتحول لتحذير دائم.
         print('CREDITS_GUARD %s — %d عيب: %d بلا حالة (منهم %d بيتعرضوا) · '
-              '%d مؤكد بلا نص · %d بلا رابط'
+              '%d مؤكد بلا نص · %d بلا رابط · %d كتاب بلا سطر'
               % ('WARN' if warn_only else 'FAIL', bad, len(no_status),
-                 len(shown_no_status), len(confirmed_blank), len(no_link)))
+                 len(shown_no_status), len(confirmed_blank), len(no_link),
+                 len(missing_books)))
         return 0 if warn_only else 1
-    print('CREDITS_GUARD OK — كل مصدر له حالة، وكل «مؤكد» له نص، وكل معروض له رابط')
+    print('CREDITS_GUARD OK — كل مصدر له حالة، وكل «مؤكد» له نص، وكل معروض له رابط، '
+          'وكل كتاب في الكتالوج له سطر')
     return 0
 
 
@@ -101,13 +127,19 @@ def selftest():
                                             'render': False}])
     no_link = write('nolink.json', [{'id': 'e', 'status_ar': 'مؤكد', 'licence_text': 'نص',
                                      'render': True}])
-    for label, path, want in (
-            ('أخضر: مصدر مكتمل', ok, 0),
-            ('أخضر: معلّق بلا نص', pending, 0),
-            ('أحمر: بلا حالة', no_status, 1),
-            ('أحمر: مؤكد بلا نص', confirmed_blank, 1),
-            ('أحمر: معروض بلا رابط', no_link, 1)):
-        got = 0 if check(path) == 0 else 1
+    cat_full = os.path.join(d, 'cat2.json')
+    json.dump({'books': {'a': {}, 'z': {}}}, open(cat_full, 'w', encoding='utf-8'))
+    cat_empty = os.path.join(d, 'cat0.json')
+    json.dump({'books': {}}, open(cat_empty, 'w', encoding='utf-8'))
+    for label, path, want, cat in (
+            ('أخضر: مصدر مكتمل', ok, 0, None),
+            ('أخضر: معلّق بلا نص', pending, 0, None),
+            ('أحمر: بلا حالة', no_status, 1, None),
+            ('أحمر: مؤكد بلا نص', confirmed_blank, 1, None),
+            ('أحمر: معروض بلا رابط', no_link, 1, None),
+            ('أحمر: كتاب في الكتالوج بلا سطر', ok, 1, cat_full),
+            ('أخضر: كتالوج فاضي', ok, 0, cat_empty)):
+        got = 0 if check(path, catalog=cat) == 0 else 1
         mark = 'OK' if got == want else 'WRONG'
         print('SELFTEST %s — %s (متوقع %s · طلع %s)'
               % (mark, label, 'أخضر' if want == 0 else 'أحمر', 'أخضر' if got == 0 else 'أحمر'))
@@ -116,7 +148,7 @@ def selftest():
         print('SELFTEST FAIL')
         return 1
     print('SELFTEST OK — %d حالة' % len(cases))
-    print('SELFTEST_EXPECTED_RED=3')
+    print('SELFTEST_EXPECTED_RED=4')
     return 0
 
 
@@ -125,8 +157,9 @@ def main(argv):
     ap.add_argument('--file', default=DEFAULT)
     ap.add_argument('--selftest', action='store_true')
     ap.add_argument('--warn-only', action='store_true')
+    ap.add_argument('--catalog', default=CATALOG)
     a = ap.parse_args(argv)
-    return selftest() if a.selftest else check(a.file, a.warn_only)
+    return selftest() if a.selftest else check(a.file, a.warn_only, a.catalog)
 
 
 if __name__ == '__main__':
