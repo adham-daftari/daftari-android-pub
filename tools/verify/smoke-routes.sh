@@ -265,6 +265,13 @@ echo "ROUTES_DIALOG_COVERED=$dialog_covered_n"
 echo "ROUTES_SHOT_FAILED=$shot_failed_n"
 echo "ROUTES_WITH_ERROR=$err_n"
 echo "REPORT=$CSV"
+# ٢٤ ديسمبر ٢٠٢٦ — **جولة صفر مسار مش جولة ناجحة.** لو قايمة المسارات فاضية أو الملف
+# مش موجود، كل العدادات بتطلع صفر والحكم `exit 0`. الأداة اللي بتقول «تمام» وهي ما
+# قاستش ولا مسار بتطمّن على حاجة مش موجودة — نفس عيب `PIL` الغايبة في `route_verdict`.
+if [ "${total:-0}" -lt 1 ]; then
+  echo "NO_ROUTES=1 — الجولة ما لقتش ولا مسار تقيسه (القايمة فاضية أو مش موجودة)."
+  exit 1
+fi
 [ "$fatal_n" -eq 0 ] || exit 1
 # مقياس ما اتمّش على مسار = مجهول، والجولة بتفشل: رقم مجهول أنفع من صفر واثق.
 if [ "$same_unknown_n" -gt 0 ] || [ "$mem_unknown_n" -gt 0 ] \
