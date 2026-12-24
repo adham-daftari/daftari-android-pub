@@ -116,12 +116,35 @@ def check(assets):
     for name in catless:
         print(f'EMPTY_CATEGORY name={name}')
 
-    bad = len(missing) + len(empty) + len(catless)
+    # ٢٤ ديسمبر ٢٠٢٦ — **الاتجاه التاني: كتاب في الفهرس مالوش مدخل في الكتالوج.**
+    # المقيس على الحزمة المشحونة: ٥٣ كتاب في الكتالوج، ٤٥ منهم بس مربوطين بتصنيف،
+    # و٨ متون معرّفها في الفهرس (`mutoon-aqida-tahawiyya`) مش معرّفها في الكتالوج
+    # (`aqida-tahawiyya`). الكتاب يتلاقى في البحث وما يتلاقاش في الرفّ.
+    # المدخل «كل الكتب» (`BooksListScreen.makeAll`) بيحل الوصول، والحارس ده بيمنع
+    # الحالة الأوسخ: كتاب في الفهرس بلا مدخل كتالوج = بلا مؤلف وبلا رخصة وبلا مصدر.
+    covered = set()
+    for bid, entry in books.items():
+        entry = entry or {}
+        covered.add(bid)
+        for k in ('file', '_file'):
+            if entry.get(k):
+                covered.add(_stem(entry[k]))
+    orphans = []
+    for path in sorted(glob.glob(os.path.join(books_dir, '*.jsonl'))):
+        st = _stem(path)
+        if st not in covered:
+            orphans.append(st)
+    for st in orphans:
+        print(f'INDEX_BOOK_WITHOUT_CATALOG book={st}')
+
+    bad = len(missing) + len(empty) + len(catless) + len(orphans)
     if bad:
         print(f'CATALOG_GUARD FAIL — {bad} عيب: {len(missing)} كتاب بلا ملف · '
-              f'{len(empty)} ملف بلا متن · {len(catless)} تصنيف بلا كتب')
+              f'{len(empty)} ملف بلا متن · {len(catless)} تصنيف بلا كتب · '
+              f'{len(orphans)} كتاب في الفهرس بلا مدخل كتالوج')
         return 1
-    print('CATALOG_GUARD OK — كل كتاب في الكتالوج له متن، وكل تصنيف له كتب')
+    print(f'CATALOG_GUARD OK — كل كتاب في الكتالوج له متن، وكل تصنيف له كتب، '
+          f'وكل كتاب في الفهرس له مدخل كتالوج ({len(covered)} معرّف مغطّى)')
     return 0
 
 
@@ -150,6 +173,11 @@ def selftest():
         ('أحمر: الكتالوج بيشاور على ملف مش موجود', red_cat, {}, 1),
         ('أحمر: الملف موجود بس كله رأس بلا متن', red_cat, head_only, 1),
         ('أحمر: تصنيف بلا كتب', empty_cat, good_file, 1),
+        # ٢٤ ديسمبر ٢٠٢٦ — الحالة اللي الحارس ده اتضاف عشانها: كتاب في الفهرس
+        # (ملف jsonl) مالوش مدخل في الكتالوج، فبيتلاقى في البحث وما يتلاقاش في الرفّ.
+        ('أحمر: كتاب في الفهرس بلا مدخل كتالوج', ok_cat,
+         {'b1.001.jsonl': [{'book': 'رأس'}, {'text': 'بسم الله'}],
+          'orphan.001.jsonl': [{'book': 'رأس'}, {'text': 'بسم الله'}]}, 1),
     ]
     bad = 0
     for label, cat, files, want in cases:

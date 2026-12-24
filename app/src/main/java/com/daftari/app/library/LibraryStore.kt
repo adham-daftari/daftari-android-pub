@@ -403,6 +403,24 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
             "SELECT book_title FROM records WHERE book_id = ? AND book_title <> '' LIMIT 1",
             arrayOf(bookId)).use { c -> if (c.moveToFirst()) c.getString(0) else "" }
 
+    /**
+     * ٢٤ ديسمبر ٢٠٢٦ — **قايمة كل الكتب المفهرسة**، بمعرّف الفهرس مش بمعرّف الكتالوج.
+     *
+     * ليه: ٨ كتب في الكتالوج معرّفها (`aqida-tahawiyya`) مش هو معرّفها في الفهرس
+     * (`mutoon-aqida-tahawiyya`)، و٨ كتب في الكتالوج مش مربوطة بأي تصنيف. النتيجة
+     * إن الكتاب يتلاقى في البحث وما يتلاقاش في الرفّ. القايمة دي بتقرا الفهرس نفسه،
+     * فأي كتاب مفهرس بيظهر — مفيش كتاب «موجود ومش موجود» في نفس الوقت.
+     */
+    fun indexedBooks(): List<Triple<String, String, Int>> = try {
+        readableDatabase.rawQuery(
+            "SELECT book_id, MIN(book_title), COUNT(*) FROM records GROUP BY book_id ORDER BY book_id",
+            null).use { c ->
+            val out = ArrayList<Triple<String, String, Int>>()
+            while (c.moveToNext()) out.add(Triple(c.getString(0), c.getString(1) ?: "", c.getInt(2)))
+            out
+        }
+    } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); emptyList() }
+
     fun bookRecordCount(bookId: String): Int =
         readableDatabase.rawQuery("SELECT COUNT(*) FROM records WHERE book_id = ?", arrayOf(bookId)).use { c ->
             if (c.moveToFirst()) c.getInt(0) else 0

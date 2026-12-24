@@ -25,6 +25,7 @@ import com.daftari.app.R
 class BooksListScreen : Fragment() {
 
     private var category = ""
+    private var all = false
 
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
         val ctx = requireContext()
@@ -33,6 +34,7 @@ class BooksListScreen : Fragment() {
         // بيتقطّع في `adb shell`، والشاشة كانت بتطلع «مش لاقيين القسم ده» فالفحص يقول
         // إن القارئ مكسور وهو بيقيس شاشة خطأ. الرقم ASCII ومقروء من الكتالوج نفسه.
         val categoryN = arguments?.getInt("category_n") ?: 0
+        all = arguments?.getBoolean("all") ?: false
         val col = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(resources.getColor(R.color.cream, null))
@@ -45,7 +47,7 @@ class BooksListScreen : Fragment() {
                    else cat?.categories?.firstOrNull { it.name == category }
         if (category.isBlank() && mine != null) category = mine.name
         col.addView(TextView(ctx).apply {
-            text = if (category.isNotBlank()) category else "تصنيف " + categoryN
+            text = if (all) ALL_BOOKS else if (category.isNotBlank()) category else "تصنيف " + categoryN
             textSize = 18f
             setTextColor(resources.getColor(R.color.heading, null))
             try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {}
@@ -54,6 +56,38 @@ class BooksListScreen : Fragment() {
         })
         val books = cat?.books?.filter { mine?.bookIds?.contains(it.id) == true }.orEmpty()
         val store = try { LibraryBoot.open(ctx) } catch (e: Throwable) { CrashGuard.log(e); null }
+
+        // ٢٤ ديسمبر ٢٠٢٦ — **«كل الكتب»: الرفّ بيوصل لكل كتاب في الفهرس.**
+        // القراءة من الفهرس نفسه (`indexedBooks`) مش من الكتالوج، فمفيش كتاب يتلاقى
+        // في البحث وما يتلاقاش في التصنيفات. لو الفهرس لسه بيتبني، الشاشة تقول كده
+        // بدل ما تطلع فاضية.
+        if (all) {
+            val indexed = try { store?.indexedBooks().orEmpty() } catch (e: Throwable) { CrashGuard.log(e); emptyList() }
+            if (indexed.isEmpty()) {
+                col.addView(TextView(ctx).apply {
+                    text = "الفهرس لسه بيتجهّز، وكل الكتب هتظهر هنا أول ما يخلص."
+                    textSize = 14f; setTextColor(resources.getColor(R.color.muted, null))
+                    setPadding(0, dp(6), 0, 0)
+                    layoutDirection = View.LAYOUT_DIRECTION_RTL
+                })
+            } else {
+                col.addView(TextView(ctx).apply {
+                    text = LibraryCatalog.shelfLine(indexed.size)
+                    textSize = 12f; setTextColor(resources.getColor(R.color.muted, null))
+                    setPadding(0, 0, 0, dp(8))
+                    layoutDirection = View.LAYOUT_DIRECTION_RTL
+                })
+                for ((bid, ttl, recs) in indexed) {
+                    val name = if (ttl.isBlank()) bid else ttl
+                    col.addView(row(name, recs.toString() + " سجل", cover = BookCovers.forLibrary(bid, bid), onClick = {
+                        parentFragmentManager.beginTransaction()
+                            .replace(R.id.container, BookReaderFragment.make(bid, name))
+                            .addToBackStack(null).commitAllowingStateLoss()
+                    }))
+                }
+            }
+            return ScrollView(ctx).apply { isFillViewport = true; addView(col) }
+        }
 
         // علامات الساعة كانت الشاشة الوحيدة اللي كارت التصنيف بيفتحها. بتفضل موجودة،
         // بس كصف جوّه القايمة — مش بديل عن الكتب.
@@ -134,6 +168,13 @@ class BooksListScreen : Fragment() {
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     companion object {
+        /** ٢٤ ديسمبر ٢٠٢٦ — مدخل «كل الكتب»: الفهرس كله، من غير كتالوج. */
+        const val ALL_BOOKS = "كل الكتب"
+
+        fun makeAll(): BooksListScreen = BooksListScreen().apply {
+            arguments = Bundle().apply { putBoolean("all", true) }
+        }
+
         fun make(category: String): BooksListScreen = BooksListScreen().apply {
             arguments = Bundle().apply { putString("category", category) }
         }

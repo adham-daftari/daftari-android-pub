@@ -178,6 +178,52 @@ class LibraryCatsScreen : Fragment() {
             }
             col.addView(card)
         }
+
+        // ٢٤ ديسمبر ٢٠٢٦ — **«كل الكتب» آخر التصنيفات: المدخل اللي يضمن مفيش كتاب ضايع.**
+        // المقيس على الحزمة المشحونة: ٥٣ كتاب في الكتالوج، ٤٥ منهم بس مربوطين بتصنيف،
+        // و٨ متون معرّفها في الفهرس (`mutoon-aqida-tahawiyya`) مش معرّفها في الكتالوج
+        // (`aqida-tahawiyya`). الكتاب كان يتلاقى في البحث وما يتلاقاش في الرفّ.
+        // المدخل ده بيقرا الفهرس نفسه، فمستحيل كتاب مفهرس يفضل برّه.
+        val indexedCount = try { LibraryBoot.open(ctx)?.indexedBooks()?.size ?: 0 } catch (e: Throwable) { CrashGuard.log(e); 0 }
+        val allCard = Ui.card(ctx)
+        allCard.contentDescription = BooksListScreen.ALL_BOOKS
+        val allHead = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        allHead.addView(ChevronLeft(ctx, ctx.resources.getColor(R.color.gold, null), 16).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(16), dp(16)).apply { marginStart = dp(6) }
+        })
+        allHead.addView(TextView(ctx).apply {
+            text = BooksListScreen.ALL_BOOKS
+            textSize = 15f
+            setTextColor(ctx.resources.getColor(R.color.heading, null))
+            gravity = Gravity.RIGHT
+            layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+        })
+        allCard.addView(allHead)
+        allCard.addView(TextView(ctx).apply {
+            text = "الفهرس كله — بما فيه الكتب اللي مش مربوطة بتصنيف"
+            textSize = 11f
+            gravity = Gravity.RIGHT
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            setTextColor(ctx.resources.getColor(R.color.muted, null))
+            setPadding(0, dp(2), 0, 0)
+        })
+        allCard.addView(TextView(ctx).apply {
+            text = if (indexedCount > 0) LibraryCatalog.shelfLine(indexedCount) else "الفهرس لسه بيتجهّز"
+            textSize = 11f
+            gravity = Gravity.RIGHT
+            setTextColor(ctx.resources.getColor(R.color.muted, null))
+            setPadding(0, dp(4), 0, 0)
+        })
+        allCard.isClickable = true
+        allCard.setOnClickListener {
+            try {
+                parentFragmentManager.beginTransaction()
+                    .replace(com.daftari.app.R.id.container, BooksListScreen.makeAll())
+                    .addToBackStack(null).commitAllowingStateLoss()
+            } catch (e: Throwable) { CrashGuard.log(e) }
+        }
+        col.addView(allCard)
         return ScrollView(ctx).apply { addView(col) }
     }
 
