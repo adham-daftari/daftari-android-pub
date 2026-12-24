@@ -1,0 +1,15 @@
+VERDICT LibBook:fiqh-mumti-buyu ok TEXTS=[الشرح الممتع على زاد المستقنع — البيوع | فهرس | 40 / 1219 | البيوع | كتاب البيعُ&#10;العلماء ﵏ يبدؤون تصانيفهم بالعبادات، ثم بالمعاملات، ثم بالأنكحة، ثم بما يتعلق بالدماء، ثم بالقضاء، فبدؤوا بالعبادات؛ لأنها هي التي خُلق الإنسان من أجلها، وبدؤوا بالصلاة؛ لأنها أهم العبادات، وقدموا الطهارة؛ لأنها من شروطها؛ لأن الطهارة فيها تنزيه ونزاهة.&#10;فالترتيب السليم أن يبدأ أولاً بالتطهر ثم بعد ذلك يبنى عليه، ولهذا من العبارات المعروفة عند العلماء: «التخلية قبل التحلية»، أي: يخلي المكان من الأذى، ثم يحلى بعد ذلك، ثم بعد الصلاة ذكروا الزكاة؛ لأنها آكد أركان الإسلام بعد الصلاة، ثم بالصوم؛ لأنه هو الركن الرابع، ثم بالحج.&#10;ولماذا جعلوا الجهاد في قسم العبادات؟ ولم يجعلوه في كتاب الحدود مثلاً؟&#10;الجواب: لأن كون الجهاد عبادة أظهر من كونه انتقاماً وردعاً، ولهذا جاءت النصوص الكثيرة في فضله وثوابه والحث عليه، فجعلوه من قسم العبادات، ثم بدؤوا في المعاملات بالبيوع وما يتعلق بها، ثم ذكروا النكاح وما يتعلق به؛ لأن الأصل ملء البطن قبل النكاح، فالناس محتاجون للطعام والشراب من حين ما يولدون، ومن أكبر طرق الحصول على ذلك البيع والشراء، ولهذا بدؤوا في المعاملات بالبيوع وما يتعلق بها، فالإنسان إذا شبع | مفتاح الألوان | عنوان | آية | حديث | اسم النبي ﷺ]
+VERDICT Sys26 ok TEXTS=[ترتيب الأقسام | ثابت — مفيش إعادة ترتيب | ▤ | 1. المواقيت والأذان | ثابت | 2. آية وحديث اليوم | ثابت | 3. شريط إنجاز اليوم | ثابت | 4. شبكة الوحدات]
+COVERAGE routes=1 ok=1 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=3 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=2 LAYOUT_FILES=0
+TAB_ACTIVE checked=2 gold=0 lapis=0 other=0 skipped=2
+HINDI_DIGITS hits=0
+TAB_IDENTITY screens=3 mapped=18 violations=0
+TAB_IDENTITY_GATE=OK
+TEXT_CONTRAST_SKIPPED_TIGHT=5 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST_SKIPPED_TIGHT=5 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST screens=2 measured=2 violations=0
+TAB_OVERLAP screens=3 measured=3 blind=0 violations=0
+TAB_OVERLAP_GATE=OK
+TASHKEEL screens=3 violations=0

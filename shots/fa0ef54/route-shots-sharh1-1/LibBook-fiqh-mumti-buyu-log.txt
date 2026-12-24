@@ -1,0 +1,7 @@
+12-24 15:13:41.790  2385  2385 E BODY_NAMES: count=63 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-24 15:13:41.831  2385  2385 I READER_ID: not_indexed bookId=fiqh-mumti-buyu title=الشرح الممتع على زاد المستقنع — البيوع index_built=0 boot=NotStarted
+12-24 15:13:41.831  2385  2385 I READER_TITLE: bookId=fiqh-mumti-buyu title=الشرح الممتع على زاد المستقنع — البيوع total=0
+12-24 15:13:41.831  2385  2385 I READER_DIRECT: bookId=fiqh-mumti-buyu file=fiqh-mumti-buyu.001.jsonl title=الشرح الممتع على زاد المستقنع — البيوع
+12-24 15:13:41.890  2385  2432 I READER_DIRECT_TOTAL: bookId=fiqh-mumti-buyu file=fiqh-mumti-buyu.001.jsonl lines=1219
+12-24 15:13:43.037  2385  2385 I READER_FIRST: bookId=fiqh-mumti-buyu first_text_ms=1205 drawn=27 mode=direct
+12-24 15:13:43.037  2385  2385 I READER_DIRECT_WINDOW: bookId=fiqh-mumti-buyu drawn=27 offset=40
