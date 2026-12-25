@@ -78,11 +78,11 @@ object Ui {
      * والحد الأدنى ٤٫٥ لنص عادي و٣ لنص كبير.
      * الشاشات اللي بتحط خلفيتها الكحلي بنفسها (`HadithIndexScreen` · `Hadith2Screen`)
      * لازم تستعمل الدوال دي، مش الأصلية. المقابل المقاس على الكحلي:
-     * `gold` **٧٫٧٢:١** · `c_muted` **٨٫٦٠:١** · `cream` **١٦٫٥٨:١**.
+     * `gold` **7.72:1** · `c_muted` **٨٫٦٠:١** · `cream` **١٦٫٥٨:١**.
      */
     fun titleOnDark(ctx: Context, t: String) = TextView(ctx).apply {
         text = num(t); textSize = 22f; gravity = Gravity.CENTER
-        setTextColor(ctx.resources.getColor(R.color.c_gold, null)) // gold-on-dark: titleOnDark للشاشات اللي خلفيتها كحلي، ٧٫٧٢:١
+        setTextColor(ctx.resources.getColor(R.color.c_gold, null)) // gold-on-dark: titleOnDark للشاشات اللي خلفيتها كحلي، 7.72:1
         setPadding(0, dp(ctx, 4), 0, dp(ctx, 4))
         try { typeface = ctx.resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {}
     }

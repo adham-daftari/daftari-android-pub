@@ -264,7 +264,7 @@ class MainActivity : AppCompatActivity() {
         covering = true
         val v = TextView(this).apply {
             text = "دفتري مقفل\nاضغط للفتح بقفل جهازك"; textSize = 20f; gravity = android.view.Gravity.CENTER
-            setBackgroundColor(resources.getColor(R.color.navy, null)); setTextColor(resources.getColor(R.color.gold, null)) // gold-on-dark: شاشة القفل خلفيتها كحلي، الذهبي عليها ٧٫٧٢:١
+            setBackgroundColor(resources.getColor(R.color.navy, null)); setTextColor(resources.getColor(R.color.gold, null)) // gold-on-dark: شاشة القفل خلفيتها كحلي، الذهبي عليها 7.72:1
             tag = "lock_cover"; isClickable = true; setOnClickListener { askUnlock() }
         }
         (b.root as? android.view.ViewGroup)?.addView(v, android.view.ViewGroup.LayoutParams(-1, -1))

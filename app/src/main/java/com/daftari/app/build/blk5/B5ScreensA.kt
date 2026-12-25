@@ -243,7 +243,7 @@ object S29 {
                         addView(rowSub(ctx, "$kind · $ayat آية"))
                     })
                     addView(android.widget.TextView(ctx).apply {
-                        // ٢٥ ديسمبر ٢٠٢٦ — الرقم ده على كارت ورقي: الذهبي عليه ٢٫١٥:١، والنص بقى GOLD_INK.
+                        // ٢٥ ديسمبر ٢٠٢٦ — الرقم ده على كارت ورقي: الذهبي عليه 2.15:1، والنص بقى GOLD_INK.
                         text = (i + 1).toString(); textSize = 13f; setTextColor(GOLD_INK); gravity = Gravity.CENTER
                         typeface = cairoBold(ctx)
                         background = roundRect(dp(ctx, 15f).toFloat(), android.graphics.Color.TRANSPARENT, GOLD_55, dp(ctx, 1f))

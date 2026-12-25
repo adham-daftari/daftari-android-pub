@@ -155,7 +155,7 @@ class MushafFragment : Fragment() {
             text = "ⓘ"
             textSize = 17f
             gravity = Gravity.CENTER
-            // ٢٥ ديسمبر ٢٠٢٦ — الأيقونة على صفحة القارئ الورقية: الذهبي ٢٫١٥:١ ⇒ GOLD_INK.
+            // ٢٥ ديسمبر ٢٠٢٦ — الأيقونة على صفحة القارئ الورقية: الذهبي 2.15:1 ⇒ GOLD_INK.
             setTextColor(com.daftari.app.ui.design.DesignTokens.GOLD_INK)
             isClickable = true
             contentDescription = "معلومات الطبعة"
