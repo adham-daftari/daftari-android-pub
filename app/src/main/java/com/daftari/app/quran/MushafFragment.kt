@@ -1380,15 +1380,46 @@ class MushafFragment : Fragment() {
      * «Not yet confirmed» عند QUL = حقوق محفوظة، فماينفعش يتشحن. والمدينة فيه محور عرض
      * `SCLX` (٥٠–٢٠٠) اللي بيسمح للسطر يتمدد لعرض الصفحة بالحرف مش بالمسافات.
      */
-    private fun madinaFace(ctx: android.content.Context): Typeface? = try {
-        ctx.resources.getFont(R.font.digitalkhatt_madina)
-    } catch (e: Throwable) {
-        // احتياطي حقيقي: خط الرواية من الحزمة. سايبه مقروء عشان حارس «محتوى بلا قارئ»
-        // يفضل شايف إن `riwayat/fonts` بيتفتح من الكود — ولأنه فعلاً بيشتغل لو الخط الجديد مش موجود.
-        CrashGuard.log(e)
-        try {
-            Typeface.createFromAsset(ctx.assets, "riwayat/fonts/" + (riwayah?.fontFile ?: "UthmanicHafs-v-3.0.ttf"))
-        } catch (t: Throwable) { CrashGuard.log(t); null }
+    /**
+     * ٢٥ ديسمبر ٢٠٢٦ — **كل رواية بخطها، مش كلهم بخط حفص.**
+     *
+     * اللي كان بيحصل: الدالة كانت بترجّع خط «المدينة» (حفص) **دايمًا**، لأن الملف موجود
+     * في `res/font` فمش بيرمي، والفرع الاحتياطي ما بيوصلش له أبدًا. والنتيجة مقيسة في
+     * لقطة `MushafFragment-riwayah=warsh`: «؟» بعد الكلمات والتشكيل اتزح. وملف المحتوى
+     * نفسه بيقول: «The text uses codepoints only this font is guaranteed to draw …
+     * a general Arabic font will show gaps.» والخطوط الثمانية كلها في `assets/riwayat/fonts`.
+     *
+     * القاعدة: رواية ≠ حفص ⇒ خطها هي من الحزمة. لو الملف مش موجود **مفيش سقوط صامت على
+     * حفص** — بنرجّع null ونسجّل `RIWAYAH_FONT_MISSING` بالاسم، والحارس بيحمر.
+     */
+    private fun madinaFace(ctx: android.content.Context): Typeface? {
+        val rw = riwayah
+        val id = rw?.id ?: "hafs"
+        if (id != "hafs") {
+            val file = rw?.fontFile
+            if (file.isNullOrBlank()) {
+                android.util.Log.e("DAFTARI", "RIWAYAH_FONT_UNSPECIFIED id=" + id)
+                return null
+            }
+            return try {
+                val f = Typeface.createFromAsset(ctx.assets, "riwayat/fonts/" + file)
+                android.util.Log.i("DAFTARI", "RIWAYAH_FONT id=" + id + " file=" + file)
+                f
+            } catch (t: Throwable) {
+                CrashGuard.log(t)
+                android.util.Log.e("DAFTARI", "RIWAYAH_FONT_MISSING id=" + id + " file=" + file)
+                null
+            }
+        }
+        return try {
+            ctx.resources.getFont(R.font.digitalkhatt_madina)
+        } catch (e: Throwable) {
+            // احتياطي حقيقي: خط حفص من الحزمة لو خط «المدينة» اتشال يومًا.
+            CrashGuard.log(e)
+            try {
+                Typeface.createFromAsset(ctx.assets, "riwayat/fonts/" + (rw?.fontFile ?: "UthmanicHafs-v-3.0.ttf"))
+            } catch (t: Throwable) { CrashGuard.log(t); null }
+        }
     }
 
     private fun reloadRiwayah() {

@@ -211,6 +211,17 @@ jobs:
       # ٢٥ ديسمبر ٢٠٢٦ — gold_text كانت #0F3D2E (زمردي). الاسم اللي بيكدب أغلى من
       # اللون الغلط: اللون بيتقاس، والاسم بيتبص. الحارس بيمنع أي مورد اسمه gold*
       # وقيمته برّه المدى الذهبي.
+      # ٢٥ ديسمبر ٢٠٢٦ — **كل رواية بخطها.** الثمانية كانوا بيترسموا بخط حفص لأن
+      # `madinaFace` كانت بترجّع خط المدينة دايمًا؛ ونص ورش طلع فيه «؟» والتشكيل اتزح.
+      # القاعدة: `riwayat/mushaf/<id>.json` → `font.file` لازم يكون في `riwayat/fonts/`.
+      # **الغياب فشل، مش سقوط صامت على حفص.**
+      - name: Riwayah fonts guard (red selftest + scan)
+        run: |
+          set -e
+          python3 tools/verify/check_riwayah_fonts.py --selftest
+          python3 tools/verify/check_riwayah_fonts.py
+          echo "RIWAYAH_FONTS_GATE=OK"
+
       - name: Color names guard (red selftest + scan)
         run: |
           set -e

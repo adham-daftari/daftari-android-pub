@@ -77,6 +77,10 @@ run "check_credits (warn)"        python3 tools/verify/check_credits.py --warn-o
 run "check_symbols (changed)"      python3 tools/verify/check_symbols.py --changed
 run "bidi_ratio (تحذير)"           python3 tools/verify/bidi_ratio.py app/src/main/java
 run "check_color_names"            python3 tools/verify/check_color_names.py
+# ٢٥ ديسمبر ٢٠٢٦ — **كل رواية بخطها.** كل الروايات كانت بترسم بخط حفص، ونص ورش طلع
+# فيه «؟» والتشكيل اتزح. الحارس بيتأكد إن `riwayat/mushaf/<id>.json` → `font.file`
+# موجود في `riwayat/fonts/`. محليًا مفيش assets فبيقول SKIP بالسبب (مش نجاح صامت).
+run "check_riwayah_fonts"          python3 tools/verify/check_riwayah_fonts.py
 # ٢٥ ديسمبر ٢٠٢٦ — **الاسم اللي بيتنادى ومش موجود.** إعادة تسمية توكن خلّت ٢٨٤ استدعاء
 # لـ`B4.accentInk(` من غير دالة، والحراس كلها طلعت خضرا لأنها بتقيس أنماط نص مش أسماء.
 run "check_names_resolve"          python3 tools/verify/check_names_resolve.py
@@ -106,6 +110,7 @@ if [ "$QUICK" -eq 0 ]; then
   run "asset_guard --selftest"        python3 tools/verify/asset_guard.py --selftest
   run "check_tashkeel --selftest"     python3 tools/verify/check_tashkeel.py --selftest
   run "check_color_names --selftest"  python3 tools/verify/check_color_names.py --selftest
+  run "check_riwayah_fonts --selftest" python3 tools/verify/check_riwayah_fonts.py --selftest
   run "check_routes_cover --selftest" python3 tools/verify/check_routes_cover.py --selftest
   # حوارس محتاجة شجرة `app/src/main/assets/` (بتتنسخ من ريبو المحتوى في CI).
   if [ -d app/src/main/assets/library ]; then
