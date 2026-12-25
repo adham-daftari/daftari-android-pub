@@ -208,6 +208,16 @@ jobs:
       # المقيس: **٨٩٩ موضع في ٣٤ ملف** في ريبو المحتوى كانوا بلا حركات — اتصلحوا،
       # والتصحيح مسجّل في `modified_version_ar` لكل كتاب في `credits.json`.
       # الحركات مش حروف، فالمتن كما هو. الحارس بيفشل **بالملف والسطر**.
+      # ٢٥ ديسمبر ٢٠٢٦ — gold_text كانت #0F3D2E (زمردي). الاسم اللي بيكدب أغلى من
+      # اللون الغلط: اللون بيتقاس، والاسم بيتبص. الحارس بيمنع أي مورد اسمه gold*
+      # وقيمته برّه المدى الذهبي.
+      - name: Color names guard (red selftest + scan)
+        run: |
+          set -e
+          python3 tools/verify/check_color_names.py --selftest
+          python3 tools/verify/check_color_names.py
+          echo "COLOR_NAMES_GATE=OK"
+
       - name: Tashkeel guard (red selftest + scan)
         run: |
           set -e

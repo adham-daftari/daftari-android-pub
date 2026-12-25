@@ -76,7 +76,7 @@ class Itm529 : Fragment() {
     private fun reload() {
         val c = requireContext(); col.removeAllViews()
 
-        SB.banner(c, col, "محوّل برايل + قايمة إتاحة — والجدول محتاج مراجعة مختص", B4.gold(c))
+        SB.banner(c, col, "محوّل برايل + قايمة إتاحة — والجدول محتاج مراجعة مختص", B4.goldInk(c))
 
         val s = S.section(c, col, "برايل", "النص ← خلايا Unicode", "⠷")
         val ed = EditText(c).apply {

@@ -93,10 +93,10 @@ class Itm145 : Fragment() {
         }
         val (ok, bad) = SysBQBank.counts(c)
         val line = "مقبول " + SB.n(c, ok.toLong()) + " · مرفوض " + SB.n(c, bad.toLong()) + " · المجموع " + SB.n(c, (ok + bad).toLong())
-        SB.banner(c, col, line, if (ok > 0) B4.ok(c) else B4.gold(c))
+        SB.banner(c, col, line, if (ok > 0) B4.ok(c) else B4.goldInk(c))
 
         if (ok == 0 && bad == 0) {
-            SB.banner(c, col, "البنك فاضي — القالب جاهز والتحقق شغال، والمحتوى أنت اللي بتحطه", B4.gold(c))
+            SB.banner(c, col, "البنك فاضي — القالب جاهز والتحقق شغال، والمحتوى أنت اللي بتحطه", B4.goldInk(c))
         }
 
         val s = S.section(c, col, "المخطط", "كل حقل ومعناه", "⌘")
@@ -123,7 +123,7 @@ class Itm145 : Fragment() {
             if (x.usable) {
                 card.addView(B4.text(c, x.a, 12f, B4.ok(c)))
                 card.addView(B4.text(c, x.explanation, 11.5f, B4.muted(c)))
-                SB.kv(c, card, "المصدر", x.source, B4.gold(c))
+                SB.kv(c, card, "المصدر", x.source, B4.goldInk(c))
             } else {
                 card.addView(B4.text(c, "بلا مصدر · " + x.why, 11.5f, B4.bad(c)))
             }

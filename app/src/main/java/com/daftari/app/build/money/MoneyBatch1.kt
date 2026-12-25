@@ -44,7 +44,7 @@ class Money04 : Fragment() {
             g.addView(B4.bar(c, ratio), LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 6) })
             val foot = B4.hrow(c)
             foot.addView(B4.text(c, "المتبقي " + M.money(c, target - saved), 11f, B4.muted(c)), LinearLayout.LayoutParams(0, -2, 1f))
-            foot.addView(B4.text(c, M.pct(c, ratio * 100.0), 11f, B4.gold(c), bold = true))
+            foot.addView(B4.text(c, M.pct(c, ratio * 100.0), 11f, B4.goldInk(c), bold = true))
             g.addView(foot)
             head.setOnLongClickListener {
                 M.confirm(requireContext(), "تحذف هدف «" + o.optString("name") + "»؟") { goals.remove(o.optString("id")); reload() }; true

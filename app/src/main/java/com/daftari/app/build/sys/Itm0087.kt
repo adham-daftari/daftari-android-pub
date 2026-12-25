@@ -63,7 +63,7 @@ class Itm0087 : Fragment() {
                 if (ruling.contains("حرام")) B4.bad(c) else if (ruling.contains("حلال")) B4.ok(c) else B4.muted(c)))
             val ev = o.optString("evidence")
             list.addView(B4.text(c, if (ev.isBlank()) "بلا دليل في القاعدة" else "الدليل: " + ev,
-                10.5f, if (ev.isBlank()) B4.bad(c) else B4.gold(c)))
+                10.5f, if (ev.isBlank()) B4.bad(c) else B4.goldInk(c)))
             B4.hr(c, list, 6, 0)
         }
         S.note(c, list, "الحكم معروض بدليله من القاعدة. المكوّن اللي بلا دليل بيظهر عليه «بلا دليل» — مش بياخد حكم بالظن.")

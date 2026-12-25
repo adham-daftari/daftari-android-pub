@@ -43,7 +43,7 @@ class QItm0171 : Fragment() {
         val s = Q.section(c, col, "الحلقة", "طلاب · حضور · سجل", "▤")
         Q.kv(c, s, "الطلاب", Q2.c(c, students), bold = true)
         val present = att.count { it.optBoolean("present") }
-        Q.kv(c, s, "حاضر النهارده", Q2.n(c, present) + " من " + Q2.c(c, students), bold = true, color = B4.gold(c))
+        Q.kv(c, s, "حاضر النهارده", Q2.n(c, present) + " من " + Q2.c(c, students), bold = true, color = B4.goldInk(c))
         Q.kv(c, s, "سجلات مسجّلة", Q2.c(c, recs), bold = true)
         s.addView(Q2.chipsRow(c, tabs, tab) { tab = it; reload() })
 
@@ -167,7 +167,7 @@ class QItm0173 : Fragment() {
         val all = Q2.store(c, "q173").list()
 
         val s = Q.section(c, col, "تحضير الدروس", "نموذج معتمد", "✎")
-        Q.kv(c, s, "النماذج المحفوظة", Q2.c(c, all), bold = true, color = B4.gold(c))
+        Q.kv(c, s, "النماذج المحفوظة", Q2.c(c, all), bold = true, color = B4.goldInk(c))
         Q.note(c, s, "النموذج: المادة · الهدف · الوسائل · الخطوات · التقويم. التصدير نص جاهز للطباعة.")
 
         val list = Q.section(c, col, "النماذج", "اضغط للتعديل", "☰")
@@ -277,7 +277,7 @@ class QItm0177 : Fragment() {
         val drafts = Q2.store(c, "q177").list()
 
         val s = Q.section(c, col, "المؤقت", "اضغط ابدأ واتكلم", "◷")
-        val clockView = B4.text(c, Q2.t(c, fmt(leftMs)), 64f, B4.gold(c), bold = true).apply {
+        val clockView = B4.text(c, Q2.t(c, fmt(leftMs)), 64f, B4.goldInk(c), bold = true).apply {
             gravity = android.view.Gravity.CENTER
             setPadding(0, B4.dp(c, 12), 0, B4.dp(c, 12))
         }
@@ -381,7 +381,7 @@ class QItm0272 : Fragment() {
         val c = requireContext(); col.removeAllViews()
         val all = Q2.content(c, "quran_ulum2")
         val s = Q.section(c, col, "علوم القرآن المتقدمة", "ثمانية أبواب", "▤")
-        Q.kv(c, s, "مدخلات محمّلة", Q2.c(c, all), bold = true, color = B4.gold(c))
+        Q.kv(c, s, "مدخلات محمّلة", Q2.c(c, all), bold = true, color = B4.goldInk(c))
         Q.note(c, s, "كل باب بيقرا من ملف علوم القرآن بصيغة محددة — والمصدر إجباري.")
         topics.forEach { (key, title, sub) ->
             Q2.contentCard(c, col, title, sub, all.filter { it.key == key }, "محتاج مصدر — الباب ده مستني محتواه المدقَّق.")
@@ -417,7 +417,7 @@ class QItm0280 : Fragment() {
         val links = Q2.store(c, "q280").list()
 
         val s = Q.section(c, col, "بحث الحديث", "كلمة · كتاب · ربط بآية", "⌕")
-        Q.kv(c, s, "كلمة البحث", if (query.isBlank()) "—" else query, bold = true, color = B4.gold(c))
+        Q.kv(c, s, "كلمة البحث", if (query.isBlank()) "—" else query, bold = true, color = B4.goldInk(c))
         Q.kv(c, s, "الكتاب", if (bookKey.isBlank()) "الكل" else com.daftari.app.library.HadithStore.label(bookKey), bold = true)
         Q.kv(c, s, "روابط محفوظة", Q2.c(c, links), bold = true)
         val row = B4.hrow(c).apply { setPadding(0, B4.dp(c, 8), 0, 0) }
@@ -440,7 +440,7 @@ class QItm0280 : Fragment() {
         hits.take(20).forEach { (where, text) ->
             B4.hr(c, res, 4, 4)
             res.addView(B4.text(c, Qa280Search.snippet(text, query), 13f, B4.ink(c)).apply { setPadding(0, B4.dp(c, 4), 0, B4.dp(c, 4)) })
-            res.addView(B4.text(c, where, 11f, B4.gold(c), bold = true))
+            res.addView(B4.text(c, where, 11f, B4.goldInk(c), bold = true))
             res.addView(B4.text(c, "اربطه بآية/مسألة", 11.5f, B4.ink(c), bold = true).apply {
                 background = B4.rounded(c, B4.soft(c), 10)
                 setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5))
@@ -533,7 +533,7 @@ class QItm0309 : Fragment() {
 
         val s = Q.section(c, col, "اللغة العربية", "سبعة أبواب", "▤")
         Q.kv(c, s, "دروس محمّلة", Q2.c(c, lessons), bold = true)
-        Q.kv(c, s, "تمارين محمّلة", Q2.n(c, drills(c).size), bold = true, color = B4.gold(c))
+        Q.kv(c, s, "تمارين محمّلة", Q2.n(c, drills(c).size), bold = true, color = B4.goldInk(c))
         s.addView(Q2.chipsRow(c, topics, topic) { topic = it; reload() })
 
         if (topic < 5) {

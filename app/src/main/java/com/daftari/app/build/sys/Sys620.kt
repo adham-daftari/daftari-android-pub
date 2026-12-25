@@ -91,7 +91,7 @@ class Sys620 : Fragment() {
         var changes = 0
         for ((k, _) in fields) if (before.has(k) && after.has(k) && before.optInt(k, 0) != after.optInt(k, 0)) changes++
         S.kv(c, diff, "أرقام اتغيّرت", S2.n(changes), bold = true,
-            color = if (changes == 0) B4.muted(c) else B4.gold(c))
+            color = if (changes == 0) B4.muted(c) else B4.goldInk(c))
         S.kv(c, diff, "المقارنة", if (before.length() == 0 || after.length() == 0) "ناقصة لقطة" else "مكتملة", bold = true)
 
         B4.footer(c, col, "أرقام من الملفات · مفيش صور ولا ادعاء")

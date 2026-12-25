@@ -73,7 +73,7 @@ class Itm472 : Fragment() {
         val all = SysBStories.load(c)
 
         val line = SB.n(c, all.size.toLong()) + " قصة في assets/stories · بتتقرا وقت التشغيل"
-        SB.banner(c, col, line, if (all.isEmpty()) B4.gold(c) else B4.ok(c))
+        SB.banner(c, col, line, if (all.isEmpty()) B4.goldInk(c) else B4.ok(c))
 
         val s = S.section(c, col, "القصص", "أي ملف JSON جديد بيظهر لوحده", "▤")
         if (all.isEmpty()) S.empty(c, s, "مفيش قصص في هذه النسخة. المحتوى يُضاف مع تحديث قادم.")
@@ -106,7 +106,7 @@ class Itm472 : Fragment() {
                     s.addView(card)
                 }
                 if (st.moral.isNotBlank()) {
-                    s.addView(B4.text(c, "العبرة: " + st.moral, 12f, B4.gold(c)).apply { setPadding(0, B4.dp(c, 6), 0, 0) })
+                    s.addView(B4.text(c, "العبرة: " + st.moral, 12f, B4.goldInk(c)).apply { setPadding(0, B4.dp(c, 6), 0, 0) })
                 }
             }
         }

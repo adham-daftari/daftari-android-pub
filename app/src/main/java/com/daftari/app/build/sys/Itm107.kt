@@ -74,11 +74,11 @@ class Itm107 : Fragment() {
         val unk = SysBPrivacy.unknown(c)
         val line = if (inv.isEmpty()) "الجرد مش موجود في الأصول" else
             "المضيفين: " + SB.n(c, inv.size.toLong()) + " · غير متحقق: " + SB.n(c, unk.size.toLong())
-        SB.banner(c, col, line, if (unk.isEmpty() && inv.isNotEmpty()) B4.ok(c) else B4.gold(c))
+        SB.banner(c, col, line, if (unk.isEmpty() && inv.isNotEmpty()) B4.ok(c) else B4.goldInk(c))
 
         val p = S.section(c, col, "الصلاحية", "من نظام أندرويد", "🔒")
         val net = SysBPrivacy.hasInternet(c)
-        SB.kv(c, p, "صلاحية الإنترنت", if (net) "موجودة" else "مش موجودة", if (net) B4.gold(c) else B4.ok(c))
+        SB.kv(c, p, "صلاحية الإنترنت", if (net) "موجودة" else "مش موجودة", if (net) B4.goldInk(c) else B4.ok(c))
         S.note(c, p, "لو الصلاحية مش موجودة، التطبيق ما يقدرش يتصل بأي حاجة. لو موجودة، الجرد تحت هو اللي بيقول فين.")
 
         val s = S.section(c, col, "المضيفين", "الذكر مش تشغيل", "▤")

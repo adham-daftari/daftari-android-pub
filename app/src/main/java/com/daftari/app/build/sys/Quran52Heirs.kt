@@ -30,7 +30,7 @@ class Quran52Heirs : Fragment() {
         s.addView(SA.slider(c, "عدد الأجزاء", 2, 10, n) { v -> n = v })
         s.addView(SA.slider(c, "الحد الأدنى للفتح", 2, 10, k) { v -> k = v })
         if (k > n) { k = n }
-        S.kv(c, s, "المطلوب للفتح", SA.d(c, k.toString()) + " من " + SA.d(c, n.toString()), bold = true, color = B4.gold(c))
+        S.kv(c, s, "المطلوب للفتح", SA.d(c, k.toString()) + " من " + SA.d(c, n.toString()), bold = true, color = B4.goldInk(c))
         s.addView(B4.button(c, "اقسم كلمة القفل") {
             S.ask(c, "كلمة فك القفل", listOf("الكلمة أو العبارة" to "")) { v ->
                 val secret = v.getOrElse(0) { "" }.trim()

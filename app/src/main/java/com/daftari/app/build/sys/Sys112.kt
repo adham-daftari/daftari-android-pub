@@ -73,7 +73,7 @@ class Sys112 : Fragment() {
             SB.kv(c, s, "حزمة الأذكار", if (a > 0) SB.size(c, a) else "مش موجودة", if (a > 0) B4.ok(c) else B4.bad(c))
             SB.kv(c, s, "خريطة الأبواب", if (p > 0) SB.size(c, p) else "مش موجودة", if (p > 0) B4.ok(c) else B4.bad(c))
             SB.kv(c, s, "مسارات شبكية", SB.n(c, r.optInt("paths", 0).toLong()))
-            SB.kv(c, s, "محروسة", SB.n(c, r.optInt("guarded", 0).toLong()), B4.gold(c))
+            SB.kv(c, s, "محروسة", SB.n(c, r.optInt("guarded", 0).toLong()), B4.goldInk(c))
         }
 
         val t = S.section(c, col, "المسارات وحارسها", "«محروس» = بيسأل وضع بلا شبكة قبل ما يحاول", "☁")

@@ -133,7 +133,7 @@ class Sys84 : Fragment() {
 
         val s = S.section(c, col, "التخصيص الحالي", "المفاتيح اللي بتدخل في الإصدار", "◉")
         SB.kv(c, s, "عدد المفاتيح", SB.n(c, SysBProfile.keys().size.toLong()))
-        SB.kv(c, s, "بصمة التخصيص الآن", SB.sha256Text(cur.toString()).take(16) + "…", B4.gold(c))
+        SB.kv(c, s, "بصمة التخصيص الآن", SB.sha256Text(cur.toString()).take(16) + "…", B4.goldInk(c))
         SB.kv(c, s, "الأرقام", if (cur.optString("daftari|arabicDigits", "false") == "true") "هندية" else "غربية")
         SB.kv(c, s, "الحركة", cur.optString("daftari_sys|s31_degree", "2") + " · " + (if (cur.optString("daftari|reduce_motion", "false") == "true") "تقليل مفعّل" else "عادي"))
         SB.kv(c, s, "الكثافة", cur.optString("daftari_sys|s28_mode", "1") + " (0 مريح · 2 مضغوط)")

@@ -35,7 +35,7 @@ class Itm0279 : Fragment() {
             card.addView(B4.text(c, o.optString("text"), 13.5f, B4.ink(c), amiri = true))
             val grade = o.optString("grade")
             card.addView(B4.text(c, "الدرجة: " + if (grade.isBlank()) "غير محددة" else grade, 12f,
-                if (grade.isBlank()) B4.bad(c) else B4.gold(c), bold = true).apply { setPadding(0, B4.dp(c, 6), 0, 0) })
+                if (grade.isBlank()) B4.bad(c) else B4.goldInk(c), bold = true).apply { setPadding(0, B4.dp(c, 6), 0, 0) })
             val src = o.optString("source")
             card.addView(B4.text(c, if (src.isBlank()) "بلا مصدر حكم" else "مصدر الحكم: " + src, 11f,
                 if (src.isBlank()) B4.bad(c) else B4.muted(c)))

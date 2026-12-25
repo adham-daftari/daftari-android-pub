@@ -35,7 +35,7 @@ class QItm0049 : Fragment() {
         val c = requireContext(); col.removeAllViews()
         val all = Q2.content(c, "mustalahat")
         val s = Q.section(c, col, "القاموس", "ثلاثة أبواب بمصادرها", "▤")
-        Q.kv(c, s, "مدخلات محمّلة", Q2.c(c, all), bold = true, color = B4.gold(c))
+        Q.kv(c, s, "مدخلات محمّلة", Q2.c(c, all), bold = true, color = B4.goldInk(c))
         Q.note(c, s, "المحتوى بيوصل من مسار المحتوى المدقَّق بصيغة item_id,key,text,source,grade,note — وsource إجباري.")
         topics.forEach { (key, title, sub) ->
             Q2.contentCard(c, col, title, sub, all.filter { it.key == key }, "محتاج مصدر — الباب ده مستني محتواه المدقَّق.")
@@ -62,7 +62,7 @@ class QItm0462 : Fragment() {
         val c = requireContext(); col.removeAllViews()
         val all = Q2.content(c, "asma_occurrences")
         val s = Q.section(c, col, "مواضع الأسماء", "كل اسم ومواضعه", "▤")
-        Q.kv(c, s, "مدخلات محمّلة", Q2.c(c, all), bold = true, color = B4.gold(c))
+        Q.kv(c, s, "مدخلات محمّلة", Q2.c(c, all), bold = true, color = B4.goldInk(c))
         Q.note(c, s, "المواضع محسوبة من نص المصحف، وكل موضع بمصدره (سورة:آية).")
         if (all.isEmpty()) {
             Q.note(c, s, "محتاج مصدر — مواضع الأسماء لسه ما وصلتش.")
@@ -102,7 +102,7 @@ class QItm0074 : Fragment() {
         val c = requireContext(); col.removeAllViews()
         val all = Q2.content(c, "masarat")
         val s = Q.section(c, col, "مسارات التعلّم", "أربعة فنون × ثلاثة مستويات", "▤")
-        Q.kv(c, s, "مدخلات محمّلة", Q2.c(c, all), bold = true, color = B4.gold(c))
+        Q.kv(c, s, "مدخلات محمّلة", Q2.c(c, all), bold = true, color = B4.goldInk(c))
         Q.note(c, s, "عنوان كل درس اسم باب من كتابه، والمستوى في عمود grade — مش درجة حديث.")
         topics.forEach { (key, title, sub) ->
             val rows = all.filter { it.key == key }
@@ -137,7 +137,7 @@ class QItm0442 : Fragment() {
         val c = requireContext(); col.removeAllViews()
         val all = Q2.content(c, "tadabbur_plans")
         val s = Q.section(c, col, "خطط التدبر", "نقل من التفسير وتقسيم محسوب", "▤")
-        Q.kv(c, s, "مدخلات محمّلة", Q2.c(c, all), bold = true, color = B4.gold(c))
+        Q.kv(c, s, "مدخلات محمّلة", Q2.c(c, all), bold = true, color = B4.goldInk(c))
         Q.note(c, s, "النص نقل من تفسير بمصدره، والتقسيم محسوب من عدد آيات السورة — مفيش وقفة مؤلَّفة.")
         suras.forEach { (key, title, sub) ->
             Q2.contentCard(c, col, title, sub, all.filter { it.key == key }, "محتاج مصدر — خطة السورة دي لسه ما وصلتش.")
@@ -163,7 +163,7 @@ class QItm0082 : Fragment() {
         val c = requireContext(); col.removeAllViews()
         val all = Q2.content(c, "motivation")
         val s = Q.section(c, col, "رسالة اليوم", "حديث بدرجته ومصدره", "▤")
-        Q.kv(c, s, "مدخلات محمّلة", Q2.c(c, all), bold = true, color = B4.gold(c))
+        Q.kv(c, s, "مدخلات محمّلة", Q2.c(c, all), bold = true, color = B4.goldInk(c))
         Q.note(c, s, "كل حديث بدرجته كما في المصدر — مفيش حديث بلا درجة.")
         Q2.contentCard(c, col, "رسائل", "حديث · درجة · مصدر", all, "محتاج مصدر — رسائل اليوم لسه ما وصلتش.")
         B4.footer(c, col, "الحديث بدرجته ومصدره")
@@ -187,7 +187,7 @@ class QItm0515 : Fragment() {
         val c = requireContext(); col.removeAllViews()
         val all = Q2.content(c, "sa_definition")
         val s = Q.section(c, col, "مقدار الصاع", "التقدير والخلاف", "▤")
-        Q.kv(c, s, "مدخلات محمّلة", Q2.c(c, all), bold = true, color = B4.gold(c))
+        Q.kv(c, s, "مدخلات محمّلة", Q2.c(c, all), bold = true, color = B4.goldInk(c))
         Q.note(c, s, "التقدير والمذهب منقولان من المصدر — والخلاف مكتوب في الملاحظة.")
         Q2.contentCard(c, col, "الصاع", "التقدير · المذهب", all, "محتاج مصدر — مقدار الصاع لسه ما وصلش.")
         B4.footer(c, col, "التقدير بمصدره")
@@ -215,7 +215,7 @@ class QItm0078 : Fragment() {
         val c = requireContext(); col.removeAllViews()
         val all = Q2.content(c, "nahw")
         val s = Q.section(c, col, "النحو والصرف", "قواعد بمصادرها", "▤")
-        Q.kv(c, s, "مدخلات محمّلة", Q2.c(c, all), bold = true, color = B4.gold(c))
+        Q.kv(c, s, "مدخلات محمّلة", Q2.c(c, all), bold = true, color = B4.goldInk(c))
         Q.note(c, s, "القاعدة والشرح منقولان من المتون بمصادرها.")
         topics.forEach { (key, title, sub) ->
             Q2.contentCard(c, col, title, sub, all.filter { it.key == key }, "محتاج مصدر — قواعد الباب ده لسه ما وصلتش.")

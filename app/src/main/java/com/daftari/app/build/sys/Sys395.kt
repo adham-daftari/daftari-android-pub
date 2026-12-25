@@ -92,7 +92,7 @@ class Sys395 : Fragment() {
             val set = daysOf(o)
             val card = B4.card(c, col)
             B4.cardHead(c, card, name, "سماح " + S2.n(grace) + " يوم", "◆")
-            S.kv(c, card, "السلسلة الحالية", S2.n(current(set, grace)) + " يوم", bold = true, color = B4.gold(c))
+            S.kv(c, card, "السلسلة الحالية", S2.n(current(set, grace)) + " يوم", bold = true, color = B4.goldInk(c))
             S.kv(c, card, "أطول سلسلة", S2.n(longest(set, grace)) + " يوم", bold = true)
             S.kv(c, card, "إجمالي الأيام المسجّلة", S2.n(set.size) + " يوم")
             val today = LocalDate.now().toString()

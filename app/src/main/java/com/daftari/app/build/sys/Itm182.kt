@@ -84,7 +84,7 @@ class Itm182 : Fragment() {
         val links = SysBSuraNet.linkCount(c)
         val src = SysBSuraNet.sourced(c)
         val line = "السور: " + SB.n(c, list.size.toLong()) + " · بأعداد موثّقة: " + SB.n(c, src.toLong()) + " · روابط: " + SB.n(c, links.toLong())
-        SB.banner(c, col, line, if (src == list.size && links > 0) B4.ok(c) else B4.gold(c))
+        SB.banner(c, col, line, if (src == list.size && links > 0) B4.ok(c) else B4.goldInk(c))
 
         val s = S.section(c, col, "بنية السور", "الرقم والاسم والعدد", "❖")
         if (list.isEmpty()) S.empty(c, s, "الملف مقروء بس فاضي", "شغّل المولّد")

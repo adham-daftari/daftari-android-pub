@@ -40,7 +40,7 @@ class B4InheritLive : Fragment() {
         }
         // **تحذير قبل الأرقام، مش بعدها.** المستخدم بيقرا الأرقام ويمشي، وسطر تحت الأرقام
         // مش بيوقّفه. الشاشة دي وعاء مش أنصبة، والفرق ده لازم يبان قبل أي رقم.
-        a.addView(B4.text(c, "⚠ دي حاسبة وعاء، مش حاسبة مواريث. الأنصبة الشرعية مش محسوبة هنا — راجع عالمًا أو جهة إفتاء.", 11f, B4.gold(c), bold = true).apply { setPadding(0, 0, 0, B4.dp(c, 6)) })
+        a.addView(B4.text(c, "⚠ دي حاسبة وعاء، مش حاسبة مواريث. الأنصبة الشرعية مش محسوبة هنا — راجع عالمًا أو جهة إفتاء.", 11f, B4.goldInk(c), bold = true).apply { setPadding(0, 0, 0, B4.dp(c, 6)) })
         field("in_estate", "قيمة التركة", estate)
         field("in_debts", "ديون تُسدّد أولًا", debts)
         field("in_wasiyya", "وصية", wasiyya)
@@ -50,7 +50,7 @@ class B4InheritLive : Fragment() {
             if (estate <= 0) "حدّد التركة" else if (wasiyyaOk) "نعم" else "لأ — تُردّ للثلث",
             13f, if (wasiyyaOk) B4.ok(c) else B4.bad(c), bold = true))
         B4.hr(c, a, 6, 6)
-        B4.row(c, a, "الصافي للقسمة", "", B4.text(c, W.money(net) + " ج.م", 16f, B4.gold(c), bold = true))
+        B4.row(c, a, "الصافي للقسمة", "", B4.text(c, W.money(net) + " ج.م", 16f, B4.goldInk(c), bold = true))
         a.addView(B4.text(c, "الحساب: التركة ناقص الديون، والوصية بحد أقصى ثلث الصافي. الشاشة دي بتحسب الوعاء بس، وما بتفتيش في الأنصبة.", 10.5f, B4.muted(c)).apply { setPadding(0, B4.dp(c, 8), 0, 0) })
         B4.footer(c, col, "حساب الوعاء القابل للتقسيم فقط")
     }

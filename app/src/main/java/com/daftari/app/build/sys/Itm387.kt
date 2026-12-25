@@ -164,7 +164,7 @@ class Itm387 : Fragment() {
         all.forEach { b ->
             val isDue = b.due <= now
             val left = if (isDue) "مستحقة" else "بعد " + SB.n(c, ((b.due - now) / 86400000L).toLong()) + " يوم"
-            SB.kv(c, l, b.front, left, if (isDue) B4.gold(c) else B4.muted(c))
+            SB.kv(c, l, b.front, left, if (isDue) B4.goldInk(c) else B4.muted(c))
         }
         B4.footer(c, col, "SM-2 صريحة · أعداد مستحقة بالتاريخ")
     }

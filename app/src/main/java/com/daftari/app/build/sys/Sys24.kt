@@ -39,7 +39,7 @@ class Sys24 : Fragment() {
         SA.chips(c, SA.FONTS.map { it.second }, SA.FONTS.indexOfFirst { it.first == cur }.coerceAtLeast(0)) { idx ->
             SA.setS(c, "s24_font", SA.FONTS[idx].first); SysAFont.invalidate(); reload()
         }.also { s.addView(it) }
-        S.kv(c, s, "الخط الحالي", SA.label(c, cur), bold = true, color = B4.gold(c))
+        S.kv(c, s, "الخط الحالي", SA.label(c, cur), bold = true, color = B4.goldInk(c))
         S.kv(c, s, "الحالة", if (loaded(c, cur)) "محمَّل من ملفات التطبيق" else "مش متاح على الجهاز ده",
             bold = true, color = if (loaded(c, cur)) B4.ok(c) else B4.bad(c))
 

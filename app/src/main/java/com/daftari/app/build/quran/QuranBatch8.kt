@@ -61,8 +61,8 @@ class QItm0324 : Fragment() {
         val wins = Q2.store(c, "q324w").list()
 
         val s = Q.section(c, col, "مسابقة عائلية", "فريقان على جهاز واحد", "◈")
-        Q.kv(c, s, "الفريق أ", Q2.n(c, scoreA), bold = true, color = B4.gold(c))
-        Q.kv(c, s, "الفريق ب", Q2.n(c, scoreB), bold = true, color = B4.gold(c))
+        Q.kv(c, s, "الفريق أ", Q2.n(c, scoreA), bold = true, color = B4.goldInk(c))
+        Q.kv(c, s, "الفريق ب", Q2.n(c, scoreB), bold = true, color = B4.goldInk(c))
         Q.kv(c, s, "الدور", if (team == 0) "الفريق أ" else "الفريق ب", bold = true)
         Q.kv(c, s, "تحدّي النهارده", if (done.isEmpty()) "لسه" else "خلص · " + Q2.n(c, done.first().optInt("right")) + " من " + Q2.n(c, done.first().optInt("total")), bold = true)
         Q.kv(c, s, "شهادات محفوظة", Q2.c(c, wins), bold = true)
@@ -163,7 +163,7 @@ class QItm0332 : Fragment() {
 
         val s = Q.section(c, col, "دروسي", "مكتوبة بيدي ومربوطة", "✎")
         Q.kv(c, s, "الدروس", Q2.c(c, all), bold = true)
-        Q.kv(c, s, "مستحقة المراجعة", Q2.n(c, due), bold = true, color = B4.gold(c))
+        Q.kv(c, s, "مستحقة المراجعة", Q2.n(c, due), bold = true, color = B4.goldInk(c))
 
         val list = Q.section(c, col, "القائمة", "اضغط للمراجعة", "☰")
         if (all.isEmpty()) Q.emptyState(c, list, "مفيش دروس. اكتب أول درس.")
@@ -171,7 +171,7 @@ class QItm0332 : Fragment() {
             B4.hr(c, list, 4, 4)
             list.addView(B4.text(c, o.optString("title"), 13.5f, B4.ink(c), bold = true))
             val ref = o.optString("ref")
-            if (ref.isNotBlank()) list.addView(B4.text(c, ref, 11f, B4.gold(c), bold = true))
+            if (ref.isNotBlank()) list.addView(B4.text(c, ref, 11f, B4.goldInk(c), bold = true))
             list.addView(B4.text(c, U.clipAtWord(o.optString("body"), 160), 12f, B4.muted(c)).apply {
                 setPadding(0, B4.dp(c, 3), 0, B4.dp(c, 3))
             })
@@ -247,7 +247,7 @@ class QItm0337 : Fragment() {
         val cats = all.map { it.optString("cat") }.filter { it.isNotBlank() }.toSet()
 
         val s = Q.section(c, col, "مكتبتي الصوتية", "محاضرات وتلاوات أملكها", "◈")
-        Q.kv(c, s, "الملفات", Q2.c(c, all), bold = true, color = B4.gold(c))
+        Q.kv(c, s, "الملفات", Q2.c(c, all), bold = true, color = B4.goldInk(c))
         Q.kv(c, s, "التصنيفات", Q2.c(c, cats), bold = true)
         Q.note(c, s, "الملفات اللي بتضيفها مسؤوليتك: لازم تكون مالكها أو عندك ترخيص لها. التطبيق مش بينزّلها ولا بيرفعها ولا بيعيد توزيعها.")
 
@@ -321,7 +321,7 @@ class QItm0388 : Fragment() {
         val done = Q2.store(c, "q388").list()
 
         val s = Q.section(c, col, "الخطة اليومية", "سبق · سبقي · منزل", "▦")
-        Q.kv(c, s, "السَّبق (الجديد)", Q2.n(c, sabq) + " صفحة", bold = true, color = B4.gold(c))
+        Q.kv(c, s, "السَّبق (الجديد)", Q2.n(c, sabq) + " صفحة", bold = true, color = B4.goldInk(c))
         Q.kv(c, s, "السَّبَقي (القريب)", Q2.n(c, sabqi) + " صفحة", bold = true)
         Q.kv(c, s, "المَنزل (البعيد)", Q2.n(c, manzil) + " صفحة", bold = true)
         Q.kv(c, s, "إجمالي اليوم", Q2.n(c, Qa388Plan.dailyTotal(sabq, sabqi, manzil)) + " صفحة", bold = true)
@@ -386,8 +386,8 @@ class QItm0397 : Fragment() {
         val pairs = Q2.content(c, "mutashabih")
 
         val s = Q.section(c, col, "مقارنة جنبًا لجنب", "آيتان", "◫")
-        Q.kv(c, s, "الآية أ", Q2.ref(c, a.first, a.second), bold = true, color = B4.gold(c))
-        Q.kv(c, s, "الآية ب", Q2.ref(c, b.first, b.second), bold = true, color = B4.gold(c))
+        Q.kv(c, s, "الآية أ", Q2.ref(c, a.first, a.second), bold = true, color = B4.goldInk(c))
+        Q.kv(c, s, "الآية ب", Q2.ref(c, b.first, b.second), bold = true, color = B4.goldInk(c))
         val row = B4.hrow(c).apply { setPadding(0, B4.dp(c, 8), 0, 0) }
         B4.addW(row, B4.button(c, "اختر أ") { pick { a = it; reload() } }, 1f)
         B4.addW(row, B4.button(c, "اختر ب") { pick { b = it; reload() } }, 1f)
@@ -413,7 +413,7 @@ class QItm0397 : Fragment() {
         pairs.take(15).forEach { r ->
             B4.hr(c, db, 4, 4)
             db.addView(B4.text(c, r.text, 13f, B4.ink(c), amiri = true))
-            db.addView(B4.text(c, "المصدر: " + r.source, 10.5f, B4.gold(c), bold = true))
+            db.addView(B4.text(c, "المصدر: " + r.source, 10.5f, B4.goldInk(c), bold = true))
         }
 
         val map = Q.section(c, col, "خريطة موضوعية", "السور بأرقامها", "▦")
@@ -449,7 +449,7 @@ class QItm0398 : Fragment() {
         val mine = if (tag.isBlank()) all else all.filter { it.optString("tag") == tag }
 
         val s = Q.section(c, col, "دفتر التدبر", "ملاحظة على آية", "✎")
-        Q.kv(c, s, "الملاحظات", Q2.c(c, all), bold = true, color = B4.gold(c))
+        Q.kv(c, s, "الملاحظات", Q2.c(c, all), bold = true, color = B4.goldInk(c))
         Q.kv(c, s, "الوسوم", Q2.c(c, tags), bold = true)
         Q.kv(c, s, "المعروض", Q2.c(c, mine), bold = true)
         if (tags.isNotEmpty()) {

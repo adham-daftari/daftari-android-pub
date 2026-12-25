@@ -129,7 +129,7 @@ class Itm547 : Fragment() {
             note = if (sig.isBlank()) "التوقيع فشل — المفتاح مش متاح" else "اتوقّعت · البصمة " + sig.take(16) + "…"
             reload()
         }
-        SB.kv(c, s, "التوقيع", if (sig.isBlank()) "مفيش" else sig.take(24) + "…", if (sig.isBlank()) B4.muted(c) else B4.gold(c))
+        SB.kv(c, s, "التوقيع", if (sig.isBlank()) "مفيش" else sig.take(24) + "…", if (sig.isBlank()) B4.muted(c) else B4.goldInk(c))
         SB.action(c, s, "تحقق من التوقيع", false) {
             body = ed.text.toString()
             val ok = SysBPacks.verify(body, sig)
@@ -145,13 +145,13 @@ class Itm547 : Fragment() {
             SB.kv(c, r, "الصيغة", sh.optString("format", ""))
             SB.kv(c, r, "المعرّف", sh.optString("id", ""))
             SB.kv(c, r, "العنوان", sh.optString("title", ""))
-            SB.kv(c, r, "المصدر", sh.optString("source", ""), B4.gold(c))
+            SB.kv(c, r, "المصدر", sh.optString("source", ""), B4.goldInk(c))
             val items = sh.optJSONArray("items")
             SB.kv(c, r, "عدد العناصر", SB.n(c, (if (items == null) 0 else items.length()).toLong()))
             val okSig = SysBPacks.verify(body, sig)
             SB.kv(c, r, "التوقيع", if (okSig) "سليم" else "غير سليم — التثبيت ممنوع", if (okSig) B4.ok(c) else B4.bad(c))
             if (sh.optString("source", "").isBlank()) {
-                r.addView(B4.text(c, "مفيش مصدر للحزمة — التثبيت مسموح بس التحذير مسجّل.", 11f, B4.gold(c)))
+                r.addView(B4.text(c, "مفيش مصدر للحزمة — التثبيت مسموح بس التحذير مسجّل.", 11f, B4.goldInk(c)))
             }
             SB.action(c, r, "ثبّت الحزمة", true) {
                 val done = SysBPacks.install(c, body, sig)

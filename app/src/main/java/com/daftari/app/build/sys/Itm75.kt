@@ -50,7 +50,7 @@ class Itm75 : Fragment() {
         val qs = SysBQuiz.questions(c, cat)
         val (ok, bad) = SysBQBank.counts(c)
         val line = "أسئلة صالحة: " + SB.n(c, ok.toLong()) + (if (bad > 0) " · مرفوضة (بلا مصدر): " + SB.n(c, bad.toLong()) else "")
-        SB.banner(c, col, line, if (ok > 0) B4.ok(c) else B4.gold(c))
+        SB.banner(c, col, line, if (ok > 0) B4.ok(c) else B4.goldInk(c))
 
         val s = S.section(c, col, "التصنيف", "اختار", "◈")
         val cats = listOf("الكل") + SysBQBank.categories(c)
@@ -89,7 +89,7 @@ class Itm75 : Fragment() {
         } else {
             card.addView(B4.text(c, q.a, 14f, B4.ok(c), bold = true))
             card.addView(B4.text(c, q.explanation, 12f, B4.ink(c)))
-            SB.kv(c, card, "المصدر", q.source, B4.gold(c))
+            SB.kv(c, card, "المصدر", q.source, B4.goldInk(c))
             SB.action(c, card, "عرفها", true) {
                 turns.add(SysBQuiz.Turn(player, q, true))
                 idx++; player = 1 - player; revealed = false; reload()

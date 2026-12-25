@@ -81,7 +81,7 @@ object SysBPatterns {
         val base = gradient(c)
         val a = alphaOf(level(c))
         if (a == 0) return base
-        val layers = arrayOf(base, SysBPatternDrawable(saved(c), B4.gold(c), a.coerceAtMost(cap)))
+        val layers = arrayOf(base, SysBPatternDrawable(saved(c), B4.goldInk(c), a.coerceAtMost(cap)))
         return android.graphics.drawable.LayerDrawable(layers)
     }
 
@@ -116,7 +116,7 @@ object SysBPatterns {
         if (a == 0) return android.graphics.drawable.ColorDrawable(B4.navy(c))
         val layers = arrayOf(
             android.graphics.drawable.ColorDrawable(B4.navy(c)),
-            SysBPatternDrawable(saved(c), B4.gold(c), a)
+            SysBPatternDrawable(saved(c), B4.goldInk(c), a)
         )
         return android.graphics.drawable.LayerDrawable(layers)
     }
@@ -279,7 +279,7 @@ class Sys04 : Fragment() {
         val cur = SysBPatterns.saved(c)
         val lvl = SysBPatterns.level(c)
         val nowLine = "النمط الحالي: " + SysBPatterns.name(cur) + " · " + listOf("مقفول", "خفيف", "واضح")[lvl]
-        SB.banner(c, col, nowLine, B4.gold(c))
+        SB.banner(c, col, nowLine, B4.goldInk(c))
 
         val s = S.section(c, col, "الأنماط", "أربعة — كلهم مرسومين بالكود", "◈")
         for (st in SysBPatterns.styles) {
@@ -290,7 +290,7 @@ class Sys04 : Fragment() {
             if (id == cur) head.addView(B4.pill(c, "مختار", true))
             card.addView(head)
             card.addView(B4.text(c, st[2], 11.5f, B4.muted(c)))
-            val pv = SysBPatternView(c, id, B4.gold(c), 90).apply {
+            val pv = SysBPatternView(c, id, B4.goldInk(c), 90).apply {
                 layoutParams = LinearLayout.LayoutParams(-1, B4.dp(c, 78))
                 setBackgroundColor(B4.navy(c))
                 setPadding(B4.dp(c, 4), B4.dp(c, 4), B4.dp(c, 4), B4.dp(c, 4))

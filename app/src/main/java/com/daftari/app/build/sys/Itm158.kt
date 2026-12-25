@@ -131,7 +131,7 @@ class Itm158 : Fragment() {
 
         val cnt = SysBPlay.counts(c)
         val line = "مسموح " + SB.n(c, cnt.first.toLong()) + " من " + SB.n(c, cnt.second.toLong()) + " ملف في جدول التراخيص"
-        SB.banner(c, col, line, if (cnt.second == 0) B4.gold(c) else B4.ok(c))
+        SB.banner(c, col, line, if (cnt.second == 0) B4.goldInk(c) else B4.ok(c))
 
         val s = S.section(c, col, "المستوى", "واحد لكل التطبيق", "♪")
         val vol = SysBPlay.volume(c)

@@ -81,7 +81,7 @@ class Itm453 : Fragment() {
 
         val line = if (dicts.isEmpty()) "مفيش معجم مسجّل — النقر بيعرض الكلمة بس، بلا معنى مخترع"
         else SB.n(c, dicts.size.toLong()) + " معجم مسجّل · الملفات محتاجة تتحط"
-        SB.banner(c, col, line, if (dicts.isEmpty()) B4.gold(c) else B4.ok(c))
+        SB.banner(c, col, line, if (dicts.isEmpty()) B4.goldInk(c) else B4.ok(c))
 
         val sample = "سُبْحَانَ اللهِ وَبِحَمْدِهِ، سُبْحَانَ اللهِ الْعَظِيمِ"
         val s = S.section(c, col, "انقر على أي كلمة", "الكلمة بتتجرّد من التشكيل قبل البحث", "◉")
@@ -103,7 +103,7 @@ class Itm453 : Fragment() {
         }
         if (i % 3 != 0) s.addView(row)
         if (picked.isNotBlank()) {
-            SB.kv(c, s, "الكلمة المختارة", picked, B4.gold(c))
+            SB.kv(c, s, "الكلمة المختارة", picked, B4.goldInk(c))
             SB.kv(c, s, "بلا تشكيل", SysBLexicon.bare(picked))
         }
         S.note(c, s, "التجريد مهم: «سُبْحَانَ» و«سبحان» نفس الكلمة. البحث بيتم على المجرّد، والعرض بالشكل اللي في النص.")

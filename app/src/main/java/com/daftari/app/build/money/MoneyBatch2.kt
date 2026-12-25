@@ -201,7 +201,7 @@ class Money15 : Fragment() {
             silverGram <= 0 || pool < nisab -> "—"
             !hawl -> "لسه ما وجبتش — الحول ما كملش"
             else -> M.money(c, pool * 0.025)
-        }, bold = true, color = if (silverGram > 0 && pool >= nisab && hawl) B4.gold(c) else B4.muted(c))
+        }, bold = true, color = if (silverGram > 0 && pool >= nisab && hawl) B4.goldInk(c) else B4.muted(c))
         M.note(c, res, "النصاب 595 جم فضة أو 85 جم ذهب، وقيمته تتحدد بسعر يوم الحول. الشاشة بتحسب على سعر الفضة اللي تدخله. والزكاة بتظهر بعد شرطين مع بعض: بلوغ النصاب، ومرور حول قمري على المال.")
         B4.footer(c, col, "تقدير حسابي للعرض — مش فتوى")
     }

@@ -145,7 +145,7 @@ class Itm335 : Fragment() {
 
         val revSub = today.year.toString() + " · شهر " + SB.n(c, today.monthValue.toLong())
         val rev = S.section(c, col, "المراجعة الشهرية", revSub, "▦")
-        SB.kv(c, rev, "أيام مكتوبة", SB.n(c, m[0].toLong()) + " من " + SB.n(c, today.lengthOfMonth().toLong()), B4.gold(c))
+        SB.kv(c, rev, "أيام مكتوبة", SB.n(c, m[0].toLong()) + " من " + SB.n(c, today.lengthOfMonth().toLong()), B4.goldInk(c))
         SB.kv(c, rev, "أيام فيها جلسة خلوة", SB.n(c, m[1].toLong()))
         SB.kv(c, rev, "إجمالي الجلسات", SB.n(c, m[2].toLong()))
         SB.kv(c, rev, "أطول تتابع", SB.n(c, m[3].toLong()) + " يوم")

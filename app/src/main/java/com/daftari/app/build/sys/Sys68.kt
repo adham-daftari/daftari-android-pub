@@ -103,7 +103,7 @@ class Sys68 : Fragment() {
             val n = kindCount[key] ?: 0
             if (n <= 0) continue
             val label = SysBContent.kindLabel(key)
-            SB.kv(c, k, label, SB.n(c, n.toLong()) + " مدخل", if (SysBContent.isOriginal(key)) B4.ok(c) else B4.gold(c))
+            SB.kv(c, k, label, SB.n(c, n.toLong()) + " مدخل", if (SysBContent.isOriginal(key)) B4.ok(c) else B4.goldInk(c))
         }
         S.note(c, k, "«أصل» = نص الدعاء أو الآية. «شرح» = ثواب أو حكم أو تعليم أو سند. الفصل ده اللي بيخلي القارئ يعرف ده كلام النبي صلى الله عليه وسلم ولا كلام شارح.")
 
@@ -115,9 +115,9 @@ class Sys68 : Fragment() {
             SB.kv(c, ex, "المعرّف", sp.optString("id", ""))
             ex.addView(B4.text(c, "الأصل:", 11f, B4.ok(c), bold = true).apply { setPadding(0, B4.dp(c, 8), 0, 0) })
             ex.addView(B4.text(c, sp.optString("orig", ""), 13f, B4.ink(c), amiri = true))
-            ex.addView(B4.text(c, sp.optString("commKind", "") + ":", 11f, B4.gold(c), bold = true).apply { setPadding(0, B4.dp(c, 8), 0, 0) })
+            ex.addView(B4.text(c, sp.optString("commKind", "") + ":", 11f, B4.goldInk(c), bold = true).apply { setPadding(0, B4.dp(c, 8), 0, 0) })
             ex.addView(B4.text(c, sp.optString("comm", ""), 12.5f, B4.muted(c)))
-            SB.kv(c, ex, "المصدر", sp.optString("book", "") + " · " + sp.optString("bab", "") + " · رقم " + SB.n(c, sp.optInt("number", 0).toLong()), B4.gold(c))
+            SB.kv(c, ex, "المصدر", sp.optString("book", "") + " · " + sp.optString("bab", "") + " · رقم " + SB.n(c, sp.optInt("number", 0).toLong()), B4.goldInk(c))
             S.note(c, ex, "المقاطع والحدود مقروءة من الملف نفسه (start/end) — الشاشة بتعرض التقسيم زي ما هو.")
         }
 

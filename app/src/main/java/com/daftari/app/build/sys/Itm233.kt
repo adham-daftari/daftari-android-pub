@@ -104,7 +104,7 @@ class Itm233 : Fragment() {
         val cards = b.optJSONArray("cards")
         val lessons = b.optJSONArray("lessons")
         SB.kv(c, s, "بطاقات", SB.n(c, (if (cards == null) 0 else cards.length()).toLong()))
-        SB.kv(c, s, "دروس بمصدر", SB.n(c, (if (lessons == null) 0 else lessons.length()).toLong()), B4.gold(c))
+        SB.kv(c, s, "دروس بمصدر", SB.n(c, (if (lessons == null) 0 else lessons.length()).toLong()), B4.goldInk(c))
         SB.action(c, s, "صدّر الحزمة", true) {
             val f = SysBCommunity.export(c)
             note = "اتحفظت: " + f.name + " · " + SB.size(c, f.length())

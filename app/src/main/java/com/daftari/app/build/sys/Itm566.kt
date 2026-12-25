@@ -77,7 +77,7 @@ class Itm566 : Fragment() {
         val settings = rows.filter { it.kind == "إعدادات" }
 
         val verdict = "أبواب المحتوى: " + SB.n(c, content.size.toLong()) + " · قشرة: " + SB.n(c, shell.size.toLong()) + " · إعدادات: " + SB.n(c, settings.size.toLong())
-        SB.banner(c, col, verdict, if (content.size == 8) B4.ok(c) else B4.gold(c))
+        SB.banner(c, col, verdict, if (content.size == 8) B4.ok(c) else B4.goldInk(c))
 
         val s = S.section(c, col, "الأبواب", "الأرقام من الملف", "◈")
         B4.tableHead(c, s, listOf("الباب", "شاشات", "النوع"))

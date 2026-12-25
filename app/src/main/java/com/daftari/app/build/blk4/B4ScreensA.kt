@@ -39,7 +39,7 @@ class B4Dua : Fragment() {
             setPadding(B4.dp(c, 16), B4.dp(c, 40), B4.dp(c, 16), B4.dp(c, 40))
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 12) }
         }
-        empty.addView(B4.text(c, "▤", 22f, B4.gold(c)).apply { gravity = AGravity.CENTER })
+        empty.addView(B4.text(c, "▤", 22f, B4.goldInk(c)).apply { gravity = AGravity.CENTER })
         empty.addView(B4.text(c, "النص هيُتاح بعد المراجعة", 14f, B4.ink(c), bold = true).apply { gravity = AGravity.CENTER; setPadding(0, B4.dp(c, 8), 0, 0) })
         empty.addView(B4.text(c, "مفيش نص جاهز معروض قبل ما أهل العلم يعتمدوه", 11.5f, B4.muted(c)).apply { gravity = AGravity.CENTER })
         body.addView(empty)

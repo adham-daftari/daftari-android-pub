@@ -35,7 +35,7 @@ class Itm0068 : Fragment() {
         val s = S.section(c, col, "الملخص", "من السجلات المحفوظة", "▤")
         S.kv(c, s, "الدخل", S.fmt(c, "%.2f", income), bold = true, color = B4.ok(c))
         S.kv(c, s, "المصروف", S.fmt(c, "%.2f", spend), bold = true, color = B4.bad(c))
-        S.kv(c, s, "التبرعات", S.fmt(c, "%.2f", give), bold = true, color = B4.gold(c))
+        S.kv(c, s, "التبرعات", S.fmt(c, "%.2f", give), bold = true, color = B4.goldInk(c))
         val net = income - spend - give
         S.kv(c, s, "الصافي", S.fmt(c, "%.2f", net), bold = true, color = if (net >= 0) B4.ok(c) else B4.bad(c))
         val ratio = if (income > 0) ((spend + give) / income).coerceIn(0.0, 1.0) else 0.0
@@ -63,7 +63,7 @@ class Itm0068 : Fragment() {
             val row = B4.hrow(c).apply { setPadding(0, B4.dp(c, 6), 0, B4.dp(c, 6)) }
             val kind = o.optString("kind")
             row.addView(B4.text(c, kind + " · " + S.fmt(c, "%.2f", o.optDouble("amount", 0.0)), 13f,
-                if (kind == "دخل") B4.ok(c) else if (kind == "مصروف") B4.bad(c) else B4.gold(c), bold = true),
+                if (kind == "دخل") B4.ok(c) else if (kind == "مصروف") B4.bad(c) else B4.goldInk(c), bold = true),
                 LinearLayout.LayoutParams(0, -2, 1f))
             row.addView(B4.text(c, "✕", 13f, B4.muted(c)).apply {
                 gravity = Gravity.CENTER; setPadding(B4.dp(c, 8), 0, B4.dp(c, 8), 0); isClickable = true

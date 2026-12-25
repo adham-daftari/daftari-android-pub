@@ -75,6 +75,7 @@ run "check_credits (warn)"        python3 tools/verify/check_credits.py --warn-o
 # died in CI with Unresolved reference. Seconds, no kotlinc.
 run "check_symbols (changed)"      python3 tools/verify/check_symbols.py --changed
 run "bidi_ratio (تحذير)"           python3 tools/verify/bidi_ratio.py app/src/main/java
+run "check_color_names"            python3 tools/verify/check_color_names.py
 if [ -f tools/verify/screens_reachability.py ]; then
   run "screens_reachability"      python3 tools/verify/screens_reachability.py
 else
@@ -94,6 +95,7 @@ if [ "$QUICK" -eq 0 ]; then
   run "audit_library --selftest"      python3 tools/verify/audit_library.py --selftest
   run "asset_guard --selftest"        python3 tools/verify/asset_guard.py --selftest
   run "check_tashkeel --selftest"     python3 tools/verify/check_tashkeel.py --selftest
+  run "check_color_names --selftest"  python3 tools/verify/check_color_names.py --selftest
   # حوارس محتاجة شجرة `app/src/main/assets/` (بتتنسخ من ريبو المحتوى في CI).
   if [ -d app/src/main/assets/library ]; then
     run "check_catalog_files"         python3 tools/verify/check_catalog_files.py

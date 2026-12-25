@@ -49,7 +49,7 @@ class B4TimersLive : Fragment() {
         val stage = android.widget.FrameLayout(c).apply {
             layoutParams = LinearLayout.LayoutParams(B4.dp(c, 210), B4.dp(c, 210)).apply { topMargin = B4.dp(c, 8); gravity = Gravity.CENTER_HORIZONTAL }
         }
-        ring = B4Ring(c, 1f, B4.line(c), B4.gold(c), 9)
+        ring = B4Ring(c, 1f, B4.line(c), B4.goldInk(c), 9)
         stage.addView(ring, android.widget.FrameLayout.LayoutParams(-1, -1))
         val inner = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
         countdownTv = B4.text(c, "05:00", 34f, B4.ink(c), bold = true).apply { gravity = Gravity.CENTER }

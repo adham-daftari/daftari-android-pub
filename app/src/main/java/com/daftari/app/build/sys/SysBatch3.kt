@@ -37,7 +37,7 @@ class Sys43 : Fragment() {
             B4.hr(c, f, 5, 4)
             val h = B4.hrow(c)
             h.addView(B4.text(c, o.optString("name"), 13.5f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
-            h.addView(B4.text(c, if (total > 0) S.pct(c, done / total * 100) else "—", 12f, B4.gold(c), bold = true))
+            h.addView(B4.text(c, if (total > 0) S.pct(c, done / total * 100) else "—", 12f, B4.goldInk(c), bold = true))
             f.addView(h)
             f.addView(B4.bar(c, if (total > 0) (done / total).toFloat() else 0f), LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 6) })
             f.addView(B4.text(c, S.num(o.optString("done")).toInt().toString() + " من " + total.toInt() + " كيلوبايت", 10.5f, B4.muted(c)))
@@ -46,7 +46,7 @@ class Sys43 : Fragment() {
                 background = B4.rounded(c, B4.soft(c), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5)); isClickable = true
                 setOnClickListener { S.confirm(requireContext(), "تحذف «" + o.optString("name") + "» الناقص؟") { st.remove(o.optString("id")); reload() } }
             }, 1f, 0)
-            B4.addW(acts, B4.text(c, "كمّل", 11.5f, B4.gold(c), bold = true).apply {
+            B4.addW(acts, B4.text(c, "كمّل", 11.5f, B4.goldInk(c), bold = true).apply {
                 background = B4.rounded(c, B4.soft(c), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5)); isClickable = true
                 setOnClickListener { S.info(requireContext(), "التحميل مش مربوط", "الاستكمال بيحتاج التنزيل من مدير التنزيلات. الملف محفوظ في القائمة.") }
             }, 1f, 8)
@@ -89,7 +89,7 @@ class Sys65 : Fragment() {
 
         val s = S.section(c, col, "الرجوع عن تحديث", "محتوى قديم، بياناتك سليمة", "◉")
         S.kv(c, s, "نسخ محفوظة", com.daftari.app.U.digits(snaps.size.toString()), bold = true)
-        S.kv(c, s, "بياناتك دلوقتي", now.values.sum().toString() + " سجل", bold = true, color = B4.gold(c))
+        S.kv(c, s, "بياناتك دلوقتي", now.values.sum().toString() + " سجل", bold = true, color = B4.goldInk(c))
         S.note(c, s, "الرجوع بيغيّر المحتوى فقط. البيانات الشخصية (البطاقات · السجل · الالتزامات) ليها نسخة عددية بتتقارن قبل وبعد — لو العدد اتغيّر، الشاشة بتقولك.")
 
         val acts = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 8) } }
@@ -186,7 +186,7 @@ class Sys91 : Fragment() {
             B4.hr(c, p, 4, 4)
             val r = B4.hrow(c)
             r.addView(B4.text(c, f.first, 13f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
-            r.addView(B4.text(c, f.third.toString(), 12f, B4.gold(c), bold = true))
+            r.addView(B4.text(c, f.third.toString(), 12f, B4.goldInk(c), bold = true))
             p.addView(r)
             p.addView(B4.text(c, if (f.second == "core") "نواة" else if (f.second == "optional") "اختياري" else "مخفي", 10f, B4.muted(c)))
             B4.row(c, p, "مفعّل", "", B4.toggle(c, f.first in on)).also {
@@ -235,7 +235,7 @@ class Sys92 : Fragment() {
         val s = S.section(c, col, "الجدول البصري", "نهار وليل", "◉")
         S.kv(c, s, "بداية النهار", dayStart, bold = true)
         S.kv(c, s, "بداية الليل", nightStart, bold = true)
-        S.kv(c, s, "الوضع الحالي", if (isNight) "ليلي" else "نهاري", bold = true, color = B4.gold(c))
+        S.kv(c, s, "الوضع الحالي", if (isNight) "ليلي" else "نهاري", bold = true, color = B4.goldInk(c))
         S.kv(c, s, "باقي للتبديل", "$mins دقيقة", bold = true)
         val acts = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 8) } }
         B4.addW(acts, B4.button(c, "تعديل بداية الليل", filled = false) {

@@ -56,7 +56,7 @@ class Quran28 : Fragment() {
         val s = Q.section(c, col, "ساحة المخارج", "رسم مجرّد للمناطق", "▦")
         s.addView(MakhrajDiagram(c, zones), LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 10) })
         Q.kv(c, s, "مناطق فيها بيانات", covered.toString() + " من " + zones.size, bold = true)
-        Q.kv(c, s, "نسبة التغطية", Q.pct(c, covered * 100.0 / zones.size), bold = true, color = B4.gold(c))
+        Q.kv(c, s, "نسبة التغطية", Q.pct(c, covered * 100.0 / zones.size), bold = true, color = B4.goldInk(c))
         Q.note(c, s, "الرسم مجرّد: أشرطة مسمّاة بلا أي شكل لصاحب نطق. تفاصيل كل منطقة وحروفها مش مكتوبة هنا — محتاجة مصدر تجويد معتمد، واللي يتضاف بيتكتب بمصدره.")
 
         zones.forEach { z ->
@@ -110,7 +110,7 @@ class Quran29 : Fragment() {
         Q.kv(c, s, "جولات", rounds.toString())
         Q.kv(c, s, "صحيح / خطأ", "$right / $wrong", bold = true)
         Q.kv(c, s, "الدقة", if (right + wrong == 0) "—" else Q.pct(c, right * 100.0 / (right + wrong)), bold = true)
-        Q.kv(c, s, "أفضل تتابع", streak.toString(), bold = true, color = B4.gold(c))
+        Q.kv(c, s, "أفضل تتابع", streak.toString(), bold = true, color = B4.goldInk(c))
         if (all.size < 4) Q.note(c, s, "اللعبة محتاجة 4 أزواج على الأقل. مفيش زوج واحد مكتوب من عندنا — كل زوج (عثماني/إملائي) بيتضاف بمصدره، لأن ضبط الرسم من غير مصدر غلط.")
         else col.addView(B4.button(c, "ابدأ جولة (4 أسئلة)") { play() })
 

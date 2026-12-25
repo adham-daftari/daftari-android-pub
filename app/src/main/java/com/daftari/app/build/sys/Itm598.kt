@@ -60,7 +60,7 @@ class Itm598 : Fragment() {
         if (note.isNotBlank()) SB.banner(c, col, note, B4.ok(c))
 
         val reduce = try { S.prefs(c).reduceMotion } catch (e: Throwable) { false }
-        SB.banner(c, col, if (reduce) "تقليل الحركة: مفعّل — المدد بتصفر" else "تقليل الحركة: مقفول — المدد 200–300", if (reduce) B4.gold(c) else B4.ok(c))
+        SB.banner(c, col, if (reduce) "تقليل الحركة: مفعّل — المدد بتصفر" else "تقليل الحركة: مقفول — المدد 200–300", if (reduce) B4.goldInk(c) else B4.ok(c))
 
         val s = S.section(c, col, "المواصفات", "من الكود", "◷")
         B4.tableHead(c, s, listOf("الحركة", "المدة", "المنحنى"))

@@ -184,7 +184,7 @@ class Itm345 : Fragment() {
             reload()
         }
         SB.kv(c, s, "رقم الإصدار في النص", SB.n(c, SysBVersions.versionOf(body).toLong()))
-        SB.kv(c, s, "بصمة النص", SysBVersions.hash(body).take(16) + "…", B4.gold(c))
+        SB.kv(c, s, "بصمة النص", SysBVersions.hash(body).take(16) + "…", B4.goldInk(c))
 
         val h = S.section(c, col, "الإصدارات", "الأحدث فوق", "◷")
         val aud = SysBVersions.audit(c)

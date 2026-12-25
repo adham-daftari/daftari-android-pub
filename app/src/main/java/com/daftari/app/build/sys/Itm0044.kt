@@ -53,7 +53,7 @@ class Itm0044 : Fragment() {
             list.addView(head)
             list.addView(B4.text(c, o.optString("text"), 12f, B4.muted(c)))
             val src = o.optString("source")
-            if (src.isNotBlank()) list.addView(B4.text(c, "المصدر: " + src, 10.5f, B4.gold(c)).apply {
+            if (src.isNotBlank()) list.addView(B4.text(c, "المصدر: " + src, 10.5f, B4.goldInk(c)).apply {
                 setPadding(0, B4.dp(c, 4), 0, 0)
             })
             B4.hr(c, list, 6, 0)
