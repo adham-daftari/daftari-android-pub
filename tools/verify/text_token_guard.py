@@ -46,6 +46,9 @@ TEXT_SINKS = {
 TEXT_PROPS = ('textColor', 'titleColor', 'hintTextColor', 'tintText')
 
 
+INK_CHOOSERS = {'goldOn', 'subOn', 'inkOn'}
+
+
 def _enclosing(text, pos):
     """اسم النداء اللي التوكن جوّاه (آخر '(' مفتوحة قبل الموضع)، أو None."""
     depth = 0
@@ -105,6 +108,12 @@ def scan(root=SRC):
                 if call:
                     base = call.split('.')[-1]
                     if call in TEXT_SINKS or base in TEXT_SINKS:
+                        continue
+                    # ٢٥ ديسمبر ٢٠٢٦ — **دوال اختيار الحبر مش تعبئة.** `goldOn(surface)` و
+                    # `subOn` و`inkOn` بتاخد التوكن وترجّعه حبر للسطح اللي هيتكتب عليه
+                    # (قرار الوالد بعد `full3`). الحارس كان بيقرا التوكن جوّه نداء مش نداء نص
+                    # ويقول «تعبئة» — إنذار كاذب على الكود السليم اللي عايزينه.
+                    if base in INK_CHOOSERS:
                         continue
                     bad.append((os.path.relpath(f, root), line_no, line.strip()[:110], call))
                     continue

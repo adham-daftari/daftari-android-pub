@@ -130,6 +130,8 @@ object B2 {
 
     fun screen(ctx: Context, title: String, sub: String? = null, date: String? = null): Screen {
         load(ctx)
+        // السطح الافتراضي للشاشة = خلفيتها. أي حبر بيتكتب بعد كده بيتحسب عليه.
+        SURFACE = BG
         val root = FrameLayout(ctx).apply { setBackgroundColor(BG) }
         // ضوء الصفحة والفينييت (18 ديسمبر 2026): طبقة على الجذر تحت كل العناصر.
         Depth.pageLight(root)
@@ -207,6 +209,31 @@ object B2 {
      *    2٫43:1 على الكحلي) — فبقى ليها `GOLD_ON_DARK`.
      *  - `trailingNear`: الرقم كان بيتزق لآخر الشاشة بعيد عن الكلمة اللي بيعدّها.
      */
+    // ٢٥ ديسمبر ٢٠٢٦ — **الحبر بيتختار من السطح، مش العكس** (قرار الوالد بعد `full3`:
+    // ٢٠١ موضع `GOLD_INK` على كحلي في ١١٥ شاشة، و١٠٣ موضع حبر باهت على كريمي).
+    // `SURFACE` هو اللون اللي الشاشة بترسم عليه فعلاً — `screen()` بيحدده من `BG`.
+    // أي نص بيتكتب من غير ما يقول سطحه بياخد حبر السطح الحالي، فمستحيل يتكتب حبر
+    // غلط «بالنسيان» تاني.
+    @JvmField var SURFACE: Int = BG
+
+    /** إضاءة اللون ٠..١ — الحكم على السطح بالقياس مش بالاسم. */
+    fun lum(c: Int): Double {
+        fun ch(v: Int): Double {
+            val s = v / 255.0
+            return if (s <= 0.03928) s / 12.92 else Math.pow((s + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * ch((c shr 16) and 0xFF) + 0.7152 * ch((c shr 8) and 0xFF) + 0.0722 * ch(c and 0xFF)
+    }
+
+    /** الحبر المقروء على سطح: `dark` لو السطح غامق، `paper` لو فاتح. */
+    fun inkOn(surface: Int, paper: Int, dark: Int): Int = if (lum(surface) < 0.35) dark else paper
+
+    /** ذهبي-نص على السطح ده: كحلي ⇒ `GOLD_ON_DARK` (٧٫٧) · ورق ⇒ `GOLD_INK` (٦٫٣٥). */
+    fun goldOn(surface: Int = SURFACE): Int = inkOn(surface, GOLD_INK, GOLD_ON_DARK)
+
+    /** نص ثانوي على السطح ده: كحلي ⇒ `SUB` · ورق ⇒ `MUTED`. */
+    fun subOn(surface: Int = SURFACE): Int = inkOn(surface, MUTED, SUB)
+
     fun section(ctx: Context, text: String, trailing: String? = null,
                 onDark: Boolean = false, trailingNear: Boolean = false): View {
         // 24 ديسمبر 2026 — العنوان ده **بيتقرا**: الذهبي الزينة (#C9A227) على الورق 2٫15:1
@@ -223,6 +250,11 @@ object B2 {
         // مش جوّه موضع نص). فالقرار هنا **جوّه نداء النص نفسه**: كل توكن بيتحاكم في
         // `t(...)` — يعني الحارس شايفه في دوره الحقيقي، ومش محتاج استثناء ولا استعارة.
         line.addView(
+            // ٢٥ ديسمبر ٢٠٢٦ — **الافتراضي فضل `onDark = false` عن قصد.** `section` بتتنادى
+            // جوّه كروت كريميّة كمان (٢٢٢ نداء، منهم اللي جوّه `B2.card`)، و`card` بترجّع
+            // `LinearLayout` فمفيش طريقة تحدد `SURFACE` حوالين أبنائها. تحويل الافتراضي
+            // لكحلي كان هيبوّظ الأقسام اللي على كريمي (٢٫١٥:١). فالحبر بيتحدد **صراحةً**
+            // في كل موضع، والدالة `goldOn()` موجودة عشان الاختيار يبقى من السطح مش بالاسم.
             if (onDark) t(ctx, text, 13f, GOLD_ON_DARK, bold = true)
             else t(ctx, text, 13f, GOLD_INK, bold = true)
         )
