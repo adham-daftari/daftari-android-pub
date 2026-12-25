@@ -502,6 +502,10 @@ class MainActivity : AppCompatActivity() {
         // الختمة جوّه باب القرآن وبتتفتح من شاشة التسميع (تاب ١)، فتابها المصحف.
         is com.daftari.app.quran.KhatmaFragment -> 1
         is com.daftari.app.quran.MushafFragment, is QuranFragment -> 1
+        // ٢٥ ديسمبر ٢٠٢٦ — **`HifzFragment` مكانش في الجدول خالص.** التطبيق كان بينوّر
+        // تاب لشاشة هو نفسه مش عارف تابها إيه (مقيس في `TAB_IDENTITY`: «مش مسجّلة»
+        // والتاب المنوّر «المصحف»). الحفظ = حفظ القرآن ⇒ تاب القرآن. قرار الوالد.
+        is com.daftari.app.hifz.HifzFragment -> 1
         is Adhkar2Screen, is com.daftari.app.ui.adhkar.AdhkarFragment -> 2
         is SabhaFragment -> 3
         is com.daftari.app.hifz.PracticeScreen -> 1
