@@ -218,6 +218,19 @@ jobs:
           python3 tools/verify/check_color_names.py
           echo "COLOR_NAMES_GATE=OK"
 
+      # ٢٥ ديسمبر ٢٠٢٦ — **الذهبي ممنوع نصًا.** العيب اتعمل في `CourseFragment`
+      # واتصلح، ورجع تاني في ديالوج «عن الطبعة» في `mushaf-selector` (٢٫١٥:١)،
+      # لإن التلاتة اللي كانوا موجودين مش بيمسكوه: `palette_guard` بيسمح بيه
+      # كلون هوية، و`check_color_names` مش شايف الخلفية، و`text_token_guard`
+      # بيمنع العكس. الحارس بيحكم على **وسيط النداء** مش على السطر، عشان
+      # `setTextColor(INK); background = GOLD` (سطر سليم) ما يحمرّش.
+      - name: Gold text guard (red selftest + scan)
+        run: |
+          set -e
+          python3 tools/verify/gold_text_guard.py --selftest
+          python3 tools/verify/gold_text_guard.py
+          echo "GOLD_TEXT_GATE=OK"
+
       - name: Tashkeel guard (red selftest + scan)
         run: |
           set -e

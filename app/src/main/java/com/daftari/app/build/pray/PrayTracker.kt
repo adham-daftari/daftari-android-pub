@@ -78,7 +78,9 @@ class PrayTracker : Fragment() {
                 else -> "وقتها لسه مفتوح" to B2.MUTED
             }
             val row = B2.row(ctx, GlyphKind.CLOCK, p, range, chip = label, chipDark = st == "time",
-                titleColor = if (st == "missed") 0xFFC9A227.toInt() else B2.INK)
+                // ٢٥ ديسمبر ٢٠٢٦ — كان `0xFFC9A227` (٢٫١٥:١ على الورق). الذهبي ده لون
+                // خلفية وحدود مش نص: النص الذهبي على الكريمي غير مقروء.
+                titleColor = if (st == "missed") B2.GOLD_INK else B2.INK)
             row.setOnClickListener {
                 if (st == "paused") return@setOnClickListener
                 val existing = log.firstOrNull { it.optString("d") == day.toString() && it.optString("p") == p }

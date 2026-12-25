@@ -115,6 +115,14 @@ def scan(root=SRC):
                     # ويقول «تعبئة» — إنذار كاذب على الكود السليم اللي عايزينه.
                     if base in INK_CHOOSERS:
                         continue
+                    # ٢٥ ديسمبر ٢٠٢٦ — **`titleColor =` جوّه باني صف مش تعبئة.**
+                    # `B2.row(..., titleColor = if (st=="missed") B2.GOLD_INK else B2.INK)`
+                    # الحارس كان بيشوف التوكن جوّه نداء `B2.row` (مش نداء نص) ويقول
+                    # «تعبئة» — إنذار كاذب على كود سليم، وهو نفس عيلة `INK_CHOOSERS`.
+                    # القاعدة: **اسم الخاصية بيحكم قبل اسم الحاوية**.
+                    prop = _assign_target(text, pos)
+                    if prop and any(prop.endswith(t) for t in TEXT_PROPS):
+                        continue
                     bad.append((os.path.relpath(f, root), line_no, line.strip()[:110], call))
                     continue
                 prop = _assign_target(text, pos)

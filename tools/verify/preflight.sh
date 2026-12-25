@@ -59,6 +59,7 @@ run "reader_fields"                python3 tools/verify/reader_fields.py --books
 # والنص المعروض بيتفحص في جولة اللقطات (`route_shots.sh`).
 run "hindi_digits"                 python3 tools/verify/hindi_digits.py --kotlin app/src/main/java
 run "text_token_guard"            python3 tools/verify/text_token_guard.py
+run "gold_text_guard"            python3 tools/verify/gold_text_guard.py
 # ٢) كل مسار في Routes.open له سطر في قايمة الدخان.
 run "check_route_coverage"        python3 tools/verify/check_route_coverage.py
 # ٣) شاشات الدفعات: كل شاشة بتحفظ ولا لأ.
@@ -97,6 +98,7 @@ if [ "$QUICK" -eq 0 ]; then
   run "coverage_register --selftest"  python3 tools/verify/coverage_register.py --selftest
   run "shard_gate --selftest"         python3 tools/verify/shard_gate.py --selftest
   run "text_token_guard --selftest"   python3 tools/verify/text_token_guard.py --selftest
+  run "gold_text_guard --selftest"   python3 tools/verify/gold_text_guard.py --selftest
   run "kotlin_balance --selftest"     python3 tools/verify/kotlin_balance.py --selftest
   run "reader_fields --selftest"      python3 tools/verify/reader_fields.py --selftest
   run "hindi_digits --selftest"       python3 tools/verify/hindi_digits.py --selftest
