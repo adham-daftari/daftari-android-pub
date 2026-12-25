@@ -60,12 +60,21 @@ object BookCovers {
         "malik" to "covers/cover-07.jpg"
     )
 
-    /** معرّف كتاب المكتبة (بادئة اسم الملف) ← الغلاف. البداية والنهاية لها جزأين بغلافين. */
+    /**
+     * معرّف كتاب المكتبة (بادئة اسم الملف) ← الغلاف.
+     *
+     * ٢٥ ديسمبر ٢٠٢٦ — **الخريطة دي كانت بتحفّر اسم كتاب على غلاف كتاب تاني.**
+     * `cover-09` محفور عليه «الأربعون النووية» وكان مربوط بـ`1956` الأذكار،
+     * و`cover-10/11` محفور عليهم «تفسير القرآن العظيم ج١/ج٢» وكانوا مربوطين
+     * بالبداية والنهاية. المستخدم يفتح الأذكار يلاقي غلاف مكتوب عليه اسم كتاب تاني.
+     *
+     * القاعدة اللي الحارس بيفرضها: **الغلاف يتّراجع مع `library2/catalog.json`
+     * والاسم المحفور عليه قبل الربط.** الكتاب اللي غلافه المحفور مش باسمه ما بياخدش
+     * غلاف صورة — بيرجع للغلاف المطبعي اللي بيقرا الاسم من الفهرس، وده أصح.
+     */
     private val LIBRARY = mapOf(
-        "12991" to "covers/cover-08.jpg",   // الأدب المفرد
-        "1956" to "covers/cover-09.jpg",    // الأذكار للنووي
-        "23708.001" to "covers/cover-10.jpg", // البداية والنهاية ج١
-        "23708.002" to "covers/cover-11.jpg"  // البداية والنهاية ج٢
+        "12991" to "covers/cover-08.jpg",   // الأدب المفرد — محفور باسمه
+        "940" to "covers/cover-09.jpg"      // الأربعون النووية — محفور باسمه (كان مربوط بالأذكار بالغلط)
     )
 
     /** غلاف كتاب حديث من مفتاح الفهرس. */
@@ -76,11 +85,20 @@ object BookCovers {
      * و[srcFile] زي `23708_bidaya-wa-nihaya.002` (لتمييز الأجزاء). البادئة الرقمية هي المفتاح.
      */
     fun forLibrary(bookId: String, srcFile: String = ""): String? {
-        val num = bookId.takeWhile { it.isDigit() }
-        if (num.isEmpty()) return null
+        // ٢٥ ديسمبر ٢٠٢٦ — كانت `bookId.takeWhile { it.isDigit() }` وبس، فمعرّف زي
+        // `tafsir` أو `usd` أو `nasikh` بيرجّع نصًا فاضيًا و`null` من أول سطر:
+        // **عشرات كتب المكتبة مستحيل يظهر لها غلاف** مهما حفرنا، لأن معرّفاتها مش أرقام.
+        // المفتاح بقى المعرّف كامل، والبادئة الرقمية مسار احتياطي للتوافق.
+        val key = bookId.substringBefore('.')
+        if (key.isEmpty()) return null
+        val num = key.takeWhile { it.isDigit() }
         val part = Regex("""\.(\d{3})$""").find(srcFile)?.groupValues?.get(1)
-        if (part != null) LIBRARY["$num.$part"]?.let { return it }
-        return LIBRARY[num]
+        if (part != null) {
+            if (num.isNotEmpty()) LIBRARY["$num.$part"]?.let { return it }
+            LIBRARY["$key.$part"]?.let { return it }
+        }
+        if (num.isNotEmpty()) LIBRARY[num]?.let { return it }
+        return LIBRARY[key]
     }
 
     /** الغلاف الموجود فعلًا في الحزمة، أو null لو الملف مش هناك. */
