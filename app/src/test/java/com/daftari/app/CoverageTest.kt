@@ -122,7 +122,20 @@ class CoverageTest {
             try { Thread.sleep(50) } catch (e: InterruptedException) { break }
         }
         org.robolectric.shadows.ShadowLooper.idleMainLooper()
+        // ٢٥ ديسمبر ٢٠٢٦ — العدّاد بيزيد قبل ما الشاشة ترسم الإحصاءات.
+        // b3a9d67 طلع أحمر على CoverageTest.everyStatisticShowsItsLabelAndNumberOnOneLine:
+        // «الإحصاء «المواد» مش ظاهر · نصوص=[لوحة التغطية, بيتحسب…]» — العدّاد زاد
+        // (فحص العدّاد اللي تحت عدّى) والشاشة لسه في حالة «بيتحسب…». نفس الاختبار عدّى
+        // على 3692687 وفشل على b3a9d67 بنفس الكود — يعني اختبار بيقيس لحظة مش حالة.
+        // الصح إنه يستنى الحالة اللي بيفحصها: ظهور أول إحصاء بعنوانه.
         texts.clear(); walk(f.view!!)
+        val uiDeadline = System.currentTimeMillis() + 30_000
+        while (System.currentTimeMillis() < uiDeadline &&
+            texts.none { it.startsWith(com.daftari.app.tools.Coverage.STAT_MATERIALS + ":") }) {
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            try { Thread.sleep(50) } catch (e: InterruptedException) { break }
+            texts.clear(); walk(f.view!!)
+        }
         assertTrue(
             "المسح ماخلصش في ١٢٠ ثانية: scansFinished=" +
                 com.daftari.app.tools.CoverageScreen.scansFinished + " (before=$scansBefore)" +
