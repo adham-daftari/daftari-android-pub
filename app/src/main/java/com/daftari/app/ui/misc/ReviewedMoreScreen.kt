@@ -198,7 +198,9 @@ class ReviewedMoreScreen : Fragment() {
         row("عن دفتري", "الإصدار والمصادر", R.drawable.mh_glyph_more) { open(LicensesScreen()) }
         row("كل الأبواب والأدوات", "فهرس الوحدات والبحث", R.drawable.mh_glyph_home) { open(com.daftari.app.ui.doors.DoorsGridFragment()) }
         row("جولة في التطبيق", "أين تجد كل شيء، خطوة خطوة", R.drawable.mh_glyph_more) { open(com.daftari.app.ui.onboarding.TourFragment()) }
-        row("المزامنة والحساب", "الحالة، آخر مزامنة، والمحذوف", R.drawable.mh_glyph_tasks) { open(com.daftari.sync.android.SyncScreen()) }
+        // ٢٥ ديسمبر ٢٠٢٦ — المدخل اتشال من الواجهة. مزامنة جوجل محتاجة تسجيل SHA-1 على
+        // Google Cloud، ومفيش طريق تاني على أندرويد ⇒ مش بند قبل ٢٧. شاشة بتفتح وتقول
+        // «مش متظبط» أسوأ من مدخل مش موجود: بتوعد بحاجة وبتعتذر عنها في نفس اللحظة.
         row("النسخ الاحتياطي", "تصدير واستيراد الدفتر", R.drawable.mh_glyph_tasks) { open(MoreFragment()) }
 
         val scroll = ScrollView(c).apply {
