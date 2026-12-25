@@ -50,6 +50,9 @@ object B2 {
     @JvmField var TITLE = 0xFFF8F1E0.toInt()
     @JvmField var SUB = 0xFF9FB6C2.toInt()
     @JvmField var GOLD = com.daftari.app.ui.design.DesignTokens.GOLD
+    /** ٢٥ ديسمبر ٢٠٢٦ — الحبر الثانوي على الورق (#4A5570). `SUB` هنا #9FB6C2 ومش
+     *  بيقرا على كارت ورق (١٫٤٧:١)؛ `INK2` بيقرا (٥٫٠٢:١). */
+    @JvmField var INK2 = com.daftari.app.ui.design.DesignTokens.INK2
     /** ذهبي-نص على الورق (6٫35:1 على الكريمي) — الذهبي نفسه 2٫15:1، مش يصلح نص. */
     @JvmField var GOLD_INK = com.daftari.app.ui.design.DesignTokens.GOLD_INK
     /** ذهبي-نص على الخلفية الكحلية (7٫7:1) — `GOLD_INK` عليها 2٫43:1. */
