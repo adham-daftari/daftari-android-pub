@@ -47,7 +47,8 @@ jobs:
       - name: Install MFA + friends (conda-forge)
         run: |
           conda install -y -q -c conda-forge \
-            montreal-forced-aligner=2.2.17 pandas pyarrow
+            montreal-forced-aligner=2.2.17 "joblib<1.5" pandas pyarrow
+          python -c "import joblib; print('JOBLIB', joblib.__version__)"
           mfa version
           which mfa
           ffmpeg -version | head -1
