@@ -1,0 +1,5 @@
+route,file,status,shot,note,built_on_red_guard
+Sys102,app/src/main/java/com/daftari/app/build/sys/Sys102.kt,ok,ok,TEXTS=[أشكال الرئيسية | معاينة — الشكل الحالي ثابت | ▦ | هادئ | 5:09 الفجر | · آية اليوم | · وردك | · المهام | غني | 5:09 الفجر · بعد 42 دقيقة],"guards,unit-tests"
+Sys541,app/src/main/java/com/daftari/app/build/sys/Sys541.kt,ok,ok,TEXTS=[الاقتصاد في الماء | سجّل وضوءك · بلا أوامر | ◈ | ماء اليوم | لا شيء | هدفك اليومي | 1.0 لتر | عدد الوضوءات النهارده | لا شيء | إجمالي المسجّل] · بنود: ITM-0541,"guards,unit-tests"
+CoverageScreen,app/src/main/java/com/daftari/app/tools/CoverageScreen.kt,ok,ok,TEXTS=[لوحة التغطية | لوحة جودة لصاحب المشروع: كل رقم هنا محسوب من ملفات المحتوى الفعلية داخل الحزمة، ولا رقم مقدَّر. «ناقصة المصدر» أي مادة موجودة في الحزمة وليس لها حقل مصدر. ولا تُحسب مواد الأحكام ,"guards,unit-tests"
+Quran46Games,app/src/main/java/com/daftari/app/build/sys/Quran46Games.kt,ok,ok,TEXTS=[اللعبة | الفاتحة · آية 1 | ؟ | آية تانية | الفاتحة | الإخلاص | الكوثر | العصر | الكهف | يس] · بنود: ITM-0466,"guards,unit-tests"
