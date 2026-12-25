@@ -1,0 +1,12 @@
+12-25 00:25:23.281  2457  2457 E BODY_NAMES: count=63 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-25 00:25:23.354  2457  2457 I READER_ID: not_indexed bookId=qisas title=قصص الأنبياء index_built=0 boot=NotStarted
+12-25 00:25:23.354  2457  2457 I READER_TITLE: bookId=qisas title=قصص الأنبياء total=0
+12-25 00:25:23.354  2457  2457 I READER_DIRECT: bookId=qisas file=932_qisas-anbiya.001.jsonl title=قصص الأنبياء
+12-25 00:25:23.633  2457  2502 I READER_DIRECT_TOTAL: bookId=qisas file=932_qisas-anbiya.001.jsonl lines=889
+12-25 00:25:24.832  2457  2457 I READER_FIRST: bookId=qisas first_text_ms=1478 drawn=39 mode=direct
+12-25 00:25:24.833  2457  2457 I READER_DIRECT_WINDOW: bookId=qisas drawn=39 offset=40
+12-25 00:25:38.043  2575  2575 E BODY_NAMES: count=63 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-25 00:25:38.091  2575  2575 I READER_ID: not_indexed bookId=qisas title=قصص الأنبياء index_built=1 boot=Building
+12-25 00:25:38.091  2575  2575 I READER_TITLE: bookId=qisas title=قصص الأنبياء total=0
+12-25 00:25:38.091  2575  2575 I READER_DIRECT: bookId=qisas file=932_qisas-anbiya.001.jsonl title=قصص الأنبياء
+12-25 00:25:38.119  2575  2615 I READER_DIRECT_TOTAL: bookId=qisas file=932_qisas-anbiya.001.jsonl lines=889
