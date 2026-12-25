@@ -231,8 +231,16 @@ object B2 {
     /** ذهبي-نص على السطح ده: كحلي ⇒ `GOLD_ON_DARK` (٧٫٧) · ورق ⇒ `GOLD_INK` (٦٫٣٥). */
     fun goldOn(surface: Int = SURFACE): Int = inkOn(surface, GOLD_INK, GOLD_ON_DARK)
 
-    /** نص ثانوي على السطح ده: كحلي ⇒ `SUB` · ورق ⇒ `MUTED`. */
-    fun subOn(surface: Int = SURFACE): Int = inkOn(surface, MUTED, SUB)
+    /** نص ثانوي على السطح ده: كحلي ⇒ `SUB` · ورق ⇒ `INK2`.
+     *
+     * ٢٥ ديسمبر ٢٠٢٦ — **الدالة كانت بترجّع نفس اللون في الحالتين.** `MUTED` و`SUB`
+     * بنفس القيمة `#A8B0C4`، فـ`inkOn(surface, MUTED, SUB)` مابيختارش حاجة أبدًا،
+     * و`subOn` مكانش مستخدم في ولا موضع. والمقيس على `full4`: `SUB` على كارت ورق
+     * `#DAD4C3` = **١٫٤٧:١** (عيب حقيقي، ٤٤ موضع في العيلة دي)، و`INK2 #4A5570`
+     * على نفس الكارت = **٥٫٠٢:١**. وعلى الكحلي `SUB` = ٧٫٧ فسليم. يعني المشكلة
+     * في فرع الورق بس.
+     */
+    fun subOn(surface: Int = SURFACE): Int = inkOn(surface, INK2, SUB)
 
     fun section(ctx: Context, text: String, trailing: String? = null,
                 onDark: Boolean = false, trailingNear: Boolean = false): View {
@@ -548,7 +556,10 @@ object B2 {
                 topMargin = dp(ctx, 16)
             }
         })
-        col.addView(t(ctx, sub, 11f, SUB, center = true).apply {
+        // ٢٥ ديسمبر ٢٠٢٦ — كان `SUB` (#A8B0C4) على كارت ورق = ١٫٤٧:١. المقيس على
+        // `full4`: عيلة (200,194,180) على (218,212,195) = ٤٤ موضع، وأغلبهم نصوص
+        // الحالة الفاضية دي. `INK2` على نفس الكارت = ٥٫٠٢:١.
+        col.addView(t(ctx, sub, 11f, INK2, center = true).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                 topMargin = dp(ctx, 6)
             }
