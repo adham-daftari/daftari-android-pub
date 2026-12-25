@@ -5,7 +5,8 @@ import com.daftari.app.R
 
 /**
  * رموز التصميم المعتمد الجديد (الشاشات 22+): القيم الأربعة مقيسة من صور التصميم نفسها
- * (كحلي 0A1224 · كريمي F8F1E0 · ذهبي C9A227 · لازوردي 1E3A6E) وباقي المتغيّرات من CSS التصميم.
+ * (كحلي 0A1224 · كريمي F8F1E0 · ذهبي C9A227 · زمردي 0F3D2E) وباقي المتغيّرات من CSS التصميم.
+ * ٢٥ ديسمبر ٢٠٢٦ — الأزرق 1E3A6E اتشال: مش موجود في `design/diya_tokens.json` ولا في `tokens.json`.
  *
  * **مش بديل لـ[Tokens]**: [Tokens] بتقرا `assets/design/tokens.json` وبتخدم الشاشات القديمة
  * (v8). الاتنين موجودين، والجديد بيكتب ضد [DesignTokens] بس. نفس القيم كموارد في
@@ -37,8 +38,17 @@ object DesignTokens {
     @ColorInt val INK2 = 0xFF4A5570.toInt()
     @ColorInt val MUTED = 0xFFA8B0C4.toInt()
     @ColorInt val SUB = 0xFFA8B0C4.toInt()
-    @ColorInt val LAPIS = 0xFF1E3A6E.toInt()
-    @ColorInt val GREEN = 0xFF1E3A6E.toInt()
+    // ٢٥ ديسمبر ٢٠٢٦ — **الأزرق #1E3A6E خرج من اللوحة.** مصدر التصميم
+    // (`design/diya_tokens.json`) فيه: ink · inkSoft · paper · paperLayer1/2 · **emerald
+    // #0F3D2E** · emeraldDeep · ruby · gold · goldSoft · glass · shadow — **مفيش أزرق**.
+    // و`tokens.json` بيرتّب الأدوار: primary #12402F (زمردي) · accent #C9A227.
+    // و`GREEN` كان بيشاور على نفس الأزرق، فهو كمان بقى زمردي (اسمه بقى صادق أخيرًا).
+    // المقيس قبل التغيير (WCAG على الأسطح): الأزرق ⇒ كريمي ٩٫٨٩ · ذهبي ٤٫٦٠ ·
+    // GOLD_INK ١٫٥٦ · INK ١٫٥٦. والزمردي #0F3D2E ⇒ ١٠٫٨٠ · ٥٫٠٣ · ١٫٧٠ · ١٫٤٣.
+    // يعني الزمردي **أحسن أو مساوي** في التلاتة اللي بتتقرا، ومش أسوأ في اللي مش بتتقرا أصلاً.
+    // **الاسم لسه `LAPIS`** — الرينيم مؤجّل بعد ٢٧ بقرار الوالد، ومكتوب في قايمة البعد.
+    @ColorInt val LAPIS = 0xFF0F3D2E.toInt()
+    @ColorInt val GREEN = 0xFF0F3D2E.toInt()
     /** 23 ديسمبر 2026 — الزمردي، دور الإبراز (بدل الأزرق القديم #24446E). */
     @ColorInt val EMERALD = 0xFF0F3D2E.toInt()
     /** 23 ديسمبر 2026 — الإبراز (مكان الأزرق القديم #24446E). */
