@@ -1,0 +1,4 @@
+route,file,status,shot,note,built_on_red_guard
+Sys517,app/src/main/java/com/daftari/app/build/sys/Sys517.kt,ok,ok,TEXTS=[مخطط توزيع الزكاة | ثمانية مصارف · نسب منك | ◈ | المبلغ | لا شيء | مجموع النسب | 0% | أسماء المصارف | سورة التوبة:60 | التعريف التفصيلي لكل مصرف من ملف بمصدره (ملف المصارف) — مفيش تعريف مكتوب م · بنود: ITM-0517,"guards,unit-tests"
+Quran46Dash,app/src/main/java/com/daftari/app/build/sys/Quran46Dash.kt,ok,ok,TEXTS=[لوحات القرآن | تكرار وأسماء | الجمعة 16 رجب 1448 هـ · القاهرة | أكثر 15 كلمة | بعد تجريد التشكيل | ▦ | من | 2763 | ٱلله | 2265] · بنود: ITM-0462,"guards,unit-tests"
+Itm615,app/src/main/java/com/daftari/app/build/sys/Itm615.kt,ok,ok,TEXTS=[العقد: فارغة · خطأ · تحميل — في كل شاشة | الثلاث حالات | حقيقية، مش صور | ◈ | جرّب حالة التحميل | حالة فارغة | مثال حقيقي | ▢ | مفيش بنود لسه | ابدأ بإضافة بند من الزر فوق] · بنود: ITM-0615,"guards,unit-tests"
