@@ -105,7 +105,11 @@ object LibraryBoot {
                         onReady(state)
                         return@Thread
                     }
-                    state = State.Building(books.size, 0)
+                    // ٢٥ ديسمبر ٢٠٢٦ — «الفهرس بيتبني — 63 كتاب» والمكتبة فيها 57.
+                    // `books` قايمة ملفات، وبعض الكتب متقسّمة أجزاء (الطبري جزءين،
+                    // البداية والنهاية جزءين…) فـ63 ملف = 57 كتاب، و`Ready` بيقول 57.
+                    // العدّاد بقى عدد الكتب المتميّزة عشان الرقمين يتفقوا.
+                    state = State.Building(expectedBooks, 0)
                     val t0 = System.currentTimeMillis()
                     val r = store.buildResumableRefs(books) { b, n -> state = State.Building(b, n) }
                     lastBuildMillis = System.currentTimeMillis() - t0
