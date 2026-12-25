@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""حارس: كل أصل في الكود موجود في الحزمة، وكل أصل في الحزمة معروف في الكود.
+
+٢٥ ديسمبر ٢٠٢٦ — `BookCovers.kt` بيعرّف خريطة صورة ← كتاب (`covers/cover-01.jpg` …
+`covers/cover-11.jpg`) و`existingAsset` بترجع `null` لو الملف مش هناك، فالشاشة بترسم
+بالكود. ده سلوك سليم — **بس معناها إن الأصل لو اختفى مفيش حاجة تحمر**: لا البناء ولا
+أي حارس. القاعدة اللي وُعد بها المستخدم: «الحارس يوقف البناء لو أصل اختفى».
+
+الاتجاهين:
+  ١) مسار في الكود ومش في الحزمة ⇒ أحمر — إلا لو مسجّل في `assets-pending.json` بسبب.
+  ٢) ملف في الحزمة ومش في الكود ⇒ أحمر (أصل مشحون بيزود الحجم ومحدش بيستخدمه).
+  ٣) مسجّل «مستني» ووصل فعلًا ⇒ أحمر (السطر بقى كذب، امسحه).
+
+**ليه `pending` مش تخطّي:** الأصل الناقص النهاردة عيب مسجّل بالاسم، مش صمت. وأول ما
+الصورة توصل الحارس بيقولك امسح السطر — فالقايمة ما تعفّنش.
+
+الاستخدام: python3 tools/verify/check_assets_present.py [--selftest]
+"""
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+ASSETS = os.path.join(ROOT, 'app/src/main/assets')
+PENDING = os.path.join(ROOT, 'tools/verify/assets-pending.json')
+COVERS_KT = os.path.join(ROOT, 'app/src/main/java/com/daftari/app/library/BookCovers.kt')
+
+# مجلدات الأصول اللي ليها خريطة في الكود. كل واحد: (ملف الكود، بادئة المجلد)
+FAMILIES = [
+    (COVERS_KT, 'covers/'),
+]
+PATH_RE = re.compile(r'"(covers/[A-Za-z0-9._-]+)"')
+
+
+def mapped_paths():
+    out = {}
+    for kt, prefix in FAMILIES:
+        if not os.path.isfile(kt):
+            continue
+        src = open(kt, encoding='utf-8').read()
+        for m in PATH_RE.finditer(src):
+            out[m.group(1)] = os.path.basename(kt)
+    return out
+
+
+def present(prefix):
+    d = os.path.join(ASSETS, prefix.rstrip('/'))
+    if not os.path.isdir(d):
+        return set()
+    return set(prefix + f for f in os.listdir(d) if os.path.isfile(os.path.join(d, f)))
+
+
+def evaluate(mapped, have, pending):
+    missing = sorted(p for p in mapped if p not in have and p not in pending)
+    unused = sorted(p for p in have if p not in mapped)
+    stale = sorted(p for p in pending if p in have)
+    return missing, unused, stale
+
+
+def selftest():
+    ok = True
+    mapped = {'covers/a.jpg': 'x', 'covers/b.jpg': 'x'}
+    have = {'covers/a.jpg', 'covers/c.jpg'}
+    pending = {'covers/b.jpg', 'covers/a.jpg'}
+    missing, unused, stale = evaluate(mapped, have, pending)
+    if missing:
+        print('SELFTEST_FAIL 1 — مسجّل «مستني» لازم يعدّي: %s' % missing)
+        ok = False
+    if unused != ['covers/c.jpg']:
+        print('SELFTEST_FAIL 2 — أصل مشحون بلا خريطة لازم يحمر: %s' % unused)
+        ok = False
+    if stale != ['covers/a.jpg']:
+        print('SELFTEST_FAIL 3 — «مستني» وصل لازم يحمر: %s' % stale)
+        ok = False
+    missing, unused, stale = evaluate(mapped, set(), set())
+    if missing != ['covers/a.jpg', 'covers/b.jpg']:
+        print('SELFTEST_FAIL 4 — مسار مش في الحزمة ومش مسجّل لازم يحمر: %s' % missing)
+        ok = False
+    print('ASSETS_PRESENT_SELFTEST=%s' % ('OK' if ok else 'FAIL'))
+    return 0 if ok else 1
+
+
+def main():
+    if '--selftest' in sys.argv:
+        return selftest()
+    if not os.path.isfile(COVERS_KT):
+        print('FAIL ASSETS_PRESENT_NO_MAP — مفيش %s' % COVERS_KT)
+        return 2
+    mapped = mapped_paths()
+    pending = {}
+    if os.path.isfile(PENDING):
+        try:
+            pending = json.load(open(PENDING, encoding='utf-8')).get('pending', {})
+        except Exception as e:
+            print('FAIL ASSETS_PENDING_INVALID — %s: %s' % (PENDING, e))
+            return 2
+    have = set()
+    for _, prefix in FAMILIES:
+        have |= present(prefix)
+    missing, unused, stale = evaluate(mapped, have, pending)
+    print('ASSETS_PRESENT mapped=%d in_package=%d pending=%d missing=%d unused=%d stale=%d'
+          % (len(mapped), len(have), len(pending), len(missing), len(unused), len(stale)))
+    for p in missing:
+        print('FAIL ASSET_MISSING %s — في الكود ومش في الحزمة ومش مسجّل «مستني»' % p)
+    for p in unused:
+        print('FAIL ASSET_UNUSED %s — في الحزمة ومش في أي خريطة في الكود' % p)
+    for p in stale:
+        print('FAIL ASSET_PENDING_STALE %s — مسجّل «مستني» وهو موجود؛ امسح السطر من assets-pending.json' % p)
+    bad = bool(missing or unused or stale)
+    print('ASSETS_PRESENT_RESULT=%s' % ('FAIL' if bad else 'OK'))
+    return 2 if bad else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

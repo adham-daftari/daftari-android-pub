@@ -89,6 +89,9 @@ run "check_routes_cover"           python3 tools/verify/check_routes_cover.py
 # (المكان ده كان `if [ -f screens_reachability.py ]` — ملف مش موجود، فالحارس كان
 #  بيتخطّى بصمت في كل run. بوابة بتقول «SKIP» كل مرة = بوابة مش موجودة.)
 run "screens_cover"                python3 tools/verify/check_screens_cover.py
+# ٢٥ ديسمبر ٢٠٢٦ — **الأصل اللي اختفى من الحزمة مكانش بيحمر أي حاجة.** BookCovers
+# بيرجع للرسم لو الصورة مش هناك، وده سلوك سليم — بس معناه إن اختفاء أصل صامت.
+run "assets_present"               python3 tools/verify/check_assets_present.py
 
 # ---------------------------------------------------------------- سيلف-تستات
 if [ "$QUICK" -eq 0 ]; then
