@@ -20,3 +20,27 @@ TEXT|com/daftari/app/ui/home/MoslayHomeFragment.kt|setTextColor(if (isNext) Home
 TEXT|com/daftari/app/ui/misc/HijriFragment.kt|setTextColor(resources.getColor(R.color.accent, null))#1
 TEXT|com/daftari/app/ui/misc/HijriFragment.kt|setTextColor(resources.getColor(R.color.accent, null))#2
 TEXT|com/daftari/app/ui/misc/SabhaFragment.kt|setTextColor(if (n > 0) com.daftari.app.ui.design.Tokens.accent else resources.getColor(R.color.muted, null))
+# ٢٥ ديسمبر ٢٠٢٦ — ٢١ موضع كان اسم التوكن فيهم `gold_text` واتغيّر لـ`accent_ink`
+# (قرار الوالد: الاسم يوصف الدور). اللون نفسه زي ما هو — التسجيل هنا لأن اسم
+# التوكن بقى داخل عيلة `accent*` اللي الحارس بيراقبها، مش لأنه اتغيّر لون.
+TEXT|com/daftari/app/library/AdhkarBabScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#1
+TEXT|com/daftari/app/library/AdhkarBabScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#10
+TEXT|com/daftari/app/library/AdhkarBabScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#2
+TEXT|com/daftari/app/library/AdhkarBabScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#3
+TEXT|com/daftari/app/library/AdhkarBabScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#4
+TEXT|com/daftari/app/library/AdhkarBabScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#5
+TEXT|com/daftari/app/library/AdhkarBabScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#6
+TEXT|com/daftari/app/library/AdhkarBabScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#7
+TEXT|com/daftari/app/library/AdhkarBabScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#8
+TEXT|com/daftari/app/library/AdhkarBabScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#9
+TEXT|com/daftari/app/library/LibraryCatsScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#1
+TEXT|com/daftari/app/library/LibraryCatsScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#2
+TEXT|com/daftari/app/library/LibraryHub.kt|setTextColor(resources.getColor(R.color.accent_ink, null)); isClickable = true
+TEXT|com/daftari/app/library/SignsScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#1
+TEXT|com/daftari/app/library/SignsScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#2
+TEXT|com/daftari/app/library/SignsScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#3
+TEXT|com/daftari/app/library/SignsScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#4
+TEXT|com/daftari/app/quran/MushafFragment.kt|val t = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_18); setTextColor(resources.getColor(R.color.accent_ink, null)); gravity = Gravity.CENTER
+TEXT|com/daftari/app/ui/design/Ui.kt|text = t; textSize = 22f; setTextColor(ctx.resources.getColor(R.color.accent_ink, null)); gravity = Gravity.CENTER; setPadding(0, dp(ctx, 4), 0, dp(ctx, 4))
+TEXT|com/daftari/app/ui/doors/RouteMissingScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))
+TEXT|com/daftari/app/ui/misc/LicensesScreen.kt|setTextColor(ctx.resources.getColor(com.daftari.app.R.color.accent_ink, null))

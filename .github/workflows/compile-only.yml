@@ -15,6 +15,9 @@ on:
       - '**.kt'
       - '**.xml'
       - '**.gradle'
+      # ٢٥ ديسمبر ٢٠٢٦ — البيسلاينات بتاعة حوارس gradle (`.txt`) بتوقف البناء زيّ الكود:
+      # `:app:verifyAccentText` رفض ٢١ مدخل بعد رينيم توكن، والبناء وقع والكومبايل كان سليم.
+      - 'app/src/test/resources/**'
       - '.github/workflows/compile-only.yml'
   workflow_dispatch:
 
