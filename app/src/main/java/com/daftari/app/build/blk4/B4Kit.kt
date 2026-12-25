@@ -173,7 +173,7 @@ object B4 {
         val box = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            background = rounded(c, cream(c), 22, if (goldBorder) gold(c) else null, 1)
+            background = rounded(c, cream(c), 22, if (goldBorder) accentInk(c) else null, 1)
             setPadding(dp(c, 16), dp(c, 14), dp(c, 16), dp(c, 14))
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(c, 12) }
         }
@@ -221,7 +221,7 @@ object B4 {
         return best
     }
 
-    fun circle(c: Context, glyph: String, size: Int = 44, fill: Int = blue(c), glyphColor: Int = gold(c)): TextView =
+    fun circle(c: Context, glyph: String, size: Int = 44, fill: Int = blue(c), glyphColor: Int = accentInk(c)): TextView =
         TextView(c).apply {
             text = glyph; textSize = 17f; gravity = Gravity.CENTER
             setTextColor(fgOn(c, fill, glyphColor))
@@ -238,7 +238,7 @@ object B4 {
         colT.addView(text(c, title, 17f, ink(c), bold = true))
         if (sub.isNotBlank()) colT.addView(text(c, sub, 12f, muted(c)).apply { setPadding(0, dp(c, 2), 0, 0) })
         row.addView(colT, LinearLayout.LayoutParams(0, -2, 1f))
-        if (glyph.isNotBlank()) row.addView(circle(c, glyph, 44, blue(c), gold(c)), LinearLayout.LayoutParams(dp(c, 44), dp(c, 44)).apply { marginStart = dp(c, 12) })
+        if (glyph.isNotBlank()) row.addView(circle(c, glyph, 44, blue(c), accentInk(c)), LinearLayout.LayoutParams(dp(c, 44), dp(c, 44)).apply { marginStart = dp(c, 12) })
         card.addView(row)
     }
 
@@ -277,7 +277,7 @@ object B4 {
         text(c, s, if (small) 11f else 12.5f,
             if (on) fgOn(c, blue(c), cream(c)) else onNavySoft(c), bold = true).apply {
             gravity = Gravity.CENTER
-            background = if (on) rounded(c, blue(c), 14) else rounded(c, navy(c), 14, gold(c))
+            background = if (on) rounded(c, blue(c), 14) else rounded(c, navy(c), 14, accentInk(c))
             setPadding(dp(c, 14), dp(c, 7), dp(c, 14), dp(c, 7))
         }
 
@@ -298,7 +298,7 @@ object B4 {
         // (الاتنين بيبقوا شبه أسود). بقى يمرّ على `fgOn` فبيختار اللي يبان فعلًا.
         text(c, s, 15f, fgOn(c, if (filled) blue(c) else c.getColor(R.color.c_0b2a1f), cream(c)), bold = true).apply {
             gravity = Gravity.CENTER
-            background = if (filled) rounded(c, blue(c), 18) else rounded(c, c.getColor(R.color.c_0b2a1f), 18, gold(c))
+            background = if (filled) rounded(c, blue(c), 18) else rounded(c, c.getColor(R.color.c_0b2a1f), 18, accentInk(c))
             setPadding(dp(c, 14), dp(c, 14), dp(c, 14), dp(c, 14))
             isClickable = true
             if (onClick != null) setOnClickListener { onClick() }
@@ -320,7 +320,7 @@ object B4 {
             layoutParams = LinearLayout.LayoutParams(-1, dp(c, h))
             background = rounded(c, line(c), h)
         }
-        val fill = View(c).apply { background = rounded(c, gold(c), h) }
+        val fill = View(c).apply { background = rounded(c, accentInk(c), h) }
         wrap.addView(fill, LinearLayout.LayoutParams(0, dp(c, h), ratio.coerceIn(0f, 1f)))
         if (ratio < 1f) wrap.addView(View(c), LinearLayout.LayoutParams(0, dp(c, h), (1f - ratio).coerceIn(0f, 1f)))
         return wrap
@@ -335,7 +335,7 @@ object B4 {
      * نفس الحبّة 10.8:1. الدالة كانت بتفترض إن الخلفية ذهبية فاتحة.
      */
     fun goldPill(c: Context, s: String): TextView {
-        val bg = gold(c)
+        val bg = accentInk(c)
         return text(c, s, 11f, fgOn(c, bg, ink(c)), bold = true).apply {
             gravity = Gravity.CENTER
             background = rounded(c, bg, 12); setPadding(dp(c, 10), dp(c, 5), dp(c, 10), dp(c, 5))
@@ -347,7 +347,7 @@ object B4 {
         text(c, s, 12.5f,
             if (on) fgOn(c, cream(c), ink(c)) else fgOn(c, navy(c), cream(c)), bold = true).apply {
         gravity = Gravity.CENTER
-        background = if (on) rounded(c, cream(c), 16) else rounded(c, navy(c), 16, gold(c))
+        background = if (on) rounded(c, cream(c), 16) else rounded(c, navy(c), 16, accentInk(c))
         setPadding(dp(c, 14), dp(c, 8), dp(c, 14), dp(c, 8))
         isClickable = true
     }
@@ -383,7 +383,7 @@ object B4 {
         row.addView(text(c, "−", 14f, muted(c)).apply { gravity = Gravity.CENTER })
         row.addView(text(c, "$value", 13f, ink(c), bold = true).apply {
             gravity = Gravity.CENTER
-            background = rounded(c, cream(c), 10, gold(c)); setPadding(dp(c, 9), dp(c, 3), dp(c, 9), dp(c, 3))
+            background = rounded(c, cream(c), 10, accentInk(c)); setPadding(dp(c, 9), dp(c, 3), dp(c, 9), dp(c, 3))
         })
         row.addView(text(c, "+", 14f, muted(c)).apply { gravity = Gravity.CENTER })
         return row
@@ -413,7 +413,7 @@ object B4 {
 
     fun dashed(c: Context, fill: Int): GradientDrawable = GradientDrawable().apply {
         setColor(fill); cornerRadius = dp(c, 18).toFloat()
-        setStroke(dp(c, 1), gold(c), dp(c, 5).toFloat(), dp(c, 4).toFloat())
+        setStroke(dp(c, 1), accentInk(c), dp(c, 5).toFloat(), dp(c, 4).toFloat())
     }
 }
 

@@ -29,6 +29,33 @@ def kt_files(root):
                 yield os.path.join(dp, f)
 
 
+# ٢٥ ديسمبر ٢٠٢٦ — **أسماء تقاعدت.** `B4.accentInk` اتعملت من `gold`، والاستدعاءات اللي
+# جوّه `B4Kit` نفسه بتنادي `gold(c)` عارية (مش `B4.gold(`)، فحارس `B4.x(` مش شايفها.
+# الـcompiler شافها: `Unresolved reference: gold` — والبناء وقع بعد ما كل الحوارس قالت أخضر.
+# القاعدة: الاسم المتقاعد ممنوع يظهر كاستدعاء في أي مكان، عارياً أو مؤهّلاً.
+RETIRED = ['gold_text', 'emerald_ink', 'emeraldInk']
+RETIRED_CALL = re.compile(r'(?<![A-Za-z0-9_.])(?:gold|B4\.gold)\s*\(')
+
+
+def check_retired(root):
+    bad = 0
+    for p in kt_files(root):
+        src = open(p, encoding='utf-8', errors='replace').read()
+        clean = re.sub(r'//[^\n]*', '', src)
+        clean = re.sub(r'/\*.*?\*/', '', clean, flags=re.S)
+        for name in RETIRED:
+            if name in clean:
+                line = clean.count('\n', 0, clean.index(name)) + 1
+                print('FAIL RETIRED_NAME %s name=%s' % (os.path.relpath(p, root), name))
+                bad += 1
+        for m in RETIRED_CALL.finditer(clean):
+            line = clean.count('\n', 0, m.start()) + 1
+            print('FAIL RETIRED_CALL %s:%d %s' % (os.path.relpath(p, root), line, m.group(0).strip()))
+            bad += 1
+    print('RETIRED_NAMES hits=%d' % bad)
+    return bad
+
+
 def main(root):
     # ١) دوال B4
     b4kit = os.path.join(root, SRC, 'com/daftari/app/build/blk4/B4Kit.kt')
@@ -93,6 +120,7 @@ def main(root):
               % (name, len(missing_colors[name]), os.path.relpath(missing_colors[name][0], root)))
         bad += 1
 
+    bad += check_retired(root)
     print('NAMES_RESOLVE=%s' % ('OK' if bad == 0 else 'FAIL'))
     return 0 if bad == 0 else 2
 
