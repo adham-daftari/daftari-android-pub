@@ -27,6 +27,20 @@ print(' '.join(ids))
 PYALL
 )
   echo "ROUTES_ALL=$(echo $LIST | wc -w) من Routes.open"
+  # ٢٥ ديسمبر ٢٠٢٦ — **`ALL` كان يعني «كل مفاتيح Routes» مش «كل الشاشات».**
+  # ٦٥ شاشة بيبنيها الكود مباشرة وملهاش مفتاح (`SettingsScreen` · `SearchFragment` ·
+  # `HifzFragment` · قارئ الفتاوى · المزامنة · `S61–S79`)، فكانت بره أي جولة مهما كبر
+  # الرقم. اللقطات المعلنة في `screens-by-code.json` بتتضاف هنا — القايمة هي المصدر،
+  # و`check_screens_cover.py` بيضمن إن مفيش شاشة بره الاتنين.
+  DECLARED=$(python3 - "$W/tools/verify/screens-by-code.json" <<'PYDECL'
+import json,sys
+d=json.load(open(sys.argv[1],encoding='utf-8')).get('screens',{})
+print(' '.join(v['shot'] for v in d.values() if v.get('shot')))
+PYDECL
+)
+  echo "SHOTS_DECLARED=$(echo $DECLARED | wc -w) من screens-by-code.json"
+  LIST="$LIST $DECLARED"
+  echo "ROUTES_TOTAL=$(echo $LIST | wc -w) مسار + لقطة"
 fi
 
 # زوج (رقم، مسار) — الرقم ثابت من القايمة الكاملة.
