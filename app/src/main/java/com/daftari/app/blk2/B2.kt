@@ -40,6 +40,11 @@ object B2 {
     @JvmField var CARD_IN = 0xFFD9D1C1.toInt()
     @JvmField var INK = 0xFF1B2430.toInt()
     @JvmField var MUTED = 0xFF545B68.toInt()
+    /** ٢٥ ديسمبر ٢٠٢٦ — **حبر الشريحة الفاتحة درجة أغمق من `MUTED`.**
+     * المقيس في `sharh9`: «ناقص» `ratio=4.46` (المطلوب ٤٫٥) — `MUTED` على `CHIP`
+     * = `#545B68` على `#D8D0C0`. `#4E5561` بيدي ٤٫٦٩ على نفس الخلفية.
+     * التغيير للشريحة بس، مش لـ`MUTED` نفسه — ده مستخدم في كل التطبيق. */
+    @JvmField var CHIP_INK = 0xFF4E5561.toInt()
     /** نص ثانوي على CARD (#F8F1E0) بس — 5.12:1. على CARD_IN استخدم [MUTED]. */
     @JvmField var MUTED_SOFT = 0xFF5F6675.toInt()
     @JvmField var TITLE = 0xFFF8F1E0.toInt()
@@ -335,7 +340,7 @@ object B2 {
     }
 
     /** شريحة نص صغيرة (زي «آية» و«مراجعة» و«مستني»). */
-    fun chipView(ctx: Context, text: String, dark: Boolean = false): TextView = t(ctx, text, 10f, if (dark) TITLE else MUTED, bold = false, center = true).apply {
+    fun chipView(ctx: Context, text: String, dark: Boolean = false): TextView = t(ctx, text, 10f, if (dark) TITLE else CHIP_INK, bold = false, center = true).apply {
         background = round(ctx, if (dark) NAVY else CHIP, 8)
         setPadding(dp(ctx, 7), dp(ctx, 3), dp(ctx, 7), dp(ctx, 3))
     }
