@@ -31,6 +31,26 @@ def known(routes_path):
     return keys, prefixes
 
 
+def class_fqns(root='app/src/main/java'):
+    """كل الأسماء الكاملة للكلاسات في الشجرة — مرجع `Class:<fqn>`."""
+    out = set()
+    for dirpath, _, files in os.walk(root):
+        for f in files:
+            if not f.endswith('.kt'):
+                continue
+            try:
+                src = open(os.path.join(dirpath, f), encoding='utf-8', errors='replace').read()
+            except OSError:
+                continue
+            pkg = re.search(r'^package\s+([\w.]+)', src, re.M)
+            if not pkg:
+                continue
+            for m in re.finditer(r'^\s*(?:@\w+\s*)*(?:public |internal |private |abstract |open |sealed )*'
+                                 r'(?:class|object)\s+([A-Za-z0-9_]+)', src, re.M):
+                out.add(pkg.group(1) + '.' + m.group(1))
+    return out
+
+
 def main(argv):
     routes = DEFAULT_ROUTES
     if '--routes' in argv:
@@ -51,6 +71,15 @@ def main(argv):
         # بيرفضه**. جولة `sharh4` طلّعت ٣ أسماء كده (`Lib-exercises` · `Lib-hd_secs?q=…` ·
         # `Lib-tafsir_sura?a=…`) وبوابة الأسماء عدّتهم، والجولة اكتشفتهم بـ`ROUTE_NOT_FOUND`
         # بعد ١٥ دقيقة. المسار في التطبيق `Lib:<mode>?q=…`، والفاصل `:` وبس.
+        # ٢٥ ديسمبر ٢٠٢٦ — **`Class:<fqn>` عيلة معروفة، بس الكلاس لازم يكون موجود.**
+        # الهارنس بيفتحها بـ`screen_debug` (reflection، debug بس)، و`Class.forName` على
+        # كلاس مش موجود بيرجع للصفحة اللي قبلها بلا رسالة — لقطة لشاشة تانية اسمها اسم
+        # الشاشة المطلوبة. القايمة القديمة كان فيها سطر لكلاس مش موجود بالظبط كده.
+        if n.startswith('Class:'):
+            if n[len('Class:'):] in class_fqns():
+                continue
+            bad.append(n)
+            continue
         head = n.split('?', 1)[0]
         base = head.split(':', 1)[0]
         if n in keys or head in keys or base in prefixes or base in keys:
