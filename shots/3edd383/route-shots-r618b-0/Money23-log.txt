@@ -1,0 +1,14 @@
+12-25 16:13:24.805  2695  2722 E LIBRARY_BOOT: build_ms=5179 books=57 records=138983 chars=156694989
+12-25 16:13:33.072  2794  2816 E LIBRARY_BOOT: prebuilt_ms=101 books=57 records=138983
+12-25 16:13:47.799  2883  2905 E LIBRARY_BOOT: prebuilt_ms=34 books=57 records=138983
+12-25 16:14:01.617  2971  2992 E LIBRARY_BOOT: prebuilt_ms=48 books=57 records=138983
+12-25 16:14:15.830  3059  3080 E LIBRARY_BOOT: prebuilt_ms=105 books=57 records=138983
+12-25 16:14:29.529  3145  3168 E LIBRARY_BOOT: prebuilt_ms=107 books=57 records=138983
+12-25 16:14:43.437  3234  3257 E LIBRARY_BOOT: prebuilt_ms=97 books=57 records=138983
+12-25 16:14:57.305  3323  3346 E LIBRARY_BOOT: prebuilt_ms=50 books=57 records=138983
+12-25 16:15:11.447  3410  3433 E LIBRARY_BOOT: prebuilt_ms=129 books=57 records=138983
+12-25 16:15:25.410  3499  3521 E LIBRARY_BOOT: prebuilt_ms=89 books=57 records=138983
+12-25 16:15:39.434  3586  3608 E LIBRARY_BOOT: prebuilt_ms=16 books=57 records=138983
+12-25 16:15:53.264  3677  3700 E LIBRARY_BOOT: prebuilt_ms=18 books=57 records=138983
+12-25 16:16:07.101  3765  3787 E LIBRARY_BOOT: prebuilt_ms=145 books=57 records=138983
+12-25 16:16:20.831  3852  3873 E LIBRARY_BOOT: prebuilt_ms=31 books=57 records=138983
