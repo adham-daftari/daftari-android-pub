@@ -230,14 +230,33 @@ def _viewport_cut(root, b):
             break
     if target is None:
         return False
+    # ٢٥ ديسمبر ٢٠٢٦ — **القاعدة اتضيّقت.** كانت: «فيه حاوية قابلة للتمرير وحدّها السفلي
+    # = حدّ العنصر ⇒ قطع viewport». ده عدّى `Sys102` تالت جولة والعنصر مضغوط: النص ٦١px
+    # جوّه صف ارتفاعه **ثابت** ٦١px، فالعنصر اتقصّ بحدّ أبوه مش بحدّ السكرول. الفرق اللي
+    # المستخدم بيشوفه: اللي بيتقطع بحدّ السكرول بيتشاف كامل بالسكرول؛ اللي بيتضغط جوّه أب
+    # بارتفاع ثابت **مش بيتشاف أبدًا**.
+    # القاعدة الجديدة (قرار الوالد): القطع يعدّي بس لو الأب قابل للتمرير **و**كل حاجة بين
+    # العنصر والحاوية مش بتحدد ارتفاع ثابت (wrap_content/match_parent بس).
+    FIXED = re.compile(r'^-?\d+(\.\d+)?(dip|dp|px|sp)$')
+    chain = []
     c = pm.get(target)
+    scroller = None
     while c is not None:
         if (c.get('scrollable') or '').lower() == 'true':
             cb = _bounds(c)
             if cb and abs(cb[3] - b[3]) <= 4:
-                return True
+                scroller = c
+                break
+        chain.append(c)
         c = pm.get(c)
-    return False
+    if scroller is None:
+        return False
+    for a in chain:
+        h = (a.get('layout_height') or '').strip()
+        if FIXED.match(h):
+            # أب بارتفاع ثابت بين العنصر والسكرول ⇒ العنصر مضغوط، مش مقصوص بالـviewport.
+            return False
+    return True
 
 
 def is_clipped(root, b, label=''):

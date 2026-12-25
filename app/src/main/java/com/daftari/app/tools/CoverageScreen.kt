@@ -157,13 +157,23 @@ object Coverage {
             }
         }
         if (!arraySeen) {
-            // كائن مفاتيحه مواد (مثل خريطة سور)
+            // ٢٥ ديسمبر ٢٠٢٦ — **الكائن مادة واحدة إلا لو قيمه كائنات.** المقيس: الشاشة كانت
+            // بتعدّ **كل مفتاح** في السجل «مادة»، فحديث فيه ٨ حقول = ٨ مواد و٧ منهم «ناقصة
+            // المصدر»، وطلع «١٬١٦٩٬٤٤٤ مادة ناقصة المصدر» على محتوى كتبه الـ٦٣ كلها بمصدر
+            // وترخيص. القاعدة: خريطة سور (قيمها كائنات) ⇒ كل مفتاح مادة؛ سجل عادي (قيمه
+            // نصوص) ⇒ مادة واحدة، ومصدره مصدر كتابه.
             var n = 0; var w = 0
             val it2 = o.keys()
             while (it2.hasNext()) {
                 val v = o.opt(it2.next())
-                n++
-                if (v is JSONObject && SOURCE_KEYS.any { v.has(it) }) w++
+                if (v is JSONObject) {
+                    n++
+                    if (SOURCE_KEYS.any { v.has(it) && v.optString(it).isNotBlank() }) w++
+                }
+            }
+            if (n == 0) {
+                val src = SOURCE_KEYS.any { o.has(it) && o.optString(it).isNotBlank() }
+                return 1 to (if (src) 1 else 0)
             }
             return n to w
         }
@@ -192,6 +202,44 @@ object Coverage {
             } catch (e: Throwable) { continue }
             if (t == 0) continue
             out.add(Row(f, label(f), t, w, approvedByFile[f] ?: 0))
+        }
+        // ٢٥ ديسمبر ٢٠٢٦ — **الكتب مش `.json`، وكانت مش محسوبة خالص.** المسح فوق بيلقط
+        // `*.json` بس، فمكتبة الكتب (٦٣ ملف `.jsonl`) مكانتش داخلة اللوحة أصلًا. ومصدر
+        // المادة في الكتاب **مصدر الكتاب**: أول سطر في كل ملف فيه `source` + `terms` +
+        // `lawful_basis` + `licence`. فبنعدّ كل ملف كتب مرة، وبننسب كل سجلاته لمصدره.
+        // المقيس في `daftari-data`: ٦٣ ملف · **٥٧ كتاب** (٦ أجزاء زيادة: فتح الباري ٤ ·
+        // المجموع ٢ · المغني ٢ · البداية والنهاية ٢) · ١٣٩٬٧٧٢ سجل · **٦٣/٦٣ بمصدر**.
+        val byBook = LinkedHashMap<String, IntArray>()
+        val bookSlug = LinkedHashMap<String, String>()
+        try {
+            for (n in (am.list("library/books") ?: emptyArray())) {
+                if (!n.endsWith(".jsonl")) continue
+                var recs = 0
+                var headerSource = false
+                try {
+                    am.open("library/books/" + n).bufferedReader().use { r ->
+                        var first = true
+                        while (true) {
+                            val line = r.readLine() ?: break
+                            if (line.isBlank()) continue
+                            recs++
+                            if (first) {
+                                first = false
+                                headerSource = SOURCE_KEYS.any { k -> line.contains("\"" + k + "\"") }
+                            }
+                        }
+                    }
+                } catch (e: Throwable) { CrashGuard.log(e) }
+                val id = n.substringBefore('.').substringBefore('_')
+                bookSlug.putIfAbsent(id, n.substringBefore('.'))
+                val cell = byBook.getOrPut(id) { IntArray(2) }
+                cell[0] += recs
+                if (headerSource) cell[1] += recs
+            }
+        } catch (e: Throwable) { CrashGuard.log(e) }
+        for ((id, cell) in byBook) {
+            out.add(Row("books/" + id, "كتاب: " + (bookSlug[id] ?: id), cell[0], cell[1],
+                approvedByFile["books/" + id] ?: 0))
         }
         return out.sortedWith(compareByDescending<Row> { it.missingSource }.thenByDescending { it.total })
     }
@@ -256,10 +304,26 @@ class CoverageScreen : ToolScreen() {
         }
         val rows = scanned
         val (total, sourced, approved) = Coverage.totals(rows)
-        col.addView(Ui.muted(ctx, "لوحة جودة لصاحب المشروع: كل رقم هنا محسوب من ملفات المحتوى الفعلية داخل الحزمة، ولا رقم مقدَّر. «ناقصة المصدر» أي مادة موجودة في الحزمة وليس لها حقل مصدر. ولا تُحسب مواد الأحكام «معتمدة» حتى تأتي من سجل المراجعين (بند 72)."))
+        col.addView(Ui.muted(ctx, "لوحة جودة لصاحب المشروع: كل رقم هنا محسوب من ملفات المحتوى الفعلية داخل الحزمة، ولا رقم مقدَّر. «ناقصة المصدر» = مادة كتابها مش مسجّل بمصدر، أو مادة مش من كتاب وملهاش حقل مصدر. ولا تُحسب مواد الأحكام «معتمدة» حتى تأتي من سجل المراجعين (بند 72)."))
 
         val sum = Ui.card(ctx, true)
         sum.addView(Ui.heading(ctx, "الصورة الكاملة"))
+        // ٢٥ ديسمبر ٢٠٢٦ — **الكتب بتتقال لوحدها، وبصياغة ما بتوعدش أكتر من اللي عندنا.**
+        // قرار الوالد: «مصدر كل كتاب وترخيصه مسجّل» مش «كلها بمصدر».
+        val bookRows = rows.filter { it.file.startsWith("books/") }
+        val bookTotal = bookRows.sumOf { it.total }
+        val bookSourced = bookRows.sumOf { it.withSource }
+        if (bookRows.isNotEmpty()) {
+            sum.addView(Ui.body(ctx, U.digits("$bookTotal") + " مادة من " + U.digits("${bookRows.size}")
+                + " كتابًا، ومصدر كل كتاب وترخيصه مسجّل (" + U.digits("$bookSourced") + " من "
+                + U.digits("$bookTotal") + " سجل ينسب لمصدر كتابه).", 14f))
+        }
+        val otherRows = rows.filter { !it.file.startsWith("books/") }
+        if (otherRows.isNotEmpty()) {
+            sum.addView(Ui.body(ctx, "مواد مش من كتب (أذكار · رقية · صحة · مصحف): "
+                + U.digits("${otherRows.sumOf { it.total }}") + " · لها مصدر: "
+                + U.digits("${otherRows.sumOf { it.withSource }}"), 14f))
+        }
         sum.addView(Ui.body(ctx, "إجمالي المواد: " + U.digits("$total"), 16f))
         sum.addView(Ui.body(ctx, "لها مصدر: " + U.digits("$sourced") + " (" + Coverage.pctText(if (total == 0) 0.0 else sourced.toDouble() / total, sourced) + ")", 16f))
         sum.addView(Ui.body(ctx, "معتمدة بمراجعين: " + U.digits("$approved") + " (" + Coverage.pctText(if (total == 0) 0.0 else approved.toDouble() / total, approved) + ")", 16f))
