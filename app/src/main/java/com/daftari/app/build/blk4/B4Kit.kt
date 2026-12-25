@@ -49,6 +49,11 @@ object B4 {
      * و`goldFill` = الذهبي الأصلي للحدود والخلفيات والزينة بس.
      */
     fun gold(c: Context) = c.getColor(R.color.gold_text)
+    /** ٢٥ ديسمبر ٢٠٢٦ — **ذهبي على الكحلي = `GOLD_ON_DARK` (٧٫٧:١).**
+     * `gold()` (= `gold_text` = `#0F3D2E`، زمردي غامق) على الكحلي ١٫٥٤:١ —
+     * المقيس في `sharh9` على `Sys102`: «مسجد» و«سورة النساء · الآية ١٠٣».
+     * القاعدة: الورق ⇒ `gold()` · الكحلي ⇒ `goldOnDark()`. */
+    fun goldOnDark(c: Context) = com.daftari.app.ui.design.DesignTokens.GOLD_ON_DARK
     fun goldFill(c: Context) = c.getColor(R.color.c_c9a227)
     // ٢٣ ديسمبر ٢٠٢٦ — دور الإبراز/التمييز بقى **الزمردي**. الأزرق القديم `#24446E` هو اللون
     // التالت في الدور، والزمردي واخد نفس الدور بقرار المالك — التحويل ده هو اللي بيحل

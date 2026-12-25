@@ -34,7 +34,8 @@ class Sys102 : Fragment() {
         }
         val titleColor = if (mode == 2) B4.cream(c) else B4.ink(c)
         val subColor = if (mode == 2) B4.onNavySoft(c) else B4.muted(c)
-        box.addView(B4.text(c, modes[mode], 13f, if (mode == 2) B4.gold(c) else B4.blue(c), bold = true))
+        // ٢٥ ديسمبر ٢٠٢٦ — عنوان «مسجد» على الكحلي كان `gold()` = زمردي `#0F3D2E` = ١٫٥٤:١.
+        box.addView(B4.text(c, modes[mode], 13f, if (mode == 2) B4.goldOnDark(c) else B4.blue(c), bold = true))
         when (mode) {
             0 -> {
                 box.addView(B4.text(c, SA.d(c, "5:09 الفجر"), 20f, titleColor, bold = true).apply { setPadding(0, B4.dp(c, 6), 0, 0) })
@@ -62,7 +63,7 @@ class Sys102 : Fragment() {
                 // الكود سليم؛ العيب إن رقم مجرّد جنب نقطتين في فقرة عربية بيتقفّل لليسار.
                 // الشكل اللي أثبت نفسه في التطبيق هو **كلمة قبل الرقم** («آية ١٠٣ من سورة
                 // النساء») — فبقى «سورة النساء · الآية 103».
-                box.addView(B4.text(c, SA.d(c, "سورة النساء · الآية 103"), 10f, B4.gold(c)).apply { setPadding(0, B4.dp(c, 2), 0, 0) })
+                box.addView(B4.text(c, SA.d(c, "سورة النساء · الآية 103"), 10f, B4.goldOnDark(c)).apply { setPadding(0, B4.dp(c, 2), 0, 0) })
                 box.addView(B4.text(c, SA.d(c, "5:09 الفجر · 6:21 الشروق"), 12f, subColor).apply { setPadding(0, B4.dp(c, 6), 0, 0) })
             }
         }

@@ -41,14 +41,17 @@ class PrayLevels : Fragment() {
             setPadding(0, B2.dp(ctx, 4), 0, 0)
         })
 
-        col.addView(B2.section(ctx, "التوزيع الحالي", PK.n(ctx, items.size) + " وحدة"))
+        // ٢٥ ديسمبر ٢٠٢٦ — **`GOLD_INK` على كحلي = ٢٫٥٧:١.** المقيس في `sharh9`:
+        // `PrayLevels «التوزيع الحالي» ratio=2.57 bg=(13,20,38) ink=(110,84,18)`.
+        // الشاشة كحلية، فالعنوان بياخد `GOLD_ON_DARK` (٧٫٧:١) مش `GOLD_INK` (الورق).
+        col.addView(B2.section(ctx, "التوزيع الحالي", PK.n(ctx, items.size) + " وحدة", onDark = true))
         val sCard = B2.card(ctx, 12, 10, 14)
         col.addView(sCard)
         sCard.addView(B2.statRow(ctx, "أساسي", PK.n(ctx, core), big = true))
         sCard.addView(B2.statRow(ctx, "شائع", PK.n(ctx, common)))
         sCard.addView(B2.statRow(ctx, "متقدم (advanced)", PK.n(ctx, adv)))
 
-        col.addView(B2.section(ctx, "لكل باب"))
+        col.addView(B2.section(ctx, "لكل باب", onDark = true))
         val dCard = B2.card(ctx, 12, 10, 14)
         col.addView(dCard)
         PK.tableHead(ctx, dCard, listOf("الباب", "أساسي", "شائع", "متقدم"))
