@@ -42,8 +42,22 @@ QURAN_HINTS = ('quran', 'mushaf', 'sura', 'tafsir', 'tadabbur', 'ayah', 'qpc')
 ORDINAL_RE = re.compile(r'(^|\n)\s*[%s]{1,2}\.\s?' % HINDI)
 
 
+XML_ENT = (('&#10;', '\n'), ('&#9;', '\t'), ('&quot;', '"'), ('&lt;', '<'),
+           ('&gt;', '>'), ('&amp;', '&'))
+
+
+def _unescape(t):
+    """الـdump بيكتب السطر الجديد &#10; مش \n. ORDINAL_RE بتدور على ^ أو \n، فكانت
+    بتشيل ترقيم أول سطر بس وتسيبه في الباقي — فـ Sys473 (1. ... &#10; 2. ... &#10; 3.)
+    كان بيترصد كل جولة والترقيم ده احنا اللي حاطّينه. الفك بيتعمل قبل أي فحص."""
+    for a, b in XML_ENT:
+        t = t.replace(a, b)
+    return t
+
+
 def clean(t):
     """يشيل الأجزاء المستثناة ويرجّع الباقي."""
+    t = _unescape(t)
     t = AYAH_RE.sub(' ', t)
     t = AYAH_MARK_RE.sub(' ', t)
     t = HIJRI_RE.sub(' ', t)
@@ -223,7 +237,11 @@ def main(argv):
         return selftest()
     hits = []
     if a.xml and os.path.isdir(a.xml):
-        hits = scan_xml(a.xml, load_transmitted(a.assets))
+        corpus = load_transmitted(a.assets)
+        # الكوربس الفاضي لازم يبان: لو الحزمة ما وصلتش، الحارس بيترصد نص منقول
+        # كأنه مخالفة. الرقم ده في اللوج.
+        print('HINDI_DIGITS_CORPUS_KEYS=%d' % len(corpus))
+        hits = scan_xml(a.xml, corpus)
     elif a.kotlin and os.path.isdir(a.kotlin):
         hits = scan_kotlin(a.kotlin)
     else:
