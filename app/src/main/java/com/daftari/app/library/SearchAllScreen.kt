@@ -48,6 +48,16 @@ class SearchAllScreen : Fragment() {
         // حالة الفراغ الأولى: قبل كده الشاشة كانت بتفتح عنوان وحقل وزرار وفراغ.
         // النص من نفس صيغة التلميح اللي فوق — مفيش وعد بحاجة مش موجودة.
         results.addView(Ui.muted(ctx, "اكتب كلمة أو جزءًا من آية أو حديث، وحرفين على الأقل، وبعدها اضغط «ابحث»."))
+        // ٢٥ ديسمبر ٢٠٢٦ — **قياس البحث من غير كتابة على الشاشة.**
+        // `adb shell input text` مش بيكتب عربي، فقياس «الصلاة = الصلاه» على الجهاز كان
+        // مستحيل من غير طريقة تمرير الاستعلام. `q` بييجي من `--es search_q` في MainActivity
+        // (DEBUG بس، زي `screen_debug`). من غير `q` الشاشة زي ما هي بالظبط.
+        val preset = arguments?.getString("q")?.trim().orEmpty()
+        if (preset.length >= 2) {
+            input.setText(preset)
+            input.setSelection(input.text?.length ?: 0)
+            run()
+        }
         return ScrollView(ctx).apply {
             // مساحة سفلية: من غير clipToPadding=false الحشو بيتقص مع الـclip وآخر سطر بيغرق تحت شريط التابات.
             clipToPadding = false
