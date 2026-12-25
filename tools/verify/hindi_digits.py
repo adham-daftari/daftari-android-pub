@@ -85,6 +85,15 @@ def load_transmitted(assets):
             with open(f, encoding='utf-8', errors='replace') as fh:
                 for line in fh:
                     cands = [line] + re.findall(r'"([^"]{8,})"', line)
+                    # ٢٥ ديسمبر ٢٠٢٦ — **CSV بلا علامات تنصيص مكانش بيتطابق أبدًا.**
+                    # مفاتيح الكوربس كانت بتتبني من السطر كله أو من نص بين علامتي
+                    # تنصيص. سطور `masarat.csv` مفيهاش تنصيص، فمفتاح السطر بيبدأ
+                    # بـ`0074-aqida-01,...` وعمره ما يطابق النص المعروض — والنتيجة إن
+                    # `QItm0074` (**متن عقدي منقول: «لمعة الاعتقاد»، كلام الشافعي في
+                    # الصفات، ص7**، سطر `0074-aqida-01`) كان بيترصد كل جولة رغم إن
+                    # الرقم الهندي جوّه المتن مش في الواجهة. بنفصل الأعمدة.
+                    if ',' in line:
+                        cands += [x for x in line.split(',') if len(x) >= 8]
                     for piece in cands:
                         k = _norm(piece)[:24]
                         if k:
