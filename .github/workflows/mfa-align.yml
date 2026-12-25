@@ -2,11 +2,21 @@ name: mfa-align-qalqala
 
 # Free GitHub-hosted runner only. No paid minutes, no card, no external account.
 #
-# v2 — why the install changed: the PyPI wheel is `Montreal_Forced_Aligner-2.2.17-py3-none-any.whl`,
-# a platform-independent wrapper that carries no Kaldi binaries. `mfa` then dies at runtime
-# ("Kaldi not found" / ModuleNotFoundError), not at install. conda-forge is the supported path
-# and brings Kaldi with it. Python is pinned to 3.10 because that is what the conda package is
-# built against; MFA 3.x renames models and --output_format, so the version is pinned, not raised.
+# v2 — why the install changed. The failure that actually killed run 51779803490, by the log:
+#
+#   TypeError: Memory.__init__() got an unexpected keyword argument 'bytes_limit'
+#     File ".../montreal_forced_aligner/config.py", line 259, in <module>
+#       MEMORY = joblib.Memory(
+#
+# i.e. joblib 1.5 removed the `bytes_limit` kwarg that MFA 2.2.17 passes, and the import dies
+# BEFORE any alignment. It is NOT "Kaldi not found" — that string never appeared in the log.
+# conda-forge fixes it because it ships a joblib that matches MFA on the same channel.
+# If this run dies on `bytes_limit` again: `conda install "joblib<1.5"` explicitly.
+#
+# Separate, still true: the PyPI wheel is platform-independent with no Kaldi binaries, so the
+# pip route would also fail later. conda-forge is the supported path and brings Kaldi with it.
+# Python is pinned to 3.10 because that is what the conda package is built against; MFA 3.x
+# renames models and --output_format, so the version is pinned, not raised.
 
 on:
   workflow_dispatch:
