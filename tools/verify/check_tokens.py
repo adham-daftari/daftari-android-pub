@@ -82,7 +82,12 @@ def selftest():
     cases = [
         ('DesignTokens يخالف المصدر', 'dt', dt.replace('0xFFF8F1E0', '0xFFFAF7F1', 1)),
         ('Tokens يخالف المصدر', 'tk', tk.replace('0xFFF8F1E0', '0xFFFAF7F1', 1)),
-        ('المصدر اتغيّر لوحده', 'xml', x.replace('#F8F1E0', '#FFFFFF', 1)),
+        # ٢٥ ديسمبر ٢٠٢٦ — **الحالة بتعدّل `c_card` بالاسم مش «أول #F8F1E0 في الملف».**
+        # التوكن الجديد `c_page_fixed` بقى أول `#F8F1E0`، فالتعديل ضرب توكن الحارس
+        # ما بيقارنهوش → الحارس عدّى → السيلف-تست قال «المصدر اتغيّر لوحده» وفشل.
+        # حارس بيتوقف على ترتيب الملف = حارس بيقع لما حد يضيف لون.
+        ('المصدر اتغيّر لوحده', 'xml',
+         re.sub(r'(<color name="c_card">)#[0-9A-Fa-f]{6,8}(</color>)', r'\1#FFFFFF\2', x, count=1)),
     ]
     for name, which, mutated in cases:
         xp = os.path.join(d, 'design_tokens.xml')
