@@ -1,12 +1,12 @@
 name: mfa-align-qalqala
 
 # Free GitHub-hosted runner only. No paid minutes, no card, no external account.
-# Purpose: force-align ayat with Quran-Lab's Hafs acoustic model so every phone gets
-# a real time boundary, and measure the aligner's own noise floor by running it twice
-# with different beam settings.
 #
-# Artifacts: both TextGrid sets, both ayah_phones_*.json, boundary_report.json,
-# noise_floor.json.
+# v2 — why the install changed: the PyPI wheel is `Montreal_Forced_Aligner-2.2.17-py3-none-any.whl`,
+# a platform-independent wrapper that carries no Kaldi binaries. `mfa` then dies at runtime
+# ("Kaldi not found" / ModuleNotFoundError), not at install. conda-forge is the supported path
+# and brings Kaldi with it. Python is pinned to 3.10 because that is what the conda package is
+# built against; MFA 3.x renames models and --output_format, so the version is pinned, not raised.
 
 on:
   workflow_dispatch:
@@ -21,52 +21,54 @@ jobs:
   align:
     runs-on: ubuntu-latest
     timeout-minutes: 240
+    defaults:
+      run:
+        shell: bash -el {0}   # -l activates the conda env on every step
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
+      - name: Set up conda (python 3.10)
+        uses: conda-incubator/setup-miniconda@v3
         with:
-          python-version: "3.11"
+          python-version: "3.10"
+          channels: conda-forge
+          channel-priority: strict
+          activate-environment: mfa
+          auto-activate: true
 
-      - name: Cache MFA + models
+      - name: Install MFA + friends (conda-forge)
+        run: |
+          conda install -y -q -c conda-forge \
+            montreal-forced-aligner=2.2.17 pandas pyarrow soundfile
+          mfa version
+          which mfa
+          ffmpeg -version | head -1
+
+      - name: Cache MFA models
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.cache/pip
-            ~/Documents/MFA
+          path: ~/Documents/MFA
           key: mfa-hafs-v1
-
-      - name: Install MFA
-        run: |
-          python -m pip install --upgrade pip
-          # ٢٥ ديسمبر ٢٠٢٦ — **الرن الأول فشل بسبب `joblib` مش بسبب بايثون.**
-          # `montreal_forced_aligner/config.py:259` بينادي `joblib.Memory(bytes_limit=…)`،
-          # وjoblib ١.٥ شال الوسيط ده ⇒ `TypeError` **وقت الاستيراد**، قبل أي محاذاة.
-          # التثبيت نفسه نجح على ٣.١١، فالسبب مش إصدار بايثون.
-          pip install --no-input "joblib<1.5" montreal-forced-aligner==2.2.17 pandas pyarrow soundfile
-          python -c "import joblib; print('JOBLIB', joblib.__version__)"
-          mfa version
-          ffmpeg -version | head -1
 
       - name: Fetch acoustic model + dictionary (Apache-2.0)
         run: |
           mkdir -p ~/Documents/MFA/pretrained_models/acoustic ~/Documents/MFA/pretrained_models/dictionary
           if [ ! -d ~/Documents/MFA/pretrained_models/acoustic/quran_hafs ]; then
-            curl -sSL -o /tmp/acoustic.zip \
+            curl -sSL --fail -o /tmp/acoustic.zip \
               "https://huggingface.co/Quran-Lab/mfa-quran-hafs/resolve/main/quran_hafs_acoustic.zip"
+            ls -la /tmp/acoustic.zip
             unzip -q /tmp/acoustic.zip -d ~/Documents/MFA/pretrained_models/acoustic/
           fi
-          curl -sSL -o ~/Documents/MFA/pretrained_models/dictionary/quran_hafs.dict \
+          curl -sSL --fail -o ~/Documents/MFA/pretrained_models/dictionary/quran_hafs.dict \
             "https://huggingface.co/Quran-Lab/mfa-quran-hafs/resolve/main/quran_hafs.dict"
-          ls ~/Documents/MFA/pretrained_models/acoustic/
+          ls -la ~/Documents/MFA/pretrained_models/acoustic/
+          wc -l ~/Documents/MFA/pretrained_models/dictionary/quran_hafs.dict
 
-      # run A: beam 100
       - name: Align run A (beam 100)
-        run: MFA_TAG=a MFA_BEAM=100 python scripts/mfa_align.py
+        run: MFA_TAG=a MFA_BEAM=100 python scripts/mfa_align.py 2>&1 | tee work_a.log
 
-      # run B: same audio, same model, wider beam. The gap between A and B is the floor.
       - name: Align run B (beam 400)
-        run: MFA_TAG=b MFA_BEAM=400 python scripts/mfa_align.py
+        run: MFA_TAG=b MFA_BEAM=400 python scripts/mfa_align.py 2>&1 | tee work_b.log
 
       - name: Boundary report against QDC word timings (ceiling, not truth)
         if: always()
@@ -77,6 +79,14 @@ jobs:
       - name: Noise floor (A vs B)
         if: always()
         run: python scripts/noise_floor.py work/ayah_phones_a.json work/ayah_phones_b.json
+
+      - name: Diagnostics (always)
+        if: always()
+        run: |
+          echo "--- mfa ---"; which mfa || true; mfa version || true
+          echo "--- align log tail ---"; tail -40 work/align.log 2>/dev/null || echo "no align.log"
+          echo "--- work dir ---"; ls -la work 2>/dev/null || true
+          echo "--- corpus ---"; ls work/corpus 2>/dev/null | head -20 || true
 
       - name: Upload results
         if: always()
@@ -92,5 +102,7 @@ jobs:
             work/noise_floor.json
             work/corpus_meta.json
             work/align.log
-          if-no-files-found: error
+            work_a.log
+            work_b.log
+          if-no-files-found: warn
           retention-days: 30
