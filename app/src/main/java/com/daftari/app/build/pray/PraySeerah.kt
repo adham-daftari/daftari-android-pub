@@ -59,7 +59,7 @@ class PraySeerah : Fragment() {
         col.addView(nav)
 
         col.addView(B2.section(ctx, "حلقة " + com.daftari.app.U.gregorian(d, false),
-            "الترتيب " + PK.n(ctx, idx) + " من 365"))
+            "الترتيب " + PK.n(ctx, idx) + " من 365", onDark = true))
 
         if (episode == null) {
             Content.empty(ctx, col, "حلقة اليوم رقم " + PK.n(ctx, idx), "seerah-365")
@@ -69,7 +69,7 @@ class PraySeerah : Fragment() {
             alt.addView(B2.t(ctx, "التطبيق فيه شاشة «مكتبة السيرة» فيها مادة موجودة بالفعل. الشاشة دي بتوصلك بيها لحد ما حلقات الـ365 تنزل بمصادرها.", 11f, B2.MUTED).apply {
                 setPadding(0, B2.dp(ctx, 4), 0, 0)
             })
-            alt.addView(B2.button(ctx, "افتح مكتبة السيرة", primary = false) {
+            alt.addView(B2.button(ctx, "افتح مكتبة السيرة", primary = false, ink = B2.INK) {
                 val f = com.daftari.app.ui.doors.Routes.open("K20Seerah")
                 if (f != null) try { com.daftari.app.tools.T.push(this, f) } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
             }.apply {

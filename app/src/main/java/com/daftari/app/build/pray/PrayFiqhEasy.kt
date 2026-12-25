@@ -47,7 +47,7 @@ class PrayFiqhEasy : Fragment() {
 
         Content.countRow(ctx, col, Content.audit(ctx, "fiqh-easy"), "الفقه الميسّر")
 
-        col.addView(B2.section(ctx, "الكتب"))
+        col.addView(B2.section(ctx, "الكتب", onDark = true))
         for ((idx, b) in books.withIndex()) {
             val entries = Content.ofTag(ctx, "fiqh-easy", b)
             val isOpen = idx == open
@@ -62,7 +62,7 @@ class PrayFiqhEasy : Fragment() {
             }
         }
 
-        col.addView(B2.section(ctx, "مقارنة المذاهب الأربعة"))
+        col.addView(B2.section(ctx, "مقارنة المذاهب الأربعة", onDark = true))
         val mCard = B2.card(ctx, 12, 10, 14)
         col.addView(mCard)
         val rows = Content.visible(ctx, "fiqh-easy").filter { e -> madhhabs.any { e.tags.contains(it) } }

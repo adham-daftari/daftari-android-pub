@@ -381,8 +381,13 @@ object B2 {
     }
 
     /** زر أساسي كحلي، أو ثانوي بإطار ذهبي. */
-    fun button(ctx: Context, text: String, primary: Boolean = true, onClick: (() -> Unit)? = null): TextView =
-        t(ctx, text, 12.5f, TITLE, bold = true, center = true).apply {
+    // ٢٥ ديسمبر ٢٠٢٦ — **زر شغّال بنص مش بيتشاف.** المقيس على `PraySeerah`: «افتح مكتبة
+    // السيرة» ١٫٢٩ — `TITLE` (#F8F1E0 كريمي) على زر شفاف جوّه كارت كريمي. الزر شغّال
+    // (`onClick` بيفتح `K20Seerah`)، فالمشكلة لونه مش حالته. الزر الثانوي على سطح فاتح
+    // بياخد حبر غامق؛ الافتراضي `TITLE` بيفضل للأسطح الغامقة.
+    fun button(ctx: Context, text: String, primary: Boolean = true,
+               ink: Int = TITLE, onClick: (() -> Unit)? = null): TextView =
+        t(ctx, text, 12.5f, ink, bold = true, center = true).apply {
             background = if (primary) round(ctx, NAVY, 15, 1, GOLD)
             else round(ctx, Color.TRANSPARENT, 15, 1, GOLD)
             setPadding(dp(ctx, 14), dp(ctx, 9), dp(ctx, 14), dp(ctx, 9))

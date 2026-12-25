@@ -46,7 +46,7 @@ class PrayWomenFiqh : Fragment() {
         Content.countRow(ctx, col, Content.audit(ctx, "women-minorities"), "فقه المرأة والأقليات")
 
         fun group(title: String, items: List<String>) {
-            col.addView(B2.section(ctx, title))
+            col.addView(B2.section(ctx, title, onDark = true))
             for (b in items) {
                 val entries = Content.ofTag(ctx, "women-minorities", b)
                 val isOpen = open == b
@@ -65,7 +65,7 @@ class PrayWomenFiqh : Fragment() {
         group("فقه المرأة", women)
         group("فقه الأقليات المسلمة", minority)
 
-        col.addView(B2.section(ctx, "قرارات المجامع"))
+        col.addView(B2.section(ctx, "قرارات المجامع", onDark = true))
         val cCard = B2.card(ctx, 12, 12, 14)
         col.addView(cCard)
         cCard.addView(B2.t(ctx, "محتاج مصدر", 13f, B2.GOLD_ON_DARK, bold = true))
