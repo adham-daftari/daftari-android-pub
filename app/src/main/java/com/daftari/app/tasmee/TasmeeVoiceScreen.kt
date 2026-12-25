@@ -31,9 +31,12 @@ import kotlin.concurrent.thread
  * **اللي بيظهر للمستخدم جملة واحدة** — «إنت عند الآية ١ من سورة الكوثر». سطر `POSITION`
  * الخام بيفضل في اللوج للقياس، مش على الشاشة.
  */
-class TasmeeVoiceScreen : Fragment() {
+// ٢٥ ديسمبر ٢٠٢٦ — ثابت على مستوى الملف، مش companion object.
+// أول محاولة حطّته في private companion object جوّه الـFragment، وkapt وقع بـ
+// duplicate class: TasmeeStore · TasmeeDrop · Prefs — فئات مالهاش علاقة.
+private const val RC_MIC = 411
 
-    private companion object { const val RC_MIC = 411 }
+class TasmeeVoiceScreen : Fragment() {
 
     private lateinit var column: LinearLayout
 
