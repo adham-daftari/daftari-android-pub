@@ -79,6 +79,9 @@ run "check_color_names"            python3 tools/verify/check_color_names.py
 # ٢٥ ديسمبر ٢٠٢٦ — **الاسم اللي بيتنادى ومش موجود.** إعادة تسمية توكن خلّت ٢٨٤ استدعاء
 # لـ`B4.accentInk(` من غير دالة، والحراس كلها طلعت خضرا لأنها بتقيس أنماط نص مش أسماء.
 run "check_names_resolve"          python3 tools/verify/check_names_resolve.py
+# ٢٥ ديسمبر ٢٠٢٦ — **القايمة بتفارق الشجرة.** ١١ شاشة كانت في `Routes.open` ومش في
+# `routes-all.txt`، يعني بتترسم ومحدش بيبص عليها مهما كبّرت الجولة.
+run "check_routes_cover"           python3 tools/verify/check_routes_cover.py
 if [ -f tools/verify/screens_reachability.py ]; then
   run "screens_reachability"      python3 tools/verify/screens_reachability.py
 else
@@ -99,6 +102,7 @@ if [ "$QUICK" -eq 0 ]; then
   run "asset_guard --selftest"        python3 tools/verify/asset_guard.py --selftest
   run "check_tashkeel --selftest"     python3 tools/verify/check_tashkeel.py --selftest
   run "check_color_names --selftest"  python3 tools/verify/check_color_names.py --selftest
+  run "check_routes_cover --selftest" python3 tools/verify/check_routes_cover.py --selftest
   # حوارس محتاجة شجرة `app/src/main/assets/` (بتتنسخ من ريبو المحتوى في CI).
   if [ -d app/src/main/assets/library ]; then
     run "check_catalog_files"         python3 tools/verify/check_catalog_files.py

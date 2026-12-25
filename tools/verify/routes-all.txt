@@ -517,3 +517,16 @@ Quran082
 Quran442
 TadabburFragment
 TilawaFragment
+
+# ٢٥ ديسمبر ٢٠٢٦ — ١١ شاشة كانت في `Routes.open` ومش في القايمة (حارس `check_routes_cover`).
+TasmeeVoiceScreen
+MushafatCards
+DhikrLovedOnes
+DhikrDuaRoster
+AdhanGuardScreen
+PrayMosqueIqama
+HomeWidgetsScreen
+DhikrMorningSession
+S69Goals
+S70Week
+S77Zenith
