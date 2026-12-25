@@ -79,6 +79,7 @@ run "check_color_names"            python3 tools/verify/check_color_names.py
 # ٢٥ ديسمبر ٢٠٢٦ — **الاسم اللي بيتنادى ومش موجود.** إعادة تسمية توكن خلّت ٢٨٤ استدعاء
 # لـ`B4.accentInk(` من غير دالة، والحراس كلها طلعت خضرا لأنها بتقيس أنماط نص مش أسماء.
 run "check_names_resolve"          python3 tools/verify/check_names_resolve.py
+run "check_b2_names"               python3 tools/verify/check_b2_names.py
 # ٢٥ ديسمبر ٢٠٢٦ — **القايمة بتفارق الشجرة.** ١١ شاشة كانت في `Routes.open` ومش في
 # `routes-all.txt`، يعني بتترسم ومحدش بيبص عليها مهما كبّرت الجولة.
 run "check_routes_cover"           python3 tools/verify/check_routes_cover.py
