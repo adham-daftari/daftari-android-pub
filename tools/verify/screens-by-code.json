@@ -102,7 +102,9 @@
   "FajrMissionActivity": {
    "fqn": "com.daftari.app.build.pray.FajrMissionActivity",
    "base": "AppCompatActivity",
-   "dead": "معرّف في الـmanifest بـ`exported=false` ومفيش أي `Intent`/`PendingIntent` بينشئه في الشجرة."
+   "shot": "PrayFajrMission",
+   "mode": "direct",
+   "how": "prayer/AdhanReceiver.kt:229 (الإشعار بينشئ النشاط بـEXTRA_FROM_ALARM). اللقطة = شاشة المهمة `PrayFajrMission` اللي النشاط بيعرضها؛ سلوك «فوق القفل» مش قابل للتصوير في الهارنس (مفيش شاشة قفل)."
   },
   "FatawaListFragment": {
    "fqn": "com.daftari.app.fatawa.FatawaListFragment",

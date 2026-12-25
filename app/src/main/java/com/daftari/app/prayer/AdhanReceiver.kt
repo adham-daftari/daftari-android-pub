@@ -220,8 +220,15 @@ class AdhanReceiver : BroadcastReceiver() {
             }
             // ITM-0129 (باتش): أذان الفجر بيفتح شاشة المهمة بدل الرئيسية العامة،
             // والباقي زي ما هو. الشاشة موجودة: build/pray/PrayFajrMission.kt.
+            // ٢٥ ديسمبر ٢٠٢٦ — **`FajrMissionActivity` كان مبني ومتسجّل في المانيفست
+            // ومحدش بينشئه.** الإشعار كان بيفتح `MainActivity` بتاب `fajr_mission`، يعني
+            // المهمة بتظهر **جوه التطبيق** — واللي بيفرق في المنبّه إنها تطلع **فوق شاشة
+            // القفل** من غير ما المستخدم يفتح حاجة (`showWhenLocked` + `turnScreenOn`).
+            // الشاشتين بيعرضوا نفس `PrayFajrMission`؛ الفرق إن النشاط بيطلع لوحده.
+            // المنبّه بلا مهمة = منبّه عادي، وده اللي المستخدم طلبه مش موجود.
             val adhanPi = if (prayer == AdhanHaptics.FAJR) PendingIntent.getActivity(ctx, 2,
-                Intent(ctx, MainActivity::class.java).putExtra("tab", "fajr_mission"),
+                Intent(ctx, com.daftari.app.build.pray.FajrMissionActivity::class.java)
+                    .putExtra(com.daftari.app.build.pray.FajrMissionActivity.EXTRA_FROM_ALARM, true),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE) else openPi
             builder = NotificationCompat.Builder(ctx, ch)
                 .setContentTitle("حان الآن وقت صلاة " + prayer)
