@@ -65,7 +65,7 @@ class PraySchedule : Fragment() {
         col.addView(B2.t(ctx, B2.dateLine(ctx), 11f, B2.SUB, center = true))
 
         // ارتباطات اليوم
-        col.addView(B2.section(ctx, "ارتباطاتك", PK.n(ctx, PK.rows(ctx, "commit", onDark = true).size) + " ارتباط"))
+        col.addView(B2.section(ctx, "ارتباطاتك", PK.n(ctx, PK.rows(ctx, "commit").size) + " ارتباط", onDark = true))
         val cCard = B2.card(ctx, 12, 10, 14)
         col.addView(cCard)
         val commits = PK.rows(ctx, "commit")

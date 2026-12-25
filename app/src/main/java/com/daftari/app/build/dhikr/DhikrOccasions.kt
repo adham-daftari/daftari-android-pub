@@ -64,7 +64,7 @@ class DhikrOccasions : Fragment() {
         col.addView(B2.t(ctx, "بتتكرر سنويًا بالهجري، وتنبّهك قبلها", 11f, B2.SUB, center = true))
 
         val rows = DK.rows(ctx, "occ")
-        col.addView(B2.section(ctx, "المناسبات", DK.n(ctx, rows.size, onDark = true)))
+        col.addView(B2.section(ctx, "المناسبات", DK.n(ctx, rows.size), onDark = true))
         if (rows.isEmpty()) {
             val e = B2.card(ctx, 12, 14, 14)
             col.addView(e)

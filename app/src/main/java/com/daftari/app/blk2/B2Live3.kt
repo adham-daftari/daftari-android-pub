@@ -351,7 +351,7 @@ class S47Live : Fragment() {
                 }
             }
         }
-        col.addView(B2.section(ctx, "قائمة الاستماع", Ar.count(all.size, "حلقة", onDark = true)))
+        col.addView(B2.section(ctx, "قائمة الاستماع", Ar.count(all.size, "حلقة"), onDark = true))
         if (all.isEmpty()) {
             sc.root.setBackgroundColor(ScopedPalette.NAVY)
             val empty = B2.emptyState(ctx, GlyphKind.SPEAKER, "مفيش بودكاست", "ضيف حلقة بلينك، وهتتفتح في مشغل الجهاز", "إضافة +", onAction = addEpisode)
@@ -551,7 +551,7 @@ class S60Live : Fragment() {
         col.addView(B2.row(ctx, GlyphKind.TARGET, "بطاقات ممارسة", Ar.count(cards.size)))
         col.addView(B2.row(ctx, GlyphKind.BOOK, "دروس", Ar.count(lessons.size)))
         col.addView(B2.row(ctx, GlyphKind.LINES, "مسارات", Ar.count(paths.size)))
-        col.addView(B2.section(ctx, "طابور المراجعة", Ar.count(openFixes, "مفتوح", onDark = true)))
+        col.addView(B2.section(ctx, "طابور المراجعة", Ar.count(openFixes, "مفتوح"), onDark = true))
         col.addView(B2.row(ctx, GlyphKind.REFRESH, "تصحيحات مفتوحة", Ar.count(openFixes), chevron = false))
         col.addView(B2.note(ctx, "كل رقم هنا محسوب من المخازن المحلية — مفيش رقم مكتوب في الشاشة."))
         return sc.root

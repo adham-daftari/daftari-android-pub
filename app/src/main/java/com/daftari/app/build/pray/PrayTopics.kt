@@ -88,7 +88,7 @@ class PrayTopics : Fragment() {
         }
         if (topic.isBlank()) topic = ts.first()
 
-        col.addView(B2.section(ctx, "الموضوعات", PK.n(ctx, ts.size, onDark = true)))
+        col.addView(B2.section(ctx, "الموضوعات", PK.n(ctx, ts.size), onDark = true))
         var row: LinearLayout? = null
         for ((i, t) in ts.withIndex()) {
             if (i % 3 == 0) {

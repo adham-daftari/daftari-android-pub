@@ -60,7 +60,7 @@ class PrayIllnessMode : Fragment() {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         })
 
-        col.addView(B2.section(ctx, "فترات العذر", PK.n(ctx, ranges.size, onDark = true)))
+        col.addView(B2.section(ctx, "فترات العذر", PK.n(ctx, ranges.size), onDark = true))
         if (ranges.isEmpty()) {
             val e = B2.card(ctx, 12, 14, 14)
             col.addView(e)

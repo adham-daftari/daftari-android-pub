@@ -69,7 +69,7 @@ class PrayVerifyGate : Fragment() {
             "الفحص بيتشغّل على البيانات الحقيقية على الجهاز، مش على قائمة مكتوبة."
         ).forEach { rCard.addView(B2.t(ctx, "• " + it, 11.5f, B2.INK).apply { setPadding(0, B2.dp(ctx, 4), 0, 0) }) }
 
-        col.addView(B2.section(ctx, "المواد المحجوبة", PK.n(ctx, v.blocked.size, onDark = true)))
+        col.addView(B2.section(ctx, "المواد المحجوبة", PK.n(ctx, v.blocked.size), onDark = true))
         val bCard = B2.card(ctx, 12, 10, 14)
         col.addView(bCard)
         if (v.blocked.isEmpty()) {

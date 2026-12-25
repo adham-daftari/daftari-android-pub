@@ -66,7 +66,7 @@ class PrayHabits : Fragment() {
 
         val today = LocalDate.now()
         val habits = PK.rows(ctx, "habit")
-        col.addView(B2.section(ctx, "عاداتك", PK.n(ctx, habits.size, onDark = true)))
+        col.addView(B2.section(ctx, "عاداتك", PK.n(ctx, habits.size), onDark = true))
         if (habits.isEmpty()) {
             val e = B2.card(ctx, 12, 16, 14)
             col.addView(e)

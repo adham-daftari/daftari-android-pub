@@ -93,7 +93,7 @@ class PrayDawnLog : Fragment() {
                 PK.n(ctx, Math.round(diffs.minOrNull() ?: 0f).toInt()) + " لـ " + PK.n(ctx, Math.round(diffs.maxOrNull() ?: 0f).toInt()) + " دقيقة", 10.5f, B2.MUTED))
         }
 
-        col.addView(B2.section(ctx, "الرصدات", PK.n(ctx, rows.size, onDark = true)))
+        col.addView(B2.section(ctx, "الرصدات", PK.n(ctx, rows.size), onDark = true))
         if (rows.isEmpty()) {
             val e = B2.card(ctx, 12, 14, 14)
             col.addView(e)

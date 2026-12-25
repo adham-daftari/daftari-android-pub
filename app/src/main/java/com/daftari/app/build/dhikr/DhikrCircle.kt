@@ -90,7 +90,7 @@ class DhikrCircle : Fragment() {
             col.addView(row)
         }
 
-        col.addView(B2.section(ctx, "المشاركون", DK.n(ctx, ms.size, onDark = true)))
+        col.addView(B2.section(ctx, "المشاركون", DK.n(ctx, ms.size), onDark = true))
         if (ms.isEmpty()) {
             val e = B2.card(ctx, 12, 14, 14)
             col.addView(e)

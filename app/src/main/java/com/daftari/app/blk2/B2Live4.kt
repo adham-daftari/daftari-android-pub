@@ -22,7 +22,7 @@ class S41Live : Fragment() {
         val filtered = if (tab == 0) all else all.filter { it.optString("kind") == tabs[tab] }
 
         col.addView(B2.tabbar(ctx, tabs, tab))
-        col.addView(B2.section(ctx, "إشاراتك", Ar.ratio(filtered.size, all.size, onDark = true)))
+        col.addView(B2.section(ctx, "إشاراتك", Ar.ratio(filtered.size, all.size), onDark = true))
 
         val addSign: () -> Unit = {
             L.ask(ctx, "إشارة جديدة", listOf("النوع (آيات/أحاديث/فوائد/ملاحظات)" to "آيات", "الموضع (سورة:آية)" to "", "النص" to "")) { v ->
