@@ -127,7 +127,7 @@ class CondolenceScreen : Fragment() {
             }
             row.addView(B4.text(c, B6.num(c, index + 1) + ". " + title, 13.5f, if (on) B4.ink(c) else B4.muted(c), bold = on),
                 LinearLayout.LayoutParams(0, -2, 1f))
-            if (on) row.addView(B4.text(c, "مفتوح", 10.5f, B4.goldInk(c), bold = true))
+            if (on) row.addView(B4.text(c, "مفتوح", 10.5f, B4.emeraldInk(c), bold = true))
             list.addView(row)
         }
 

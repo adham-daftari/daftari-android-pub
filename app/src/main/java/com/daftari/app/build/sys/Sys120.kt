@@ -39,7 +39,7 @@ class Sys120 : Fragment() {
         }
 
         val s = S.section(c, col, "ذاكرة التطبيق", "كومة جافا الحالية", "▤")
-        S.kv(c, s, "المستخدم", U.size(heapUsed), bold = true, color = B4.goldInk(c))
+        S.kv(c, s, "المستخدم", U.size(heapUsed), bold = true, color = B4.emeraldInk(c))
         S.kv(c, s, "المحجوز", U.size(heapTotal))
         S.kv(c, s, "السقف", U.size(heapMax), bold = true)
         val heapRatio = if (heapMax > 0) (heapUsed.toDouble() / heapMax).toFloat() else 0f
@@ -50,7 +50,7 @@ class Sys120 : Fragment() {
         val d = S.section(c, col, "ذاكرة الجهاز", "من مدير النشاط", "◉")
         if (totalMem > 0) {
             S.kv(c, d, "الإجمالي", U.size(totalMem), bold = true)
-            S.kv(c, d, "المتاح", U.size(availMem), bold = true, color = B4.goldInk(c))
+            S.kv(c, d, "المتاح", U.size(availMem), bold = true, color = B4.emeraldInk(c))
             val r = if (totalMem > 0) (availMem.toDouble() / totalMem).toFloat() else 0f
             S.kv(c, d, "نسبة المتاح", S.pct(c, r * 100.0), bold = true)
             S.kv(c, d, "حد الضغط", U.size(threshold))

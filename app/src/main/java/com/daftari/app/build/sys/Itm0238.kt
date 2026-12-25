@@ -44,7 +44,7 @@ class Itm0238 : Fragment() {
             B4.row(c, list, o.optString("place"), o.optString("where"), null)
             val note = o.optString("note")
             if (note.isNotBlank()) list.addView(B4.text(c, note, 11.5f, B4.muted(c)))
-            list.addView(B4.text(c, "آخر تصحيح: " + o.optString("by") + " · " + o.optString("date"), 10.5f, B4.goldInk(c)))
+            list.addView(B4.text(c, "آخر تصحيح: " + o.optString("by") + " · " + o.optString("date"), 10.5f, B4.emeraldInk(c)))
             val bar = B4.hrow(c).apply { setPadding(0, B4.dp(c, 6), 0, B4.dp(c, 6)) }
             bar.addView(B4.button(c, "صحّح", false) {
                 S.ask(c, "تصحيح: " + o.optString("place"),

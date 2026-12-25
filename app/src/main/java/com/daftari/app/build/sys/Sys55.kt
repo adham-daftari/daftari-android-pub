@@ -32,7 +32,7 @@ class Sys55 : Fragment() {
             reload()
         })
         SB.kv(c, s, "رمز اللغة", code)
-        SB.kv(c, s, "الاتجاه", SysBLang.dir(c), B4.goldInk(c))
+        SB.kv(c, s, "الاتجاه", SysBLang.dir(c), B4.emeraldInk(c))
         SB.kv(c, s, "مفاتيح مترجمة", SB.n(c, cov.toLong()) + " من " + SB.n(c, SysBLang.totalKeys().toLong()))
         SB.kv(c, s, "نموذج", SysBLang.t(c, "save") + " · " + SysBLang.t(c, "retry") + " · " + SysBLang.t(c, "offline"))
 

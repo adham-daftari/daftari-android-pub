@@ -46,7 +46,7 @@ class Sys428 : Fragment() {
         val nm = B4.text(c, letter.second, 20f, B4.muted(c), bold = true)
         nm.gravity = android.view.Gravity.CENTER
         card.addView(nm, LinearLayout.LayoutParams(-1, -2))
-        card.addView(B4.text(c, if (letter.third) "حرف شمسي" else "حرف قمري", 13f, B4.goldInk(c)).apply {
+        card.addView(B4.text(c, if (letter.third) "حرف شمسي" else "حرف قمري", 13f, B4.emeraldInk(c)).apply {
             gravity = android.view.Gravity.CENTER
         }, LinearLayout.LayoutParams(-1, -2))
         card.addView(B4.button(c, "اسمع الحرف") {

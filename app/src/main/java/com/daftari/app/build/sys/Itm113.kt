@@ -58,7 +58,7 @@ class Itm113 : Fragment() {
             c, col,
             if (total == 0) "الجدول فاضي — كل ملف صوتي بيتشغّل دلوقتي وبيتسجل تحذير، لحد ما يتسجل."
             else "سجلات كاملة: " + SB.n(c, complete.toLong()) + " من " + SB.n(c, total.toLong()),
-            if (total > 0 && complete == total) B4.ok(c) else B4.goldInk(c)
+            if (total > 0 && complete == total) B4.ok(c) else B4.emeraldInk(c)
         )
 
         val p = S.section(c, col, "السياسة", "القواعد الخمس", "⚖")
@@ -77,7 +77,7 @@ class Itm113 : Fragment() {
         val st = S.section(c, col, "حالة السجلات", "من جدول التراخيص", "▦")
         SB.kv(c, st, "سجلات", SB.n(c, total.toLong()))
         SB.kv(c, st, "كاملة", SB.n(c, complete.toLong()), B4.ok(c))
-        SB.kv(c, st, "ناقصة", SB.n(c, (total - complete).toLong()), if (total > complete) B4.goldInk(c) else B4.ok(c))
+        SB.kv(c, st, "ناقصة", SB.n(c, (total - complete).toLong()), if (total > complete) B4.emeraldInk(c) else B4.ok(c))
 
         val g = S.section(c, col, "البوابة", "الملف غير المسجّل بيتشغّل مع تحذير", "⛔")
         SB.action(c, g, "اختبر ملف مش مسجّل", true) {

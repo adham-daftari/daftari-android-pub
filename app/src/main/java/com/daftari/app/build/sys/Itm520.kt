@@ -114,7 +114,7 @@ class Itm520 : Fragment() {
             head.addView(B4.pill(c, o.optString("type", ""), true))
             l.addView(head)
             SB.kv(c, l, "الوصف", o.optString("what", ""))
-            SB.kv(c, l, "مكان الوثائق", o.optString("docs", ""), B4.goldInk(c))
+            SB.kv(c, l, "مكان الوثائق", o.optString("docs", ""), B4.emeraldInk(c))
             SB.kv(c, l, "للورثة", o.optString("heirs", ""))
             SB.kv(c, l, "تاريخ التسجيل", SB.stamp(o.optLong("at", 0L)))
             SB.action(c, l, "حذف", false) { SysBRights.remove(c, o.optString("id", "")); reload() }

@@ -25,7 +25,7 @@ class Sys506 : Fragment() {
         val list = S.store(c, "s506").list()
         val s = S.section(c, col, "رادار الكسوف والخسوف", "موعد من مصدر رسمي + تجهيز", "◈")
         S.kv(c, s, "مواعيد مسجّلة", S2.n(list.size), bold = true)
-        S.kv(c, s, "حساب المواعيد", "مش في التطبيق — تدخّلها أنت من مصدر رسمي", bold = true, color = B4.goldInk(c))
+        S.kv(c, s, "حساب المواعيد", "مش في التطبيق — تدخّلها أنت من مصدر رسمي", bold = true, color = B4.emeraldInk(c))
         S.note(c, s, "مفيش موعد كسوف مكتوب من الذاكرة هنا. الموعد بيتدخّل من رصد فلكي رسمي، والتطبيق يجهّز العدّاد والتذكير.")
 
         for (o in list) {

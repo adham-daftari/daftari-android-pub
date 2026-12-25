@@ -101,7 +101,7 @@ class Itm79 : Fragment() {
             val row = B4.hrow(c)
             val isNext = next != null && r.first == next.first
             row.addView(B4.text(c, r.second, 12.5f, if (r.third <= now) B4.muted(c) else B4.ink(c), bold = true), LinearLayout.LayoutParams(B4.dp(c, 52), -2))
-            row.addView(B4.text(c, r.first, 12.5f, if (isNext) B4.goldInk(c) else B4.ink(c), bold = isNext), LinearLayout.LayoutParams(0, -2, 1f))
+            row.addView(B4.text(c, r.first, 12.5f, if (isNext) B4.emeraldInk(c) else B4.ink(c), bold = isNext), LinearLayout.LayoutParams(0, -2, 1f))
             if (isNext) row.addView(B4.pill(c, "الجاي", true))
             if (r.third <= now) row.addView(B4.pill(c, "فات", false))
             s.addView(row)
@@ -119,7 +119,7 @@ class Itm79 : Fragment() {
         }
         val done = items.count { it.optBoolean("done", false) }
         val sub = SB.n(c, done.toLong()) + " خلصوا من " + SB.n(c, items.size.toLong())
-        SB.kv(c, add, "بنودك النهاردة", sub, if (items.isNotEmpty() && done == items.size) B4.ok(c) else B4.goldInk(c))
+        SB.kv(c, add, "بنودك النهاردة", sub, if (items.isNotEmpty() && done == items.size) B4.ok(c) else B4.emeraldInk(c))
         items.forEach { o ->
             val isDone = o.optBoolean("done", false)
             B4.row(c, add, o.optString("title", ""), o.optString("at", ""), B4.toggle(c, isDone))

@@ -27,7 +27,7 @@ class Itm0217 : Fragment() {
         val s = S.section(c, col, "الخطة", "بالمبلغ الشهري اللي تحدده", "▤")
         s.addView(SA.slider(c, "المبلغ الشهري", 0, 5000, monthly) { v -> SA.setI(c, "s217_monthly", v) })
         S.kv(c, s, "إجمالي الديون", S.fmt(c, "%.2f", total), bold = true, color = B4.bad(c))
-        S.kv(c, s, "المبلغ الشهري", S.fmt(c, "%.2f", monthly.toDouble()), bold = true, color = B4.goldInk(c))
+        S.kv(c, s, "المبلغ الشهري", S.fmt(c, "%.2f", monthly.toDouble()), bold = true, color = B4.emeraldInk(c))
         val months = if (monthly > 0) Math.ceil(total / monthly).toInt() else -1
         S.kv(c, s, "عدد الشهور", if (months < 0) "حدد مبلغ شهري" else SA.d(c, months.toString()) + " شهر", bold = true)
         S.kv(c, s, "تاريخ التخلص (تقديري)", if (months < 0) "—" else java.time.LocalDate.now().plusMonths(months.toLong()).toString(), bold = true)

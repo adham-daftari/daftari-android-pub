@@ -39,7 +39,7 @@ class Itm0180 : Fragment() {
         while ((data[d.toString()] ?: 0) > 0) { streak++; d = d.minusDays(1) }
 
         val s = S.section(c, col, "حصيلة السنة", "من السجل المحفوظ", "▤")
-        S.kv(c, s, "أيام فيها قراءة", SA.d(c, data.size.toString()), bold = true, color = B4.goldInk(c))
+        S.kv(c, s, "أيام فيها قراءة", SA.d(c, data.size.toString()), bold = true, color = B4.emeraldInk(c))
         S.kv(c, s, "إجمالي الصفحات", SA.d(c, data.values.sum().toString()), bold = true)
         S.kv(c, s, "أطول سلسلة متصلة", SA.d(c, streak.toString()) + " يوم", bold = true, color = B4.ok(c))
         val best = data.entries.maxByOrNull { it.value }
@@ -87,7 +87,7 @@ class Itm0180 : Fragment() {
 
     /** تدرّج من الرملي للذهبي حسب نسبة اليوم من أعلى يوم. */
     private fun blend(c: android.content.Context, ratio: Double): Int {
-        val a = B4.soft(c); val b = B4.goldInk(c)
+        val a = B4.soft(c); val b = B4.emeraldInk(c)
         val t = ratio.coerceIn(0.0, 1.0)
         fun mix(x: Int, y: Int) = ((x * (1 - t)) + (y * t)).toInt().coerceIn(0, 255)
         return android.graphics.Color.argb(

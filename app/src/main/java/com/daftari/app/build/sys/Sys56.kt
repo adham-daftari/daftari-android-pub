@@ -90,7 +90,7 @@ class Sys56 : Fragment() {
         if (note.isNotBlank()) SB.banner(c, col, note, B4.ok(c))
 
         val s = S.section(c, col, "تجربة حقيقية", "AES-GCM 256 · مفتاح في Keystore", "🔒")
-        SB.kv(c, s, "مفتاح الجهاز", if (SysBSecure.aliasExists()) "موجود" else "هيتولّد عند أول تشفير", B4.goldInk(c))
+        SB.kv(c, s, "مفتاح الجهاز", if (SysBSecure.aliasExists()) "موجود" else "هيتولّد عند أول تشفير", B4.emeraldInk(c))
         SB.action(c, s, "شفّر نص تجريبي", true) {
             try {
                 last = SysBSecure.encrypt(sample)
@@ -102,7 +102,7 @@ class Sys56 : Fragment() {
         }
         if (last.isNotBlank()) {
             SB.kv(c, s, "النص المشفّر", last.take(40) + "…")
-            SB.kv(c, s, "طوله", SB.n(c, last.length.toLong()) + " حرف", B4.goldInk(c))
+            SB.kv(c, s, "طوله", SB.n(c, last.length.toLong()) + " حرف", B4.emeraldInk(c))
             SB.action(c, s, "فك التشفير", false) {
                 try {
                     val back = SysBSecure.decrypt(last)

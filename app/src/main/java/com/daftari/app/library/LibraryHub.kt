@@ -1081,7 +1081,7 @@ class LibScreenFragment : Fragment() {
         return TextView(ctx).apply {
             text = label; textSize = 18f; setPadding(26, 8, 26, 8)
             // ٢٢ ديسمبر ٢٠٢٦ — نص مش زينة: الذهبي كلون نص = gold_text دايمًا.
-            setTextColor(resources.getColor(R.color.gold_text, null)); isClickable = true
+            setTextColor(resources.getColor(R.color.emerald_ink, null)); isClickable = true
             contentDescription = if (d > 0) "تكبير الخط" else "تصغير الخط"
             setOnClickListener { prefs.readerSize = prefs.readerSize + d; bodySize = prefs.readerSize; rv?.adapter?.notifyDataSetChanged() }
         }

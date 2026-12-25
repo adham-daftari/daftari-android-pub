@@ -81,7 +81,7 @@ class Itm117 : Fragment() {
             val gate = SysBAudio.decide(c, o.optString("file", ""))
             val gateColor = when (gate.verdict) {
                 SysBAudio.Verdict.ALLOW -> B4.ok(c)
-                SysBAudio.Verdict.WARN -> B4.goldInk(c)
+                SysBAudio.Verdict.WARN -> B4.emeraldInk(c)
                 else -> B4.bad(c)
             }
             SB.kv(c, list, "البوابة", gate.label(), gateColor)

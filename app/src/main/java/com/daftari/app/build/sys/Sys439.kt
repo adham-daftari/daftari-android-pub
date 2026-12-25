@@ -52,7 +52,7 @@ class Sys439 : Fragment() {
         val m = left / 60
         val sec = left % 60
         S.kv(c, s, "الوقت الباقي", S2.n(m) + ":" + (if (sec < 10) "0" else "") + S2.n(sec), bold = true,
-            color = if (left == 0) B4.ok(c) else B4.goldInk(c))
+            color = if (left == 0) B4.ok(c) else B4.emeraldInk(c))
         S.kv(c, s, "الحالة", if (running) "شغالة" else if (left == 0) "خلصت" else "واقفة", bold = true)
         S.note(c, s, "الخطوات إرشاد جلسة، مش تفسير. التفسير بيرجع للمصحف بمصدره — مفيش تفسير مخترع هنا.")
 

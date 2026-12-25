@@ -31,7 +31,7 @@ class Itm0206 : Fragment() {
             .sumOf { it.optDouble("amount", 0.0) }
 
         val s = S.section(c, col, "حصاد " + SA.d(c, year.toString()), "من سجلات التطبيق", "◉")
-        S.kv(c, s, "تسبيح", SA.d(c, sabha.toString()) + " مرة", bold = true, color = B4.goldInk(c))
+        S.kv(c, s, "تسبيح", SA.d(c, sabha.toString()) + " مرة", bold = true, color = B4.emeraldInk(c))
         S.kv(c, s, "أيام صيام مسجّلة", SA.d(c, fasts.toString()) + " يوم", bold = true)
         S.kv(c, s, "قضاء فوائت", SA.d(c, qada.toString()), bold = true)
         S.kv(c, s, "ختمات أتممتها", SA.d(c, khatma.toString()), bold = true)

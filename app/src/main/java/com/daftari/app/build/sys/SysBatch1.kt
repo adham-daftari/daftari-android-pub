@@ -44,7 +44,7 @@ class Sys28 : Fragment() {
         S.kv(c, s, "ارتفاع الصف", "$rowH dp", bold = true)
         S.kv(c, s, "حشو رأسي", "$padV dp")
         S.kv(c, s, "حجم النص", "${textSp.toInt()} sp", bold = true)
-        S.kv(c, s, "صفوف في الشاشة (تقدير 640dp)", ((640 - 120) / (rowH + 2 * padV)).toString(), bold = true, color = B4.goldInk(c))
+        S.kv(c, s, "صفوف في الشاشة (تقدير 640dp)", ((640 - 120) / (rowH + 2 * padV)).toString(), bold = true, color = B4.emeraldInk(c))
 
         val prev = S.section(c, col, "معاينة", "نفس الإعداد على قائمة تجريبية", "◉")
         listOf("الفجر", "الظهر", "العصر", "المغرب", "العشاء").forEach { name ->
@@ -117,7 +117,7 @@ class Sys103 : Fragment() {
         val kelvin = (6500 - 3500 * level / 100.0).roundToInt()
 
         val s = S.section(c, col, "دفء القراءة الليلية", "تخفيف الإضاءة الزرقاء", "◉")
-        S.kv(c, s, "المستوى", "$level%", bold = true, color = B4.goldInk(c))
+        S.kv(c, s, "المستوى", "$level%", bold = true, color = B4.emeraldInk(c))
         S.kv(c, s, "حرارة اللون التقديرية", "$kelvin كلفن", bold = true)
         S.kv(c, s, "شفافية الطبقة", "$alpha من 255", bold = true)
         S.kv(c, s, "لون الطبقة", "RGB($r, $g, $b)", bold = true)
@@ -179,7 +179,7 @@ class Sys136 : Fragment() {
         S.kv(c, s, "شاشات مرّت على الميزان", com.daftari.app.U.digits(all.size.toString()), bold = true)
         S.kv(c, s, "مقبولة (5/5)", accepted.toString(), bold = true, color = B4.ok(c))
         S.kv(c, s, "مرفوضة", (all.size - accepted).toString(), bold = true, color = if (all.size > accepted) B4.bad(c) else B4.muted(c))
-        S.kv(c, s, "نسبة القبول", if (all.isEmpty()) "—" else S.pct(c, accepted * 100.0 / all.size), bold = true, color = B4.goldInk(c))
+        S.kv(c, s, "نسبة القبول", if (all.isEmpty()) "—" else S.pct(c, accepted * 100.0 / all.size), bold = true, color = B4.emeraldInk(c))
 
         val q = S.section(c, col, "الأسئلة", "أكتر سؤال بيوقّع الشاشات", "☰")
         questions.forEachIndexed { i, text ->

@@ -89,9 +89,9 @@ class Sys34 : Fragment() {
             val why = t.rejectReason(tpl)
             val on = chosen == tpl.body
             val r = B4.hrow(c)
-            r.addView(B4.text(c, tpl.id, 12f, if (on) B4.goldInk(c) else B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            r.addView(B4.text(c, tpl.id, 12f, if (on) B4.emeraldInk(c) else B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             r.addView(B4.text(c, if (why != null) "مرفوض" else if (on) "المختار" else "معتمد", 10.5f,
-                if (why != null) B4.bad(c) else if (on) B4.goldInk(c) else B4.ok(c), bold = true))
+                if (why != null) B4.bad(c) else if (on) B4.emeraldInk(c) else B4.ok(c), bold = true))
             s.addView(r)
             s.addView(B4.text(c, tpl.body, 11.5f, B4.ink(c)).apply { setPadding(0, B4.dp(c, 4), 0, 0) })
             // المصدر مع المعاينة (مش في الإشعار نفسه — طويل) زي ما أمر مدقق المحتوى.
@@ -161,7 +161,7 @@ class Sys52 : Fragment() {
                 background = B4.rounded(c, B4.soft(c), 10); setPadding(B4.dp(c, 12), B4.dp(c, 4), B4.dp(c, 12), B4.dp(c, 4)); isClickable = true
                 setOnClickListener { move(st, order, i, 1) }
             }, 1f, 8)
-            B4.addW(acts, B4.text(c, "مفتاح", 11.5f, B4.goldInk(c), bold = true).apply {
+            B4.addW(acts, B4.text(c, "مفتاح", 11.5f, B4.emeraldInk(c), bold = true).apply {
                 background = B4.rounded(c, B4.soft(c), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5)); isClickable = true
                 setOnClickListener {
                     S.ask(requireContext(), "اختصار $name", listOf("الحرف/الرقم" to (keys[name] ?: ""))) { v ->
@@ -216,7 +216,7 @@ class Sys99 : Fragment() {
         val s = S.section(c, col, "زر «الآن»", "فوق الشريط", "◉")
         S.kv(c, s, "قطر الزر", "$btn dp", bold = true)
         S.kv(c, s, "ارتفاع الشريط", "$barH dp")
-        S.kv(c, s, "المسافة من أسفل", "$(barH + margin) dp", bold = true, color = B4.goldInk(c))
+        S.kv(c, s, "المسافة من أسفل", "$(barH + margin) dp", bold = true, color = B4.emeraldInk(c))
         S.kv(c, s, "المسافة من الحرف", "$margin dp")
 
         val prev = S.section(c, col, "المعاينة", "موضع الزر فوق الشريط", "▦")

@@ -59,7 +59,7 @@ class Quran23 : Fragment() {
         Q.kv(c, s, "مربوط بشاشة", Q2.n(c, okCount), bold = true, color = B4.ok(c))
         val noRoute = doms.size - okCount
         Q.kv(c, s, "من غير شاشة", Q2.n(c, noRoute), bold = true, color = B4.bad(c))
-        Q.kv(c, s, "مفضلاتك من الباب", Q2.c(c, linked), bold = true, color = B4.goldInk(c))
+        Q.kv(c, s, "مفضلاتك من الباب", Q2.c(c, linked), bold = true, color = B4.emeraldInk(c))
         Q.note(c, s, "كل باب بيفتح شاشته الحقيقية. الباب اللي من غير شاشة مكتوب عليه كده — مش بنعمل نسخة ناقصة منه هنا.")
 
         val box = Q.section(c, col, "الأبواب", "اضغط للفتح", "▦")
@@ -83,7 +83,7 @@ class Quran23 : Fragment() {
             cell.addView(B4.text(c, d.name, 13.5f, B4.ink(c), bold = true))
             if (d.sub.isNotBlank()) cell.addView(B4.text(c, d.sub, 11f, B4.muted(c)))
             row.addView(cell, LinearLayout.LayoutParams(0, -2, 1f))
-            val star = B4.text(c, if (d.name in favNames) "★" else "☆", 19f, B4.goldInk(c), bold = true).apply {
+            val star = B4.text(c, if (d.name in favNames) "★" else "☆", 19f, B4.emeraldInk(c), bold = true).apply {
                 setPadding(B4.dp(c, 8), 0, B4.dp(c, 4), 0)
                 isClickable = true
                 setOnClickListener { toggleFav(c, d.name) }
@@ -148,7 +148,7 @@ class Quran30 : Fragment() {
         val s = Q.section(c, col, "الدورة", "ختم المصحف مراجعةً", "◷")
         Q.kv(c, s, "إجمالي الصفحات", Q2.n(c, total), bold = true)
         Q.kv(c, s, "أيام الدورة", Q2.n(c, days), bold = true)
-        Q.kv(c, s, "صفحات اليوم", Q2.n(c, perDay), bold = true, color = B4.goldInk(c))
+        Q.kv(c, s, "صفحات اليوم", Q2.n(c, perDay), bold = true, color = B4.emeraldInk(c))
         Q.kv(c, s, "البداية", Q2.t(c, start), bold = true)
         Q.note(c, s, if (mapPages > 0) "عدد الصفحات مقروء من فهرس الصفحات المضمّن."
         else "فهرس الصفحات مش متاح في البناء ده، فالأساس 604 (المصحف المدني المعتاد) — عدّله لو نسختك غير كده.")
@@ -209,7 +209,7 @@ class Quran31 : Fragment() {
 
         val s = Q.section(c, col, "خزانة المنظومات", "متن · ناظم · عدد الأبيات", "▤")
         Q.kv(c, s, "المنظومات", Q2.c(c, all), bold = true)
-        Q.kv(c, s, "مجموع الأبيات", Q2.n(c, verses), bold = true, color = B4.goldInk(c))
+        Q.kv(c, s, "مجموع الأبيات", Q2.n(c, verses), bold = true, color = B4.emeraldInk(c))
         Q.note(c, s, "الأبيات نفسها مش مكتوبة في التطبيق. الخزانة بتحفظ بيانات المتن ومصدره، والنص بييجي من مصدره لما يتحط.")
 
         val list = Q.section(c, col, "المتون", "اللي مسجّل عندك", "☰")
@@ -301,7 +301,7 @@ class Quran32 : Fragment() {
         val rs = reciters(c)
 
         val s = Q.section(c, col, "إذاعتي", "قائمة تشتغل ورا بعضها", "◈")
-        Q.kv(c, s, "عناصر القائمة", Q2.c(c, all), bold = true, color = B4.goldInk(c))
+        Q.kv(c, s, "عناصر القائمة", Q2.c(c, all), bold = true, color = B4.emeraldInk(c))
         Q.kv(c, s, "القرّاء المتاحين", Q2.c(c, rs), bold = true)
         val cur = (W.get(c, "q32_reciter", "0").toIntOrNull() ?: 0).coerceIn(0, (rs.size - 1).coerceAtLeast(0))
         Q.kv(c, s, "القارئ", if (rs.isEmpty()) "غير متاح" else rs[cur].label, bold = true)
@@ -324,7 +324,7 @@ class Quran32 : Fragment() {
             box.addView(B4.text(c, Q2.n(c, i + 1) + ". " + Q2.suraName(sura), 13.5f, B4.ink(c), bold = true))
             box.addView(B4.text(c, Q2.n(c, Q2.ayahCount(sura)) + " آية", 11f, B4.muted(c)))
             r.addView(box, LinearLayout.LayoutParams(0, -2, 1f))
-            r.addView(B4.text(c, "▶", 16f, B4.goldInk(c), bold = true).apply {
+            r.addView(B4.text(c, "▶", 16f, B4.emeraldInk(c), bold = true).apply {
                 isClickable = true
                 setPadding(B4.dp(c, 8), 0, B4.dp(c, 8), 0)
                 setOnClickListener { at = i; play(requireContext(), sura) }
@@ -399,7 +399,7 @@ class Quran34 : Fragment() {
         val s = Q.section(c, col, "الميزانية", "توزيع وقت الحفظ", "◷")
         Q.kv(c, s, "دقايق اليوم", Q2.n(c, mins), bold = true)
         Q.kv(c, s, "آيات في الدقيقة", Q2.n(c, speed), bold = true)
-        Q.kv(c, s, "طاقة اليوم", Q2.n(c, totalAyahs) + " آية", bold = true, color = B4.goldInk(c))
+        Q.kv(c, s, "طاقة اليوم", Q2.n(c, totalAyahs) + " آية", bold = true, color = B4.emeraldInk(c))
         Q.kv(c, s, "التقسيم", Q2.n(c, nPct) + "% جديد · " + Q2.n(c, rPct) + "% قريب · " + Q2.n(c, fPct) + "% بعيد")
         val row = B4.hrow(c).apply { setPadding(0, B4.dp(c, 8), 0, 0) }
         listOf(15, 30, 45, 60).forEach { m ->
@@ -422,7 +422,7 @@ class Quran34 : Fragment() {
         B4.tableRow(c, dist, listOf("جديد", Q2.n(c, nw), "الحفظ الجديد"))
         B4.tableRow(c, dist, listOf("قريب", Q2.n(c, nr), "ما حُفظ في الأسبوع"))
         B4.tableRow(c, dist, listOf("بعيد", Q2.n(c, fr), "المراجعة البعيدة"))
-        Q.kv(c, dist, "الجزء الجديد في", if (daysPerJuz > 0) Q2.n(c, daysPerJuz) + " يوم" else "—", bold = true, color = B4.goldInk(c))
+        Q.kv(c, dist, "الجزء الجديد في", if (daysPerJuz > 0) Q2.n(c, daysPerJuz) + " يوم" else "—", bold = true, color = B4.emeraldInk(c))
         Q.note(c, dist, "حساب الجزء على 200 آية تقديرًا (متوسط أجزاء المصحف). عدّله من الأرقام لو عندك تقدير أدق.")
         B4.footer(c, col, "الحساب: دقايق × سرعة = آيات اليوم، والنسب تقسمها")
     }
@@ -458,8 +458,8 @@ class QItm0014 : Fragment() {
             Triple("نص على خلفية", B4.navy(c), B4.cream(c)),
             Triple("نص ثانوي على خلفية", B4.navy(c), B4.onNavySoft(c)),
             Triple("نص ثانوي على كارت", B4.cream(c), B4.muted(c)),
-            Triple("ذهبي على خلفية", B4.navy(c), B4.goldInk(c)),
-            Triple("ذهبي على كارت", B4.cream(c), B4.goldInk(c))
+            Triple("ذهبي على خلفية", B4.navy(c), B4.emeraldInk(c)),
+            Triple("ذهبي على كارت", B4.cream(c), B4.emeraldInk(c))
         )
         pairs.forEach { (label, bg, fg) ->
             val r = ratio(bg, fg)
@@ -472,7 +472,7 @@ class QItm0014 : Fragment() {
         Q.note(c, s, "الحد لـWCAG AA: 4.5:1 للنص العادي، و3:1 للنص الكبير. الحساب هنا للنسبة الفعلية بين اللونين، مش تقدير.")
 
         val t = Q.section(c, col, "حجم الخط", "معاينة فورية", "◧")
-        Q.kv(c, t, "الحجم المختار", Q2.n(c, size), bold = true, color = B4.goldInk(c))
+        Q.kv(c, t, "الحجم المختار", Q2.n(c, size), bold = true, color = B4.emeraldInk(c))
         t.addView(Q2.chipsRow(c, listOf(14, 16, 18, 22, 26).map { Q2.n(c, it) }, listOf(14, 16, 18, 22, 26).indexOf(size).coerceAtLeast(0)) {
             W.put(requireContext(), "a11y_size", listOf(14, 16, 18, 22, 26)[it].toString()); reload()
         })
@@ -616,7 +616,7 @@ class QItm0032 : Fragment() {
         val due = Q2.store(c, "q32h").list().count { it.optString("due") <= Q2.today() }
 
         val s = Q.section(c, col, "المقطع", "اختر السورة والآية", "▤")
-        Q.kv(c, s, "الموضع", Q2.ref(c, sura, ayah), bold = true, color = B4.goldInk(c))
+        Q.kv(c, s, "الموضع", Q2.ref(c, sura, ayah), bold = true, color = B4.emeraldInk(c))
         Q.kv(c, s, "الآيات في السورة", Q2.n(c, Q2.ayahCount(sura)))
         val nav = B4.hrow(c).apply { setPadding(0, B4.dp(c, 8), 0, 0) }
         B4.addW(nav, B4.button(c, "السورة", filled = false) {
@@ -690,14 +690,14 @@ class QItm0032 : Fragment() {
         }
         rate.addView(grow)
         if (rec != null) {
-            Q.kv(c, rate, "المراجعة الجاية", rec.optString("due"), bold = true, color = B4.goldInk(c))
+            Q.kv(c, rate, "المراجعة الجاية", rec.optString("due"), bold = true, color = B4.emeraldInk(c))
             Q.kv(c, rate, "التكرار", Q2.n(c, rec.optInt("reps", 0)), bold = true)
             Q.kv(c, rate, "الفاصل", Q2.n(c, rec.optInt("iv", 0)) + " يوم", bold = true)
         } else Q.note(c, rate, "الآية دي مش داخلة جدول المراجعة لسه — قيّمها عشان تدخل.")
 
         val stat = Q.section(c, col, "التقدم", "من السجل", "▦")
         Q.kv(c, stat, "مقاطع في الجدول", Q2.c(c, Q2.store(c, "q32h").list()), bold = true)
-        Q.kv(c, stat, "مستحقة النهارده", Q2.n(c, due), bold = true, color = B4.goldInk(c))
+        Q.kv(c, stat, "مستحقة النهارده", Q2.n(c, due), bold = true, color = B4.emeraldInk(c))
         Q.kv(c, stat, "سلسلة الأيام", Q2.n(c, Q2.streak(days)), bold = true)
         Q.kv(c, stat, "تسميعات مسجّلة", Q2.c(c, log), bold = true)
         B4.footer(c, col, "SM-2 ثابتة · مفيش تحليل صوتي · التقييم منك")
@@ -733,7 +733,7 @@ class QItm0035 : Fragment() {
         val res = Q2.contentResult(c, "quran_ulum_sciences", "0035")
         val all = res.rows.map { Q2.Row(it.itemId, it.key, it.text, it.source, it.grade, it.note) }
         val s = Q.section(c, col, "علوم القرآن", "خمسة أبواب", "▤")
-        Q.kv(c, s, "مدخلات محمّلة", Q2.c(c, all), bold = true, color = B4.goldInk(c))
+        Q.kv(c, s, "مدخلات محمّلة", Q2.c(c, all), bold = true, color = B4.emeraldInk(c))
         // ٢٣ ديسمبر ٢٠٢٦ — العدد اللي اتشال بلا مصدر بيتقال بدل ما يسكت.
         if (res.droppedNoSource > 0) Q.note(c, s, "سطور بلا مصدر اتشالت: " + Q2.n(c, res.droppedNoSource) + " — مفيش نص بلا سنده.")
         Q.note(c, s, "المحتوى بيوصل من مسار المحتوى المدقَّق بصيغة item_id,key,text,source,grade,note — وsource إجباري.")
@@ -772,7 +772,7 @@ class QItm0036 : Fragment() {
         val c = requireContext(); col.removeAllViews()
         val all = Q2.content(c, "fadail")
         val s = Q.section(c, col, "فضل السور والآيات", "لكل فضل مصدره", "★")
-        Q.kv(c, s, "مدخلات بمصدر", Q2.c(c, all), bold = true, color = B4.goldInk(c))
+        Q.kv(c, s, "مدخلات بمصدر", Q2.c(c, all), bold = true, color = B4.emeraldInk(c))
         Q.note(c, s, "الفضل حكم شرعي، فمش بيتكتب من الذاكرة: كل سطر لازمه حديث أو أثر بمصدره ودرجته.")
 
         items.forEach { (key, title, pos) ->
@@ -794,7 +794,7 @@ class QItm0036 : Fragment() {
             else rows.forEach { r ->
                 B4.hr(c, card, 5, 5)
                 card.addView(B4.text(c, r.text, 13.5f, B4.ink(c)).apply { setPadding(0, B4.dp(c, 4), 0, B4.dp(c, 4)) })
-                card.addView(B4.text(c, "المصدر: " + r.source + (if (r.grade.isNotBlank()) " · " + r.grade else ""), 11f, B4.goldInk(c), bold = true))
+                card.addView(B4.text(c, "المصدر: " + r.source + (if (r.grade.isNotBlank()) " · " + r.grade else ""), 11f, B4.emeraldInk(c), bold = true))
                 if (r.note.isNotBlank()) card.addView(B4.text(c, r.note, 11f, B4.muted(c)))
             }
         }

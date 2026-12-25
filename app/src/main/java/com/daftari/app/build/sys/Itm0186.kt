@@ -47,7 +47,7 @@ class Itm0186 : Fragment() {
         val illum = (1 - Math.cos(2 * Math.PI * age / syn)) / 2
 
         val s = S.section(c, col, "القمر الآن", "حساب فلكي تقريبي", "◐")
-        S.kv(c, s, "العمر", S.fmt(c, "%.1f", age) + " يوم", bold = true, color = B4.goldInk(c))
+        S.kv(c, s, "العمر", S.fmt(c, "%.1f", age) + " يوم", bold = true, color = B4.emeraldInk(c))
         S.kv(c, s, "الطور", phaseName(age), bold = true)
         S.kv(c, s, "نسبة الإضاءة", S.pct(c, illum * 100.0), bold = true)
         S.kv(c, s, "الباقي للاقتران القادم", S.fmt(c, "%.1f", syn - age) + " يوم")

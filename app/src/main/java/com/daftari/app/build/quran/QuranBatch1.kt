@@ -61,7 +61,7 @@ class Quran27 : Fragment() {
         Q.kv(c, s, "المدى", if (total > 0) "من $from إلى $to" else "حدّد المدى", bold = true)
         Q.kv(c, s, "عدد الصفحات", total.toString(), bold = true)
         Q.kv(c, s, "أيام الورد", if (chosen.isEmpty()) "مفيش" else chosen.sorted().joinToString(" · ") { days[it] })
-        Q.kv(c, s, "لكل يوم", if (perDay > 0) "$perDay صفحة" else "—", bold = true, color = B4.goldInk(c))
+        Q.kv(c, s, "لكل يوم", if (perDay > 0) "$perDay صفحة" else "—", bold = true, color = B4.emeraldInk(c))
         val row = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 8) } }
         days.forEachIndexed { i, d ->
             row.addView(Q.chip(c, d, i in chosen) {
@@ -120,7 +120,7 @@ class Quran01 : Fragment() {
         val active = all.firstOrNull { it.optBoolean("active") }
 
         val s = Q.section(c, col, "التخطيطات", com.daftari.app.ArCount.count(all.size.toLong(), "تخطيط واحد", "تخطيطان", "تخطيطات", "تخطيطًا", com.daftari.app.U.arabicMode), "▦")
-        Q.kv(c, s, "المفعّل دلوقتي", active?.optString("name") ?: "مفيش", bold = true, color = B4.goldInk(c))
+        Q.kv(c, s, "المفعّل دلوقتي", active?.optString("name") ?: "مفيش", bold = true, color = B4.emeraldInk(c))
         Q.note(c, s, "التخطيط = اسم + ترتيب أقسام الرئيسية. الأقسام المتاحة: " + catalogue.joinToString(" · "))
         if (all.isEmpty()) Q.emptyState(c, s, "مفيش تخطيطات. اعمل تخطيط جديد.")
 
@@ -131,11 +131,11 @@ class Quran01 : Fragment() {
             } catch (e: Throwable) { emptyList<String>() }
             val h = B4.hrow(c)
             h.addView(B4.text(c, o.optString("name"), 14f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
-            if (o.optBoolean("active")) h.addView(B4.text(c, "مفعّل", 10.5f, B4.goldInk(c), bold = true))
+            if (o.optBoolean("active")) h.addView(B4.text(c, "مفعّل", 10.5f, B4.emeraldInk(c), bold = true))
             s.addView(h)
             s.addView(B4.text(c, items.joinToString(" ← "), 11f, B4.muted(c)))
             val acts = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 6) } }
-            B4.addW(acts, B4.text(c, "تفعيل", 11.5f, B4.goldInk(c), bold = true).apply {
+            B4.addW(acts, B4.text(c, "تفعيل", 11.5f, B4.emeraldInk(c), bold = true).apply {
                 background = B4.rounded(c, B4.soft(c), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5)); isClickable = true
                 setOnClickListener {
                     st.list().forEach { x -> st.update(x.optString("id")) { it.put("active", x.optString("id") == o.optString("id")) } }

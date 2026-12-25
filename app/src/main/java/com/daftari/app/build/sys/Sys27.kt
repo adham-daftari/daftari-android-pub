@@ -21,7 +21,7 @@ class Sys27 : Fragment() {
 
         val s = S.section(c, col, "شريط الاختصارات", "حتى " + SA.d(c, max.toString()) + " اختصارات", "◈")
         S.kv(c, s, "المختار", SA.d(c, chosen.size.toString()) + " من " + SA.d(c, max.toString()),
-            bold = true, color = if (chosen.isEmpty()) B4.muted(c) else B4.goldInk(c))
+            bold = true, color = if (chosen.isEmpty()) B4.muted(c) else B4.emeraldInk(c))
         chosen.forEachIndexed { idx, l ->
             val row = B4.hrow(c).apply { setPadding(0, B4.dp(c, 5), 0, B4.dp(c, 5)) }
             row.addView(B4.text(c, SA.d(c, (idx + 1).toString()) + ". " + l, 13f, B4.ink(c), bold = true),

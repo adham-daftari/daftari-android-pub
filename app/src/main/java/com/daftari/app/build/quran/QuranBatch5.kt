@@ -76,7 +76,7 @@ class Quran02 : Fragment() {
 
         val head = Q.section(c, col, "مكتبة القرآن وعلومه", "20 تصنيفًا · المحتوى بيتفتح من مصدره", "▤")
         Q.kv(c, head, "التصنيفات", Q2.c(c, cats), bold = true)
-        Q.kv(c, head, "مدخلاتك المسجّلة", Q2.c(c, all), bold = true, color = B4.goldInk(c))
+        Q.kv(c, head, "مدخلاتك المسجّلة", Q2.c(c, all), bold = true, color = B4.emeraldInk(c))
         Q.note(c, head, "التصنيف اللي من غير شاشة جاهزة بيقبل منك مدخلات: عنوان + مصدر. المصدر إجباري، لأن أي نص في الباب ده لازم يبان من أين جاء.")
 
         val box = Q.section(c, col, "التصنيفات", "اضغط أي تصنيف", "◫")
@@ -171,7 +171,7 @@ class Quran03 : Fragment() {
         val all = Q2.store(c, "q03").list()
 
         val s = Q.section(c, col, "اقتباساتي", "نص محفوظ + موضعه", "❝")
-        Q.kv(c, s, "عدد الاقتباسات", Q2.c(c, all), bold = true, color = B4.goldInk(c))
+        Q.kv(c, s, "عدد الاقتباسات", Q2.c(c, all), bold = true, color = B4.emeraldInk(c))
         Q.note(c, s, "كل اقتباس بيحمل موضعه (سورة:آية) — الاقتباس من غير موضعه بيضلّ صاحبه.")
         if (all.isEmpty()) Q.emptyState(c, s, "مفيش اقتباسات محفوظة. ضيف أول واحد بالزر تحت.")
 
@@ -180,7 +180,7 @@ class Quran03 : Fragment() {
             s.addView(B4.text(c, o.optString("text"), 14f, B4.ink(c), amiri = true).apply {
                 setPadding(0, B4.dp(c, 4), 0, B4.dp(c, 4))
             })
-            s.addView(B4.text(c, o.optString("ref") + " · " + o.optString("ts"), 11f, B4.goldInk(c), bold = true))
+            s.addView(B4.text(c, o.optString("ref") + " · " + o.optString("ts"), 11f, B4.emeraldInk(c), bold = true))
             if (o.optString("note").isNotBlank())
                 s.addView(B4.text(c, o.optString("note"), 11.5f, B4.muted(c)).apply { setPadding(0, B4.dp(c, 3), 0, 0) })
             val acts = B4.hrow(c).apply { setPadding(0, B4.dp(c, 6), 0, 0) }
@@ -252,18 +252,18 @@ class Quran04 : Fragment() {
         val mine = all.filter { it.optString("kind") == name }
 
         val s = Q.section(c, col, "دفتر الأسرة", "ستة أقسام في دفتر واحد", "▤")
-        Q.kv(c, s, "القسم", name, bold = true, color = B4.goldInk(c))
+        Q.kv(c, s, "القسم", name, bold = true, color = B4.emeraldInk(c))
         Q.kv(c, s, "عناصر القسم", Q2.c(c, mine), bold = true)
         Q.kv(c, s, "إجمالي الدفتر", Q2.c(c, all))
         if (name == "ميزانية" || name == "مشتريات") {
             var sum = 0.0
             mine.forEach { sum += Q.num(it.optString("amount")) }
-            Q.kv(c, s, "الإجمالي", Q.money(c, sum), bold = true, color = B4.goldInk(c))
+            Q.kv(c, s, "الإجمالي", Q.money(c, sum), bold = true, color = B4.emeraldInk(c))
         }
         if (name == "قراءة" || name == "حفظ") {
             var pages = 0
             mine.forEach { pages += Q.num(it.optString("amount")).toInt() }
-            Q.kv(c, s, "الصفحات/المقاطع", Q2.n(c, pages), bold = true, color = B4.goldInk(c))
+            Q.kv(c, s, "الصفحات/المقاطع", Q2.n(c, pages), bold = true, color = B4.emeraldInk(c))
         }
         s.addView(Q2.chipsRow(c, secs, sec) { sec = it; reload() })
 
@@ -366,7 +366,7 @@ class Quran05 : Fragment() {
         val days = all.map { it.optString("day") }.toSet()
 
         val s = Q.section(c, col, "مؤقت التركيز", "جلسة واحدة بتركيز واحد", "◷")
-        val clockView = B4.text(c, Q2.t(c, "00:00"), 40f, B4.goldInk(c), bold = true).apply {
+        val clockView = B4.text(c, Q2.t(c, "00:00"), 40f, B4.emeraldInk(c), bold = true).apply {
             gravity = android.view.Gravity.CENTER
             setPadding(0, B4.dp(c, 10), 0, B4.dp(c, 10))
         }
@@ -393,9 +393,9 @@ class Quran05 : Fragment() {
 
         val stat = Q.section(c, col, "إحصاءات", "من الجلسات المحفوظة", "▦")
         Q.kv(c, stat, "جلسات النهارده", Q2.c(c, todayList), bold = true)
-        Q.kv(c, stat, "دقايق النهارده", Q2.n(c, todaySec / 60), bold = true, color = B4.goldInk(c))
+        Q.kv(c, stat, "دقايق النهارده", Q2.n(c, todaySec / 60), bold = true, color = B4.emeraldInk(c))
         Q.kv(c, stat, "إجمالي الجلسات", Q2.c(c, all), bold = true)
-        Q.kv(c, stat, "سلسلة الأيام", Q2.n(c, Q2.streak(days)), bold = true, color = B4.goldInk(c))
+        Q.kv(c, stat, "سلسلة الأيام", Q2.n(c, Q2.streak(days)), bold = true, color = B4.emeraldInk(c))
         kinds.forEach { k ->
             var sec = 0L
             todayList.filter { it.optString("kind") == k }.forEach { sec += Q.num(it.optString("sec")).toLong() }
@@ -456,7 +456,7 @@ class Quran10 : Fragment() {
 
         val s = Q.section(c, col, "مجموعاتي", "تصنيف البطاقات", "▤")
         Q.kv(c, s, "المجموعات", Q2.c(c, groups), bold = true)
-        Q.kv(c, s, "البطاقات", Q2.c(c, cards), bold = true, color = B4.goldInk(c))
+        Q.kv(c, s, "البطاقات", Q2.c(c, cards), bold = true, color = B4.emeraldInk(c))
         val loose = cards.count { it.optString("group").isBlank() }
         Q.kv(c, s, "بلا مجموعة", Q2.n(c, loose))
         if (groups.isEmpty()) Q.emptyState(c, s, "مفيش مجموعات. اعمل مجموعة الأول.")
@@ -607,7 +607,7 @@ class Quran13 : Fragment() {
     private fun reload() {
         val c = requireContext(); col.removeAllViews()
         val s = Q.section(c, col, "أنواع الاختبارات", "عشرة أنواع", "✎")
-        Q.kv(c, s, "النوع المختار", types[type], bold = true, color = B4.goldInk(c))
+        Q.kv(c, s, "النوع المختار", types[type], bold = true, color = B4.emeraldInk(c))
         Q.kv(c, s, "الأسئلة", Q2.n(c, countSetting(c)))
         Q.kv(c, s, "الوقت", if (secsSetting(c) == 0) "بدون حد" else Q2.n(c, secsSetting(c)) + " ثانية")
         Q.kv(c, s, "النجاح من", Q2.n(c, passSetting(c)) + "%")
@@ -670,7 +670,7 @@ class Quran13 : Fragment() {
             val res = Q.section(c, col, "النتيجة", "من الجولة الأخيرة", "★")
             Q.kv(c, res, "صح", Q2.n(c, right), bold = true, color = B4.ok(c))
             Q.kv(c, res, "من", Q2.n(c, total), bold = true)
-            Q.kv(c, res, "النسبة", Q2.n(c, pct) + "%", bold = true, color = B4.goldInk(c))
+            Q.kv(c, res, "النسبة", Q2.n(c, pct) + "%", bold = true, color = B4.emeraldInk(c))
             Q.kv(c, res, "المطلوب", Q2.n(c, Qa014Quiz.neededCorrect(total, passSetting(c))) + " صح من " + Q2.n(c, total), bold = true)
             if (W.get(c, "q14_review", "1") != "0") {
                 if (wrongQs.isEmpty()) Q.note(c, res, "مفيش غلط في الجولة دي.")
@@ -767,7 +767,7 @@ class Quran14 : Fragment() {
         val s = Q.section(c, col, "خصائص الاختبار", "بتتطبّق على شاشة الاختبارات", "⚙")
         val diffs = listOf("سهل", "متوسط", "صعب")
         val diff = W.get(c, "q14_diff", "متوسط")
-        Q.kv(c, s, "الصعوبة", diff, bold = true, color = B4.goldInk(c))
+        Q.kv(c, s, "الصعوبة", diff, bold = true, color = B4.emeraldInk(c))
         s.addView(Q2.chipsRow(c, diffs, diffs.indexOf(diff).coerceAtLeast(0)) {
             W.put(requireContext(), "q14_diff", diffs[it]); reload()
         })
@@ -799,7 +799,7 @@ class Quran14 : Fragment() {
 
         val sum = Q.section(c, col, "الملخص", "اللي هيتطبّق", "▦")
         Q.kv(c, sum, "الجولة", Q2.n(c, cnt) + " سؤال · " + diff, bold = true)
-        Q.kv(c, sum, "النجاح", Q2.n(c, pass) + "%", bold = true, color = B4.goldInk(c))
+        Q.kv(c, sum, "النجاح", Q2.n(c, pass) + "%", bold = true, color = B4.emeraldInk(c))
         Q.note(c, sum, "الشاشة دي بتكتب إعداداتها في نفس الملف اللي شاشة الاختبارات بتقرا منه.")
     }
 
@@ -830,7 +830,7 @@ class Quran15 : Fragment() {
         val all = Q2.store(c, "q15").list()
 
         val s = Q.section(c, col, "الجدول الأسبوعي", "دروس · حفظ · قراءة", "▦")
-        Q.kv(c, s, "المواعيد", Q2.c(c, all), bold = true, color = B4.goldInk(c))
+        Q.kv(c, s, "المواعيد", Q2.c(c, all), bold = true, color = B4.emeraldInk(c))
         val byDay = HashMap<Int, MutableList<JSONObject>>()
         all.forEach { o ->
             val d = o.optInt("day", 0).coerceIn(0, 6)
@@ -844,7 +844,7 @@ class Quran15 : Fragment() {
                 .forEach { line.add(it.optString("time") + " " + it.optString("subject")) }
             B4.hr(c, s, 3, 3)
             B4.row(c, s, name, line.joinToString(" · "),
-                B4.text(c, if (i == todayIdx()) "النهارده" else "", 10.5f, B4.goldInk(c), bold = true))
+                B4.text(c, if (i == todayIdx()) "النهارده" else "", 10.5f, B4.emeraldInk(c), bold = true))
         }
         if (all.isEmpty()) Q.emptyState(c, s, "مفيش مواعيد. ضيف أول موعد.")
 
@@ -854,7 +854,7 @@ class Quran15 : Fragment() {
             Q.note(c, next, "مفيش موعد قادم في الأسبوع.")
         } else {
             val (whenTxt, o) = n
-            Q.kv(c, next, "الدرس", o.optString("subject"), bold = true, color = B4.goldInk(c))
+            Q.kv(c, next, "الدرس", o.optString("subject"), bold = true, color = B4.emeraldInk(c))
             Q.kv(c, next, "الوقت", whenTxt, bold = true)
             if (o.optString("place").isNotBlank()) Q.kv(c, next, "المكان", o.optString("place"))
         }
@@ -950,7 +950,7 @@ class Quran16 : Fragment() {
 
         val s = Q.section(c, col, "إنجازاتي", "كل وسام ليه هدف رقمي", "★")
         Q.kv(c, s, "جلسات مسجّلة", Q2.c(c, sessions), bold = true)
-        Q.kv(c, s, "سلسلة الأيام", Q2.n(c, Qa016Badges.streak(days, Q2.today())), bold = true, color = B4.goldInk(c))
+        Q.kv(c, s, "سلسلة الأيام", Q2.n(c, Qa016Badges.streak(days, Q2.today())), bold = true, color = B4.emeraldInk(c))
 
         // ٢٣ ديسمبر ٢٠٢٦ — الفتح والتقدّم بقوا من `Qa016Badges`: شرط واحد، وبلا قسمة على صفر.
         val rows = listOf(
@@ -990,7 +990,7 @@ class Quran16 : Fragment() {
 
         val openCount = Qa016Badges.unlockedCount(rows)
         val sum = Q.section(c, col, "الحصيلة", "المفتوح من الأوسمة", "▦")
-        Q.kv(c, sum, "أوسمة مفتوحة", Q2.n(c, openCount) + " من " + Q2.c(c, rows), bold = true, color = B4.goldInk(c))
+        Q.kv(c, sum, "أوسمة مفتوحة", Q2.n(c, openCount) + " من " + Q2.c(c, rows), bold = true, color = B4.emeraldInk(c))
         Q.note(c, sum, "التقدّم بيتحسب من سجلاتك: الجلسات والاقتباسات والاختبارات والمواعيد. مفيش رقم بيتزوّد لوحده.")
         B4.footer(c, col, "الأوسمة محلية — مش ترتيب تنافسي ولا مشاركة")
     }
@@ -1024,7 +1024,7 @@ class Quran21 : Fragment() {
         val mine = all.filter { it.optString("kind") == name }
 
         val s = Q.section(c, col, "المفضلة", "ثمانية أنواع", "★")
-        Q.kv(c, s, "النوع", name, bold = true, color = B4.goldInk(c))
+        Q.kv(c, s, "النوع", name, bold = true, color = B4.emeraldInk(c))
         Q.kv(c, s, "في النوع", Q2.c(c, mine), bold = true)
         Q.kv(c, s, "الإجمالي", Q2.c(c, all))
         s.addView(Q2.chipsRow(c, kinds, kind) { kind = it; reload() })
@@ -1039,7 +1039,7 @@ class Quran21 : Fragment() {
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
             }
             box.addView(B4.text(c, o.optString("title"), 13.5f, B4.ink(c), bold = true))
-            if (o.optString("ref").isNotBlank()) box.addView(B4.text(c, o.optString("ref"), 11f, B4.goldInk(c)))
+            if (o.optString("ref").isNotBlank()) box.addView(B4.text(c, o.optString("ref"), 11f, B4.emeraldInk(c)))
             if (o.optString("note").isNotBlank()) box.addView(B4.text(c, o.optString("note"), 11f, B4.muted(c)))
             r.addView(box, LinearLayout.LayoutParams(0, -2, 1f))
             r.addView(B4.text(c, "حذف", 11.5f, B4.bad(c), bold = true).apply {

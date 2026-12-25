@@ -86,7 +86,7 @@ class Quran489 : Fragment() {
         if (note.isNotBlank()) banner3(c, col, note, B4.ok(c))
         val pool = Qa489.pool(c)
         val (ok, total) = Qa489.stats(c)
-        banner3(c, col, "مواضع متاحة للتدريب: " + pool.size + " · نتايج: " + ok + "/" + total, if (pool.isEmpty()) B4.goldInk(c) else B4.ok(c))
+        banner3(c, col, "مواضع متاحة للتدريب: " + pool.size + " · نتايج: " + ok + "/" + total, if (pool.isEmpty()) B4.emeraldInk(c) else B4.ok(c))
 
         if (pool.isEmpty()) {
             val s = Q.section(c, col, "التدريب", "محتاج مواضع أولًا", "⚑")
@@ -100,7 +100,7 @@ class Quran489 : Fragment() {
         val s = Q.section(c, col, "السؤال", if (ask != null && ask.reversed) "العكس: الصفحة ← الآية" else "الآية ← الصفحة", "◈")
         if (ask != null) {
             if (ask.reversed) {
-                kv3(c, s, "الصفحة", ask.page.toString(), B4.goldInk(c))
+                kv3(c, s, "الصفحة", ask.page.toString(), B4.emeraldInk(c))
                 s.addView(B4.text(c, "إيه الآية اللي على الصفحة دي في الموضع «" + ask.spot + "»؟", 13f, B4.ink(c)))
                 B4.button(c, "اعرض الجواب", true) { revealed = true; reload() }.let { s.addView(it) }
                 if (revealed) {
@@ -197,7 +197,7 @@ class Quran515 : Fragment() {
         val c = requireContext(); col.removeAllViews()
         if (note.isNotBlank()) banner3(c, col, note, B4.ok(c))
         val rows = Qa515.rows(c)
-        banner3(c, col, "قيم محفوظة: " + rows.size + " · كل قيمة بتاريخها", B4.goldInk(c))
+        banner3(c, col, "قيم محفوظة: " + rows.size + " · كل قيمة بتاريخها", B4.emeraldInk(c))
 
         val s = Q.section(c, col, "قيمة الصاع", "تُدخل يدويًا لكل بلد", "⚖")
         B4.button(c, "أضف قيمة", true) {
@@ -217,14 +217,14 @@ class Quran515 : Fragment() {
             head.addView(B4.pill(c, Q.money(c, o.optDouble("saa", 0.0)) + " " + o.optString("cur", ""), true))
             card.addView(head)
             val src = o.optString("src", "")
-            kv3(c, card, "المصدر", if (src.isBlank()) "بلا مصدر" else src, if (src.isBlank()) B4.bad(c) else B4.goldInk(c))
+            kv3(c, card, "المصدر", if (src.isBlank()) "بلا مصدر" else src, if (src.isBlank()) B4.bad(c) else B4.emeraldInk(c))
         }
 
         val f = Q.section(c, col, "زكاة الفطر", "قيمة الصاع × عدد الأفراد", "◈")
         val first = rows.firstOrNull()
         if (first == null) Q.emptyState(c, f, "محتاج قيمة صاع أولًا", "من غير قيمة، مفيش حساب")
         else {
-            kv3(c, f, "القيمة المستخدمة", first.optString("country", "") + " · " + Q.money(c, first.optDouble("saa", 0.0)) + " " + first.optString("cur", ""), B4.goldInk(c))
+            kv3(c, f, "القيمة المستخدمة", first.optString("country", "") + " · " + Q.money(c, first.optDouble("saa", 0.0)) + " " + first.optString("cur", ""), B4.emeraldInk(c))
             B4.button(c, "احسب", false) {
                 Q.ask(c, "زكاة الفطر", listOf("عدد الأفراد" to ""), setOf(0)) { v ->
                     val n = v.firstOrNull()?.toIntOrNull() ?: 0
@@ -332,7 +332,7 @@ class Quran519 : Fragment() {
         val c = requireContext(); col.removeAllViews()
         if (note.isNotBlank()) banner3(c, col, note, B4.ok(c))
         val all = Qa519.items(c)
-        banner3(c, col, "بنود في الصندوق: " + all.size + " · كل بند مشفّر AES-GCM", B4.goldInk(c))
+        banner3(c, col, "بنود في الصندوق: " + all.size + " · كل بند مشفّر AES-GCM", B4.emeraldInk(c))
 
         val s = Q.section(c, col, "بند جديد", "وصية · مكان وثيقة · تعليمات", "🔒")
         B4.button(c, "أضف بند", true) {

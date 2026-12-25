@@ -114,7 +114,7 @@ class Itm615 : Fragment() {
             "مفيش صلاحية للقراءة" to SecurityException("Permission denied"),
             "مساحة الجهاز خلصت" to java.io.IOException("No space left on device")
         )
-        for ((label, ex) in samples) SB.kv(c, f, label, SysBStates.friendly(ex), B4.goldInk(c))
+        for ((label, ex) in samples) SB.kv(c, f, label, SysBStates.friendly(ex), B4.emeraldInk(c))
 
         val t = S.section(c, col, "العقد", "اللي كل شاشة جديدة لازم تعمله", "▤")
         S.note(c, t, "1. فارغة: تقول إيه اللي المفروض يبقى هنا، وإيه الخطوة الجاية — مش «لا يوجد بيانات».")

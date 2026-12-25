@@ -98,7 +98,7 @@ class Sys350 : Fragment() {
         val s = S.section(c, col, "نسخة احتياطية مشفّرة", "بلا خادم · بلا إنترنت · كلمة سر منك", "◈")
         S.kv(c, s, "مفاتيح جاهزة للنسخ", S2.n(kvJson().length()), bold = true)
         S.kv(c, s, "الطريقة", "PBKDF2-SHA256 + AES-GCM 256", bold = true)
-        S.kv(c, s, "بين الأجهزة", "مؤجل — التطبيق شخصي على جهاز واحد", color = B4.goldInk(c), bold = true)
+        S.kv(c, s, "بين الأجهزة", "مؤجل — التطبيق شخصي على جهاز واحد", color = B4.emeraldInk(c), bold = true)
         S.note(c, s, "المفتاح مش بيتخزّن في أي مكان: بيتولّد من كلمة السر كل مرة. نسيت كلمة السر = النسخة ما بتتفتحش.")
 
         val mk = B4.card(c, col)

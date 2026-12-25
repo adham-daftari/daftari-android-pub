@@ -31,7 +31,7 @@ class Itm0090 : Fragment() {
                 val o = nums.getJSONObject(i)
                 B4.row(c, s, o.optString("country"), "", null)
                 val unified = o.optString("unified")
-                if (unified.isNotBlank()) S.kv(c, s, "الرقم الموحد", SA.d(c, unified), bold = true, color = B4.goldInk(c))
+                if (unified.isNotBlank()) S.kv(c, s, "الرقم الموحد", SA.d(c, unified), bold = true, color = B4.emeraldInk(c))
                 val amb = o.optString("ambulance")
                 if (amb.isNotBlank()) S.kv(c, s, "الإسعاف", SA.d(c, amb), bold = true)
                 val pol = o.optString("police")
@@ -62,7 +62,7 @@ class Itm0090 : Fragment() {
                 }
                 val src = o.optString("source")
                 a.addView(B4.text(c, if (src.isBlank()) "بلا مصدر" else "المصدر: " + src, 10.5f,
-                    if (src.isBlank()) B4.bad(c) else B4.goldInk(c)))
+                    if (src.isBlank()) B4.bad(c) else B4.emeraldInk(c)))
                 B4.hr(c, a, 6, 0)
             }
         }

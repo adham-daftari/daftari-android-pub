@@ -27,7 +27,7 @@ class Sys102 : Fragment() {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             background = B4.rounded(c, if (mode == 2) B4.navy(c) else B4.cream(c), 18,
-                if (on) B4.goldInk(c) else B4.line(c), if (on) 2 else 1)
+                if (on) B4.emeraldInk(c) else B4.line(c), if (on) 2 else 1)
             setPadding(B4.dp(c, 12), B4.dp(c, 10), B4.dp(c, 12), B4.dp(c, 10))
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 8) }
             isClickable = true

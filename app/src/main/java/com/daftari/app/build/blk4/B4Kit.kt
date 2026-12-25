@@ -48,7 +48,7 @@ object B4 {
      * دلوقتي `gold` = لون النص الآمن (`gold_text`: نهاري #0F3D2E ٨٫٦:١ · ليلي #D9B44A)،
      * و`goldFill` = الذهبي الأصلي للحدود والخلفيات والزينة بس.
      */
-    fun goldInk(c: Context) = c.getColor(R.color.gold_text)
+    fun goldInk(c: Context) = c.getColor(R.color.emerald_ink)
     /** ٢٥ ديسمبر ٢٠٢٦ — **ذهبي على الكحلي = `GOLD_ON_DARK` (٧٫٧:١).**
      * `gold()` (= `gold_text` = `#0F3D2E`، زمردي غامق) على الكحلي ١٫٥٤:١ —
      * المقيس في `sharh9` على `Sys102`: «مسجد» و«سورة النساء · الآية ١٠٣».
@@ -420,7 +420,7 @@ class B4Toggle(c: Context, private var on: Boolean) : View(c) {
     override fun onMeasure(w: Int, h: Int) { setMeasuredDimension(B4.dp(context, 46), B4.dp(context, 26)) }
     override fun onDraw(canvas: Canvas) {
         val hh = height.toFloat(); val ww = width.toFloat(); val rad = hh / 2f
-        p.color = if (on) B4.goldInk(context) else 0xFFCFCFCF.toInt()
+        p.color = if (on) B4.emeraldInk(context) else 0xFFCFCFCF.toInt()
         canvas.drawRoundRect(RectF(0f, 0f, ww, hh), rad, rad, p)
         r.color = B4.navy(context)
         canvas.drawCircle(if (on) rad else ww - rad, rad, rad - B4.dp(context, 3), r)

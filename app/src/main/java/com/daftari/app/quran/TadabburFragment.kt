@@ -82,7 +82,7 @@ class TadabburFragment : Fragment() {
         // (#0F3D2E نهارًا / #C9A227 ليلًا). فالليل بيحط دهبي على كريمي = ١٫٩:١.
         // نفس سبب رأس المصحف وخانات السبحة اللي اتصلحوا في `e0140a5` بـ`OnPaper`:
         // اللون من عيلة النهار لأنه قاعد على ورق كريمي في الوضعين ⇒ ٩٫٩٦:١.
-        cGoldText = com.daftari.app.ui.design.OnPaper.color(ctx, R.color.gold_text)
+        cGoldText = com.daftari.app.ui.design.OnPaper.color(ctx, R.color.emerald_ink)
         cMuted = resources.getColor(R.color.muted, null)
         cCream = resources.getColor(R.color.cream, null)
         bold = try { resources.getFont(R.font.amiri_bold) } catch (e: Throwable) { null }

@@ -117,7 +117,7 @@ object Q2 {
         box.addView(B4.text(c, title, 13.5f, B4.ink(c), bold = true))
         if (sub.isNotBlank()) box.addView(B4.text(c, sub, 11f, B4.muted(c)).apply { setPadding(0, B4.dp(c, 2), 0, 0) })
         r.addView(box, LinearLayout.LayoutParams(0, -2, 1f))
-        if (value.isNotBlank()) r.addView(B4.text(c, value, 12.5f, B4.goldInk(c), bold = true))
+        if (value.isNotBlank()) r.addView(B4.text(c, value, 12.5f, B4.emeraldInk(c), bold = true))
         card.addView(r)
     }
 
@@ -144,7 +144,7 @@ object Q2 {
         val row = B4.hrow(c)
         for (i in 1..5) {
             val on = i <= value
-            row.addView(B4.text(c, if (on) "★" else "☆", 19f, if (on) B4.goldInk(c) else B4.muted(c)).apply {
+            row.addView(B4.text(c, if (on) "★" else "☆", 19f, if (on) B4.emeraldInk(c) else B4.muted(c)).apply {
                 isClickable = true
                 setPadding(B4.dp(c, 3), 0, B4.dp(c, 3), 0)
                 setOnClickListener { onPick(i) }
@@ -276,7 +276,7 @@ object Q2 {
             card.addView(B4.text(c, r.text, 14f, B4.ink(c), amiri = true).apply {
                 setPadding(0, B4.dp(c, 4), 0, B4.dp(c, 4))
             })
-            card.addView(B4.text(c, "المصدر: " + r.source + (if (r.grade.isNotBlank()) " · " + r.grade else ""), 11f, B4.goldInk(c), bold = true))
+            card.addView(B4.text(c, "المصدر: " + r.source + (if (r.grade.isNotBlank()) " · " + r.grade else ""), 11f, B4.emeraldInk(c), bold = true))
             if (r.note.isNotBlank()) card.addView(B4.text(c, r.note, 11f, B4.muted(c)))
         }
     }

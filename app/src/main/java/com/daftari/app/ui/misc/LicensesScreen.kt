@@ -174,7 +174,7 @@ class LicensesScreen : Fragment() {
                 text = title
                 textSize = 11f
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
-                setTextColor(ctx.resources.getColor(com.daftari.app.R.color.gold_text, null))
+                setTextColor(ctx.resources.getColor(com.daftari.app.R.color.emerald_ink, null))
                 gravity = Gravity.RIGHT
                 setPadding(0, (16 * d).toInt(), 0, (4 * d).toInt())
             })

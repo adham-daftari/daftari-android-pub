@@ -42,7 +42,7 @@ class Itm0283 : Fragment() {
                 card.addView(B4.text(c, o.optString("text"), 12f, B4.muted(c)))
                 val src = o.optString("source")
                 card.addView(B4.text(c, if (src.isBlank()) "بلا مصدر في الملف" else "المصدر: " + src, 10.5f,
-                    if (src.isBlank()) B4.bad(c) else B4.goldInk(c)))
+                    if (src.isBlank()) B4.bad(c) else B4.emeraldInk(c)))
                 B4.hr(c, card, 6, 0)
             }
         }

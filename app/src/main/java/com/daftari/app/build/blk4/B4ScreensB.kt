@@ -59,7 +59,7 @@ class B4Dialogs : Fragment() {
         val n = B4.card(ScopedPalette.b4(c), col)
         val r = B4.hrow(c)
         r.addView(B4.text(ScopedPalette.b4(c), "تم التصدير", 16f, B4.ink(ScopedPalette.b4(c)), bold = true))
-        r.addView(B4.circle(ScopedPalette.b4(c), "✓", 34, B4.blue(ScopedPalette.b4(c)), B4.goldInk(c)), LinearLayout.LayoutParams(B4.dp(c, 34), B4.dp(c, 34)).apply { marginStart = B4.dp(c, 10) })
+        r.addView(B4.circle(ScopedPalette.b4(c), "✓", 34, B4.blue(ScopedPalette.b4(c)), B4.emeraldInk(c)), LinearLayout.LayoutParams(B4.dp(c, 34), B4.dp(c, 34)).apply { marginStart = B4.dp(c, 10) })
         n.addView(r)
         n.addView(B4.text(ScopedPalette.b4(c), "الملف في المكان اللي اخترته", 11.5f, B4.muted(ScopedPalette.b4(c))))
         val okRow = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 8) } }

@@ -69,7 +69,7 @@ class Itm105 : Fragment() {
 
     private fun reload() {
         val c = requireContext(); col.removeAllViews()
-        if (note.isNotBlank()) SB.banner(c, col, note, B4.goldInk(c))
+        if (note.isNotBlank()) SB.banner(c, col, note, B4.emeraldInk(c))
         SB.banner(c, col, "قاعدة واحدة: أي خطأ يتحول لجملة + خطوة. مفيش كود يظهر للمستخدم.", B4.ok(c))
 
         val s = S.section(c, col, "جرّب الأخطاء", "حقيقية مش صور", "⚠")

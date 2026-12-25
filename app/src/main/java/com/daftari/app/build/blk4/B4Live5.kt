@@ -102,7 +102,7 @@ class B4SuraIndexLive : Fragment() {
             }
             // كل رقم في TextView لوحده: الرقم والكلمة ما بيتجاوروش في نص واحد،
             // فمفيش ترتيب بيتقلب في سياق RTL.
-            row.addView(B4.text(c, ar(c, s), 12f, B4.goldInk(c), bold = true).apply {
+            row.addView(B4.text(c, ar(c, s), 12f, B4.emeraldInk(c), bold = true).apply {
                 setPadding(0, 0, B4.dp(c, 10), 0)
             })
             val left = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
@@ -177,7 +177,7 @@ class B4SuraReaderLive : Fragment() {
                     orientation = LinearLayout.HORIZONTAL
                     setPadding(0, B4.dp(c, 6), 0, B4.dp(c, 6))
                 }
-                line.addView(B4.text(c, ar(c, n), 11f, B4.goldInk(c), bold = true).apply {
+                line.addView(B4.text(c, ar(c, n), 11f, B4.emeraldInk(c), bold = true).apply {
                     setPadding(0, 0, B4.dp(c, 8), 0)
                 })
                 line.addView(B4.text(c, text, 16f, B4.ink(c), amiri = true).apply {
@@ -234,7 +234,7 @@ class B4LocationLive : Fragment() {
         col.removeAllViews()
         val prefs = Prefs(c)
         if (note.isNotEmpty()) {
-            col.addView(B4.text(c, note, 11f, B4.goldInk(c)).apply { setPadding(0, 0, 0, B4.dp(c, 6)) })
+            col.addView(B4.text(c, note, 11f, B4.emeraldInk(c)).apply { setPadding(0, 0, 0, B4.dp(c, 6)) })
         }
 
         // ١٥ ديسمبر ٢٠٢٦: الشرط القديم (lat != 0.0 || lon != 0.0) كان دايمًا true لأن افتراضيات
@@ -256,7 +256,7 @@ class B4LocationLive : Fragment() {
                     val d = times[name] ?: continue
                     val r = B4.hrow(c).apply { setPadding(0, B4.dp(c, 6), 0, B4.dp(c, 6)) }
                     r.addView(B4.text(c, name, 13f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
-                    r.addView(B4.text(c, PrayerEngine.fmt(prefs, name, d), 13f, B4.goldInk(c)))
+                    r.addView(B4.text(c, PrayerEngine.fmt(prefs, name, d), 13f, B4.emeraldInk(c)))
                     card.addView(r)
                 }
                 val nxt = PrayerEngine.nextPrayer(prefs)
@@ -269,7 +269,7 @@ class B4LocationLive : Fragment() {
                     val nr = B4.hrow(c).apply { setPadding(0, B4.dp(c, 8), 0, 0) }
                     nr.addView(B4.text(c, "الجاي:", 11.5f, B4.muted(c)).apply { setPadding(0, 0, B4.dp(c, 6), 0) })
                     nr.addView(B4.text(c, nxt.first, 11.5f, B4.ink(c), bold = true).apply { setPadding(0, 0, B4.dp(c, 8), 0) })
-                    nr.addView(B4.text(c, PrayerEngine.fmt(prefs, nxt.first, nxt.second), 11.5f, B4.goldInk(c)))
+                    nr.addView(B4.text(c, PrayerEngine.fmt(prefs, nxt.first, nxt.second), 11.5f, B4.emeraldInk(c)))
                     card.addView(nr)
                 }
             }

@@ -43,12 +43,12 @@ class Itm0232 : Fragment() {
                     path.close()
                     p.style = Paint.Style.STROKE
                     p.strokeWidth = B4.dp(context, 1).toFloat()
-                    p.color = if (gold) B4.goldInk(context) else B4.blue(context)
+                    p.color = if (gold) B4.emeraldInk(context) else B4.blue(context)
                     canvas.drawPath(path, p)
                 }
             }
             p.style = Paint.Style.FILL
-            p.color = if (gold) B4.blue(context) else B4.goldInk(context)
+            p.color = if (gold) B4.blue(context) else B4.emeraldInk(context)
             canvas.drawCircle(cx, cy, B4.dp(context, 6).toFloat(), p)
         }
     }

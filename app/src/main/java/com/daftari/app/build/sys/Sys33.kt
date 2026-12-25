@@ -119,7 +119,7 @@ class Sys33 : Fragment() {
         val now = S.section(c, col, "الحساب الآن", "من ساعة الجهاز", "▤")
         SB.kv(c, now, "الوقت الحالي", SB.clock(SB.now()))
         SB.kv(c, now, "داخل الهدوء؟", if (quiet) "نعم" else "لا", if (quiet) B4.blue(c) else B4.ok(c))
-        SB.kv(c, now, edge.first + " بعد", SB.n(c, mins.toLong()) + " دقيقة", B4.goldInk(c))
+        SB.kv(c, now, edge.first + " بعد", SB.n(c, mins.toLong()) + " دقيقة", B4.emeraldInk(c))
         SB.kv(c, now, "أقسام موقوفة", SB.n(c, off.size.toLong()) + " من " + SB.n(c, SB.doors(c).size.toLong()))
         S.note(c, now, "الحساب بياخد الحالة الحالية للساعة: لو الساعة 23:30 والفترة 22:00–05:30، الرد «داخل الهدوء» والدقايق لحد 05:30.")
 

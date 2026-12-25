@@ -139,9 +139,9 @@ class SourceSheetScreen : Fragment() {
 
         /** الدايرة نفسها: «؟» صغيرة، بتفتح الورقة. */
         fun dot(c: Context, e: ContentEntry, onClick: () -> Unit): TextView =
-            B4.text(c, "؟", 13f, B4.goldInk(c), bold = true).apply {
+            B4.text(c, "؟", 13f, B4.emeraldInk(c), bold = true).apply {
                 gravity = Gravity.CENTER
-                background = B4.rounded(c, B4.navy(c), 11, B4.goldInk(c), 1)
+                background = B4.rounded(c, B4.navy(c), 11, B4.emeraldInk(c), 1)
                 isClickable = true
                 setOnClickListener { onClick() }
             }

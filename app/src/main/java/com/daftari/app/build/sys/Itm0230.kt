@@ -56,7 +56,7 @@ class Itm0230 : Fragment() {
         val amiri = SA.b(c, "s230_amiri", true)
         val frame = SA.i(c, "s230_frame", 1)
         val inkKey = SA.i(c, "s230_ink", 0)
-        val ink = if (inkKey == 0) B4.ink(c) else if (inkKey == 1) B4.blue(c) else B4.goldInk(c)
+        val ink = if (inkKey == 0) B4.ink(c) else if (inkKey == 1) B4.blue(c) else B4.emeraldInk(c)
 
         val s = S.section(c, col, "اللوحة", "معاينة حية", "✒")
         val preview = Plate(c, text, amiri, frame, ink)
