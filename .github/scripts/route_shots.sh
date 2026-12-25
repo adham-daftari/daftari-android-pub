@@ -16,13 +16,42 @@ SHARD="${SHARD:-0}"; SHARDS="${SHARDS:-1}"
 # من الشجرة نفسها (مش قايمة مكتوبة بالإيد)، وبيترقّم قبل التقسيم عشان الرقم يبقى واحد
 # مهما اتقسمت على إيموليتورز.
 if [ "$LIST" = "ALL" ]; then
-  LIST=$(python3 - "$W/app/src/main/java/com/daftari/app/ui/doors/Routes.kt" <<'PYALL'
-import re,sys
+  LIST=$(python3 - "$W/app/src/main/java/com/daftari/app/ui/doors/Routes.kt" "$W" <<'PYALL'
+import re,sys,os,json
 src=open(sys.argv[1],encoding='utf-8').read()
+W=sys.argv[2] if len(sys.argv)>2 else '.'
 body=src.split('fun open',1)[1] if 'fun open' in src else src
 ids=[]
 for m in re.finditer(r'"([A-Za-z0-9_]+)"\s*->', body):
     if m.group(1) not in ids: ids.append(m.group(1))
+# ٢٥ ديسمبر ٢٠٢٦ — **البادئات مكانتش بتتوسّع، وقارئ الكتب كان بره التغطية.**
+# `Routes.open` فيه فروع `id.startsWith("LibBook:")` — الشاشة بتفتح بمعرّف مركّب،
+# وعدّاد المفاتيح الحرفية ما بيشوفهاش. قياس جولة `51769191141`: صفر `LibBook` في
+# الـ٥٦٧ محاولة، يعني أهم شاشة في التطبيق ما اتلمستش والرقم بان كأنه تغطية كاملة.
+# القاعدة: **كل بادئة تتوسّع لمعرّفات حقيقية، واللي ما بتتوسّعش تتطبع بالاسم**
+# عشان تتسجل في سجل التغطية كـ«مش مقيسة» مش «تمام».
+pref=sorted(set(re.findall(r'id\.startsWith\("([A-Za-z0-9_]+):"\)', body)))
+expanded=[]; unexpanded=[]
+for p in pref:
+    vals=[]
+    lst=os.path.join(W,'tools/verify/routes-all.txt')
+    if os.path.exists(lst):
+        for line in open(lst,encoding='utf-8'):
+            line=line.strip()
+            if line.startswith(p+':') and '?' not in line and line not in vals:
+                vals.append(line)
+    if p=='LibBook':
+        cat=os.path.join(W,'app/src/main/assets/library2/catalog.json')
+        if os.path.exists(cat):
+            for k in json.load(open(cat,encoding='utf-8')).get('books',{}):
+                v='LibBook:'+k
+                if v not in vals: vals.append(v)
+    if vals: expanded += vals
+    else: unexpanded.append(p)
+for v in expanded:
+    if v not in ids: ids.append(v)
+sys.stderr.write('PREFIX_EXPANDED=%d PREFIX_UNEXPANDED=%s\n'
+                 % (len(expanded), ','.join(unexpanded) if unexpanded else 'لا شيء'))
 print(' '.join(ids))
 PYALL
 )
@@ -396,6 +425,18 @@ else
   cat /tmp/layout.out | tee -a "$OUT/VERDICT.txt"
   echo "LAYOUT_OVERFLOW_GATE=FAIL"
   exit 1
+fi
+# ٢٥ ديسمبر ٢٠٢٦ — **العدّاد اللي مش بيتقرأ أسوأ من مفيش عدّاد.** `READER_MARKS` هو
+# `Log.i` في `TextKinds.kt` — بيروح logcat، وlogcat مش بيتسحب في الجولة، فسؤال
+# «التلوين شغال؟» فضل بلا جواب ست جولات. بنسحب الـbuffer مرة واحدة بعد الحلقة
+# ونحفظه artifact، ونطبع عدد السطور عشان يبان في اللوج.
+adb logcat -d -v brief 2>/dev/null | grep -a "READER_MARKS" > "$OUT/reader_marks.txt" || true
+RM=$(wc -l < "$OUT/reader_marks.txt" 2>/dev/null || echo 0)
+echo "READER_MARKS_LINES=$RM"
+if [ "$RM" -gt 0 ]; then
+  tail -5 "$OUT/reader_marks.txt" | tee -a "$OUT/VERDICT.txt"
+else
+  echo "READER_MARKS_UNMEASURED — قارئ الكتب ما اتفتحش في الشارد ده (مفيش عدّاد)" | tee -a "$OUT/VERDICT.txt"
 fi
 # ٢٣ ديسمبر ٢٠٢٦ — **التاب النشط ذهبي، مقيس بالبكسل.** اللون كان جاي من توكن
 # (`DesignTokens.LAPIS`) مش من حرفي في شاشة، فحارس اللوحة عدّاه؛ القياس على اللقطة بيمسكه.

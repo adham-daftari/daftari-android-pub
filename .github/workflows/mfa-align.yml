@@ -1,0 +1,91 @@
+name: mfa-align-qalqala
+
+# Free GitHub-hosted runner only. No paid minutes, no card, no external account.
+# Purpose: force-align ayat with Quran-Lab's Hafs acoustic model so every phone gets
+# a real time boundary, and measure the aligner's own noise floor by running it twice
+# with different beam settings.
+#
+# Artifacts: both TextGrid sets, both ayah_phones_*.json, boundary_report.json,
+# noise_floor.json.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/mfa_align.py"
+      - "scripts/measure_boundaries.py"
+      - "scripts/noise_floor.py"
+      - ".github/workflows/mfa-align.yml"
+
+jobs:
+  align:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Cache MFA + models
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/Documents/MFA
+          key: mfa-hafs-v1
+
+      - name: Install MFA
+        run: |
+          python -m pip install --upgrade pip
+          pip install --no-input montreal-forced-aligner==2.2.17 pandas pyarrow soundfile
+          mfa version
+          ffmpeg -version | head -1
+
+      - name: Fetch acoustic model + dictionary (Apache-2.0)
+        run: |
+          mkdir -p ~/Documents/MFA/pretrained_models/acoustic ~/Documents/MFA/pretrained_models/dictionary
+          if [ ! -d ~/Documents/MFA/pretrained_models/acoustic/quran_hafs ]; then
+            curl -sSL -o /tmp/acoustic.zip \
+              "https://huggingface.co/Quran-Lab/mfa-quran-hafs/resolve/main/quran_hafs_acoustic.zip"
+            unzip -q /tmp/acoustic.zip -d ~/Documents/MFA/pretrained_models/acoustic/
+          fi
+          curl -sSL -o ~/Documents/MFA/pretrained_models/dictionary/quran_hafs.dict \
+            "https://huggingface.co/Quran-Lab/mfa-quran-hafs/resolve/main/quran_hafs.dict"
+          ls ~/Documents/MFA/pretrained_models/acoustic/
+
+      # run A: beam 100
+      - name: Align run A (beam 100)
+        run: MFA_TAG=a MFA_BEAM=100 python scripts/mfa_align.py
+
+      # run B: same audio, same model, wider beam. The gap between A and B is the floor.
+      - name: Align run B (beam 400)
+        run: MFA_TAG=b MFA_BEAM=400 python scripts/mfa_align.py
+
+      - name: Boundary report against QDC word timings (ceiling, not truth)
+        if: always()
+        run: |
+          python scripts/measure_boundaries.py work/ayah_phones_a.json || true
+          python scripts/measure_boundaries.py work/ayah_phones_b.json || true
+
+      - name: Noise floor (A vs B)
+        if: always()
+        run: python scripts/noise_floor.py work/ayah_phones_a.json work/ayah_phones_b.json
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mfa-alignment
+          path: |
+            work/aligned_a/**/*.TextGrid
+            work/aligned_b/**/*.TextGrid
+            work/ayah_phones_a.json
+            work/ayah_phones_b.json
+            work/boundary_report.json
+            work/noise_floor.json
+            work/corpus_meta.json
+            work/align.log
+          if-no-files-found: error
+          retention-days: 30
