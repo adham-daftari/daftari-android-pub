@@ -143,6 +143,13 @@ def check_file(xml_path, tabmap, routes=None):
         return None
     actual = selected_tab(root)
     exp_n = tabmap.get(name)
+    # ٢٥ ديسمبر ٢٠٢٦ — **اللقطة اللي ليها وسيط**: `MushafFragment-riwayah=susi`.
+    # اسم الصنف هو الجزء اللي **قبل أول `-`**. من غير السطر ده الحارس بيدوّر بالاسم
+    # الكامل فبيرجّع «مش مسجّلة» ويحمرّ على تاب سليم — مقيس في جولة `r618d`:
+    # `MushafFragment-riwayah=susi/duri/shubah` expected=(مش مسجّلة) shown=المصحف،
+    # والكود مسجّل `MushafFragment -> 1`. الحارس بيصرخ على شغل صح = بيتشال بعد يومين.
+    if exp_n is None and '-' in name:
+        exp_n = tabmap.get(name.split('-')[0])
     # اسم اللقطة مش اسم صنف: جرّب بادئة المسار (`LibBook` → `BookReaderFragment`).
     if exp_n is None and routes:
         prefix = name.split('-')[0].split('_')[0]
@@ -204,6 +211,10 @@ def selftest():
         ('DhikrDuaRoster', 'الرئيسية', False),  # مسجّلة ٢ والمنوّر الرئيسية = العيب
         ('UnknownScreen', 'الرئيسية', False),   # مش مسجّلة وتاب منوّر = تاب شاشة تانية
         ('UnknownScreen', None, True),          # مش مسجّلة ومفيش تاب منوّر = صح
+        # ٢٥ ديسمبر ٢٠٢٦ — لقطة ليها وسيط: `SabhaFragment-x=1` = شاشة مسجّلة ٣.
+        # لازم تتقرا صح (تاب السبحة نضيف) وبرضه تمسك التاب الغلط.
+        ('SabhaFragment-x=1', 'السبحة', True),
+        ('SabhaFragment-x=1', 'الرئيسية', False),
     ]
     ok = True
     for name, selected, expect_clean in cases:
