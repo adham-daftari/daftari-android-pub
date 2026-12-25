@@ -90,6 +90,22 @@ def selftest():
     return 0 if ok else 1
 
 
+# ٢٥ ديسمبر ٢٠٢٦ — **ملفات محتوى بيقراها التطبيق بمسارها المباشر.**
+# مش أغلفة ومش ليها خريطة في الكود، فمش داخلة في الاتجاهين اللي فوق. ولحد النهارده
+# الحارس ده كان **أداة يدوية مش موصولة بأي workflow**، يعني ملف محتوى ناقص كان بيعدّي
+# وينتج APK ناقص بصمت. القاعدة اللي وعدنا بها المستخدم: «الحارس يوقف البناء لو أصل اختفى».
+# `app/src/main/assets/*` مستثنى في `.gitignore` (المحتوى بيتنسخ من الريبو الخاص وقت
+# البناء) — فالملف ممكن يبان في الريبو ومش يوصل الحزمة. الفحص ده هو اللي بيمنع ده.
+REQUIRED = {
+    'tajweed/makharij_letters.jsonl':
+        'جدول الحرف ← المخرج (٢٩ حرف · ١٧ مخرجًا) — شاشة التجويد بتقراه',
+}
+
+
+def required_missing():
+    return sorted(p for p in REQUIRED if not os.path.isfile(os.path.join(ASSETS, p)))
+
+
 def main():
     if '--selftest' in sys.argv:
         return selftest()
@@ -117,6 +133,13 @@ def main():
     for p in stale:
         print('FAIL ASSET_PENDING_STALE %s — مسجّل «مستني» وهو موجود؛ امسح السطر من assets-pending.json' % p)
     bad = bool(missing or unused or stale)
+    rm = required_missing()
+    print('ASSETS_REQUIRED declared=%d missing=%d' % (len(REQUIRED), len(rm)))
+    for p in rm:
+        print('FAIL CONTENT_MISSING %s — التطبيق بيقراه بالمسار ده ومش في الحزمة (%s)'
+              % (p, REQUIRED[p]))
+    if rm:
+        bad = True
     print('ASSETS_PRESENT_RESULT=%s' % ('FAIL' if bad else 'OK'))
     return 2 if bad else 0
 

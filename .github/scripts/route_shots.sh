@@ -46,6 +46,16 @@ for p in pref:
             for k in json.load(open(cat,encoding='utf-8')).get('books',{}):
                 v='LibBook:'+k
                 if v not in vals: vals.append(v)
+    # بادئات رقم庴: الرقم نفسه معرّف صحيح (سورة ١-١١٤ · صفحة ١-٦٠٤). عيّنة
+    # مش كل القايمة عشان الجولة ما تتضاعفش — والخمسة دول يغطّوا أول/وسط/آخر.
+    NUM={'Sura':['1','2','18','36','112'],
+         'Tafsir':['1','18','112'],
+         'QpcPage':['1','50','300','604'],
+         'BooksN':['1','2','3']}
+    if p in NUM:
+        for n in NUM[p]:
+            v=p+':'+n
+            if v not in vals: vals.append(v)
     if vals: expanded += vals
     else: unexpanded.append(p)
 for v in expanded:

@@ -518,3 +518,28 @@ tasks.withType(Test).configureEach {
         showCauses true
     }
 }
+
+// ٢٥ ديسمبر ٢٠٢٦ — **الحارس اللي كان أداة يدوية.** `tools/verify/check_assets_present.py`
+// كان بيتشغّل بالإيد ومحدش فتحه: ملف محتوى ناقص بيعدّي وينتج APK ناقص بصمت — وده
+// بالظبط اللي حصل لما `tajweed/makharij_letters.jsonl` اتحفظ في مسار مستثنى في
+// `.gitignore`. القاعدة اللي وعدنا بها المستخدم: «الحارس يوقف البناء لو أصل اختفى».
+tasks.register('verifyContentAssetsPresent') {
+    group = 'verification'
+    description = 'كل أصل وكل ملف محتوى بيقراه الكود موجود في الحزمة، وإلا البناء يفشل.'
+    doLast {
+        def out = new ByteArrayOutputStream()
+        def r = exec {
+            commandLine(['python3', 'tools/verify/check_assets_present.py'])
+            workingDir rootProject.projectDir
+            standardOutput = out
+            errorOutput = out
+            ignoreExitValue = true
+        }
+        def txt = out.toString('UTF-8')
+        println "حارس أصول المحتوى:\n${txt.trim()}"
+        if (r.exitValue != 0) {
+            throw new GradleException("حارس أصول المحتوى: فيه ملف بيقراه الكود ومش في الحزمة — البناء واقف.\n${txt}")
+        }
+    }
+}
+tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'verifyContentAssetsPresent' }
