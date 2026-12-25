@@ -35,7 +35,11 @@ PYALL
   DECLARED=$(python3 - "$W/tools/verify/screens-by-code.json" <<'PYDECL'
 import json,sys
 d=json.load(open(sys.argv[1],encoding='utf-8')).get('screens',{})
-print(' '.join(v['shot'] for v in d.values() if v.get('shot')))
+# ٢٥ ديسمبر ٢٠٢٦ — **`error_screen` مش شاشة منتج.** `RouteMissingScreen` هي البديل اللي
+# بيظهر لما المسار مش معروف؛ لقطتها بتصور «القسم مش معروف» ومش دليل على تغطية.
+# الجولة بتبعتلها اسمها كمسار فبترجع لنفسها — لقطة بتثبت نفسها. قرار الوالد: تتشال
+# من اللقطات المعلنة (٦٣ ⇒ ٦٢) وتفضل مسجّلة كشاشة بتفتح بالكود.
+print(' '.join(v['shot'] for v in d.values() if v.get('shot') and not v.get('error_screen')))
 PYDECL
 )
   echo "SHOTS_DECLARED=$(echo $DECLARED | wc -w) من screens-by-code.json"
@@ -140,6 +144,12 @@ dump_ui() {
     sleep 1
   done
   echo "DUMP_MISSING $1"
+  # ٢٥ ديسمبر ٢٠٢٦ — **الدليل قبل الإصلاح.** `TimersScreen` فشل الـdump ٣ مرات في جولة
+  # 51769191141، وما فيش دليل يفرّق بين كراش وشاشة ما بتسكنش (فيها مؤقت بيرسم كل
+  # ثانية). بناخد logcat للحظة الفشل ونحطه جنب اللقطة: `*<اسم اللقطة>.logcat.txt`.
+  adb logcat -d -t 400 -v brief 2>/dev/null | grep -aiE "FATAL|AndroidRuntime|com\.daftari\.app|ANR in" \
+    > "${1%.xml}.logcat.txt" 2>/dev/null || true
+  echo "DUMP_LOGCAT ${1%.xml}.logcat.txt $(wc -l < "${1%.xml}.logcat.txt" 2>/dev/null || echo 0) سطر"
   return 1
 }
 

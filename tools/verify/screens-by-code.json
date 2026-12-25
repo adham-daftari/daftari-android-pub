@@ -216,7 +216,9 @@
    "base": "Fragment",
    "shot": "Class:com.daftari.app.ui.doors.RouteMissingScreen",
    "mode": "direct",
-   "how": "com/daftari/app/MainActivity.kt:150"
+   "how": "com/daftari/app/MainActivity.kt:150",
+   "error_screen": true,
+   "why_not_shot": "شاشة البديل اللي بتظهر لما المسار مش معروف. لقطتها بتصور «القسم مش معروف» — بتثبت نفسها ومش دليل تغطية. قرار ٢٥ ديسمبر: مش لقطة معلنة."
   },
   "S50Live": {
    "fqn": "com.daftari.app.blk2.S50Live",
