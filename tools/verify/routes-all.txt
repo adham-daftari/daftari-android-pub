@@ -593,3 +593,7 @@ Class:com.daftari.app.library.TextsScreen
 Class:com.daftari.app.tools.TimersScreen
 Class:com.daftari.app.ui.onboarding.TourFragment
 Class:com.daftari.app.ui.onboarding.WhereFragment
+# ٢٥ ديسمبر ٢٠٢٦ — قياس موضع القارئ بلا كود جديد: نفس الكتاب مرتين، التانية بلا رقم سجل.
+# الأولى تفتح على السجل ٥٠٠، والتانية لازم ترجع لنفس الموضع لو الموضع بيتحفظ.
+LibBook:1681_bukhari:500
+LibBook:1681_bukhari
