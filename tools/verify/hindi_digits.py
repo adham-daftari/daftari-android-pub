@@ -68,7 +68,7 @@ def load_transmitted(assets):
     (OOM، مفيش رسالة). الفهرس بيحتفظ بأول ٢٤ حرف من كل سطر/حقل.
     """
     if not assets or not os.path.isdir(assets):
-        return set()
+        return {}
     rels = ['mutoon.csv', 'masarat.csv', 'library2/adhkar.json', 'library2/adhkar_sources.json',
             # ٢٥ ديسمبر ٢٠٢٦ — **بالدليل مش باسم الشاشة.** `QItm0030` («علوم الآية») و
             # `QItm0442` («خطط التدبر») اترصدوا برقم آية/سورة جوّه نصهم. الشاشة اسمها
@@ -77,7 +77,7 @@ def load_transmitted(assets):
             'quran_ulum.csv', 'quran_ulum2.csv', 'quran_ulum_sciences.csv', 'tadabbur_plans.csv']
     files = [os.path.join(assets, r) for r in rels]
     files += glob.glob(os.path.join(assets, 'library', 'books', '*.jsonl'))
-    keys = set()
+    keys = {}
     for f in files:
         if not os.path.exists(f):
             continue
@@ -97,7 +97,10 @@ def load_transmitted(assets):
                     for piece in cands:
                         k = _norm(piece)[:24]
                         if k:
-                            keys.add(k)
+                            # بنحتفظ بالنص المصدر نفسه مش المفتاح بس: الحارس لازم
+                            # يتحقق إن الارقام الهندية اللي على الشاشة موجودة في السطر
+                            # المنقول. الاستثناء مربوط بالمصدر مش باسم الشاشة.
+                            keys[k] = _norm(piece)
         except Exception:
             continue
     return keys
@@ -121,7 +124,14 @@ def scan_xml(d, corpus=''):
                 continue
             key = _norm(clean(t))[:24]
             if corpus and key and key in corpus:
-                continue
+                # الاستثناء مربوط بالمصدر: الرقم اللي على الشاشة لازم يكون موجود في
+                # السطر المنقول نفسه. رقم واجهة اتضاف على نفس البداية = مخالفة.
+                src = corpus[key]
+                shown = re.findall('[%s]{1,4}' % HINDI, clean(t))
+                if all(g in src for g in shown):
+                    continue
+                hits.append((os.path.basename(f)[:-4] + ':CORPUS_NEW_DIGITS', t[:70]))
+                break
             if os.path.basename(f)[:-4] in ('Sys55',):
                 continue
             hits.append((os.path.basename(f)[:-4], t[:70]))
@@ -181,8 +191,21 @@ def selftest():
         '<hierarchy><node text="١. مَعَ الْغُلاَمِ عَقِيقَةٌ\n٢. فَسَمَّاهُ إِبْرَاهِيمَ"/></hierarchy>')
     open(os.path.join(d, 'BadCounter.xml'), 'w', encoding='utf-8').write(
         '<hierarchy><node text="الخطة: ٧ أيام × ١٤ آية"/></hierarchy>')
+    # الاستثناء مربوط بالمصدر مش بالشاشة: نص منقول مطابق يتخطى، ونفس النص لو اتضاف
+    # عليه رقم واجهة هندي لازم يحمر.
+    src_line = 'نؤمن بها، ونصدق بها بلا كيف، ولا معنى، ولا نرد شيئا منها [الشورى: ١١]'
+    corpus = {_norm(src_line)[:24]: src_line}
+    open(os.path.join(d, 'CorpusOk.xml'), 'w', encoding='utf-8').write(
+        '<hierarchy><node text="' + src_line + '"/></hierarchy>')
+    open(os.path.join(d, 'CorpusNewDigit.xml'), 'w', encoding='utf-8').write(
+        '<hierarchy><node text="' + src_line + ' — ٣ مستويات"/></hierarchy>')
+    chits = dict(scan_xml(d, corpus))
+    names = set(k.split(':')[0] for k in chits)
+    if 'CorpusNewDigit' not in names or 'CorpusOk' in names:
+        print('SELFTEST FAIL — استثناء الكوربس مش مربوط بالمصدر: %s' % sorted(chits))
+        return 1
     hits = scan_xml(d)
-    got = sorted(h[0] for h in hits)
+    got = sorted(h[0] for h in hits if not h[0].startswith('Corpus'))
     ok = got == ['Bad', 'BadCounter', 'BadNoMark']
     print('HINDI_DIGITS_SELFTEST=%s (مخالف=%d: %s · آية بعلامة وهجري ولاتيني عدّوا)'
           % ('OK' if ok else 'FAIL', len(hits), ','.join(got)))
