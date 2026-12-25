@@ -82,7 +82,7 @@ object Ui {
      */
     fun titleOnDark(ctx: Context, t: String) = TextView(ctx).apply {
         text = num(t); textSize = 22f; gravity = Gravity.CENTER
-        setTextColor(ctx.resources.getColor(R.color.c_gold, null))
+        setTextColor(ctx.resources.getColor(R.color.c_gold, null)) // gold-on-dark: titleOnDark للشاشات اللي خلفيتها كحلي، ٧٫٧٢:١
         setPadding(0, dp(ctx, 4), 0, dp(ctx, 4))
         try { typeface = ctx.resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {}
     }

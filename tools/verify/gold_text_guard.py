@@ -86,14 +86,7 @@ def scan(src):
 # ٢٥ ديسمبر ٢٠٢٦ — **المخالفات اللي موجودة النهاردة، بالاسم وبتاريخ.**
 # الحارس بيحمر على أي مخالفة **جديدة**، والسته دول مسجّلين عشان يتراجعوا واحد واحد.
 # التاريخ جزء من الإقرار: إقرار بلا مدة بيبقى تخطّي بعد أسبوع.
-KNOWN = {
-    'app/src/main/java/com/daftari/app/MainActivity.kt:267': ('2026-12-27', 'محتاج مراجعة الخلفية'),
-    'app/src/main/java/com/daftari/app/build/blk5/B5ScreensA.kt:245': ('2026-12-27', 'محتاج مراجعة الخلفية'),
-    'app/src/main/java/com/daftari/app/quran/MushafFragment.kt:158': ('2026-12-27', 'محتاج مراجعة الخلفية'),
-    'app/src/main/java/com/daftari/app/ui/design/Sys.kt:218': ('2026-12-27', 'محتاج مراجعة الخلفية'),
-    'app/src/main/java/com/daftari/app/ui/design/Ui.kt:85': ('2026-12-27', 'محتاج مراجعة الخلفية'),
-    'app/src/main/java/com/daftari/app/ui/misc/AdminFragment.kt:113': ('2026-12-27', 'شاشة إدارة'),
-}
+KNOWN = {}
 
 
 def _expired(until, today=None):

@@ -10,6 +10,7 @@ import com.daftari.app.build.blk5.B5.CREAM_45
 import com.daftari.app.build.blk5.B5.CREAM_65
 import com.daftari.app.build.blk5.B5.CREAM_LINE
 import com.daftari.app.build.blk5.B5.GOLD
+import com.daftari.app.build.blk5.B5.GOLD_INK
 import com.daftari.app.build.blk5.B5.GOLD_55
 import com.daftari.app.build.blk5.B5.ICON_BEADS
 import com.daftari.app.build.blk5.B5.ICON_BELL
@@ -242,7 +243,8 @@ object S29 {
                         addView(rowSub(ctx, "$kind · $ayat آية"))
                     })
                     addView(android.widget.TextView(ctx).apply {
-                        text = (i + 1).toString(); textSize = 13f; setTextColor(GOLD); gravity = Gravity.CENTER
+                        // ٢٥ ديسمبر ٢٠٢٦ — الرقم ده على كارت ورقي: الذهبي عليه ٢٫١٥:١، والنص بقى GOLD_INK.
+                        text = (i + 1).toString(); textSize = 13f; setTextColor(GOLD_INK); gravity = Gravity.CENTER
                         typeface = cairoBold(ctx)
                         background = roundRect(dp(ctx, 15f).toFloat(), android.graphics.Color.TRANSPARENT, GOLD_55, dp(ctx, 1f))
                         layoutParams = LinearLayout.LayoutParams(dp(ctx, 30f), dp(ctx, 30f))

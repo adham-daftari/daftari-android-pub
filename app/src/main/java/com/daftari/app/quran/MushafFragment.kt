@@ -155,7 +155,8 @@ class MushafFragment : Fragment() {
             text = "ⓘ"
             textSize = 17f
             gravity = Gravity.CENTER
-            setTextColor(com.daftari.app.ui.design.AstrolabePrayerPanel.GOLD)
+            // ٢٥ ديسمبر ٢٠٢٦ — الأيقونة على صفحة القارئ الورقية: الذهبي ٢٫١٥:١ ⇒ GOLD_INK.
+            setTextColor(com.daftari.app.ui.design.DesignTokens.GOLD_INK)
             isClickable = true
             contentDescription = "معلومات الطبعة"
             setOnClickListener { try { showEditionInfo() } catch (e: Throwable) { CrashGuard.log(e) } }

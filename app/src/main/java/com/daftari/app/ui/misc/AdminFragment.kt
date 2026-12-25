@@ -110,7 +110,7 @@ class AdminFragment : Fragment() {
                 col.addView(TextView(ctx).apply { text = "لوحة الإدارة"; textSize = 20f; setTextColor(ScopedPalette.CREAM) })
                 col.addView(TextView(ctx).apply { text = "هذه الشاشة خاصة. تحقق بقفل جهازك (بصمة أو نمط أو رقم)."; textSize = 14f; setTextColor(ScopedPalette.CREAM) })
                 col.addView(TextView(ctx).apply {
-                    text = "فتح"; textSize = 16f; isClickable = true; setTextColor(ScopedPalette.GOLD)
+                    text = "فتح"; textSize = 16f; isClickable = true; setTextColor(ScopedPalette.GOLD) // gold-on-dark: خلفية الشاشة كحلي (setBackgroundColor(NAVY))، ٧٫٧٢:١
                     setPadding(0, 24, 0, 0)
                     setOnClickListener { askAdminCredential() }
                 })

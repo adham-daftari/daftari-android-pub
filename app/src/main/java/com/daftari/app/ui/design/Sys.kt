@@ -215,7 +215,7 @@ object Sys {
         // (`setTextColor(if (high) INK else color)`)، والسطر ده كان **بيكتب الذهبي فوقه** —
         // يعني وضع التباين الأقصى كان بيلغي نفسه بنفسه، وكل عنوان قسم بيرجع خفيف.
         // الذهبي لون **عنوان على سطح غامق**؛ على صفحة بيضا هو لون تعبئة.
-        if (!(eink(ctx) || sun(ctx))) setTextColor(GOLD2)
+        if (!(eink(ctx) || sun(ctx))) setTextColor(GOLD2) // gold-on-dark: الذهبي هنا على سطح غامق بس؛ وضع الورق/الشمس بيفضل INK
         setPadding(dp(ctx, 4), dp(ctx, 12), dp(ctx, 4), dp(ctx, 5))
         layoutParams = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
