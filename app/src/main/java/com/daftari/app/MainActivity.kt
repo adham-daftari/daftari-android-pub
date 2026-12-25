@@ -497,6 +497,10 @@ class MainActivity : AppCompatActivity() {
         // مكانتش في الجدول خالص (بترجع -1)، و`openUnit` كان بيلمس التاب بس لو >= 0،
         // فالمربّع الذهبي بيفضل على تاب الشاشة اللي قبلها. الاتنين اتصلحوا.
         is com.daftari.app.quran.PlayerFragment -> 1
+        // ٢٥ ديسمبر ٢٠٢٦ — **خطة الختمة مكانتش في الجدول خالص** (مقيس في لقطة
+        // `KhatmaFragment`: التاب المنوّر كان «المصحف» جاي من الشاشة اللي قبلها).
+        // الختمة جوّه باب القرآن وبتتفتح من شاشة التسميع (تاب ١)، فتابها المصحف.
+        is com.daftari.app.quran.KhatmaFragment -> 1
         is com.daftari.app.quran.MushafFragment, is QuranFragment -> 1
         is Adhkar2Screen, is com.daftari.app.ui.adhkar.AdhkarFragment -> 2
         is SabhaFragment -> 3

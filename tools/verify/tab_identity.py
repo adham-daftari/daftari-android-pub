@@ -44,7 +44,8 @@ def load_map(kotlin_path):
     # قراءة سطر سطر كانت بتضيّع أول اسم في كل فرع متعدّد الأسطر (DhikrDuaRoster اتقرا
     # «مش مسجّلة» وهو مسجّل). بنجمّع لحد ما نلاقي `->`.
     buf = ''
-    for line in src.splitlines():
+    lines = src.splitlines()
+    for i, line in enumerate(lines):
         code = line.split('//')[0]
         if not code.strip():
             continue
@@ -53,12 +54,29 @@ def load_map(kotlin_path):
             continue
         left, _, right = buf.partition('->')
         buf = ''
-        m = re.match(r'\s*(-?\d+)\s*$', right)
-        if not m:
+        names = [n.split('.')[-1] for n in re.findall(r'\bis\s+([A-Za-z0-9_.]+)', left)]
+        if not names:
             continue
-        n = int(m.group(1))
-        for name in re.findall(r'\bis\s+([A-Za-z0-9_.]+)', left):
-            out[name.split('.')[-1]] = n
+        m = re.match(r'\s*(-?\d+)\s*$', right)
+        if m:
+            for name in names:
+                out[name] = int(m.group(1))
+            continue
+        # ٢٥ ديسمبر ٢٠٢٦ — **الفرع ممكن يكون `when`**: `DoorFragment -> when (door) {`
+        # والتاب بيتغيّر حسب الوسيط (`"quran" -> 2` … `else -> 1`). الحارس كان
+        # بيقرا الباب «مش مسجّل» وبيحمرمه على تاب سليم. المجموعة كلها تتقرا.
+        if right.strip().startswith('when'):
+            vals = set()
+            for nxt in lines[i + 1:i + 14]:
+                c2 = nxt.split('//')[0].strip()
+                if c2.startswith('}'):
+                    break
+                m2 = re.search(r'->\s*(-?\d+)\s*$', c2)
+                if m2:
+                    vals.add(int(m2.group(1)))
+            if vals:
+                for name in names:
+                    out[name] = frozenset(vals)
     return out
 
 
@@ -113,6 +131,12 @@ def selected_tab(root):
 def check_file(xml_path, tabmap, routes=None):
     """(اسم الشاشة، المتوقّع، اللي باين) — أو None لو الشجرة مش قابلة للقراءة."""
     name = os.path.basename(xml_path)[:-4]
+    # ٢٥ ديسمبر ٢٠٢٦ — **اسم اللقطة من نوع `Class-<fqn>`**: الشاشات اللي بتتفتح بالكود
+    # اسمها كده (`Class-com.daftari.app.ui.design.AstrolabePrayerPanel`)، والحارس كان
+    # بيدوّر بالاسم الكامل في الجدول (مفاتيحه أسماء أصناف بس) فبيرجّع «مش مسجّلة»
+    # على شاشة مسجّلة. الأربعة اللي طلعوا في جولة ٢٥ ديسمبر كانوا الحالة دي.
+    if name.startswith('Class-'):
+        name = name.split('.')[-1]
     try:
         root = ET.parse(xml_path).getroot()
     except Exception:
@@ -125,9 +149,13 @@ def check_file(xml_path, tabmap, routes=None):
         cls = routes.get(prefix)
         if cls:
             exp_n = tabmap.get(cls)
-    if exp_n is None or exp_n < 0 or exp_n >= len(TABS):
+    if exp_n is None:
         return (name, None, actual)
-    return (name, TABS[exp_n], actual)
+    allowed = {exp_n} if isinstance(exp_n, int) else set(exp_n)
+    allowed = {TABS[n] for n in allowed if 0 <= n < len(TABS)}
+    if not allowed:
+        return (name, None, actual)
+    return (name, allowed, actual)
 
 
 def scan(d, tabmap, routes=None):
@@ -145,8 +173,8 @@ def scan(d, tabmap, routes=None):
             if actual is not None:
                 out.append((name, '(مش مسجّلة)', actual))
             continue
-        if actual != exp:
-            out.append((name, exp, actual if actual else '(مفيش)'))
+        if actual not in exp:
+            out.append((name, '/'.join(sorted(exp)), actual if actual else '(مفيش)'))
     return screens, out, blind
 
 
@@ -182,7 +210,7 @@ def selftest():
         open(os.path.join(d, name + '.xml'), 'w', encoding='utf-8').write(_tree(selected))
         r = check_file(os.path.join(d, name + '.xml'), tabmap)
         _n, exp, actual = r
-        clean = (exp == actual) if exp is not None else (actual is None)
+        clean = (actual in exp) if exp is not None else (actual is None)
         if clean != expect_clean:
             print('TAB_IDENTITY_SELFTEST FAIL: %s selected=%s → exp=%s actual=%s (متوقع %s)'
                   % (name, selected, exp, actual, 'نضيف' if expect_clean else 'مخالفة'))
