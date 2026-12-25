@@ -289,8 +289,17 @@ class TasmeeVoiceScreen : Fragment() {
             var out: String? = null
             var nextPlan: TasmeeDrop.Plan? = null
             try {
-                val wav = TasmeeAudio.record(ctx, 120_000) { stopAsked }
-                if (wav == null) {
+                // ٢٥ ديسمبر ٢٠٢٦ — كاشف السكوت: أول ٣ ثواني من غير صوت مسموع ⇒
+                // «الميك مش سامع حاجة» فورًا. المستخدم مش محتاج مهلة أقصر، محتاج يعرف
+                // بسرعة إن الميك مش شغال بدل ما يستنى ويطلع له «ما سمعتش آية».
+                var silent = false
+                val wav = TasmeeAudio.record(ctx, 120_000, { stopAsked }, 3_000) {
+                    silent = true
+                    stopAsked = true
+                }
+                if (silent) {
+                    msg = "الميك مش سامع حاجة — اتأكد إنه مش مكتوم أو مشغول بتطبيق تاني، وجرّب تاني."
+                } else if (wav == null) {
                     msg = "مفيش تسجيل — الميك ما اتفتحش. اتأكد إن فيه مايك وإن الإذن مفعّل، وجرّب تاني."
                 } else if (wav.length() < 1024L) {
                     // ملف فاضي مش زي ملف مش موجود: قبل كده كان بيكمّل للمحرك ويرجع

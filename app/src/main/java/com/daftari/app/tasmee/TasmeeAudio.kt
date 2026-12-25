@@ -28,7 +28,16 @@ object TasmeeAudio {
      * بيسجّل لحد `maxMs` أو لحد ما [stop] ترجّع true.
      * بيرجّع الملف، أو null والسبب في اللوج (`TASMEE_MIC ok=false ...`).
      */
-    fun record(context: Context, maxMs: Int = 120_000, stop: () -> Boolean = { false }): File? {
+    /** أعلى سعة مقبولة كـ«مفيش صوت» في أول ٣ ثواني (PCM16: المدى ٣٢٧٦٧). */
+    private const val QUIET_PEAK = 300
+
+    fun record(
+        context: Context,
+        maxMs: Int = 120_000,
+        stop: () -> Boolean = { false },
+        quietAfterMs: Int = 3_000,
+        onQuiet: (() -> Unit)? = null,
+    ): File? {
         val rate = TasmeeEngine.SAMPLE_RATE
         val min = AudioRecord.getMinBufferSize(
             rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT
@@ -63,9 +72,27 @@ object TasmeeAudio {
                 f.setLength(0)
                 f.write(wavHeader(0))
                 val started = System.currentTimeMillis()
+                // ٢٥ ديسمبر ٢٠٢٦ — كاشف سكوت: المستخدم يعرف إن الميك مش شغال في ٣ ثواني،
+                // مش في دقيقتين. طلب الوالد. قبل كده الميك المكتوم كان بيخلّي التسجيل
+                // يكمّل الدقيقتين وبعدها «ما سمعتش آية معروفة» — رسالة بتلوم القارئ على
+                // ميك ساكت. القاعدة: أعلى سعة في أول ٣ ثواني تحت الحد ⇒ بلّغ.
+                var peak = 0
+                var quietTold = false
                 while (!stop() && System.currentTimeMillis() - started < maxMs) {
                     val n = rec.read(buf, 0, buf.size)
                     if (n <= 0) break
+                    for (i in 0 until n) {
+                        val a = kotlin.math.abs(buf[i].toInt())
+                        if (a > peak) peak = a
+                    }
+                    if (!quietTold && onQuiet != null &&
+                        System.currentTimeMillis() - started >= quietAfterMs &&
+                        peak < QUIET_PEAK
+                    ) {
+                        quietTold = true
+                        Log.i(TAG, "TASMEE_MIC quiet=true peak=" + peak + " ms=" + quietAfterMs)
+                        onQuiet()
+                    }
                     val b = ByteArray(n * 2)
                     for (i in 0 until n) {
                         val v = buf[i].toInt()
