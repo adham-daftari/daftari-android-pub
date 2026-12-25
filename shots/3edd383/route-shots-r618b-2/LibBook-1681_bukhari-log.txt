@@ -1,0 +1,20 @@
+12-25 16:41:16.475 12908 12930 E LIBRARY_BOOT: prebuilt_ms=137 books=57 records=138983
+12-25 16:41:30.997 12996 13019 E LIBRARY_BOOT: prebuilt_ms=23 books=57 records=138983
+12-25 16:41:45.572 13082 13105 E LIBRARY_BOOT: prebuilt_ms=19 books=57 records=138983
+12-25 16:41:59.802 13169 13192 E LIBRARY_BOOT: prebuilt_ms=21 books=57 records=138983
+12-25 16:42:14.440 13256 13279 E LIBRARY_BOOT: prebuilt_ms=101 books=57 records=138983
+12-25 16:42:29.000 13343 13366 E LIBRARY_BOOT: prebuilt_ms=124 books=57 records=138983
+12-25 16:42:43.384 13432 13454 E LIBRARY_BOOT: prebuilt_ms=133 books=57 records=138983
+12-25 16:42:57.880 13520 13542 E LIBRARY_BOOT: prebuilt_ms=94 books=57 records=138983
+12-25 16:43:12.252 13607 13629 E LIBRARY_BOOT: prebuilt_ms=35 books=57 records=138983
+12-25 16:43:26.432 13694 13716 E LIBRARY_BOOT: prebuilt_ms=139 books=57 records=138983
+12-25 16:43:40.631 13779 13801 E LIBRARY_BOOT: prebuilt_ms=58 books=57 records=138983
+12-25 16:43:55.086 13867 13890 E LIBRARY_BOOT: prebuilt_ms=159 books=57 records=138983
+12-25 16:44:09.138 13954 13976 E LIBRARY_BOOT: prebuilt_ms=232 books=57 records=138983
+12-25 16:44:23.205 14039 14062 E LIBRARY_BOOT: prebuilt_ms=97 books=57 records=138983
+12-25 16:44:37.461 14125 14148 E LIBRARY_BOOT: prebuilt_ms=126 books=57 records=138983
+12-25 16:44:51.858 14210 14232 E LIBRARY_BOOT: prebuilt_ms=121 books=57 records=138983
+12-25 16:44:51.987 14210 14210 E BODY_NAMES: count=63 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-25 16:44:52.052 14210 14210 I READER_TITLE: bookId=1681_bukhari title=صحيح البخاري - ط السلطانية total=11147
+12-25 16:44:52.971 14210 14210 I READER_FIRST: bookId=1681_bukhari first_text_ms=918 drawn=40
+12-25 16:44:52.971 14210 14210 I READER_WINDOW: bookId=1681_bukhari offset=0 window=40 drawn=40 rawNull=0 blank=0 src0=1681_bukhari.001 line0=1 rec0=1
