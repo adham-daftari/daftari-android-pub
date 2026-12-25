@@ -380,7 +380,25 @@ class LibScreenFragment : Fragment() {
                 set(rows)
             }
             "hd_secs" -> {
-                val b = HadithStore.book(ctx, q) ?: run { msg?.text = "تعذّر تحميل الكتاب."; return true }
+                // ٢٥ ديسمبر ٢٠٢٦ — **`Lib:hd_secs` بلا `q` كان بيقول «تعذّر تحميل الكتاب».**
+                // ده مش عطل: المسار ناقصه وسيط (`q=<bookId>`، زي `Lib:hd_secs?q=bukhari`)،
+                // و`HadithStore.book("")` بترجّع null. رسالة عطل على مسار ناقص الوسيط
+                // بتوهم المستخدم إن الكتاب بايظ. الفرّق بين الحالتين مقصود:
+                // وسيط ناقص ⇒ تعليمات · كتاب مطلوب مش موجود ⇒ عطل.
+                if (q.isBlank()) {
+                    android.util.Log.e("HD_SECS", "q=<blank> — مسار ناقص الوسيط، مش عطل")
+                    msg?.text = "اختار كتاب الحديث من البحث."
+                    set(listOf(
+                        LibRow(3, "أقسام الحديث"),
+                        LibRow(4, "الصفحة دي بتفتح كتاب حديث معيّن (البخاري، مسلم، السنن…). " +
+                            "اكتب اسم الكتاب في خانة البحث فوق، أو افتحه من قائمة المكتبة."),
+                    ))
+                    return true
+                }
+                val b = HadithStore.book(ctx, q) ?: run {
+                    android.util.Log.e("HD_SECS", "q=" + q + " — الكتاب مش في البيانات")
+                    msg?.text = "تعذّر تحميل الكتاب."; return true
+                }
                 val rows = mutableListOf(LibRow(1, LibNote.HADITH)); if (HadithStore.mixed(q)) rows.add(LibRow(1, LibNote.MIXED))
                 b.secs.forEachIndexed { i, s -> rows.add(LibRow(2, "${i + 1}. ${s.name}", com.daftari.app.ArCount.count(s.count.toLong(), "حديث واحد", "حديثان", "أحاديث", "حديثًا")) { open(make("hd_sec", i, q)) }) }
                 rows.add(LibRow(1, "أرقام استبعدناها لخلوّها أو تلف نصها في المصدر (" + U.digits("${b.excluded.size}") + "): " + b.excluded.joinToString("، ")))
@@ -1136,9 +1154,23 @@ class LibScreenFragment : Fragment() {
                     val rows = withContext(Dispatchers.IO) {
                         try {
                             // الملف مش موجود = رسالة صريحة وطريق رجوع، مش صفحة ترخيص فاضية
+                            // ٢٥ ديسمبر ٢٠٢٦ — **رسالة عطل بتدّعي إن الملف موجود وهي مش متأكدة.**
+                            // المقيس في `sharh8`: `Lib:tafsir_sura` عرض «ملف تفسير السورة موجود
+                            // في النسخة لكن ما اتقريش» وهو مش عارف الملف موجود ولا لأ.
+                            // بقى بيسأل الأول، ويسجّل اسم الملف المطلوب والنتيجة في اللوج،
+                            // وبيفرّق بين «مش في الحزمة» و«موجود وما اتقريش».
+                            val assetPath = java.lang.String.format(java.util.Locale.ROOT, "tafsir/ik_%03d.json", a)
+                            val present = try {
+                                requireContext().assets.open(assetPath).close(); true
+                            } catch (e: Throwable) { false }
+                            android.util.Log.e("TAFSIR_OPEN", "file=" + assetPath + " sura=" + a + " in_package=" + present)
+                            if (!present) {
+                                return@withContext TafsirPages.notInPackage(assetPath) { open(make("tafsir_list")) }
+                            }
                             val text = try {
-                                requireContext().assets.open(java.lang.String.format(java.util.Locale.ROOT, "tafsir/ik_%03d.json", a)).bufferedReader(Charsets.UTF_8).use { it.readText() }
+                                requireContext().assets.open(assetPath).bufferedReader(Charsets.UTF_8).use { it.readText() }
                             } catch (e: Throwable) {
+                                android.util.Log.e("TAFSIR_OPEN", "file=" + assetPath + " open_failed=" + e.javaClass.simpleName)
                                 return@withContext TafsirPages.missing { open(make("tafsir_list")) }
                             }
                             TafsirPages.parse(text)
