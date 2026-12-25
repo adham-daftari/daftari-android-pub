@@ -62,14 +62,14 @@ class Itm625 : Fragment() {
             if (act == null) "مفيش حزمة — الجولة بتظهر بعد أول تبديل"
             else if (pending) "فيه جولة «ما الجديد» مستنية للإصدار " + SB.n(c, d.version.toLong())
             else "الجولة اتشافت للإصدار " + SB.n(c, d.version.toLong()),
-            if (pending) B4.emeraldInk(c) else B4.muted(c)
+            if (pending) B4.accentInk(c) else B4.muted(c)
         )
 
         val s = S.section(c, col, "ما الجديد", "الفرق بين آخر إصدارين", "✦")
         if (act == null) {
             S.empty(c, s, "مفيش إصدار مثبّت. ثبّت حزمة من شاشة «حزم المحتوى المرقّمة».")
         } else {
-            SB.kv(c, s, "الإصدار", SB.n(c, d.version.toLong()), B4.emeraldInk(c))
+            SB.kv(c, s, "الإصدار", SB.n(c, d.version.toLong()), B4.accentInk(c))
             if (d.added.isEmpty() && d.removed.isEmpty()) {
                 S.empty(c, s, "مفيش فرق في البنود — يمكن التغيير في نص البند نفسه.")
             }

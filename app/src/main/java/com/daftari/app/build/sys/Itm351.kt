@@ -36,7 +36,7 @@ class Itm351 : Fragment() {
             val covText = SB.n(c, cov.toLong())
             B4.tableRow(c, s, listOf(loc.name + " (" + loc.code + ")", if (loc.rtl) "RTL" else "LTR", covText, loc.status))
         }
-        SB.kv(c, s, "اللغة الحالية", cur + " — " + SysBLang.dir(c), B4.emeraldInk(c))
+        SB.kv(c, s, "اللغة الحالية", cur + " — " + SysBLang.dir(c), B4.accentInk(c))
         S.note(c, s, "الاتجاه بيتغيّر مع اللغة (العربي والأردي RTL والباقي LTR). الترجمة بتتحسب من جدول المفاتيح، مش من عدد اللغات.")
 
         val pick = S.section(c, col, "اختيار اللغة", "بيتحفظ على الجهاز", "◉")

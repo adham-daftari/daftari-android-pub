@@ -28,7 +28,7 @@ class Sys139 : Fragment() {
         val tries = p.getInt("s139_tries", 0)
 
         val s = S.section(c, col, "وضع الضيف", "قفل الخروج برمز", "◉")
-        S.kv(c, s, "الحالة", if (on) "مفعّل" else "مقفول", bold = true, color = if (on) B4.emeraldInk(c) else B4.muted(c))
+        S.kv(c, s, "الحالة", if (on) "مفعّل" else "مقفول", bold = true, color = if (on) B4.accentInk(c) else B4.muted(c))
         S.kv(c, s, "رمز محفوظ", if (codeHash.isBlank()) "مفيش" else "نعم (بصمة SHA-256)", bold = true)
         S.kv(c, s, "محاولات خروج فاشلة", com.daftari.app.U.digits(tries.toString()), bold = true, color = if (tries >= 5) B4.bad(c) else B4.muted(c))
         // التهدئة محفوظة في الـprefs (s139_lock_until) — فإعادة تشغيل التطبيق مش بترجّع المحاولات.
@@ -102,7 +102,7 @@ class Sys143 : Fragment() {
         val st = S.store(c, "s143"); val all = st.list()
         val s = S.section(c, col, "استقبال المشاركة", "من تطبيقات تانية", "◉")
         S.kv(c, s, "مستلم", com.daftari.app.ArCount.count(all.size.toLong(), "عنصر واحد", "عنصران", "عناصر", "عنصرًا", com.daftari.app.U.arabicMode), bold = true)
-        S.kv(c, s, "الحالة", "المعالجة جاهزة · الاستقبال نفسه محتاج intent-filter", bold = true, color = B4.emeraldInk(c))
+        S.kv(c, s, "الحالة", "المعالجة جاهزة · الاستقبال نفسه محتاج intent-filter", bold = true, color = B4.accentInk(c))
         S.note(c, s, "الشاشة دي بتستقبل النص وتصنّفه وتحفظه. استقبال المشاركة من تطبيق تاني لسه مش متفعّل.")
 
         col.addView(B4.button(c, "جرّب مشاركة (لزق نص)") {
@@ -118,7 +118,7 @@ class Sys143 : Fragment() {
         all.sortedByDescending { it.optString("date") }.forEach { o ->
             B4.hr(c, l, 5, 4)
             val h = B4.hrow(c)
-            h.addView(B4.text(c, o.optString("kind"), 12f, B4.emeraldInk(c), bold = true))
+            h.addView(B4.text(c, o.optString("kind"), 12f, B4.accentInk(c), bold = true))
             h.addView(B4.text(c, o.optString("date"), 10.5f, B4.muted(c)))
             l.addView(h)
             l.addView(B4.text(c, o.optString("text").take(160), 12f, B4.ink(c)))
@@ -164,7 +164,7 @@ class Sys144 : Fragment() {
         val c = requireContext(); col.removeAllViews()
         val st = S.store(c, "s144"); val all = st.list()
         val s = S.section(c, col, "الاستيراد", "CSV أو JSON", "▤")
-        S.kv(c, s, "صفوف مستوردة", com.daftari.app.U.digits(all.size.toString()), bold = true, color = B4.emeraldInk(c))
+        S.kv(c, s, "صفوف مستوردة", com.daftari.app.U.digits(all.size.toString()), bold = true, color = B4.accentInk(c))
         S.kv(c, s, "منها CSV", all.count { it.optString("from") == "csv" }.toString())
         S.kv(c, s, "منها JSON", all.count { it.optString("from") == "json" }.toString())
 

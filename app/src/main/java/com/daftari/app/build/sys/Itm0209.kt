@@ -43,7 +43,7 @@ class Itm0209 : Fragment() {
                 val rad = B4.dp(context, 3).toFloat() + B4.dp(context, 9).toFloat() * grow.toFloat()
                 p.style = Paint.Style.STROKE
                 p.strokeWidth = B4.dp(context, 1).toFloat()
-                p.color = withAlpha(B4.emeraldInk(context), fade)
+                p.color = withAlpha(B4.accentInk(context), fade)
                 val path = Path()
                 path.moveTo(x, y - rad)
                 path.lineTo(x + rad, y)
@@ -85,11 +85,11 @@ class Itm0209 : Fragment() {
 
         val s = S.section(c, col, "الحديقة", "بتنمو بالاستمرار — مش بالسباق", "❀")
         s.addView(Garden(c, streak, wilt))
-        S.kv(c, s, "أيام متصلة", SA.d(c, streak.toString()) + " يوم", bold = true, color = B4.emeraldInk(c))
+        S.kv(c, s, "أيام متصلة", SA.d(c, streak.toString()) + " يوم", bold = true, color = B4.accentInk(c))
         S.kv(c, s, "أيام انقطاع", SA.d(c, wilt.toString()) + " يوم", bold = true,
             color = if (wilt >= 7) B4.muted(c) else B4.ok(c))
         S.kv(c, s, "حالة الحديقة", if (wilt == 0) "مرتوية" else if (wilt < 7) "بتذبل برفق" else "نائمة — ترجع بالرجوع",
-            bold = true, color = if (wilt == 0) B4.ok(c) else B4.emeraldInk(c))
+            bold = true, color = if (wilt == 0) B4.ok(c) else B4.accentInk(c))
 
         val a = S.section(c, col, "اسقي النهارده", "كل عبادة بتسقي", "＋")
         listOf("صلاة", "ذكر", "قراءة", "صيام", "صدقة").forEach { deed ->

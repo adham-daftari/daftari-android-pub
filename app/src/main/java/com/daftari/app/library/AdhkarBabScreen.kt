@@ -125,7 +125,7 @@ class AdhkarBabScreen : Fragment() {
                 text = group.instruction
                 textSize = 12f
                 gravity = Gravity.RIGHT
-                setTextColor(ctx.resources.getColor(R.color.emerald_ink, null))
+                setTextColor(ctx.resources.getColor(R.color.accent_ink, null))
                 setPadding(0, dp(4), 0, dp(2))
             })
         }
@@ -215,14 +215,14 @@ class AdhkarBabScreen : Fragment() {
                 text = e.countNote
                 textSize = 12f
                 gravity = Gravity.RIGHT
-                setTextColor(ctx.resources.getColor(R.color.emerald_ink, null))
+                setTextColor(ctx.resources.getColor(R.color.accent_ink, null))
                 setPadding(0, dp(2), 0, dp(2))
             })
             if (e.instruction.isNotBlank() && group?.instruction.isNullOrBlank()) card.addView(TextView(ctx).apply {
                 text = e.instruction
                 textSize = 12f
                 gravity = Gravity.RIGHT
-                setTextColor(ctx.resources.getColor(R.color.emerald_ink, null))
+                setTextColor(ctx.resources.getColor(R.color.accent_ink, null))
                 setPadding(0, dp(2), 0, dp(2))
             })
             if (e.displayNote.isNotBlank()) card.addView(TextView(ctx).apply {
@@ -241,7 +241,7 @@ class AdhkarBabScreen : Fragment() {
                     card.addView(TextView(ctx).apply {
                         text = txt; textSize = 14f; gravity = Gravity.RIGHT
                         setTypeface(typeface, android.graphics.Typeface.BOLD)
-                        setTextColor(ctx.resources.getColor(R.color.emerald_ink, null))
+                        setTextColor(ctx.resources.getColor(R.color.accent_ink, null))
                         setPadding(0, dp(3), 0, dp(3))
                     })
                     continue
@@ -262,7 +262,7 @@ class AdhkarBabScreen : Fragment() {
                     text = "صيغ أخرى"
                     textSize = 11f
                     gravity = Gravity.RIGHT
-                    setTextColor(ctx.resources.getColor(R.color.emerald_ink, null))
+                    setTextColor(ctx.resources.getColor(R.color.accent_ink, null))
                     setPadding(0, dp(10), 0, dp(2))
                 })
                 for (v in e.variants) {
@@ -294,7 +294,7 @@ class AdhkarBabScreen : Fragment() {
                 card.addView(TextView(ctx).apply {
                     // سند المؤلف: أرقام لاتينية زي كل التطبيق (النص نفسه ما بيتغيّرش).
                     text = com.daftari.app.library.AdhkarSources.latin(e.sanad); textSize = 10f; gravity = Gravity.RIGHT
-                    setTextColor(ctx.resources.getColor(R.color.emerald_ink, null))
+                    setTextColor(ctx.resources.getColor(R.color.accent_ink, null))
                 })
             }
             // سطر المصدر الكامل: الكتاب • الباب • رقم الحديث — بأرقام غربية زي باقي التطبيق.
@@ -329,7 +329,7 @@ class AdhkarBabScreen : Fragment() {
                     // «مصدر الذكر». بقت مكتوبة بكلمتها: «المصدر».
                     srcRow.addView(TextView(ctx).apply {
                         text = "المصدر"; textSize = 10f; gravity = Gravity.CENTER
-                        setTextColor(ctx.resources.getColor(R.color.emerald_ink, null))
+                        setTextColor(ctx.resources.getColor(R.color.accent_ink, null))
                         setPadding(dp(8), 0, 0, 0)
                         setOnClickListener {
                             val msg = refsList.joinToString("\n\n")
@@ -433,7 +433,7 @@ class AdhkarBabScreen : Fragment() {
                             val counter2 = TextView(ctx).apply {
                                 text = com.daftari.app.library.DhikrCount.label(sp.getInt(dck, 0), cap, dKind, digits)
                                 textSize = 12f; gravity = Gravity.RIGHT
-                                setTextColor(ctx.resources.getColor(R.color.emerald_ink, null))
+                                setTextColor(ctx.resources.getColor(R.color.accent_ink, null))
                                 setPadding(0, dp(2), 0, dp(2))
                             }
                             if (prefs.getB("adh_counter", true)) c2.addView(counter2)
@@ -463,7 +463,7 @@ class AdhkarBabScreen : Fragment() {
                     text = com.daftari.app.library.DhikrCount.label(sp.getInt(ck, 0), cap, kind, digits)
                     textSize = 12f
                     gravity = Gravity.RIGHT
-                    setTextColor(ctx.resources.getColor(R.color.emerald_ink, null))
+                    setTextColor(ctx.resources.getColor(R.color.accent_ink, null))
                     setPadding(0, dp(2), 0, dp(2))
                 }
                 // لو الباب مش موجود في قايمة المصدر، مفيش معرّف نكتب بيه: مانكتبش مفتاح
@@ -575,7 +575,7 @@ class AdhkarBabScreen : Fragment() {
                 text = clip.voice
                 textSize = 11f
                 gravity = Gravity.RIGHT
-                setTextColor(ctx.resources.getColor(R.color.emerald_ink, null))
+                setTextColor(ctx.resources.getColor(R.color.accent_ink, null))
                 setPadding(dp(8), 0, 0, 0)
                 layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
             })

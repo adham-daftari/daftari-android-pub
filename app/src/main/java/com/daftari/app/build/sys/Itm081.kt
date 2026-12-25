@@ -68,8 +68,8 @@ class Itm081 : Fragment() {
     private fun reload() {
         val c = requireContext(); col.removeAllViews()
         val avail = SysBDictate.available(c)
-        SB.banner(c, col, if (avail) "محرّك الإملاء موجود على الجهاز" else "مفيش محرّك إملاء على الجهاز", if (avail) B4.ok(c) else B4.emeraldInk(c))
-        if (last.isNotBlank()) SB.banner(c, col, "آخر إملاء: " + last, B4.emeraldInk(c))
+        SB.banner(c, col, if (avail) "محرّك الإملاء موجود على الجهاز" else "مفيش محرّك إملاء على الجهاز", if (avail) B4.ok(c) else B4.accentInk(c))
+        if (last.isNotBlank()) SB.banner(c, col, "آخر إملاء: " + last, B4.accentInk(c))
 
         val s = S.section(c, col, "جرّب", "اكتب أو اتكلم", "🎙")
         val ed = EditText(c).apply {

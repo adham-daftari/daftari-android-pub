@@ -114,7 +114,7 @@ class LibraryCatsScreen : Fragment() {
                 text = c.flag
                 textSize = 10f
                 gravity = Gravity.CENTER
-                setTextColor(ctx.resources.getColor(R.color.emerald_ink, null))
+                setTextColor(ctx.resources.getColor(R.color.accent_ink, null))
                 setPadding(dp(8), dp(2), dp(8), dp(2))
                 background = android.graphics.drawable.GradientDrawable().apply {
                     cornerRadius = dp(8).toFloat()
@@ -231,7 +231,7 @@ class LibraryCatsScreen : Fragment() {
         this.text = text
         textSize = 10f
         setPadding(dp(6), dp(2), dp(6), dp(2))
-        setTextColor(ctx.resources.getColor(R.color.emerald_ink, null))
+        setTextColor(ctx.resources.getColor(R.color.accent_ink, null))
         background = GradientDrawable().apply {
             cornerRadius = dp(8).toFloat()
             setColor(0x00000000)

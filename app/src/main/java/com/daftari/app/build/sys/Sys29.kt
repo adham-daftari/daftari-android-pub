@@ -22,7 +22,7 @@ class Sys29 : Fragment() {
         s.addView(SA.slider(c, "الحشو الداخلي", 4, 24, inner) { v -> SA.setI(c, "s29_inner", v) })
         S.kv(c, s, "المسافة بين العناصر", SA.d(c, gap.toString()) + " dp · " + SA.d(c, (gap * density).toInt().toString()) + " بكسل", bold = true)
         S.kv(c, s, "الحشو الداخلي", SA.d(c, inner.toString()) + " dp · " + SA.d(c, (inner * density).toInt().toString()) + " بكسل", bold = true)
-        S.kv(c, s, "كثافة الشاشة", SA.d(c, String.format(java.util.Locale.US, "%.2f", density)) + "×", bold = true, color = B4.emeraldInk(c))
+        S.kv(c, s, "كثافة الشاشة", SA.d(c, String.format(java.util.Locale.US, "%.2f", density)) + "×", bold = true, color = B4.accentInk(c))
 
         val p = S.section(c, col, "معاينة", "نفس القيم المحفوظة", "◉")
         repeat(3) { n ->

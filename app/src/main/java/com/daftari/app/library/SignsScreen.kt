@@ -114,7 +114,7 @@ class SignsScreen : Fragment() {
             numRow.addView(TextView(ctx).apply {
                 text = AdhkarCounts.digits(sign.order)
                 textSize = 12f
-                setTextColor(ctx.resources.getColor(R.color.emerald_ink, null))
+                setTextColor(ctx.resources.getColor(R.color.accent_ink, null))
                 setPaddingRelative(0, 0, dp(8), 0)
             })
             numRow.addView(View(ctx).apply {
@@ -162,7 +162,7 @@ class SignsScreen : Fragment() {
                     row.addView(TextView(ctx).apply {
                         text = AdhkarCounts.digits(item.position)
                         textSize = 12f
-                        setTextColor(ctx.resources.getColor(R.color.emerald_ink, null))
+                        setTextColor(ctx.resources.getColor(R.color.accent_ink, null))
                         setPaddingRelative(0, 0, dp(8), 0)
                     })
                     row.addView(TextView(ctx).apply {
@@ -189,7 +189,7 @@ class SignsScreen : Fragment() {
                         text = "مختلف فيه"
                         textSize = 11f
                         gravity = Gravity.RIGHT
-                        setTextColor(ctx.resources.getColor(R.color.emerald_ink, null))
+                        setTextColor(ctx.resources.getColor(R.color.accent_ink, null))
                         setPadding(0, dp(10), 0, dp(2))
                     })
                 }
@@ -289,7 +289,7 @@ class SignsScreen : Fragment() {
                 text = Signs.sourceLine(sign)
                 textSize = 10f
                 gravity = Gravity.RIGHT
-                setTextColor(ctx.resources.getColor(R.color.emerald_ink, null))
+                setTextColor(ctx.resources.getColor(R.color.accent_ink, null))
             })
             col.addView(card)
         }

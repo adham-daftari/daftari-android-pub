@@ -135,7 +135,7 @@ class MushafFragment : Fragment() {
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
         val ctx = requireContext(); prefs = Prefs(ctx)
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(resources.getColor(R.color.cream, null)); setPadding(6, 4, 6, 4) }
-        val t = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_18); setTextColor(resources.getColor(R.color.emerald_ink, null)); gravity = Gravity.CENTER
+        val t = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_18); setTextColor(resources.getColor(R.color.accent_ink, null)); gravity = Gravity.CENTER
             try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
         titleTv = t
         // شكل المصلي (قرار المستخدم 11 ديسمبر): هيدر سما فوق شريط الأدوات، والعنوان القديم بيتشال

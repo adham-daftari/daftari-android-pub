@@ -32,7 +32,7 @@ object B4 {
      * يطلب، و١٣٥ شاشة مخلوطة. القيم القديمة اتشالت والـenum اتشال: **كل دالة لون بترجّع توكن
      * التصميم، ومفيش بارامتر لون في أي دالة.** الشاشة اللي عايزة لون مختلف بتاخد التوكن بنفسها.
      *
-     * **اللي مش محوّل وليه (مقيس):** `gold` = `gold_text` نهاري #0F3D2E على الورق ١١٫٣:١ —
+     * **اللي مش محوّل وليه (مقيس):** `accentInk` = `accent_ink` نهاري #0F3D2E على الورق ١١٫٣:١ —
      * أقرب توكن ذهبي #C9A227 بيدي ٢٫١٥:١ و#8D6A18 بيدي ٤٫٤٣:١، يعني التحويل بيوحّش النص.
      * و`line` فاصل مش لون نص، و`ok`/`bad` ألوان حالة، فالتلاتة بيفضلوا زي ما هما.
      */
@@ -45,14 +45,18 @@ object B4 {
     /**
      * ٢٠٢٦/١٢/٢٠ — `gold` كان `#C9A227` وبيتستخدم **لون نص** في ٢٩٢ موضع.
      * على الورق `#FBF6E9` ده تباين ٢٫١٣:١ — أقل من AA بكتير (عيب المراجع البصري).
-     * دلوقتي `gold` = لون النص الآمن (`gold_text`: نهاري #0F3D2E ٨٫٦:١ · ليلي #D9B44A)،
+     * دلوقتي `gold` = لون النص الآمن (`accent_ink`: نهاري #0F3D2E ٨٫٦:١ · ليلي #C9A227)،
      * و`goldFill` = الذهبي الأصلي للحدود والخلفيات والزينة بس.
      */
-    fun goldInk(c: Context) = c.getColor(R.color.emerald_ink)
+    // ٢٥ ديسمبر ٢٠٢٦ — **الاسم بقى يوصف الدور: `accent_ink`.** القيمة `#0F3D2E` (زمردي على
+    // الورق، `#C9A227` على الليل) — نفس القيمة اللي المستخدم وافق عليها، الاسم بس اللي اتصلح.
+    fun accentInk(c: Context) = c.getColor(R.color.accent_ink)
+    /** ذهبي حبر حقيقي على الورق (٤٫٩٢:١). **مش** بديل عن `accentInk` — دول لونين مختلفين. */
+    fun goldInk(c: Context) = c.getColor(R.color.gold_ink)
     /** ٢٥ ديسمبر ٢٠٢٦ — **ذهبي على الكحلي = `GOLD_ON_DARK` (٧٫٧:١).**
-     * `gold()` (= `gold_text` = `#0F3D2E`، زمردي غامق) على الكحلي ١٫٥٤:١ —
+     * `accentInk()` (= `accent_ink` = `#0F3D2E`، زمردي غامق) على الكحلي ١٫٥٤:١ —
      * المقيس في `sharh9` على `Sys102`: «مسجد» و«سورة النساء · الآية ١٠٣».
-     * القاعدة: الورق ⇒ `gold()` · الكحلي ⇒ `goldOnDark()`. */
+     * القاعدة: الورق ⇒ `accentInk()` · الكحلي ⇒ `goldOnDark()`. */
     fun goldOnDark(c: Context) = com.daftari.app.ui.design.DesignTokens.GOLD_ON_DARK
     fun goldFill(c: Context) = c.getColor(R.color.c_c9a227)
     // ٢٣ ديسمبر ٢٠٢٦ — دور الإبراز/التمييز بقى **الزمردي**. الأزرق القديم `#24446E` هو اللون
@@ -420,7 +424,7 @@ class B4Toggle(c: Context, private var on: Boolean) : View(c) {
     override fun onMeasure(w: Int, h: Int) { setMeasuredDimension(B4.dp(context, 46), B4.dp(context, 26)) }
     override fun onDraw(canvas: Canvas) {
         val hh = height.toFloat(); val ww = width.toFloat(); val rad = hh / 2f
-        p.color = if (on) B4.emeraldInk(context) else 0xFFCFCFCF.toInt()
+        p.color = if (on) B4.accentInk(context) else 0xFFCFCFCF.toInt()
         canvas.drawRoundRect(RectF(0f, 0f, ww, hh), rad, rad, p)
         r.color = B4.navy(context)
         canvas.drawCircle(if (on) rad else ww - rad, rad, rad - B4.dp(context, 3), r)

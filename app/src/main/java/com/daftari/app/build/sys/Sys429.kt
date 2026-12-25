@@ -54,7 +54,7 @@ class Sys429 : Fragment() {
         val lvl = startLevel(set.size)
         val s = S.section(c, col, "اختبار المستوى", "علّم اللي تعرفه — ونبدأ من بعده", "◈")
         S.kv(c, s, "حروف تعرفها", S2.n(set.size) + " من " + S2.n(S2.LETTERS.size), bold = true)
-        S.kv(c, s, "تبدأ من المستوى", S2.n(lvl), bold = true, color = B4.emeraldInk(c))
+        S.kv(c, s, "تبدأ من المستوى", S2.n(lvl), bold = true, color = B4.accentInk(c))
         S.kv(c, s, "الإنترنت", "مش مطلوب", bold = true)
         S.note(c, s, "التخطّي بيحترم اللي تعرفه فعلًا. الشهادة بتتحفظ على جهازك — مش شهادة معتمدة من جهة.")
 

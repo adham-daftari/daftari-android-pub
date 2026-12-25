@@ -160,7 +160,7 @@ class Quran24 : Fragment() {
 
         val s = Q.section(c, col, "الخريطة", "معاني الصفحات", "◉")
         Q.kv(c, s, "صفحات فيها مدخلات", com.daftari.app.U.digits(pages.size.toString()) + " من " + com.daftari.app.U.digits("604"), bold = true)
-        Q.kv(c, s, "نسبة التغطية", Q.pct(c, pages.size * 100.0 / 604.0), bold = true, color = B4.emeraldInk(c))
+        Q.kv(c, s, "نسبة التغطية", Q.pct(c, pages.size * 100.0 / 604.0), bold = true, color = B4.accentInk(c))
         Q.kv(c, s, "مدخلات موثّقة", com.daftari.app.U.digits(sourced.toString()), bold = true, color = B4.ok(c))
         Q.kv(c, s, "مدخلات محتاجة مصدر", com.daftari.app.U.digits((all.size - sourced).toString()), bold = true, color = B4.bad(c))
         s.addView(B4.bar(c, pages.size / 604f), LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 8) })

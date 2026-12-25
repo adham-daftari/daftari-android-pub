@@ -225,5 +225,5 @@ object M {
     fun sum(list: List<JSONObject>, key: String): Double = list.sumOf { num(it.optString(key)) }
 
     fun label(c: Context, s: String, color: Int? = null, size: Float = 11f): TextView =
-        B4.text(c, s, size, color ?: B4.emeraldInk(c), bold = true)
+        B4.text(c, s, size, color ?: B4.accentInk(c), bold = true)
 }

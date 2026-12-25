@@ -21,7 +21,7 @@
             android:orientation="vertical" android:gravity="center" android:padding="@dimen/space_18"
             android:layout_marginTop="@dimen/space_10" android:background="@drawable/bg_card" android:elevation="@dimen/space_3">
             <TextView android:id="@+id/tvQiblaAngle" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:textColor="@color/emerald_ink" android:textSize="@dimen/text_44" android:fontFamily="@font/amiri_bold" />
+                android:textColor="@color/accent_ink" android:textSize="@dimen/text_44" android:fontFamily="@font/amiri_bold" />
             <TextView android:id="@+id/tvQiblaDistance" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:textColor="@color/ink" android:textSize="@dimen/text_13" android:paddingTop="@dimen/space_6" />
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"

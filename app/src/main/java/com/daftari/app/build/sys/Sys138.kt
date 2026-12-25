@@ -70,7 +70,7 @@ class Sys138 : Fragment() {
         SysBOpenData.list.forEach { s ->
             val card = S.section(c, col, s.name, s.licence, "©")
             card.addView(B4.text(c, s.terms, 12f, B4.ink(c)))
-            SB.kv(c, card, "الرابط", s.url, B4.emeraldInk(c))
+            SB.kv(c, card, "الرابط", s.url, B4.accentInk(c))
         }
 
         val own = S.section(c, col, "محتوى التطبيق نفسه", "من بيانات الحزمة", "◈")

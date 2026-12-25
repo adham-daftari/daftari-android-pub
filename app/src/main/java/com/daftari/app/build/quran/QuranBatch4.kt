@@ -44,7 +44,7 @@ s.addView(B4.text(c, if (NoCameraMirror.available) "الكاميرا جاهزة.
             setPadding(0, B4.dp(c, 8), 0, B4.dp(c, 8))
         })
 
-        val timer = B4.text(c, "جاهز", 12f, B4.emeraldInk(c), bold = true)
+        val timer = B4.text(c, "جاهز", 12f, B4.accentInk(c), bold = true)
         s.addView(timer)
         val acts = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 8) } }
         B4.addW(acts, B4.button(c, "ابدأ جلسة") {

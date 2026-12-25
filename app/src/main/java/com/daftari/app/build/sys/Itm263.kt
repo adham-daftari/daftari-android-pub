@@ -77,7 +77,7 @@ class Itm263 : Fragment() {
         val color = when (v.label) {
             "مسموح" -> B4.ok(c)
             "ممنوع" -> B4.bad(c)
-            else -> B4.emeraldInk(c)
+            else -> B4.accentInk(c)
         }
         SB.banner(c, col, "حزمة " + (if (pack.isBlank()) "؟" else pack) + " → " + v.label, color)
 
@@ -114,7 +114,7 @@ class Itm263 : Fragment() {
             SB.kv(c, add, "المصدر", o.optString("source", ""))
             SB.kv(c, add, "الرابط", o.optString("url", ""))
             val miss = SysBContentLicence.missing(o)
-            if (miss.isNotEmpty()) add.addView(B4.text(c, "ناقص: " + miss.joinToString(" · "), 11f, B4.emeraldInk(c)))
+            if (miss.isNotEmpty()) add.addView(B4.text(c, "ناقص: " + miss.joinToString(" · "), 11f, B4.accentInk(c)))
             SB.action(c, add, "حذف السجل", false) { SysBContentLicence.remove(c, o.optString("id", "")); reload() }
         }
         B4.footer(c, col, "قاعدة واحدة تحكم كل محتوى داخل")

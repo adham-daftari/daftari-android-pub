@@ -38,12 +38,12 @@ class Sys95 : Fragment() {
 
         val s = S.section(c, col, "ميزانية البطارية", "الاستيقاظ والتكلفة", "◉")
         S.kv(c, s, "الفاصل", "$interval دقيقة", bold = true)
-        S.kv(c, s, "استيقاظات في اليوم", wakeups.toString(), bold = true, color = B4.emeraldInk(c))
+        S.kv(c, s, "استيقاظات في اليوم", wakeups.toString(), bold = true, color = B4.accentInk(c))
         S.kv(c, s, "تكلفة الاستيقاظ الواحد", "$costPerWake% تقديري")
         S.kv(c, s, "تقدير الاستهلاك اليومي", S.fmt(c, "%.2f", daily) + "%", bold = true)
         // اللون كان مربوط بـ`bad` مش بالرقم: أي تقدير، حتى ٠٪، بيطلع أحمر. بقى بعتبة.
         S.kv(c, s, "تقدير أسبوعي", S.fmt(c, "%.1f", weekly) + "%", bold = true,
-            color = if (weekly < 5.0) B4.ok(c) else if (weekly < 15.0) B4.emeraldInk(c) else B4.bad(c))
+            color = if (weekly < 5.0) B4.ok(c) else if (weekly < 15.0) B4.accentInk(c) else B4.bad(c))
         val steps = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 8) } }
         listOf(5, 15, 30, 60).forEach { v ->
             steps.addView(B4.text(c, "$v د", 11f, if (v == interval) B4.fgOn(c, B4.blue(c), B4.cream(c)) else B4.muted(c), bold = true).apply {
@@ -94,7 +94,7 @@ class Sys97 : Fragment() {
         val bg = B4.navy(c)
         val card = B4.cream(c)
         val ink = B4.ink(c)
-        val gold = B4.emeraldInk(c)
+        val gold = B4.accentInk(c)
 
         val s = S.section(c, col, "حزم الواجهة", "لغة بصرية لكل حزمة", "◉")
         S.kv(c, s, "الحزمة الشغالة", com.daftari.app.ui.design.UiPacks.info(cur)?.name ?: cur, bold = true, color = gold)
@@ -107,7 +107,7 @@ class Sys97 : Fragment() {
             s.addView(r)
             if (info.note.isNotBlank()) s.addView(B4.text(c, info.note, 10.5f, B4.muted(c)))
             if (info.id == cur) {
-                s.addView(B4.text(c, "الشغالة دلوقتي", 10.5f, B4.emeraldInk(c), bold = true))
+                s.addView(B4.text(c, "الشغالة دلوقتي", 10.5f, B4.accentInk(c), bold = true))
             } else if (info.status == "available") {
                 s.addView(B4.text(c, "استخدم الحزمة دي", 11f, B4.blue(c), bold = true).apply {
                     isClickable = true
@@ -178,7 +178,7 @@ class Sys104 : Fragment() {
         val s = S.section(c, col, "إصدار «لايت»", "للأجهزة الضعيفة", "◉")
         S.kv(c, s, "الذاكرة", "$ram جيجا", bold = true)
         S.kv(c, s, "أقل إصدار أندرويد", "API $api", bold = true)
-        S.kv(c, s, "الوضع", if (lite) "لايت" else "كامل", bold = true, color = if (lite) B4.emeraldInk(c) else B4.ok(c))
+        S.kv(c, s, "الوضع", if (lite) "لايت" else "كامل", bold = true, color = if (lite) B4.accentInk(c) else B4.ok(c))
         S.kv(c, s, "ميزانية الذاكرة التقديرية", "$budget ميجا", bold = true)
         S.kv(c, s, "ميزات مقفولة", com.daftari.app.U.digits(off.size.toString()), bold = true)
         S.note(c, s, "القاعدة: لايت لو ذاكرة الجهاز ≤ 2 جيجا أو أقل من API 26. ميزانية الذاكرة = الذاكرة ÷ 8. الرقم مقروء من النظام، مفيش إدخال من المستخدم.")

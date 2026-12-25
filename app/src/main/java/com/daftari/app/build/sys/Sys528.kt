@@ -27,7 +27,7 @@ class Sys528 : Fragment() {
         val log = S.store(c, "s528").list()
         val s = S.section(c, col, "حلقة تُغلق بمجموع", "ما في الحلقة ينسى · يبقى المجموع", "◈")
         S.kv(c, s, "الحلقة", if (open) "مفتوحة" else "مقفولة", bold = true,
-            color = if (open) B4.emeraldInk(c) else B4.muted(c))
+            color = if (open) B4.accentInk(c) else B4.muted(c))
         S.kv(c, s, "العدّاد الحالي", if (count == 0) "لا شيء" else S2.n(count), bold = true)
         S.kv(c, s, "المجاميع المحفوظة", S2.n(log.size), bold = true)
         S.note(c, s, "المجاميع بس اللي بتتحفظ. عدّاد الحلقة نفسه بيتمسح عند الإغلاق — ده نص البند.")
@@ -58,7 +58,7 @@ class Sys528 : Fragment() {
         val perm = B4.card(c, col)
         B4.cardHead(c, perm, "أذونات القرب", "شرح قبل أي طلب", "◇")
         S.kv(c, perm, "الحالة", "مش مطلوبة — الحلقة على جهاز واحد", bold = true)
-        S.kv(c, perm, "بين الأجهزة", "مؤجل بقرار المالك", bold = true, color = B4.emeraldInk(c))
+        S.kv(c, perm, "بين الأجهزة", "مؤجل بقرار المالك", bold = true, color = B4.accentInk(c))
         S.note(c, perm, "لو اشتغلت بين الأجهزة بعدين، هتطلب إذن البلوتوث والقرب بشرح، وباختيار صريح منك — مش تلقائي.")
 
         val hist = B4.card(c, col)

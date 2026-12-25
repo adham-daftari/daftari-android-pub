@@ -151,7 +151,7 @@ class B4ZakatLive : Fragment() {
             !reached -> "—"
             !hawl -> "لسه ما وجبتش — الحول ما كملش"
             else -> W.money(c, zakat) + " ج.م"
-        }, 16f, if (reached && hawl) B4.emeraldInk(c) else B4.muted(c), bold = true))
+        }, 16f, if (reached && hawl) B4.accentInk(c) else B4.muted(c), bold = true))
         s.addView(B4.text(c, "الحساب: (نقد + ذهب + فضة + عروض + أسهم + ديون لك − ديون عليك). والزكاة 2.5% بتظهر بعد شرطين مع بعض: الوعاء يبلغ 595 جم فضة × السعر، ويكون المال عدّى عليه حول قمري.", 10.5f, B4.muted(c)).apply { setPadding(0, B4.dp(c, 8), 0, 0) })
         B4.footer(c, col, "حساب فعلي محفوظ على الجهاز — مش فتوى")
     }
@@ -258,7 +258,7 @@ class B4SabhaLive : Fragment() {
             val r = (n % t).toFloat() / t
             if (r == 0f && n > 0) 1f else r
         }
-        ring.addView(B4Ring(c, ringFill, B4.blue(c), B4.emeraldInk(c), 10), android.widget.FrameLayout.LayoutParams(-1, -1))
+        ring.addView(B4Ring(c, ringFill, B4.blue(c), B4.accentInk(c), 10), android.widget.FrameLayout.LayoutParams(-1, -1))
         val inner = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
         inner.addView(B4.text(c, "$n", 64f, B4.ink(c), bold = true).apply { gravity = Gravity.CENTER })
         inner.addView(B4.text(c, "من $t", 14f, B4.muted(c)).apply { gravity = Gravity.CENTER })

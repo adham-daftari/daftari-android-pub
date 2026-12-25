@@ -107,7 +107,7 @@ class Quran042 : Fragment() {
             c, col,
             if (all.isEmpty()) "محتاج مصدر: ملف " + Qa042.CSV + ".csv مش موجود"
             else "صفوف بمصدرها: " + Q2.n(c, all.size),
-            if (all.isEmpty()) B4.emeraldInk(c) else B4.ok(c)
+            if (all.isEmpty()) B4.accentInk(c) else B4.ok(c)
         )
         col.addView(Q2.chipsRow(c, listOf("الأنبياء", "قصص القرآن"), kind) { kind = it; sel = (if (it == 0) Qa042.prophets else Qa042.stories)[0]; reload() })
 
@@ -194,7 +194,7 @@ class Quran049 : Fragment() {
             c, col,
             if (all.isEmpty()) "محتاج مصدر: ملف " + name + ".csv"
             else "مداخل بمصدرها: " + Q2.n(c, all.size) + (if (query.isBlank()) "" else " · ظاهر: " + Q2.n(c, shown.size)),
-            if (all.isEmpty()) B4.emeraldInk(c) else B4.ok(c)
+            if (all.isEmpty()) B4.accentInk(c) else B4.ok(c)
         )
         col.addView(Q2.chipsRow(c, Qa049.files().map { it.second }, tab) { tab = it; reload() })
 
@@ -213,10 +213,10 @@ class Quran049 : Fragment() {
         if (query.isNotBlank()) {
             val hits = Qa049.hits(c, query)
             val h = Q.section(c, col, "مواضعها في المصحف", "عدّ من نص المصحف", "◎")
-            kv9(c, h, "عدد المواضع", Q2.n(c, hits.size), if (hits.isEmpty()) B4.muted(c) else B4.emeraldInk(c))
+            kv9(c, h, "عدد المواضع", Q2.n(c, hits.size), if (hits.isEmpty()) B4.muted(c) else B4.accentInk(c))
             for (t in hits.take(5)) {
                 val card = B4.card(c, h, false)
-                card.addView(B4.text(c, Q2.ref(c, t.first, t.second), 11.5f, B4.emeraldInk(c), bold = true))
+                card.addView(B4.text(c, Q2.ref(c, t.first, t.second), 11.5f, B4.accentInk(c), bold = true))
                 card.addView(B4.text(c, t.third, 14f, B4.ink(c), amiri = true))
             }
             if (hits.isEmpty()) Q.emptyState(c, h, "مفيش موضع بالكلمة دي", "جرّب جذر الكلمة أو جزء منها")
@@ -295,7 +295,7 @@ class Quran074 : Fragment() {
             c, col,
             if (all.isEmpty()) "محتاج مصدر: ملف " + Qa074.CSV + ".csv"
             else "دروس بمصدرها: " + Q2.n(c, all.size) + " · خلصت: " + Q2.n(c, done.size),
-            if (all.isEmpty()) B4.emeraldInk(c) else B4.ok(c)
+            if (all.isEmpty()) B4.accentInk(c) else B4.ok(c)
         )
         col.addView(Q2.chipsRow(c, Qa074.levels, level) { level = it; reload() })
         col.addView(Q2.chipsRow(c, Qa074.subjects, subject) { subject = it; reload() })
@@ -310,7 +310,7 @@ class Quran074 : Fragment() {
             val isDone = done.any { it.optString("id") == id }
             val card = B4.card(c, s, false)
             card.addView(B4.text(c, r.text, 14f, B4.ink(c), amiri = true))
-            card.addView(B4.text(c, "المصدر: " + r.source + (if (r.grade.isNotBlank()) " · " + r.grade else ""), 11f, B4.emeraldInk(c), bold = true))
+            card.addView(B4.text(c, "المصدر: " + r.source + (if (r.grade.isNotBlank()) " · " + r.grade else ""), 11f, B4.accentInk(c), bold = true))
             if (r.note.isNotBlank()) card.addView(B4.text(c, r.note, 11f, B4.muted(c)))
             val row = B4.hrow(c)
             row.addView(B4.pill(c, if (isDone) "خلصته" else "لسه", isDone, true))
@@ -423,7 +423,7 @@ class Quran078 : Fragment() {
             val w = Q.section(c, col, "شاهد: " + sel, "من نص المصحف", "◈")
             if (hit == null) Q.emptyState(c, w, "مفيش شاهد", "الكلمة دي مش ظاهرة في النص المتاح")
             else {
-                kv9(c, w, "الموضع", Q2.ref(c, hit.first, hit.second), B4.emeraldInk(c))
+                kv9(c, w, "الموضع", Q2.ref(c, hit.first, hit.second), B4.accentInk(c))
                 w.addView(B4.text(c, hit.third, 15f, B4.ink(c), amiri = true))
             }
         }
@@ -534,7 +534,7 @@ class Quran082 : Fragment() {
             if (Qa082.ledger(c).isEmpty()) {
                 Q.emptyState(c, s, "مفيش سجل لسه", "كل مرة تفتح الشاشة، يومك بيتسجل")
             } else {
-                kv9(c, s, "المجموع", Q2.n(c, Qa082.sum(list)), B4.emeraldInk(c))
+                kv9(c, s, "المجموع", Q2.n(c, Qa082.sum(list)), B4.accentInk(c))
                 if (range == 0) s.addView(Q2.bars(c, list.map { it.second }, list.map { it.first.takeLast(2) }))
                 else {
                     // للمدى الطويل: مجموع كل عشرة أيام بدل ٣٦٥ عمود مش مقروء.
@@ -641,7 +641,7 @@ class Quran084 : Fragment() {
             val card = B4.card(c, col, true)
             card.addView(B4.text(c, o.optString("t", ""), 14f, B4.ink(c), bold = true))
             val done = o.optInt("d", 0); val total = o.optInt("s", 1)
-            card.addView(B4.text(c, Q2.n(c, done) + " من " + Q2.n(c, total) + " · " + Q2.n(c, pct9(done, total)) + "%", 12f, B4.emeraldInk(c), bold = true))  // counts-ok: «٣ من ١٠ · ٣٠٪» — «من» و«٪» وحدتين واضحتين
+            card.addView(B4.text(c, Q2.n(c, done) + " من " + Q2.n(c, total) + " · " + Q2.n(c, pct9(done, total)) + "%", 12f, B4.accentInk(c), bold = true))  // counts-ok: «٣ من ١٠ · ٣٠٪» — «من» و«٪» وحدتين واضحتين
             card.addView(B4.text(c, "الباقي على سرعتك: " + Q2.n(c, Qa084.daysLeft(o)) + " يوم", 11.5f, B4.muted(c)))
             val row = B4.hrow(c)
             row.addView(B4.button(c, "+ خطوة", true) { Qa084.step(c, o.optString("id", ""), 1); reload() })
@@ -721,7 +721,7 @@ class Quran401 : Fragment() {
             c, col,
             "مراحل: " + Q2.n(c, Qa401.stages.size) + " · خلصت: " + Q2.n(c, done.size) +
                 (if (all.isEmpty()) " · محتاج مصدر" else ""),
-            if (all.isEmpty()) B4.emeraldInk(c) else B4.ok(c)
+            if (all.isEmpty()) B4.accentInk(c) else B4.ok(c)
         )
         val s = Q.section(c, col, "المتون", "بالترتيب · اختر المتن", "▤")
         for ((matn, branch) in Qa401.stages) {
@@ -738,7 +738,7 @@ class Quran401 : Fragment() {
         }.let { col.addView(it) }
 
         val p = Q.section(c, col, "تقدّمك في المسار", "من سجلك", "◷")
-        kv9(c, p, "خلصت", Q2.n(c, done.size) + " من " + Q2.n(c, Qa401.stages.size), B4.emeraldInk(c))
+        kv9(c, p, "خلصت", Q2.n(c, done.size) + " من " + Q2.n(c, Qa401.stages.size), B4.accentInk(c))
         Q.note(c, p, "الترتيب من الأسهل للأصعب زي ما هو مكتوب في المسار. النص والشرح لازم مصدر لكل متن.")
         B4.footer(c, col, "متون متدرجة · نص بمصدر · تقدّم من سجلك")
     }
@@ -823,7 +823,7 @@ class Quran433 : Fragment() {
         kv9(c, s, "محاولات", Q2.n(c, st.optInt("a0", 0)))
         kv9(c, s, "صح", Q2.n(c, st.optInt("c0", 0)), B4.ok(c))
         // ٢٣ ديسمبر ٢٠٢٦ — الدقة محسوبة ومختبرة، مش رقمين خام.
-        kv9(c, s, "الدقة", Qa433Levels.accuracyLabel(st.optInt("c0", 0), st.optInt("a0", 0)), B4.emeraldInk(c))
+        kv9(c, s, "الدقة", Qa433Levels.accuracyLabel(st.optInt("c0", 0), st.optInt("a0", 0)), B4.accentInk(c))
         val pair = Qa433.letters[probe % Qa433.letters.size]
         val ch = pair.first
         val name = pair.second
@@ -867,7 +867,7 @@ class Quran433 : Fragment() {
         s.addView(big)
         val hit = Qa078.firstHit(c, word)
         if (hit != null) {
-            kv9(c, s, "من", Q2.ref(c, hit.first, hit.second), B4.emeraldInk(c))
+            kv9(c, s, "من", Q2.ref(c, hit.first, hit.second), B4.accentInk(c))
             s.addView(B4.text(c, hit.third, 15f, B4.ink(c), amiri = true))
         }
         s.addView(Q2.stars(c, 0) { _ -> Qa433.bump(c, "a1", true); word = ""; reload() })
@@ -885,7 +885,7 @@ class Quran433 : Fragment() {
             Q.emptyState(c, s, "مفيش آية", "لما النص يوصل، الآيات بتظهر لوحدها")
             return
         }
-        kv9(c, s, "السورة", Q2.suraName(sura) + " · آية " + Q2.n(c, pair.first), B4.emeraldInk(c))
+        kv9(c, s, "السورة", Q2.suraName(sura) + " · آية " + Q2.n(c, pair.first), B4.accentInk(c))
         s.addView(B4.text(c, pair.second, 17f, B4.ink(c), amiri = true))
         s.addView(Q2.stars(c, 0) { _ -> Qa433.bump(c, "a2", true); probe++; reload() })
         B4.button(c, "آية تانية", false) { probe++; reload() }.let { s.addView(it) }
@@ -947,7 +947,7 @@ class Quran436 : Fragment() {
 
     private fun reload() {
         val c = requireContext(); col.removeAllViews()
-        if (status.isNotBlank()) banner9(c, col, status, B4.emeraldInk(c))
+        if (status.isNotBlank()) banner9(c, col, status, B4.accentInk(c))
         val rs = reciters(c)
         if (rs.isEmpty()) {
             val s = Q.section(c, col, "القراء", "قايمة القراء مش محمّلة", "♪")
@@ -981,7 +981,7 @@ class Quran436 : Fragment() {
             if (rg == null) Q.note(c, e, "الآيات دي مش في جدول التوقيت.")
             else {
                 val len = (rg.second - rg.first).coerceAtLeast(0)
-                kv9(c, e, "طول المقطع", Q2.t(c, String.format(java.util.Locale.US, "%.1f", len / 1000.0)) + " ثانية", B4.emeraldInk(c))
+                kv9(c, e, "طول المقطع", Q2.t(c, String.format(java.util.Locale.US, "%.1f", len / 1000.0)) + " ثانية", B4.accentInk(c))
                 kv9(c, e, "الصمت بعده", Q2.t(c, String.format(java.util.Locale.US, "%.1f", len / 1000.0)) + " ثانية")
                 // الإعداد جاي من شاشة «ضبط التكرار» — مفيش رقمين بيتخانقوا.
                 val cfg = Qa437.cfg(c)
@@ -1257,7 +1257,7 @@ class Quran441 : Fragment() {
             c, col,
             if (portion.isEmpty()) "محتاج بيانات: نص المصحف مش متاح"
             else "جلسة النهاردة: " + Q2.n(c, portion.size) + " آية" + (if (isDone) " · خلصتها" else ""),
-            if (portion.isEmpty()) B4.emeraldInk(c) else if (isDone) B4.ok(c) else B4.emeraldInk(c)
+            if (portion.isEmpty()) B4.accentInk(c) else if (isDone) B4.ok(c) else B4.accentInk(c)
         )
         val s = Q.section(c, col, "مقطع اليوم", "بترتيب ثابت من المصحف", "◎")
         if (portion.isEmpty()) {
@@ -1265,7 +1265,7 @@ class Quran441 : Fragment() {
         }
         for (p in portion) {
             val card = B4.card(c, s, false)
-            card.addView(B4.text(c, Q2.ref(c, p.first, p.second), 11.5f, B4.emeraldInk(c), bold = true))
+            card.addView(B4.text(c, Q2.ref(c, p.first, p.second), 11.5f, B4.accentInk(c), bold = true))
             card.addView(B4.text(c, p.third, 16f, B4.ink(c), amiri = true))
         }
         if (portion.isNotEmpty()) {
@@ -1284,7 +1284,7 @@ class Quran441 : Fragment() {
         Q.note(c, sz, "الموضع بيتحسب من رقم اليوم × حجم الجلسة على عدد آيات المصحف — ترتيب ثابت، مفيش عشوائية.")
 
         val h = Q.section(c, col, "سجلّك", "من بياناتك", "◷")
-        kv9(c, h, "جلسات خلصتها", Q2.n(c, Qa441.done(c).size), B4.emeraldInk(c))
+        kv9(c, h, "جلسات خلصتها", Q2.n(c, Qa441.done(c).size), B4.accentInk(c))
         kv9(c, h, "سلسلة الأيام", Q2.n(c, Qa441.streak(c)))
         Q.note(c, h, "السجل بيتحفظ على الجهاز بس. مفيش إحصاء بيتضاعف ولا رقم بيتزود من عندي.")
         B4.footer(c, col, "مقطع يومي ثابت · سجل · سلسلة")
@@ -1352,7 +1352,7 @@ class Quran442 : Fragment() {
         if (note.isNotBlank()) banner9(c, col, note, B4.ok(c))
         val p = Qa442.plans[plan]
         col.addView(Q2.chipsRow(c, Qa442.plans.map { it.title }, plan) { plan = it; day = 0; reload() })
-        banner9(c, col, p.title + " · " + Q2.n(c, p.days) + " يوم · " + Q2.suraName(p.sura), B4.emeraldInk(c))
+        banner9(c, col, p.title + " · " + Q2.n(c, p.days) + " يوم · " + Q2.suraName(p.sura), B4.accentInk(c))
 
         val d = Q.section(c, col, "أيام الخطة", "اختر اليوم", "▤")
         for (i in 0 until p.days) {
@@ -1370,7 +1370,7 @@ class Quran442 : Fragment() {
         }
         for (a in ayahs) {
             val card = B4.card(c, s, false)
-            card.addView(B4.text(c, Q2.ref(c, p.sura, a.first), 11f, B4.emeraldInk(c), bold = true))
+            card.addView(B4.text(c, Q2.ref(c, p.sura, a.first), 11f, B4.accentInk(c), bold = true))
             card.addView(B4.text(c, a.second, 15.5f, B4.ink(c), amiri = true))
         }
         val saved = Qa442.noteOf(c, p.title, day)
@@ -1448,7 +1448,7 @@ class Quran444 : Fragment() {
                 1 -> "وضع الرموز — رمز فوق كل حكم بدل اللون"
                 else -> "وضع أحادي — بلا ألوان، الحكم بالرمز والاسم"
             },
-            B4.emeraldInk(c)
+            B4.accentInk(c)
         )
         val ayah = try { TajweedStore.sura(c, 1).firstOrNull() } catch (e: Throwable) { null }
         val s = Q.section(c, col, "معاينة", "من أول المصحف", "◈")
@@ -1569,7 +1569,7 @@ class Quran115 : Fragment() {
 
     private fun reload() {
         val c = requireContext(); col.removeAllViews()
-        if (status.isNotBlank()) banner9(c, col, status, B4.emeraldInk(c))
+        if (status.isNotBlank()) banner9(c, col, status, B4.accentInk(c))
         banner9(c, col, "بث فقط · مفيش تحميل · مفيش تخزين على الجهاز", B4.ok(c))
         val hosts = Qa115.hosts(c)
         val s = Q.section(c, col, "المصادر", "كل مصدر بشروطه", "☁")
@@ -1584,7 +1584,7 @@ class Quran115 : Fragment() {
 
         val st = Qa115.state(c, host)
         val card = Q.section(c, col, host, "حالة شروط المصدر", "⚖")
-        kv9(c, card, "الشروط", if (st.isBlank()) "مش مسجّلة" else st, if (st == Qa115.ALLOW) B4.ok(c) else B4.emeraldInk(c))
+        kv9(c, card, "الشروط", if (st.isBlank()) "مش مسجّلة" else st, if (st == Qa115.ALLOW) B4.ok(c) else B4.accentInk(c))
         kv9(c, card, "رابط الشروط", Qa115.terms(c, host)?.optString("u").orEmpty().ifBlank { "—" })
         kv9(c, card, "آخر مراجعة", Qa115.terms(c, host)?.optString("d").orEmpty().ifBlank { "—" })
         B4.button(c, "سجّل شروط المصدر", false) {
@@ -1607,7 +1607,7 @@ class Quran115 : Fragment() {
             p.addView(Q2.chipsRow(c, list.take(10).map { it.name }, rIdx.coerceIn(0, (list.size - 1).coerceAtLeast(0))) { rIdx = it; reload() })
             kv9(c, p, "القارئ", r.label)
             kv9(c, p, "الرواية", r.rewaya)
-            kv9(c, p, "رابط المصدر", host, B4.emeraldInk(c))
+            kv9(c, p, "رابط المصدر", host, B4.accentInk(c))
             if (!Qa115.allows(c, host)) {
                 Q.note(c, p, "المصدر ده ما بيتشغّلش: شروطه مش مسجّلة أو البث ممنوع. سجّل شروطه الأول — القاعدة مش شكليات.")
             } else {
@@ -1748,7 +1748,7 @@ class Quran435 : Fragment() {
 
     private fun reload() {
         val c = requireContext(); col.removeAllViews()
-        if (status.isNotBlank()) banner9(c, col, status, B4.emeraldInk(c))
+        if (status.isNotBlank()) banner9(c, col, status, B4.accentInk(c))
         val mic = Qa435.hasMic(c)
         banner9(c, col, if (mic) "الميكروفون مسموح" else "وضع الصدى محتاج الميكروفون", if (mic) B4.ok(c) else B4.bad(c))
 

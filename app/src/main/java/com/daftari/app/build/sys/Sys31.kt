@@ -69,7 +69,7 @@ class Sys31 : Fragment() {
 
         val s = S.section(c, col, "درجة الحركة", "أربع درجات، والاختيار محفوظ على الجهاز", "◉")
         s.addView(S.seg(c, listOf("بلا حركة", "هادئ", "عادي", "حيوي"), d) { SysBMotion.setDegree(c, it); reload() })
-        SB.kv(c, s, "الدرجة", SysBMotion.label(c) + " — " + SB.n(c, d.toLong()) + " من " + SB.n(c, 3L), B4.emeraldInk(c))
+        SB.kv(c, s, "الدرجة", SysBMotion.label(c) + " — " + SB.n(c, d.toLong()) + " من " + SB.n(c, 3L), B4.accentInk(c))
         SB.kv(c, s, "معامل المدة", SB.f(c, "×%.1f", SysBMotion.factor(c)))
         SB.kv(c, s, "المدد دلوقتي", if (still) "فورية (صفر)" else "بتتعدّل بالمعامل", if (still) B4.ok(c) else B4.ink(c))
 

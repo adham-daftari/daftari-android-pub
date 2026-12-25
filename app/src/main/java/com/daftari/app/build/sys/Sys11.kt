@@ -45,7 +45,7 @@ object SysBDoorDesign {
 
     fun of(id: String): Door? = map.firstOrNull { it.id == id }
 
-    fun accent(c: Context, id: String): Int = of(id)?.accent ?: B4.emeraldInk(c)
+    fun accent(c: Context, id: String): Int = of(id)?.accent ?: B4.accentInk(c)
 
     /** الهوية الواحدة — اللي ما بيتغيّرش بين الأبواب. */
     val unity: List<String> = listOf(
@@ -72,7 +72,7 @@ class Sys11 : Fragment() {
         val c = requireContext(); col.removeAllViews()
         val cov = SysBDoorDesign.count(c)
         val line = "التصميم مغطّي " + SB.n(c, cov.first.toLong()) + " من " + SB.n(c, cov.second.toLong()) + " باب"
-        SB.banner(c, col, line, if (cov.first == cov.second) B4.ok(c) else B4.emeraldInk(c))
+        SB.banner(c, col, line, if (cov.first == cov.second) B4.ok(c) else B4.accentInk(c))
 
         val s = S.section(c, col, "لكل باب تصميمه", "لون · نمط · محرف · الفرق", "◈")
         for (d in SysBDoorDesign.map) {

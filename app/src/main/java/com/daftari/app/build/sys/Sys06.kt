@@ -335,7 +335,7 @@ class Sys06 : Fragment() {
         thick.layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 8) }
         s.addView(thick)
         SB.kv(c, s, "عدد الأيقونات", SB.n(c, SysBIcons.ids.size.toLong()))
-        SB.kv(c, s, "المقاس الحالي", SB.n(c, px.toLong()) + " dp", B4.emeraldInk(c))
+        SB.kv(c, s, "المقاس الحالي", SB.n(c, px.toLong()) + " dp", B4.accentInk(c))
         SB.kv(c, s, "السماكة", SB.n(c, stroke.toLong()) + " dp")
 
         val doors = SysBIcons.ids.filter { SysBIcons.group(it) == "أبواب" }

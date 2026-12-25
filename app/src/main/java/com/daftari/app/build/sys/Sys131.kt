@@ -37,7 +37,7 @@ class Sys131 : Fragment() {
         val s = S.section(c, col, "المحاذاة", "العنوان على عرض محدّد", "◧")
         SB.kv(c, s, "العرض المستهدف", SB.f(c, "%.0f px", target))
         SB.kv(c, s, "قبل", SB.f(c, "%.0f px", before))
-        SB.kv(c, s, "بعد", SB.f(c, "%.0f px", after), B4.emeraldInk(c))
+        SB.kv(c, s, "بعد", SB.f(c, "%.0f px", after), B4.accentInk(c))
         SB.kv(c, s, "الفرق", SB.f(c, "%.0f px", after - before))
         SB.kv(c, s, "فيه كشيدة؟", if (com.daftari.app.ui.design.Kashida.hasKashida(justified)) "أيوه" else "لأ", B4.ok(c))
 
@@ -65,7 +65,7 @@ class Sys131 : Fragment() {
         val tv2 = B4.text(c, shadda, 22f, B4.ink(c), bold = true)
         val extra = com.daftari.app.ui.design.Typography.titleExtraSpacingSp(22f)
         SB.kv(c, sh, "عرض النص المشكّل", SB.f(c, "%.0f px", tv2.paint.measureText(shadda)))
-        SB.kv(c, sh, "مسافة إضافية تحت السطر", SB.f(c, "%.1f sp", extra), B4.emeraldInk(c))
+        SB.kv(c, sh, "مسافة إضافية تحت السطر", SB.f(c, "%.1f sp", extra), B4.accentInk(c))
         val shBox = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL
             background = B4.rounded(c, B4.cream(c), 12)

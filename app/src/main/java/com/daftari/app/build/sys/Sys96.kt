@@ -55,8 +55,8 @@ class Sys96 : Fragment() {
 
         val r = S.section(c, col, "البناء القابل للتكرار", "الحالة بصراحة", "⟳")
         SB.kv(c, r, "الحالة", "غير متحقق", B4.bad(c))
-        SB.kv(c, r, "بصمة الشجرة", "بتتطبع قبل كل بناء (tree_sha256)", B4.emeraldInk(c))
-        SB.kv(c, r, "كاش الاعتماديات", "--offline على كاش موجود = مش نسخة موثّقة", B4.emeraldInk(c))
+        SB.kv(c, r, "بصمة الشجرة", "بتتطبع قبل كل بناء (tree_sha256)", B4.accentInk(c))
+        SB.kv(c, r, "كاش الاعتماديات", "--offline على كاش موجود = مش نسخة موثّقة", B4.accentInk(c))
         S.note(c, r, "«قابل للتكرار» يعني نفس الشجرة + نفس الأدوات = نفس الـAPK بالبايت. اللي متحقق: بصمة الشجرة قبل البناء، والنسخ المثبتة في gradle. اللي ناقص: بصمة للكاش والـSDK نفسه، ومقارنة APK من جهازين.")
         S.note(c, r, "مفيش ادعاء إنه متحقق. الشاشة دي بتسجّل الفرق بين «بنبني» و«بنبني بنفس الناتج».")
 
@@ -67,7 +67,7 @@ class Sys96 : Fragment() {
             t.addView(B4.text(c, "الأثر: " + tr.second, 11f, B4.muted(c)))
             val bad = tr.third.startsWith("غير")
             t.addView(B4.pill(c, if (bad) "غير محقّق" else "جزئي", bad))
-            t.addView(B4.text(c, tr.third, 11f, if (bad) B4.bad(c) else B4.emeraldInk(c)).apply { setPadding(0, B4.dp(c, 2), 0, 0) })
+            t.addView(B4.text(c, tr.third, 11f, if (bad) B4.bad(c) else B4.accentInk(c)).apply { setPadding(0, B4.dp(c, 2), 0, 0) })
         }
         B4.footer(c, col, "SBOM · بناء قابل للتكرار · نموذج تهديد")
     }

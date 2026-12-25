@@ -32,8 +32,8 @@ class Quran46Stat : Fragment() {
 
         val s = S.section(c, col, "أرقام المصحف", "محسوبة من القاعدة", "▤")
         S.kv(c, s, "السور", SA.d(c, "114"), bold = true)
-        S.kv(c, s, "الآيات", SA.d(c, ayat.size.toString()), bold = true, color = B4.emeraldInk(c))
-        S.kv(c, s, "الكلمات", SA.d(c, words.toString()), bold = true, color = B4.emeraldInk(c))
+        S.kv(c, s, "الآيات", SA.d(c, ayat.size.toString()), bold = true, color = B4.accentInk(c))
+        S.kv(c, s, "الكلمات", SA.d(c, words.toString()), bold = true, color = B4.accentInk(c))
         S.kv(c, s, "الحروف (بلا تشكيل)", SA.d(c, letters.toString()), bold = true)
         S.kv(c, s, "متوسط الكلمات في الآية", S.fmt(c, "%.1f", if (ayat.isEmpty()) 0.0 else words.toDouble() / ayat.size), bold = true)
         S.kv(c, s, "متوسط الحروف في الكلمة", S.fmt(c, "%.2f", if (words == 0) 0.0 else letters.toDouble() / words), bold = true)

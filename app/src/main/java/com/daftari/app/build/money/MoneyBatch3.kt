@@ -236,7 +236,7 @@ class Money27 : Fragment() {
             }
             list.addView(sub)
             val actions = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 4) } }
-            B4.addW(actions, B4.text(c, "سجّل دفعة", 11.5f, B4.emeraldInk(c), bold = true).apply {
+            B4.addW(actions, B4.text(c, "سجّل دفعة", 11.5f, B4.accentInk(c), bold = true).apply {
                 background = B4.rounded(c, B4.soft(c), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5))
                 isClickable = true
                 setOnClickListener {

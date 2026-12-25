@@ -65,7 +65,7 @@ class Itm73 : Fragment() {
         val noSource = all.count { !SysBLearn.hasSource(it) }
 
         val line = SB.n(c, done.toLong()) + " درس خلص من " + SB.n(c, all.size.toLong()) + " · " + SB.n(c, noSource.toLong()) + " بلا مصدر"
-        SB.banner(c, col, line, if (noSource > 0) B4.emeraldInk(c) else B4.ok(c))
+        SB.banner(c, col, line, if (noSource > 0) B4.accentInk(c) else B4.ok(c))
 
         val s = S.section(c, col, "المسار", "كل موضوع وتقدّمه", "▦")
         SysBLearn.topics.forEach { t ->

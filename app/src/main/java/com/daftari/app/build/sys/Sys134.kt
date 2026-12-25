@@ -43,7 +43,7 @@ class Sys134 : Fragment() {
 
         val s = S.section(c, col, "قياس الشاشة", "من النافذة الحالية", "▭")
         S.kv(c, s, "بالبكسل", SA.d(c, b.width().toString()) + " × " + SA.d(c, b.height().toString()), bold = true)
-        S.kv(c, s, "بالـdp", SA.d(c, wDp.toString()) + " × " + SA.d(c, hDp.toString()), bold = true, color = B4.emeraldInk(c))
+        S.kv(c, s, "بالـdp", SA.d(c, wDp.toString()) + " × " + SA.d(c, hDp.toString()), bold = true, color = B4.accentInk(c))
         S.kv(c, s, "أصغر عرض", SA.d(c, sw.toString()) + " dp")
         S.kv(c, s, "نسبة العرض للارتفاع", SA.d(c, String.format(java.util.Locale.US, "%.2f", wDp.toDouble() / hDp.coerceAtLeast(1))), bold = true)
         val wide = wDp >= 600

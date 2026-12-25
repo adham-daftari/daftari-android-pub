@@ -33,7 +33,7 @@ class B4Adhkar : Fragment() {
         })
         box.addView(B4.text(c, "تأكد من تشغيل الواي فاي أو بيانات الموبايل", 10.5f, B4.muted(c)).apply { gravity = Gravity.CENTER; setPadding(0, B4.dp(c, 10), 0, 0) })
         col.addView(box)
-        col.addView(B4.text(c, "يعمل بلا إنترنت", 12f, B4.emeraldInk(c), bold = true).apply { gravity = Gravity.START; setPadding(0, B4.dp(c, 14), 0, 0) })
+        col.addView(B4.text(c, "يعمل بلا إنترنت", 12f, B4.accentInk(c), bold = true).apply { gravity = Gravity.START; setPadding(0, B4.dp(c, 14), 0, 0) })
         val card = B4.card(c, col)
         B4.row(c, card, "السبحة", "العدّ محفوظ على الجهاز", B4.circle(c, "◌", 40))
         B4.hr(c, card)

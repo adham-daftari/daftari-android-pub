@@ -76,6 +76,9 @@ run "check_credits (warn)"        python3 tools/verify/check_credits.py --warn-o
 run "check_symbols (changed)"      python3 tools/verify/check_symbols.py --changed
 run "bidi_ratio (تحذير)"           python3 tools/verify/bidi_ratio.py app/src/main/java
 run "check_color_names"            python3 tools/verify/check_color_names.py
+# ٢٥ ديسمبر ٢٠٢٦ — **الاسم اللي بيتنادى ومش موجود.** إعادة تسمية توكن خلّت ٢٨٤ استدعاء
+# لـ`B4.accentInk(` من غير دالة، والحراس كلها طلعت خضرا لأنها بتقيس أنماط نص مش أسماء.
+run "check_names_resolve"          python3 tools/verify/check_names_resolve.py
 if [ -f tools/verify/screens_reachability.py ]; then
   run "screens_reachability"      python3 tools/verify/screens_reachability.py
 else

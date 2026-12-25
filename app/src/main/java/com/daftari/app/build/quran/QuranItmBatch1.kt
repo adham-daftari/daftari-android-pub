@@ -78,7 +78,7 @@ class Quran446 : Fragment() {
         val c = requireContext(); col.removeAllViews()
         if (note.isNotBlank()) banner(c, col, note, B4.ok(c))
         val on = Qa446.gesturesOn(c)
-        banner(c, col, if (on) "التنقل بالإيماءات: مفعّل" else "التنقل بالإيماءات: مقفول", B4.emeraldInk(c))
+        banner(c, col, if (on) "التنقل بالإيماءات: مفعّل" else "التنقل بالإيماءات: مقفول", B4.accentInk(c))
 
         val s = Q.section(c, col, "وصف الأزرار", "كل وصف وسببه", "◎")
         B4.tableHead(c, s, listOf("العنصر", "الوصف"))
@@ -87,7 +87,7 @@ class Quran446 : Fragment() {
         val a = Q.section(c, col, "تسمية الآية", "الرقم بالعربي جوّه الوصف", "❖")
         val label = Qa446.ayahLabel(c, "الطلاق", 2, "وَمَن يَتَّقِ اللَّهَ يَجْعَل لَّهُ مَخْرَجًا")
         a.addView(B4.text(c, label, 12.5f, B4.ink(c)))
-        SB_kv(c, a, "وصف الزر التالي", "الآية اللي بعدها — آية 3", B4.emeraldInk(c))
+        SB_kv(c, a, "وصف الزر التالي", "الآية اللي بعدها — آية 3", B4.accentInk(c))
 
         val g = Q.section(c, col, "الإيماغات", "يمين = السابق · شمال = التالي", "⇄")
         val row = B4.hrow(c)
@@ -138,7 +138,7 @@ object Qa449 {
         "green" -> B4.ok(c)
         "blue" -> B4.blue(c)
         "rose" -> B4.bad(c)
-        else -> B4.emeraldInk(c)
+        else -> B4.accentInk(c)
     }
 
     fun add(c: Context, sura: String, aya: Int, text: String, color: String, note: String, tags: List<String>): JSONObject {
@@ -194,7 +194,7 @@ class Quran449 : Fragment() {
         val c = requireContext(); col.removeAllViews()
         if (note.isNotBlank()) banner(c, col, note, B4.ok(c))
         val all = Qa449.list(c)
-        banner(c, col, "تظليلات: " + all.size + " · بطاقات: " + Qa449.cards(c).size + " · مجموعات: " + Qa449.sets(c).size, B4.emeraldInk(c))
+        banner(c, col, "تظليلات: " + all.size + " · بطاقات: " + Qa449.cards(c).size + " · مجموعات: " + Qa449.sets(c).size, B4.accentInk(c))
 
         val s = Q.section(c, col, "الألوان الأربعة", "كل لون ومعناه", "◈")
         val byColor = Qa449.byColor(c)
@@ -315,7 +315,7 @@ class Quran456 : Fragment() {
         val c = requireContext(); col.removeAllViews()
         if (note.isNotBlank()) banner(c, col, note, B4.ok(c))
         val all = Qa456.list(c)
-        banner(c, col, "كلمات محفوظة: " + all.size, B4.emeraldInk(c))
+        banner(c, col, "كلمات محفوظة: " + all.size, B4.accentInk(c))
 
         val s = Q.section(c, col, "كلمة جديدة", "النقر على أي كلمة بيحفظها", "✎")
         B4.button(c, "أضف كلمة", true) {
@@ -420,7 +420,7 @@ class Quran466 : Fragment() {
         if (note.isNotBlank()) banner(c, col, note, B4.ok(c))
         val ws = Qa466.words(c)
         val line = "كلمات متاحة: " + ws.size + (if (ws.isEmpty()) " — المحرك جاهز والمحتوى محتاج مصدر" else "")
-        banner(c, col, line, if (ws.isEmpty()) B4.emeraldInk(c) else B4.ok(c))
+        banner(c, col, line, if (ws.isEmpty()) B4.accentInk(c) else B4.ok(c))
 
         val s = Q.section(c, col, "المفردات", "بمصدرها", "▤")
         B4.button(c, "أضف كلمة", true) {
@@ -435,7 +435,7 @@ class Quran466 : Fragment() {
         if (ws.isEmpty()) Q.emptyState(c, s, "مفيش كلمات — القوائم محتاجة مصدر موثّق", "أضف كلمة ومصدرها؛ اللي بلا مصدر بيظهر معلَّم «بلا مصدر»")
         for (o in Q.store(c, Qa466.WORDS).list().take(20)) {
             val src = o.optString("src", "")
-            SB_kv(c, s, o.optString("w", ""), if (src.isBlank()) "بلا مصدر" else src, if (src.isBlank()) B4.bad(c) else B4.emeraldInk(c))
+            SB_kv(c, s, o.optString("w", ""), if (src.isBlank()) "بلا مصدر" else src, if (src.isBlank()) B4.bad(c) else B4.accentInk(c))
         }
 
         val g = Q.section(c, col, "الكلمة المخفية", "شبكة بحث", "▦")

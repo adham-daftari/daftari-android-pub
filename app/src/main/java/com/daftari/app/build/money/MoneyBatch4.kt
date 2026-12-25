@@ -44,7 +44,7 @@ class Money28 : Fragment() {
             list.addView(B4.text(c, o.optString("desc") + " · من $days يوم" + (if (done) " · مسلَّمة" else ""), 11f,
                 if (done) B4.ok(c) else B4.muted(c)))
             val acts = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 4) } }
-            B4.addW(acts, B4.text(c, if (done) "رجّعها للمفتوح" else "تم التسليم", 11.5f, B4.emeraldInk(c), bold = true).apply {
+            B4.addW(acts, B4.text(c, if (done) "رجّعها للمفتوح" else "تم التسليم", 11.5f, B4.accentInk(c), bold = true).apply {
                 background = B4.rounded(c, B4.soft(c), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5)); isClickable = true
                 setOnClickListener { st.update(o.optString("id")) { it.put("done", !done) }; reload() }
             }, 1f, 0)
@@ -168,7 +168,7 @@ class Money30 : Fragment() {
                 (if (days < 0) "فات " + com.daftari.app.ArCount.count(-days, "يوم", "يومين", "أيام", "يومًا") else "باقي " + com.daftari.app.ArCount.count(days, "يوم", "يومين", "أيام", "يومًا")), 11f,
                 if (days <= 7) B4.bad(c) else B4.muted(c)))
             val acts = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 4) } }
-            B4.addW(acts, B4.text(c, "جدّد", 11.5f, B4.emeraldInk(c), bold = true).apply {
+            B4.addW(acts, B4.text(c, "جدّد", 11.5f, B4.accentInk(c), bold = true).apply {
                 background = B4.rounded(c, B4.soft(c), 10); setPadding(B4.dp(c, 10), B4.dp(c, 5), B4.dp(c, 10), B4.dp(c, 5)); isClickable = true
                 setOnClickListener {
                     try {
@@ -219,7 +219,7 @@ class Money09 : Fragment() {
             B4.hr(c, card, 5, 4)
             val r = B4.hrow(c).apply { setPadding(0, B4.dp(c, 8), 0, B4.dp(c, 8)); isClickable = true }
             r.addView(B4.text(c, "${n + 1}. $title", 14f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
-            r.addView(B4.text(c, "محتاج مصدر", 10.5f, B4.emeraldInk(c), bold = true).apply {
+            r.addView(B4.text(c, "محتاج مصدر", 10.5f, B4.accentInk(c), bold = true).apply {
                 background = B4.rounded(c, B4.soft(c), 10); setPadding(B4.dp(c, 8), B4.dp(c, 4), B4.dp(c, 8), B4.dp(c, 4))
             })
             r.setOnClickListener {

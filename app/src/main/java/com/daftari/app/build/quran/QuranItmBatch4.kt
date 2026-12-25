@@ -92,7 +92,7 @@ class Quran531 : Fragment() {
         banner4(
             c, col,
             if (rows.isEmpty()) "محتاج بيانات: جدول برايل مش محمّل" else "صفوف: " + rows.size + (if (ok) " · كلها بمصدر ورخصة" else " · ناقصة مصدر/رخصة"),
-            if (ok) B4.ok(c) else B4.emeraldInk(c)
+            if (ok) B4.ok(c) else B4.accentInk(c)
         )
 
         if (rows.isEmpty()) {
@@ -207,7 +207,7 @@ class Quran532 : Fragment() {
             card.setOnClickListener { spoken = desc; reload() }
         }
         if (spoken.isNotBlank()) {
-            banner4(c, col, "اتقرا: " + spoken, B4.emeraldInk(c))
+            banner4(c, col, "اتقرا: " + spoken, B4.accentInk(c))
         }
 
         val row = B4.hrow(c)

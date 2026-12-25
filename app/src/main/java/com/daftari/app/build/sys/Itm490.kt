@@ -94,7 +94,7 @@ class Itm490 : Fragment() {
         if (note.isNotBlank()) SB.banner(c, col, note, B4.ok(c))
 
         val line = "مستحق: " + SB.n(c, n[0].toLong()) + " · ضعيف: " + SB.n(c, n[1].toLong()) + " · متقن: " + SB.n(c, n[2].toLong())
-        SB.banner(c, col, line, if (n[1] == 0) B4.ok(c) else B4.emeraldInk(c))
+        SB.banner(c, col, line, if (n[1] == 0) B4.ok(c) else B4.accentInk(c))
 
         val s = S.section(c, col, "إضافة موضع", "سورة:آية", "＋")
         SB.action(c, s, "أضف موضع", true) {
@@ -138,7 +138,7 @@ class Itm490 : Fragment() {
         all.forEach { o ->
             val lvl = SysBHifz.levelNames[o.optInt("level", 0).coerceIn(0, 4)]
             val isDue = o.optLong("due", 0L) <= now
-            SB.kv(c, l, o.optString("sura", "") + " : " + SB.n(c, o.optInt("aya", 0).toLong()), lvl + " · " + (if (isDue) "مستحق" else "بعد " + SB.n(c, ((o.optLong("due", 0L) - now) / 86400000L).toLong()) + " يوم"), if (isDue) B4.emeraldInk(c) else B4.muted(c))  // counts-ok: مستوى ثم حالة — الرقم لوحده والكلمة في النص اللي بعده
+            SB.kv(c, l, o.optString("sura", "") + " : " + SB.n(c, o.optInt("aya", 0).toLong()), lvl + " · " + (if (isDue) "مستحق" else "بعد " + SB.n(c, ((o.optLong("due", 0L) - now) / 86400000L).toLong()) + " يوم"), if (isDue) B4.accentInk(c) else B4.muted(c))  // counts-ok: مستوى ثم حالة — الرقم لوحده والكلمة في النص اللي بعده
             SB.action(c, l, "حذف", false) { SysBHifz.remove(c, o.optString("id", "")); reload() }
         }
 

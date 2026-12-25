@@ -114,7 +114,7 @@ class Itm465 : Fragment() {
         }
         o.addView(orow)
         SB.kv(c, o, "الجاي", SB.n(c, nextInOrder.toLong()))
-        SB.kv(c, o, "أخطاء", SB.n(c, orderErrors.toLong()), if (orderErrors == 0) B4.ok(c) else B4.emeraldInk(c))
+        SB.kv(c, o, "أخطاء", SB.n(c, orderErrors.toLong()), if (orderErrors == 0) B4.ok(c) else B4.accentInk(c))
         SB.action(c, o, "خلط من جديد", false) { newOrder(); reload() }
 
         val r = S.section(c, col, "القواعد", "الحاجات اللي مش في اللعبة", "⚑")

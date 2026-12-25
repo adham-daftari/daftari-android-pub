@@ -102,7 +102,7 @@ class Itm467 : Fragment() {
                 reload()
             }
         })
-        SB.kv(c, v, "حالة الملف", if (ready) "فيه ملف مرخّص" else "مفيش ملف مرخّص — الصمت", if (ready) B4.ok(c) else B4.emeraldInk(c))
+        SB.kv(c, v, "حالة الملف", if (ready) "فيه ملف مرخّص" else "مفيش ملف مرخّص — الصمت", if (ready) B4.ok(c) else B4.accentInk(c))
         S.note(c, v, "مفيش موسيقى في الألعاب أصلًا. أي صوت تنبيه بيمر من بوابة الترخيص (SysBAudio) قبل ما يتشغّل.")
 
         val r = S.section(c, col, "نتايجك", "خاصة بيك — بلا ترتيب عام", "▦")

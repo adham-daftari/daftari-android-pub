@@ -83,7 +83,7 @@ class Itm0188 : Fragment() {
         val startH = hhmm(maghrib.time); val endH = hhmm(fajr.time); val thirdH = hhmm(lastThird)
         S.kv(c, s, "المغرب", SA.d(c, startH), bold = true)
         S.kv(c, s, "الفجر", SA.d(c, endH), bold = true)
-        S.kv(c, s, "بداية الثلث الأخير", SA.d(c, thirdH), bold = true, color = B4.emeraldInk(c))
+        S.kv(c, s, "بداية الثلث الأخير", SA.d(c, thirdH), bold = true, color = B4.accentInk(c))
         S.kv(c, s, "طول الليل", S.fmt(c, "%.1f", nightMs / 3600_000.0) + " ساعة", bold = true)
 
         val now = java.util.Calendar.getInstance()

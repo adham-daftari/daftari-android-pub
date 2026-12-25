@@ -84,7 +84,7 @@ class Itm111 : Fragment() {
 
         val a = S.section(c, col, "مجلد الصوت", "الملفات اللي أنت بتحطها", "♪")
         val files = try { SysBDocs.audioDir(c).listFiles()?.map { it.name }?.sorted() ?: emptyList() } catch (e: Throwable) { emptyList() }
-        SB.kv(c, a, "المسار", "files/sysb/audio", B4.emeraldInk(c))
+        SB.kv(c, a, "المسار", "files/sysb/audio", B4.accentInk(c))
         SB.kv(c, a, "عدد الملفات", SB.n(c, files.size.toLong()))
         if (files.isEmpty()) S.empty(c, a, "المجلد فاضي — حط ملفاتك هنا وهيظهر لك في شاشة مدير الصوتيات.")
         else files.take(10).forEach { n -> SB.kv(c, a, n, "") }

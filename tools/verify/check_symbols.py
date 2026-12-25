@@ -100,12 +100,33 @@ def index_tree(src_root=SRC):
     return idx
 
 
+IMPORT = re.compile(r'^\s*import\s+([a-zA-Z_][\w.]*)\.([A-Z][A-Za-z0-9_]*)\s*$', re.M)
+
+
+def foreign_names(raw):
+    """أسماء مستوردة من برّه المشروع — `Layout` بعد `import android.text.Layout`.
+
+    ٢٥ ديسمبر ٢٠٢٦ — **`Layout.JUSTIFICATION_MODE_INTER_WORD` اتقرأ «Layout» بتاعنا.**
+    المشروع فيه كائن اسمه `Layout`، والملف مستورد `android.text.Layout`، فالحارس قابل
+    ثوابت `StaticLayout` بعضوية كائننا وقال «مش معرّف». أربع إصابات كاذبة في
+    `MushafFragment` ظهرت أول ما الملف اتغيّر (إعادة تسمية توكن) — يعني كانت هتوقف
+    الشغل في الملف ده للأبد. القاعدة: اسم مستورد من برّه المشروع ⇒ المؤهّل مش كائننا.
+    """
+    out = set()
+    for m in IMPORT.finditer(raw):
+        pkg, name = m.group(1), m.group(2)
+        if not pkg.startswith('com.daftari'):
+            out.add(name)
+    return out
+
+
 def check_file(path, idx, src_root=SRC):
     """(سطر، كائن، ثابت) لكل `كائن.ثابت` مش موجود في عضوية الكائن."""
     try:
         raw = open(path, encoding='utf-8').read()
     except Exception:
         return []
+    foreign = foreign_names(raw)
     src = strip_noise(raw)
     bad = []
     for m in REF.finditer(src):
@@ -120,6 +141,8 @@ def check_file(path, idx, src_root=SRC):
         if re.search(r'\b(Paint|Color|Gravity|Typeface|Path|Matrix|PorterDuff)\.$',
                      src[max(0, m.start() - 12):m.start()]):
             continue
+        if obj in foreign:
+            continue  # اسم مستورد من برّه المشروع (android.text.Layout وأمثاله)
         if obj not in idx:
             continue  # كائن من مكتبة — مش شغلنا
         if const not in idx[obj]:
@@ -155,11 +178,25 @@ def selftest():
     open(good, 'w', encoding='utf-8').write('fun f() = B2.INK + B2.MUTED\n')
     bad = os.path.join(d, 'Bad.kt')
     open(bad, 'w', encoding='utf-8').write('fun f() = B2.INK2\n')
+    # ٢٥ ديسمبر ٢٠٢٦ — **حالة `Layout` الحقيقية:** كائن مشروع اسمه `Layout` + استيراد
+    # `android.text.Layout` ⇒ `Layout.JUSTIFICATION_MODE_INTER_WORD` سليم مش مخالف.
+    open(os.path.join(d, 'Layout.kt'), 'w', encoding='utf-8').write(
+        'object Layout {\n    @JvmField var WEIGHT = 1\n}\n')
+    foreign = os.path.join(d, 'Foreign.kt')
+    open(foreign, 'w', encoding='utf-8').write(
+        'import android.text.Layout\n'
+        'fun f() = Layout.JUSTIFICATION_MODE_INTER_WORD\n')
+    # ومن غير الاستيراد، نفس السطر **مخالف** — يعني الحارس لسه بيمسك.
+    bare = os.path.join(d, 'Bare.kt')
+    open(bare, 'w', encoding='utf-8').write('fun f() = Layout.JUSTIFICATION_MODE_INTER_WORD\n')
     idx = index_tree(d)
     g = check_file(good, idx, d)
     b = check_file(bad, idx, d)
-    ok = (not g) and len(b) == 1 and b[0][1:] == ('B2', 'INK2')
-    print('CHECK_SYMBOLS_SELFTEST=%s (سليم=%d · مخالف=%s)' % ('OK' if ok else 'FAIL', len(g), b))
+    fo = check_file(foreign, idx, d)
+    ba = check_file(bare, idx, d)
+    ok = (not g) and len(b) == 1 and b[0][1:] == ('B2', 'INK2') and (not fo) and len(ba) == 1
+    print('CHECK_SYMBOLS_SELFTEST=%s (سليم=%d · مخالف=%s · مستورد=%d · بلا استيراد=%d)'
+          % ('OK' if ok else 'FAIL', len(g), b, len(fo), len(ba)))
     return 0 if ok else 1
 
 

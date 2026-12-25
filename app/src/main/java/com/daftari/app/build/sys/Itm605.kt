@@ -139,10 +139,10 @@ class Itm605 : Fragment() {
             note = msg
             reload()
         }
-        SB.kv(c, s, "بصمة النص", SysBVersions.hash(body).take(16) + "…", B4.emeraldInk(c))
+        SB.kv(c, s, "بصمة النص", SysBVersions.hash(body).take(16) + "…", B4.accentInk(c))
 
         val p = S.section(c, col, "المعاينة", "بالرموز المثبّتة", "◉")
-        val acc = SysBUiPack.accent(c, B4.emeraldInk(c))
+        val acc = SysBUiPack.accent(c, B4.accentInk(c))
         val rad = SysBUiPack.radius(c, 22)
         val card = LinearLayout(c).apply {
             orientation = LinearLayout.VERTICAL

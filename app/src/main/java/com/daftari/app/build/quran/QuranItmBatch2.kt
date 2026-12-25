@@ -113,7 +113,7 @@ class Quran461 : Fragment() {
         val c = requireContext(); col.removeAllViews()
         val db = QaDb.open(c)
         if (db == null) {
-            bannerQ(c, col, "محتاج بيانات: قاعدة نص المصحف مش في هذه النسخة", B4.emeraldInk(c))
+            bannerQ(c, col, "محتاج بيانات: قاعدة نص المصحف مش في هذه النسخة", B4.accentInk(c))
             val s = Q.section(c, col, "إيه الناقص", "بصراحة", "⚑")
             Q.note(c, s, "قاعدة نص المصحف تُضاف وقت البناء. الشاشة بتفتحها وبتقرا جدولها وبتقول أسماء الجداول اللي لقاها — ما بتفترضش أسماء أعمدة.")
             Q.note(c, s, "لما الملف يتحط، الإحصاءات بتتحسب منه: كلمات، حروف، أكثر الكلمات، متوسط طول الكلمة.")
@@ -138,7 +138,7 @@ class Quran461 : Fragment() {
             if (cand != null) {
                 val rows = QaDb.scalars(db, cand.first, cand.second, 20000)
                 text = rows.joinToString(" ")
-                kvQ(c, s, "مصدر التحليل", cand.first + "." + cand.second + " · " + rows.size + " صف", B4.emeraldInk(c))
+                kvQ(c, s, "مصدر التحليل", cand.first + "." + cand.second + " · " + rows.size + " صف", B4.accentInk(c))
             }
         }
         db.close()
@@ -204,7 +204,7 @@ class Quran462 : Fragment() {
         if (note.isNotBlank()) bannerQ(c, col, note, B4.ok(c))
         val db = QaDb.open(c)
         if (db == null) {
-            bannerQ(c, col, "محتاج بيانات: قاعدة نص المصحف مش في هذه النسخة", B4.emeraldInk(c))
+            bannerQ(c, col, "محتاج بيانات: قاعدة نص المصحف مش في هذه النسخة", B4.accentInk(c))
             val s = Q.section(c, col, "اللوحات", "جاهزة ومستنية الملف", "▦")
             Q.note(c, s, "لوحة كلمات/حروف كل سورة بتتحسب من قاعدة نص المصحف لحظة ما تُضاف. مفيش أرقام مكتوبة.")
             Q.note(c, s, "توزيع الجذور محتاج جدول جذور بمصدره؛ الشاشة بتقبل الجدول وبتعلّم اللي بلا مصدر.")
@@ -227,7 +227,7 @@ class Quran462 : Fragment() {
         }.let { r.addView(it) }
         val roots = Qa462.roots(c)
         if (roots.isEmpty()) Q.emptyState(c, r, "مفيش جدول جذور", "لما تحط جدول جذور بمصدره، اللوحة بتترسم منه")
-        for (p in roots.take(20)) kvQ(c, r, p.first, if (p.second.isBlank()) "بلا مصدر" else p.second, if (p.second.isBlank()) B4.bad(c) else B4.emeraldInk(c))
+        for (p in roots.take(20)) kvQ(c, r, p.first, if (p.second.isBlank()) "بلا مصدر" else p.second, if (p.second.isBlank()) B4.bad(c) else B4.accentInk(c))
 
         val n = Q.section(c, col, "الأسماء الحسنى", "بمصدرها", "◈")
         Q.note(c, n, "خريطة الورود محتاجة قائمة الأسماء وترقيمها من مصدر متحقق. مفيش قائمة هنا — وده مقصود.")
@@ -341,7 +341,7 @@ class Quran482 : Fragment() {
         if (note.isNotBlank()) bannerQ(c, col, note, B4.ok(c))
         val files = Qa482.files(c)
         val line = "ملفات: " + files.size + " · علامات: " + Qa482.marks(c).size + (if (playing.isNotBlank()) " · بيشغّل: " + playing else "")
-        bannerQ(c, col, line, B4.emeraldInk(c))
+        bannerQ(c, col, line, B4.accentInk(c))
 
         val s = Q.section(c, col, "الملف الصوتي", "من ملفاتك — مش من الشبكة", "♪")
         Q.note(c, s, "حط الملف في `files/q482/` على الجهاز. الأداة ما بتنزّلش صوت ولا بتشغّله من مصدر خارجي.")
@@ -481,7 +481,7 @@ class Quran488 : Fragment() {
         val c = requireContext(); col.removeAllViews()
         if (note.isNotBlank()) bannerQ(c, col, note, B4.ok(c))
         val all = Qa488.list(c)
-        bannerQ(c, col, "مواضع مسجّلة: " + all.size + " · خريطة الصفحات: محتاجة بيانات", B4.emeraldInk(c))
+        bannerQ(c, col, "مواضع مسجّلة: " + all.size + " · خريطة الصفحات: محتاجة بيانات", B4.accentInk(c))
 
         val s = Q.section(c, col, "سجّل موضع", "9 مواضع في الصفحة", "▦")
         var i = 0

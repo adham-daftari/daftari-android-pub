@@ -59,7 +59,7 @@ object Ui {
         // عنوان الصفحة بـgold_text، مش بـgold. الذهبي الفاتح تعبئة وزينة، وكنص بيفشل حد
         // WCAG AA (قرار 2026-12-13). الأرقام مش مكتوبة هنا بقصد: `ContrastTest` بيقيسها من
         // الألوان نفسها، وهو المرجع. نفس الحجم والوزن والموضع لكل الشاشات — نظام عنوان واحد.
-        text = t; textSize = 22f; setTextColor(ctx.resources.getColor(R.color.emerald_ink, null)); gravity = Gravity.CENTER; setPadding(0, dp(ctx, 4), 0, dp(ctx, 4))
+        text = t; textSize = 22f; setTextColor(ctx.resources.getColor(R.color.accent_ink, null)); gravity = Gravity.CENTER; setPadding(0, dp(ctx, 4), 0, dp(ctx, 4))
         try { typeface = ctx.resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {}
     }
     /**

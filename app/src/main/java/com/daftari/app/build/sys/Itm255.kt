@@ -55,8 +55,8 @@ class Itm255 : Fragment() {
         S.note(c, a, "الاتجاه: المدخل ← المسارات ← نظام الشكل ← الشاشة. الشاشة ما بتعرفش عن التانية؛ بتعرف Routes والتفضيلات والأصول.")
 
         val v = S.section(c, col, "سياسة الإصدار", "الأرقام من إعدادات الإصدار", "⟳")
-        SB.kv(c, v, "versionName", "3.65.0", B4.emeraldInk(c))
-        SB.kv(c, v, "versionCode", "155", B4.emeraldInk(c))
+        SB.kv(c, v, "versionName", "3.65.0", B4.accentInk(c))
+        SB.kv(c, v, "versionCode", "155", B4.accentInk(c))
         SB.kv(c, v, "minSdk / targetSdk", "26 / 33")
         S.note(c, v, "versionCode بيزيد 1 مع كل تسليم وما بينزلش أبدًا — أندرويد بيرفض الترقية لو نزل.")
         S.note(c, v, "versionName بثلاثة أجزاء: رئيسي.فرعي.إصلاح. الرئيسي بيتغيّر لما الشكل أو التقسيم يتغيّر، والفرعي لميزة، والإصلاح لتصحيح.")

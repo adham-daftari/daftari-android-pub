@@ -77,7 +77,7 @@ class Sys13 : Fragment() {
                 orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
                 layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
             }
-            cell.addView(B4.text(c, if (on) "●" else "○", 14f, if (on) B4.emeraldInk(c) else B4.muted(c)).apply { gravity = Gravity.CENTER })
+            cell.addView(B4.text(c, if (on) "●" else "○", 14f, if (on) B4.accentInk(c) else B4.muted(c)).apply { gravity = Gravity.CENTER })
             cell.addView(B4.text(c, s, 9.5f, if (on) B4.ink(c) else B4.muted(c)).apply { gravity = Gravity.CENTER })
             row.addView(cell)
         }
@@ -91,7 +91,7 @@ class Sys13 : Fragment() {
 
         val s = S.section(c, col, "الحلقة", "معاينة — حرّك القيمة وشوف الرسم", "◉")
         val ringRow = B4.hrow(c).apply { gravity = Gravity.CENTER }
-        val ring = SysBRing(c, ratio, B4.emeraldInk(c), B4.line(c), SB.n(c, demo.toLong()) + "٪")
+        val ring = SysBRing(c, ratio, B4.accentInk(c), B4.line(c), SB.n(c, demo.toLong()) + "٪")
         ringRow.addView(ring, LinearLayout.LayoutParams(B4.dp(c, 118), B4.dp(c, 118)))
         s.addView(ringRow)
         val picks = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 10) } }
