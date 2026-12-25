@@ -83,11 +83,12 @@ run "check_b2_names"               python3 tools/verify/check_b2_names.py
 # ٢٥ ديسمبر ٢٠٢٦ — **القايمة بتفارق الشجرة.** ١١ شاشة كانت في `Routes.open` ومش في
 # `routes-all.txt`، يعني بتترسم ومحدش بيبص عليها مهما كبّرت الجولة.
 run "check_routes_cover"           python3 tools/verify/check_routes_cover.py
-if [ -f tools/verify/screens_reachability.py ]; then
-  run "screens_reachability"      python3 tools/verify/screens_reachability.py
-else
-  skip "screens_reachability" "مش موجود في الشجرة"
-fi
+# ٢٥ ديسمبر ٢٠٢٦ — **الاتجاه اللي مكانش موجود.** `check_routes_cover` بيسأل: كل مسار
+# في `Routes` ليه لقطة؟ ده بيسأل: كل شاشة في الشجرة إما في `Routes` أو معلنة «بتتفتح
+# بالكود» ومعاها لقطة. ٦٥ شاشة (فيهم قارئ الكتب والفتاوى والمزامنة) مكانوش في أي جولة.
+# (المكان ده كان `if [ -f screens_reachability.py ]` — ملف مش موجود، فالحارس كان
+#  بيتخطّى بصمت في كل run. بوابة بتقول «SKIP» كل مرة = بوابة مش موجودة.)
+run "screens_cover"                python3 tools/verify/check_screens_cover.py
 
 # ---------------------------------------------------------------- سيلف-تستات
 if [ "$QUICK" -eq 0 ]; then

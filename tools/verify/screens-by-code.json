@@ -1,0 +1,454 @@
+{
+ "note": "الشاشات اللي بتتفتح بالكود ومش في `Routes.open`. كل مدخل هنا لازم يقول إزاي بيتفتح وإيه اللقطة اللي بتغطيه. `dead` = مفيش أي كود بيفتحه — عيب مسجّل، مش تغطية.",
+ "screens": {
+  "AdhkarFragment": {
+   "fqn": "com.daftari.app.ui.adhkar.AdhkarFragment",
+   "base": "Fragment",
+   "shot": "Class:com.daftari.app.ui.adhkar.AdhkarFragment",
+   "mode": "direct",
+   "how": "com/daftari/app/MainActivity.kt:521"
+  },
+  "AdhkarSectionFragment": {
+   "fqn": "com.daftari.app.ui.adhkar.AdhkarSectionFragment",
+   "base": "Fragment",
+   "shot": "Class:com.daftari.app.ui.adhkar.AdhkarSectionFragment",
+   "mode": "direct",
+   "how": "com/daftari/app/ui/adhkar/AdhkarFragment.kt:39"
+  },
+  "AdhkarSettingsScreen": {
+   "fqn": "com.daftari.app.ui.misc.AdhkarSettingsScreen",
+   "base": "ToolScreen",
+   "shot": "Class:com.daftari.app.ui.misc.AdhkarSettingsScreen",
+   "mode": "direct",
+   "how": "com/daftari/app/tools/NotificationsScreen.kt:43"
+  },
+  "AnaslimScreen": {
+   "fqn": "com.daftari.app.tools.AnaslimScreen",
+   "base": "ToolScreen",
+   "dead": "بياخد `mode` ومفيش أي كود بينشئه؛ مدخل الأداة اللي كان بيفتحه اتشال من `ToolBase.kt` يوم ١٦ ديسمبر."
+  },
+  "AstrolabePrayerPanel": {
+   "fqn": "com.daftari.app.ui.design.AstrolabePrayerPanel",
+   "base": "Fragment",
+   "shot": "Class:com.daftari.app.ui.design.AstrolabePrayerPanel",
+   "mode": "direct",
+   "how": "com/daftari/app/MainActivity.kt:118"
+  },
+  "B4Adhkar": {
+   "fqn": "com.daftari.app.build.blk4.B4Adhkar",
+   "base": "Fragment",
+   "shot": "Class:com.daftari.app.build.blk4.B4Adhkar",
+   "mode": "registry",
+   "how": "com/daftari/app/build/sys/GuestGate.kt:26"
+  },
+  "B4Dialogs": {
+   "fqn": "com.daftari.app.build.blk4.B4Dialogs",
+   "base": "Fragment",
+   "shot": "Class:com.daftari.app.build.blk4.B4Dialogs",
+   "mode": "registry",
+   "how": "com/daftari/app/ui/doors/Wiring.kt:76"
+  },
+  "B4Dua": {
+   "fqn": "com.daftari.app.build.blk4.B4Dua",
+   "base": "Fragment",
+   "shot": "Class:com.daftari.app.build.blk4.B4Dua",
+   "mode": "registry",
+   "how": "com/daftari/app/ui/doors/Wiring.kt:74"
+  },
+  "B5HostFragment": {
+   "fqn": "com.daftari.app.ui.doors.B5HostFragment",
+   "base": "Fragment",
+   "shot": "Class:com.daftari.app.ui.doors.B5HostFragment",
+   "mode": "factory",
+   "how": "com/daftari/app/ui/doors/Wiring.kt:108"
+  },
+  "CommunityScreen": {
+   "fqn": "com.daftari.app.tools.CommunityScreen",
+   "base": "ToolScreen",
+   "shot": "Class:com.daftari.app.tools.CommunityScreen",
+   "mode": "direct",
+   "how": "com/daftari/app/tools/Screens3.kt:402"
+  },
+  "CrashLogScreen": {
+   "fqn": "com.daftari.app.ui.misc.CrashLogScreen",
+   "base": "Fragment",
+   "shot": "Class:com.daftari.app.ui.misc.CrashLogScreen",
+   "mode": "direct",
+   "how": "com/daftari/app/ui/misc/SettingsScreen.kt:242"
+  },
+  "DeedsScreen": {
+   "fqn": "com.daftari.app.tools.DeedsScreen",
+   "base": "ToolScreen",
+   "shot": "Class:com.daftari.app.tools.DeedsScreen",
+   "mode": "direct",
+   "how": "com/daftari/app/tools/Screens3.kt:368"
+  },
+  "DoorFragment": {
+   "fqn": "com.daftari.app.ui.doors.DoorFragment",
+   "base": "Fragment",
+   "shot": "Class:com.daftari.app.ui.doors.DoorFragment",
+   "mode": "direct",
+   "how": "com/daftari/app/ui/misc/MoreFragment.kt:112"
+  },
+  "DoorsGridFragment": {
+   "fqn": "com.daftari.app.ui.doors.DoorsGridFragment",
+   "base": "Fragment",
+   "shot": "Class:com.daftari.app.ui.doors.DoorsGridFragment",
+   "mode": "direct",
+   "how": "com/daftari/app/ui/home/MoslayHomeFragment.kt:633"
+  },
+  "DuaScreen": {
+   "fqn": "com.daftari.app.tools.DuaScreen",
+   "base": "ToolScreen",
+   "shot": "Class:com.daftari.app.tools.DuaScreen",
+   "mode": "direct",
+   "how": "com/daftari/app/tools/Screens3.kt:373"
+  },
+  "FajrMissionActivity": {
+   "fqn": "com.daftari.app.build.pray.FajrMissionActivity",
+   "base": "AppCompatActivity",
+   "dead": "معرّف في الـmanifest بـ`exported=false` ومفيش أي `Intent`/`PendingIntent` بينشئه في الشجرة."
+  },
+  "FatawaListFragment": {
+   "fqn": "com.daftari.app.fatawa.FatawaListFragment",
+   "base": "ToolScreen",
+   "shot": "Class:com.daftari.app.fatawa.FatawaListFragment",
+   "mode": "factory",
+   "how": "com/daftari/app/fatawa/Fatawa.kt:345"
+  },
+  "FatawaReaderFragment": {
+   "fqn": "com.daftari.app.fatawa.FatawaReaderFragment",
+   "base": "ToolScreen",
+   "shot": "Class:com.daftari.app.fatawa.FatawaReaderFragment",
+   "mode": "factory",
+   "how": "com/daftari/app/fatawa/Fatawa.kt:361"
+  },
+  "FatawaScreen": {
+   "fqn": "com.daftari.app.fatawa.FatawaScreen",
+   "base": "ToolScreen",
+   "shot": "Class:com.daftari.app.fatawa.FatawaScreen",
+   "mode": "direct",
+   "how": "com/daftari/app/tools/Screens3.kt:401"
+  },
+  "Hadith2Screen": {
+   "fqn": "com.daftari.app.library.Hadith2Screen",
+   "base": "Fragment",
+   "shot": "Class:com.daftari.app.library.Hadith2Screen",
+   "mode": "direct",
+   "how": "com/daftari/app/ui/design/Modules.kt:18"
+  },
+  "HifzFragment": {
+   "fqn": "com.daftari.app.hifz.HifzFragment",
+   "base": "Fragment",
+   "shot": "Class:com.daftari.app.hifz.HifzFragment",
+   "mode": "direct",
+   "how": "com/daftari/app/hifz/PracticeScreen.kt:116"
+  },
+  "KanzScreen": {
+   "fqn": "com.daftari.app.tools.KanzScreen",
+   "base": "ToolScreen",
+   "shot": "Class:com.daftari.app.tools.KanzScreen",
+   "mode": "direct",
+   "how": "com/daftari/app/tools/Screens3.kt:403"
+  },
+  "KnowledgeCardsScreen": {
+   "fqn": "com.daftari.app.tools.KnowledgeCardsScreen",
+   "base": "ToolScreen",
+   "shot": "Class:com.daftari.app.tools.KnowledgeCardsScreen",
+   "mode": "direct",
+   "how": "com/daftari/app/tools/Screens3.kt:388"
+  },
+  "LibraryCatsScreen": {
+   "fqn": "com.daftari.app.library.LibraryCatsScreen",
+   "base": "Fragment",
+   "shot": "Class:com.daftari.app.library.LibraryCatsScreen",
+   "mode": "direct",
+   "how": "com/daftari/app/library/BooksListScreen.kt:124"
+  },
+  "LicensesScreen": {
+   "fqn": "com.daftari.app.ui.misc.LicensesScreen",
+   "base": "Fragment",
+   "shot": "Class:com.daftari.app.ui.misc.LicensesScreen",
+   "mode": "direct",
+   "how": "com/daftari/app/library/Adhkar2Screen.kt:131"
+  },
+  "LocationScreen": {
+   "fqn": "com.daftari.app.prayer.LocationScreen",
+   "base": "ToolScreen",
+   "shot": "Class:com.daftari.app.prayer.LocationScreen",
+   "mode": "direct",
+   "how": "com/daftari/app/build/blk4/B4Live5.kt:283"
+  },
+  "MeetingListScreen": {
+   "fqn": "com.daftari.app.ui.misc.MeetingListScreen",
+   "base": "ToolScreen",
+   "dead": "مفيش أي كود بينشئه؛ `ToolBase.kt:84` بيقول إن مدخله اتشال."
+  },
+  "MuhasabaScreen": {
+   "fqn": "com.daftari.app.tools.MuhasabaScreen",
+   "base": "ToolScreen",
+   "shot": "Class:com.daftari.app.tools.MuhasabaScreen",
+   "mode": "direct",
+   "how": "com/daftari/app/tools/Screens3.kt:374"
+  },
+  "NfcPrayActivity": {
+   "fqn": "com.daftari.app.build.pray.NfcPrayActivity",
+   "base": "AppCompatActivity",
+   "shot": "Class:com.daftari.app.build.pray.NfcPrayActivity",
+   "mode": "direct",
+   "how": "com/daftari/app/build/pray/PrayNfcTag.kt:65"
+  },
+  "NotificationsScreen": {
+   "fqn": "com.daftari.app.tools.NotificationsScreen",
+   "base": "ToolScreen",
+   "shot": "Class:com.daftari.app.tools.NotificationsScreen",
+   "mode": "direct",
+   "how": "com/daftari/app/tools/Screens3.kt:413"
+  },
+  "ReviewedMoreScreen": {
+   "fqn": "com.daftari.app.ui.misc.ReviewedMoreScreen",
+   "base": "Fragment",
+   "shot": "Class:com.daftari.app.ui.misc.ReviewedMoreScreen",
+   "mode": "direct",
+   "how": "com/daftari/app/MainActivity.kt:523"
+  },
+  "RoseSizesScreen": {
+   "fqn": "com.daftari.app.quran.RoseSizesScreen",
+   "base": "Fragment",
+   "shot": "Class:com.daftari.app.quran.RoseSizesScreen",
+   "mode": "direct",
+   "how": "com/daftari/app/quran/MushafFragment.kt:227"
+  },
+  "RouteMissingScreen": {
+   "fqn": "com.daftari.app.ui.doors.RouteMissingScreen",
+   "base": "Fragment",
+   "shot": "Class:com.daftari.app.ui.doors.RouteMissingScreen",
+   "mode": "direct",
+   "how": "com/daftari/app/MainActivity.kt:150"
+  },
+  "S50Live": {
+   "fqn": "com.daftari.app.blk2.S50Live",
+   "base": "Fragment",
+   "shot": "Class:com.daftari.app.blk2.S50Live",
+   "mode": "registry",
+   "how": "com/daftari/app/ui/doors/Wiring.kt:28"
+  },
+  "S61Screen": {
+   "fqn": "com.daftari.app.ui.blk3.S61Screen",
+   "base": "DeepScreen",
+   "shot": "Class:com.daftari.app.ui.blk3.S61Screen",
+   "mode": "registry",
+   "how": "com/daftari/app/ui/doors/Wiring.kt:46"
+  },
+  "S62Screen": {
+   "fqn": "com.daftari.app.ui.blk3.S62Screen",
+   "base": "DeepScreen",
+   "shot": "Class:com.daftari.app.ui.blk3.S62Screen",
+   "mode": "registry",
+   "how": "com/daftari/app/ui/doors/Wiring.kt:47"
+  },
+  "S63Screen": {
+   "fqn": "com.daftari.app.ui.blk3.S63Screen",
+   "base": "DeepScreen",
+   "shot": "Class:com.daftari.app.ui.blk3.S63Screen",
+   "mode": "registry",
+   "how": "com/daftari/app/ui/doors/Wiring.kt:48"
+  },
+  "S64Screen": {
+   "fqn": "com.daftari.app.ui.blk3.S64Screen",
+   "base": "DeepScreen",
+   "shot": "Class:com.daftari.app.ui.blk3.S64Screen",
+   "mode": "registry",
+   "how": "com/daftari/app/ui/doors/Wiring.kt:49"
+  },
+  "S65Screen": {
+   "fqn": "com.daftari.app.ui.blk3.S65Screen",
+   "base": "DeepScreen",
+   "shot": "Class:com.daftari.app.ui.blk3.S65Screen",
+   "mode": "registry",
+   "how": "com/daftari/app/ui/doors/Wiring.kt:50"
+  },
+  "S66Screen": {
+   "fqn": "com.daftari.app.ui.blk3.S66Screen",
+   "base": "DeepScreen",
+   "shot": "Class:com.daftari.app.ui.blk3.S66Screen",
+   "mode": "registry",
+   "how": "com/daftari/app/ui/doors/Wiring.kt:51"
+  },
+  "S67Screen": {
+   "fqn": "com.daftari.app.ui.blk3.S67Screen",
+   "base": "DeepScreen",
+   "shot": "Class:com.daftari.app.ui.blk3.S67Screen",
+   "mode": "registry",
+   "how": "com/daftari/app/ui/doors/Wiring.kt:52"
+  },
+  "S68Screen": {
+   "fqn": "com.daftari.app.ui.blk3.S68Screen",
+   "base": "DeepScreen",
+   "shot": "Class:com.daftari.app.ui.blk3.S68Screen",
+   "mode": "registry",
+   "how": "com/daftari/app/ui/doors/Wiring.kt:53"
+  },
+  "S69Screen": {
+   "fqn": "com.daftari.app.ui.blk3.S69Screen",
+   "base": "DeepScreen",
+   "shot": "Class:com.daftari.app.ui.blk3.S69Screen",
+   "mode": "registry",
+   "how": "com/daftari/app/ui/doors/Wiring.kt:54"
+  },
+  "S70Screen": {
+   "fqn": "com.daftari.app.ui.blk3.S70Screen",
+   "base": "DeepScreen",
+   "shot": "Class:com.daftari.app.ui.blk3.S70Screen",
+   "mode": "registry",
+   "how": "com/daftari/app/ui/doors/Wiring.kt:55"
+  },
+  "S71Screen": {
+   "fqn": "com.daftari.app.ui.blk3.S71Screen",
+   "base": "DeepScreen",
+   "shot": "Class:com.daftari.app.ui.blk3.S71Screen",
+   "mode": "registry",
+   "how": "com/daftari/app/ui/doors/Wiring.kt:56"
+  },
+  "S72Screen": {
+   "fqn": "com.daftari.app.ui.blk3.S72Screen",
+   "base": "DeepScreen",
+   "shot": "Class:com.daftari.app.ui.blk3.S72Screen",
+   "mode": "registry",
+   "how": "com/daftari/app/ui/doors/Wiring.kt:57"
+  },
+  "S73Screen": {
+   "fqn": "com.daftari.app.ui.blk3.S73Screen",
+   "base": "DeepScreen",
+   "shot": "Class:com.daftari.app.ui.blk3.S73Screen",
+   "mode": "registry",
+   "how": "com/daftari/app/ui/doors/Wiring.kt:58"
+  },
+  "S74Screen": {
+   "fqn": "com.daftari.app.ui.blk3.S74Screen",
+   "base": "DeepScreen",
+   "shot": "Class:com.daftari.app.ui.blk3.S74Screen",
+   "mode": "registry",
+   "how": "com/daftari/app/ui/doors/Wiring.kt:59"
+  },
+  "S75Screen": {
+   "fqn": "com.daftari.app.ui.blk3.S75Screen",
+   "base": "DeepScreen",
+   "shot": "Class:com.daftari.app.ui.blk3.S75Screen",
+   "mode": "registry",
+   "how": "com/daftari/app/ui/doors/Wiring.kt:60"
+  },
+  "S76Screen": {
+   "fqn": "com.daftari.app.ui.blk3.S76Screen",
+   "base": "DeepScreen",
+   "shot": "Class:com.daftari.app.ui.blk3.S76Screen",
+   "mode": "registry",
+   "how": "com/daftari/app/ui/doors/Wiring.kt:61"
+  },
+  "S77Screen": {
+   "fqn": "com.daftari.app.ui.blk3.S77Screen",
+   "base": "DeepScreen",
+   "shot": "Class:com.daftari.app.ui.blk3.S77Screen",
+   "mode": "registry",
+   "how": "com/daftari/app/ui/doors/Wiring.kt:62"
+  },
+  "S78Screen": {
+   "fqn": "com.daftari.app.ui.blk3.S78Screen",
+   "base": "DeepScreen",
+   "shot": "Class:com.daftari.app.ui.blk3.S78Screen",
+   "mode": "registry",
+   "how": "com/daftari/app/ui/doors/Wiring.kt:63"
+  },
+  "S79Screen": {
+   "fqn": "com.daftari.app.ui.blk3.S79Screen",
+   "base": "DeepScreen",
+   "shot": "Class:com.daftari.app.ui.blk3.S79Screen",
+   "mode": "registry",
+   "how": "com/daftari/app/ui/doors/Wiring.kt:64"
+  },
+  "SearchAllScreen": {
+   "fqn": "com.daftari.app.library.SearchAllScreen",
+   "base": "Fragment",
+   "shot": "Class:com.daftari.app.library.SearchAllScreen",
+   "mode": "direct",
+   "how": "com/daftari/app/ui/design/Modules.kt:19"
+  },
+  "SearchFragment": {
+   "fqn": "com.daftari.app.ui.doors.SearchFragment",
+   "base": "Fragment",
+   "shot": "Class:com.daftari.app.ui.doors.SearchFragment",
+   "mode": "direct",
+   "how": "com/daftari/app/ui/doors/Doors.kt:87"
+  },
+  "SettingsScreen": {
+   "fqn": "com.daftari.app.ui.misc.SettingsScreen",
+   "base": "ToolScreen",
+   "shot": "Class:com.daftari.app.ui.misc.SettingsScreen",
+   "mode": "direct",
+   "how": "com/daftari/app/tools/Screens3.kt:414"
+  },
+  "SignsScreen": {
+   "fqn": "com.daftari.app.library.SignsScreen",
+   "base": "Fragment",
+   "shot": "Class:com.daftari.app.library.SignsScreen",
+   "mode": "direct",
+   "how": "com/daftari/app/library/BooksListScreen.kt:127"
+  },
+  "SourceSheetScreen": {
+   "fqn": "com.daftari.app.build.pray.SourceSheetScreen",
+   "base": "Fragment",
+   "shot": "Class:com.daftari.app.build.pray.SourceSheetScreen",
+   "mode": "direct",
+   "how": "com/daftari/app/build/pray/ContentEngine.kt:103"
+  },
+  "SuraIndexScreen": {
+   "fqn": "com.daftari.app.tools.SuraIndexScreen",
+   "base": "ToolScreen",
+   "shot": "Class:com.daftari.app.tools.SuraIndexScreen",
+   "mode": "direct",
+   "how": "com/daftari/app/ui/design/Modules.kt:14"
+  },
+  "SyncScreen": {
+   "fqn": "com.daftari.sync.android.SyncScreen",
+   "base": "Fragment",
+   "shot": "Class:com.daftari.sync.android.SyncScreen",
+   "mode": "direct",
+   "how": "com/daftari/app/ui/misc/ReviewedMoreScreen.kt:201"
+  },
+  "TasbihSettingsScreen": {
+   "fqn": "com.daftari.app.ui.misc.TasbihSettingsScreen",
+   "base": "ToolScreen",
+   "shot": "Class:com.daftari.app.ui.misc.TasbihSettingsScreen",
+   "mode": "direct",
+   "how": "com/daftari/app/ui/misc/SettingsScreen.kt:232"
+  },
+  "TextsScreen": {
+   "fqn": "com.daftari.app.library.TextsScreen",
+   "base": "Fragment",
+   "shot": "Class:com.daftari.app.library.TextsScreen",
+   "mode": "direct",
+   "how": "com/daftari/app/ui/design/Modules.kt:20"
+  },
+  "TimersScreen": {
+   "fqn": "com.daftari.app.tools.TimersScreen",
+   "base": "ToolScreen",
+   "shot": "Class:com.daftari.app.tools.TimersScreen",
+   "mode": "direct",
+   "how": "com/daftari/app/tools/QiblaScreen.kt:71"
+  },
+  "TourFragment": {
+   "fqn": "com.daftari.app.ui.onboarding.TourFragment",
+   "base": "Fragment",
+   "shot": "Class:com.daftari.app.ui.onboarding.TourFragment",
+   "mode": "direct",
+   "how": "com/daftari/app/tools/UiPackScreen.kt:58"
+  },
+  "WhereFragment": {
+   "fqn": "com.daftari.app.ui.onboarding.WhereFragment",
+   "base": "Fragment",
+   "shot": "Class:com.daftari.app.ui.onboarding.WhereFragment",
+   "mode": "factory",
+   "how": "com/daftari/app/ui/onboarding/TourFragment.kt:102"
+  }
+ }
+}

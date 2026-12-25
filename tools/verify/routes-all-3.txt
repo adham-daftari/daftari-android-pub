@@ -224,5 +224,5 @@ AdhanGuardScreen
 HomeWidgetsScreen
 DhikrMorningSession
 Class:com.daftari.app.library.AdhkarSectionsScreen
-Class:com.daftari.app.library.SourceSheetScreen
+Class:com.daftari.app.build.pray.SourceSheetScreen
 Class:com.daftari.app.library.Hadith2Screen
