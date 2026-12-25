@@ -374,7 +374,12 @@ def band_gap(root, img):
             same += 1
     if same < 5:
         return None
-    return gap, (c[0], c[1], c[2])
+    # ٢٥ ديسمبر ٢٠٢٦ — **شاشة قصيرة المحتوى ≠ شريط ميّت.** قرار الوالد: الفجوة الكبيرة
+    # على شاشة محتواها قليل (`AdhkarBabId` ٤٤٥ · `BooksAll` ١٦٥٠) تطلع في سطر منفصل
+    # «شاشات قصيرة المحتوى» — مش أحمر ومش مسكوت عنها. الشريط الميّت عرضه = ارتفاع شريط
+    # النظام (١٣٢px)؛ اللي أكبر من ٣٠٠px ده محتوى قصير مش حشوة مكرّرة.
+    kind = 'short' if gap > 300 else 'band'
+    return gap, (c[0], c[1], c[2]), kind
 
 
 def scan(xml_path, png_path):
@@ -548,8 +553,12 @@ def main(argv):
             continue
         got = band_gap(root, img)
         if got:
+            g, c, kind = got
+            if kind == 'short':
+                print('  TEXT_CONTRAST_SHORT_CONTENT %-26s gap=%dpx color=#%02X%02X%02X'
+                      % (os.path.basename(x)[:-4], g, c[0], c[1], c[2]))
+                continue
             bands += 1
-            g, c = got
             print('  TEXT_CONTRAST_BAND_GAP %-26s gap=%dpx color=#%02X%02X%02X'
                   % (os.path.basename(x)[:-4], g, c[0], c[1], c[2]))
     if bands:

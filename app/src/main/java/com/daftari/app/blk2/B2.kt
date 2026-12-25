@@ -150,7 +150,13 @@ object B2 {
             val id = ctx.resources.getIdentifier("navigation_bar_height", "dimen", "android")
             if (id > 0) ctx.resources.getDimensionPixelSize(id) else 0
         } catch (e: Throwable) { 0 }
-        root.addView(sv, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT).apply { bottomMargin = navInset })
+        // ٢٥ ديسمبر ٢٠٢٦ — **الحشوة السفلية كانت بتتحسب مرتين، والفراغ ١٣٢px = ارتفاع
+        // شريط النظام بالظبط.** المقيس في `sharh10`: جذر الشاشة بينتهي عند 2043 (فوق شريط
+        // التابات)، والـScrollView بينتهي عند 1911 — فرق ١٣٢px بالظبط، وهو `navInset`.
+        // يعني المضيف بيحجز مكان الشريط، والشاشة بتحجز نفس المساحة تاني. الشريط الفاضي ده
+        // كان بيبان في ٨ شاشات (`#12100E` و`#070E1B`). الهامش المكرر اتشال من الـScrollView
+        // بس؛ الإطار الذهبي لسه بياخده لأنه مش بيتأثر بحدود المحتوى.
+        root.addView(sv, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         // ٢٤ ديسمبر ٢٠٢٦ — **`navInset` لوحده مش كفاية.** شريط التابات بتاع التطبيق
         // (`mh_tabbar`) بيرسم فوق الـcontainer، فآخر عنصر كان بيروح تحته ومقطوع نصّه
         // (شاشة السبحة: زر «تصفير عدّاد اليوم»). بنحجز ارتفاعه المقيس كمان.
