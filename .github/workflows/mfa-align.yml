@@ -19,13 +19,11 @@ name: mfa-align-qalqala
 # renames models and --output_format, so the version is pinned, not raised.
 
 on:
+  # ٢٥ ديسمبر ٢٠٢٦ — **`push` اتشال.** ده **أداة قياس** مش بوابة إصدار: كل دفعة
+  # في الريبو مكانتش المفروض تفتح محاذاة صوتية على ٢٢ آية (conda + MFA ≈ دقايق
+  # رَنَّر لكل دفعة، وحتى على ريبو عام الدقايق مجانية الوقت مش مجاني).
+  # بيتشغّل لما نطلبه: `workflow_dispatch` بس.
   workflow_dispatch:
-  push:
-    paths:
-      - "scripts/mfa_align.py"
-      - "scripts/measure_boundaries.py"
-      - "scripts/noise_floor.py"
-      - ".github/workflows/mfa-align.yml"
 
 jobs:
   align:
