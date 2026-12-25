@@ -8,13 +8,17 @@
     <!-- ٢٥ ديسمبر ٢٠٢٦ — **الشريط الأسود بين المحتوى والتاب بار** (٦١ شاشة، مقيس:
          حاوية `container` بتخلص عند 2043 وجذر الشاشة (ScrollView بـwrap_content)
          بيخلص عند 1911 — الـ١٣٢px اللي بينهم كانوا بيوروا خلفية النافذة `c_bg`.
-         الخلفية بتتظبط في `MainActivity` بـ`OnPaper.color(this, R.color.cream)` —
-         نفس قاعدة الشاشات: الورق ثابت، فماينفعش نستخدم توكن بيتقلب مع الوضع. -->
+         الخلفية `c_page_fixed` — توكن **مالوش توأم ليلي**، لأن الشاشات بترسم ورق
+         ثابت (`OnPaper`) في الوضعين؛ فالتوكن اللي بيتقلب هو اللي كان بيعمل الشريط.
+         ⚠ `OnPaper.color(this, R.color.cream)` **مش** حل: الدالة بترفض أي لون تباينه
+         تحت ٤٫٥:١ (والورق على الورق = ١٫١:١)، فبترمي استثناء في debug — ولو اتلقط
+         بصمت الخلفية ما بتتغيّرش والشريط بيفضل (مقيس: ٦١/٦١ شاشة فضلت غامقة). -->
     <FrameLayout
         android:id="@+id/container"
         android:layout_width="match_parent"
         android:layout_height="@dimen/space_0"
-        android:layout_weight="1" />
+        android:layout_weight="1"
+        android:background="@color/c_page_fixed" />
 
     <LinearLayout
         android:id="@+id/mh_tabbar"
