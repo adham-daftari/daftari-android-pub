@@ -86,7 +86,11 @@ object AppColors {
     const val c_9400a8 = 0xFF9400A8.toInt()
     const val c_9a7418 = 0xFF9A7418.toInt()
     const val c_9a9285 = 0xFF9A9285.toInt()
-    const val c_9b2c2c = 0xFFC9A227.toInt()
+    // ٢٥ ديسمبر ٢٠٢٦ — **الاسم أحمر والقيمة كانت ذهبي.** `colors.xml` فيه
+    // `c_9b2c2c = #FF9B2C2C` (أحمر)، و`tokens.json` في التصميم فيه `semantic/error
+    // = #9B2C2C`. والقيمة هنا كانت #C9A227 (ذهبي) — يعني أي كود بياخد الثابت ده
+    // عشان يعرض خطأ كان بيرسم ذهبي. القيمة اتصلحت لتطابق اسمها ولتطابق المصدرين.
+    const val c_9b2c2c = 0xFF9B2C2C.toInt()
     const val c_9fb6c2 = 0xFF9FB6C2.toInt()
     const val c_9fcbe4 = 0xFF9FCBE4.toInt()
     const val c_a1a1a1 = 0xFFA1A1A1.toInt()

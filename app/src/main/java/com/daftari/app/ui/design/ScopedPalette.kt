@@ -20,7 +20,11 @@ internal object ScopedPalette {
     private val b4Roles = mapOf(
         "c_0b1b3a" to NAVY, "c_fbf6e9" to CREAM, "c_24446e" to ACCENT,
         "c_10253f" to NAVY, "c_6b7280" to EMERALD, "c_e8e1d4" to GOLD,
-        "c_f2ede3" to CREAM, "c_2e7d4f" to EMERALD, "c_9b2c2c" to NAVY,
+        "c_f2ede3" to CREAM, "c_2e7d4f" to EMERALD,
+        // ٢٥ ديسمبر ٢٠٢٦ — `c_9b2c2c` كان متحوّل لـNAVY. ده دور **الخطأ**
+        // (`semantic/error` في التصميم)، وتحويله لكحلي بيخلّي رسالة الخطأ
+        // تترسم بلون الخلفية. اتشال من الخريطة عشان يفضل أحمر.
+
         "c_9fcbe4" to CREAM, "c_c9a227" to GOLD
     )
 
