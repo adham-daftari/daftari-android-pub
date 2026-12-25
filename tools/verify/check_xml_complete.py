@@ -52,6 +52,14 @@ def check_file(path):
     ours = sum(1 for n in root.iter() if (n.get('package') or '') == 'com.daftari.app')
     if ours == 0:
         return False, 'مفيش عنصر واحد package=com.daftari.app'
+    # ٢٥ ديسمبر ٢٠٢٦ — **الشجرة اللي بتقف في نص الشاشة ناقصة، حتى لو فيها ١٦ عنصر.**
+    # المقيس: `PrayerFragment` طلعت ١٦ عنصر وآخر حد فيها y=1264 من 2340 — الـdump وقف
+    # قبل شريط التابات خالص. الحارس القديم كان بيقبل ≥٨ عناصر فقال «صفر ناقص»، والمدقق
+    # البصري لقى ٤ مكسورة. **حارس بيقول صفر ودليل بيقول أربعة = الحارس غلط.**
+    bottoms = [int(m.group(2)) for m in re.finditer(r'\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]', text)]
+    maxy = max(bottoms) if bottoms else 0
+    if maxy and maxy < 2000:
+        return False, 'آخر حد y=%d (<2000) — الشجرة وقفت قبل آخر الشاشة' % maxy
     return True, 'عناصر=%d' % nodes
 
 
