@@ -33,6 +33,8 @@ import kotlin.concurrent.thread
  */
 class TasmeeVoiceScreen : Fragment() {
 
+    private companion object { const val RC_MIC = 411 }
+
     private lateinit var column: LinearLayout
 
     private lateinit var store: TasmeeStore
@@ -45,6 +47,9 @@ class TasmeeVoiceScreen : Fragment() {
 
     /** المحرك بيشتغل دلوقتي (تسجيل أو تحويل) — الزرار بيتقفل عشان مايتفتحش تسجيلين. */
     private var busy = false
+
+    /** المحاولة الأخيرة فشلت — الزرار بيقول «جرّب تاني». */
+    private var failed = false
 
     /** الجملة اللي المستخدم بيشوفها بعد التسجيل. */
     private var line: String? = null
@@ -150,6 +155,7 @@ class TasmeeVoiceScreen : Fragment() {
                 when {
                     busy && !recording -> "بيحوّل الصوت…"
                     recording -> "إيقاف"
+                    failed -> "جرّب تاني"
                     else -> "ابدأ التسميع"
                 }, !recording) {
                 if (busy) return@pill
@@ -231,12 +237,45 @@ class TasmeeVoiceScreen : Fragment() {
         }
     }
 
+    /** نتيجة طلب إذن الميك: موافقة ⇒ يبدأ فورًا · رفض ⇒ رسالة وطريق. */
+    override fun onRequestPermissionsResult(
+        requestCode: Int, permissions: Array<out String>, grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != RC_MIC) return
+        if (grantResults.isNotEmpty() &&
+            grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            failed = false
+            start()
+        } else {
+            note = "إذن الميك مرفوض. من إعدادات التطبيق ← الأذونات، فعّل الميك، وبعدين اضغط «جرّب تاني»."
+            failed = true
+            draw()
+        }
+    }
+
     private fun start() {
         val ctx = requireContext()
         if (!TasmeeEngine.ready(ctx)) { note = "المحرك مش جاهز."; draw(); return }
+        // ٢٥ ديسمبر ٢٠٢٦ — إذن الميك كان مش متطلوب خالص في الشاشة دي. الحزمة بتعلن
+        // RECORD_AUDIO لكن الشاشة مكانتش بتطلبه ولا بتفحصه، فلو المستخدم ما وافقش من
+        // شاشة تانية، AudioRecord بيرمي SecurityException والتطبيق يقول «حصلت مشكلة في
+        // التسجيل» — رسالة عامة مابتقولش السبب ولا بتوري طريق.
+        if (androidx.core.content.ContextCompat.checkSelfPermission(
+                ctx, android.Manifest.permission.RECORD_AUDIO
+            ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            note = "محتاج إذن الميك عشان أسمعك. اضغط «سماح» في الطلب اللي ظهر."
+            failed = true
+            draw()
+            requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), RC_MIC)
+            return
+        }
         recording = true
         busy = true
         stopAsked = false
+        failed = false
         line = null
         // تسميع جديد = خطة جديدة؛ عرض قديم بيفضل على الشاشة يبقى كدب.
         stopReveal()
@@ -252,7 +291,11 @@ class TasmeeVoiceScreen : Fragment() {
             try {
                 val wav = TasmeeAudio.record(ctx, 120_000) { stopAsked }
                 if (wav == null) {
-                    msg = "مفيش تسجيل — الميك ما اتفتحش. اتأكد من إذن الميك في الإعدادات."
+                    msg = "مفيش تسجيل — الميك ما اتفتحش. اتأكد إن فيه مايك وإن الإذن مفعّل، وجرّب تاني."
+                } else if (wav.length() < 1024L) {
+                    // ملف فاضي مش زي ملف مش موجود: قبل كده كان بيكمّل للمحرك ويرجع
+                    // «ما سمعتش آية معروفة» — رسالة بتلوم القارئ على ميك ساكت.
+                    msg = "مفيش صوت اتسجل. اتأكد إن الميك مش مشغول بتطبيق تاني وجرّب تاني."
                 } else {
                     recording = false
                     val outcome = TasmeeEngine.runOutcome(ctx, wav)
@@ -267,7 +310,9 @@ class TasmeeVoiceScreen : Fragment() {
                 }
             } catch (e: Throwable) {
                 CrashGuard.log(e)
-                msg = "حصلت مشكلة في التسجيل."
+                msg = if (e is SecurityException)
+                    "إذن الميك مرفوض. من إعدادات التطبيق ← الأذونات، فعّل الميك، وبعدين اضغط «جرّب تاني»."
+                else "حصلت مشكلة في التسجيل. جرّب تاني."
             } finally {
                 recording = false
                 busy = false
@@ -279,6 +324,7 @@ class TasmeeVoiceScreen : Fragment() {
                     if (isAdded) {
                         line = finOut
                         note = finMsg
+                        if (finMsg != null) failed = true
                         plan = finPlan
                         shownDrops = 0
                         draw()
