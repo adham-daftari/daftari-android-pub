@@ -122,7 +122,7 @@ jobs:
           cp -a /tmp/daftari-data/. app/src/main/assets/
           # ٢٢ ديسمبر ٢٠٢٦ — `reference/` مراجع تخطيط (١٧ ميجا) مش محتوى حزمة:
           # مش بنشحنها في الـAPK ومش بنحتاج قارئ ليها. الحارس بيمسكها لو رجعت.
-          rm -rf app/src/main/assets/reference
+          rm -rf app/src/main/assets/reference app/src/main/assets/covers/source
           if [ -d app/src/main/assets/reference ]; then echo "ASSET_EXCLUDED reference=NO — المجلد لسه في الحزمة"; else echo "ASSET_EXCLUDED reference=YES — مراجع تخطيط، متشالة عن قصد مش ناسية"; fi
           rm -rf app/src/main/assets/.git
 
