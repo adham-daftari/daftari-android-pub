@@ -110,6 +110,13 @@ jobs:
         run: python3 .github/scripts/apply_asset_bridge.py
 
       - name: Assemble debug
+      # ٢٥ ديسمبر ٢٠٢٦ — kapt بيكرّر الفئات لو الـstubs رجعت من الكاش.
+      # المقيس: 648cf66 و188bb92 وقعوا بـ«duplicate class» على ملفات مالمسهاش،
+      # والفئات المتكرّرة بتختلف من رن لرن (SurahPosition · Prefs · TasmeeDrop) —
+      # يعني مش كلاس بعينه، ده الـstubs نفسها. التنظيف قبل البناء يخلّي التوليد
+      # من الشجرة الحقيقية.
+      - name: Clean kapt stubs
+        run: rm -rf app/build/tmp/kapt3 app/build/generated/source/kapt
         run: gradle --no-daemon --stacktrace :app:assembleDebug
 
       - name: Upload APK

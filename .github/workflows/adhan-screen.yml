@@ -29,6 +29,14 @@ jobs:
       - uses: actions/checkout@v4
 
       # ٢٠ ديسمبر ٢٠٢٦ — بوابة BUILD_RED: مفيش لقطات ولا قياس على كوميت البناء فيه أحمر.
+      # ٢٥ ديسمبر ٢٠٢٦ — kapt بيكرّر الفئات لو الـstubs رجعت من الكاش.
+      # المقيس: 648cf66 و188bb92 وقعوا بـ«duplicate class» على ملفات مالمسهاش،
+      # والفئات المتكرّرة بتختلف من رن لرن (SurahPosition · Prefs · TasmeeDrop) —
+      # يعني مش كلاس بعينه، ده الـstubs نفسها. التنظيف قبل البناء يخلّي التوليد
+      # من الشجرة الحقيقية.
+      - name: Clean kapt stubs
+        run: rm -rf app/build/tmp/kapt3 app/build/generated/source/kapt
+
       - name: Build must be green
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
