@@ -221,13 +221,18 @@ def _decide(counts, total):
     # كانت بتسقط عشانه هو إن السطح مش لون واحد: تدرّج فيه ٦ درجات كل واحدة ~١٥٪. ولما
     # السطح مش موحّد **مفيش نسبة تباين واحدة أصلاً** — أي رقم بيبقى متوسطًا لحاجة مش
     # موحّدة، والمتوسط بيبان كأنه قياس (وده اللي طلّع ١٫١٣ لنص تباينه ١٥).
+    busy_surface = False
     if items[0][0] / float(total) < 0.50:
         big = sum(1 for it in items if it[0] / float(total) >= 0.05)
         if big >= 3:
-            return NONUNIFORM
-        LAST_REASON = ('سطح مشغول: أعلى لون %.0f%% وفيه %d درجة ≥٥٪'
-                       % (100.0 * items[0][0] / total, big))
-    if items[0][0] / float(total) < BG_MIN_SHARE:
+            # ٢٥ ديسمبر ٢٠٢٦ — **مش بنرجع راية هنا خلاص.** «السطح مشغول» كان بيعفينا من
+            # الحكم على ٤١ عنصر. بنكمّل للقياس ضد أسوأ سطح بيغطي ≥١٥٪؛ الراية بترجع في
+            # الآخر بس لو مفيش سطح بالحجم ده (صورة/تدرّج حقيقي).
+            busy_surface = True
+        else:
+            LAST_REASON = ('سطح مشغول: أعلى لون %.0f%% وفيه %d درجة ≥٥٪'
+                           % (100.0 * items[0][0] / total, big))
+    if items[0][0] / float(total) < BG_MIN_SHARE and not busy_surface:
         LAST_REASON = ('الخلفية %.0f%% من الصندوق (الحد ٢٠%%) وأقل من ٣ درجات ≥٥٪'
                        % (100.0 * items[0][0] / total))
         return None
@@ -237,6 +242,11 @@ def _decide(counts, total):
     for cnt, s, lo, hi in items[1:]:
         share = cnt / float(total)
         if share < INK_MIN_SHARE:
+            continue
+        # ٢٥ ديسمبر ٢٠٢٦ — **الحبر نص، مش سطح.** على السطح المشغول، أول تشغيل اختار
+        # «تعبئة الزر» (٢٥–٣٥٪ من الصندوق) كـ«حبر» وقال ١٫٢٩ على زر حبره غامق.
+        # النص شرايح رفيعة: أي لون بيغطي >١٥٪ سطح، مش حبر.
+        if busy_surface and share > 0.15:
             continue
         c = tuple(v // cnt for v in s)
         # لون قريب من الخلفية = نفس الخلفية مقسومة على خانتين بالتكميم، أو حافة مستديرة
@@ -253,7 +263,15 @@ def _decide(counts, total):
         far = tuple(hi)
         if sum(abs(far[i] - bgc[i]) for i in range(3)) > sum(abs(core[i] - bgc[i]) for i in range(3)):
             core = far
-        if best is None or share > best[1]:
+        if busy_surface:
+            # ٢٥ ديسمبر ٢٠٢٦ — **على السطح المشغول: الحبر هو الأبعد إضاءةً، مش الأكبر
+            # مساحةً.** «الأكبر مساحةً» اختار تعبئة الزر (٢٠٨,٢٠٢,١٨٥) بدل النص الغامق
+            # وقال ١٫٢٩ على زر سليم. الإضاءة بتفرّق سطح فاتح عن نص غامق؛ المساحة بتفرّق
+            # سطح كبير عن نص رفيع — والعكس هو اللي محتاجينه هنا.
+            dl = abs(_lum(core) - _lum(bgc))
+            if best is None or dl > best[1]:
+                best = (core, dl, None)
+        elif best is None or share > best[1]:
             best = (core, share, None)
     if best is None:
         # ٢٥ ديسمبر ٢٥٢٦ — **«مفيش حبر» حقيقة تصنيفية، مش قياس.** لو الصندوق مفيهوش
@@ -277,6 +295,26 @@ def _decide(counts, total):
     # السطح = كل لون بعيد عن الحبر بـ ٤٥ أو أكتر (يعني مش الحبر نفسه).
     surfaces = [(cnt, tuple(v // cnt for v in ssum)) for cnt, ssum, lo, hi in items
                 if sum(abs((v // cnt) - inkc[i]) for i, v in enumerate(ssum)) >= 45]
+    # ٢٥ ديسمبر ٢٠٢٦ — **«أسوأ خلفية تحت الحبر» بدل راية «السطح مش موحّد».**
+    # الراية كانت بتعفينا من الحكم على ٤١ عنصر، وقياسها على اللقطات الحقيقية طلّع ٤ عيوب
+    # حقيقية جواها (ذهب غامق على كحلي ٢٫٣٢ · ٢٫٣٧ · ٢٫٣٢، ورمادي على كريمي ٢٫١١) و٤٠ سليم.
+    # الحارس اللي بيقيس **أفضل** خلفية بيرفع راية على سليم؛ اللي بيقيس **أسوأ** واحدة
+    # بيمسك العيب. فبقى: النسبة = تباين الحبر مع أسوأ سطح بيغطي ≥١٥٪ من الصندوق.
+    # **ليه ١٥٪ بالتحديد:** السطح الحقيقي بيغطي أغلب الصندوق؛ أول تجربة بحد ١٪ اختارت
+    # لون **نص تاني** جوّه نفس الصندوق وقالت عليه «خلفية» (٢٫٧٦ كاذب على «الأرقام من
+    # الملف المحمّل…»). ١٥٪ هي أكبر تغطية بيلزمها النص العادي (سطر نص ≈ ٢٠–٣٥٪) وأصغر
+    # تغطية يقدرها سطح. مش رقم من الكتاب — رقم من التجربة، ومكتوب عشان يتغيّر لو ظهر أفضل.
+    # الراية تفضل بس لما مفيش سطح بالحجم ده خالص — يعني صورة أو تدرّج حقيقي، مش خلفية.
+    big = [(cnt, c) for cnt, c in surfaces if cnt / float(total) >= 0.15]
+    if big:
+        worst = None
+        for cnt, c in big:
+            r = ratio(inkc, c)
+            if worst is None or r < worst[0]:
+                worst = (r, c)
+        return worst[0], worst[1], inkc, total
+    if busy_surface:
+        return NONUNIFORM
     if len(surfaces) >= 2:
         a, b = surfaces[0], surfaces[1]
         if (a[0] / float(total) >= 0.10 and b[0] / float(total) >= 0.10
