@@ -177,7 +177,7 @@ def scan_file(xml_path):
         if b[3] > top:
             # تحت الشريط فعلًا: بكسلات من المحتوى متغطّية. ده العيب.
             hits.append((label, b[1], b[3], top))
-        elif b[3] > top - MIN_GAP and _clipped(b, label, med):
+        elif b[3] > top - MIN_GAP and _clipped(b, label, med) and not _viewport_cut(root, b):
             # ٢٥ ديسمبر ٢٠٢٦ — صندوق أقصر من حبره: ده **قطع** مش لزوق. `Sys102` كان
             # بيعدّي هنا و«مسجد» مقطوع ٤٦٪ من سطره.
             hits.append((label, b[1], b[3], top))
@@ -210,10 +210,42 @@ def tight_bottom(root, bottom):
     return bottom > top - MIN_GAP
 
 
+def _viewport_cut(root, b):
+    """العنصر مقصوص عند **حدّ الـviewport** لشاشة بتتمرّر — مش عيب.
+
+    ٢٥ ديسمبر ٢٠٢٦ — المقيس على `sharh7`: «6768 سجل» في `BooksAll` صندوقه [2026..2049]
+    و`ScrollView` فوقه `scrollable=true` وحدّه السفلي 2049 بالظبط. و«التحزيب: تجزئة…»
+    في `Sys438` [2040..2049] ونفس الحدّ. الاتنين **آخر صف ظاهر في قايمة بتتمرّر** —
+    بيتقصّ عند حدّ الشاشة وبيظهر كامل بالسكرول، مش مضغوط في حاوية ولا متغطّي بالشريط.
+    القاعدة: صندوق أقصر من حبره **بس** لما يكون حدّه عند حدّ حاوية قابلة للتمرير ⇒
+    ده قطع viewport، يتقال في `flush` ويعدّي. وأي قطع تاني (حاوية مضغوطة) يفضل عيب.
+    """
+    if not b:
+        return False
+    pm = {c: p for p in root.iter() for c in p}
+    target = None
+    for n in root.iter():
+        if _bounds(n) == tuple(b):
+            target = n
+            break
+    if target is None:
+        return False
+    c = pm.get(target)
+    while c is not None:
+        if (c.get('scrollable') or '').lower() == 'true':
+            cb = _bounds(c)
+            if cb and abs(cb[3] - b[3]) <= 4:
+                return True
+        c = pm.get(c)
+    return False
+
+
 def is_clipped(root, b, label=''):
     """العنصر مقطوع (صندوقه أقصر من حبره) ولا لازق بس؟ — بيستخدمه حارس التباين."""
     bar, top = tabbar(root)
     if top is None or not b:
+        return False
+    if _viewport_cut(root, b):
         return False
     return b[3] > top - MIN_GAP and _clipped(b, label, median_text_height(root, bar))
 

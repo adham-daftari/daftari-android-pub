@@ -309,6 +309,14 @@ def scan(xml_path, png_path):
         if tab_overlap.tight_bottom(root, b[3]) and not tab_overlap.is_clipped(root, b, t):
             skipped += 1
             continue
+        # ٢٥ ديسمبر ٢٠٢٦ — **العنصر المقصوص عند حدّ شاشة بتتمرّر مش «نص مش مرسوم».**
+        # المقيس على `sharh7`: عدّادات `PrayLevels` («2» «122» «4») صندوقها ٢٥px وحدّها
+        # السفلي = حدّ الـ`ScrollView` بالظبط — بتظهر كاملة بالسكرول. القياس على صندوق
+        # مقصوص بيقول «مفيش حبر» وهو مش عيب. القاعدة في `tab_overlap._viewport_cut`،
+        # وبتستخدمها الحارسين عشان ما يختلفوش.
+        if tab_overlap._viewport_cut(root, b):
+            skipped += 1
+            continue
         m = measure(img, b)
         if m == NONUNIFORM:
             # السطح مش لون واحد: مفيش نسبة تباين واحدة تتقال. تصنيف، ومعدود بالاسم.
