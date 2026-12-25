@@ -105,6 +105,13 @@ echo "SHOT_SIZE=$SIZE"
 # العلاج هنا: ٣ محاولات، و`--compressed` كبديل، وكل محاولة فاشلة بتتكتب في اللوج.
 # ٢٤ ديسمبر ٢٠٢٦ — **رسالة الخطأ كانت بتترمي في `/dev/null`.** ست جولات ضاعت وأنا بدوّر
 # على سبب فشل الـdump وهو مكتوب ومحدش شايفه. كل محاولة بتكتب سببها في `$OUT/dump-errors.txt`.
+# ٢٥ ديسمبر ٢٠٢٦ — **اللون المعلن بدل تخمين البكسل** (طلب الوالد). `uiautomator dump`
+# بيطلّع النص والحدود بس؛ `debug_view_attributes=1` بيخلّي الـdump يحمل خصائص الـView
+# ومنها `textColor`. الحارس `check_dump_colors.py` بيقيس إن الخاصية ظهرت فعلًا — لو ما
+# ظهرتش، الحكم على الحركات بيرجع للبكسل وده بيبان في التقرير مش بيتخبّى.
+adb shell settings put global debug_view_attributes 1 >/dev/null 2>&1 || true
+echo "DUMP_VIEW_ATTRS=$(adb shell settings get global debug_view_attributes 2>/dev/null | tr -d '\r')"
+
 dump_ui() {
   adb shell rm -f /sdcard/ui.xml >/dev/null 2>&1
   local try
