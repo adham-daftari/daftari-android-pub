@@ -46,10 +46,18 @@ def mapped_paths():
 
 
 def present(prefix):
+    """**الملفات المشحونة بس** — اللي على مستوى `covers/` نفسه.
+
+    ٢٥ ديسمبر ٢٠٢٦ — أول نسخة كانت بتعدّ كل ملف في المجلد، فطلعت `covers/_source/` و
+    `covers/_tafsir/` و`covers/source/` «أصول مشحونة بلا خريطة» وهي أصول خام مقصود
+    وجودها (مصادر الأغلفة). المشحون اللي الخريطة بتحكم عليه هو `covers/cover-*.jpg`
+    في الجذر. المجلدات الفرعية مصادر، مش أغلفة معروضة.
+    """
     d = os.path.join(ASSETS, prefix.rstrip('/'))
     if not os.path.isdir(d):
         return set()
-    return set(prefix + f for f in os.listdir(d) if os.path.isfile(os.path.join(d, f)))
+    return set(prefix + f for f in os.listdir(d)
+               if os.path.isfile(os.path.join(d, f)) and f.startswith('cover-'))
 
 
 def evaluate(mapped, have, pending):

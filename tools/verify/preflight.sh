@@ -89,9 +89,6 @@ run "check_routes_cover"           python3 tools/verify/check_routes_cover.py
 # (المكان ده كان `if [ -f screens_reachability.py ]` — ملف مش موجود، فالحارس كان
 #  بيتخطّى بصمت في كل run. بوابة بتقول «SKIP» كل مرة = بوابة مش موجودة.)
 run "screens_cover"                python3 tools/verify/check_screens_cover.py
-# ٢٥ ديسمبر ٢٠٢٦ — **الأصل اللي اختفى من الحزمة مكانش بيحمر أي حاجة.** BookCovers
-# بيرجع للرسم لو الصورة مش هناك، وده سلوك سليم — بس معناه إن اختفاء أصل صامت.
-run "assets_present"               python3 tools/verify/check_assets_present.py
 
 # ---------------------------------------------------------------- سيلف-تستات
 if [ "$QUICK" -eq 0 ]; then
@@ -116,6 +113,9 @@ if [ "$QUICK" -eq 0 ]; then
     # ٢٥ ديسمبر ٢٠٢٦ — **الجدول المشحون لازم يكون اشتقاق المصدر.** خلايا برايل مكتوبة
     # بالإيد في تطبيق قرآن = محتوى مخترع. الحارس بيقارن المشحون بالمصدر خلية-خلية.
     run "braille_table"               python3 tools/verify/braille_table.py --check
+    # ٢٥ ديسمبر ٢٠٢٦ — الأصل اللي اختفى من الحزمة مكانش بيحمر أي حاجة: BookCovers بيرجع
+    # للرسم لو الصورة مش هناك (سلوك سليم) ⇒ اختفاء أصل كان صامت. بيحتاج الأصول متزامنة.
+    run "assets_present"            python3 tools/verify/check_assets_present.py
   else
     skip "catalog + audit_library + braille_table" "مفيش assets محليًا (بتتنسخ في CI)"
   fi
