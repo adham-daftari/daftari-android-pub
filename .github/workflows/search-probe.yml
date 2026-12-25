@@ -1,0 +1,146 @@
+name: Search probe (Android)
+
+# ٢٥ ديسمبر ٢٠٢٦ — **قياس البحث على الجهاز، بأرقام من الشاشة مش من قاعدة الفهرس.**
+# الشرط اللي بيقيسه: «الصلاة» > ٠ · «الصلاة» = «الصلاه» · «شيء» = «شئ».
+#
+# ليه workflow مخصص: جولة `route-shots` بتفتح مسارات بس ومابتكتبش في الشاشة،
+# و`adb shell input text` مش بيكتب عربي. فالتطبيق بيقبل `--es search_q` (DEBUG بس)
+# وبيعمل البحث لوحده عند الفتح. السكربت `.github/scripts/search_probe.sh`.
+on:
+  workflow_dispatch:
+    inputs:
+      queries:
+        description: 'الاستعلامات مفصولة بـ| (فاضي = الصلاة|الصلاه|شيء|شئ)'
+        required: false
+        default: ''
+      tag:
+        description: 'بادئة أسماء الملفات'
+        required: false
+        default: 'search'
+      api:
+        description: 'مستوى API للإموليتور'
+        required: false
+        default: '30'
+
+concurrency:
+  group: emulator-5554
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build must be green
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 .github/scripts/require_green_build.py
+
+      - name: Resolve content revision
+        id: content
+        env:
+          DATA_KEY: ${{ secrets.DATA_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          [ -n "${DATA_KEY:-}" ] || { echo "سر DATA_DEPLOY_KEY مش موجود"; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$DATA_KEY" > ~/.ssh/data_key && chmod 600 ~/.ssh/data_key
+          ssh-keyscan -H github.com >> ~/.ssh/known_hosts 2>/dev/null
+          SHA=$(GIT_SSH_COMMAND="ssh -i ~/.ssh/data_key" \
+                git ls-remote git@github.com:adham-daftari/daftari-data.git HEAD | cut -f1)
+          [ -n "$SHA" ] || { echo "تعذّر قراءة بصمة ريبو المحتوى"; exit 1; }
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Restore content cache
+        id: cc
+        uses: actions/cache/restore@v4
+        with:
+          path: app/src/main/assets
+          key: assets-${{ steps.content.outputs.sha }}
+
+      - name: Exclude reference from package
+        run: |
+          if [ -d app/src/main/assets/reference ]; then
+            rm -rf app/src/main/assets/reference
+            echo "ASSET_EXCLUDED reference=YES — مراجع تخطيط، متشالة عن قصد مش ناسية"
+          else
+            echo "ASSET_EXCLUDED reference=YES — مش في الحزمة"
+          fi
+
+      - name: Fetch content (private daftari-data)
+        if: steps.cc.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          GIT_SSH_COMMAND="ssh -i ~/.ssh/data_key" \
+            git clone --depth 1 --quiet git@github.com:adham-daftari/daftari-data.git /tmp/daftari-data
+          mkdir -p app/src/main/assets
+          cp -a /tmp/daftari-data/. app/src/main/assets/
+          rm -rf app/src/main/assets/reference app/src/main/assets/covers/source
+          rm -rf app/src/main/assets/.git
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '7.6.4'
+
+      - name: Apply placement delta (content lag)
+        run: python3 .github/scripts/apply_placement_delta.py
+
+      - name: Apply asset bridge (content lag)
+        run: python3 .github/scripts/apply_asset_bridge.py
+
+      - name: Assemble debug
+        run: gradle --no-daemon --stacktrace :app:assembleDebug
+
+      - name: Collect apk
+        run: |
+          mkdir -p apk
+          cp app/build/outputs/apk/debug/*.apk apk/app-debug.apk
+          ls -la apk/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: route-apk
+          path: apk/app-debug.apk
+          if-no-files-found: error
+
+  probe:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: route-apk
+          path: apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          QUERIES: ${{ github.event.inputs.queries }}
+          TAG: ${{ github.event.inputs.tag }}
+        with:
+          api-level: ${{ github.event.inputs.api || 30 }}
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash .github/scripts/search_probe.sh
+      - name: Upload probe
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: search-probe
+          path: probe/
+          if-no-files-found: warn
