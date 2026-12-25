@@ -38,13 +38,20 @@ class Quran53Braille : Fragment() {
         JSONObject(txt).optJSONObject("cells")?.takeIf { it.length() > 0 }
     } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); null }
 
-    private fun table(): JSONObject? = try {
-        val raw = SA.s(requireContext(), "br.table", "")
-        if (raw.isNotBlank()) return JSONObject(raw)
-        val shipped = assetTable() ?: return null
-        SA.setS(requireContext(), "br.table", shipped.toString())
-        shipped
-    } catch (e: Throwable) { null }
+    private fun table(): JSONObject? {
+        // جسم بلوك مش تعبير: `return` جوّه `= try { }` ممنوعة في كوتلن، والبناء وقع
+        // عليها فعلًا (`Returns are not allowed for functions with expression body`).
+        return try {
+            val raw = SA.s(requireContext(), "br.table", "")
+            if (raw.isNotBlank()) {
+                JSONObject(raw)
+            } else {
+                val shipped = assetTable()
+                if (shipped != null) SA.setS(requireContext(), "br.table", shipped.toString())
+                shipped
+            }
+        } catch (e: Throwable) { null }
+    }
 
     private fun text(s: Int, a: Int): String = try {
         QuranDb.ayahs(requireContext(), s).firstOrNull { it.first == a }?.second ?: ""

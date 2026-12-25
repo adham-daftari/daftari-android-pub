@@ -41,6 +41,6 @@ TEXT|com/daftari/app/library/SignsScreen.kt|setTextColor(ctx.resources.getColor(
 TEXT|com/daftari/app/library/SignsScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#3
 TEXT|com/daftari/app/library/SignsScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#4
 TEXT|com/daftari/app/quran/MushafFragment.kt|val t = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_18); setTextColor(resources.getColor(R.color.accent_ink, null)); gravity = Gravity.CENTER
-TEXT|com/daftari/app/ui/design/Ui.kt|text = t; textSize = 22f; setTextColor(ctx.resources.getColor(R.color.accent_ink, null)); gravity = Gravity.CENTER; setPadding(0, dp(ctx, 4), 0, dp(ctx, 4))
+TEXT|com/daftari/app/ui/design/Ui.kt|text = num(t); textSize = 22f; setTextColor(ctx.resources.getColor(R.color.accent_ink, null)); gravity = Gravity.CENTER; setPadding(0, dp(ctx, 4), 0, dp(ctx, 4))
 TEXT|com/daftari/app/ui/doors/RouteMissingScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))
 TEXT|com/daftari/app/ui/misc/LicensesScreen.kt|setTextColor(ctx.resources.getColor(com.daftari.app.R.color.accent_ink, null))
