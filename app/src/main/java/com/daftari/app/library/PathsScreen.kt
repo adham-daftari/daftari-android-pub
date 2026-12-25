@@ -56,7 +56,9 @@ class PathsScreen : Fragment() {
                 val cit = e.citation
                 // `hadith_ref` سطر تحت سطر الإحالة، وبيظهر بس لما الحقل موجود وفيه رقم —
                 // حتى لو المدخل مالوش إحالة منظّمة ورجعنا لـ`source`، المرجع ما يضيعش.
-                val head = if (cit != null && cit.usable) cit.collection + "\n" + cit.line() else e.source
+                // ٢٥ ديسمبر ٢٠٢٦ — `source` جاي من البيانات بأرقام عربية-هندية
+                // («نص المصحف — سورة البقرة: ٢٠١»)، والحارس لقاه معروض زي ما هو.
+                val head = if (cit != null && cit.usable) cit.collection + "\n" + cit.line() else com.daftari.app.U.latinDigits(e.source)
                 text = head + (if (cit != null && cit.ref.isNotBlank()) "\n" + cit.ref else "")
                 if (e.sourceUrl.isNotBlank()) {
                     isClickable = true

@@ -16,15 +16,15 @@ class S55Sources : Fragment() {
         val card = B2.card(ctx, 12, 12, 13)
         card.addView(B2.t(ctx, s.name, 12.5f, B2.INK, bold = true))
         card.addView(B2.t(ctx, "الحالة: " + s.status, 10f, B2.MUTED))
-        if (s.what.isNotBlank()) card.addView(B2.t(ctx, s.what, 11f, B2.MUTED).apply {
+        if (s.what.isNotBlank()) card.addView(B2.t(ctx, com.daftari.app.U.latinDigits(s.what), 11f, B2.MUTED).apply {
             setLineSpacing(0f, 1.4f)
             layoutParams = android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = B2.dp(ctx, 4) }
         })
-        if (s.licenceText.isNotBlank()) card.addView(B2.t(ctx, "الرخصة: " + s.licenceText, 10.5f, B2.MUTED).apply {
+        if (s.licenceText.isNotBlank()) card.addView(B2.t(ctx, "الرخصة: " + com.daftari.app.U.latinDigits(s.licenceText), 10.5f, B2.MUTED).apply {
             setLineSpacing(0f, 1.4f)
             layoutParams = android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = B2.dp(ctx, 4) }
         })
-        if (s.notice.isNotBlank()) card.addView(B2.t(ctx, s.notice, 10f, B2.MUTED).apply {
+        if (s.notice.isNotBlank()) card.addView(B2.t(ctx, com.daftari.app.U.latinDigits(s.notice), 10f, B2.MUTED).apply {
             layoutParams = android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = B2.dp(ctx, 3) }
         })
         if (s.linkUrl.isNotBlank() && s.status != "معلّق") card.addView(B2.t(ctx, s.linkUrl, 10f, B2.GOLD_INK).apply {

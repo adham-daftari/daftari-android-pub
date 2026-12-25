@@ -68,7 +68,7 @@ class Sys301 : Fragment() {
                 S.kv(c, card, k, "مش متاح", bold = true, color = B4.muted(c))
             } else for (e in items) {
                 card.addView(B4.text(c, k + ": " + e.body, 13f, B4.ink(c)).apply { setPadding(0, B4.dp(c, 4), 0, 0) })
-                card.addView(B4.text(c, "المصدر: " + e.source, 10.5f, B4.muted(c)))
+                card.addView(B4.text(c, "المصدر: " + com.daftari.app.U.latinDigits(e.source), 10.5f, B4.muted(c)))
             }
         }
 

@@ -93,9 +93,9 @@ class Itm263 : Fragment() {
         val ver = SysBContent.meta(c, "version")
         SB.kv(c, d, "الحزمة", if (pack.isBlank()) "غير معروفة" else pack)
         SB.kv(c, d, "الإصدار", if (ver.isBlank()) "غير مكتوب" else ver)
-        SB.kv(c, d, "المصدر", if (src.isBlank()) "غير مكتوب" else src)
-        SB.kv(c, d, "الحقوق", if (rights.isBlank()) "غير مكتوبة" else rights)
-        SB.kv(c, d, "الحكم", v.label + " — " + v.reason, color)
+        SB.kv(c, d, "المصدر", if (src.isBlank()) "غير مكتوب" else com.daftari.app.U.latinDigits(src))
+        SB.kv(c, d, "الحقوق", if (rights.isBlank()) "غير مكتوبة" else com.daftari.app.U.latinDigits(rights))
+        SB.kv(c, d, "الحكم", v.label + " — " + com.daftari.app.U.latinDigits(v.reason), color)
 
         val add = S.section(c, col, "سجل ترخيص للحزمة", "بيتحفظ على الجهاز", "＋")
         SB.action(c, add, "أضف سجل", true) {

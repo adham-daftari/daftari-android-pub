@@ -37,11 +37,17 @@ AYAH_MARK_RE = re.compile('\u06DD[%s]+' % HINDI)
 QURAN_HINTS = ('quran', 'mushaf', 'sura', 'tafsir', 'tadabbur', 'ayah', 'qpc')
 
 
+# ترقيم القوايم جوّه المتن: «١. مَعَ الْغُلاَمِ عَقِيقَةٌ». رقم ترتيب الخطوة في حديث
+# منقول — مش عدّاد واجهة. قرار ٢٥ ديسمبر: يفضل زي ما هو، والحارس يشيله قبل الفحص.
+ORDINAL_RE = re.compile(r'(^|\n)\s*[%s]{1,2}\.\s?' % HINDI)
+
+
 def clean(t):
     """يشيل الأجزاء المستثناة ويرجّع الباقي."""
     t = AYAH_RE.sub(' ', t)
     t = AYAH_MARK_RE.sub(' ', t)
     t = HIJRI_RE.sub(' ', t)
+    t = ORDINAL_RE.sub('\n', t)
     return t
 
 
@@ -63,7 +69,12 @@ def load_transmitted(assets):
     """
     if not assets or not os.path.isdir(assets):
         return set()
-    rels = ['mutoon.csv', 'masarat.csv', 'library2/adhkar.json', 'library2/adhkar_sources.json']
+    rels = ['mutoon.csv', 'masarat.csv', 'library2/adhkar.json', 'library2/adhkar_sources.json',
+            # ٢٥ ديسمبر ٢٠٢٦ — **بالدليل مش باسم الشاشة.** `QItm0030` («علوم الآية») و
+            # `QItm0442` («خطط التدبر») اترصدوا برقم آية/سورة جوّه نصهم. الشاشة اسمها
+            # مسار (`QItm####`) والحارس مش بيعرف يربطها بالمصحف، فوسّعنا الاستثناء من
+            # **مصدر النص**: الملفات دي محتوى قرآني منقول — زي mutoon.csv و adhkar.json.
+            'quran_ulum.csv', 'quran_ulum2.csv', 'quran_ulum_sciences.csv', 'tadabbur_plans.csv']
     files = [os.path.join(assets, r) for r in rels]
     files += glob.glob(os.path.join(assets, 'library', 'books', '*.jsonl'))
     keys = set()
@@ -156,9 +167,14 @@ def selftest():
         '<hierarchy><node text="أُخرى\u06DD٨"/></hierarchy>')
     open(os.path.join(d, 'BadNoMark.xml'), 'w', encoding='utf-8').write(
         '<hierarchy><node text="أُخرى ٨"/></hierarchy>')
+    # ٢٥ ديسمبر ٢٠٢٦ — رقم الترتيب في أول سطر متن منقول يعدّي، والرقم في وسط جملة لأ.
+    open(os.path.join(d, 'OkOrdinal.xml'), 'w', encoding='utf-8').write(
+        '<hierarchy><node text="١. مَعَ الْغُلاَمِ عَقِيقَةٌ\n٢. فَسَمَّاهُ إِبْرَاهِيمَ"/></hierarchy>')
+    open(os.path.join(d, 'BadCounter.xml'), 'w', encoding='utf-8').write(
+        '<hierarchy><node text="الخطة: ٧ أيام × ١٤ آية"/></hierarchy>')
     hits = scan_xml(d)
     got = sorted(h[0] for h in hits)
-    ok = got == ['Bad', 'BadNoMark']
+    ok = got == ['Bad', 'BadCounter', 'BadNoMark']
     print('HINDI_DIGITS_SELFTEST=%s (مخالف=%d: %s · آية بعلامة وهجري ولاتيني عدّوا)'
           % ('OK' if ok else 'FAIL', len(hits), ','.join(got)))
     return 0 if ok else 1
