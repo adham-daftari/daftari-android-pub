@@ -20,10 +20,18 @@ class AdhkarSectionFragment : Fragment() {
         _b = FragmentAdhkarSectionBinding.inflate(i, c, false); return b.root
     }
     override fun onViewCreated(v: View, s: Bundle?) {
-        if (!LegacyAdhkarAccess.enabled) return
+        // ٢٥ ديسمبر ٢٠٢٦ — **الشاشة كانت بتفضل كريمية فاضية في الحالتين دول.**
+        // `return` صامت في `onViewCreated` = صفحة بيضا بلا أي كلمة: المستخدم مش عارف
+        // إذا كان بيحمّل ولا اتعلق ولا إيه. القاعدة: **شاشة فاضية بلا رسالة = عيب.**
+        // الرسالة أسوأ من المحتوى، وأحسن مليون مرة من الفراغ.
+        if (!LegacyAdhkarAccess.enabled) { say("الأذكار مش متاحة في النسخة دي — ارجع لشاشة الأذكار."); return }
         val prefs = Prefs(requireContext())
         val id = arguments?.getInt("id") ?: 0
-        val sec = AdhkarStore.get(requireContext()).find { it.id == id } ?: return
+        val sec = AdhkarStore.get(requireContext()).find { it.id == id }
+        if (sec == null) {
+            say("القسم ده مش موجود في النسخة — ارجع لشاشة الأذكار واختار قسم تاني.")
+            return
+        }
         b.tvSecTitle.text = sec.title
         b.rvDhikr.layoutManager = LinearLayoutManager(requireContext())
         // العدّاد محفوظ لليوم الحالي: تقفل الشاشة وترجع تلاقي اللي عدّيته زي ما هو
@@ -69,6 +77,24 @@ class AdhkarSectionFragment : Fragment() {
             }
         }
     }
+    /** رسالة واحدة وسط الشاشة بدل صفحة فاضية. */
+    private fun say(msg: String) {
+        try {
+            val c = requireContext()
+            b.tvSecTitle.text = "الأذكار"
+            b.rvDhikr.adapter = null
+            b.rvDhikr.visibility = View.GONE
+            val tv = android.widget.TextView(c).apply {
+                text = msg
+                textSize = 15f
+                gravity = android.view.Gravity.CENTER
+                setPadding(24, 48, 24, 24)
+                setTextColor(c.resources.getColor(com.daftari.app.R.color.muted, null))
+            }
+            (b.root as? android.view.ViewGroup)?.addView(tv)
+        } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+    }
+
     /** نص الذكر بلا تشكيل: نحذف الحركات والعلامات فقط، ولا نغيّر أي حرف من النص */
     private fun stripTashkeel(t: String): String = t.replace(Regex("[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]"), "")
 

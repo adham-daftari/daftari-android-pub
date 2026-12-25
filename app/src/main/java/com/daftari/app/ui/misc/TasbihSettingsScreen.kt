@@ -33,8 +33,10 @@ class TasbihSettingsScreen : ToolScreen() {
         col.addView(Ui.muted(ctx, "التغييرات هنا تظهر في شاشة السبحة فورًا."))
 
         val c1 = Ui.card(ctx, true); c1.addView(Ui.heading(ctx, "الصوت"))
-        c1.addView(toggle(ctx, "صوت مع كل تسبيحة", p.getB("sabha_snd_each", false)) { p.putB("sabha_snd_each", it) })
-        c1.addView(toggle(ctx, "صوت بعد كل " + U.digits("100", ar) + " تسبيحة", p.getB("sabha_snd_100", false)) { p.putB("sabha_snd_100", it) })
+        // ٢٥ ديسمبر ٢٠٢٦ — **السويسشين اتشالوا.** مكتبة الأصوات خرجت من الحزمة (تراخيص)،
+        // فالمفتاحين دول كانوا **بيكتبوا حالة وما بيعملوش حاجة**: المستخدم يشغّلهم ويفضل
+        // يستنى صوت مش جاي. **مفتاح بيكدب أسوأ من مفتاح مش موجود** — والتعطيل بيوعد
+        // بحاجة جاية، والفراغ مكانه الصدق. يرجعوا مع مكتبة الأصوات.
         val lib = ReminderSound.library(ctx)
         val curId = p.getS("sabha_snd_id") ?: "tasbih_tick"
         val curName = lib.firstOrNull { it.id == curId }?.name

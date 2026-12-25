@@ -51,8 +51,11 @@ object KnowledgeCards {
 
     /** سطر واحد بيقول الحقيقة: كام بطاقة مستنية مراجعة وإنها مش هتظهر قبل التوثيق. */
     fun pendingNote(): String =
-        com.daftari.app.ArCount.count(PENDING_KINDS.size.toLong(), "بطاقة واحدة", "بطاقتان", "بطاقات", "بطاقة", com.daftari.app.U.arabicMode) + " (" + PENDING_KINDS.joinToString("، ") { it.label } +
-            ") بانتظار المراجعة — لن تظهر حتى تُوثَّق"
+        // ٢٥ ديسمبر ٢٠٢٦ — **الرقم ده عدد أنواع، مش عدد بطاقات.** «٤ بطاقات بانتظار
+        // المراجعة» كانت بتقرا كأنها أربع كروت، وهي أربع أنواع (آية · حديث · دعاء ·
+        // سؤال). رقم مقروء غلط = نفس عيلة «٦ كتب في المكتبة» اللي طلّعت ٥٧ في نفس البناء.
+        com.daftari.app.ArCount.count(PENDING_KINDS.size.toLong(), "نوع واحد", "نوعان", "أنواع", "نوع", com.daftari.app.U.arabicMode) + " (" + PENDING_KINDS.joinToString("، ") { it.label } +
+            ") بانتظار التوثيق — لن تظهر حتى تُوثَّق"
 
     /**
      * الرزمة الابتدائية: البطاقات الحقيقية بس. كل رقم فيها محسوب من بيانات التطبيق وقت الفتح.

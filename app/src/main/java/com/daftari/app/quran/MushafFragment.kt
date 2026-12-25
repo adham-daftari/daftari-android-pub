@@ -221,7 +221,10 @@ class MushafFragment : Fragment() {
         // الرقم جوّا الوردة. الهوك هنا مش في `Routes.kt` لأن `Routes.kt` ملف مشترك
         // وحارس B7 بيمنع لمسه — والمسار بيفتح نفس الشاشة بنفس الكود.
         try {
-            if (requireActivity().intent?.getStringExtra("pick") == "rosesizes") {
+            // ٢٥ ديسمبر ٢٠٢٦ — **هوك تشخيص في نسخة تسليم = يتلفّف.** الشاشة دي مش
+            // ليها مسار ولا باب؛ المستخدم مش بيوصلها، بس أي intent بـ`pick=rosesizes`
+            // كان بيفتحها في release. الهوك يشتغل في debug بس.
+            if (com.daftari.app.BuildConfig.DEBUG && requireActivity().intent?.getStringExtra("pick") == "rosesizes") {
                 more.post {
                     try {
                         parentFragmentManager.beginTransaction()

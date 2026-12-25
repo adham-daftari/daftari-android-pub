@@ -336,12 +336,32 @@ for pr in $LIST; do
   # ٢٤ ديسمبر ٢٠٢٦ — **`Class:` = شاشة بتتفتح من `Modules.ALL` أو `go(...)`، مالهاش مفتاح
   # في `Routes`.** ٤٢ شاشة كده كانت بره أي تغطية (منها الفتاوى بـ١١٩٣ فتوى). بتتفتح
   # بخطاف `screen_debug` (debug بس) اللي بياخد الـFQN.
+  # ٢٥ ديسمبر ٢٠٢٥ — **`|` في السطر = وسائط للشاشة، والـextra ده اللي بيتقاس.**
+  # `S42Live|book=abudawud` · `MushafFragment|riwayah=warsh` · `X|g=baz;sec=salat`.
+  # قبل كده السطر كله كان بيتبعت كاسم مسار ⇒ `ROUTE_NOT_FOUND`، واللقطة بتصوّر
+  # «القسم مش معروف» وتتحسب كأنها شاشة. الهارنس التاني (`smoke-routes.sh`) كان
+  # بيدعمها، والجولة بتشغّل ده — فالدعم هنا هو اللي بيتقاس فعلًا.
+  route_id="$route"; extra=""
   case "$route" in
-    Class:*)
-      adb shell am start -n com.daftari.app/.MainActivity --es screen_debug "${route#Class:}" --ez no_tick true >/dev/null 2>&1 ;;
-    *)
-      adb shell am start -n com.daftari.app/.MainActivity --es route "$route" --ez no_tick true >/dev/null 2>&1 ;;
+    *"|"*) route_id="${route%%|*}"; extra="${route#*|}" ;;
   esac
+  EXTRA_ARGS=""
+  if [ -n "$extra" ]; then
+    _oldifs="$IFS"; IFS=';'
+    for kv in $extra; do
+      [ -n "$kv" ] && EXTRA_ARGS="$EXTRA_ARGS --es ${kv%%=*} ${kv#*=}"
+    done
+    IFS="$_oldifs"
+  fi
+  case "$route_id" in
+    Class:*)
+      adb shell am start -n com.daftari.app/.MainActivity --es screen_debug "${route_id#Class:}" $EXTRA_ARGS --ez no_tick true >/dev/null 2>&1 ;;
+    screen:*)
+      adb shell am start -n com.daftari.app/.MainActivity --es screen_debug "${route_id#screen:}" $EXTRA_ARGS --ez no_tick true >/dev/null 2>&1 ;;
+    *)
+      adb shell am start -n com.daftari.app/.MainActivity --es route "$route_id" $EXTRA_ARGS --ez no_tick true >/dev/null 2>&1 ;;
+  esac
+  [ -n "$extra" ] && echo "EXTRA_SENT $route_id extra=$extra"
   echo "ROUTE_SENT $route"
   sleep 10
   # ٢٢ ديسمبر ٢٠٢٦ — **اسم الملف مينفعش فيه نقطتين.** `BooksN:20` طلع ملف
