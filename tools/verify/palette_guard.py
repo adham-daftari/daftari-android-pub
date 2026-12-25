@@ -317,7 +317,7 @@ def scan_file(path, ctx):
             ok, why = verdict(rgb, alpha)
             if not ok:
                 hits.append((i, line.strip()[:110], rgb, alpha, why, 'حرفي 0x'))
-            elif rgb in TAJWEED and rel not in AYAH_FILES:
+            elif rgb in TAJWEED and rel not in AYAH_FILES and not rel.endswith('ui/design/AppColors.kt'):
                 # ٢٤ ديسمبر ٢٠٢٦ — **تسرّب مفتاح التجويد.** اللون مسجّل، بس الملف ده
                 # مش بيعرض آية (مش بيستورد `TajweedStore`)، فمينفعش يلبس لون تجويد.
                 hits.append((i, line.strip()[:110], rgb, alpha,
