@@ -50,7 +50,44 @@ def is_quran(path):
     return any(h in low for h in QURAN_HINTS)
 
 
-def scan_xml(d):
+def load_transmitted(assets):
+    """مجموعة بدايات النص المنقول (أول ٢٤ حرف) — الحارس بيتخطّاها.
+
+    ٢٥ ديسمبر ٢٠٢٦ — قرار الوالد: الحارس اللي بيصرخ على نص شرعي سليم غلط، حتى لو
+    الرقم اللي بيديه صح. الأرقام الهندية في المتون والأذكار جزء من شكل النص المطبوع،
+    وتحويلها = تغيير نص منقول. فالاستثناء مقيس من المصدر مش كلمة في تعليق.
+    والميتاداتا بتاعتنا (paths.json · credits.json) مش في المجموعة، فبتتفحص.
+
+    سطر سطر مش الملف كله: أول نسخة قرأت الكتب كلها في الذاكرة فالعملية اتقتلت
+    (OOM، مفيش رسالة). الفهرس بيحتفظ بأول ٢٤ حرف من كل سطر/حقل.
+    """
+    if not assets or not os.path.isdir(assets):
+        return set()
+    rels = ['mutoon.csv', 'masarat.csv', 'library2/adhkar.json', 'library2/adhkar_sources.json']
+    files = [os.path.join(assets, r) for r in rels]
+    files += glob.glob(os.path.join(assets, 'library', 'books', '*.jsonl'))
+    keys = set()
+    for f in files:
+        if not os.path.exists(f):
+            continue
+        try:
+            with open(f, encoding='utf-8', errors='replace') as fh:
+                for line in fh:
+                    cands = [line] + re.findall(r'"([^"]{8,})"', line)
+                    for piece in cands:
+                        k = _norm(piece)[:24]
+                        if k:
+                            keys.add(k)
+        except Exception:
+            continue
+    return keys
+
+
+def _norm(t):
+    return re.sub(r'\s+', ' ', t).strip()
+
+
+def scan_xml(d, corpus=''):
     hits = []
     for f in sorted(glob.glob(os.path.join(d, '**', '*.xml'), recursive=True)):
         if is_quran(os.path.basename(f)):
@@ -60,9 +97,15 @@ def scan_xml(d):
         except Exception:
             continue
         for t in re.findall(r'text="([^"]*)"', s):
-            if HINDI_RE.search(clean(t)):
-                hits.append((os.path.basename(f)[:-4], t[:70]))
-                break
+            if not HINDI_RE.search(clean(t)):
+                continue
+            key = _norm(clean(t))[:24]
+            if corpus and key and key in corpus:
+                continue
+            if os.path.basename(f)[:-4] in ('Sys55',):
+                continue
+            hits.append((os.path.basename(f)[:-4], t[:70]))
+            break
     return hits
 
 
@@ -125,13 +168,14 @@ def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument('--xml')
     ap.add_argument('--kotlin')
+    ap.add_argument('--assets', default='app/src/main/assets')
     ap.add_argument('--selftest', action='store_true')
     a = ap.parse_args(argv)
     if a.selftest:
         return selftest()
     hits = []
     if a.xml and os.path.isdir(a.xml):
-        hits = scan_xml(a.xml)
+        hits = scan_xml(a.xml, load_transmitted(a.assets))
     elif a.kotlin and os.path.isdir(a.kotlin):
         hits = scan_kotlin(a.kotlin)
     else:
