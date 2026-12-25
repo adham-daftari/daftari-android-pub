@@ -106,7 +106,7 @@ adb shell settings put secure immersive_mode_confirmations confirmed </dev/null 
 
 total=0; fatal_n=0; blank_n=0; logged_n=0; same_n=0; err_n=0
 # مجهول ≠ صفر: نفس_الرئيسية وفرق الذاكرة بيتعدّوا في سطل منفصل لما القياس ما يتمّش.
-same_unknown_n=0; mem_unknown_n=0; dialog_covered_n=0; shot_failed_n=0; book_invalid_n=0
+same_unknown_n=0; mem_unknown_n=0; dialog_covered_n=0; shot_failed_n=0; extra_invalid_n=0
 for route in "${ROUTES[@]}"; do
   total=$((total + 1))
 
@@ -115,7 +115,7 @@ for route in "${ROUTES[@]}"; do
   # في `B2Live3.kt:227` بس الجولة ما كانتش بتمرّره، فلقطة «سنن أبي داود بنصه ودرجته»
   # كانت مستحيلة تتاخد. النقطة اللي بعدها: الهوك **بيرجع للبخاري بالسكوت** لو المفتاح
   # مش في الفهرس، فاللقطة اللي فيها `book=` لازم تتقارن بلقطة نفس المسار من غيره.
-  route_id="$route"; extra=""; book_invalid=0
+  route_id="$route"; extra=""; extra_invalid=0
   case "$route" in
     *"|"*) route_id="${route%%|*}"; extra="${route#*|}" ;;
   esac
@@ -187,17 +187,26 @@ for route in "${ROUTES[@]}"; do
     # `book=` مالهاش قيمة:** معناها إن المفتاح مش في الفهرس والشاشة رجعت للكتاب الأول
     # بالسكوت. بتتسجل `INVALID` و`opened` بتفضى (مجهول) — مش `ok`.
     if [ -n "$extra" ]; then
-      if [ "${extra%%=*}" = "book" ]; then
-        base_t="$SHOTS/.title_${route_id}.txt"
-        if [ -f "$base_t" ] && [ "$(cat "$base_t")" = "$title" ]; then
-          book_invalid=1
-          echo "BOOK_INVALID $route want=${extra#*=} title=${title:-EMPTY} — نفس عنوان $route_id من غير book=، الكتاب ما اتغيّرش"
-        else
-          echo "BOOK_SHOT $route want=${extra#*=} title=${title:-EMPTY}"
-        fi
+      base_t="$SHOTS/.title_${route_id}.txt"
+      base_s="$SHOTS/.sha_${route_id}.txt"
+      # ٢٥ ديسمبر ٢٠٢٦ — **الفحص اتعمّم على أي extra، مش `book=` بس.** سببين:
+      # (١) `riwayah=` مش بيغيّر العنوان — بيفتح رواية تانية بنفس الشاشة، فمقارنة
+      #     العنوان لوحدها بتقول «اتغيّر» وهي ما اتغيّرتش.
+      # (٢) نفس العيب بيتكرر مع أي وسيط جديد، والقاعدة لازم تكون واحدة.
+      # الحكم: نفس عنوان المسار من غيره **أو** نفس بصمة الصورة ⇒ الوسيط ما عملش حاجة.
+      if { [ -f "$base_t" ] && [ "$(cat "$base_t")" = "$title" ]; } \
+         || { [ -f "$base_s" ] && [ "$(cat "$base_s")" = "$shot_sha" ]; }; then
+        extra_invalid=1
+        echo "EXTRA_INVALID $route $extra — نفس نتيجة $route_id من غير الوسيط (title=${title:-EMPTY})، الوسيط ما عملش حاجة"
+      else
+        echo "EXTRA_SHOT $route $extra title=${title:-EMPTY}"
+      fi
+      if [ ! -f "$base_t" ] && [ ! -f "$base_s" ]; then
+        echo "EXTRA_UNCOMPARED $route $extra — المسار الأصلي مش في نفس الشارد، فمفيش مقارنة (مش دليل)"
       fi
     fi
     printf '%s' "$title" > "$SHOTS/.title_${route_id}.txt" 2>/dev/null
+    printf '%s' "$shot_sha" > "$SHOTS/.sha_${route_id}.txt" 2>/dev/null
   fi
 
   # الوقوع الحقيقي: FATAL EXCEPTION أو العملية اختفت
@@ -266,10 +275,10 @@ for route in "${ROUTES[@]}"; do
     [ "$is_blank" -eq 0 ] && opened=1
   fi
 
-  if [ "$book_invalid" -eq 1 ]; then
+  if [ "$extra_invalid" -eq 1 ]; then
     opened=""; is_blank=""
-    note="BOOK_INVALID ${note:-}"
-    book_invalid_n=$((book_invalid_n + 1))
+    note="EXTRA_INVALID ${note:-}"
+    extra_invalid_n=$((extra_invalid_n + 1))
   fi
   [ "$fatal" -eq 1 ] && fatal_n=$((fatal_n + 1))
   [ "$is_blank" -eq 1 ] && blank_n=$((blank_n + 1))
@@ -298,7 +307,7 @@ echo "ROUTES_MEM_UNMEASURED=$mem_unknown_n"
 echo "ROUTES_DIALOG_COVERED=$dialog_covered_n"
 echo "ROUTES_SHOT_FAILED=$shot_failed_n"
 echo "ROUTES_WITH_ERROR=$err_n"
-echo "ROUTES_BOOK_INVALID=$book_invalid_n"
+echo "ROUTES_EXTRA_INVALID=$extra_invalid_n"
 echo "REPORT=$CSV"
 # ٢٤ ديسمبر ٢٠٢٦ — **جولة صفر مسار مش جولة ناجحة.** لو قايمة المسارات فاضية أو الملف
 # مش موجود، كل العدادات بتطلع صفر والحكم `exit 0`. الأداة اللي بتقول «تمام» وهي ما
@@ -311,8 +320,8 @@ fi
 # مقياس ما اتمّش على مسار = مجهول، والجولة بتفشل: رقم مجهول أنفع من صفر واثق.
 if [ "$same_unknown_n" -gt 0 ] || [ "$mem_unknown_n" -gt 0 ] \
    || [ "$dialog_covered_n" -gt 0 ] || [ "$shot_failed_n" -gt 0 ] \
-   || [ "$book_invalid_n" -gt 0 ]; then
-  echo "UNMEASURED same_as_home=$same_unknown_n mem=$mem_unknown_n dialog=$dialog_covered_n shot=$shot_failed_n book=$book_invalid_n — الجولة بتفشل لأن فيه أرقام مجهولة."
+   || [ "$extra_invalid_n" -gt 0 ]; then
+  echo "UNMEASURED same_as_home=$same_unknown_n mem=$mem_unknown_n dialog=$dialog_covered_n shot=$shot_failed_n extra=$extra_invalid_n — الجولة بتفشل لأن فيه أرقام مجهولة."
   exit 1
 fi
 exit 0

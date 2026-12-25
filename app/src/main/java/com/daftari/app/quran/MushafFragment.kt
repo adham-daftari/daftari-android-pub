@@ -1250,8 +1250,20 @@ class MushafFragment : Fragment() {
     private val VERIFIED_RIWAYAHS = listOf("hafs", "shubah", "warsh", "qalun", "susi", "duri",
         "bazzi", "qunbul")
 
-    /** الرواية المطلوبة لو متحققة، وإلا حفص. المستخدم اللي كان على رواية مقفولة ما يقعش على شاشة فاضية. */
-    private fun riwayahId(): String = prefs.mushafRiwayah.takeIf { it in VERIFIED_RIWAYAHS } ?: "hafs"
+    /**
+     * الرواية المطلوبة لو متحققة، وإلا حفص. المستخدم اللي كان على رواية مقفولة ما يقعش على شاشة فاضية.
+     *
+     * ٢٥ ديسمبر ٢٠٢٦ — **مسار الفحص `--es riwayah <key>`.** الكارت بيكتب
+     * `Prefs.mushafRiwayah` وبيفتح الشاشة **بلا وسيط**، فكل لقطة مصحف كانت بتطلع على حفص
+     * مهما كان المحفوظ: **٨ روايات على الورق وواحدة في الصورة**، والفرق مش بيبان في أي رقم.
+     * الوسيط بيتحاكم على `VERIFIED_RIWAYAHS` زي المحفوظ بالظبط — مفيش رواية غير متحققة تدخل من الباب ده.
+     */
+    private fun riwayahId(): String {
+        val want = try { requireActivity().intent?.getStringExtra("riwayah") } catch (e: Throwable) {
+            CrashGuard.log(e); null
+        }
+        return (want ?: prefs.mushafRiwayah).takeIf { it in VERIFIED_RIWAYAHS } ?: "hafs"
+    }
 
     /**
      * الاختيار. **كل الطبعة بتتعرض — مفيش طبعة تختفي** (قرار صاحب التطبيق ٢١ ديسمبر ٢٠٢٦).

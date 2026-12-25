@@ -88,6 +88,14 @@ PYDECL
   # ودرجات الحديث فضلوا بلا دليل. السطر ده بيمرّر extra، والهارنس بيقارن عنوانه بعنوان
   # نفس المسار من غير extra: لو زي بعض يبقى الكتاب ما اتغيّرش واللقطة `INVALID` مش `ok`.
   LIST="$LIST S42Live|book=abudawud"
+  # ٢٥ ديسمبر ٢٠٢٦ — **٧ روايات في صورة واحدة لكل واحدة.** قبل كده كل لقطة مصحف
+  # كانت بتطلع على حفص: الكارت بيكتب `Prefs.mushafRiwayah` وبيفتح الشاشة بلا وسيط،
+  # فـ«٨ روايات» على الورق وواحدة في الصورة. الوسيط `--es riwayah` اتضاف في
+  # `MushafFragment.riwayahId()`، والهارنس بيعلّم `EXTRA_INVALID` لو الصورة طلعت
+  # **نفس** صورة المسار من غيره (عنوان زي بعض أو بصمة بكسل زي بعض).
+  for rw in shubah warsh qalun susi duri bazzi qunbul; do
+    LIST="$LIST MushafFragment|riwayah=$rw"
+  done
   echo "ROUTES_TOTAL=$(echo $LIST | wc -w) مسار + لقطة"
 fi
 
