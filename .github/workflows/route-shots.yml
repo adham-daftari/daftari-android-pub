@@ -147,10 +147,6 @@ jobs:
       # SHA أحمر، واللقطات ما كانتش بتشتغل. القاعدة اللي اتفقنا عليها: **التجميع شرط
       # (مفيش APK = مفيش لقطة)، وحوارس البيانات ما تمنعش البص** — تتشال هنا بس،
       # والجولة تطلع معلّمة، والشحن يفضل ممنوع.
-      # ٢٥ ديسمبر ٢٠٢٦ — kapt بيكرّر الفئات لو الـstubs رجعت من الكاش.
-      # المقيس: 648cf66 و188bb92 وقعوا بـ duplicate class على ملفات مالمسهاش.
-      - name: Clean kapt stubs
-        run: rm -rf app/build/tmp/kapt3 app/build/generated/source/kapt
       - name: Assemble debug
         env:
           RED_GUARD: ${{ steps.gate.outputs.red_guard }}

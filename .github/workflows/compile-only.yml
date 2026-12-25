@@ -30,14 +30,6 @@ jobs:
       # ١٩ ديسمبر ٢٠٢٦ — المحتوى (كتب · تفاسير · نص المصحف · صور الصفحات) **مش في الريبو ده**.
       # مصدره ريبو خاص (`daftari-data`) وبيتسحب هنا بمفتاح قراءة فقط مخزّن كـsecret.
       # المفتاح عمره ما بيطبع: مفيش `set -x` ولا `echo` على المتغيّر.
-      # ٢٥ ديسمبر ٢٠٢٦ — kapt بيكرّر الفئات لو الـstubs رجعت من الكاش.
-      # المقيس: 648cf66 و188bb92 وقعوا بـ«duplicate class» على ملفات مالمسهاش،
-      # والفئات المتكرّرة بتختلف من رن لرن (SurahPosition · Prefs · TasmeeDrop) —
-      # يعني مش كلاس بعينه، ده الـstubs نفسها. التنظيف قبل البناء يخلّي التوليد
-      # من الشجرة الحقيقية.
-      - name: Clean kapt stubs
-        run: rm -rf app/build/tmp/kapt3 app/build/generated/source/kapt
-
       - name: Resolve content revision
         id: content
         env:
@@ -132,6 +124,10 @@ jobs:
 
         run: python3 .github/scripts/apply_asset_bridge.py
 
+      # ٢٥ ديسمبر ٢٠٢٦ — kapt بيكرّر الفئات لو الـstubs رجعت من الكاش.
+      # المقيس: 648cf66 و188bb92 وقعوا بـ duplicate class على فئات مالمسهاش.
+      - name: Clean kapt stubs
+        run: rm -rf app/build/tmp/kapt3 app/build/generated/source/kapt
       - name: Assemble debug
         run: gradle --no-daemon --stacktrace :app:assembleDebug
 
