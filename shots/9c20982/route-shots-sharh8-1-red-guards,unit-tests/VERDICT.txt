@@ -1,0 +1,62 @@
+VERDICT PrayWomenFiqh ok TEXTS=[فقه المرأة والأقليات | أبواب موثّقة، ومصدرها معاها | لسه مفيش | فقه المرأة والأقليات — معتمد وظاهر | الأرقام من الملف المحمّل على الجهاز، مش من قائمة مكتوبة. | فقه المرأة | الطهارة والحيض | محتاج مصدر | ناقص | النفاس]
+VERDICT BooksAll ok TEXTS=[كل الكتب | الفهرس بيتبني — 63 كتاب · 0 سجل لحد دلوقتي. | كل الكتب هتظهر هنا أول ما يخلص. مفيش حاجة محتاجة منك. | الرئيسية | المصحف | الأذكار | السبحة | المزيد]
+VERDICT Sys438 ok TEXTS=[السَّبَق والسَّبَقي والمَنزل | اصطلاحات بمصدرها + تسجيل يومي | ◈ | اصطلاحات على الشاشة | 3 من 3 | العدّاد بيعدّ الكروت اللي اترسمت على الشاشة دي، والمقارنة بإجمالي الملف. | المَنزِل | المَنزِل: أحد «منازل القرآن» السبعة التي كان الصحابة يحزّبون عليها، فكانوا يقرؤون القرآن في سبع ليالٍ: ثلاث سور، ثم خمس، ثم سبع، ثم تسع، ثم إحدى عشرة، ثم ثلاث عشرة، ثم المفصل وحده. فعلى هذا يكون المَنزِل مقدارَ اليوم الواحد من القراءة، فإذا تمّت سبعة منازل خُتم القرآن في أسبوع — وهذا فهمٌ من الحديث، لا نصٌّ منقول بهذا اللفظ. | المصدر: سنن أبي داود 1393 — باب تحزيب القرآن (حديث أوس بن حذيفة)؛ عون المعبود شرح سنن أبي داود — باب تحزيب القرآن؛ البرهان في علوم القرآن — الزركشي، فصل التحزيب والتجزئة | الحِزب]
+VERDICT AdhkarBabId:ch-132 ok TEXTS=[مِنْ أَنْوَاعِ الْخَيْرِ وَالآدَابِ الْجَامِعَةِ | 1 من 12 | إِذَا كَانَ جُنْحُ اللَّيْلِ – أَوْ أَمْسَيْتُم – فَكُفُّوا صِبْيَانَكُم، فَإِنَّ الشَّيَاطِينَ تَنْتَشِرُ حِينَئِذٍ، فَإِذَا ذَهَبَ سَاعَةٌ مِنَ اللَّيلِ فَخَلُّوهُمْ، وَأَغْلِقُوا الأَبْوَابَ وَاذْكُرُوا اسْمَ اللَّهِ؛ فَإِنَّ الشَّيطَانَ لَا يَفْتَحُ بَابًا مُغلَقًا، وَأَوْكُوا قِرَبَكُمْ، وَاذْكُرُوا اسْمَ اللَّهِ، وَخَمِّرُوا آنِيَتَكُم، وَاذْكُرُوا اسْمَ اللَّهِ، وَلَوْ أَنْ تَعْرُضُوا عَلَيْهَا شَيْئًا، وَأَطْفِئُوا مَصَابِيحَكُمْ | البخاري مع الفتح (10/ 88) برقم (5623)، ومسلم (3/ 1595) برقم (2012). | مقتطع من صحيح البخاري 5623 — صحيح | المصدر | بِسْمِ اللَّهِ اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبْثِ وَالْخَبائِث. | مقتطع من سنن النسائي 19 — الدرجة غير مذكورة في المصدر | المصدر | اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ، وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيتَ عَلَى إِبْرَاهِيمَ، وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ، اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ.]
+VERDICT MushafatCards ok TEXTS=[المصاحف | كل رواية بنصها وعدّها. اضغط على الكارت تفتح المصحف عليها. | النسخ المدمجة في التطبيق: 8 — 7 بنص كامل، و1 أسطرها بالملاءمة (معلَّمة على كارتِها). مفيش تنزيل مطلوب. | حفص | القارئ: عاصم الكوفي | نظام العد: الكوفي | عدد الآيات: 6236 آية | مدمج · 3.0 م.ب | شعبة | القارئ: عاصم الكوفي]
+VERDICT PrayLevels ok TEXTS=[مستويات الظهور | تدقيق على خريطة التموضع الفعلية | الجمعة 16 رجب 1448 هـ · القاهرة | التنفيذ | التجميع حسب المستوى، وبحد أقصى سبعة في كل مستوى، والباقي في زر تجميع. | التوزيع الحالي | 530 وحدة | 26 | أساسي | 262]
+COVERAGE routes=4 ok=4 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=6 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=6 LAYOUT_FILES=0
+TAB_ACTIVE checked=6 gold=1 lapis=0 other=0 skipped=5
+HINDI_DIGITS hits=0
+TAB_IDENTITY screens=6 mapped=20 violations=0
+TAB_IDENTITY_GATE=OK
+TEXT_CONTRAST_SKIPPED_TIGHT=6 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE البخاري مع الفتح (10/ 88) برقم (5623)، و bounds=(88, 1147, 992, 1189)
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE مقتطع من صحيح البخاري 5623 — صحيح bounds=(186, 1200, 992, 1242)
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE المصدر bounds=(88, 1200, 186, 1242)
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE بِسْمِ اللَّهِ اللَّهُمَّ إِنِّي أَعُوذُ bounds=(88, 1345, 992, 1507)
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE مقتطع من سنن النسائي 19 — الدرجة غير مذك bounds=(186, 1518, 992, 1560)
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE المصدر bounds=(88, 1518, 186, 1560)
+TEXT_CONTRAST_SKIPPED_TIGHT=5 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST_SKIPPED_TIGHT=5 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE المصاحف bounds=(38, 104, 1042, 292)
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE مدمج · 3.0 م.ب bounds=(82, 912, 998, 985)
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE مدمج · 1.9 م.ب bounds=(82, 1355, 998, 1428)
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE مدمج · 2.1 م.ب bounds=(82, 1798, 998, 1871)
+TEXT_CONTRAST_SKIPPED_TIGHT=5 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+  TEXT_CONTRAST_UNMEASURED 1 bounds=(266, 1483, 477, 1548)
+  TEXT_CONTRAST_UNMEASURED القرآن bounds=(688, 1696, 1025, 1713)
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE التنفيذ bounds=(55, 441, 1025, 513)
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE التجميع حسب المستوى، وبحد أقصى سبعة في ك bounds=(55, 513, 1025, 657)
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE الباب bounds=(688, 1378, 1025, 1434)
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE أساسي bounds=(477, 1378, 688, 1434)
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE شائع bounds=(266, 1378, 477, 1434)
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE متقدم bounds=(55, 1378, 266, 1434)
+  TEXT_CONTRAST_NO_INK 4 bounds=(477, 1697, 688, 1713)
+  TEXT_CONTRAST_NO_INK 122 bounds=(266, 1697, 477, 1713)
+  TEXT_CONTRAST_NO_INK 2 bounds=(55, 1697, 266, 1713)
+TEXT_CONTRAST_SKIPPED_TIGHT=5 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE الأرقام من الملف المحمّل على الجهاز، مش  bounds=(55, 434, 1025, 486)
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE فقه المرأة bounds=(880, 540, 1047, 607)
+TEXT_CONTRAST_SKIPPED_TIGHT=6 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE السَّبَق والسَّبَقي والمَنزل bounds=(236, 175, 998, 249)
+TEXT_CONTRAST screens=6 measured=6 violations=13
+  TEXT_CONTRAST_LOW PrayLevels                 4                              ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW PrayLevels                 122                            ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW PrayLevels                 2                              ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW PrayLevels                 التوزيع الحالي                 ratio=2.57 < 4.5 bg=(13, 20, 38) ink=(110, 84, 18)
+  TEXT_CONTRAST_LOW PrayLevels                 لكل باب                        ratio=2.63 < 4.5 bg=(10, 17, 36) ink=(110, 84, 17)
+  TEXT_CONTRAST_LOW PrayWomenFiqh              فقه الأقليات المسلمة           ratio=2.65 < 4.5 bg=(9, 16, 33) ink=(110, 84, 17)
+  TEXT_CONTRAST_LOW PrayWomenFiqh              ناقص                           ratio=4.46 < 4.5 bg=(216, 208, 192) ink=(84, 91, 104)
+  TEXT_CONTRAST_LOW PrayWomenFiqh              ناقص                           ratio=4.46 < 4.5 bg=(216, 208, 192) ink=(84, 91, 104)
+  TEXT_CONTRAST_LOW PrayWomenFiqh              ناقص                           ratio=4.46 < 4.5 bg=(216, 208, 192) ink=(84, 91, 104)
+  TEXT_CONTRAST_LOW PrayWomenFiqh              ناقص                           ratio=4.46 < 4.5 bg=(216, 208, 192) ink=(84, 91, 104)
+  TEXT_CONTRAST_LOW PrayWomenFiqh              ناقص                           ratio=4.46 < 4.5 bg=(216, 208, 192) ink=(84, 91, 104)
+  TEXT_CONTRAST_LOW PrayWomenFiqh              ناقص                           ratio=4.46 < 4.5 bg=(216, 208, 192) ink=(84, 91, 104)
+  TEXT_CONTRAST_LOW PrayWomenFiqh              ناقص                           ratio=4.46 < 4.5 bg=(216, 208, 192) ink=(84, 91, 104)
+TAB_OVERLAP screens=6 measured=6 blind=0 violations=0 flush=2
+  TAB_OVERLAP_FLUSH AdhkarBabId-ch-132         اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ،  node_y=1663..2043 bar_top=2043
+  TAB_OVERLAP_FLUSH Sys438                     التحزيب                            node_y=1980..2043 bar_top=2043
+TAB_OVERLAP_GATE=OK
+TASHKEEL screens=6 violations=0
