@@ -1,0 +1,2 @@
+12-25 19:46:24.796  2685  2707 E LIBRARY_BOOT: build_ms=6370 books=57 records=138983 chars=156694989
+12-25 19:46:32.311  2800  2823 E LIBRARY_BOOT: prebuilt_ms=40 books=57 records=138983
