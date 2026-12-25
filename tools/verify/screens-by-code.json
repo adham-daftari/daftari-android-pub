@@ -174,11 +174,6 @@
    "mode": "direct",
    "how": "com/daftari/app/build/blk4/B4Live5.kt:283"
   },
-  "MeetingListScreen": {
-   "fqn": "com.daftari.app.ui.misc.MeetingListScreen",
-   "base": "ToolScreen",
-   "dead": "مفيش أي كود بينشئه؛ `ToolBase.kt:84` بيقول إن مدخله اتشال."
-  },
   "MuhasabaScreen": {
    "fqn": "com.daftari.app.tools.MuhasabaScreen",
    "base": "ToolScreen",
