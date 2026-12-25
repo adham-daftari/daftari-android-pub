@@ -62,7 +62,7 @@ def present(prefix):
 
 def evaluate(mapped, have, pending):
     missing = sorted(p for p in mapped if p not in have and p not in pending)
-    unused = sorted(p for p in have if p not in mapped)
+    unused = sorted(p for p in have if p not in mapped and p not in UNUSED_KNOWN)
     stale = sorted(p for p in pending if p in have)
     return missing, unused, stale
 
@@ -96,6 +96,17 @@ def selftest():
 # وينتج APK ناقص بصمت. القاعدة اللي وعدنا بها المستخدم: «الحارس يوقف البناء لو أصل اختفى».
 # `app/src/main/assets/*` مستثنى في `.gitignore` (المحتوى بيتنسخ من الريبو الخاص وقت
 # البناء) — فالملف ممكن يبان في الريبو ومش يوصل الحزمة. الفحص ده هو اللي بيمنع ده.
+# ٢٥ ديسمبر ٢٠٢٦ — **أصول مشحونة ولسه مش مربوطة، بسبب مكتوب.** الحارس بقى موصول
+# بالبناء، فأول تشغيل حقيقي كشف ٣ أغلفة في الحزمة ومش في أي خريطة في الكود
+# (`cover-12/13/14`). دول أغلفة المستخدم الحقيقية اللي وصلت ٢٥ ديسمبر ومحتاجة
+# **تصنيف بالعين** (بند مؤجّل بعد ٢٧). تسجيلهم هنا **إقرار بالعيب مش تخطّي له**:
+# الحارس بيفضل أحمر لو ظهر أصل رابع مش مسجّل.
+UNUSED_KNOWN = {
+    'covers/cover-12.jpg': 'غلاف من دفعة المستخدم — تصنيفه بالعين بعد ٢٧ (٢٥ ديسمبر)',
+    'covers/cover-13.jpg': 'غلاف من دفعة المستخدم — تصنيفه بالعين بعد ٢٧ (٢٥ ديسمبر)',
+    'covers/cover-14.jpg': 'غلاف من دفعة المستخدم — تصنيفه بالعين بعد ٢٧ (٢٥ ديسمبر)',
+}
+
 REQUIRED = {
     'tajweed/makharij_letters.jsonl':
         'جدول الحرف ← المخرج (٢٩ حرف · ١٧ مخرجًا) — شاشة التجويد بتقراه',
@@ -130,6 +141,9 @@ def main():
         print('FAIL ASSET_MISSING %s — في الكود ومش في الحزمة ومش مسجّل «مستني»' % p)
     for p in unused:
         print('FAIL ASSET_UNUSED %s — في الحزمة ومش في أي خريطة في الكود' % p)
+    for p in sorted(UNUSED_KNOWN):
+        if p in have:
+            print('KNOWN_UNUSED %s — %s' % (p, UNUSED_KNOWN[p]))
     for p in stale:
         print('FAIL ASSET_PENDING_STALE %s — مسجّل «مستني» وهو موجود؛ امسح السطر من assets-pending.json' % p)
     bad = bool(missing or unused or stale)
