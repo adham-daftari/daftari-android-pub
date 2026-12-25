@@ -47,7 +47,7 @@ jobs:
       - name: Install MFA + friends (conda-forge)
         run: |
           conda install -y -q -c conda-forge \
-            montreal-forced-aligner=2.2.17 pandas pyarrow soundfile
+            montreal-forced-aligner=2.2.17 pandas pyarrow
           mfa version
           which mfa
           ffmpeg -version | head -1

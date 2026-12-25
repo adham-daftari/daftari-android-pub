@@ -62,7 +62,8 @@ def present(prefix):
 
 def evaluate(mapped, have, pending):
     missing = sorted(p for p in mapped if p not in have and p not in pending)
-    unused = sorted(p for p in have if p not in mapped and p not in UNUSED_KNOWN)
+    unused = sorted(p for p in have if p not in mapped
+                    and not (p in UNUSED_KNOWN and not _expired(UNUSED_KNOWN[p][1])))
     stale = sorted(p for p in pending if p in have)
     return missing, unused, stale
 
@@ -102,10 +103,22 @@ def selftest():
 # **تصنيف بالعين** (بند مؤجّل بعد ٢٧). تسجيلهم هنا **إقرار بالعيب مش تخطّي له**:
 # الحارس بيفضل أحمر لو ظهر أصل رابع مش مسجّل.
 UNUSED_KNOWN = {
-    'covers/cover-12.jpg': 'غلاف من دفعة المستخدم — تصنيفه بالعين بعد ٢٧ (٢٥ ديسمبر)',
-    'covers/cover-13.jpg': 'غلاف من دفعة المستخدم — تصنيفه بالعين بعد ٢٧ (٢٥ ديسمبر)',
-    'covers/cover-14.jpg': 'غلاف من دفعة المستخدم — تصنيفه بالعين بعد ٢٧ (٢٥ ديسمبر)',
+    'covers/cover-12.jpg': ('غلاف من دفعة المستخدم — تصنيفه بالعين بعد ٢٧ (٢٥ ديسمبر)', '2026-12-28'),
+    'covers/cover-13.jpg': ('غلاف من دفعة المستخدم — تصنيفه بالعين بعد ٢٧ (٢٥ ديسمبر)', '2026-12-28'),
+    'covers/cover-14.jpg': ('غلاف من دفعة المستخدم — تصنيفه بالعين بعد ٢٧ (٢٥ ديسمبر)', '2026-12-28'),
 }
+
+
+def _expired(until, today=None):
+    """الإقرار المؤقت بيخلص. **إقرار بلا مدة بيبقى تخطّي بعد أسبوع.**
+
+    ٢٥ ديسمبر ٢٠٢٦ — طلب الوالد: «حط تاريخ: لو التصنيف ما حصلش قبل ٢٨ ديسمبر،
+    الحارس يحمرّ تاني». التاريخ جزء من الاستثناء مش حاشية عليه.
+    """
+    import datetime
+    t = today or datetime.date.today().isoformat()
+    return str(until) < str(t)
+
 
 REQUIRED = {
     'tajweed/makharij_letters.jsonl':
@@ -143,7 +156,12 @@ def main():
         print('FAIL ASSET_UNUSED %s — في الحزمة ومش في أي خريطة في الكود' % p)
     for p in sorted(UNUSED_KNOWN):
         if p in have:
-            print('KNOWN_UNUSED %s — %s' % (p, UNUSED_KNOWN[p]))
+            why, until = UNUSED_KNOWN[p]
+            if _expired(until):
+                print('FAIL KNOWN_UNUSED_EXPIRED %s — الإقرار المؤقت خلص (%s) والملف لسه بلا استخدام'
+                      % (p, until))
+            else:
+                print('KNOWN_UNUSED %s — %s — لحد %s' % (p, why, until))
     for p in stale:
         print('FAIL ASSET_PENDING_STALE %s — مسجّل «مستني» وهو موجود؛ امسح السطر من assets-pending.json' % p)
     bad = bool(missing or unused or stale)

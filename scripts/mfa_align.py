@@ -74,7 +74,6 @@ def fetch_audio(ch):
 
 
 def build_corpus(ayahs):
-    import soundfile as sf
     os.makedirs(CORP, exist_ok=True)
     by_ch = {}
     for a in ayahs:
