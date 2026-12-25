@@ -102,7 +102,6 @@ class CrashSweepTest {
         add(Case("greet") { com.daftari.app.tools.GreetScreen() })
         add(Case("licences_tool") { com.daftari.app.tools.LicencesScreen() })
         add(Case("changelog") { com.daftari.app.tools.ChangelogScreen() })
-        add(Case("anaslim") { com.daftari.app.tools.AnaslimScreen("hub") })
     }
 
     private fun countViews(v: View): Int =

@@ -22,11 +22,6 @@
    "mode": "direct",
    "how": "com/daftari/app/tools/NotificationsScreen.kt:43"
   },
-  "AnaslimScreen": {
-   "fqn": "com.daftari.app.tools.AnaslimScreen",
-   "base": "ToolScreen",
-   "dead": "بياخد `mode` ومفيش أي كود بينشئه؛ مدخل الأداة اللي كان بيفتحه اتشال من `ToolBase.kt` يوم ١٦ ديسمبر."
-  },
   "AstrolabePrayerPanel": {
    "fqn": "com.daftari.app.ui.design.AstrolabePrayerPanel",
    "base": "Fragment",

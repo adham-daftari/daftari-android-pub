@@ -51,7 +51,5 @@ class ToolsShotTest {
 
     @Test fun doorsShot() = shot("tools-doors") { com.daftari.app.ui.doors.DoorsGridFragment() }
 
-    @Test fun anaslimDoaaShot() = shot("anaslim-doaa") { com.daftari.app.tools.AnaslimScreen("doaa") }
 
-    @Test fun anaslimHisnShot() = shot("anaslim-hisn") { com.daftari.app.tools.AnaslimScreen("hisn") }
 }
