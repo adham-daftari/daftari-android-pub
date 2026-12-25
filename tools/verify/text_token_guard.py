@@ -39,6 +39,9 @@ TEXT_TOKENS = [
 TEXT_SINKS = {
     'text', 'tv', 't', 'setTextColor', 'rowTitle', 'subTitle', 'caption',
     'B2.t', 'Sys.text',
+    # ٢٥ ديسمبر ٢٠٢٦ — `setHintTextColor` لون **نص** (نص الإرشاد)، مش تعبئة.
+    # الحارس كان بيقراه تعبئة فرفض إصلاح تباين `CorrectionsScreen` (٢٫١٧:١ ⇒ `GOLD_INK`).
+    'setHintTextColor',
 }
 TEXT_PROPS = ('textColor', 'titleColor', 'hintTextColor', 'tintText')
 

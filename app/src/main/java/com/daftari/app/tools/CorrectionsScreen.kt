@@ -35,8 +35,21 @@ class CorrectionsScreen : ToolScreen() {
         val rc = Ui.card(ctx, true)
         rc.addView(Ui.heading(ctx, "أبلغ عن خطأ"))
         rc.addView(Ui.body(ctx, "اكتب المادة أو الشاشة التي فيها الخطأ، ووصف الخطأ. البلاغ يُحفظ على جهازك وحده، ولا يُرسل إلى أي مكان، ولا تُسجَّل معه أي بيانات عنك — لا اسم ولا رقم ولا معرّف جهاز.", 13f))
-        val material = EditText(ctx).apply { hint = "المادة أو الشاشة"; setSingleLine(true) }
-        val what = EditText(ctx).apply { hint = "وصف الخطأ"; minLines = 2 }
+        // ٢٥ ديسمبر ٢٠٢٦ — **نص الإرشاد كان ذهبي `#C9A227` على كريمي = ٢٫١٧:١.**
+        // المقيس في `sharh9`: `TEXT_CONTRAST_LOW CorrectionsScreen «وصف الخطأ» ratio=2.17
+        // bg=(248,242,227) ink=(201,162,39)`. لون الـhint كان جاي من الثيم، مش من الكود.
+        // القاعدة: على الورق/الكريمي الذهبي الغامق `GOLD_INK` (6.35:1)، والذهبي الفاتح
+        // للكحلي بس. النص نفسه `INK` مش لون الثيم.
+        val material = EditText(ctx).apply {
+            hint = "المادة أو الشاشة"; setSingleLine(true)
+            setHintTextColor(com.daftari.app.blk2.B2.GOLD_INK)
+            setTextColor(com.daftari.app.blk2.B2.INK)
+        }
+        val what = EditText(ctx).apply {
+            hint = "وصف الخطأ"; minLines = 2
+            setHintTextColor(com.daftari.app.blk2.B2.GOLD_INK)
+            setTextColor(com.daftari.app.blk2.B2.INK)
+        }
         rc.addView(material); rc.addView(what)
         val count = Ui.muted(ctx, "")
         fun refresh() {
