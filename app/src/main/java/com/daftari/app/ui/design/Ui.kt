@@ -55,11 +55,19 @@ object Ui {
         ).apply { bottomMargin = navBarPx(ctx) }
         return sv to col
     }
+    /**
+     * ٢٥ ديسمبر ٢٠٢٦ — **كل نص محتوى بيتعرض من هنا.**
+     * `U.latinDigits` بترجّع ٠-٩ لاتيني (وعلامة الآية ﴿…﴾ مستثناة)، وبعدها `U.digits`
+     * بتحترم إعداد المستخدم لو حابب أرقام عربي-هندي. الحاجتين في مكان واحد، فمفيش
+     * شاشة تنسى واحدة منهم.
+     */
+    private fun num(t: String) = com.daftari.app.U.digits(com.daftari.app.U.latinDigits(t))
+
     fun title(ctx: Context, t: String) = TextView(ctx).apply {
         // عنوان الصفحة بـgold_text، مش بـgold. الذهبي الفاتح تعبئة وزينة، وكنص بيفشل حد
         // WCAG AA (قرار 2026-12-13). الأرقام مش مكتوبة هنا بقصد: `ContrastTest` بيقيسها من
         // الألوان نفسها، وهو المرجع. نفس الحجم والوزن والموضع لكل الشاشات — نظام عنوان واحد.
-        text = t; textSize = 22f; setTextColor(ctx.resources.getColor(R.color.accent_ink, null)); gravity = Gravity.CENTER; setPadding(0, dp(ctx, 4), 0, dp(ctx, 4))
+        text = num(t); textSize = 22f; setTextColor(ctx.resources.getColor(R.color.accent_ink, null)); gravity = Gravity.CENTER; setPadding(0, dp(ctx, 4), 0, dp(ctx, 4))
         try { typeface = ctx.resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {}
     }
     /**
@@ -73,7 +81,7 @@ object Ui {
      * `gold` **٧٫٧٢:١** · `c_muted` **٨٫٦٠:١** · `cream` **١٦٫٥٨:١**.
      */
     fun titleOnDark(ctx: Context, t: String) = TextView(ctx).apply {
-        text = t; textSize = 22f; gravity = Gravity.CENTER
+        text = num(t); textSize = 22f; gravity = Gravity.CENTER
         setTextColor(ctx.resources.getColor(R.color.c_gold, null))
         setPadding(0, dp(ctx, 4), 0, dp(ctx, 4))
         try { typeface = ctx.resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {}
@@ -82,7 +90,7 @@ object Ui {
     /** عنوان فرعي (اسم الكتاب) على سطح كحلي — `heading` بيستخدم `R.color.heading` الغامق. */
     fun headingOnDark(ctx: Context, t: String) = KashidaTitleView(ctx).apply {
         val (sz, lf) = typed(ctx, 17f)
-        setTitle(com.daftari.app.U.bidi(t)); textSize = sz
+        setTitle(com.daftari.app.U.bidi(num(t))); textSize = sz
         setTextColor(ctx.resources.getColor(R.color.cream, null))
         setPadding(0, dp(ctx, 4), 0, dp(ctx, 6))
         setLineSpacing(Typography.titleExtraSpacingSp(sz) * ctx.resources.displayMetrics.density, lf)
@@ -90,7 +98,7 @@ object Ui {
     }
 
     fun mutedOnDark(ctx: Context, t: String) = TextView(ctx).apply {
-        text = t; textSize = 12.5f
+        text = num(t); textSize = 12.5f
         setTextColor(ctx.resources.getColor(R.color.c_muted, null))
         setPadding(0, dp(ctx, 2), 0, dp(ctx, 2))
     }
@@ -147,14 +155,14 @@ object Ui {
     fun heading(ctx: Context, t: String) = KashidaTitleView(ctx).apply {
         val (sz, lf) = typed(ctx, 17f)
         // SYS-131: النص بيتحط عبر setTitle عشان العرض يتحسب من الأصل، والكشيدة تتوزّع على عرض السطر.
-        setTitle(com.daftari.app.U.bidi(t)); textSize = sz; setTextColor(ctx.resources.getColor(R.color.heading, null)); setPadding(0, 0, 0, dp(ctx, 6))
+        setTitle(com.daftari.app.U.bidi(num(t))); textSize = sz; setTextColor(ctx.resources.getColor(R.color.heading, null)); setPadding(0, 0, 0, dp(ctx, 6))
         // مسافة زيادة بتمنع قصّ التشكيل (الشدة والحركات) فوق الحرف.
         setLineSpacing(Typography.titleExtraSpacingSp(sz) * ctx.resources.displayMetrics.density, lf)
         try { typeface = ctx.resources.getFont(R.font.cairo_bold) } catch (e: Throwable) {}
     }
     fun body(ctx: Context, t: String, size: Float = 14f) = TextView(ctx).apply {
         val (sz, lf) = typed(ctx, size)
-        text = com.daftari.app.U.bidi(t); textSize = sz; setTextColor(ctx.resources.getColor(R.color.ink, null)); setLineSpacing(0f, lf)
+        text = com.daftari.app.U.bidi(num(t)); textSize = sz; setTextColor(ctx.resources.getColor(R.color.ink, null)); setLineSpacing(0f, lf)
     }
     /**
      * نص قرآني بخط المصحف (KFGQPC حفص). الخط الافتراضي ما بيعرضش الألف الوصلية U+0671 (بتطلع مربع فاضي)
@@ -204,7 +212,7 @@ object Ui {
 
     fun muted(ctx: Context, t: String) = TextView(ctx).apply {
         val (sz, lf) = typed(ctx, 12f)
-        text = com.daftari.app.U.bidi(t); textSize = sz; setTextColor(ctx.resources.getColor(R.color.muted, null)); setLineSpacing(0f, lf); setPadding(0, dp(ctx, 8), 0, 0)
+        text = com.daftari.app.U.bidi(num(t)); textSize = sz; setTextColor(ctx.resources.getColor(R.color.muted, null)); setLineSpacing(0f, lf); setPadding(0, dp(ctx, 8), 0, 0)
     }
     /**
      * سطر مصدر مقروء: ١٤sp بوزن medium بلون muted على أسطح التطبيق.
@@ -212,7 +220,7 @@ object Ui {
      * مقاسه ثابت مش داخل سلم الطباعة، عشان ما ينزلش تحت ١٤sp مهما كان اختيار المستخدم.
      */
     fun source(ctx: Context, t: String) = TextView(ctx).apply {
-        text = com.daftari.app.U.bidi(t)
+        text = com.daftari.app.U.bidi(num(t))
         textSize = 14f
         setLineSpacing(0f, 1.2f)
         setTextColor(ctx.resources.getColor(R.color.muted, null))
