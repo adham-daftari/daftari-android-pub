@@ -222,6 +222,8 @@ jobs:
           python3 tools/verify/check_riwayah_fonts.py
           python3 tools/verify/check_basmalah_once.py --selftest
           python3 tools/verify/check_basmalah_once.py
+          python3 tools/verify/check_ui_markdown.py --selftest
+          python3 tools/verify/check_ui_markdown.py
           echo "RIWAYAH_FONTS_GATE=OK"
 
       - name: Color names guard (red selftest + scan)

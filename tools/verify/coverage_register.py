@@ -7,8 +7,11 @@
 فالمسار الفاضي بيتكتب `empty` (رقم حقيقي) ومش بيتحسب خلص.
 
 قواعد الحكم:
-- **`shot=fail`** = الشجرة مفيش فيها نص (شاشة فاضية) أو المسار مالوش لقطة → **`verdict=unknown`**،
-  وما بيتحسبش `new` ولا `old`. المسار اللي لقطته فشلت مش «متحقق».
+- **عمودين مش حقل واحد (٢٦ ديسمبر ٢٠٢٦):** `shot` بيقول **اللقطة موجودة ولا لأ** بس
+  (`ok`/`fail`)، و`status` بيقول **الشاشة سليمة ولا لأ** (`ok · empty · error · needs-data`).
+  كانوا حقل واحد: `shot=ok` بس لو الحالة `ok`، فشاشة `needs-data` ليها لقطة ١٢٥ كيلو
+  كانت بتتكتب `shot=fail` — اللي هيقرا السجل بعد أسبوعين يدوّر على لقطة موجودة.
+  الحالة اللي مالهاش صورة أصلاً بتتكتب `shot=fail` و`status=error`.
 - **`verdict`** بيتحدد من **الكود** مش من الصورة: الملف اللي بيرسم الشاشة لو بيستخدم `B4.` أو
   `DesignTokens` → `new`؛ لو بيستخدم `Tokens.`/`AppColors`/ألوان مكتوبة → `old`؛ غير كده `unknown`.
   ده تصنيف آلي ومكتوب في `notes` إنه من الكود.
@@ -210,9 +213,10 @@ def main(argv):
         ids = sorted(set(re.findall(r'(?:QURAN|ITM)-\d+', open(f, encoding='utf-8').read()))) if f else []
         if ids:
             note = (note + ' · ' if note else '') + 'بنود: ' + ' '.join(ids)
-        # ٢٤ ديسمبر ٢٠٢٦ — عمود `shot` بقرار الوالد: لقطة فشلت = fail وماتتحسبش متحققة.
-        # `ok` معناها الشاشة اتقاست **و** ليها صورة؛ أي حاجة تانية fail.
-        shot = 'ok' if (status == 'ok' and has_shot) else 'fail'
+        # ٢٦ ديسمبر ٢٠٢٦ — **عمود واحد بمعنيين = بلاغ كاذب.** `shot` بقى وجود اللقطة بس،
+        # و`status` هو اللي بيقول الشاشة سليمة ولا لأ. شاشة `needs-data` ليها لقطة بتتكتب
+        # `shot=ok status=needs-data`، مش `shot=fail`.
+        shot = 'ok' if has_shot else 'fail'
         rows.append([rid, f, status, shot, note, RED_GUARD])
         if status == 'ok': n_ok += 1
         elif status == 'empty': n_empty += 1

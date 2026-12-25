@@ -86,6 +86,10 @@ run "check_riwayah_fonts"          python3 tools/verify/check_riwayah_fonts.py
 # `firstAyahIsBasmalah(1)` بيرجّع false. الحارس بيقيس من ملفات الروايات: البسملة تترسم مرة
 # واحدة في الصفحة الأولى لكل رواية، وشرط الإضافة في الكود بيشوف السطر اللي فاته.
 run "check_basmalah_once"          python3 tools/verify/check_basmalah_once.py
+# ٢٦ ديسمبر ٢٠٢٦ — **ماركداون سايب في نص بيظهر للمستخدم.** لقطة QItm0531 بتعرض
+# «**مفيش جدول مكتوب جوّه التطبيق.**» — النجمتين حرفيتين. الحارس بيمسك `"**` في أي
+# ملف Kotlin، وبيستثني ملفات توليد المستند بالاسم مع السبب.
+run "check_ui_markdown"            python3 tools/verify/check_ui_markdown.py
 # ٢٥ ديسمبر ٢٠٢٦ — **الاسم اللي بيتنادى ومش موجود.** إعادة تسمية توكن خلّت ٢٨٤ استدعاء
 # لـ`B4.accentInk(` من غير دالة، والحراس كلها طلعت خضرا لأنها بتقيس أنماط نص مش أسماء.
 run "check_names_resolve"          python3 tools/verify/check_names_resolve.py
@@ -117,6 +121,7 @@ if [ "$QUICK" -eq 0 ]; then
   run "check_color_names --selftest"  python3 tools/verify/check_color_names.py --selftest
   run "check_riwayah_fonts --selftest" python3 tools/verify/check_riwayah_fonts.py --selftest
   run "check_basmalah_once --selftest" python3 tools/verify/check_basmalah_once.py --selftest
+  run "check_ui_markdown --selftest"  python3 tools/verify/check_ui_markdown.py --selftest
   run "check_routes_cover --selftest" python3 tools/verify/check_routes_cover.py --selftest
   # حوارس محتاجة شجرة `app/src/main/assets/` (بتتنسخ من ريبو المحتوى في CI).
   if [ -d app/src/main/assets/library ]; then
