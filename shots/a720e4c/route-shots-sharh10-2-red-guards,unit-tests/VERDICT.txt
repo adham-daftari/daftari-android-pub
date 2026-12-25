@@ -1,0 +1,27 @@
+VERDICT LibBook:qisas ok TEXTS=[قصص الأنبياء | فهرس | ⁦40 / 889⁩ | مفتاح الألوان | عنوان | آية | حديث | اسم النبي ﷺ | متن | الرئيسية]
+VERDICT Lib:hd_secs ok TEXTS=[أقسام الحديث | أ- | أ+ | اختار كتاب الحديث من البحث. | رقم حديث أو كلمة ثم اضغط بحث | أقسام الحديث | الصفحة دي بتفتح كتاب حديث معيّن (البخاري، مسلم، السنن…). اكتب اسم الكتاب في خانة البحث فوق، أو افتحه من قائمة المكتبة. | الرئيسية | المصحف | الأذكار]
+VERDICT Sys517 ok TEXTS=[مخطط توزيع الزكاة | ثمانية مصارف · نسب منك | ◈ | المبلغ | لا شيء | مجموع النسب | 0% | أسماء المصارف | سورة التوبة:60 | التعريف التفصيلي لكل مصرف من ملف بمصدره (ملف المصارف) — مفيش تعريف مكتوب من الذاكرة هنا.]
+VERDICT Lib:exercises ok TEXTS=[المكتبة الإسلامية | لسه مفيش تمارين أضفتها. التمارين اللي بتكتبها بنفسك بتظهر هنا. | الرئيسية | المصحف | الأذكار | السبحة | المزيد]
+VERDICT Quran46Dash ok TEXTS=[لوحات القرآن | تكرار وأسماء | الجمعة 16 رجب 1448 هـ · القاهرة | أكثر 15 كلمة | بعد تجريد التشكيل | ▦ | من | 2763 | ٱلله | 2265]
+VERDICT Itm615 ok TEXTS=[العقد: فارغة · خطأ · تحميل — في كل شاشة | الثلاث حالات | حقيقية، مش صور | ◈ | جرّب حالة التحميل | حالة فارغة | مثال حقيقي | ▢ | مفيش بنود لسه | ابدأ بإضافة بند من الزر فوق]
+COVERAGE routes=3 ok=3 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=7 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=6 LAYOUT_FILES=0
+TAB_ACTIVE checked=6 gold=1 lapis=0 other=0 skipped=5
+HINDI_DIGITS hits=0
+TAB_IDENTITY screens=7 mapped=20 violations=0
+TAB_IDENTITY_GATE=OK
+TEXT_CONTRAST_SKIPPED_TIGHT=6 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST_SKIPPED_TIGHT=6 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST_SKIPPED_TIGHT=6 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+  TEXT_CONTRAST_UNMEASURED لا bounds=(187, 1081, 998, 1142)
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE قال bounds=(187, 1849, 998, 1910)
+TEXT_CONTRAST_SKIPPED_TIGHT=6 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE مخطط توزيع الزكاة bounds=(236, 175, 998, 249)
+TEXT_CONTRAST screens=6 measured=6 violations=0
+TAB_OVERLAP screens=7 measured=7 blind=0 violations=0 flush=3
+  TAB_OVERLAP_FLUSH Itm615                     مفيش صلاحية للقراءة                node_y=1901..2034 bar_top=2043
+  TAB_OVERLAP_FLUSH Quran46Dash                العدّ على الكلمات زي ما هي في النص node_y=2024..2043 bar_top=2043
+  TAB_OVERLAP_FLUSH Sys517                     هم السعاة الذين يجمعون الزكاة ويقس node_y=2000..2043 bar_top=2043
+TAB_OVERLAP_GATE=OK
+TASHKEEL screens=7 violations=0
