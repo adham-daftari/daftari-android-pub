@@ -54,8 +54,28 @@ object LibraryBoot {
 
     private val running = AtomicBoolean(false)
 
-    /** نفس الفهرس اللي بنيناه — أي مكان بيفتح المكتبة لازم يفتح الملف ده بالاسم ده. */
-    fun open(context: Context): LibraryStore = LibraryStore(context, dbFile(context).name)
+    /**
+     * نفس الفهرس اللي بنيناه — أي مكان بيفتح المكتبة لازم يفتح الملف ده بالاسم ده.
+     *
+     * ٢٥ ديسمبر ٢٠٢٦ — **النسخة الواحدة.** كانت `LibraryStore(context, …)` جديدة كل نداء،
+     * و`LibraryStore` بيورّث `SQLiteOpenHelper` وكل helper بيفتح اتصاله. فشاشة بتفتح
+     * المكتبة وقت البناء (٦٫٥ ثانية أول تشغيل) كانت بتعمل **اتصالين على نفس
+     * `library-fts.db`** ⇒ `SQLITE_BUSY: database is locked` ⇒ **مكتبة فاضية في وش
+     * المستخدم أول ما يفتح التطبيق**. الكاش بيمنع التصادم، وإعادة المحاولة في
+     * `LibraryStore.beginWithBusyRetry` بتعالجه لو حصل من مسار تاني. **الاتنين مع بعض.**
+     */
+    @Volatile
+    private var store: LibraryStore? = null
+
+    fun open(context: Context): LibraryStore {
+        store?.let { return it }
+        synchronized(this) {
+            store?.let { return it }
+            val s = LibraryStore(context.applicationContext, dbFile(context).name)
+            store = s
+            return s
+        }
+    }
 
     /**
      * مسار الفهرس على القرص — **نفس المسار اللي `SQLiteOpenHelper` بيفتحه فعلًا**.
@@ -85,8 +105,15 @@ object LibraryBoot {
         Thread({
             try {
                 val db = dbFile(app)
-                if (!db.exists()) copyPrebuilt(app, db)
-                val store = LibraryStore(app, db.name)
+                if (!db.exists()) {
+                    // ٢٥ ديسمبر ٢٠٢٦ — **الملف بيتكتب تحت الكاش.** لو شاشة فتحت المكتبة
+                    // قبل النسخ، النسخة المخزّنة شايفة ملف تاني/فاضي؛ فبنقفلها ونفكّها
+                    // قبل ما ننسخ، وإلا الفهرس الجاهز بيتحط تحت اتصال قديم.
+                    synchronized(this) { try { store?.close() } catch (e: Throwable) { }; store = null }
+                    copyPrebuilt(app, db)
+                }
+                // نفس النسخة اللي الشاشات بتستخدمها — اتصال واحد للمكتبة كلها.
+                val store = open(app)
                 val tStart = System.currentTimeMillis()
                 val books = readBookRefs(app)
                 // ٢٥ ديسمبر ٢٠٢٦ — **`isBuilt()` مش كفاية للحكم على «خلص».**

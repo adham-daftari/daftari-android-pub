@@ -96,6 +96,38 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
         fun forEachLine(block: (Sequence<String>) -> Unit) = consume(block)
     }
 
+    /**
+     * ٢٥ ديسمبر ٢٠٢٦ — `db.beginTransaction()` بإعادة محاولة على `SQLITE_BUSY` **بس**.
+     * الكود ٥ هو المقفول؛ أي استثناء تاني بيطلع فورًا ومش بيتخفي ورا retry.
+     * ٣ محاولات: ٥٠ · ٢٠٠ · ٨٠٠ مللي — المجموع ~١ ثانية، أقل من زمن البناء (٦٫٥ث)
+     * فالمستخدم مش حاسس بحاجة، ومفيش `while(true)` يعلّق الشاشة للأبد.
+     */
+    private fun beginWithBusyRetry(db: SQLiteDatabase) {
+        var attempt = 0
+        val waits = longArrayOf(50L, 200L, 800L)
+        while (true) {
+            try {
+                db.beginTransaction()
+                if (attempt > 0) android.util.Log.i("LIBRARY_BUSY", "beginTransaction ok after retry=" + attempt)
+                return
+            } catch (e: android.database.SQLException) {
+                val code = (e as? android.database.sqlite.SQLiteException)?.let { sqliteCode(it) } ?: -1
+                if (code != 5 || attempt >= waits.size) {
+                    android.util.Log.e("LIBRARY_BUSY", "beginTransaction failed code=" + code + " retry=" + attempt + " msg=" + e.message)
+                    throw e
+                }
+                try { Thread.sleep(waits[attempt]) } catch (x: InterruptedException) { Thread.currentThread().interrupt() }
+                attempt++
+            }
+        }
+    }
+
+    /** كود SQLite من رسالة الاستثناء — أندرويد مش بيحطه في خاصية، بيكتبه في النص. */
+    private fun sqliteCode(e: android.database.sqlite.SQLiteException): Int {
+        val m = Regex("""\((?:code\s*)?(\d+)\)""").find(e.message ?: "") ?: return -1
+        return m.groupValues[1].toIntOrNull() ?: -1
+    }
+
     /** توافق: كتاب بنصه كامل. بيستخدمه الاختبار وأدوات البناء اللي بتبني من نصوص صغيرة. */
     fun buildResumable(books: List<Triple<String, String, String>>, onProgress: (Int, Int) -> Unit = { _, _ -> }): BuildResult =
         buildResumableRefs(
@@ -171,7 +203,14 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
                     " items=" + book.items.size + " title=" + book.title
             )
             if (book.items.isEmpty()) continue
-            db.beginTransaction()
+            // ٢٥ ديسمبر ٢٠٢٦ — **`SQLITE_BUSY` مش عيب تست، ده مسار مستخدم.**
+            // `LibraryBoot.open()` كانت بتعمل `LibraryStore` جديد كل نداء، وكل
+            // `SQLiteOpenHelper` بيفتح اتصاله. فشاشة بتفتح المكتبة وقت البناء (٦٫٥ ثانية
+            // أول تشغيل) بتعمل اتصالين على نفس `library-fts.db` ⇒ `database is locked`.
+            // المستخدم يشوف مكتبة فاضية بدل ما يستنى ثانية.
+            // الإصلاح: كاش في `LibraryBoot.open()` (يمنع التصادم) + إعادة محاولة محدودة هنا
+            // (بتعالجه لو حصل من مسار تاني). **٣ محاولات بس، على `SQLITE_BUSY` بالكود ٥ بس.**
+            beginWithBusyRetry(db)
             try {
                 for (it in book.items) {
                     val cv = ContentValues().apply {
