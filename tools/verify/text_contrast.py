@@ -369,34 +369,27 @@ def tiny_contrast(img, root, b):
     if tot == 0:
         return None
     items = sorted(counts.values(), key=lambda v: -v[0])
-    ink = tuple(items[0][2])  # نواة الحبر: أغمق بكسل في العنصر
-    # خلفية الأب: أغلب لون في صندوقه الواسع
-    pw = pb[2] - pb[0]; ph = pb[3] - pb[1]
-    if pw < 8 or ph < 8:
+    # ٢٥ ديسمبر ٢٠٢٦ — **الخلفية والحبر من نفس المكان: جوّه صندوق العنصر.**
+    # المقيس على `full3`: ٣٠٠ من ٧٨٣ موضع كان الحبر فيهم = الخلفية بالظبط (نسبة ١٫٠٠)،
+    # أغلبهم رموز رفيعة ☐ ✕ ▼ ▲ — ☆ ● وأرقام. السبب: الحبر كان «أغمق بكسل» والحرف
+    # الرفيع ممكن ما يقعش في الصندوق أصلاً، فالنقطة بترجع الخلفية.
+    # القاعدة (قرار الوالد): **الخلفية = أكبر مساحة في الصندوق، والحبر = اللون الأبعد
+    # إضاءةً عنها.** الحرف الرفيع بيبان في بكسل واحد — القاعدة دي بتمسكه.
+    # وتجربة سابقة رجعت لأن الحبر اتقاس من الصندوق والخلفية من «حلقة» برّاه — مصدرين
+    # مختلفين بيدّوا ١٠٧٩ بدل ٧٨٣. هنا الاتنين من نفس الصندوق.
+    bg = tuple(v // items[0][0] for v in items[0][1])
+    bgl = 0.299 * bg[0] + 0.587 * bg[1] + 0.114 * bg[2]
+    ink = None
+    best = -1.0
+    for cnt, sc, lo in items:
+        c = tuple(v // cnt for v in sc)
+        d = abs((0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) - bgl)
+        if d > 12 and d > best:
+            best = d
+            ink = c
+    if ink is None:
+        # الصندوق لون واحد: الحرف مش جوّاه — «مفيش حبر» ≠ «تباين وحش».
         return None
-    # ٢٥ ديسمبر ٢٠٢٦ — **خلفية الأب لازم تستثني صندوق العنصر نفسه.** أول تشغيل جاب
-    # ratio=1.00 و`bg == ink` لأن أغلب لون في صندوق الأب كان **الحرف نفسه**. فبناخد
-    # إطار رفيع حوالين العنصر (فوقه وتحته) — ده السطح الحقيقي اللي الحركة قاعدة عليه.
-    pcounts = {}
-    ring = []
-    pad = 3
-    ring.append((pb[0], max(pb[1], b[1] - pad), pb[2], b[1]))
-    ring.append((pb[0], b[3], pb[2], min(pb[3], b[3] + pad)))
-    for (x1, y1, x2, y2) in ring:
-        if x2 - x1 < 2 or y2 - y1 < 1:
-            continue
-        for cnt, c in (img.im.crop((x1, y1, x2, y2)).getcolors(maxcolors=1 << 16) or []):
-            k = (c[0] // 8, c[1] // 8, c[2] // 8)
-            if k not in pcounts:
-                pcounts[k] = [0, [0, 0, 0]]
-            pcounts[k][0] += cnt
-            pcounts[k][1][0] += c[0] * cnt
-            pcounts[k][1][1] += c[1] * cnt
-            pcounts[k][1][2] += c[2] * cnt
-    if not pcounts:
-        return None
-    top = max(pcounts.values(), key=lambda v: v[0])
-    bg = tuple(v // top[0] for v in top[1])
     return ratio(ink, bg), bg, ink
 
 
