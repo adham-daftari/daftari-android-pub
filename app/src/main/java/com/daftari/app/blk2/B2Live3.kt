@@ -457,7 +457,7 @@ class S57Live : Fragment() {
         // العنوان جزئين (عدد · حالة). لما العدد صفر الجزئين بيبقوا «مفيش · مفيش»،
         // وده مش كلام. فبنقول الحالة مرة واحدة.
         col.addView(B2.section(ctx, "السجل",
-            if (all.isEmpty(, onDark = true)) "السجل فاضي" else Ar.count(all.size, "تصحيح") + " · " + Ar.count(open, "مفتوح")))
+            if (all.isEmpty()) "السجل فاضي" else Ar.count(all.size, "تصحيح") + " · " + Ar.count(open, "مفتوح"), onDark = true))
         // زر واحد بس: في الحالة الفاضية الزر جوه emptyState، وبره منها زر أسفل القائمة.
         val addFix: () -> Unit = {
             L.ask(ctx, "تصحيح", listOf("الخطأ" to "", "المصدر" to "")) { v ->

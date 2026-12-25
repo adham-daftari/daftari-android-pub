@@ -326,6 +326,80 @@ def _decide(counts, total):
     return ratio(inkc, bgc), bgc, inkc, total
 
 
+def tiny_contrast(img, root, b):
+    """تباين حبر حركة واحدة مع خلفية أبيها — لونين صافيين، مش بكسل حواف.
+
+    ٢٥ ديسمبر ٢٠٢٦ — قرار الوالد: الحركة محتوى في تطبيق قرآن. القياس على ٣ بكسل مضادّة
+    للحواف بيطلع رقم مش مستقر، فبنقيس **اللونين المعلنين**: نواة الحبر من صندوق العنصر،
+    وأغلب لون في صندوق الأب (الخلفية). لو النسبة < ٤٫٥ ⇒ التشكيل مش باين ⇒ عيب حقيقي.
+    """
+    pm = {c: p for p in root.iter() for c in p}
+    target = None
+    for n in root.iter():
+        if _bounds(n) == tuple(b):
+            target = n
+            break
+    if target is None:
+        return None
+    par = pm.get(target)
+    if par is None:
+        return None
+    pb = _bounds(par)
+    if not pb:
+        return None
+    w = b[2] - b[0]; h = b[3] - b[1]
+    if w < 2 or h < 2:
+        return None
+    counts = {}
+    tot = 0
+    if getattr(img, 'im', None) is None:
+        return None
+    for cnt, c in (img.im.crop((b[0], b[1], b[2], b[3])).getcolors(maxcolors=1 << 16) or []):
+        k = (c[0] // 8, c[1] // 8, c[2] // 8)
+        if k not in counts:
+            counts[k] = [0, [0, 0, 0], [255, 255, 255]]
+        counts[k][0] += cnt
+        counts[k][1][0] += c[0] * cnt
+        counts[k][1][1] += c[1] * cnt
+        counts[k][1][2] += c[2] * cnt
+        for ci in range(3):
+            if c[ci] < counts[k][2][ci]:
+                counts[k][2][ci] = c[ci]
+        tot += cnt
+    if tot == 0:
+        return None
+    items = sorted(counts.values(), key=lambda v: -v[0])
+    ink = tuple(items[0][2])  # نواة الحبر: أغمق بكسل في العنصر
+    # خلفية الأب: أغلب لون في صندوقه الواسع
+    pw = pb[2] - pb[0]; ph = pb[3] - pb[1]
+    if pw < 8 or ph < 8:
+        return None
+    # ٢٥ ديسمبر ٢٠٢٦ — **خلفية الأب لازم تستثني صندوق العنصر نفسه.** أول تشغيل جاب
+    # ratio=1.00 و`bg == ink` لأن أغلب لون في صندوق الأب كان **الحرف نفسه**. فبناخد
+    # إطار رفيع حوالين العنصر (فوقه وتحته) — ده السطح الحقيقي اللي الحركة قاعدة عليه.
+    pcounts = {}
+    ring = []
+    pad = 3
+    ring.append((pb[0], max(pb[1], b[1] - pad), pb[2], b[1]))
+    ring.append((pb[0], b[3], pb[2], min(pb[3], b[3] + pad)))
+    for (x1, y1, x2, y2) in ring:
+        if x2 - x1 < 2 or y2 - y1 < 1:
+            continue
+        for cnt, c in (img.im.crop((x1, y1, x2, y2)).getcolors(maxcolors=1 << 16) or []):
+            k = (c[0] // 8, c[1] // 8, c[2] // 8)
+            if k not in pcounts:
+                pcounts[k] = [0, [0, 0, 0]]
+            pcounts[k][0] += cnt
+            pcounts[k][1][0] += c[0] * cnt
+            pcounts[k][1][1] += c[1] * cnt
+            pcounts[k][1][2] += c[2] * cnt
+    if not pcounts:
+        return None
+    top = max(pcounts.values(), key=lambda v: v[0])
+    bg = tuple(v // top[0] for v in top[1])
+    return ratio(ink, bg), bg, ink
+
+
 def band_gap(root, img):
     """الفجوة بين آخر عنصر وأعلى التاب بار — ولون الشريط لو لون واحد.
 
@@ -393,6 +467,7 @@ def scan(xml_path, png_path):
         return out
     skipped = 0
     tiny = 0
+    tiny_rows = []
     unmeasured = []
     noink = []
     nonuniform = []
@@ -430,10 +505,14 @@ def scan(xml_path, png_path):
         if tab_overlap._viewport_cut(root, b):
             skipped += 1
             continue
-        # ٢٥ ديسمبر ٢٠٢٦ — **حرف تشكيل واحد مش نص.** في `full3` طلعت ٣٠ «مخالفة» نصوصها
-        # حرف واحد (`َ` `ُ` `ِ` `ْ` `ّ`) بنسبة ١٫١٣ — عنصر مش بيتقرا، وقياس تباينه مالوش معنى.
+        # ٢٥ ديسمبر ٢٠٢٦ — **حرف واحد (حركة) مش بيتقاس بالبكسل، وبيتقاس بالألوان.**
+        # قرار الوالد: الحركة في تطبيق قرآن **محتوى** مش زخرفة؛ لو حبرها قريب من الخلفية
+        # فالتشكيل مش باين وده عيب. اللي مش سليم هو **طريقة القياس** (٣ بكسل مضادّة للحواف)،
+        # مش العيب. فبناخد لون الحبر الصافي (نواة الخانة) وخلفية الأب الصافية (أغلب لون في
+        # صندوق الأب)، وبنقارنهم — لونين نقيين من غير أي حاجة مرسومة.
         if len(t) <= 1:
             tiny += 1
+            tiny_rows.append((t, b, tiny_contrast(img, root, b)))
             continue
         m = measure(img, b)
         if m == NONUNIFORM:
@@ -457,7 +536,15 @@ def scan(xml_path, png_path):
         if r < need:
             out.append((t[:40], round(r, 2), need, bgc, inkc, b))
     if tiny:
-        print('TEXT_CONTRAST_TINY=%d — عنصر نصه حرف واحد (حركة/علامة)، مش كلمة تتقري' % tiny)
+        print('TEXT_CONTRAST_TINY=%d — عنصر نصه حرف واحد (حركة/علامة): قياس لوني مش بكسل' % tiny)
+        for tt, bb, got in tiny_rows:
+            if not got:
+                print('  TEXT_CONTRAST_TINY_UNMEASURED %r bounds=%s' % (tt, bb))
+                continue
+            r, bgc, inkc = got
+            need = MIN_RATIO_LARGE if (bb[3] - bb[1]) >= LARGE_PX else MIN_RATIO
+            if r < need:
+                out.append((tt[:40], round(r, 2), need, bgc, inkc, bb))
     if skipped:
         print('TEXT_CONTRAST_SKIPPED_TIGHT=%d — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا' % skipped)
     if unmeasured:
