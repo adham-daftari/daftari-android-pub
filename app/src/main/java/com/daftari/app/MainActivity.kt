@@ -165,7 +165,17 @@ class MainActivity : AppCompatActivity() {
                 if (!raw.isNullOrBlank()) {
                     val fqn = raw.trim().let { if (it.startsWith("com.")) it else "com.daftari.app." + it }
                     val f = Class.forName(fqn).getDeclaredConstructor().newInstance()
-                    if (f is androidx.fragment.app.Fragment) { openUnit(f); return }
+                    // ٢٥ ديسمبر ٢٠٢٦ — استعلام جاهز لشاشة البحث: `--es search_q "الصلاة"`.
+                    // السبب: `adb shell input text` مش بيكتب عربي، فقياس البحث على الجهاز
+                    // (الصلاة = الصلاه · شيء = شئ) مكانش ممكن. DEBUG بس، ومفيش `search_q`
+                    // ⇒ الشاشة زي ما هي بالظبط.
+                    val q = i?.getStringExtra("search_q")
+                    if (f is androidx.fragment.app.Fragment) {
+                        if (!q.isNullOrBlank()) {
+                            f.arguments = android.os.Bundle().apply { putString("q", q) }
+                        }
+                        openUnit(f); return
+                    }
                 }
             } catch (e: Throwable) { CrashGuard.log(e) }
         }
