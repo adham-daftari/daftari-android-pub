@@ -177,6 +177,14 @@ class Riwayah(
      */
     fun pageLinesWithSurahHeads(page: Int): List<List<String>> {
         val out = ArrayList<List<String>>()
+        // ٢٦ ديسمبر ٢٠٢٦ — **البسملة مرتين في صفحة ورش.** في ملفات ورش وقالون والسوسي
+        // والدوري `ayah_starts[0] = 4`: البسملة مش محسوبة آية، فهي كلمات ٠..٣ وبتتسحب
+        // كسطر نص عادي. والكود كان بيضيف سطر بسملة تاني بعد شريط العنوان لأن
+        // firstAyahIsBasmalah(1) بيرجّع false (آية ١ عندهم «الحمد لله» مش البسملة).
+        // النتيجة: بسملة بخط الرواية + بسملة تانية تحتها (لقطة ورش).
+        // القاعدة: لو السطر اللي فات هو البسملة نفسها، مش بنضيف سطر بسملة تاني.
+        var prevWasBasmalah = false
+        val bwords = basmalahWords()
         for (r in linesOf(page)) {
             val sn = surahAtWord(r.first)
             if (sn > 0 && r.first == surahFirstWord(sn)) {
@@ -186,11 +194,14 @@ class Riwayah(
                 // ١٩ ديسمبر ٢٠٢٦ — في الفاتحة البسملة **هي الآية الأولى**، فسطر البسملة
                 // الزيادة بيكرّرها. الشرط مش «has_basmalah» لوحدها: لازم نتأكد إن أول آية
                 // في السورة **مش** هي البسملة نفسها. مقيس من البيانات مش من قايمة أسماء.
-                if (surahHasBasmalah.getOrNull(sn - 1) == true && !firstAyahIsBasmalah(sn)) {
-                    val b = basmalahWords()
-                    if (b.isNotEmpty()) out.add(listOf(AyahMarkers.BASMALAH + b.joinToString(" ")))
+                if (surahHasBasmalah.getOrNull(sn - 1) == true && !firstAyahIsBasmalah(sn) &&
+                    !prevWasBasmalah) {
+                    if (bwords.isNotEmpty()) out.add(listOf(AyahMarkers.BASMALAH + bwords.joinToString(" ")))
                 }
             }
+            val raw = ArrayList<String>(r.last - r.first + 1)
+            for (i in r) if (i in words.indices) raw.add(words[i])
+            prevWasBasmalah = bwords.isNotEmpty() && raw == bwords
             out.add(lineWordsMarked(r))
         }
         return out

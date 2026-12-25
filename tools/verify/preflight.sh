@@ -81,6 +81,11 @@ run "check_color_names"            python3 tools/verify/check_color_names.py
 # فيه «؟» والتشكيل اتزح. الحارس بيتأكد إن `riwayat/mushaf/<id>.json` → `font.file`
 # موجود في `riwayat/fonts/`. محليًا مفيش assets فبيقول SKIP بالسبب (مش نجاح صامت).
 run "check_riwayah_fonts"          python3 tools/verify/check_riwayah_fonts.py
+# ٢٦ ديسمبر ٢٠٢٦ — **البسملة مرتين في ورش.** في ورش/قالون/السوسي/الدوري `ayah_starts[0]=4`
+# (البسملة مش آية) فبتتسحب كسطر نص، والكود كان بيضيف سطر بسملة تاني بعد شريط العنوان لأن
+# `firstAyahIsBasmalah(1)` بيرجّع false. الحارس بيقيس من ملفات الروايات: البسملة تترسم مرة
+# واحدة في الصفحة الأولى لكل رواية، وشرط الإضافة في الكود بيشوف السطر اللي فاته.
+run "check_basmalah_once"          python3 tools/verify/check_basmalah_once.py
 # ٢٥ ديسمبر ٢٠٢٦ — **الاسم اللي بيتنادى ومش موجود.** إعادة تسمية توكن خلّت ٢٨٤ استدعاء
 # لـ`B4.accentInk(` من غير دالة، والحراس كلها طلعت خضرا لأنها بتقيس أنماط نص مش أسماء.
 run "check_names_resolve"          python3 tools/verify/check_names_resolve.py
@@ -111,6 +116,7 @@ if [ "$QUICK" -eq 0 ]; then
   run "check_tashkeel --selftest"     python3 tools/verify/check_tashkeel.py --selftest
   run "check_color_names --selftest"  python3 tools/verify/check_color_names.py --selftest
   run "check_riwayah_fonts --selftest" python3 tools/verify/check_riwayah_fonts.py --selftest
+  run "check_basmalah_once --selftest" python3 tools/verify/check_basmalah_once.py --selftest
   run "check_routes_cover --selftest" python3 tools/verify/check_routes_cover.py --selftest
   # حوارس محتاجة شجرة `app/src/main/assets/` (بتتنسخ من ريبو المحتوى في CI).
   if [ -d app/src/main/assets/library ]; then
