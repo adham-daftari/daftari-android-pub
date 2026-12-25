@@ -207,8 +207,13 @@ NOINK = ('noink',)
 NONUNIFORM = ('nonuniform',)
 
 
+LAST_REASON = 'مسار قياس مش مغطّى — السبب مش مسجّل'
+
+
 def _decide(counts, total):
+    global LAST_REASON
     if total < 64:
+        LAST_REASON = 'صندوق أصغر من ٦٤ بكسل'
         return None
     items = sorted(counts.values(), key=lambda v: -v[0])
     bgc = tuple(v // items[0][0] for v in items[0][1])
@@ -220,7 +225,11 @@ def _decide(counts, total):
         big = sum(1 for it in items if it[0] / float(total) >= 0.05)
         if big >= 3:
             return NONUNIFORM
+        LAST_REASON = ('سطح مشغول: أعلى لون %.0f%% وفيه %d درجة ≥٥٪'
+                       % (100.0 * items[0][0] / total, big))
     if items[0][0] / float(total) < BG_MIN_SHARE:
+        LAST_REASON = ('الخلفية %.0f%% من الصندوق (الحد ٢٠%%) وأقل من ٣ درجات ≥٥٪'
+                       % (100.0 * items[0][0] / total))
         return None
     # الحبر = اللون اللي بيغطي أكتر مساحة غير الخلفية (النص نفسه)، **مش الأبعد لونًا**.
     # اختيار «الأبعد» كان بيختار الحدّ أو الظلّ الغامق بدل الكريمي، فالعيب يعدّي.
@@ -331,7 +340,7 @@ def scan(xml_path, png_path):
             # `measure` بترجّع None لما تلاقي بكسل واحد سايد؛ وكانت النتيجة إن العنصر
             # بيتشال من العدّاد ويعدّي. اتقاس على `Sys102`: «مسجد» و«سورة النساء · الآية
             # 103» رجعوا None — والمراجع شافهم بعينه ١٫٥٤. القياس الغايب بيتقال، وبيفشل.
-            unmeasured.append((t[:40], b))
+            unmeasured.append((t[:40], b, LAST_REASON))
             continue
         r, bgc, inkc, total = m
         big = (b[3] - b[1]) >= LARGE_PX
@@ -341,8 +350,10 @@ def scan(xml_path, png_path):
     if skipped:
         print('TEXT_CONTRAST_SKIPPED_TIGHT=%d — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا' % skipped)
     if unmeasured:
-        for t, b in unmeasured:
-            print('  TEXT_CONTRAST_UNMEASURED %s bounds=%s' % (t, b))
+        for item in unmeasured:
+            t, b = item[0], item[1]
+            why = item[2] if len(item) > 2 else ''
+            print('  TEXT_CONTRAST_UNMEASURED %s bounds=%s why=%s' % (t, b, why))
     if nonuniform:
         for t, b in nonuniform:
             print('  TEXT_CONTRAST_NON_UNIFORM_SURFACE %s bounds=%s' % (t, b))
