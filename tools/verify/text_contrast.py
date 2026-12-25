@@ -326,6 +326,57 @@ def _decide(counts, total):
     return ratio(inkc, bgc), bgc, inkc, total
 
 
+def band_gap(root, img):
+    """الفجوة بين آخر عنصر وأعلى التاب بار — ولون الشريط لو لون واحد.
+
+    ٢٥ ديسمبر ٢٠٢٦ — **القياس اللي `LAYOUT_*` مكانش بيعمله.** أربع شاشات فيها شريط
+    `#12100E` ارتفاعه ١٣٢px فوق التاب بار، وكل حُرّاس التخطيط طلعوا صفر لأنهم بيقيسوا
+    حدود العناصر نفسها، مش المسافة بين آخر عنصر وبداية الشريط. الفجوة بلون واحد =
+    فراغ ميّت بيقول للمستخدم «خلصت الشاشة» وهي مش خلصت.
+    """
+    bar, top = tab_overlap.tabbar(root)
+    if top is None:
+        return None
+    lowest = None
+    for n in root.iter():
+        if (n.get('package') or '') not in ('', 'com.daftari.app'):
+            continue
+        b = _bounds(n)
+        if not b or b[3] <= 0:
+            continue
+        if b[3] > top - 4:      # جوّه الشريط أو تحته
+            continue
+        if b[1] > top - 4:
+            continue
+        if lowest is None or b[3] > lowest:
+            lowest = b[3]
+    if lowest is None:
+        return None
+    gap = top - lowest
+    # ٢٥ ديسمبر ٢٠٢٦ — الحد ٩٦px مش ٨. القياس على `sharh10`: كل الشاشات فيها فجوة ٩–٤٣px
+    # (حشو عادي تحت آخر عنصر) — دي مش شريط ميّت. الشريط اللي المستخدم بيشوفه فراغ =
+    # **١٣٢px** في ٨ شاشات، منها ٤ بلون `#12100E`. ٩٦ بيفصل الاتنين بمسافة أمان.
+    if gap < 96:
+        return None
+    # لون الشريط: بكسل في نص الفجوة
+    y = lowest + max(1, gap // 2)
+    x = 540
+    c = img.get(x, y)
+    if c is None:
+        return None
+    # لون واحد؟ نتحقق على ٥ نقاط أفقية
+    same = 0
+    for xx in (120, 320, 540, 760, 960):
+        cc = img.get(xx, y)
+        if cc is None:
+            return None
+        if sum(abs(cc[i] - c[i]) for i in range(3)) <= 12:
+            same += 1
+    if same < 5:
+        return None
+    return gap, (c[0], c[1], c[2])
+
+
 def scan(xml_path, png_path):
     out = []
     try:
@@ -482,6 +533,27 @@ def main(argv):
                 rows.append((os.path.basename(x)[:-4],) + h)
         measured += 1
     print('TEXT_CONTRAST screens=%d measured=%d violations=%d' % (checked, measured, fails))
+    # ٢٥ ديسمبر ٢٠٢٦ — الفجوة الميّتة فوق التاب بار (طلب الوالد).
+    bands = 0
+    for x in xmls:
+        p = x[:-4] + '.png'
+        if not os.path.exists(p):
+            continue
+        try:
+            root = ET.parse(x).getroot()
+        except Exception:
+            continue
+        img = Pixels(p)
+        if img.px is None:
+            continue
+        got = band_gap(root, img)
+        if got:
+            bands += 1
+            g, c = got
+            print('  TEXT_CONTRAST_BAND_GAP %-26s gap=%dpx color=#%02X%02X%02X'
+                  % (os.path.basename(x)[:-4], g, c[0], c[1], c[2]))
+    if bands:
+        print('TEXT_CONTRAST_BAND_GAP_TOTAL=%d' % bands)
     # ٢٤ ديسمبر ٢٠٢٦ — **كل الصفوف، مش ٤٠.** التحليل بيمشي على الأزواج المتكرّرة
     # (توكن واحد بيعمل عشرات العيوب)، و٤٠ صف مش كفاية تبان كل الأزواج.
     rows.sort(key=lambda r: r[2])
