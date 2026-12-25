@@ -5,6 +5,11 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
+    <!-- ٢٥ ديسمبر ٢٠٢٦ — **الشريط الأسود بين المحتوى والتاب بار** (٦١ شاشة، مقيس:
+         حاوية `container` بتخلص عند 2043 وجذر الشاشة (ScrollView بـwrap_content)
+         بيخلص عند 1911 — الـ١٣٢px اللي بينهم كانوا بيوروا خلفية النافذة `c_bg`.
+         الخلفية بتتظبط في `MainActivity` بـ`OnPaper.color(this, R.color.cream)` —
+         نفس قاعدة الشاشات: الورق ثابت، فماينفعش نستخدم توكن بيتقلب مع الوضع. -->
     <FrameLayout
         android:id="@+id/container"
         android:layout_width="match_parent"

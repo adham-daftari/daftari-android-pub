@@ -83,6 +83,17 @@ class MainActivity : AppCompatActivity() {
         val built = try {
             b = ActivityMainBinding.inflate(layoutInflater)
             setContentView(b.root)
+            // ٢٥ ديسمبر ٢٠٢٦ — **الشريط الأسود بين المحتوى والتاب بار.**
+            // مقيس على ٦١٨ شاشة: ٦١ شاشة جذرها `ScrollView` بـ`wrap_content` فبيخلص
+            // عند y=1911 والحاوية بتخلص عند 2043 — الـ١٣٢px اللي بينهم كانوا بيوروا
+            // خلفية النافذة (نهاري `#0A1224` · ليلي `#12100E`) = مستطيل أسود عريض.
+            // والحل بلون الورق نفسه اللي الشاشات بترسمه: `OnPaper.color` بيقفل على
+            // عيلة النهار في الوضعين — لأن الورق في التطبيق **ثابت**، والتوكن اللي
+            // بيتقلب مع uiMode هو اللي كان بيعمل الشريط.
+            try {
+                b.container.setBackgroundColor(
+                    com.daftari.app.ui.design.OnPaper.color(this, R.color.cream))
+            } catch (e: Throwable) { CrashGuard.log(e) }
             buildTabBar()
             true
         } catch (e: Throwable) { CrashGuard.log(e); false }
