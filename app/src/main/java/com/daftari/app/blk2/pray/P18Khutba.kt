@@ -38,7 +38,7 @@ class P18Khutba : Fragment() {
         card.addView(B2.t(ctx, if (back == 0) "جمعة النهارده" else "آخر جمعة", 11f, B2.MUTED, center = true))
         col.addView(card)
 
-        col.addView(B2.section(ctx, "خطب مسجّلة"))
+        col.addView(B2.section(ctx, "خطب مسجّلة", onDark = true))
         val items = store.list("khutba")
         if (items.isEmpty()) col.addView(B2.note(ctx, "مفيش خطب مسجّلة."))
         B2.moreNote(ctx, 12, items.size)?.let { col.addView(it) }
@@ -48,7 +48,7 @@ class P18Khutba : Fragment() {
                 (parts.getOrNull(0) ?: "") + (if ((parts.getOrNull(2) ?: "").isNotBlank()) " · " + parts[2] else "")))
         }
 
-        col.addView(B2.section(ctx, "خطبة جديدة"))
+        col.addView(B2.section(ctx, "خطبة جديدة", onDark = true))
         val title = field(ctx, "عنوان الخطبة")
         val mosque = field(ctx, "المسجد")
         val notes = field(ctx, "ملاحظات")

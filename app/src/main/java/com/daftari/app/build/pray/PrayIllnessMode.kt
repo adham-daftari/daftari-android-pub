@@ -60,7 +60,7 @@ class PrayIllnessMode : Fragment() {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         })
 
-        col.addView(B2.section(ctx, "فترات العذر", PK.n(ctx, ranges.size)))
+        col.addView(B2.section(ctx, "فترات العذر", PK.n(ctx, ranges.size, onDark = true)))
         if (ranges.isEmpty()) {
             val e = B2.card(ctx, 12, 14, 14)
             col.addView(e)
@@ -85,7 +85,7 @@ class PrayIllnessMode : Fragment() {
             }
         })
 
-        col.addView(B2.section(ctx, "الرخص"))
+        col.addView(B2.section(ctx, "الرخص", onDark = true))
         val rCard = B2.card(ctx, 12, 12, 14)
         col.addView(rCard)
         rCard.addView(B2.t(ctx, "محتاج مصدر", 13f, B2.GOLD_INK, bold = true))

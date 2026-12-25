@@ -40,14 +40,14 @@ class F11HomeMusalla : Fragment() {
             11f, B2.MUTED, center = true))
         col.addView(card)
 
-        col.addView(B2.section(ctx, "الترتيب"))
+        col.addView(B2.section(ctx, "الترتيب", onDark = true))
         if (roles.isEmpty()) col.addView(B2.note(ctx, "ضيف أدوار البيت بالأسماء — التوزيع بيتلف عليهم أسبوع بأسبوع."))
         for ((i, role) in roles.withIndex()) {
             col.addView(B2.row(ctx, if (i == index) GlyphKind.CHECK else GlyphKind.USER, role,
                 if (i == index) "دور هذا الأسبوع" else "بعد " + com.daftari.app.ArCount.count((((i - index) + roles.size) % roles.size).toLong(), "أسبوع", "أسبوعين", "أسابيع", "أسبوعًا")))
         }
 
-        col.addView(B2.section(ctx, "ضيف دور"))
+        col.addView(B2.section(ctx, "ضيف دور", onDark = true))
         val field = EditText(ctx).apply {
             hint = "اسم الدور أو الشخص"
             textSize = 12f

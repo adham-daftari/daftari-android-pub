@@ -72,7 +72,7 @@ class PrayFiqhBab : Fragment() {
         }, 0.4f, 8)
         col.addView(sRow)
 
-        col.addView(B2.section(ctx, "الأبواب", PK.n(ctx, bab.size)))
+        col.addView(B2.section(ctx, "الأبواب", PK.n(ctx, bab.size, onDark = true)))
         for (b in bab) {
             val n = all.count { it.tags.contains(b) }
             col.addView(B2.row(ctx, GlyphKind.BOOK_OPEN, b,

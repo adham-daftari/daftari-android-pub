@@ -53,7 +53,7 @@ class P10Fitra : Fragment() {
             }))
         }
 
-        col.addView(B2.section(ctx, "القائمة المعتمدة"))
+        col.addView(B2.section(ctx, "القائمة المعتمدة", onDark = true))
         col.addView(B2.t(ctx, "محتاج مصدر", 12f, B2.INK, bold = true).apply {
             background = B2.round(ctx, B2.CARD_IN, 8)
             setPadding(B2.dp(ctx, 10), B2.dp(ctx, 10), B2.dp(ctx, 10), B2.dp(ctx, 10))

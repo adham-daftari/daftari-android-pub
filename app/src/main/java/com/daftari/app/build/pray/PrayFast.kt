@@ -81,7 +81,7 @@ class PrayFast : Fragment() {
             card.addView(B2.t(ctx, "تعذّر حساب أوقات اليوم — راجع إعدادات المدينة", 12f, B2.GOLD_INK))
         }
 
-        col.addView(B2.section(ctx, "سجل اليوم"))
+        col.addView(B2.section(ctx, "سجل اليوم", onDark = true))
         val logged = FastLog.has(ctx, today.toString())
         val lCard = B2.card(ctx, 12, 10, 14)
         col.addView(lCard)
@@ -96,7 +96,7 @@ class PrayFast : Fragment() {
         PK.hr(ctx, lCard, 6, 4)
         lCard.addView(B2.statRow(ctx, "سلسلة الأيام", PK.n(ctx, streak()) + " يوم", big = true))
 
-        col.addView(B2.section(ctx, "فوائت الصيام"))
+        col.addView(B2.section(ctx, "فوائت الصيام", onDark = true))
         val qCard = B2.card(ctx, 12, 10, 14)
         col.addView(qCard)
         val q = prefs.qadaFasts
@@ -122,7 +122,7 @@ class PrayFast : Fragment() {
         qCard.addView(qRow)
         qCard.addView(B2.t(ctx, "العدّاد بيزيد تلقائيًا بأيام العذر المسجّلة في «وضع المرض» و«السجل».", 10.5f, B2.MUTED))
 
-        col.addView(B2.section(ctx, "أقرب أيام ليها اسم في التقويم"))
+        col.addView(B2.section(ctx, "أقرب أيام ليها اسم في التقويم", onDark = true))
         val dCard = B2.card(ctx, 12, 8, 14)
         col.addView(dCard)
         var shown = 0

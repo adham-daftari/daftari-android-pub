@@ -112,7 +112,7 @@ class PrayScreenFast : Fragment() {
 
         // ── النهاردة
         val tMin = minutesOf(today)
-        col.addView(B2.section(ctx, "النهاردة"))
+        col.addView(B2.section(ctx, "النهاردة", onDark = true))
         val sum = B2.card(ctx, 12, 10, 13)
         col.addView(sum)
         sum.addView(B2.statRow(ctx, "دقايق صيام الشاشة", PK.n(ctx, tMin), big = true))
@@ -120,7 +120,7 @@ class PrayScreenFast : Fragment() {
         if (tMin == 0 && !running) sum.addView(B2.t(ctx, "لسه مفيش جلسة مكتملة النهاردة.", 11f, B2.MUTED))
 
         // ── آخر ٧ أيام
-        col.addView(B2.section(ctx, "آخر 7 أيام"))
+        col.addView(B2.section(ctx, "آخر 7 أيام", onDark = true))
         val week = B2.card(ctx, 12, 10, 13)
         col.addView(week)
         for (off in 0..6) {

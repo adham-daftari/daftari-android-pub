@@ -45,7 +45,7 @@ class K07Rulings : Fragment() {
             11f, B2.MUTED, center = true))
         col.addView(card)
 
-        col.addView(B2.section(ctx, "الفلاتر"))
+        col.addView(B2.section(ctx, "الفلاتر", onDark = true))
         col.addView(B2.row(ctx, GlyphKind.BOOK, "كل المذاهب", if (filter.isBlank()) "المختار" else null, chevron = true,
             onClick = { store.set("ruling_filter", ""); recreate() }))
         for (school in schools) {
@@ -54,7 +54,7 @@ class K07Rulings : Fragment() {
                 onClick = { store.set("ruling_filter", school); recreate() }))
         }
 
-        col.addView(B2.section(ctx, "المسائل"))
+        col.addView(B2.section(ctx, "المسائل", onDark = true))
         if (shown.isEmpty()) {
             col.addView(B2.t(ctx, "محتاج مصدر", 12f, B2.INK, bold = true).apply {
                 background = B2.round(ctx, B2.CARD_IN, 8)

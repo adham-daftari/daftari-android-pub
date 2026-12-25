@@ -166,7 +166,7 @@ class PrayFajrMission : Fragment(), SensorEventListener {
         })
 
         // ٢ — خطوات
-        col.addView(B2.section(ctx, "2 · امشي خطوات"))
+        col.addView(B2.section(ctx, "2 · امشي خطوات", onDark = true))
         val sCard = B2.card(ctx, 12, 10, 14)
         col.addView(sCard)
         sCard.addView(B2.t(ctx, PK.n(ctx, steps) + " من " + PK.n(ctx, stepTarget) + " خطوة", 20f, B2.INK, bold = true, center = true).apply {

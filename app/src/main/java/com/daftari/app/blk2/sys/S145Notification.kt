@@ -44,7 +44,7 @@ class S145Notification : Fragment() {
         }
         col.addView(preview)
 
-        col.addView(B2.section(ctx, "الإطار"))
+        col.addView(B2.section(ctx, "الإطار", onDark = true))
         for (dp in listOf(48, 64, 96)) {
             col.addView(// `dp` و`px` وحدات تخطيط — مش معلومة للمستخدم. المقاسات التلاتة بتتقال بالاسم.
                 B2.row(ctx, GlyphKind.STAR, when (dp) { 48 -> "صغير"; 64 -> "متوسط"; else -> "كبير" },
@@ -56,7 +56,7 @@ class S145Notification : Fragment() {
         }
 
         // عنوان الإشعار: المفتاح كان بيتقرا وما بيتكتبش، فالعنوان ثابت على «دفتري» للأبد.
-        col.addView(B2.section(ctx, "عنوان الإشعار"))
+        col.addView(B2.section(ctx, "عنوان الإشعار", onDark = true))
         val titleField = android.widget.EditText(ctx).apply {
             setText(title)
             hint = "العنوان"
@@ -81,7 +81,7 @@ class S145Notification : Fragment() {
             }
         })
 
-        col.addView(B2.section(ctx, "الخط"))
+        col.addView(B2.section(ctx, "الخط", onDark = true))
         col.addView(B2.t(ctx, "العنوان بيتكتب بخط العناوين (Amiri Bold) جوّه الإطار، ولونه ذهبي على خلفية كحلية.", 11f, B2.SUB).apply {
             setLineSpacing(0f, 1.5f)
         })

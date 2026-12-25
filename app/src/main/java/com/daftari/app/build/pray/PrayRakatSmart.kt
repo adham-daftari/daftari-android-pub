@@ -113,7 +113,7 @@ class PrayRakatSmart : Fragment(), SensorEventListener {
         PK.addW(hrow, B2.button(ctx, "تصفير", primary = false) { count = 0; build() }, 1f, 8)
         card.addView(hrow)
 
-        col.addView(B2.section(ctx, "إعداد الركعة"))
+        col.addView(B2.section(ctx, "إعداد الركعة", onDark = true))
         val sCard = B2.card(ctx, 12, 8, 14)
         col.addView(sCard)
         val toggleRow = B2.row(ctx, GlyphKind.VIBRATE, "العدّ بالحساس",

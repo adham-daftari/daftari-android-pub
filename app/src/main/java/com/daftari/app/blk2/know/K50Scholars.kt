@@ -47,7 +47,7 @@ class K50Scholars : Fragment() {
         card.addView(B2.progress(ctx, fields.size.toFloat() / 12f, 5))
         col.addView(card)
 
-        col.addView(B2.section(ctx, "الحقول"))
+        col.addView(B2.section(ctx, "الحقول", onDark = true))
         if (fields.isEmpty()) {
             col.addView(B2.t(ctx, "حقول مقترحة", 12f, B2.INK, bold = true).apply {
                 background = B2.round(ctx, B2.CARD_IN, 8)

@@ -52,7 +52,7 @@ class P03Profile : Fragment() {
         })
         col.addView(hero)
 
-        col.addView(B2.section(ctx, "البيانات"))
+        col.addView(B2.section(ctx, "البيانات", onDark = true))
         col.addView(input(ctx, "الاسم", store.s("name", ""), InputType.TYPE_CLASS_TEXT) { v ->
             store.set("name", v.trim())
             nameView.text = v.trim().ifBlank { "مفيش اسم مسجّل" }
@@ -64,7 +64,7 @@ class P03Profile : Fragment() {
         // بدل ما يفضل زرار بيكدب، السطر بيقول الحقيقة — والتبديل يرجع لما تبقى فيه نسخة إنجليزية كاملة.
         col.addView(B2.row(ctx, GlyphKind.GLOBE, "اللغة", value = "العربية"))
 
-        col.addView(B2.section(ctx, "تفضيلات الصلاة"))
+        col.addView(B2.section(ctx, "تفضيلات الصلاة", onDark = true))
         col.addView(B2.row(ctx, GlyphKind.MOON, "طريقة الحساب", value = PrayerEngine.methodLabel(prefs.method)))
         col.addView(B2.row(ctx, GlyphKind.BOOK, "المذهب في العصر", value = PrayerEngine.madhhabLabel(prefs.madhhab)))
         col.addView(B2.row(ctx, GlyphKind.PIN, "المدينة", value = prefs.cityName.ifBlank { "—" }))

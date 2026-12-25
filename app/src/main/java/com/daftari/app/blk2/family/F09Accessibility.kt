@@ -20,7 +20,7 @@ class F09Accessibility : Fragment() {
         val col = sc.col
 
         val scale = store.i("a11y_font", 100)
-        col.addView(B2.section(ctx, "حجم الخط"))
+        col.addView(B2.section(ctx, "حجم الخط", onDark = true))
         for (pct in listOf(100, 125, 140)) {
             col.addView(B2.row(ctx, GlyphKind.FONT, com.daftari.app.U.digits(pct.toString()) + "٪",
                 if (pct == scale) "المختار · " + (pct - 100) + "٪ أكبر من الأساس" else null, chevron = true,
@@ -35,12 +35,12 @@ class F09Accessibility : Fragment() {
                 }))
         }
 
-        col.addView(B2.section(ctx, "الوضوح"))
+        col.addView(B2.section(ctx, "الوضوح", onDark = true))
         // التلات مفاتيح دول كانوا بيتحفظوا ومحدش بيقراهم في التطبيق كله:
         // `grep "a11y_contrast"|"a11y_touch"|"a11y_haptic"` → الكاتب هنا بس، صفر قارئ.
         // مفتاح بيتحفظ ومش بيتقرا بيكسب ثقة كدابة، فاتشالوا بدل ما يتسابوا «لسه».
 
-        col.addView(B2.section(ctx, "الحركة"))
+        col.addView(B2.section(ctx, "الحركة", onDark = true))
         col.addView(B2.row(ctx, GlyphKind.CLOCK, "تقليل الحركة", toggle = store.b("a11y_reduce", true),
             onClick = {
                 val nv = !store.b("a11y_reduce", true)

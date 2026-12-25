@@ -102,7 +102,7 @@ class PrayDeafAccess : Fragment() {
         col.addView(B2.t(ctx, "إتاحة للصم", 22f, B2.TITLE, bold = true, center = true))
         col.addView(B2.t(ctx, "اهتزاز لكل صلاة · فلاش · بطاقة كبيرة", 11f, B2.SUB, center = true))
 
-        col.addView(B2.section(ctx, "إيقاع الاهتزاز لكل صلاة"))
+        col.addView(B2.section(ctx, "إيقاع الاهتزاز لكل صلاة", onDark = true))
         val note = B2.card(ctx, 12, 10, 14)
         col.addView(note)
         note.addView(B2.t(ctx, "الأنماط دي هي نفسها اللي بتشتغل وقت الأذان، والشاشة بتعرضها وتجرّبها بس.", 11.5f, B2.MUTED))
@@ -127,7 +127,7 @@ class PrayDeafAccess : Fragment() {
             }
         })
 
-        col.addView(B2.section(ctx, "وميض الكاميرا"))
+        col.addView(B2.section(ctx, "وميض الكاميرا", onDark = true))
         val fCard = B2.card(ctx, 12, 10, 14)
         col.addView(fCard)
         fCard.addView(B2.t(ctx, "الفلاش بيتومض بعدد مرات تختاره — علامة بصرية بدل الصوت.", 11.5f, B2.MUTED))

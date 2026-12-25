@@ -41,7 +41,7 @@ class K12AgeFit : Fragment() {
             11f, if (outOfRange > 0) B2.NAVY else B2.MUTED, center = true))
         col.addView(card)
 
-        col.addView(B2.section(ctx, "عمر القارئ"))
+        col.addView(B2.section(ctx, "عمر القارئ", onDark = true))
         val ageField = EditText(ctx).apply {
             hint = "السن بالسنين"
             textSize = 12f
@@ -64,7 +64,7 @@ class K12AgeFit : Fragment() {
             }
         })
 
-        col.addView(B2.section(ctx, "المواد"))
+        col.addView(B2.section(ctx, "المواد", onDark = true))
         if (items.isEmpty()) col.addView(B2.note(ctx, "مفيش مواد. ضيف مادة بنطاقها العمري تحت — النطاق بيتحدد من المراجع."))
         B2.moreNote(ctx, 12, items.size)?.let { col.addView(it) }
         for (item in items.take(12)) {
@@ -79,7 +79,7 @@ class K12AgeFit : Fragment() {
                 chip = if (age == 0) null else if (ok) "مناسب" else "خارج النطاق", chipDark = !ok))
         }
 
-        col.addView(B2.section(ctx, "ضيف مادة"))
+        col.addView(B2.section(ctx, "ضيف مادة", onDark = true))
         val title = field(ctx, "اسم المادة")
         val from = field(ctx, "من سن")
         val to = field(ctx, "إلى سن")

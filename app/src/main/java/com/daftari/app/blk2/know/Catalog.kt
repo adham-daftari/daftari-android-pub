@@ -46,7 +46,7 @@ object Catalog {
         if (targetCount > 0) card.addView(B2.progress(ctx, items.size.toFloat() / targetCount, 5))
         col.addView(card)
 
-        col.addView(B2.section(ctx, "البنود"))
+        col.addView(B2.section(ctx, "البنود", onDark = true))
         if (items.isEmpty()) col.addView(B2.note(ctx, "مفيش بنود. المحتوى بيجي من المراجع — الوحدة بتستقبله وبتعرضه."))
         B2.moreNote(ctx, 15, items.size)?.let { col.addView(it) }
         for (item in items.take(15)) {

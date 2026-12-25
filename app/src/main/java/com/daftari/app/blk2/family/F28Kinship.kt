@@ -42,7 +42,7 @@ class F28Kinship : Fragment() {
         })
         col.addView(card)
 
-        col.addView(B2.section(ctx, "أضف خطوة"))
+        col.addView(B2.section(ctx, "أضف خطوة", onDark = true))
         for (st in steps) {
             col.addView(B2.row(ctx, GlyphKind.USER, st, chevron = true, onClick = {
                 store.addToList("kin_path", st)

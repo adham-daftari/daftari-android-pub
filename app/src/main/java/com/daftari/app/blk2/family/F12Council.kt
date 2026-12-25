@@ -33,7 +33,7 @@ class F12Council : Fragment() {
                 // ٢٣ ديسمبر ٢٠٢٦ — **`council_day` كان بيتقرا ومفيش حاجة بتكتبه**، فـ«أقرب
                 // مجلس» كان محسوب على الجمعة دايمًا والمستخدم مش قادر يغيّر يوم مجلسه.
                 // الأزرار دي بتكتب المفتاح اللي الشاشة بتقراه (FStore.set).
-                col.addView(B2.section(ctx, "يوم المجلس", "الافتراضي الجمعة"))
+                col.addView(B2.section(ctx, "يوم المجلس", "الافتراضي الجمعة", onDark = true))
                 val dayNames = listOf(
                     "FRIDAY" to "الجمعة", "SATURDAY" to "السبت", "SUNDAY" to "الأحد",
                     "MONDAY" to "الاثنين", "TUESDAY" to "الثلاثاء", "WEDNESDAY" to "الأربعاء",
@@ -49,7 +49,7 @@ class F12Council : Fragment() {
                     })
                 }
                 col.addView(row)
-                col.addView(B2.section(ctx, "المحضر"))
+                col.addView(B2.section(ctx, "المحضر", onDark = true))
                 val date = nextCouncil(store.s("council_day", "FRIDAY"))
                 val body = if (items.isEmpty()) "مفيش بنود — المحضر بيتكوّن من بنودك."
                 else buildString {

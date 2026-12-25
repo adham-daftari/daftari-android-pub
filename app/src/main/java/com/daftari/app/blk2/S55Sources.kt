@@ -68,7 +68,7 @@ class S55Sources : Fragment() {
         val confirmed = all.filter { it.status == "مؤكد" || it.status == "مؤكد بشرط" }
         val pending = all.filter { it.status == "معلّق" }
 
-        col.addView(B2.section(ctx, "المصادر المؤكدة"))
+        col.addView(B2.section(ctx, "المصادر المؤكدة", onDark = true))
         if (confirmed.isEmpty()) col.addView(B2.note(ctx, "مفيش مصدر مؤكد في السجل المشحون."))
         for (c in confirmed) col.addView(sourceCard(ctx, c))
 

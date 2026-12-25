@@ -58,7 +58,7 @@ class S149Assets : Fragment() {
         col.addView(B2.statRow(ctx, "امتدادات غير معروفة", com.daftari.app.U.digits(unknown.toString())))
         col.addView(B2.statRow(ctx, "الحجم الكلي", com.daftari.app.U.size(totalBytes)))
 
-        col.addView(B2.section(ctx, "الامتدادات"))
+        col.addView(B2.section(ctx, "الامتدادات", onDark = true))
         if (byExt.isEmpty()) col.addView(B2.note(ctx, "مفيش أصول — أو المجلد مش موجود في الحزمة دي."))
         for ((ext, count) in byExt.entries.sortedByDescending { it.value }.take(12)) {
             col.addView(B2.row(ctx, GlyphKind.FILE, if (ext.isBlank()) "بلا امتداد" else "." + ext,

@@ -96,7 +96,7 @@ class DhikrQrPlaces : Fragment() {
             }
         })
 
-        col.addView(B2.section(ctx, "أذكار المكان"))
+        col.addView(B2.section(ctx, "أذكار المكان", onDark = true))
         val adh = DK.byKeyword(ctx, *place.second)
         val aCard = B2.card(ctx, 12, 10, 14)
         col.addView(aCard)

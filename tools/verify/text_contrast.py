@@ -392,6 +392,7 @@ def scan(xml_path, png_path):
     if img.px is None:
         return out
     skipped = 0
+    tiny = 0
     unmeasured = []
     noink = []
     nonuniform = []
@@ -429,6 +430,11 @@ def scan(xml_path, png_path):
         if tab_overlap._viewport_cut(root, b):
             skipped += 1
             continue
+        # ٢٥ ديسمبر ٢٠٢٦ — **حرف تشكيل واحد مش نص.** في `full3` طلعت ٣٠ «مخالفة» نصوصها
+        # حرف واحد (`َ` `ُ` `ِ` `ْ` `ّ`) بنسبة ١٫١٣ — عنصر مش بيتقرا، وقياس تباينه مالوش معنى.
+        if len(t) <= 1:
+            tiny += 1
+            continue
         m = measure(img, b)
         if m == NONUNIFORM:
             # السطح مش لون واحد: مفيش نسبة تباين واحدة تتقال. تصنيف، ومعدود بالاسم.
@@ -450,6 +456,8 @@ def scan(xml_path, png_path):
         need = MIN_RATIO_LARGE if big else MIN_RATIO
         if r < need:
             out.append((t[:40], round(r, 2), need, bgc, inkc, b))
+    if tiny:
+        print('TEXT_CONTRAST_TINY=%d — عنصر نصه حرف واحد (حركة/علامة)، مش كلمة تتقري' % tiny)
     if skipped:
         print('TEXT_CONTRAST_SKIPPED_TIGHT=%d — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا' % skipped)
     if unmeasured:

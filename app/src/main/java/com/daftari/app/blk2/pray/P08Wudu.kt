@@ -44,7 +44,7 @@ class P08Wudu : Fragment() {
         })
         col.addView(card)
 
-        col.addView(B2.section(ctx, "المؤقت"))
+        col.addView(B2.section(ctx, "المؤقت", onDark = true))
         val readout = B2.t(ctx, "مدة الخطوة: " + stepSeconds + " ثانية", 12f, B2.INK).apply {
             background = B2.round(ctx, B2.CARD_IN, 8)
             setPadding(B2.dp(ctx, 10), B2.dp(ctx, 8), B2.dp(ctx, 10), B2.dp(ctx, 8))
@@ -106,14 +106,14 @@ class P08Wudu : Fragment() {
         })
         col.addView(buttons)
 
-        col.addView(B2.section(ctx, "خطواتي"))
+        col.addView(B2.section(ctx, "خطواتي", onDark = true))
         if (steps.isEmpty()) col.addView(B2.note(ctx, "مفيش خطوات مسجّلة."))
         for ((index, st) in steps.withIndex()) {
             col.addView(B2.row(ctx, if (index == stepIndex) GlyphKind.CHECK else GlyphKind.TARGET, st,
                 if (index == stepIndex) "الخطوة الحالية" else null))
         }
 
-        col.addView(B2.section(ctx, "الخطوات المعتمدة"))
+        col.addView(B2.section(ctx, "الخطوات المعتمدة", onDark = true))
         col.addView(B2.t(ctx, "محتاج مصدر", 12f, B2.INK, bold = true).apply {
             background = B2.round(ctx, B2.CARD_IN, 8)
             setPadding(B2.dp(ctx, 10), B2.dp(ctx, 10), B2.dp(ctx, 10), B2.dp(ctx, 10))

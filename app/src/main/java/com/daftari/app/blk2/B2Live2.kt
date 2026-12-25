@@ -31,7 +31,7 @@ class S48Live : Fragment() {
         ward.addView(B2.segments(ctx, all.size.coerceAtLeast(1), done, 4))
         col.addView(ward)
 
-        col.addView(B2.section(ctx, "مهام اليوم", Ar.count(all.size, "مهمة")))
+        col.addView(B2.section(ctx, "مهام اليوم", Ar.count(all.size, "مهمة", onDark = true)))
         if (all.isEmpty()) {
             col.addView(B2.emptyState(ctx, GlyphKind.CHECK, "مفيش مهام", "أضف أول مهمة أو ورد", "إضافة مهمة +", onAction = { add(f) }))
         }
@@ -150,7 +150,7 @@ class S43Live : Fragment() {
                 }
             }
         }
-        col.addView(B2.section(ctx, "الدروس", Ar.count(all.size, "درس")))
+        col.addView(B2.section(ctx, "الدروس", Ar.count(all.size, "درس", onDark = true)))
         if (all.isEmpty()) col.addView(B2.emptyState(ctx, GlyphKind.BOOK, "مفيش دروس", "ضيف الدروس وحدد اللي خلص", "درس جديد +", onAction = addLesson))
         all.forEach { o ->
             val isDone = o.optBoolean("done")
@@ -193,7 +193,7 @@ class S44Live : Fragment() {
                 }
             }
         }
-        col.addView(B2.section(ctx, "مسارك الحالي", Ar.count(all.size, "مسار")))
+        col.addView(B2.section(ctx, "مسارك الحالي", Ar.count(all.size, "مسار", onDark = true)))
         if (all.isEmpty()) col.addView(B2.emptyState(ctx, GlyphKind.TARGET, "مفيش مسارات", "المسار = خطوات بالترتيب", "مسار جديد +", onAction = addPath))
         all.forEach { o ->
             val steps = o.optInt("steps", 0)

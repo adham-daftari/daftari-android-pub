@@ -127,7 +127,7 @@ class PrayDawn : Fragment() {
             setPadding(0, B2.dp(ctx, 4), 0, 0)
         })
 
-        col.addView(B2.section(ctx, "عبور زوايا الشفق"))
+        col.addView(B2.section(ctx, "عبور زوايا الشفق", onDark = true))
         val tCard = B2.card(ctx, 12, 10, 14)
         col.addView(tCard)
         PK.tableHead(ctx, tCard, listOf("الزاوية", "صباحًا", "مساءً", "المدة"))

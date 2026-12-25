@@ -45,7 +45,7 @@ class S98Sky : Fragment() {
         })
 
         if (!hasPlace) col.addView(B2.note(ctx, "الموضع لسه ما اتحددش، والقبة محسوبة على القاهرة كافتراضي. حدّد مدينتك عشان تبقى على موضعك."))
-        col.addView(B2.section(ctx, "الأرقام"))
+        col.addView(B2.section(ctx, "الأرقام", onDark = true))
         col.addView(B2.statRow(ctx, "الشمس · الارتفاع", sun?.let { com.daftari.app.U.digits(String.format("%.1f", it.altitudeDeg)) + "°" } ?: "—"))
         col.addView(B2.statRow(ctx, "الشمس · السمت", sun?.let { com.daftari.app.U.digits(String.format("%.0f", it.azimuthDeg)) + "°" } ?: "—"))
         col.addView(B2.statRow(ctx, "القمر · الارتفاع", moon?.let { com.daftari.app.U.digits(String.format("%.1f", it.altitudeDeg)) + "°" } ?: "—"))

@@ -70,7 +70,7 @@ class DhikrItikaf : Fragment() {
         })
         else card.addView(B2.t(ctx, "العشر تبدأ ليلة 21 من رمضان (بالتقويم، وقد تختلف بالرؤية بيوم).", 10.5f, B2.MUTED))
 
-        col.addView(B2.section(ctx, "الليالي"))
+        col.addView(B2.section(ctx, "الليالي", onDark = true))
         for (night in 21..30) {
             val n = acts.count { done(night, it) }
             val c = B2.card(ctx, 12, 10, 14)

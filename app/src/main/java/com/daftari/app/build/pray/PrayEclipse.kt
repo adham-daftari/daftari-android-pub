@@ -53,7 +53,7 @@ class PrayEclipse : Fragment() {
         val planned = PK.rows(ctx, "eclipse_plan")
         val done = PK.rows(ctx, "eclipse")
 
-        col.addView(B2.section(ctx, "التنبيه المسبق"))
+        col.addView(B2.section(ctx, "التنبيه المسبق", onDark = true))
         val pCard = B2.card(ctx, 12, 10, 14)
         col.addView(pCard)
         if (planned.isEmpty()) {
@@ -83,7 +83,7 @@ class PrayEclipse : Fragment() {
             }
         })
 
-        col.addView(B2.section(ctx, "بطاقة الأحكام"))
+        col.addView(B2.section(ctx, "بطاقة الأحكام", onDark = true))
         val rCard = B2.card(ctx, 12, 12, 14)
         col.addView(rCard)
         rCard.addView(B2.t(ctx, "محتاج مصدر", 13f, B2.GOLD_INK, bold = true))
@@ -92,7 +92,7 @@ class PrayEclipse : Fragment() {
         })
         rCard.addView(B2.t(ctx, "المحتوى لسه مش موثّق", 11f, B2.GOLD_INK, bold = true).apply { setPadding(0, B2.dp(ctx, 4), 0, 0) })
 
-        col.addView(B2.section(ctx, "سجل صلاة الكسوف"))
+        col.addView(B2.section(ctx, "سجل صلاة الكسوف", onDark = true))
         val sCard = B2.card(ctx, 12, 10, 14)
         col.addView(sCard)
         sCard.addView(B2.t(ctx, "سجّلت " + PK.n(ctx, done.size) + " صلاة", 13f, B2.INK, bold = true))

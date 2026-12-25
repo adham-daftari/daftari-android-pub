@@ -52,7 +52,7 @@ class P17FlipSilence : Fragment() {
         })
         col.addView(card)
 
-        col.addView(B2.section(ctx, "الإعداد"))
+        col.addView(B2.section(ctx, "الإعداد", onDark = true))
         col.addView(B2.row(ctx, GlyphKind.TARGET, "الميزة مفعّلة", toggle = store.b("flip_on", true),
             onClick = {
                 store.setB("flip_on", !store.b("flip_on", true))
@@ -62,7 +62,7 @@ class P17FlipSilence : Fragment() {
         // القيمة ثابتة (P17FlipSilence:120)، فبتتقال بكلام: نصف ثانية.
         value = "نصف ثانية"))
 
-        col.addView(B2.section(ctx, "قراءة المستشعر الآن"))
+        col.addView(B2.section(ctx, "قراءة المستشعر الآن", onDark = true))
         val reading = B2.t(ctx, "مفيش قراءة", 12f, B2.INK).apply {
             background = B2.round(ctx, B2.CARD_IN, 8)
             setPadding(B2.dp(ctx, 10), B2.dp(ctx, 8), B2.dp(ctx, 10), B2.dp(ctx, 8))

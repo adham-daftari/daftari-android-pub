@@ -59,7 +59,7 @@ class PrayVerifyGate : Fragment() {
         })
         card.addView(B2.progress(ctx, if (v.total > 0) v.ready.toFloat() / v.total.toFloat() else 1f, 6))
 
-        col.addView(B2.section(ctx, "القاعدة"))
+        col.addView(B2.section(ctx, "القاعدة", onDark = true))
         val rCard = B2.card(ctx, 12, 12, 14)
         col.addView(rCard)
         listOf(
@@ -69,7 +69,7 @@ class PrayVerifyGate : Fragment() {
             "الفحص بيتشغّل على البيانات الحقيقية على الجهاز، مش على قائمة مكتوبة."
         ).forEach { rCard.addView(B2.t(ctx, "• " + it, 11.5f, B2.INK).apply { setPadding(0, B2.dp(ctx, 4), 0, 0) }) }
 
-        col.addView(B2.section(ctx, "المواد المحجوبة", PK.n(ctx, v.blocked.size)))
+        col.addView(B2.section(ctx, "المواد المحجوبة", PK.n(ctx, v.blocked.size, onDark = true)))
         val bCard = B2.card(ctx, 12, 10, 14)
         col.addView(bCard)
         if (v.blocked.isEmpty()) {
@@ -82,7 +82,7 @@ class PrayVerifyGate : Fragment() {
             if (v.blocked.size > 20) bCard.addView(B2.t(ctx, "معروض " + PK.n(ctx, 20) + " من " + PK.n(ctx, v.blocked.size), 10.5f, B2.MUTED))
         }
 
-        col.addView(B2.section(ctx, "مين بيعرض مواد برّه الحارس"))
+        col.addView(B2.section(ctx, "مين بيعرض مواد برّه الحارس", onDark = true))
         val oCard = B2.card(ctx, 12, 12, 14)
         col.addView(oCard)
         oCard.addView(B2.t(ctx, "محتاج تعديل في ملفات تانية", 13f, B2.GOLD_INK, bold = true))

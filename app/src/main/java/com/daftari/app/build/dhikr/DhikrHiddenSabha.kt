@@ -78,7 +78,7 @@ class DhikrHiddenSabha : Fragment() {
             }
         })
 
-        col.addView(B2.section(ctx, "إزاي تشتغل"))
+        col.addView(B2.section(ctx, "إزاي تشتغل", onDark = true))
         val hCard = B2.card(ctx, 12, 12, 14)
         col.addView(hCard)
         listOf(
@@ -104,14 +104,14 @@ class DhikrHiddenSabha : Fragment() {
         val num = TextView(ctx).apply {
             text = DK.n(ctx, DK.i(ctx, "hsabha_n", 0))
             textSize = 92f
-            setTextColor(0xFFE8DFC8.toInt())
+            setTextColor(0xFFF8F1E0.toInt())
             gravity = Gravity.CENTER
             typeface = B2.cairo(ctx, true)
         }
         val hint = TextView(ctx).apply {
             text = "زرار الصوت يعدّ · ضغطة طويلة تقفل"
             textSize = 12f
-            setTextColor(0x88E8DFC8.toInt())
+            setTextColor(0x88F8F1E0.toInt())
             gravity = Gravity.CENTER
         }
         box.addView(num)

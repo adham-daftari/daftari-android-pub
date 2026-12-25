@@ -46,7 +46,7 @@ class P09Volunteer : Fragment() {
             11f, if (conflictCount == 0) B2.MUTED else B2.NAVY, center = true))
         col.addView(card)
 
-        col.addView(B2.section(ctx, "الجدول"))
+        col.addView(B2.section(ctx, "الجدول", onDark = true))
         if (slots.isEmpty()) col.addView(B2.note(ctx, "مفيش خانات. ضيف مهمة ويوم وشخص تحت."))
         B2.moreNote(ctx, 15, slots.size)?.let { col.addView(it) }
         for (slot in slots.take(15)) {
@@ -60,7 +60,7 @@ class P09Volunteer : Fragment() {
                 chip = if (dup) "تعارض" else null, chipDark = dup))
         }
 
-        col.addView(B2.section(ctx, "خانة جديدة"))
+        col.addView(B2.section(ctx, "خانة جديدة", onDark = true))
         val task = field(ctx, "المهمة (مثال: فتح المسجد)")
         val day = field(ctx, "اليوم (مثال: 2026-12-23)")
         val who = field(ctx, "الشخص")

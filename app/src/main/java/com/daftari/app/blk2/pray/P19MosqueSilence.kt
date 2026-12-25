@@ -59,7 +59,7 @@ class P19MosqueSilence : Fragment() {
         if (hasMosque && distance >= 0) card.addView(B2.progress(ctx, (distance / (radius * 2f)).toFloat().coerceIn(0f, 1f), 5))
         col.addView(card)
 
-        col.addView(B2.section(ctx, "النطاق"))
+        col.addView(B2.section(ctx, "النطاق", onDark = true))
         for (r in listOf(80, 120, 200, 350)) {
             col.addView(B2.row(ctx, GlyphKind.PIN, com.daftari.app.U.digits(r.toString()) + " متر", if (r == radius) "المختار" else null, chevron = true,
                 onClick = {
@@ -68,7 +68,7 @@ class P19MosqueSilence : Fragment() {
                 }))
         }
 
-        col.addView(B2.section(ctx, "المسجد المحفوظ"))
+        col.addView(B2.section(ctx, "المسجد المحفوظ", onDark = true))
         col.addView(B2.row(ctx, GlyphKind.TARGET, "حفظ موقعي الحالي كمسجد",
             if (prefs.locationSet) "الموقع متسجل" else "الموقع مش متسجل", chevron = true,
             onClick = {
@@ -85,7 +85,7 @@ class P19MosqueSilence : Fragment() {
         // اللي ناقص هو تنفيذ الصامت نفسه، مش حفظ النطاق.
         col.addView(B2.row(ctx, GlyphKind.LOCK, "الحالة دلوقتي", value = if (inside) "جوّه النطاق" else "برّه النطاق"))
 
-        col.addView(B2.section(ctx, "إيه اللي بيتغيّر"))
+        col.addView(B2.section(ctx, "إيه اللي بيتغيّر", onDark = true))
         col.addView(B2.t(ctx, "•  الشاشة دي بتسجّل النطاق والموقع وبس — مفيش تغيير تلقائي في وضع الصوت.\n•  لما الصامت التلقائي يتفعّل، الأذان والمنبّه هيفضلوا شغالين.", 11f, B2.SUB).apply {
             setLineSpacing(0f, 1.5f)
         })

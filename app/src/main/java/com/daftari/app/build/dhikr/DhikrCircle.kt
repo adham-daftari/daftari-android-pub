@@ -90,7 +90,7 @@ class DhikrCircle : Fragment() {
             col.addView(row)
         }
 
-        col.addView(B2.section(ctx, "المشاركون", DK.n(ctx, ms.size)))
+        col.addView(B2.section(ctx, "المشاركون", DK.n(ctx, ms.size, onDark = true)))
         if (ms.isEmpty()) {
             val e = B2.card(ctx, 12, 14, 14)
             col.addView(e)
@@ -122,7 +122,7 @@ class DhikrCircle : Fragment() {
             }
         })
 
-        col.addView(B2.section(ctx, "اللي مش هنا"))
+        col.addView(B2.section(ctx, "اللي مش هنا", onDark = true))
         val nCard = B2.card(ctx, 12, 12, 14)
         col.addView(nCard)
         nCard.addView(B2.t(ctx, "مزامنة بين أجهزة: محتاجة مكتبة", 13f, B2.GOLD_INK, bold = true))

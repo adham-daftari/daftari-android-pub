@@ -44,7 +44,7 @@ object Ledger {
         card.addView(B2.t(ctx, counterLabel(items.size), 11f, B2.MUTED, center = true))
         col.addView(card)
 
-        col.addView(B2.section(ctx, "المسجّل"))
+        col.addView(B2.section(ctx, "المسجّل", onDark = true))
         if (items.isEmpty()) col.addView(B2.note(ctx, "مفيش بنود لسه — ضيف من تحت."))
         for ((index, raw) in items.withIndex()) {
             val parts = raw.split("|")
@@ -87,7 +87,7 @@ object Ledger {
 
         afterList?.invoke(col)
 
-        col.addView(B2.section(ctx, "إضافة"))
+        col.addView(B2.section(ctx, "إضافة", onDark = true))
         val fields = ArrayList<EditText>()
         for ((index, hint) in hints.withIndex()) {
             val f = EditText(ctx).apply {

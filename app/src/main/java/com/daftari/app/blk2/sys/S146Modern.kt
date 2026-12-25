@@ -47,14 +47,14 @@ class S146Modern : Fragment() {
         card.addView(B2.progress(ctx, supported.toFloat() / items.size, 5))
         col.addView(card)
 
-        col.addView(B2.section(ctx, "البند والحالة"))
+        col.addView(B2.section(ctx, "البند والحالة", onDark = true))
         for (item in items) {
             val ok = sdk >= item.minApi
             col.addView(B2.row(ctx, if (ok) GlyphKind.CHECK else GlyphKind.LOCK, item.name,
                 item.what, chip = if (ok) "مدعوم" else "محتاج API " + item.minApi, chipDark = !ok))
         }
 
-        col.addView(B2.section(ctx, "المطلوب لكل بند"))
+        col.addView(B2.section(ctx, "المطلوب لكل بند", onDark = true))
         for (item in items) {
             val line = android.widget.LinearLayout(ctx).apply {
                 orientation = android.widget.LinearLayout.VERTICAL

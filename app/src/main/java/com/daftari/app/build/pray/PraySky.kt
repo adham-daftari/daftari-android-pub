@@ -149,7 +149,7 @@ class PraySky : Fragment() {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         })
 
-        col.addView(B2.section(ctx, "فترات اليوم"))
+        col.addView(B2.section(ctx, "فترات اليوم", onDark = true))
         val pCard = B2.card(ctx, 12, 10, 14)
         col.addView(pCard)
         val starts = listOf("ليل" to 0, "فجر" to fajr, "شروق" to sunrise, "ضحى" to (sunrise + 90),

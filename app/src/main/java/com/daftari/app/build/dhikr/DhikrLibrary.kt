@@ -95,7 +95,7 @@ class DhikrLibrary : Fragment() {
             }
         })
 
-        col.addView(B2.section(ctx, "النسخة الاحتياطية"))
+        col.addView(B2.section(ctx, "النسخة الاحتياطية", onDark = true))
         val bRow = DK.hrow(ctx)
         DK.addW(bRow, B2.button(ctx, "صدّر", primary = false) { exportAll() }, 1f, 0)
         DK.addW(bRow, B2.button(ctx, "استورد", primary = false) { importAll() }, 1f, 8)

@@ -40,7 +40,7 @@ object Library {
         card.addView(B2.progress(ctx, if (targetCount == 0) 0f else cats.size.toFloat() / targetCount, 5))
         col.addView(card)
 
-        col.addView(B2.section(ctx, "التصنيفات"))
+        col.addView(B2.section(ctx, "التصنيفات", onDark = true))
         if (cats.isEmpty()) col.addView(B2.note(ctx, "مفيش تصنيفات. العدد المستهدف " + targetCount + " من سجل المشروع، والأسماء بيدخلها المراجع."))
         for ((index, cat) in cats.withIndex()) {
             val count = items.count { it.split("|").getOrNull(0) == cat }
@@ -78,7 +78,7 @@ object Library {
             col.addView(line)
         }
 
-        col.addView(B2.section(ctx, "ضيف تصنيف"))
+        col.addView(B2.section(ctx, "ضيف تصنيف", onDark = true))
         val catField = field(ctx, "اسم التصنيف (من المراجع)")
         col.addView(catField)
         col.addView(B2.button(ctx, "ضيف التصنيف").apply {
@@ -94,7 +94,7 @@ object Library {
             }
         })
 
-        col.addView(B2.section(ctx, "ضيف بند"))
+        col.addView(B2.section(ctx, "ضيف بند", onDark = true))
         val catName = field(ctx, "التصنيف (لازم يكون موجود فوق)")
         val body = field(ctx, "نص البند (من مصدره)")
         val source = field(ctx, "المصدر / رقم الحديث")

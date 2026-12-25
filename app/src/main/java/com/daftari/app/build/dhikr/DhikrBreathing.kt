@@ -129,7 +129,7 @@ class DhikrBreathing : Fragment() {
         DK.addW(row, B2.button(ctx, "الإعدادات", primary = false) { ask() }, 1f, 8)
         col.addView(row)
 
-        col.addView(B2.section(ctx, "الإعدادات الحالية"))
+        col.addView(B2.section(ctx, "الإعدادات الحالية", onDark = true))
         val sCard = B2.card(ctx, 12, 10, 14)
         col.addView(sCard)
         sCard.addView(B2.statRow(ctx, "الشهيق", DK.n(ctx, inhale) + " ثانية"))

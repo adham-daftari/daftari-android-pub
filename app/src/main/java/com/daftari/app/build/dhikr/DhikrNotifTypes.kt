@@ -177,7 +177,7 @@ class DhikrNotifTypes : Fragment() {
         card.addView(B2.statRow(ctx, "أنواع مفعّلة وبتتجدول", DK.n(ctx, scheduledOn) + " من " + DK.n(ctx, toggles.size), big = true))
         card.addView(B2.t(ctx, "3 على جدولة الصلاة والأذان (أذكار · ورد · حفظ)، و8 على جدولة الأذكار. والنوع الـ12 (الصلاة) ليه إعداداته في PrayerPlus.", 10.5f, B2.MUTED))
 
-        col.addView(B2.section(ctx, "الأنواع"))
+        col.addView(B2.section(ctx, "الأنواع", onDark = true))
         for (k in kinds) {
             val on = onOf(k.key)
             if (k.key == "prayer") {

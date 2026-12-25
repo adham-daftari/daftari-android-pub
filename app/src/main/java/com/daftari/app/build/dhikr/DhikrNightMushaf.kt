@@ -68,7 +68,7 @@ class DhikrNightMushaf : Fragment() {
             })
         }
 
-        col.addView(B2.section(ctx, "اختار الأجزاء"))
+        col.addView(B2.section(ctx, "اختار الأجزاء", onDark = true))
         val grid = B2.card(ctx, 12, 10, 14)
         col.addView(grid)
         var row: LinearLayout? = null
@@ -121,7 +121,7 @@ class DhikrNightMushaf : Fragment() {
             })
         }
 
-        col.addView(B2.section(ctx, "آخر الليالي"))
+        col.addView(B2.section(ctx, "آخر الليالي", onDark = true))
         val hCard = B2.card(ctx, 12, 10, 14)
         col.addView(hCard)
         val doneNights = plan.count { it.optBoolean("done", false) }
@@ -132,7 +132,7 @@ class DhikrNightMushaf : Fragment() {
                 chip = if (r.optBoolean("done", false)) "✓" else "", chipDark = r.optBoolean("done", false)))
         }
 
-        col.addView(B2.section(ctx, "فهرس السور (للمراجعة)"))
+        col.addView(B2.section(ctx, "فهرس السور (للمراجعة)", onDark = true))
         val sCard = B2.card(ctx, 12, 10, 14)
         col.addView(sCard)
         sCard.addView(B2.t(ctx, "أسماء السور من قاعدة المصحف نفسها — اضغط سورة تفتحها.", 11f, B2.MUTED))

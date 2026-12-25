@@ -41,7 +41,7 @@ class S151Stability : Fragment() {
             recreate()
         }))
 
-        col.addView(B2.section(ctx, "اللي بيتغيّر"))
+        col.addView(B2.section(ctx, "اللي بيتغيّر", onDark = true))
         for (ch in mode.changes) {
             val line = android.widget.LinearLayout(ctx).apply {
                 orientation = android.widget.LinearLayout.VERTICAL

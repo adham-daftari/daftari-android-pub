@@ -33,7 +33,7 @@ class P22Qada : Fragment() {
         card.addView(B2.t(ctx, "إجمالي الفوائت المسجّلة", 11f, B2.MUTED, center = true))
         col.addView(card)
 
-        col.addView(B2.section(ctx, "لكل صلاة"))
+        col.addView(B2.section(ctx, "لكل صلاة", onDark = true))
         for ((key, label) in prayers) {
             val n = store.i("qada_" + key, 0)
             val line = LinearLayout(ctx).apply {

@@ -44,7 +44,7 @@ class P06Imama : Fragment() {
         col.addView(card)
 
         if (tree == null) {
-            col.addView(B2.section(ctx, "المحتوى"))
+            col.addView(B2.section(ctx, "المحتوى", onDark = true))
             col.addView(B2.t(ctx, "محتاج مصدر", 12f, B2.INK, bold = true).apply {
                 background = B2.round(ctx, B2.CARD_IN, 8)
                 setPadding(B2.dp(ctx, 10), B2.dp(ctx, 10), B2.dp(ctx, 10), B2.dp(ctx, 10))
@@ -70,7 +70,7 @@ class P06Imama : Fragment() {
             }
         }
 
-        col.addView(B2.section(ctx, "المسار"))
+        col.addView(B2.section(ctx, "المسار", onDark = true))
         if (path.isEmpty()) col.addView(B2.note(ctx, "مفيش مسار مسجّل."))
         for (p in path) col.addView(B2.row(ctx, GlyphKind.TARGET, p, null))
         col.addView(B2.button(ctx, "ابدأ من الأول", primary = false).apply {

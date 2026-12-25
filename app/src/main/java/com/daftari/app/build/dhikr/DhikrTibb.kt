@@ -33,7 +33,7 @@ class DhikrTibb : Fragment() {
             setPadding(0, B2.dp(ctx, 4), 0, 0)
         })
 
-        col.addView(B2.section(ctx, "الرقية الشرعية"))
+        col.addView(B2.section(ctx, "الرقية الشرعية", onDark = true))
         val rCard = B2.card(ctx, 12, 12, 14)
         col.addView(rCard)
         rCard.addView(B2.t(ctx, "موجودة في التطبيق", 13f, B2.INK, bold = true))
@@ -49,7 +49,7 @@ class DhikrTibb : Fragment() {
             }
         })
 
-        col.addView(B2.section(ctx, "الطب النبوي"))
+        col.addView(B2.section(ctx, "الطب النبوي", onDark = true))
         Content.countRow(ctx, col, Content.audit(ctx, "tibb"), "مداخل الطب النبوي")
         val entries = Content.visible(ctx, "tibb")
         if (entries.isEmpty()) Content.empty(ctx, col, "الطب النبوي", "tibb")

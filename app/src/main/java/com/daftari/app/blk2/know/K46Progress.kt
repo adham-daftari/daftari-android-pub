@@ -44,7 +44,7 @@ class K46Progress : Fragment() {
             }, 11f, if (same) B2.MUTED else B2.NAVY, center = true))
         col.addView(card)
 
-        col.addView(B2.section(ctx, "التقدم"))
+        col.addView(B2.section(ctx, "التقدم", onDark = true))
         if (items.isEmpty()) col.addView(B2.note(ctx, "مفيش تقدم مسجّل — ضيف كتاب ونسبته تحت."))
         B2.moreNote(ctx, 12, items.size)?.let { col.addView(it) }
         for (item in items.take(12)) {
@@ -54,7 +54,7 @@ class K46Progress : Fragment() {
                 value = (p.getOrNull(1) ?: "0") + "٪"))
         }
 
-        col.addView(B2.section(ctx, "ضيف/حدّث تقدم"))
+        col.addView(B2.section(ctx, "ضيف/حدّث تقدم", onDark = true))
         val book = field(ctx, "اسم الكتاب")
         val pct = field(ctx, "النسبة ٪")
         val page = field(ctx, "الصفحة (اختياري)")
@@ -74,7 +74,7 @@ class K46Progress : Fragment() {
             }
         })
 
-        col.addView(B2.section(ctx, "الحزمة"))
+        col.addView(B2.section(ctx, "الحزمة", onDark = true))
         col.addView(B2.t(ctx, "بصمة الحزمة الحالية: " + sha(current).take(16) + "…", 10.5f, B2.MUTED).apply {
             background = B2.round(ctx, B2.CARD_IN, 8)
             setPadding(B2.dp(ctx, 10), B2.dp(ctx, 8), B2.dp(ctx, 10), B2.dp(ctx, 8))

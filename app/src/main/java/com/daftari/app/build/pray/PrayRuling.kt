@@ -87,7 +87,7 @@ class PrayCaution : Fragment() {
             "4 · والمستخدم يقدر **يدخل القيمة بنفسه** ويتجاوز الحساب في أي وقت."
         ).forEach { card.addView(B2.t(ctx, it, 11.5f, B2.INK).apply { setPadding(0, B2.dp(ctx, 4), 0, 0) }) }
 
-        col.addView(B2.section(ctx, "الأحكام المستخدمة في الشاشات"))
+        col.addView(B2.section(ctx, "الأحكام المستخدمة في الشاشات", onDark = true))
         // المصادر هنا مراجع (سورة:آية) — وكل واحدة مكتوبة جنب الحكم في الكود نفسه كمان.
         listOf(
             Ruling.Spec("فدية الصيام", "من أفطر لعذر مستمر (كبر سن أو مرض لا يُرجى شفاؤه) مع القدرة على الإطعام",

@@ -62,7 +62,7 @@ class S54About : Fragment() {
         fonts.addView(row)
         col.addView(fonts)
 
-        col.addView(B2.section(ctx, "روابط"))
+        col.addView(B2.section(ctx, "روابط", onDark = true))
         col.addView(B2.row(ctx, GlyphKind.BOOK, "المصادر والمراجعون", chevron = true) { open("ReviewersScreen") })
         col.addView(B2.row(ctx, GlyphKind.FILE, "التراخيص", chevron = true) { open("LicencesScreen") })
         col.addView(B2.row(ctx, GlyphKind.LOCK, "الخصوصية", chevron = true) { open("PrivacyScreen") })

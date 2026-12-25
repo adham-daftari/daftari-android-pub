@@ -31,9 +31,9 @@ class P16Istikhara : Fragment() {
         // ٢٠ ديسمبر ٢٠٢٦ — الكارت «محتاج مصدر» اتشال: كان مكتوبًا قبل ما المحتوى يوصل،
         // والمدخل موجود فعلًا بمصدره ورقمه (`p16-b1` · صحيح البخاري ١١٦٦ · verified).
         // كارت بيقول «محتاج مصدر» وتحته المتن الكامل = تناقض على شاشة واحدة.
-        col.addView(B2.section(ctx, "الدعاء"))
+        col.addView(B2.section(ctx, "الدعاء", onDark = true))
 
-        col.addView(B2.section(ctx, "قرارات مسجّلة"))
+        col.addView(B2.section(ctx, "قرارات مسجّلة", onDark = true))
         if (entries.isEmpty()) col.addView(B2.note(ctx, "مفيش قرارات مسجّلة."))
         B2.moreNote(ctx, 10, entries.size)?.let { col.addView(it) }
         for (e in entries.take(10)) {
@@ -42,7 +42,7 @@ class P16Istikhara : Fragment() {
                 (parts.getOrNull(0) ?: "") + (if ((parts.getOrNull(2) ?: "").isNotBlank()) " · القرار: " + parts[2] else "")))
         }
 
-        col.addView(B2.section(ctx, "قرار جديد"))
+        col.addView(B2.section(ctx, "قرار جديد", onDark = true))
         val question = field(ctx, "السؤال")
         val options = field(ctx, "الخيارات (افصل بينهم بفاصلة)")
         val decision = field(ctx, "القرار اللي وصلتله")
@@ -62,14 +62,14 @@ class P16Istikhara : Fragment() {
             }
         })
 
-        col.addView(B2.section(ctx, "إيه اللي الوحدة بتعمله"))
+        col.addView(B2.section(ctx, "إيه اللي الوحدة بتعمله", onDark = true))
         col.addView(B2.t(ctx, "•  بتسجّل السؤال والخيارات والقرار بتاريخه.\n•  بتخليه عندك تراجعه بعدين.\n•  ما بتقلّدش استخارة ولا بتفسّر إشارات ولا بتقول «الخير في كذا».", 11f, B2.SUB).apply {
             setLineSpacing(0f, 1.5f)
         })
 
         // ٢٠ ديسمبر ٢٠٢٦ — نصوص الاستخارة بمصادرها (`library2/pray-16.json`، ٧ مداخل).
         // الآيات مش مكتوبة هنا: المواضع بس، والنص بيتعرض من `quran.db` بتشكيله ورقمه.
-        col.addView(B2.section(ctx, "نصوص الاستخارة بمصادرها"))
+        col.addView(B2.section(ctx, "نصوص الاستخارة بمصادرها", onDark = true))
         val istEntries = com.daftari.app.build.pray.Content.visible(ctx, "pray-16")
         if (istEntries.isEmpty()) {
             col.addView(B2.note(ctx, "نصوص الاستخارة لسه مش متاحة في النسخة دي — ما بنكتبش نص ديني من غير مصدر."))

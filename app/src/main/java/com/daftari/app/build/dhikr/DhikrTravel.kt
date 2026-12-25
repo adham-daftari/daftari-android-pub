@@ -58,7 +58,7 @@ class DhikrTravel : Fragment() {
         })
         q.addView(B2.t(ctx, "لو إنت مسافر، ظبّط المدينة من إعدادات المواقيت الأول — القبلة والمواقيت بتتحسب من نفس الإحداثيات.", 10.5f, B2.MUTED))
 
-        col.addView(B2.section(ctx, "مواقيت اليوم"))
+        col.addView(B2.section(ctx, "مواقيت اليوم", onDark = true))
         val tCard = B2.card(ctx, 12, 10, 14)
         col.addView(tCard)
         val t = com.daftari.app.prayer.PrayerEngine.timesFor(prefs, java.time.LocalDate.now())
@@ -67,7 +67,7 @@ class DhikrTravel : Fragment() {
             tCard.addView(B2.statRow(ctx, p, com.daftari.app.prayer.PrayerEngine.fmt(prefs, p, d)))
         }
 
-        col.addView(B2.section(ctx, "أذكار السفر"))
+        col.addView(B2.section(ctx, "أذكار السفر", onDark = true))
         val adh = DK.byKeyword(ctx, "السفر", "سفر", "المركب", "الدابة", "الركوب")
         val aCard = B2.card(ctx, 12, 10, 14)
         col.addView(aCard)

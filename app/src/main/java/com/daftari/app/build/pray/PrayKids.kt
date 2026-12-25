@@ -103,7 +103,7 @@ class PrayKids : Fragment() {
         })
         card.addView(B2.progress(ctx, doneCount.toFloat() / plan.size.toFloat(), 6))
 
-        col.addView(B2.section(ctx, "برنامج 30 يومًا"))
+        col.addView(B2.section(ctx, "برنامج 30 يومًا", onDark = true))
         for (t in plan) {
             val on = done(t.day)
             val row = B2.row(ctx, GlyphKind.CHECK, "يوم " + PK.n(ctx, t.day) + " · " + t.text,

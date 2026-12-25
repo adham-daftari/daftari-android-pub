@@ -58,7 +58,7 @@ class P05AdhanTrainer : Fragment() {
         })
         col.addView(card)
 
-        col.addView(B2.section(ctx, "تأخير الإقامة"))
+        col.addView(B2.section(ctx, "تأخير الإقامة", onDark = true))
         for (m in listOf(5, 10, 15, 20)) {
             col.addView(B2.row(ctx, GlyphKind.CLOCK, com.daftari.app.U.digits(m.toString()) + " دقيقة بعد الأذان", if (m == iqamaDelay) "المختار" else null, chevron = true,
                 onClick = {
@@ -67,7 +67,7 @@ class P05AdhanTrainer : Fragment() {
                 }))
         }
 
-        col.addView(B2.section(ctx, "قيس نفسك"))
+        col.addView(B2.section(ctx, "قيس نفسك", onDark = true))
         val readout = B2.t(ctx, "اضغط «ابدأ» واقرأ، وبعدها «وقف»", 12f, B2.INK).apply {
             background = B2.round(ctx, B2.CARD_IN, 8)
             setPadding(B2.dp(ctx, 10), B2.dp(ctx, 8), B2.dp(ctx, 10), B2.dp(ctx, 8))
@@ -99,7 +99,7 @@ class P05AdhanTrainer : Fragment() {
         // ٢٠ ديسمبر ٢٠٢٦ — النص الموثّق وصل (`library2/pray-05.json`، ١٨ مدخل بمصادرها)،
         // فالشاشة بقت بتقراه بدل رسالة «محتاج مصدر معتمد». وكل مدخل بيتعرض **بمصدره**،
         // ودرجته لو موجودة — قاعدة «مفيش نص ديني بلا مصدر» متطبّقة في العرض نفسه.
-        col.addView(B2.section(ctx, "نص الأذان والإقامة بمصادره"))
+        col.addView(B2.section(ctx, "نص الأذان والإقامة بمصادره", onDark = true))
         val adhanEntries = com.daftari.app.build.pray.Content.visible(ctx, "pray-05")
         if (adhanEntries.isEmpty()) {
             col.addView(B2.t(ctx, "محتاج مصدر معتمد", 12f, B2.INK, bold = true).apply {

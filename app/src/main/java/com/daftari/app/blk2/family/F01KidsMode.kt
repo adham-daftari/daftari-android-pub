@@ -19,7 +19,7 @@ class F01KidsMode : Fragment() {
         val sc = B2.screen(ctx, "وضع الأطفال", "شاشة أبسط وأكبر للأولاد")
         val col = sc.col
 
-        col.addView(B2.section(ctx, "الوضع"))
+        col.addView(B2.section(ctx, "الوضع", onDark = true))
         col.addView(B2.row(ctx, GlyphKind.TARGET, "وضع الأطفال مفعّل", toggle = store.b("kids_on", false),
             onClick = { store.setB("kids_on", !store.b("kids_on", false)); recreate() }))
         col.addView(B2.row(ctx, GlyphKind.FONT, "خط أكبر", toggle = store.b("kids_big_font", true),
@@ -27,7 +27,7 @@ class F01KidsMode : Fragment() {
         col.addView(B2.row(ctx, GlyphKind.PALETTE, "ألوان أهدى", toggle = store.b("kids_calm", true),
             onClick = { store.setB("kids_calm", !store.b("kids_calm", true)); recreate() }))
 
-        col.addView(B2.section(ctx, "اللي يظهر"))
+        col.addView(B2.section(ctx, "اللي يظهر", onDark = true))
         // التلاتة دي لسه مش منفّذة، وبدل ما تفضل تبديلات بتوعد وما بتعملش، بتظهر معلَّمة
         // «مش مفعّل بعد» وما بتتقفلش. التبديل اللي بيتحفظ وما بيتنفّذ أسوأ من غيابه.
         col.addView(B2.row(ctx, GlyphKind.BOOK, "المصحف والأذكار", sub = "مش مفعّل بعد", chip = "قريبًا"))

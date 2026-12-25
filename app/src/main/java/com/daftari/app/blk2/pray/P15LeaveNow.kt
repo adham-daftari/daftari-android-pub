@@ -63,7 +63,7 @@ class P15LeaveNow : Fragment() {
         col.addView(B2.statRow(ctx, "هامش الأمان", com.daftari.app.U.digits(margin.toString()) + " دقيقة"))
         col.addView(B2.statRow(ctx, "وقت الخروج", if (leaveAt != null) fmt.format(leaveAt) else "—"))
 
-        col.addView(B2.section(ctx, "دقايق المشي للمسجد"))
+        col.addView(B2.section(ctx, "دقايق المشي للمسجد", onDark = true))
         for (m in LeaveMath.WALK_CHOICES) {
             col.addView(B2.row(ctx, GlyphKind.PIN, com.daftari.app.U.digits(m.toString()) + " دقيقة", if (m == walk) "المختار" else null, chevron = true,
                 onClick = {

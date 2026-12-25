@@ -56,7 +56,7 @@ class P04Steps : Fragment() {
         card.addView(B2.t(ctx, "خطوة تقريبًا للمسجد", 11f, B2.MUTED, center = true))
         col.addView(card)
 
-        col.addView(B2.section(ctx, "الحساب"))
+        col.addView(B2.section(ctx, "الحساب", onDark = true))
         col.addView(B2.statRow(ctx, "المسافة", if (distance > 0) com.daftari.app.U.digits(String.format("%.0f", distance)) + " متر" else "—"))
         col.addView(B2.statRow(ctx, "طول الخطوة", com.daftari.app.U.digits(store.i("stride_cm", 75).toString()) + " سم"))
         col.addView(B2.statRow(ctx, "الخطوات المطلوبة", if (needSteps > 0) com.daftari.app.U.digits(needSteps.toString()) else "—"))
@@ -66,7 +66,7 @@ class P04Steps : Fragment() {
 
         // موضع المسجد بقى بيتحفظ من هنا. قبل كده كان بيتكتب من شاشة «الصمت في المسجد» بس،
         // ولما اتشالت بقت الشاشة دي مستحيلة تشتغل — بتوري «—» للأبد.
-        col.addView(B2.section(ctx, "مسجدك"))
+        col.addView(B2.section(ctx, "مسجدك", onDark = true))
         col.addView(B2.row(ctx, GlyphKind.TARGET, "احفظ موقعي الحالي كمسجد",
             sub = if (hasMosque) "محفوظ" else "لسه مش محفوظ", chevron = true,
             onClick = {
@@ -80,7 +80,7 @@ class P04Steps : Fragment() {
                 }
             }))
 
-        col.addView(B2.section(ctx, "عدّاد الجهاز الآن"))
+        col.addView(B2.section(ctx, "عدّاد الجهاز الآن", onDark = true))
         val counter = B2.t(ctx, "بيقرا…", 12f, B2.INK).apply {
             background = B2.round(ctx, B2.CARD_IN, 8)
             setPadding(B2.dp(ctx, 10), B2.dp(ctx, 8), B2.dp(ctx, 10), B2.dp(ctx, 8))

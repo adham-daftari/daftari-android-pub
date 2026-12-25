@@ -44,7 +44,7 @@ class P25ClockDrift : Fragment() {
         card.addView(B2.t(ctx, "انحراف معدّل الساعة (جزء في المليون)", 11f, B2.MUTED, center = true))
         col.addView(card)
 
-        col.addView(B2.section(ctx, "القياس"))
+        col.addView(B2.section(ctx, "القياس", onDark = true))
         val text = B2.t(ctx, "لسه ما اتقاسش", 12f, B2.INK).apply {
             background = B2.round(ctx, B2.CARD_IN, 8)
             setPadding(B2.dp(ctx, 10), B2.dp(ctx, 8), B2.dp(ctx, 10), B2.dp(ctx, 8))
@@ -99,7 +99,7 @@ class P25ClockDrift : Fragment() {
         })
         col.addView(buttons)
 
-        col.addView(B2.section(ctx, "إيه اللي بيتقاس"))
+        col.addView(B2.section(ctx, "إيه اللي بيتقاس", onDark = true))
         col.addView(B2.statRow(ctx, "نقطة البداية", store.s("drift_start", "—")))
         col.addView(B2.t(ctx, "•  الانحراف الموجب معناه ساعة الجهاز بتسبق الزمن الحقيقي، والسالب بتتأخر.\n•  1,000,000 ppm = ساعة كاملة في اليوم. الانحراف الطبيعي أقل من 50 ppm.", 11f, B2.SUB).apply {
             setLineSpacing(0f, 1.5f)

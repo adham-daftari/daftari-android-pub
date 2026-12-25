@@ -145,7 +145,7 @@ class PrayRhythm : Fragment() {
             card.addView(row)
         }
 
-        col.addView(B2.section(ctx, "جلسات النهارده"))
+        col.addView(B2.section(ctx, "جلسات النهارده", onDark = true))
         val today = LocalDate.now().toString()
         val list = PK.rows(ctx, "focus").filter { it.optString("d") == today }
         val total = list.sumOf { it.optInt("m", 0) }

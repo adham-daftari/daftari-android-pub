@@ -52,7 +52,7 @@ class S155Vault : Fragment() {
             if (expired > 0 || soon > 0) B2.NAVY else B2.MUTED, center = true))
         col.addView(card)
 
-        col.addView(B2.section(ctx, "الوثائق"))
+        col.addView(B2.section(ctx, "الوثائق", onDark = true))
         if (rows.isEmpty()) col.addView(B2.note(ctx, "الخزانة فاضية — ضيف وثيقة وتاريخ انتهائها."))
         B2.moreNote(ctx, 15, rows.size)?.let { col.addView(it) }
         for (r in rows.take(15)) {
@@ -67,7 +67,7 @@ class S155Vault : Fragment() {
                 chipDark = r.date != null && r.days < 0))
         }
 
-        col.addView(B2.section(ctx, "ضيف وثيقة"))
+        col.addView(B2.section(ctx, "ضيف وثيقة", onDark = true))
         val name = field(ctx, "اسم الوثيقة")
         val date = field(ctx, "تاريخ الانتهاء (مثال: 2026-12-23)")
         col.addView(name)

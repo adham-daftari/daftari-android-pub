@@ -78,7 +78,7 @@ class P12Medication : Fragment() {
             col.addView(warn)
         }
 
-        col.addView(B2.section(ctx, "الجرعات"))
+        col.addView(B2.section(ctx, "الجرعات", onDark = true))
         if (meds.isEmpty()) col.addView(B2.note(ctx, "ضيف الدوا ووقته تحت — الوقت بصيغة 24 ساعة (مثال: 08:30)."))
         for (m in meds) {
             val row = B2.row(ctx, GlyphKind.CLOCK, m.name,
@@ -100,7 +100,7 @@ class P12Medication : Fragment() {
         }
         if (meds.isNotEmpty()) col.addView(B2.note(ctx, "ضغطة طويلة على الجرعة تحذفها."))
 
-        col.addView(B2.section(ctx, "إضافة جرعة"))
+        col.addView(B2.section(ctx, "إضافة جرعة", onDark = true))
         val nameField = EditText(ctx).apply {
             hint = "اسم الدوا"
             textSize = 12f
@@ -147,7 +147,7 @@ class P12Medication : Fragment() {
 
         col.addView(B2.note(ctx, "التنبيه بيوصل في حدود 15 دقيقة في وضع توفير البطارية — أندرويد بيأخّر التنبيهات الدقيقة وقت الخمول. الشاشة تذكير مش سجل: مفيش تسجيل إن الجرعة اتاخدت."))
 
-        col.addView(B2.section(ctx, "الحكم الشرعي"))
+        col.addView(B2.section(ctx, "الحكم الشرعي", onDark = true))
         col.addView(B2.t(ctx, "محتاج مصدر", 12f, B2.INK, bold = true).apply {
             background = B2.round(ctx, B2.CARD_IN, 8)
             setPadding(B2.dp(ctx, 10), B2.dp(ctx, 10), B2.dp(ctx, 10), B2.dp(ctx, 10))

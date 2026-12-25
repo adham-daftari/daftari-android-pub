@@ -89,7 +89,7 @@ class PrayNfcTag : Fragment() {
             }
         })
 
-        col.addView(B2.section(ctx, "إيه اللي بيحصل عند اللمس"))
+        col.addView(B2.section(ctx, "إيه اللي بيحصل عند اللمس", onDark = true))
         val steps = B2.card(ctx, 12, 12, 14)
         col.addView(steps)
         listOf(

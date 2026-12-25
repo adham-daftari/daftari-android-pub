@@ -48,7 +48,7 @@ class P24CalcLog : Fragment() {
         })
         col.addView(card)
 
-        col.addView(B2.section(ctx, "الأوقات والتعديلات"))
+        col.addView(B2.section(ctx, "الأوقات والتعديلات", onDark = true))
         if (times.isEmpty()) {
             col.addView(B2.note(ctx, "مفيش أوقات محسوبة — الموقع أو طريقة الحساب مش متسجلين."))
         } else {

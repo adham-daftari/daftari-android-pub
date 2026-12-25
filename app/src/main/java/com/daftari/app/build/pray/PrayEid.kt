@@ -73,7 +73,7 @@ class PrayEid : Fragment() {
         })
 
         // زكاة الفطر
-        col.addView(B2.section(ctx, "حاسبة زكاة الفطر"))
+        col.addView(B2.section(ctx, "حاسبة زكاة الفطر", onDark = true))
         val persons = PK.i(ctx, "eid_persons", 1)
         val kgTenths = PK.i(ctx, "eid_saa_tenths", 25)     // ٢٥ = 2.5 كجم · ٣٠ = 3 كجم
         val price = PK.i(ctx, "eid_price", 0) / 100.0

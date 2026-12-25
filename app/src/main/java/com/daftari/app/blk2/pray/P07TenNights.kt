@@ -61,7 +61,7 @@ class P07TenNights : Fragment() {
         })
         col.addView(card)
 
-        col.addView(B2.section(ctx, "برنامجي"))
+        col.addView(B2.section(ctx, "برنامجي", onDark = true))
         val plan = store.list("ten_plan")
         if (plan.isEmpty()) col.addView(B2.note(ctx, "مفيش بنود. اكتب بند (مثال: مراجعة جزء) وهو بيتحفظ."))
         var done = 0
@@ -80,7 +80,7 @@ class P07TenNights : Fragment() {
         }
         if (plan.isNotEmpty()) col.addView(B2.progress(ctx, if (plan.isEmpty()) 0f else done.toFloat() / plan.size, 5))
 
-        col.addView(B2.section(ctx, "بند جديد"))
+        col.addView(B2.section(ctx, "بند جديد", onDark = true))
         val field = EditText(ctx).apply {
             hint = "بند من برنامجك"
             textSize = 12f
@@ -103,7 +103,7 @@ class P07TenNights : Fragment() {
             }
         })
 
-        col.addView(B2.section(ctx, "اللي محتاج مصدر"))
+        col.addView(B2.section(ctx, "اللي محتاج مصدر", onDark = true))
         col.addView(B2.t(ctx, "محتاج مصدر", 12f, B2.INK, bold = true).apply {
             background = B2.round(ctx, B2.CARD_IN, 8)
             setPadding(B2.dp(ctx, 10), B2.dp(ctx, 10), B2.dp(ctx, 10), B2.dp(ctx, 10))

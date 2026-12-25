@@ -168,7 +168,7 @@ class DhikrBle : Fragment() {
         }, 0.8f, 8)
         col.addView(row)
 
-        col.addView(B2.section(ctx, "حالة الأذونات"))
+        col.addView(B2.section(ctx, "حالة الأذونات", onDark = true))
         val pCard = B2.card(ctx, 12, 10, 14)
         col.addView(pCard)
         pCard.addView(B2.row(ctx, GlyphKind.SHIELD, "إذن المسح بالبلوتوث", "مطلوب للمسح على أندرويد 12+",
@@ -189,7 +189,7 @@ class DhikrBle : Fragment() {
             })
         }
 
-        col.addView(B2.section(ctx, "حدود معروفة"))
+        col.addView(B2.section(ctx, "حدود معروفة", onDark = true))
         val lCard = B2.card(ctx, 12, 12, 14)
         col.addView(lCard)
         listOf(

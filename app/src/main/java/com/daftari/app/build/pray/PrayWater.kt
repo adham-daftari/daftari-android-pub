@@ -89,7 +89,7 @@ class PrayWater : Fragment() {
         PK.addW(row, B2.button(ctx, "− وضوء", primary = false) { setTodayCount(n - 1); build() }, 1f, 8)
         card.addView(row)
 
-        col.addView(B2.section(ctx, "تقدير الاستهلاك"))
+        col.addView(B2.section(ctx, "تقدير الاستهلاك", onDark = true))
         val eCard = B2.card(ctx, 12, 10, 14)
         col.addView(eCard)
         eCard.addView(B2.statRow(ctx, "لتر لكل وضوء (إدخالك)", PK.ns(ctx, String.format(java.util.Locale.ROOT, "%.1f", liters)) + " لتر"))

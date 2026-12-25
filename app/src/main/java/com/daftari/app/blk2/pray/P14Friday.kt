@@ -39,7 +39,7 @@ class P14Friday : Fragment() {
         card.addView(B2.t(ctx, "أقرب جمعة: " + com.daftari.app.U.gregorian(nextFriday, com.daftari.app.U.arabicMode), 11f, B2.MUTED, center = true))
         col.addView(card)
 
-        col.addView(B2.section(ctx, "ملاحظات محفوظة"))
+        col.addView(B2.section(ctx, "ملاحظات محفوظة", onDark = true))
         val notes = store.list("friday")
         if (notes.isEmpty()) col.addView(B2.note(ctx, "مفيش ملاحظات محفوظة. اكتب تحت وبتحفظ بتاريخ اليوم."))
         B2.moreNote(ctx, 12, notes.size)?.let { col.addView(it) }
@@ -48,7 +48,7 @@ class P14Friday : Fragment() {
             col.addView(B2.row(ctx, GlyphKind.FILE, parts.getOrNull(1) ?: n, parts.getOrNull(0) ?: ""))
         }
 
-        col.addView(B2.section(ctx, "ملاحظة جديدة"))
+        col.addView(B2.section(ctx, "ملاحظة جديدة", onDark = true))
         val field = EditText(ctx).apply {
             hint = "الخطبة، المسجد، الفوائد…"
             textSize = 12f
@@ -72,7 +72,7 @@ class P14Friday : Fragment() {
             }
         })
 
-        col.addView(B2.section(ctx, "سنن الجمعة"))
+        col.addView(B2.section(ctx, "سنن الجمعة", onDark = true))
         col.addView(B2.t(ctx, "محتاج مصدر", 12f, B2.INK, bold = true).apply {
             background = B2.round(ctx, B2.CARD_IN, 8)
             setPadding(B2.dp(ctx, 10), B2.dp(ctx, 10), B2.dp(ctx, 10), B2.dp(ctx, 10))
