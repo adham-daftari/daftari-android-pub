@@ -82,3 +82,9 @@ ALLOW   assets/sa_definition.csv           PENDING  محتوى مدقَّق · �
 ALLOW   assets/asma_occurrences.csv        PENDING  مشتق من quran.db · Tanzil CC BY 3.0 · نسبة Tanzil واجبة
 ALLOW   assets/fadail.csv                  PENDING  حزم hadith-api (Unlicense) · أحكام المحكمين تحتاج نسبة بالاسم
 ALLOW   assets/motivation.csv              PENDING  حزم hadith-api (Unlicense) · أحكام المحكمين تحتاج نسبة بالاسم
+# ٢٥ ديسمبر ٢٠٢٦ — جدول برايل العربي (ITM-0531): الجدول المشحون مشتق من liblouis
+# `ar-ar-g1-core.uti` (LGPL-2.1-or-later · © 2020 Mada, Qatar Assistive Technology Center).
+# الترخيص يسمح بالتوزيع مع الإشعار، والإشعار جوّه الأصول (`assets/braille/NOTICE.txt`).
+# المشحون = خريطة حرف←خلية مولّدة بـ`tools/verify/braille_table.py`، والحارس بيثبت
+# إن كل خلية تطابق المصدر (مفيش خلية مكتوبة بالإيد).
+ALLOW   assets/braille/*                  CLEARED  liblouis ar-ar-g1 (LGPL-2.1+ · Mada) — الإشعار في assets/braille/NOTICE.txt

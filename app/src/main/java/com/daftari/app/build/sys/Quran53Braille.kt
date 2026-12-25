@@ -13,8 +13,9 @@ import org.json.JSONObject
 /**
  * ITM-0531 — جداول برايل العربي للقرآن.
  *
- * **الحالة: جزئي.** التطبيق **مش بيحوّل حروف بنفسه**. مفيش جدول برايل مرخّص في الشجرة،
- * ومش هخترع تحويل حروف.
+ * **الحالة: يعمل بجدول مشحون.** التطبيق **مش بيحوّل حروف بنفسه**: الجدول المشحون
+ * (`assets/braille/ar-ar-g1.json`) مشتق من liblouis العربي المرخّص (LGPL-2.1+ · Mada)
+ * بـ`tools/verify/braille_table.py`، ومفيش خلية فيه مكتوبة بالإيد.
  *
  * اللي بتعمله الشاشة: بتاخد جدول انت اللي بتجيبه (JSON: حرف ← خلايا برايل)، بتتحقق من شكله،
  * بتحسب تغطيته على حروف الآية، وبتحوّل بيه. من غير جدول مفيش تحويل خالص.
@@ -24,9 +25,25 @@ class Quran53Braille : Fragment() {
     private var sura = 1
     private var ayah = 1
 
+    /**
+     * ٢٥ ديسمبر ٢٠٢٦ — **الجدول بقى مشحون، فمفيش «محتاج بيانات» في أول تشغيل.**
+     * `assets/braille/ar-ar-g1.json` مشتق من جدول liblouis العربي المرخّص
+     * (LGPL-2.1+ · © 2020 Mada) بـ`tools/verify/braille_table.py`، والحارس بيثبت إن
+     * كل خلية فيه ليها سطر في المصدر — يعني مفيش خلية مكتوبة بالإيد.
+     * أول تشغيل بيحطّه في التفضيل، والمستخدم يقدر يلصق جدول تاني أو يمسحه.
+     */
+    private fun assetTable(): JSONObject? = try {
+        val txt = requireContext().assets.open("braille/ar-ar-g1.json")
+            .bufferedReader().use { it.readText() }
+        JSONObject(txt).optJSONObject("cells")?.takeIf { it.length() > 0 }
+    } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); null }
+
     private fun table(): JSONObject? = try {
         val raw = SA.s(requireContext(), "br.table", "")
-        if (raw.isBlank()) null else JSONObject(raw)
+        if (raw.isNotBlank()) return JSONObject(raw)
+        val shipped = assetTable() ?: return null
+        SA.setS(requireContext(), "br.table", shipped.toString())
+        shipped
     } catch (e: Throwable) { null }
 
     private fun text(s: Int, a: Int): String = try {
@@ -37,10 +54,10 @@ class Quran53Braille : Fragment() {
         val c = requireContext(); col.removeAllViews()
         val t = table()
 
-        val s0 = S.section(c, col, "الحالة", if (t == null) "جزئي — مفيش جدول مرخّص" else "فيه جدول محفوظ", "⠿")
+        val s0 = S.section(c, col, "الحالة", if (t == null) "مفيش جدول" else "فيه جدول محفوظ", "⠿")
         if (t == null) {
-            S.note(c, s0, "التطبيق مش بيحوّل حروف عربي لبرايل من نفسه. التحويل محتاج جدول برايل عربي بمصدر مرخّص (زي World Braille Usage)، والجدول ده مش موجود في الشجرة.")
-            S.note(c, s0, "عشان كده البند مسجّل «جزئي»: الشاشة موجودة، والتحويل نفسه مستني الجدول.")
+            S.note(c, s0, "التطبيق مش بيحوّل حروف عربي لبرايل من نفسه. التحويل محتاج جدول برايل عربي بمصدر مرخّص.")
+            S.note(c, s0, "الجدول المشحون مش لاقي مكانه — امسح التطبيق وأعد تثبيته، أو الصق جدول مرخّص تحت.")
         } else {
             S.kv(c, s0, "عدد المدخلات", SA.d(c, t.length().toString()), true)
         }
@@ -91,12 +108,12 @@ class Quran53Braille : Fragment() {
             S.kv(c, s3, "حروف مش مغطاة", SA.d(c, missing.toString()), true, if (missing > 0) B4.bad(c) else B4.ok(c))
         }
 
-        B4.footer(c, col, "من غير جدول مرخّص مفيش تحويل. التطبيق مش بيخترع خلايا برايل ولا بيدّعي إنه بيعرف الجدول العربي.")
+        B4.footer(c, col, "الجدول المشحون من liblouis (LGPL-2.1+ · Mada). التطبيق مش بيخترع خلايا برايل، والحروف اللي مش في الجدول بتتعدّ وتتعرض مش مغطاة.")
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         val c = requireContext()
-        val (sc, cc) = B4.screen(c, "جداول برايل العربي", "ITM-0531 · جزئي: مستني جدول مرخّص", "")
+        val (sc, cc) = B4.screen(c, "جداول برايل العربي", "ITM-0531 · جدول liblouis المرخّص مشحون", "")
         col = cc
         reload()
         return sc

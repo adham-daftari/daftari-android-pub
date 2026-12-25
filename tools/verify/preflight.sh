@@ -110,8 +110,11 @@ if [ "$QUICK" -eq 0 ]; then
     run "check_catalog_files"         python3 tools/verify/check_catalog_files.py
     run "audit_library --guard"       python3 tools/verify/audit_library.py --guard app/src/main/assets/library/books
     run "check_tashkeel --guard"      python3 tools/verify/check_tashkeel.py --books app/src/main/assets/library/books
+    # ٢٥ ديسمبر ٢٠٢٦ — **الجدول المشحون لازم يكون اشتقاق المصدر.** خلايا برايل مكتوبة
+    # بالإيد في تطبيق قرآن = محتوى مخترع. الحارس بيقارن المشحون بالمصدر خلية-خلية.
+    run "braille_table"               python3 tools/verify/braille_table.py --check
   else
-    skip "catalog + audit_library" "مفيش assets محليًا (بتتنسخ في CI)"
+    skip "catalog + audit_library + braille_table" "مفيش assets محليًا (بتتنسخ في CI)"
   fi
 fi
 
