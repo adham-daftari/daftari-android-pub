@@ -167,6 +167,21 @@ jobs:
           cp app/build/outputs/apk/debug/*.apk apk/app-debug.apk
           ls -la apk/
 
+      # ٢٦ ديسمبر ٢٠٢٦ — **الكوربس بيتولّد هنا وينتقل للشاردات.** حارس الأرقام الهندية
+      # كان بيقرا المصدر من `app/src/main/assets` وده موجود في الجوب ده بس، فكل شارد
+      # طبع `HINDI_DIGITS_CORPUS_KEYS=0` وحكم على نص منقول كأنه مخالفة.
+      - name: Emit digits corpus
+        run: |
+          set -euo pipefail
+          mkdir -p corpus
+          python3 tools/verify/hindi_digits.py --assets app/src/main/assets --emit-corpus corpus/keys.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: route-corpus
+          path: corpus/keys.txt
+          if-no-files-found: error
+
       - uses: actions/upload-artifact@v4
         with:
           name: route-apk
@@ -194,6 +209,11 @@ jobs:
         with:
           name: route-apk
           path: apk
+      # ٢٦ ديسمبر ٢٠٢٦ — ملف الكوربس من جوب البناء: من غيره الحارس بيقول UNMEASURED.
+      - uses: actions/download-artifact@v4
+        with:
+          name: route-corpus
+          path: corpus
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -244,6 +264,7 @@ jobs:
           DEVICE: ${{ inputs.device }}
           SHARD: ${{ matrix.shard }}
           SHARDS: ${{ inputs.shards }}
+          CORPUS_FILE: corpus/keys.txt
         with:
           api-level: ${{ github.event.inputs.api || 30 }}
           target: default

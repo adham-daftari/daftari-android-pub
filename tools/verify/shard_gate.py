@@ -23,12 +23,20 @@ import tempfile
 
 
 def bare(route_line):
-    """`000|AdhkarSections` → `AdhkarSections`. الاسم بس هو اللي بيتقارن."""
+    """`000|AdhkarSections` → `AdhkarSections`. الاسم بس هو اللي بيتقارن.
+
+    ٢٦ ديسمبر ٢٠٢٦ — **البوابة كانت بتشيل كل حاجة قبل أول `|`.** مسارات الزيادة
+    (`EXTRA_SENT`) اسمها `MushafFragment|riwayah=qalun` **من غير رقم**، فكانت بتتحوّل
+    لـ`riwayah=qalun` وما بتطابقش مفتاح الـVERDICT (`MushafFragment|riwayah=qalun`).
+    النتيجة: جولة `r618j` شارد ١ قالت `SHARD_INCOMPLETE missing=2` والمسارين مصوّرين
+    وسليمين في نفس اللوج. **الرقم الصريح بس هو اللي بيتشال.**
+    """
     line = route_line.strip()
     if not line:
         return ''
-    if '|' in line:
-        return line.split('|', 1)[1].strip()
+    head, sep, tail = line.partition('|')
+    if sep and head.strip().isdigit():
+        return tail.strip()
     return line
 
 
@@ -97,6 +105,17 @@ def selftest():
         rc = gate(d)
         if rc != 0:
             print('GATE_SELFTEST_FAIL: routes.txt بلا أرقام والبوابة فشلت (rc=%d)' % rc)
+            ok = False
+        # (٤) ٢٦ ديسمبر ٢٠٢٦ — اسم المسار نفسه فيه `|` (مسارات الزيادة): لازم يتطابق كامل.
+        # الحالة الحمرا الحقيقية: `MushafFragment|riwayah=qalun` اتصوّر وحكمه `ok`،
+        # والبوابة قالت ناقص لأنه اتقصّ لـ`riwayah=qalun`.
+        with open(os.path.join(d, 'routes.txt'), 'w', encoding='utf-8') as fh:
+            fh.write('MushafFragment|riwayah=qalun\n')
+        with open(os.path.join(d, 'VERDICT.txt'), 'w', encoding='utf-8') as fh:
+            fh.write('VERDICT MushafFragment|riwayah=qalun ok TEXTS=[آل عمران]\n')
+        rc = gate(d)
+        if rc != 0:
+            print('GATE_SELFTEST_FAIL: اسم مسار فيه | اتصوّر والبوابة قالت ناقص (rc=%d)' % rc)
             ok = False
     if ok:
         print('GATE_SELFTEST=OK')

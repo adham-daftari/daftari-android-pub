@@ -14,6 +14,7 @@
 import json
 import os
 import sys
+import time
 import urllib.request
 
 # الوركفلوات اللي لازم تكون خضر على نفس الـSHA. الترتيب مش مهم؛ الاتنين شرط.
@@ -118,6 +119,37 @@ def selftest():
         print('GATE_SELFTEST %s %s — %s' % ('OK' if ok else 'FAIL', name, msg))
         if not ok:
             bad += 1
+    # ٢٦ ديسمبر ٢٠٢٦ — الانتظار بيتجرّب بلا شبكة ولا نوم: ساعة وهمية ودالة جلب مزروعة.
+    seq = [
+        {'guards': [_r(1, 'success')], 'unit-tests': [{'id': 2, 'conclusion': None, 'status': 'in_progress'}]},
+        {'guards': [_r(1, 'success')], 'unit-tests': [_r(2, 'success')]},
+    ]
+    calls = {'n': 0}
+
+    def fake_fetch():
+        i = min(calls['n'], len(seq) - 1)
+        calls['n'] += 1
+        return seq[i]
+
+    ticks = {'t': 0}
+    got_runs = wait_for_runs(fake_fetch, 120, step=30,
+                             sleep=lambda s: ticks.__setitem__('t', ticks['t'] + s),
+                             clock=lambda: ticks['t'])
+    waited_ok = bool(got_runs.get('unit-tests')) and got_runs['unit-tests'][0].get('conclusion') == 'success'
+    print('GATE_SELFTEST %s انتظار اللي لسه شغال لحد ما يخلص — %s' %
+          ('OK' if waited_ok else 'FAIL', got_runs))
+    if not waited_ok:
+        bad += 1
+    # ولو ما خلصش في المدة، بيرجع زي ما هو (والحكم بعدها بيقول «لسه شغال» مش «نجح»)
+    seq2 = [{'guards': [_r(1, 'success')], 'unit-tests': [{'id': 3, 'conclusion': None, 'status': 'in_progress'}]}]
+    ticks2 = {'t': 0}
+    r2 = wait_for_runs(lambda: seq2[0], 60, step=30,
+                       sleep=lambda s: ticks2.__setitem__('t', ticks2['t'] + s),
+                       clock=lambda: ticks2['t'])
+    timeout_ok = (r2['unit-tests'][0].get('conclusion') is None) and ticks2['t'] >= 60
+    print('GATE_SELFTEST %s مدة الانتظار بتخلص وما بتدّعيش النجاح' % ('OK' if timeout_ok else 'FAIL'))
+    if not timeout_ok:
+        bad += 1
     if bad:
         print('GATE_SELFTEST FAILED: %d حالة من %d' % (bad, len(SELFTEST_CASES)))
         return False
@@ -135,6 +167,44 @@ def fetch(repo, tok, workflow_file, sha):
     })
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.load(r).get('workflow_runs') or []
+
+
+IN_FLIGHT = ('queued', 'in_progress', 'waiting', 'pending', 'requested')
+
+
+def in_flight(runs):
+    """فيه run على نفس الـSHA لسه ما خلصش؟ (منطق خالص، بيتجرّب في السيلف-تست)."""
+    return any((r.get('conclusion') is None) and (str(r.get('status') or '') in IN_FLIGHT)
+               for r in (runs or []))
+
+
+def wait_for_runs(fetch_all, seconds, step=30, sleep=None, clock=None):
+    """يستنى الوركفلوات اللي لسه شغالة على نفس الـSHA بدل ما يختمها حمرا.
+
+    ٢٦ ديسمبر ٢٠٢٦ — **العيب اللي اتقاس:** جولة `r618j` على `c102efd` ختمت كل
+    الآرتيفاكتس `red-unit-tests` مع إن Unit tests خلصت `success` بعد كده بدقايق.
+    البوابة كانت بتقرا «لسه شغال» وتحوّلها «أحمر» — فجولة كاملة على كود سليم كانت
+    هتترمي. القاعدة: **«لسه شغال» ≠ «أحمر»** — نستنى، ولو ما خلصش في المدة نقولها.
+    """
+    if sleep is None:
+        sleep = time.sleep
+    if clock is None:
+        clock = time.time
+    t0 = clock()
+    runs = fetch_all()
+    while True:
+        pending = [label for _, label in REQUIRED
+                   if not [r for r in (runs.get(label) or []) if r.get('conclusion') == 'success']
+                   and in_flight(runs.get(label))]
+        if not pending:
+            return runs
+        if clock() - t0 >= seconds:
+            print('GATE_WAIT_TIMEOUT بعد %d ثانية — لسه شغال: %s' % (int(clock() - t0), ','.join(pending)))
+            return runs
+        print('GATE_WAIT %s لسه شغال على نفس الـSHA — استنى %d ثانية (من %d)' %
+              (','.join(pending), step, seconds))
+        sleep(step)
+        runs = fetch_all()
 
 
 def red_label(runs_by_workflow):
@@ -163,13 +233,21 @@ def main():
         print('BUILD=UNKNOWN — مفيش SHA أو ريبو في البيئة.')
         return 1
 
-    runs_by_workflow = {}
-    for workflow_file, label in REQUIRED:
-        try:
-            runs_by_workflow[label] = fetch(repo, tok, workflow_file, sha)
-        except Exception as e:
-            print('BUILD=UNKNOWN — تعذّر قراءة حالة %s: %s' % (label, e))
-            return 1
+    def fetch_all():
+        out = {}
+        for workflow_file, label in REQUIRED:
+            try:
+                out[label] = fetch(repo, tok, workflow_file, sha)
+            except Exception as e:
+                print('BUILD=UNKNOWN — تعذّر قراءة حالة %s: %s' % (label, e))
+                out[label] = []
+        return out
+
+    try:
+        wait_seconds = int(os.environ.get('GATE_WAIT_SECONDS', '1200'))
+    except ValueError:
+        wait_seconds = 1200
+    runs_by_workflow = wait_for_runs(fetch_all, wait_seconds)
 
     green, msg = decide(runs_by_workflow, sha)
     if not green:

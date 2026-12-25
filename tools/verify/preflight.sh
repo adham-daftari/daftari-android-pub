@@ -110,6 +110,10 @@ if [ "$QUICK" -eq 0 ]; then
   run "bidi_ratio --selftest"         python3 tools/verify/bidi_ratio.py --selftest
   run "coverage_register --selftest"  python3 tools/verify/coverage_register.py --selftest
   run "shard_gate --selftest"         python3 tools/verify/shard_gate.py --selftest
+  # ٢٦ ديسمبر ٢٠٢٦ — بوابة البناء: «لسه شغال» ≠ «أحمر». جولة r618j ختمت كل الآرتيفاكتس
+  # `red-unit-tests` والاختبارات خلصت نجاح بعدها بدقايق. السيلف-تست بيثبت الانتظار
+  # وانتهاء المدة (بساعة وهمية، بلا شبكة ولا نوم).
+  run "require_green_build --selftest" python3 .github/scripts/require_green_build.py --selftest
   run "text_token_guard --selftest"   python3 tools/verify/text_token_guard.py --selftest
   run "gold_text_guard --selftest"   python3 tools/verify/gold_text_guard.py --selftest
   run "kotlin_balance --selftest"     python3 tools/verify/kotlin_balance.py --selftest

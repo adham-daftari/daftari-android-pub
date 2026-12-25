@@ -124,6 +124,29 @@ def _norm(t):
     return re.sub(r'\s+', ' ', t).strip()
 
 
+def load_corpus_file(path):
+    """مفاتيح الكوربس من ملف بنقله جوب البناء للشاردات.
+
+    ٢٦ ديسمبر ٢٠٢٦ — **الحارس كان بيقول `CORPUS_KEYS=0` في كل شارد**، لأن المحتوى
+    بيتجاب في جوب البناء بس، والشاردات بتستلم الـAPK. فاستثناء النص المنقول ما كانش
+    بيشتغل، و`QItm0074` (متن «لمعة الاعتقاد» ص7) بيترصد كل جولة. السطر هنا
+    `مفتاح<TAB>السطر المصدر` — المفتاح للمطابقة، والسطر عشان نتأكد إن الرقم المعروض
+    موجود في المصدر نفسه.
+    """
+    out = {}
+    if not path or not os.path.isfile(path):
+        return out
+    with open(path, encoding='utf-8', errors='replace') as fh:
+        for line in fh:
+            line = line.rstrip('\n')
+            if not line:
+                continue
+            k, _, v = line.partition('\t')
+            if k:
+                out[k] = v
+    return out
+
+
 def scan_xml(d, corpus=''):
     hits = []
     for f in sorted(glob.glob(os.path.join(d, '**', '*.xml'), recursive=True)):
@@ -231,16 +254,33 @@ def main(argv):
     ap.add_argument('--xml')
     ap.add_argument('--kotlin')
     ap.add_argument('--assets', default='app/src/main/assets')
+    ap.add_argument('--corpus', help='ملف مفاتيح الكوربس المتنقل من جوب البناء')
+    ap.add_argument('--emit-corpus', help='اكتب ملف الكوربس هنا واخرج (بيتشغل في جوب البناء)')
     ap.add_argument('--selftest', action='store_true')
     a = ap.parse_args(argv)
     if a.selftest:
         return selftest()
+    if a.emit_corpus:
+        corpus = load_transmitted(a.assets)
+        with open(a.emit_corpus, 'w', encoding='utf-8') as fh:
+            for k, v in corpus.items():
+                fh.write('%s\t%s\n' % (k, str(v).replace('\t', ' ').replace('\n', ' ')))
+        print('HINDI_DIGITS_CORPUS_EMIT=%d path=%s' % (len(corpus), a.emit_corpus))
+        return 0 if corpus else 1
     hits = []
     if a.xml and os.path.isdir(a.xml):
-        corpus = load_transmitted(a.assets)
-        # الكوربس الفاضي لازم يبان: لو الحزمة ما وصلتش، الحارس بيترصد نص منقول
-        # كأنه مخالفة. الرقم ده في اللوج.
-        print('HINDI_DIGITS_CORPUS_KEYS=%d' % len(corpus))
+        if a.corpus:
+            corpus = load_corpus_file(a.corpus)
+            print('HINDI_DIGITS_CORPUS_KEYS=%d (من %s)' % (len(corpus), a.corpus))
+            if not corpus:
+                # «صفر» و«مش قادر أقيس» مش نفس الحاجة: ملف كوربس فاضي = الحارس أعمى.
+                print('HINDI_DIGITS_UNMEASURED — ملف الكوربس موجود وفاضي؛ أي نص منقول هيترصد كأنه مخالفة')
+                return 2
+        else:
+            corpus = load_transmitted(a.assets)
+            # الكوربس الفاضي لازم يبان: لو الحزمة ما وصلتش، الحارس بيترصد نص منقول
+            # كأنه مخالفة. الرقم ده في اللوج.
+            print('HINDI_DIGITS_CORPUS_KEYS=%d' % len(corpus))
         hits = scan_xml(a.xml, corpus)
     elif a.kotlin and os.path.isdir(a.kotlin):
         hits = scan_kotlin(a.kotlin)

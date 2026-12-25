@@ -195,6 +195,28 @@ dump_ui() {
     echo "DUMP_RETRY_FAIL $try $1"
     sleep 1
   done
+  # ٢٦ ديسمبر ٢٠٢٦ — **`TimersScreen` ما بتسكنش.** فيها عدّاد بيتحدّث كل ثانية،
+  # و`uiautomator dump` بيستنى «نافذة ساكنة» فبيفشل ٦ محاولات (جولة r618j: ٣ محاولات
+  # × عادي/مضغوط، والشجرة في اللوج بارتفاع 7859px، ومفيش FATAL). العلاج: نجمّد العملية
+  # ثانية واحدة (SIGSTOP) فتبقى الشجرة ساكنة، ناخد الـdump، وبعدها نرجّعها (SIGCONT).
+  # لو الـpid مش موجود أو الـdump فشل برضه، بنكمل للفشل المعلن بالسبب.
+  APPID=com.daftari.app
+  PID=$(adb shell pidof "$APPID" 2>/dev/null | tr -d '\r' | awk '{print $1}')
+  if [ -n "${PID:-}" ]; then
+    adb shell kill -STOP "$PID" >/dev/null 2>&1 || true
+    sleep 1
+    adb shell rm -f /sdcard/ui.xml >/dev/null 2>&1
+    adb shell uiautomator dump /sdcard/ui.xml >>"$OUT/dump-errors.txt" 2>&1
+    adb pull /sdcard/ui.xml "$1" >>"$OUT/dump-errors.txt" 2>&1
+    adb shell kill -CONT "$PID" >/dev/null 2>&1 || true
+    if [ -s "$1" ]; then
+      echo "DUMP_FROZEN_OK $1 (pid=$PID اتجمّد ثانية عشان الشجرة تسكن)"
+      return 0
+    fi
+    echo "DUMP_FROZEN_FAIL $1 pid=$PID"
+  else
+    echo "DUMP_FROZEN_SKIP $1 — مفيش pid للتطبيق"
+  fi
   echo "DUMP_MISSING $1"
   # ٢٥ ديسمبر ٢٠٢٦ — **الدليل قبل الإصلاح.** `TimersScreen` فشل الـdump ٣ مرات في جولة
   # 51769191141، وما فيش دليل يفرّق بين كراش وشاشة ما بتسكنش (فيها مؤقت بيرسم كل
@@ -498,11 +520,22 @@ fi
 # ٢٤ ديسمبر ٢٠٢٦ — **قاعدة الأرقام: 1234 بس.** الفحص على **النص اللي الشاشة عرضته**
 # (شجرة الواجهة)، لأن الأرقام الهندية اللي لقتها الجولة جاية من المحتوى مش من الكود.
 # المصحف (﴿١﴾) والسنين الهجرية (ت ٧٥١هـ) مستثنيين باتفاق مع صاحب التطبيق.
-if python3 tools/verify/hindi_digits.py --xml "$OUT" > /tmp/hindi.out 2>&1; then
-  cat /tmp/hindi.out | tee -a "$OUT/VERDICT.txt"
-  echo "HINDI_DIGITS_GATE=PASS"
+# ٢٦ ديسمبر ٢٠٢٦ — **الحارس بيقرا الكوربس من ملف بيتنقل من جوب البناء.** قبل كده كان
+# بيقراه من `app/src/main/assets` وده مش موجود في الشاردات، فكان بيطبع
+# `HINDI_DIGITS_CORPUS_KEYS=0` ويحكم على نص منقول كأنه مخالفة (QItm0074 كل جولة).
+# القاعدة: «صفر» ≠ «مش قادر أقيس». ملف ناقص = `HINDI_DIGITS_UNMEASURED` وفشل صريح بالسبب.
+if [ -n "${CORPUS_FILE:-}" ] && [ -s "${CORPUS_FILE:-}" ]; then
+  echo "HINDI_DIGITS_CORPUS_FILE=$CORPUS_FILE"
+  if python3 tools/verify/hindi_digits.py --xml "$OUT" --corpus "$CORPUS_FILE" > /tmp/hindi.out 2>&1; then
+    cat /tmp/hindi.out | tee -a "$OUT/VERDICT.txt"
+    echo "HINDI_DIGITS_GATE=PASS"
+  else
+    cat /tmp/hindi.out | tee -a "$OUT/VERDICT.txt"
+    echo "HINDI_DIGITS_GATE=FAIL"
+    exit 1
+  fi
 else
-  cat /tmp/hindi.out | tee -a "$OUT/VERDICT.txt"
+  echo "HINDI_DIGITS_UNMEASURED — مفيش ملف كوربس في الشارد (CORPUS_FILE='${CORPUS_FILE:-}')؛ الحارس مش قادر يفرّق نص منقول من رقم واجهة" | tee -a "$OUT/VERDICT.txt"
   echo "HINDI_DIGITS_GATE=FAIL"
   exit 1
 fi
