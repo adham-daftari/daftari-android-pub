@@ -106,9 +106,19 @@ adb shell settings put secure immersive_mode_confirmations confirmed </dev/null 
 
 total=0; fatal_n=0; blank_n=0; logged_n=0; same_n=0; err_n=0
 # مجهول ≠ صفر: نفس_الرئيسية وفرق الذاكرة بيتعدّوا في سطل منفصل لما القياس ما يتمّش.
-same_unknown_n=0; mem_unknown_n=0; dialog_covered_n=0; shot_failed_n=0
+same_unknown_n=0; mem_unknown_n=0; dialog_covered_n=0; shot_failed_n=0; book_invalid_n=0
 for route in "${ROUTES[@]}"; do
   total=$((total + 1))
+
+  # ٢٥ ديسمبر ٢٠٢٦ — **سطر فيه `|` معناه «مرّر extra للشاشة»:** `S42Live|book=abudawud`.
+  # ليه: شاشة الحديث بتفتح على أول كتاب في الفهرس (البخاري)، والهوك `--es book` موجود
+  # في `B2Live3.kt:227` بس الجولة ما كانتش بتمرّره، فلقطة «سنن أبي داود بنصه ودرجته»
+  # كانت مستحيلة تتاخد. النقطة اللي بعدها: الهوك **بيرجع للبخاري بالسكوت** لو المفتاح
+  # مش في الفهرس، فاللقطة اللي فيها `book=` لازم تتقارن بلقطة نفس المسار من غيره.
+  route_id="$route"; extra=""; book_invalid=0
+  case "$route" in
+    *"|"*) route_id="${route%%|*}"; extra="${route#*|}" ;;
+  esac
 
   # اسم الملف: معرّفات المسارات فيها ':' (زي Lib:wb_book) والنقطتين مش مسموحة
   # في مسار أرتيفاكت GitHub — الرفع بيرفض الملف كله. المعرّف الأصلي بيفضل في CSV.
@@ -131,9 +141,13 @@ for route in "${ROUTES[@]}"; do
   # ٢٤ ديسمبر ٢٠٢٦ — شاشات مالهاش مفتاح في Routes (بتتبنى مباشرة في الكود):
   # بتتفتح بخطاف التشخيص `screen_debug` بالاسم الكامل (MainActivity.kt:157-170، DEBUG فقط).
   # السطر في القايمة بيبدأ بـ`screen:` — من غيره التطبيق يفتح RouteMissingScreen ويطلع «عيب» كاذب.
-  case "$route" in
-    screen:*) adb shell am start -n "$ACT" --es screen_debug "${route#screen:}" --ez no_tick true </dev/null >/dev/null 2>&1 ;;
-    *)        adb shell am start -n "$ACT" --es route "$route" --ez no_tick true </dev/null >/dev/null 2>&1 ;;
+  case "$route_id" in
+    screen:*) adb shell am start -n "$ACT" --es screen_debug "${route_id#screen:}" --ez no_tick true </dev/null >/dev/null 2>&1 ;;
+    *)        if [ -n "$extra" ]; then
+                adb shell am start -n "$ACT" --es route "$route_id" --es "${extra%%=*}" "${extra#*=}" --ez no_tick true </dev/null >/dev/null 2>&1
+              else
+                adb shell am start -n "$ACT" --es route "$route_id" --ez no_tick true </dev/null >/dev/null 2>&1
+              fi ;;
   esac
   sleep "$WAIT"
   adb exec-out screencap -p > "$SHOTS/$safe.png" 2>/dev/null
@@ -169,6 +183,21 @@ for route in "${ROUTES[@]}"; do
     # شاشة بتفتح وبتعرض «تعذّر …» مش شاشة سليمة. من غير العمود ده التقرير
     # بيقول opened=1 على ١٢ route فاشلة.
     err_text=$(python3 tools/verify/ui_error.py "$SHOTS/$safe.xml" 2>/dev/null)
+    # ٢٥ ديسمبر ٢٠٢٦ — **اللقطة اللي فيها `book=` ولقت نفس عنوان نفس المسار من غير
+    # `book=` مالهاش قيمة:** معناها إن المفتاح مش في الفهرس والشاشة رجعت للكتاب الأول
+    # بالسكوت. بتتسجل `INVALID` و`opened` بتفضى (مجهول) — مش `ok`.
+    if [ -n "$extra" ]; then
+      if [ "${extra%%=*}" = "book" ]; then
+        base_t="$SHOTS/.title_${route_id}.txt"
+        if [ -f "$base_t" ] && [ "$(cat "$base_t")" = "$title" ]; then
+          book_invalid=1
+          echo "BOOK_INVALID $route want=${extra#*=} title=${title:-EMPTY} — نفس عنوان $route_id من غير book=، الكتاب ما اتغيّرش"
+        else
+          echo "BOOK_SHOT $route want=${extra#*=} title=${title:-EMPTY}"
+        fi
+      fi
+    fi
+    printf '%s' "$title" > "$SHOTS/.title_${route_id}.txt" 2>/dev/null
   fi
 
   # الوقوع الحقيقي: FATAL EXCEPTION أو العملية اختفت
@@ -237,6 +266,11 @@ for route in "${ROUTES[@]}"; do
     [ "$is_blank" -eq 0 ] && opened=1
   fi
 
+  if [ "$book_invalid" -eq 1 ]; then
+    opened=""; is_blank=""
+    note="BOOK_INVALID ${note:-}"
+    book_invalid_n=$((book_invalid_n + 1))
+  fi
   [ "$fatal" -eq 1 ] && fatal_n=$((fatal_n + 1))
   [ "$is_blank" -eq 1 ] && blank_n=$((blank_n + 1))
   [ "$logged" -eq 1 ] && logged_n=$((logged_n + 1))
@@ -264,6 +298,7 @@ echo "ROUTES_MEM_UNMEASURED=$mem_unknown_n"
 echo "ROUTES_DIALOG_COVERED=$dialog_covered_n"
 echo "ROUTES_SHOT_FAILED=$shot_failed_n"
 echo "ROUTES_WITH_ERROR=$err_n"
+echo "ROUTES_BOOK_INVALID=$book_invalid_n"
 echo "REPORT=$CSV"
 # ٢٤ ديسمبر ٢٠٢٦ — **جولة صفر مسار مش جولة ناجحة.** لو قايمة المسارات فاضية أو الملف
 # مش موجود، كل العدادات بتطلع صفر والحكم `exit 0`. الأداة اللي بتقول «تمام» وهي ما
@@ -275,8 +310,9 @@ fi
 [ "$fatal_n" -eq 0 ] || exit 1
 # مقياس ما اتمّش على مسار = مجهول، والجولة بتفشل: رقم مجهول أنفع من صفر واثق.
 if [ "$same_unknown_n" -gt 0 ] || [ "$mem_unknown_n" -gt 0 ] \
-   || [ "$dialog_covered_n" -gt 0 ] || [ "$shot_failed_n" -gt 0 ]; then
-  echo "UNMEASURED same_as_home=$same_unknown_n mem=$mem_unknown_n dialog=$dialog_covered_n shot=$shot_failed_n — الجولة بتفشل لأن فيه أرقام مجهولة."
+   || [ "$dialog_covered_n" -gt 0 ] || [ "$shot_failed_n" -gt 0 ] \
+   || [ "$book_invalid_n" -gt 0 ]; then
+  echo "UNMEASURED same_as_home=$same_unknown_n mem=$mem_unknown_n dialog=$dialog_covered_n shot=$shot_failed_n book=$book_invalid_n — الجولة بتفشل لأن فيه أرقام مجهولة."
   exit 1
 fi
 exit 0

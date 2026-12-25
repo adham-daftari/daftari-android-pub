@@ -83,6 +83,11 @@ PYDECL
 )
   echo "SHOTS_DECLARED=$(echo $DECLARED | wc -w) من screens-by-code.json"
   LIST="$LIST $DECLARED"
+  # ٢٥ ديسمبر ٢٠٢٦ — **لقطة كتاب حديث غير الصحيحين.** الشاشة بتفتح على أول كتاب في
+  # الفهرس، والهوك `--es book` موجود بس الجولة ما كانتش بتمرّره، فبند تخريج الأذكار
+  # ودرجات الحديث فضلوا بلا دليل. السطر ده بيمرّر extra، والهارنس بيقارن عنوانه بعنوان
+  # نفس المسار من غير extra: لو زي بعض يبقى الكتاب ما اتغيّرش واللقطة `INVALID` مش `ok`.
+  LIST="$LIST S42Live|book=abudawud"
   echo "ROUTES_TOTAL=$(echo $LIST | wc -w) مسار + لقطة"
 fi
 
