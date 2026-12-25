@@ -80,9 +80,15 @@ def main(argv):
                 continue
             bad.append(n)
             continue
-        head = n.split('?', 1)[0]
+        # ٢٥ ديسمبر ٢٠٢٦ — **`|extra` مش جزء من اسم المسار.** الهارنس بيقرا
+        # `S42Live|book=abudawud` كـ«افتح S42Live ومرّر extra»، والحارس كان بيقارن
+        # النص كله فبيرفضه ويوقف الجولة كلها (`ROUTE_NAMES_UNKNOWN=1`).
+        # الاسم اللي بيتحاكم هو اللي قبل `|` — والـextra بيتحاكم في الهارنس نفسه
+        # (`BOOK_INVALID` لو الكتاب ما اتغيّرش).
+        name = n.split('|', 1)[0]
+        head = name.split('?', 1)[0]
         base = head.split(':', 1)[0]
-        if n in keys or head in keys or base in prefixes or base in keys:
+        if name in keys or head in keys or base in prefixes or base in keys:
             continue
         bad.append(n)
     if bad:
