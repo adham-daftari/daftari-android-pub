@@ -3,7 +3,7 @@ package com.daftari.app.ui.adhkar
 import android.content.Context
 import com.daftari.app.library.Adhkar2
 
-data class Dhikr(val text: String, val repeat: Int, val note: String)
+data class Dhikr(val text: String, val repeat: Int, val note: String, val documented: Boolean = false)
 data class AdhkarSection(val id: Int, val title: String, val items: List<Dhikr>)
 
 /**
@@ -38,7 +38,10 @@ object AdhkarStore {
                     // بتستثني ≤١ من مقام ورد اليوم.
                     Dhikr(text = e.displayText,
                           repeat = com.daftari.app.library.DhikrCounts.of(e.id).cap ?: 1,
-                          note = noteOf(e))
+                          note = noteOf(e),
+                          // ٢٦ ديسمبر ٢٠٢٦ — «مفيش عدّ» ≠ «العدّ ١»: العلم ده هو اللي
+                          // بيحدّد إذا كان الذكر يدخل مقام ورد اليوم.
+                          documented = com.daftari.app.library.DhikrCounts.of(e.id).documented)
                 }
             )
         }

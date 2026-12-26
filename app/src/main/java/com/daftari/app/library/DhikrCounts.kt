@@ -13,9 +13,26 @@ package com.daftari.app.library
 object DhikrCounts {
 
     /** صف واحد من الجدول. `note` بيظهر تحت الكارت لو الجدول وفّر سببًا (مثل «فعل النبي ﷺ»). */
-    data class Row(val cap: Int?, val kind: String, val note: String = "")
+    /**
+     * ٢٦ ديسمبر ٢٠٢٦ — **`documented` اتضاف كحقل صريح.** قبل كده كان «مفيش عدّ» و«العدّ ١»
+     * بيتخلطوا في نفس القيمة (`null` مقابل `1`)، فورد اليوم ما كانش يقدر يفرّق بين ذكر
+     * موثّق مرة واحدة وذكر بلا عدّ أصلًا. القيمة الافتراضية `cap != null`، واللي عدّاده
+     * منصوص في المصدر بيتحط له صف صريح.
+     */
+    data class Row(val cap: Int?, val kind: String, val note: String = "", val documented: Boolean = cap != null)
 
     val ROWS: Map<String, Row> = mapOf(
+        // ٢٦ ديسمبر ٢٠٢٦ — عدّادات منصوصة في `count_note` جوّه الحزمة نفسها (مش مخترعة):
+        // «ثلاث مرات» · «عشر مرات» · «أربع مرات» · «سبع مرات» · «مائة مرة».
+        "hisn-033" to Row(3, "session", "ثلاث مرات — نصّ المصدر"),
+        "hisn-041" to Row(3, "session", "ثلاث مرات — نصّ المصدر"),
+        "hisn-072" to Row(10, "session", "عشر مرات بعد المغرب والصبح — نصّ المصدر"),
+        "hisn-080" to Row(4, "session", "أربع مرات — نصّ المصدر"),
+        "hisn-130" to Row(3, "session", "ثلاث مرات — نصّ المصدر"),
+        "hisn-148" to Row(7, "session", "سبع مرات — نصّ المصدر"),
+        "hisn-195" to Row(100, "session", "مائة مرة في المجلس — نصّ المصدر"),
+        // آية الكرسي (v46 من الحزمة): «مرة واحدة» منصوصة في count_note.
+        "dhikr-305" to Row(1, "daily", "مرة واحدة — نصّ المصدر"),
         "hisn-077" to Row(null, "open", ""),
         "hisn-078" to Row(null, "open", ""),
         "hisn-080" to Row(null, "open", ""),

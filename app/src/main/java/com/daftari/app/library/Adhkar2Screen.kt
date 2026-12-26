@@ -115,7 +115,9 @@ class Adhkar2Screen : Fragment() {
 
         // ٢٦ ديسمبر ٢٠٢٦ — **كارت الهيرو = باب «أذكار الصباح والمساء»** (التصميم المعتمد:
         // آية الكرسي). لو الباب مش موجود بالاسم ده في البيانات، بنرجع لأول باب — مش بنخترع محتوى.
-        val heroGroup = groups.firstOrNull { it.kind != "app_category" && normTitle(it.titleClean).contains("الصباح") }
+        // ٢٦ ديسمبر ٢٠٢٦ — الهيرو = باب/تصنيف «الصباح والمساء» (الحزمة v46 فيها آية الكرسي
+        // `dhikr-305`). التصنيف ده `app_category` فما كانش بيتلقط بالفلتر القديم.
+        val heroGroup = groups.firstOrNull { normTitle(it.titleClean).contains("الصباح") }
             ?: groups.firstOrNull { it.kind != "app_category" }
         heroGroup?.let { g0 -> col.addView(heroCard(ctx, g0)) }
         // ٢٦ ديسمبر ٢٠٢٦ — عنوان ذهبي رفيع «أقسام الأذكار» بخط فاصل تحته (التصميم المعتمد).
@@ -190,7 +192,8 @@ class Adhkar2Screen : Fragment() {
      * على الشمال فوق، والعنوان عريض على اليمين، والنص، وخط فاصل، وسطر المصدر مطفي.
      */
     private fun heroCard(ctx: android.content.Context, g: Adhkar2.Group): View {
-        val e = g.entries.firstOrNull()
+        // آية الكرسي (`dhikr-305`) لو موجودة، وإلا أول مدخل في الباب.
+        val e = g.entries.firstOrNull { it.id == "dhikr-305" } ?: g.entries.firstOrNull()
         val card = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
@@ -206,7 +209,8 @@ class Adhkar2Screen : Fragment() {
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         top.addView(Sys.iconCircle(ctx, R.drawable.mh_glyph_azkar, 35, 18))
-        top.addView(Sys.text(ctx, g.titleClean.ifBlank { g.name }, 15f, 0xFF12203A.toInt(),
+        val heroTitle = g.titleClean.ifBlank { g.name }.let { if (it.startsWith("أذكار")) it else "أذكار $it" }
+        top.addView(Sys.text(ctx, heroTitle, 15f, 0xFF12203A.toInt(),
             bold = true, gravity = Gravity.END).apply {
             setPadding(dp(8), 0, 0, 0)
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
@@ -223,7 +227,9 @@ class Adhkar2Screen : Fragment() {
             setBackgroundColor(0x33000000)
             layoutParams = LinearLayout.LayoutParams(-1, dp(1)).apply { topMargin = dp(6) }
         })
-        val src = (e?.source ?: "").ifBlank { AdhkarCounts.dhikr(g.entries.size) }
+        // سطر المصدر تحت الآية: «آية الكرسي · البقرة 255» زي التصميم.
+        val src = if (e?.id == "dhikr-305") "آية الكرسي · البقرة 255"
+                  else (e?.source ?: "").ifBlank { AdhkarCounts.dhikr(g.entries.size) }
         card.addView(Sys.text(ctx, src, 10f, 0xFF6B6A63.toInt(), gravity = Gravity.CENTER)
             .apply { setPadding(0, dp(6), 0, 0) })
         return card
@@ -359,7 +365,11 @@ class Adhkar2Screen : Fragment() {
                 // «أي ضغطة = خلص» — إحساس كاذب بالإنجاز. فالمقام بيعدّ اللي له سقف
                 // حقيقي بس (repeat > 1)، ولو مفيش ولا واحد الشريط ما بيتعرضش أصلًا.
                 for (i in s.items.indices) {
-                    if (s.items[i].repeat <= 1) continue
+                    // ٢٦ ديسمبر ٢٠٢٦ — **القاعدة بقت `documented` مش `repeat <= 1`.**
+                    // القرار القديم (١٧ ديسمبر) «الذكر اللي بلا عدد موثّق مش بيدخل الورد»
+                    // صح، بس تنفيذه كان بيخلط «مفيش عدّ» بـ«العدّ ١»، فأي ذكر موثّق مرة
+                    // واحدة كان بيتشال بالغلط والمقام يفضل صفر. دلوقتي الموثّق يدخل حتى لو ١.
+                    if (!s.items[i].documented) continue
                     all++
                     if (sp.getInt("adh_${day}_${s.id}_$i", 0) >= s.items[i].repeat) done++
                 }
