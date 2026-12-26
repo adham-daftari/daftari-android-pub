@@ -133,7 +133,7 @@ jobs:
       - name: Check signing secrets present
         id: signcheck
         env:
-          KSTOREB64: ${{ secrets.DAFTARI_KEYSTORE_B64 }}
+          KSTOREB64: ${{ secrets.DAFTARI27_KEYSTORE_B64 }}
           SP: ${{ secrets.DAFTARI_STORE_PASSWORD }}
           KP: ${{ secrets.DAFTARI_KEY_PASSWORD }}
         run: |
@@ -151,7 +151,7 @@ jobs:
 
       - name: Decode keystore
         env:
-          KSTOREB64: ${{ secrets.DAFTARI_KEYSTORE_B64 }}
+          KSTOREB64: ${{ secrets.DAFTARI27_KEYSTORE_B64 }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/ks"
@@ -169,12 +169,17 @@ jobs:
           LC_ALL: C.UTF-8
         run: gradle --no-daemon :app:compileDebugKotlin
 
+      # ٢٦ ديسمبر ٢٠٢٦ — **هوية التسليم اتغيّرت بقرار صاحب التطبيق:**
+      # `com.daftari.app27` + مفتاح `daftari27`. التليفون عليه النسخة دي، فأي بناء
+      # بمعرّف أو مفتاح تاني مش تحديث — ده تطبيق تاني أو رفض تسطيب.
       - name: Assemble release
         env:
           DAFTARI_STORE_FILE: ${{ runner.temp }}/ks/daftari.jks
-          DAFTARI_STORE_PASSWORD: ${{ secrets.DAFTARI_STORE_PASSWORD }}
-          DAFTARI_KEY_PASSWORD: ${{ secrets.DAFTARI_KEY_PASSWORD }}
-          DAFTARI_KEY_ALIAS: ${{ secrets.DAFTARI_KEY_ALIAS }}
+          DAFTARI_STORE_PASSWORD: ${{ secrets.DAFTARI27_STORE_PASSWORD }}
+          DAFTARI_KEY_PASSWORD: ${{ secrets.DAFTARI27_KEY_PASSWORD }}
+          DAFTARI_KEY_ALIAS: daftari27
+          DAFTARI_APP_ID: com.daftari.app27
+          DAFTARI_ABIS: arm64-v8a
         run: |
           set -euo pipefail
           gradle --no-daemon :app:assembleRelease 2>&1 | tee /tmp/release.log

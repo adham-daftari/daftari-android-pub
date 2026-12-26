@@ -19,7 +19,7 @@ android {
         applicationId System.getenv("DAFTARI_APP_ID") ?: "com.daftari.app"
         minSdk 26
         targetSdk 33
-        versionCode 156
+        versionCode 157
         versionName "3.66.0"
         ndk { abiFilters "arm64-v8a" }
         // معرّف عميل OAuth لوحدة المزامنة. اللي بيسقط بالترجمة هو **غياب السطر ده نفسه**
