@@ -126,7 +126,7 @@ class Adhkar2Screen : Fragment() {
             setPadding(0, dp(10), 0, dp(2))
             addView(Sys.text(ctx, "أقسام الأذكار", 14f, Sys.GOLD, bold = true))
             addView(View(ctx).apply {
-                setBackgroundColor(Sys.goldA(90))
+                setBackgroundColor(android.graphics.Color.argb(90, 201, 162, 39))
                 layoutParams = LinearLayout.LayoutParams(0, dp(1), 1f).apply { marginStart = dp(10) }
             })
         })
@@ -257,7 +257,7 @@ class Adhkar2Screen : Fragment() {
         box.addView(android.widget.FrameLayout(ctx).apply {
             layoutParams = LinearLayout.LayoutParams(-1, dp(3)).apply { topMargin = dp(7) }
             background = android.graphics.drawable.GradientDrawable().apply {
-                cornerRadius = Sys.dpf(ctx, 2f); setColor(Sys.goldA(51))
+                cornerRadius = Sys.dpf(ctx, 2f); setColor(android.graphics.Color.argb(51, 201, 162, 39))
             }
             addView(View(ctx).apply {
                 background = android.graphics.drawable.GradientDrawable(
