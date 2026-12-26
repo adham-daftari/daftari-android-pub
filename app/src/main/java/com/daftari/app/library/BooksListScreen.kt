@@ -140,11 +140,16 @@ class BooksListScreen : Fragment() {
                 val chapters = try { store?.bookChapterCount(b.id) ?: -1 } catch (e: Throwable) { CrashGuard.log(e); -1 }
                 val sub = ArrayList<String>(3)
                 if (b.author.isNotBlank()) sub.add(b.author)
-                if (chapters > 0) sub.add(chapters.toString() + " بابًا")
+                if (!b.present) {
+                    // ٢٦ ديسمبر ٢٠٢٦ — **الصدق قبل الشكل:** الكتاب اللي ملفه مش في الحزمة
+                    // كان شكله عادي وبيضغط وما بيحصلش حاجة. بقى معطّل بصريًا ومكتوب عليه
+                    // السبب، والضغط بيقول السبب بدل ما يسكت.
+                    sub.add("المحتوى مش متحمّل")
+                } else if (chapters > 0) sub.add(chapters.toString() + " بابًا")
                 else if (chapters < 0) sub.add("الفهرس لسه بيتجهّز")
                 if (b.edition.isNotBlank()) sub.add(b.edition)
-                col.addView(row(b.title, sub.joinToString(" · "), cover = BookCovers.forLibrary(b.id, b.file), onClick = {
-                    if (!b.present) return@row
+                col.addView(row(b.title, sub.joinToString(" · "), cover = BookCovers.forLibrary(b.id, b.file),
+                    enabled = b.present, onClick = {
                     parentFragmentManager.beginTransaction()
                         .replace(R.id.container, BookReaderFragment.make(b.id, b.title))
                         .addToBackStack(null).commitAllowingStateLoss()
@@ -159,17 +164,27 @@ class BooksListScreen : Fragment() {
      * مطبعي مرسوم لو مش موجود) والاسم والمؤلف والباب جنبه. نفس مكوّن BookCovers
      * المستخدم في المكتبة ونتيجة البحث — شكل واحد للكتاب في الشجرة كلها.
      */
-    private fun row(title: String, sub: String, cover: String? = null, onClick: () -> Unit): View {
+    private fun row(title: String, sub: String, cover: String? = null, enabled: Boolean = true, onClick: () -> Unit): View {
         val ctx = requireContext()
         val card = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             isClickable = true
+            // ٢٦ ديسمبر ٢٠٢٦ — الكتاب اللي مفيش له متن بيبان معطّل (شفافية)، مش عادي.
+            alpha = if (enabled) 1f else 0.45f
             setPadding(dp(12), dp(10), dp(12), dp(10))
             background = resources.getDrawable(R.drawable.bg_page, null)
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) }
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setOnClickListener { try { onClick() } catch (e: Throwable) { CrashGuard.log(e) } }
+            setOnClickListener {
+                if (!enabled) {
+                    try {
+                        android.widget.Toast.makeText(ctx, "المحتوى مش متحمّل — ملف الكتاب مش في النسخة المنزّلة.", android.widget.Toast.LENGTH_SHORT).show()
+                    } catch (e: Throwable) { CrashGuard.log(e) }
+                    return@setOnClickListener
+                }
+                try { onClick() } catch (e: Throwable) { CrashGuard.log(e) }
+            }
         }
         card.addView(BookCovers.view(ctx, title, sub.substringBefore(" · "), cover))
         val textCol = LinearLayout(ctx).apply {

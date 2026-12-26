@@ -1,0 +1,162 @@
+name: Book reader shots
+
+# ٢٦ ديسمبر ٢٠٢٦ — **فحص قارئ الكتب: ٣ كتب من ٣ تصنيفات، نص حقيقي، بلقطات وأرقام.**
+# مبني على `library-index-shot.yml` (نفس مصدر المحتوى الخاص ونفس الإيموليتور)،
+# وبيشغّل `.github/scripts/book_reader_shots.sh` اللي بيحكم من شجرة uiautomator
+# ومن عدّ السطور في لوج القارئ — مش من شكل اللقطة.
+permissions:
+  contents: write
+
+on:
+  workflow_dispatch:
+    inputs:
+      api:
+        description: 'مستوى API للإيموليتور'
+        required: false
+        default: '30'
+  # ٢٦ ديسمبر ٢٠٢٦ — الوركفلو ده بيتشغّل على فرع، وجيت‑هَب ما بيعرضش `dispatch`
+  # لوركفلو مش على الفرع الافتراضي. التشغيل بالـpush على الفرع بيشتغل عادي.
+  push:
+    branches: [feat/book-reader]
+
+concurrency:
+  group: emulator-5554
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve content revision
+        id: content
+        env:
+          DATA_KEY: ${{ secrets.DATA_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          [ -n "${DATA_KEY:-}" ] || { echo "سر DATA_DEPLOY_KEY مش موجود"; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$DATA_KEY" > ~/.ssh/data_key && chmod 600 ~/.ssh/data_key
+          ssh-keyscan -H github.com >> ~/.ssh/known_hosts 2>/dev/null
+          SHA=$(GIT_SSH_COMMAND="ssh -i ~/.ssh/data_key" \
+                git ls-remote git@github.com:adham-daftari/daftari-data.git HEAD | cut -f1)
+          [ -n "$SHA" ] || { echo "تعذّر قراءة بصمة ريبو المحتوى"; exit 1; }
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Restore content cache
+        id: cc
+        uses: actions/cache/restore@v4
+        with:
+          path: app/src/main/assets
+          key: assets-${{ steps.content.outputs.sha }}
+
+      - name: Exclude reference from package
+        run: |
+          if [ -d app/src/main/assets/reference ]; then
+            rm -rf app/src/main/assets/reference
+            echo "ASSET_EXCLUDED reference=YES"
+          else
+            echo "ASSET_EXCLUDED reference=YES — مش في الحزمة"
+          fi
+
+      - name: Fetch content (private daftari-data)
+        if: steps.cc.outputs.cache-hit != 'true'
+        run: |
+          set -euo pipefail
+          GIT_SSH_COMMAND="ssh -i ~/.ssh/data_key" \
+            git clone --depth 1 --quiet git@github.com:adham-daftari/daftari-data.git /tmp/daftari-data
+          mkdir -p app/src/main/assets
+          cp -a /tmp/daftari-data/. app/src/main/assets/
+          rm -rf app/src/main/assets/reference app/src/main/assets/covers/source
+          rm -rf app/src/main/assets/.git
+          N=$(find app/src/main/assets -type f | wc -l)
+          B=$(find app/src/main/assets -type f -printf '%s\n' | awk '{s+=$1} END {print s+0}')
+          echo "CONTENT_FILES=$N"
+          echo "CONTENT_BYTES=$B"
+          [ "$N" -ge 1300 ] || { echo "محتوى ناقص: $N ملف"; exit 1; }
+          [ "$B" -ge 380000000 ] || { echo "محتوى ناقص: $B بايت"; exit 1; }
+
+      - name: Save content cache
+        if: steps.cc.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: app/src/main/assets
+          key: assets-${{ steps.content.outputs.sha }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '7.6.4'
+
+      - name: Apply placement delta (content lag)
+        run: python3 .github/scripts/apply_placement_delta.py
+
+      - name: Apply asset bridge (content lag)
+        run: python3 .github/scripts/apply_asset_bridge.py
+
+      - name: Library catalog files guard
+        run: python3 tools/verify/check_catalog_files.py
+
+      - name: Assemble debug
+        env:
+          LANG: C.UTF-8
+          LC_ALL: C.UTF-8
+        run: gradle --no-daemon --stacktrace :app:assembleDebug
+
+      - name: Collect apk
+        run: |
+          mkdir -p apk
+          cp app/build/outputs/apk/debug/*.apk apk/app-debug.apk
+          ls -la apk/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: book-reader-apk
+          path: apk/app-debug.apk
+          if-no-files-found: error
+
+  shots:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: book-reader-apk
+          path: apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ github.event.inputs.api || 30 }}
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash .github/scripts/book_reader_shots.sh
+      - name: Upload shots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: book-reader-shots
+          path: |
+            book-reader-shots/*.png
+            book-reader-shots/*.xml
+            book-reader-shots/*.txt
+            book-reader-shots/*.log
+      - name: Publish shots to public branch
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/publish_shots.sh book-reader-shots book-reader
