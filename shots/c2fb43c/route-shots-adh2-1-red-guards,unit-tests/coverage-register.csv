@@ -1,0 +1,2 @@
+route,file,status,shot,note,built_on_red_guard
+AdhkarFragment,app/src/main/java/com/daftari/app/library/Adhkar2Screen.kt,ok,ok,TEXTS=[الأذكار | 302 ذكرًا في 122 بابًا | ابحث في الأذكار | الأقسام | الصباح والمساء | نوم | بعد الصلاة | الاستعاذة | استغفار من كتاب الدعوات | الأبواب],"guards,unit-tests"
