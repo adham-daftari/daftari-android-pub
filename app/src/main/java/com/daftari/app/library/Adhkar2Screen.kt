@@ -29,6 +29,8 @@ class Adhkar2Screen : Fragment() {
     private lateinit var bookBabs: List<Adhkar2.Group>
     private var prefs: Prefs? = null
     private lateinit var actx: android.content.Context
+    /** ٢٦ ديسمبر ٢٠٢٦ — سطر العنوان بالتصميم المعتمد: «٢٩١ ذكرًا في ١٣٢ بابًا» (محسوب من الحزمة). */
+    private var headerCounts: String = ""
 
     private fun dp(v: Int) = Sys.dp(requireContext(), v)
 
@@ -40,6 +42,10 @@ class Adhkar2Screen : Fragment() {
 
         val groups = Adhkar2.groups(ctx)
         val total = groups.sumOf { it.entries.size }
+        // التصميم المعتمد بيعرض عدد الأذكار وعدد الأبواب تحت العنوان. الاتنين محسوبين
+        // من الحزمة نفسها وقت العرض — مفيش رقم مكتوب بالإيد.
+        val babsCount = groups.count { it.kind != "app_category" }
+        headerCounts = U.digits(total.toString()) + " ذكرًا في " + U.digits(babsCount.toString()) + " بابًا"
         if (groups.isEmpty()) {
             // فشل فك حزمة الأذكار (أو الحزمة مش موجودة) ما بيوقّعش الشاشة: بنقول للمستخدم
             // إن المحتوى مش متاح، والسبب الحقيقي اتسجل في crash.log عبر Adhkar2.lastError.
@@ -100,14 +106,30 @@ class Adhkar2Screen : Fragment() {
         val cats = groups.filter { it.kind == "app_category" }
         if (cats.isNotEmpty()) {
             col.addView(Sys.section(ctx, "الأقسام"))
-            val chips = WrapRow(ctx).apply { gapPx = dp(6); lineGapPx = dp(6) }
+            // ٢٦ ديسمبر ٢٠٢٦ — التصميم المعتمد: الأقسام **صف واحد بيتزحلق أفقيًا**، مش
+            // حيطة شرائح بتاخد ٤ سطور قبل ما المستخدم يشوف أول باب. كل الأقسام لسه
+            // موجودة وقابلة للضغط — اللي اتغيّر الشكل مش الوظيفة.
+            val strip = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+            }
             for (g in cats) {
-                chips.addView(Sys.pill(ctx, g.titleClean.ifBlank { g.name }, false).apply {
+                strip.addView(Sys.pill(ctx, g.titleClean.ifBlank { g.name }, false).apply {
                     isClickable = true
                     setOnClickListener { openGroup(g.name) }
+                    setPadding(dp(10), dp(4), dp(10), dp(4))
+                    layoutParams = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                    ).apply { marginEnd = dp(6) }
                 })
             }
-            col.addView(chips)
+            col.addView(android.widget.HorizontalScrollView(ctx).apply {
+                isHorizontalScrollBarEnabled = false
+                clipToPadding = false
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                addView(strip)
+            })
         }
 
         col.addView(Sys.section(ctx, "الأبواب"))
@@ -137,8 +159,13 @@ class Adhkar2Screen : Fragment() {
         }
     }
 
-    /** اسم اليوم + التاريخ الهجري + المدينة، زي سطر تحت العنوان في التصميم. */
+    /**
+     * ٢٦ ديسمبر ٢٠٢٦ — سطر تحت العنوان بقى **عدد الأذكار والأبواب** زي التصميم المعتمد
+     * («٢٩١ ذكرًا في ١٣٢ بابًا»)، بدل التاريخ الهجري. التاريخ مش في التصميم، والعدد
+     * معلومة بيطلبها المستخدم أول ما يفتح الفهرس.
+     */
     private fun headerSub(): String {
+        if (headerCounts.isNotBlank()) return headerCounts
         val ar = false
         val today = LocalDate.now()
         val h = try { U.hijri(today, ar) } catch (e: Throwable) { "" }
