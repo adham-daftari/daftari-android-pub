@@ -40,7 +40,8 @@ class AdhkarPackTest {
         // «الصباح والمساء». الرقم ده بيقيس الحزمة نفسها، فهو بيتحرك معاها بالقصد —
         // والمدخل الجديد موثّق في changelog الحزمة بنصّه ومصدره.
         assertEquals("إجمالي المداخل (٣٠٥ ناقص dhikr-041 المدموج في 034، ناقص hisn-225 الموقوف)", 303, all.size)
-        assertEquals("الأصلية (v44: ٤٤ ناقص المدموج)", 43, all.count { it.id.startsWith("dhikr-") })
+        // ٢٦ ديسمبر ٢٠٢٦ — ٤٤ مش ٤٣: `dhikr-305` (آية الكرسي) اتضاف في الحزمة v46.
+        assertEquals("الأصلية (v46: ٤٥ ناقص المدموج)", 44, all.count { it.id.startsWith("dhikr-") })
         val added = all.filter { it.id.startsWith("hisn-") }
         assertEquals("المضافة (v25 بعد شيل hisn-225)", 259, added.size)
         // v25: السند في `sanad` ورقم المرجع في `source.number`.
