@@ -8,7 +8,9 @@ name: Unit tests
 # وd3ec33b قعدت حمر محدش عارف ليه. الدورة بقت: push على main → حوارس + اختبارات أوتوماتيك.
 on:
   push:
-    branches: [main]
+    # ٢٦ ديسمبر ٢٠٢٦ — فرع التصميم: من غيرها لقطات الفرع بتطلع RED_GUARD وتتحسب
+    # لقطة من بناء أحمر، فمفيش دليل صالح من الفرع.
+    branches: [main, feat/design-v2]
   workflow_dispatch:
 
 jobs:
