@@ -129,9 +129,27 @@ def single_color_share(png_path):
     return max(hist.values()) / float(total)
 
 
+def foreign_window(xml_path):
+    """اسم الحزمة اللي الشجرة بتاعتها، أو None لو الشجرة مش مقروءة.
+
+    ٢٦ ديسمبر ٢٠٢٦ — **الحكم قال `ok` على مشغّل أندرويد.** لقطة `Itm0209` في r618k
+    كانت `com.android.launcher3` (ليستة تطبيقات النظام: Gallery · Phone · Messaging)،
+    والحكم عدّاها لأنها «فيها نصوص». شاشة التطبيق اللي ما اتفتحتش لازم تكون `error`.
+    """
+    try:
+        s = open(xml_path, encoding='utf-8', errors='replace').read(4000)
+    except Exception:
+        return None
+    m = re.search(r'package="([^"]+)"', s)
+    return m.group(1) if m else None
+
+
 def verdict(xml_path, log_path, png_path=None):
     if not os.path.isfile(xml_path) or os.path.getsize(xml_path) == 0:
         return 'error', 'DUMP_FAIL — ملف شجرة الواجهة مش موجود (مفيش دليل)'
+    pkg = foreign_window(xml_path)
+    if pkg and not pkg.startswith('com.daftari.app'):
+        return 'error', 'FOREIGN_WINDOW — الشجرة بتاعة %s مش التطبيق (المسار ما اتفتحش)' % pkg
     log_lines = 0
     if os.path.isfile(log_path):
         log_lines = sum(1 for _ in open(log_path, encoding='utf-8', errors='replace'))

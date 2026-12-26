@@ -461,6 +461,26 @@ for pr in $LIST; do
   # والقياس على نسبة اللون الواحد هو اللي بيمسكها.
   V=$(python3 tools/verify/route_verdict.py "$OUT/$NAME.xml" "$OUT/$NAME-log.txt" "$OUT/$NAME.png")
   ST="${V%%	*}"; NOTE="${V#*	}"
+  # ٢٦ ديسمبر ٢٠٢٦ — **الشاشة اللي بتفتح على المشغّل مش شاشة.** `Itm0209` في r618k
+  # سقط على `com.android.launcher3` والحكم القديم قال `ok` (ليستة تطبيقات النظام فيها
+  # نصوص)، والحارس الجديد هو اللي مسكه. إعادة فتح واحدة لو النافذة مش بتاعتنا.
+  case "$ST:$NOTE" in
+    error:FOREIGN_WINDOW*)
+      echo "FOREIGN_WINDOW_RETRY $route — إعادة فتح مرة واحدة"
+      case "$route_id" in
+        Class:*|screen:*)
+          adb shell am start -n com.daftari.app/.MainActivity --es screen_debug "${route_id#*:}" $EXTRA_ARGS --ez no_tick true >/dev/null 2>&1 ;;
+        *)
+          adb shell am start -n com.daftari.app/.MainActivity --es route "$route_id" $EXTRA_ARGS --ez no_tick true >/dev/null 2>&1 ;;
+      esac
+      sleep 8
+      adb exec-out screencap -p > "$OUT/$NAME.png"
+      dump_ui "$OUT/$NAME.xml" || true
+      V=$(python3 tools/verify/route_verdict.py "$OUT/$NAME.xml" "$OUT/$NAME-log.txt" "$OUT/$NAME.png")
+      ST="${V%%	*}"; NOTE="${V#*	}"
+      echo "FOREIGN_WINDOW_RETRY_RESULT $route $ST"
+      ;;
+  esac
   echo "VERDICT $route $ST $NOTE" | tee -a "$OUT/VERDICT.txt"
   if [ "$ST" != "ok" ]; then
     echo "$NAME  $ST — $NOTE" >> "$OUT/failed.txt"; fails=$((fails+1))

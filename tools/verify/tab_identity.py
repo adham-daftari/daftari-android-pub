@@ -110,6 +110,13 @@ def route_class_map(kotlin_path):
         cls = re.search(r'([A-Za-z0-9_]+)\.(?:make|new|makeById|makeByNumber|first)\(', window)
         if cls:
             out[key] = cls.group(1)
+    # ٢٦ ديسمبر ٢٠٢٦ — **مفاتيح `when (id)` المباشرة كانت مش مقروءة.** `Routes.kt` بيفتح
+    # شاشات بـ`"KhatmaLockFragment" -> com.daftari.app.quran.KhatmaFragment()`، والحارس
+    # ما كانش شايفها فحكم «مش مسجّلة» على لقطة `KhatmaLockFragment` وهي بتفتح
+    # `KhatmaFragment` المسجّل تاب ١ (r618k شارد ٠: TAB_IDENTITY_WRONG shown=المصحف).
+    for code in lines:
+        for m in re.finditer(r'"([A-Za-z0-9_]+)"\s*->\s*(?:com\.[A-Za-z0-9_.]*\.)?([A-Za-z0-9_]+)\(\s*\)', code):
+            out.setdefault(m.group(1), m.group(2))
     return out
 
 
@@ -201,10 +208,21 @@ def selftest():
     open(kot, 'w', encoding='utf-8').write(
         'fun tabForLegacy(f: Fragment): Int = when (f) {\n'
         '    is SabhaFragment -> 3\n'
+        '    is com.daftari.app.quran.KhatmaFragment -> 1\n'
         '    is com.daftari.app.library.LibraryFragment -> 4\n'
         '    is DhikrDuaRoster, is DhikrLovedOnes -> 2\n'
         '    else -> -1\n}\n')
     tabmap = load_map(kot)
+    # ٢٦ ديسمبر ٢٠٢٦ — خريطة المسارات: مفتاح `when (id)` مباشر (الحالة الحمرا في r618k).
+    routes = os.path.join(d, 'Routes.kt')
+    open(routes, 'w', encoding='utf-8').write(
+        'fun open(id: String): Fragment? = when (id) {\n'
+        '    "KhatmaLockFragment" -> com.daftari.app.quran.KhatmaFragment()\n'
+        '    else -> null\n}\n')
+    rmap = route_class_map(routes)
+    if rmap.get('KhatmaLockFragment') != 'KhatmaFragment':
+        print('TAB_IDENTITY_SELFTEST FAIL: route_class_map مش شايف مفتاح when(id) المباشر: %s' % rmap)
+        return 1
     cases = [
         ('SabhaFragment', 'السبحة', True),      # مسجّلة ٣ والمنوّر السبحة = صح
         ('LibraryFragment', 'السبحة', False),   # مسجّلة ٤ والمنوّر السبحة = العيب اللي شفناه
@@ -215,11 +233,14 @@ def selftest():
         # لازم تتقرا صح (تاب السبحة نضيف) وبرضه تمسك التاب الغلط.
         ('SabhaFragment-x=1', 'السبحة', True),
         ('SabhaFragment-x=1', 'الرئيسية', False),
+        # ٢٦ ديسمبر ٢٠٢٦ — مفتاح `when (id)` مباشر في `Routes.kt`: `"KhatmaLockFragment" ->
+        # com.daftari.app.quran.KhatmaFragment()`. لازم يتقرا، وإلا الحارس يحكم «مش مسجّلة».
+        ('KhatmaLockFragment', 'المصحف', True),
     ]
     ok = True
     for name, selected, expect_clean in cases:
         open(os.path.join(d, name + '.xml'), 'w', encoding='utf-8').write(_tree(selected))
-        r = check_file(os.path.join(d, name + '.xml'), tabmap)
+        r = check_file(os.path.join(d, name + '.xml'), tabmap, rmap)
         _n, exp, actual = r
         clean = (actual in exp) if exp is not None else (actual is None)
         if clean != expect_clean:
