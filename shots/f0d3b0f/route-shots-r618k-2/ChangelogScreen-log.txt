@@ -1,0 +1,20 @@
+12-25 23:53:42.619  2874  2896 E LIBRARY_BOOT: build_ms=4368 books=57 records=138983 chars=156694989
+12-25 23:53:52.296  2964  2987 E LIBRARY_BOOT: prebuilt_ms=105 books=57 records=138983
+12-25 23:54:06.291  3055  3076 E LIBRARY_BOOT: prebuilt_ms=63 books=57 records=138983
+12-25 23:54:07.174  3055  3055 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+12-25 23:54:20.207  3144  3165 E LIBRARY_BOOT: prebuilt_ms=73 books=57 records=138983
+12-25 23:54:34.204  3230  3253 E LIBRARY_BOOT: prebuilt_ms=66 books=57 records=138983
+12-25 23:54:48.115  3317  3340 E LIBRARY_BOOT: prebuilt_ms=29 books=57 records=138983
+12-25 23:54:48.491  3317  3357 E LIBRARY_BOOT: prebuilt_ms=26 books=57 records=138983
+12-25 23:55:02.180  3407  3429 E LIBRARY_BOOT: prebuilt_ms=87 books=57 records=138983
+12-25 23:55:02.366  3407  3446 E LIBRARY_BOOT: prebuilt_ms=15 books=57 records=138983
+12-25 23:55:16.165  3495  3516 E LIBRARY_BOOT: prebuilt_ms=37 books=57 records=138983
+12-25 23:55:30.346  3585  3608 E LIBRARY_BOOT: prebuilt_ms=18 books=57 records=138983
+12-25 23:55:44.447  3673  3695 E LIBRARY_BOOT: prebuilt_ms=110 books=57 records=138983
+12-25 23:55:58.230  3763  3787 E LIBRARY_BOOT: prebuilt_ms=129 books=57 records=138983
+12-25 23:56:12.060  3852  3873 E LIBRARY_BOOT: prebuilt_ms=88 books=57 records=138983
+12-25 23:56:25.755  3940  3962 E LIBRARY_BOOT: prebuilt_ms=34 books=57 records=138983
+12-25 23:56:39.641  4027  4050 E LIBRARY_BOOT: prebuilt_ms=84 books=57 records=138983
+12-25 23:56:53.663  4116  4137 E LIBRARY_BOOT: prebuilt_ms=124 books=57 records=138983
+12-25 23:57:07.892  4210  4233 E LIBRARY_BOOT: prebuilt_ms=190 books=57 records=138983
+12-25 23:57:21.918  4301  4323 E LIBRARY_BOOT: prebuilt_ms=164 books=57 records=138983

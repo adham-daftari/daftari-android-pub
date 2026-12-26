@@ -1,0 +1,5 @@
+12-25 23:53:42.619  2874  2896 E LIBRARY_BOOT: build_ms=4368 books=57 records=138983 chars=156694989
+12-25 23:53:52.296  2964  2987 E LIBRARY_BOOT: prebuilt_ms=105 books=57 records=138983
+12-25 23:54:06.291  3055  3076 E LIBRARY_BOOT: prebuilt_ms=63 books=57 records=138983
+12-25 23:54:07.174  3055  3055 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+12-25 23:54:20.207  3144  3165 E LIBRARY_BOOT: prebuilt_ms=73 books=57 records=138983
