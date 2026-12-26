@@ -94,7 +94,8 @@ class Hadith2Screen : Fragment() {
             val all = Hadith2.records(ctx, bookId)
             // ٢٠ ديسمبر ٢٠٢٦: ملف الكتاب الناقص بيقول إنه ناقص — مش «٠ حديث معروض».
             if (Hadith2.missing(bookId)) {
-                col.addView(Ui.mutedOnDark(ctx, "تعذّر قراءة ملف أحاديث الكتاب ده من النسخة. ده نقص في النسخة نفسها مش في استخدامك — جرّب تقفل التطبيق وتفتحه تاني."))
+                // ٢٦ ديسمبر ٢٠٢٦ — نص معتمد: يقول الحقيقة عن النسخة، ومش يوعد بإصلاح مش موجود.
+                col.addView(Ui.mutedOnDark(ctx, "الحديث مش في النسخة الأساسية — المحتوى الكامل بينزل في تحديث بعد كده."))
                 return
             }
             col.addView(Ui.mutedOnDark(ctx, "الأحاديث المعروضة " + com.daftari.app.ArCount.count(all.size.toLong(), "حديث واحد", "حديثان", "أحاديث", "حديثًا", false) + "، " + numbering(all, prefs)))
@@ -118,7 +119,7 @@ class Hadith2Screen : Fragment() {
             val recs = Hadith2.records(ctx, bookId).filter { it.kitab.trim() == k.trim() }
             // العنوان فوق بيقول «الكتاب: k» — فالمستخدم في مستوى الكتاب مش الباب.
             if (Hadith2.missing(bookId)) {
-                col.addView(Ui.mutedOnDark(ctx, "تعذّر قراءة ملف أحاديث الكتاب ده من النسخة — ده نقص في النسخة مش في استخدامك."))
+                col.addView(Ui.mutedOnDark(ctx, "الحديث مش في النسخة الأساسية — المحتوى الكامل بينزل في تحديث بعد كده."))
             } else if (recs.isEmpty()) col.addView(Ui.mutedOnDark(ctx, "الكتاب مقروء ومفيش فيه أحاديث في الباب ده."))
             for (r in recs) col.addView(recordCard(r, prefs))
         }

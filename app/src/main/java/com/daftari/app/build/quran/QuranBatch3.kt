@@ -254,7 +254,10 @@ class Quran37 : Fragment() {
         val st = Q.store(c, "q37"); val all = st.list()
         val sourced = all.count { it.optString("source").isNotBlank() }
         val s = Q.section(c, col, "تمارين النحو", "على نصوص القرآن", "◉")
-        Q.kv(c, s, "عدد التمارين", com.daftari.app.U.digits(all.size.toString()), bold = true)
+        // ٢٦ ديسمبر ٢٠٢٦ — «عدد التمارين: 0» رقم بيقول للمستخدم إن التطبيق بايظ.
+        Q.kv(c, s, "عدد التمارين",
+            if (all.isEmpty()) "مش متاح في النسخة دي"
+            else com.daftari.app.U.digits(all.size.toString()), bold = true)
         Q.kv(c, s, "بمصدر موثّق", sourced.toString(), bold = true, color = B4.ok(c))
         Q.kv(c, s, "محتاج مصدر", (all.size - sourced).toString(), bold = true, color = B4.bad(c))
         Q.note(c, s, "مفيش إعراب مكتوب من عندنا ولا تحليل آلي للآيات. كل تمرين بيتكتب بنصّه (الآية/الجزء + السؤال + الجواب + المصدر). التمارين بلا مصدر مش بتدخل التدريب.")

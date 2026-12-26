@@ -91,7 +91,14 @@ class AdhkarSectionFragment : Fragment() {
                 setPadding(24, 48, 24, 24)
                 setTextColor(c.resources.getColor(com.daftari.app.R.color.muted, null))
             }
-            (b.root as? android.view.ViewGroup)?.addView(tv)
+            // ٢٦ ديسمبر ٢٠٢٦ — الرسالة كانت بتتضاف **بلا LayoutParams**، فالـLinearLayout
+            // بيديها wrap_content وعرضها بقدر النص، ولو القايمة اتشالت بالوزن تفضل مساحة
+            // فاضية تحتها. الشاشة كانت بتتصوّر «فاضية» والرسالة موجودة. القاعدة:
+            // رسالة بلا مساحة = زي رسالة مش موجودة. بتاخد عرض الأب كامل ووزن المساحة الباقية.
+            val lp = android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+            (b.root as? android.view.ViewGroup)?.addView(tv, lp)
+            tv.bringToFront()
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
     }
 

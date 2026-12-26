@@ -340,7 +340,10 @@ class Quran482 : Fragment() {
         val c = requireContext(); col.removeAllViews()
         if (note.isNotBlank()) bannerQ(c, col, note, B4.ok(c))
         val files = Qa482.files(c)
-        val line = "ملفات: " + files.size + " · علامات: " + Qa482.marks(c).size + (if (playing.isNotBlank()) " · بيشغّل: " + playing else "")
+        // ٢٦ ديسمبر ٢٠٢٦ — «ملفات: 0 · علامات: 0» أصفار بلا رسالة.
+        val marksN = Qa482.marks(c).size
+        val line = if (files.isEmpty() && marksN == 0) "مش متاح في النسخة دي"
+                   else "ملفات: " + files.size + " · علامات: " + marksN + (if (playing.isNotBlank()) " · بيشغّل: " + playing else "")
         bannerQ(c, col, line, B4.accentInk(c))
 
         val s = Q.section(c, col, "الملف الصوتي", "من ملفاتك — مش من الشبكة", "♪")

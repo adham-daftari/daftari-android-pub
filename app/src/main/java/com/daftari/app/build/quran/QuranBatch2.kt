@@ -28,7 +28,10 @@ class Quran06 : Fragment() {
         val st = Q.store(c, "q06"); val all = st.list()
         val sourced = all.count { it.optString("source").isNotBlank() }
 
-        val s = Q.section(c, col, "المصطلحات", com.daftari.app.U.digits(all.size.toString()) + " مصطلح", "▦")
+        // ٢٦ ديسمبر ٢٠٢٦ — **صفر عريان = رسالة مطوّر.** الشاشة كانت بتقول «0 مصطلح».
+        val s = Q.section(c, col, "المصطلحات",
+            if (all.isEmpty()) "مش متاح في النسخة دي"
+            else com.daftari.app.U.digits(all.size.toString()) + " مصطلح", "▦")
         Q.kv(c, s, "بمصدر موثّق", com.daftari.app.U.digits(sourced.toString()), bold = true, color = B4.ok(c))
         Q.kv(c, s, "محتاج مصدر", com.daftari.app.U.digits((all.size - sourced).toString()), bold = true, color = B4.bad(c))
         Q.kv(c, s, "نسبة التوثيق", if (all.isEmpty()) "—" else Q.pct(c, sourced * 100.0 / all.size), bold = true)

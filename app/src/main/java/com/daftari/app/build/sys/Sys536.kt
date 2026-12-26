@@ -49,7 +49,9 @@ class Sys536 : Fragment() {
         for (p in PrayerEngine.FIVE) anchors.add(p)
 
         val s = S.section(c, col, "مرساة العادات", "عادة مربوطة بوقت", "◈")
-        S.kv(c, s, "عاداتك", S2.n(habits.size), bold = true)
+        // ٢٦ ديسمبر ٢٠٢٦ — «عاداتك: لا شيء» فراغ بلا سبب.
+        S.kv(c, s, "عاداتك",
+            if (habits.isEmpty()) "مش متاح في النسخة دي" else S2.n(habits.size), bold = true)
         S.note(c, s, "الميعاد محسوب من مواقيت جهازك. لو المواقيت مش متظبطة، الميعاد بيبان «غير معروف» بدل رقم مخترع.")
 
         for (o in habits) {
