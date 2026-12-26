@@ -89,7 +89,14 @@ class LibraryFragment : Fragment() {
             root.addView(card)
         }
         val b = book
-        if (b == null) { root.addView(txt("تعذّر تحميل المكتبة.", 13f, R.color.muted)); return sv }
+        if (b == null) {
+            // ٢٦ ديسمبر ٢٠٢٦ — **«تعذّر تحميل المكتبة» رسالة خطأ على باب شغال.**
+            // التصنيفات فوق شغالة (٢٥ تصنيفًا · ٥٧ كتابًا)، والكتاب الوحيد اللي بيتحمّل
+            // هنا هو متن الأربعين النووية. غيابه مش عطل في المكتبة، فهو مش رسالة خطأ.
+            // القاعدة: الباب يفضل يبان، واللي مش موجود يقول «هينزل»، مش «تعذّر».
+            root.addView(txt("تصنيفات المكتبة فوق شغالة. نصوص الكتب اللي مش في النسخة دي هتنزل في تحديث بعد كده.", 13f, R.color.muted))
+            return sv
+        }
         val head = LibraryAttribution.card(requireContext(), booksCount = 0, openTitle = b.title, openAuthor = b.author, openSource = b.source)
         headTitle = (head as? android.view.ViewGroup)?.getChildAt(0) as? android.widget.TextView
         root.addView(head)

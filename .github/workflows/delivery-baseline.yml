@@ -72,7 +72,18 @@ jobs:
           set -euo pipefail
           A=app/src/main/assets
           echo "ASSETS_MB_BEFORE=$(du -sm $A | cut -f1)"
-          for d in library/books ship_1080 tafsir3 sounds hadith books tafsir reference covers/source; do
+          # ٢٦ ديسمبر ٢٠٢٦ — **`library/books` بقى جوّه الحزمة.** المكتبة كانت باب على
+          # أوضة فاضية: الكتب (٧١٫٣٢ ميجا مضغوطة · ٦٣ ملف) كانت بره، والفهرس جوّه،
+          # فالمستخدم بيدوس المكتبة يلاقي «تعذّر تحميل المكتبة».
+          # بنشيل **٥ أعمال كبيرة متعددة الأجزاء كاملة** (مش أجزاء ناقصة):
+          # فتح الباري ٤ · المغني ٢ · البداية والنهاية ٢ · تاريخ الطبري ١ · المجموع ٢
+          # = ١١ ملف · ٣٢٫٠٤ ميجا. الباقي ٥٢ كتاب بنصّهم.
+          for b in 1673_fath-al-bari 6910_mughni 23708_bidaya-wa-nihaya 0310_tarikh-tabari 2186_majmu-sharh-muhadhdhab; do
+            n=$(ls "$A/library/books/$b".*.jsonl 2>/dev/null | wc -l)
+            rm -f "$A/library/books/$b".*.jsonl
+            echo "DEFER_BOOK $b parts=$n"
+          done
+          for d in ship_1080 tafsir3 sounds hadith books tafsir reference covers/source; do
             if [ -e "$A/$d" ]; then echo "STRIP $d $(du -sm "$A/$d" | cut -f1) MB"; rm -rf "$A/$d"; else echo "STRIP $d ABSENT"; fi
           done
           echo "ASSETS_MB_AFTER=$(du -sm $A | cut -f1)"
@@ -175,7 +186,7 @@ jobs:
           count 'assets/qpc/'                    'qpc'
           count 'assets/hadith/'                 'hadith_MUST_BE_ZERO'
           count 'assets/tafsir3/'                'tafsir3_MUST_BE_ZERO'
-          count 'assets/library/books/'          'library_books_MUST_BE_ZERO'
+          count 'assets/library/books/'          'library_books_MUST_BE_AT_LEAST_50'
           count 'assets/ship_1080/'              'ship1080_MUST_BE_ZERO'
           count 'assets/sounds/'                 'sounds_MUST_BE_ZERO'
           echo "--- الحجم المضغوط لكل أصل (مش المداخل بس) ---"
@@ -185,6 +196,11 @@ jobs:
           echo "LIB_ENTRIES=$(grep -c '^lib/' /tmp/entries.txt || true)"
           echo "LIB_ABIS=$(grep '^lib/' /tmp/entries.txt | cut -d/ -f2 | sort -u | tr '\n' ' ')"
           # الحارس: المصحف لازم يكون جوّه، والمحتوى الثقيل لازم يكون بره.
+          # ٢٦ ديسمبر ٢٠٢٦ — المكتبة لازم يكون فيها كتب فعلية، مش فهرس على أوضة فاضية.
+          BOOKS=$(grep -c '^assets/library/books/' /tmp/entries.txt || true)
+          echo "BOOKS_IN_APK=${BOOKS:-0}"
+          [ "${BOOKS:-0}" -ge 50 ] || { echo "BOOKS_GATE=FAIL عدد الكتب ${BOOKS:-0} < 50"; exit 1; }
+          echo "BOOKS_GATE=PASS"
           for must in 'assets/quran.db' 'assets/quran-library/' 'assets/riwayat/mushaf/' 'assets/adhan/'; do
             n=$(grep -c "^$must" /tmp/entries.txt || true)
             [ "${n:-0}" -gt 0 ] || { echo "CONTENT_GATE=FAIL ناقص $must"; exit 1; }
