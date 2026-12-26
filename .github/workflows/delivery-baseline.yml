@@ -91,6 +91,14 @@ jobs:
         with:
           gradle-version: '7.6.4'
 
+      # ٢٦ ديسمبر ٢٠٢٦ — **نفس خطوة نسخة التسليم** (`build-release-apk.yml:117`).
+      # من غيرها الأغلفة دخلت ١٠٫٣٦ ميجا بدل ١٫٧٤ — مقيس في `51929035788`.
+      - name: Shrink images
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --disable-pip-version-check pillow
+          python3 .github/scripts/shrink_images.py
+
       - name: Apply placement delta + asset bridge
         run: |
           python3 .github/scripts/apply_placement_delta.py || echo "PLACEMENT_DELTA_SKIPPED"
@@ -122,6 +130,10 @@ jobs:
           # بدل ما يعدّي في صمت (الرن 51912883344 لسه بيورّي إنه بيحمرّ على بناء حقيقي).
           # «مش مقيس» ≠ «سليم» — والسطر بيتطبع في اللوج وبيتبعت لـMain.
           DAFTARI_PROBE_NO_CONTENT: '1'
+          # ٢٦ ديسمبر ٢٠٢٦ — نفس قيمة نسخة التسليم (`build-release-apk.yml:182`).
+          # `build.gradle` بيرجّع `arm64-v8a,x86_64` لما المتغيّر غايب، والفرق مقيس:
+          # `lib` طلع ٢٧٫٣٣ ميجا بـ٨ مداخل بدل ١٣٫٢٤ بـ٤.
+          DAFTARI_ABIS: arm64-v8a
           DAFTARI_STORE_FILE: ${{ runner.temp }}/ks/daftari.jks
           DAFTARI_STORE_PASSWORD: ${{ secrets.DAFTARI27_STORE_PASSWORD }}
           DAFTARI_KEY_PASSWORD: ${{ secrets.DAFTARI27_KEY_PASSWORD }}
@@ -198,7 +210,12 @@ jobs:
           #   SHA-1   9a:4f:2b:58:18:60:fb:ba:00:1c:00:78:b6:c5:1e:fd:78:fc:49:80
           #   SHA-256 d6:47:81:3e:38:21:16:e0:f4:01:af:3e:eb:eb:e7:d3:df:3c:d3:02:23:78:e9:fe:31:5b:c8:96:13:b2:13:fd
           # والقديم `f818da84…` لازم يفضل مرفوض: ملف متوقَّع بمفتاح قديم بيترفض على التليفون.
-          if grep -qiE '9a:4f:2b:58:18:60:fb:ba:00:1c:00:78:b6:c5:1e:fd:78:fc:49:80|d6:47:81:3e:38:21:16:e0:f4:01:af:3e:eb:eb:e7:d3:df:3c:d3:02:23:78:e9:fe:31:5b:c8:96:13:b2:13:fd' /tmp/certs.txt; then
+          # ٢٦ ديسمبر ٢٠٢٦ — **`apksigner` بيطبع البصمة بلا نقطتين** (`9a4f2b58…`)،
+          # والنمط القديم كان بيدوّر على `9a:4f:2b:…` فما طابقش أبدًا — رن `51929035788`
+          # وقف على مفتاح سليم ١٠٠٪ (`SIGNER_OK=0` والـAPK متوقّع بـ`d647813e…`).
+          # القاعدة: البوابة تشيل النقطتين من الاتنين قبل المقارنة.
+          DIGESTS=$(tr -d ':' < /tmp/certs.txt | tr 'A-F' 'a-f')
+          if echo "$DIGESTS" | grep -qE '9a4f2b581860fbba001c0078b6c51efd78fc4980|d647813e382116e0f401af3eebebe7d3df3cd3022378e9fe315bc89613b213fd'; then
             echo "SIGNER_OK=1"
           else
             echo "SIGNER_OK=0"; echo "SIGNER_CERTS_BEGIN"; cat /tmp/certs.txt; echo "SIGNER_CERTS_END"; exit 1
