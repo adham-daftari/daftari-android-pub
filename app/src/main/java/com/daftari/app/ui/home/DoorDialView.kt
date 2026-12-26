@@ -39,6 +39,35 @@ class DoorDialView @JvmOverloads constructor(
     /** باب واحد على الدايرة. */
     data class Node(val id: String, val label: String, val target: String)
 
+    /**
+     * ٢٦ ديسمبر ٢٠٢٦ — **أسماء العرض المختصرة على الدايرة.** الأسماء الكاملة تفضل في
+     * `placement.json` زي ما هي؛ دي للعرض بس، مكتوبة بالقصد عشان تلمّ من غير قصّ آلي.
+     * الترتيب هنا هو ترتيب الدايرة، والمفتاح هو `id` الباب.
+     */
+    private val SHORT = mapOf(
+        "quran" to "القرآن",
+        "dhikr" to "الأذكار",
+        "library" to "المكتبات",
+        "tajweed" to "التجويد",
+        "fatwa" to "الفتاوى",
+        "knowledge" to "العلم",
+        "seasons" to "المواسم",
+        "alarm" to "المنبه",
+        "money" to "المال",
+        "family" to "الأسرة",
+        "life" to "حياتي",
+        "system" to "النظام",
+        "settings" to "الإعدادات",
+        "usul-fiqh" to "الأصول",
+        "adhkar-raaqiq" to "الرقائق",
+        "tarajim" to "التراجم",
+        "tafsir" to "التفسير",
+        "tarikh" to "التاريخ",
+        "fiqh" to "الفقه",
+        "hadith" to "الحديث",
+        "worship" to "العبادة"
+    )
+
     var nodes: List<Node> = emptyList()
         set(v) { field = v; slotAngle = if (v.isEmpty()) 360f else 360f / v.size; invalidate() }
     var onPick: ((Node) -> Unit)? = null
@@ -220,7 +249,7 @@ class DoorDialView @JvmOverloads constructor(
         try {
             nodes = Placement.doors(context)
                 .filter { it.id != "home" }
-                .map { Node(it.id, it.label, it.target) }
+                .map { Node(it.id, SHORT[it.id] ?: it.label, it.target) }
         } catch (e: Throwable) {
             nodes = emptyList()
             com.daftari.app.CrashGuard.log(e)
