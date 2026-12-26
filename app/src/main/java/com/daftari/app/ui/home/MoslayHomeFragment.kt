@@ -174,7 +174,7 @@ class MoslayHomeFragment : HomeFragment() {
             // `PrayerEngine.fmt()`، فاللقطة nav12 طلعت الفجر 05:17 في القرص و05:16 في الشريط.
             // الرقم واحد لأي شاشة بتعرض نفس الصلاة: نفس الدالة.
             val discTime = try { PrayerEngine.fmt(prefs, t.first, t.second) } catch (e: Throwable) { hhmm(t.second, prefs) }
-            doorDial?.setCenter(t.first, discTime, remain)
+            doorDial?.setCenter(t.first, discTime, remainOnDisc(left))
             if (plate != null && now - lastPlate > 30_000L) {
                 lastPlate = now
                 plate.setData(plateTimes(prefs, today), hourNow(prefs))
@@ -228,7 +228,8 @@ class MoslayHomeFragment : HomeFragment() {
                 // `tick` القرص هيطلع فاضي في الصورة — والقرص هو اللي بيتم الحكم عليه.
                 next?.let { n ->
                     val dt = try { PrayerEngine.fmt(prefs, n.first, n.second) } catch (e: Throwable) { hhmm(n.second, prefs) }
-                    doorDial?.setCenter(n.first, dt, remainText(n.second.time - System.currentTimeMillis()))
+                    val leftMs = n.second.time - System.currentTimeMillis()
+                    doorDial?.setCenter(n.first, dt, remainOnDisc(leftMs))
                 }
             } catch (e: Throwable) { CrashGuard.log(e) }
             // الأقسام اللي كانت في الرئيسية القديمة ورجعت ٢٠٢٦-١٢-١٢ (docs/vanished-features.md §٦)
@@ -1414,6 +1415,21 @@ class MoslayHomeFragment : HomeFragment() {
 
     private fun open(f: Fragment) {
         try { (activity as? MainActivity)?.openUnit(f) } catch (e: Throwable) { CrashGuard.log(e) }
+    }
+
+    /**
+     * ٢٦ ديسمبر ٢٠٢٦ — **عدّ تنازلي بالثواني على القرص** (المرجع: «باقي ٣٥ ثانية»).
+     * تحت الساعة: «باقي X د Y ث». فوق الساعة: «باقي X س Y د» (الثواني في الساعات
+     * بتتحرك أسرع من قدرة العين، ومش بتضيف قرار).
+     */
+    private fun remainOnDisc(left: Long): String {
+        if (left <= 0) return "الآن"
+        val totalSec = left / 1000L
+        val h = totalSec / 3600L
+        val m = (totalSec % 3600L) / 60L
+        val sec = totalSec % 60L
+        return if (h > 0) "باقي " + U.digits(h.toString()) + " س " + U.digits(m.toString()) + " د"
+        else "باقي " + U.digits(m.toString()) + " د " + U.digits(sec.toString()) + " ث"
     }
 
     /** «باقي الصلاة» — نص واحد للكارت وللقرص، عشان ما يختلفوش. */
