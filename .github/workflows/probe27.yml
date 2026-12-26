@@ -69,9 +69,18 @@ jobs:
           echo "--- badging ---"
           "$AAPT" dump badging "$APK" | head -8
           echo "--- signature ---"
-          "$APKSIGNER" verify --print-certs "$APK" | grep -iE 'Signer #1 certificate (DN|SHA-1|SHA-256)|Verified using' | head -8
+          "$APKSIGNER" verify --print-certs "$APK" > /tmp/certs.txt 2>&1 || true
+          head -12 /tmp/certs.txt
+          CERT=$(grep -i 'SHA-1 digest' /tmp/certs.txt | head -1 || true)
+          echo "PROBE27_CERT=$CERT"
+          case "$CERT" in
+            *9a4f2b581860fbba001c0078b6c51efd78fc4980*) echo "PROBE27_CERT_GATE=PASS" ;;
+            *) echo "PROBE27_CERT_GATE=FAIL"; exit 1 ;;
+          esac
           echo "--- must be empty ---"
           python3 -c "import sys,zipfile;z=zipfile.ZipFile(sys.argv[1]);n=z.namelist();print('PROBE27_LIB_ENTRIES=%d'%len([x for x in n if x.startswith('lib/')]));print('PROBE27_ASSET_ENTRIES=%d'%len([x for x in n if x.startswith('assets/')]));print('PROBE27_DEX='+','.join(x for x in n if x.endswith('.dex')));print('PROBE27_ENTRIES=%d'%len(n))" "$APK"
+          python3 -c "import sys,zipfile;z=zipfile.ZipFile(sys.argv[1]);n=z.namelist();sys.exit(0 if not [x for x in n if x.startswith('lib/') or x.startswith('assets/')] else 1)" "$APK" || { echo "PROBE27_EMPTY_GATE=FAIL"; exit 1; }
+          echo "PROBE27_EMPTY_GATE=PASS"
 
       - uses: actions/upload-artifact@v4
         if: always()
