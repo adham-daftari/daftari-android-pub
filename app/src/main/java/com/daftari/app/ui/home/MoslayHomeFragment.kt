@@ -375,19 +375,35 @@ class MoslayHomeFragment : HomeFragment() {
             gravity = Gravity.CENTER
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
+        // ٢٦ ديسمبر ٢٠٢٦ — **الشريط بقى كحلي، فأحباره بقت من السطح.** الأحبار القديمة
+        // (`cardAccent`/`cardMuted`/`cardInk`) كانت للكريمي؛ على الكحلي كانت هتبقى غير مقروءة.
+        val ink = if (isNext) ScopedPalette.NAVY else ScopedPalette.CREAM
         col.addView(TextView(ctx).apply {
             text = name
             textSize = 10f
             gravity = Gravity.CENTER
-            // تدقيق التباين: #8A6C34 كان 4.10 على الكريمي بمقاس 10sp — أصغر نص وأقل تباين
-            setTextColor(if (isNext) HomePalette.cardAccent else HomePalette.cardMuted)
+            setTextColor(ink)
             if (isNext) setTypeface(typeface, android.graphics.Typeface.BOLD)
+        })
+        // أيقونة الشمس/القمر (المرجع): الفجر سحابة+قمر · الشروق شمس · الظهر/العصر شمس ·
+        // المغرب سحابة+شمس · العشاء قمر.
+        val icon = when (name) {
+            "الفجر" -> R.drawable.ic_pray_cloud_moon
+            "المغرب" -> R.drawable.ic_pray_cloud_sun
+            "العشاء" -> R.drawable.ic_pray_moon
+            else -> R.drawable.ic_pray_sun
+        }
+        col.addView(ImageView(ctx).apply {
+            setImageResource(icon)
+            contentDescription = null
+            setColorFilter(ink)
+            layoutParams = LinearLayout.LayoutParams(dp(13), dp(13)).apply { topMargin = dp(1) }
         })
         col.addView(TextView(ctx).apply {
             text = if (at != null) hhmm(at, prefs) else "—"
             textSize = 13f
             gravity = Gravity.CENTER
-            setTextColor(HomePalette.cardInk)
+            setTextColor(ink)
             if (isNext) setTypeface(typeface, android.graphics.Typeface.BOLD)
             setPadding(0, dp(2), 0, 0)
         })
