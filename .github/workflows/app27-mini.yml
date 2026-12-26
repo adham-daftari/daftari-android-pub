@@ -75,7 +75,20 @@ jobs:
           echo "ASSETS_MB_AFTER=$AFTER"
           echo "ASSETS_LEFT=$(find app/src/main/assets -type f | wc -l) ملف"
 
-      # ٢٦ ديسمبر ٢٠٢٦ — **بعد الجسر، مش قبله.** القياس على أول بناء (٤٥٬٧٣٣٬٨١١ بايت = ٤٣ ميجا)
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '7.6.4'
+
+      - name: Apply placement delta + asset bridge
+        run: |
+          python3 .github/scripts/apply_placement_delta.py || echo "PLACEMENT_DELTA_SKIPPED"
+          python3 .github/scripts/apply_asset_bridge.py || echo "ASSET_BRIDGE_SKIPPED"
+      # ٢٦ ديسمبر ٢٠٢٦ — **بعد الجسر، فعلاً.** القياس على أول بناء (٤٥٬٧٣٣٬٨١١ بايت = ٤٣ ميجا)
       # قال إن `covers` و`adhan` بيرجعوا بعد خطوة «Strip» الأولى، لأن `apply_asset_bridge.py`
       # بينسخ `tools/content-pending/assets/` فوق. فالشيل الحقيقي لازم يكون بعد الجسر.
       # الأرقام من الحزمة نفسها (بايت مضغوط لكل مجلد): covers ١٠٫٣٦ ميجا · adhan ٤٫٢٢ ·
@@ -94,19 +107,6 @@ jobs:
           echo "MINI_ASSETS_FILES=$(find app/src/main/assets -type f | wc -l)"
           echo "MINI_QURAN_DB=$([ -f app/src/main/assets/quran.db ] && echo PRESENT || echo MISSING)"
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '11'
-
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '7.6.4'
-
-      - name: Apply placement delta + asset bridge
-        run: |
-          python3 .github/scripts/apply_placement_delta.py || echo "PLACEMENT_DELTA_SKIPPED"
-          python3 .github/scripts/apply_asset_bridge.py || echo "ASSET_BRIDGE_SKIPPED"
 
       - name: Decode keystore
         env:
@@ -156,7 +156,9 @@ jobs:
           "$ZIPALIGN" -c -p -v 4 "$APK" > /tmp/zipalign.txt 2>&1
           RC=$?
           tail -5 /tmp/zipalign.txt
-          grep -c 'lib/' /tmp/zipalign.txt | sed 's/^/ZIPALIGN_LIB_LINES=/'
+          # ٢٦ ديسمبر ٢٠٢٦ — `grep -c` بترجع ١ لما تلقى صفر، و`bash -e` بيوقف السكربت
+          # عندها: رن 51913188598 مات هنا قبل البوابة أصلًا. `|| true` بتخلّي الصفر رقم مش ختم.
+          grep -c 'lib/' /tmp/zipalign.txt | sed 's/^/ZIPALIGN_LIB_LINES=/' || true
           if [ $RC -ne 0 ]; then echo "ZIPALIGN_GATE=FAIL"; exit 1; fi
           echo "ZIPALIGN_GATE=PASS"
           echo "--- مكتبات أصلية في الحزمة (لازم صفر) ---"
