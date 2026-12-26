@@ -98,7 +98,7 @@ object Depth {
     val WARM_SHADE: Int = ColorUtils.blendARGB(DesignTokens.GOLD, DesignTokens.BG, 0.35f)
 
     /** أسفل الكارت: الكريمي مغمَّق ٢٦٪ ناحية [WARM_SHADE]. */
-    val CARD_BOTTOM: Int = 0xFFF3EDE1.toInt()
+    val CARD_BOTTOM: Int = 0xFFF4EDDC.toInt()
 
     /** أعلى الكارت على صفحة **فاتحة**: شبه أبيض. */
     val CARD_LIGHT_TOP: Int = ColorUtils.blendARGB(DesignTokens.CREAM, Color.WHITE, 0.85f)
@@ -467,8 +467,9 @@ object Depth {
         light: Boolean = false,
         top: Int = if (light) CARD_LIGHT_TOP else CARD_TOP,
         bottom: Int = if (light) CARD_LIGHT_BOTTOM else CARD_BOTTOM,
-        strokeColor: Int = if (light) cardStroke(90) else cardStroke(),
-        strokeDp: Float = DepthTokens.CARD_STROKE_DP,
+        // ٢٦ ديسمبر ٢٠٢٦ — درجة العمق المعتمدة: حد ذهبي #C9A227 عرض 2dp.
+        strokeColor: Int = 0xFFC9A227.toInt(),
+        strokeDp: Float = 2f,
         radiusDp: Float = DepthTokens.CARD_RADIUS_DP,
         shadow: Boolean = true,
         role: Role = Role.CARD,
@@ -646,6 +647,8 @@ object Depth {
                     // ٢٦ ديسمبر ٢٠٢٦ — **تلات طبقات ظل زي التصميم المعتمد:** قريب حاد
                     // (1px/2px)، متوسط (4px/10px)، وبعيد خفيف (14px/30px). التلاتة مع
                     // بعض هي اللي بتعمل «العمق الكبير» اللي المستخدم طلبه.
+                    // ٢٦ ديسمبر ٢٠٢٦ — الطبقة المعتمدة: 0 8dp 16dp بأسود غامق وواضح.
+                    softShadow(c, r, radius, dy = 8f * unit, blur = px(16f), weight = 150, steps = 12)
                     softShadow(c, r, radius, dy = 1f * unit, blur = px(2f), weight = 105, steps = 4)
                     softShadow(c, r, radius, dy = 4f * unit, blur = px(10f), weight = 82, steps = 9)
                     softShadow(c, r, radius, dy = 14f * unit, blur = px(30f), weight = 58, steps = 14)
@@ -694,15 +697,18 @@ object Depth {
             bevelPath.addRoundRect(r, radius, radius, Path.Direction.CW)
             c.save()
             c.clipPath(bevelPath)
-            bevelPaint.shader = LinearGradient(0f, r.top, 0f, r.top + bevel,
-                ColorUtils.setAlphaComponent(GOLD_HI, 150), Color.TRANSPARENT, Shader.TileMode.CLAMP)
-            c.drawRect(r.left, r.top, r.right, r.top + bevel, bevelPaint)
+            // ٢٦ ديسمبر ٢٠٢٦ — حافة ضوء فوق #FFFFFA 3dp (المعتمد).
+            val edge = dpf(ctx, 3f)
+            bevelPaint.shader = LinearGradient(0f, r.top, 0f, r.top + edge,
+                0xFFFFFEFA.toInt(), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+            c.drawRect(r.left, r.top, r.right, r.top + edge, bevelPaint)
             bevelPaint.shader = LinearGradient(r.left, 0f, r.left + bevel, 0f,
                 ColorUtils.setAlphaComponent(GOLD_HI, 105), Color.TRANSPARENT, Shader.TileMode.CLAMP)
             c.drawRect(r.left, r.top, r.left + bevel, r.bottom, bevelPaint)
-            bevelPaint.shader = LinearGradient(0f, r.bottom, 0f, r.bottom - bevel,
-                ColorUtils.setAlphaComponent(Color.BLACK, 92), Color.TRANSPARENT, Shader.TileMode.CLAMP)
-            c.drawRect(r.left, r.bottom - bevel, r.right, r.bottom, bevelPaint)
+            // حافة غامقة تحت #967C48 3dp (المعتمد).
+            bevelPaint.shader = LinearGradient(0f, r.bottom, 0f, r.bottom - edge,
+                0xFF967C48.toInt(), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+            c.drawRect(r.left, r.bottom - edge, r.right, r.bottom, bevelPaint)
             bevelPaint.shader = LinearGradient(r.right, 0f, r.right - bevel, 0f,
                 ColorUtils.setAlphaComponent(Color.BLACK, 76), Color.TRANSPARENT, Shader.TileMode.CLAMP)
             c.drawRect(r.right - bevel, r.top, r.right, r.bottom, bevelPaint)
