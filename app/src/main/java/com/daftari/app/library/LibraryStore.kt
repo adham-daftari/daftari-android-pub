@@ -189,20 +189,14 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
         var filesDone = 0
         for (b in books) {
             if (done.contains(b.file)) continue
-            var parsed: LibraryBook? = null
+            // ٢٦ ديسمبر ٢٠٢٦ — **كتابة سجل سجل بدل تجميع الكتاب كله في الرام.**
+            // قبل كده: `parseLines` تبني `LibraryBook.items` كامل ثم نكتب. الذروة = أكبر
+            // كتاب واحد بعد التحويل لكائنات (~٥٠–٧٠ ميجا لشرح النووي ١٢ ميجا).
+            // دلوقتي: كل سجل بيتكتب أول ما يتقري، والذروة ~سجل واحد.
+            var bookTitle = b.id
+            var bookAuthor = ""
+            var itemsN = 0
             var lineCount = 0
-            b.forEachLine { lines ->
-                parsed = LibraryJson.parseLines(b.id, lines.onEach { lineCount++ }, b.file)
-            }
-            val book = parsed ?: continue
-            filesDone++
-            linesTotal += lineCount
-            android.util.Log.e(
-                "INDEX_FILE",
-                "id=" + b.id + " file=" + b.file + " lines=" + lineCount +
-                    " items=" + book.items.size + " title=" + book.title
-            )
-            if (book.items.isEmpty()) continue
             // ٢٥ ديسمبر ٢٠٢٦ — **`SQLITE_BUSY` مش عيب تست، ده مسار مستخدم.**
             // `LibraryBoot.open()` كانت بتعمل `LibraryStore` جديد كل نداء، وكل
             // `SQLiteOpenHelper` بيفتح اتصاله. فشاشة بتفتح المكتبة وقت البناء (٦٫٥ ثانية
@@ -212,9 +206,11 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
             // (بتعالجه لو حصل من مسار تاني). **٣ محاولات بس، على `SQLITE_BUSY` بالكود ٥ بس.**
             beginWithBusyRetry(db)
             try {
-                for (it in book.items) {
+                b.forEachLine { lines ->
+                  val (t, a, n) = LibraryJson.streamLines(b.id, lines.onEach { lineCount++ }, b.file,
+                        onHeader = { ht, ha -> bookTitle = ht; bookAuthor = ha }) { it ->
                     val cv = ContentValues().apply {
-                        put("book_id", book.id); put("book_title", book.title); put("author", book.author)
+                        put("book_id", b.id); put("book_title", bookTitle); put("author", bookAuthor)
                         put("volume", it.volume); put("page", it.page); put("page_label", it.pageLabel)
                         put("hadith", it.hadithNumber); put("chapter", it.chapter)
                         put("record_no", it.recordNumber)
@@ -231,14 +227,25 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
                     val rowId = db.insertWithOnConflict(
                         "records", null, cv, SQLiteDatabase.CONFLICT_IGNORE
                     )
-                    if (rowId < 0L) continue
-                    db.execSQL(
-                        "INSERT INTO search(docid, body_norm) VALUES(?, ?)",
-                        arrayOf(rowId, SearchText.norm(it.text))
-                    )
-                    indexed++
-                    chars += it.text.length
+                    if (rowId >= 0L) {
+                        db.execSQL(
+                            "INSERT INTO search(docid, body_norm) VALUES(?, ?)",
+                            arrayOf(rowId, SearchText.norm(it.text))
+                        )
+                        indexed++
+                        chars += it.text.length
+                    }
+                  }
+                  bookTitle = t; bookAuthor = a; itemsN = n
                 }
+                filesDone++
+                linesTotal += lineCount
+                android.util.Log.e(
+                    "INDEX_FILE",
+                    "id=" + b.id + " file=" + b.file + " lines=" + lineCount +
+                        " items=" + itemsN + " title=" + bookTitle
+                )
+                if (itemsN == 0) { db.setTransactionSuccessful(); continue }
                 db.execSQL("INSERT OR IGNORE INTO meta(key,value) VALUES('done:'||?, '1')", arrayOf(b.file))
                 db.execSQL("INSERT OR IGNORE INTO meta(key,value) VALUES('bid:'||?, '1')", arrayOf(b.id))
                 seen = doneBookIds()

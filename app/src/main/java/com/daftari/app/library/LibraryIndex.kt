@@ -139,6 +139,45 @@ object LibraryJson {
     }
 
     /**
+     * ٢٦ ديسمبر ٢٠٢٦ — **بناء الفهرس بلا تجميع.**
+     * `parseLines` بتحط كل سجلات الكتاب في `ArrayList` قبل الكتابة، فالذروة = أكبر كتاب
+     * واحد بعد التحويل لكائنات. المقيس تقديرًا: شرح النووي (١٢٫١٥ ميجا) ⇒ **٥٠–٧٠ ميجا**
+     * في الرام. على جهاز بمذاكرة ضيقة الـLMK بيقتل التطبيق في نص البناء، و`already`
+     * تفضل `false` فكل إقلاع يعيد من الأول — «تقيل قوي وبيطلع لوحده».
+     * النسخة دي بتبلّغ كل سجل أول ما يتقري وترجّع (العنوان، المؤلف، العدد) بس.
+     * **نفس `itemOf` بالحرف**، فالناتج مطابق للسجلات والبحث.
+     */
+    fun streamLines(id: String, lines: Sequence<String>, file: String = id,
+                    onHeader: (String, String) -> Unit = { _, _ -> },
+                    onItem: (LibraryItem) -> Unit): Triple<String, String, Int> {
+        var title = id
+        var author = ""
+        var n = 0
+        var first = true
+        var lineIndex = 0
+        for (raw in lines) {
+            if (raw.isBlank()) continue
+            val o = JsonParser.parse(raw).asObj("سطر في $id")
+            if (first) {
+                first = false
+                lineIndex++
+                title = (o["book"] as? Json.Str)?.value ?: id
+                author = (o["author"] as? Json.Str)?.value ?: ""
+                // **الترويسة قبل أي سجل** — السجلات بتتكتب وفيها `book_title`، فلازم
+                // العنوان يكون معروف قبل أول إدخال. ده اللي بيخلي البحث يرجّع عنوان الكتاب.
+                onHeader(title, author)
+                continue
+            }
+            val item = itemOf(o, id, file, lineIndex, n + 1)
+            lineIndex++
+            if (item == null) continue
+            n++
+            onItem(item)
+        }
+        return Triple(title, author, n)
+    }
+
+    /**
      * ٢٠ ديسمبر ٢٠٢٦ — بند واحد من كائن JSON. نفس رسم الحقول في [parseLines] بالحرف،
      * مكان واحد للاتنين: القارئ التدريجي بيقرا سجل سجل، والفهرس بيقرا الكتاب كله.
      */
