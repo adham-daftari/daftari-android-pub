@@ -442,7 +442,8 @@ object Depth {
                 radius + lightW, radius + lightW, lit
             )
 
-            gold.shader = goldMetal(r.top, r.bottom)
+            // ٢٦ ديسمبر ٢٠٢٦ — تدرّج البرواز المعتمد (v16): #F6DE96 فوق → #80641E تحت.
+            gold.shader = LinearGradient(0f, r.top, 0f, r.bottom, 0xFFF6DE96.toInt(), 0xFF80641E.toInt(), Shader.TileMode.CLAMP)
             c.drawRoundRect(r, radius, radius, gold)
 
             dark.color = ColorUtils.setAlphaComponent(Color.BLACK, if (onLight) 130 else 100)
@@ -650,9 +651,10 @@ object Depth {
                     // بعض هي اللي بتعمل «العمق الكبير» اللي المستخدم طلبه.
                     // ٢٦ ديسمبر ٢٠٢٦ — **تلات طبقات ظل (المرجع v9):** ضيقة غامقة ٧٥٪،
                     // متوسطة ٥٥٪، واسعة خفيفة ٣٥٪. التلاتة مع بعض هي «الكارت الطاير».
-                    softShadow(c, r, radius, dy = 3.6f * unit, blur = px(6f), weight = 191, steps = 5)
-                    softShadow(c, r, radius, dy = 5.8f * unit, blur = px(18f), weight = 140, steps = 10)
-                    softShadow(c, r, radius, dy = 8.7f * unit, blur = px(38f), weight = 89, steps = 16)
+                    // ٢٦ ديسمبر ٢٠٢٦ — **ظلّين (المرجع v16):** blur ١٢px إزاحة +١٢px
+                    // شفافية ٦٥٪، و blur ٢٦px إزاحة +٢٠px شفافية ٤٠٪. px→dp ÷ ٢٫٧٥.
+                    softShadow(c, r, radius, dy = 4.36f * unit, blur = 4.36f * unit, weight = 166, steps = 6)
+                    softShadow(c, r, radius, dy = 7.27f * unit, blur = 9.45f * unit, weight = 102, steps = 12)
                     c.restoreToCount(save)
                 }
             }

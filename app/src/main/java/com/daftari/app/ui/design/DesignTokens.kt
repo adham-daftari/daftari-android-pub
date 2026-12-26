@@ -84,11 +84,11 @@ object DesignTokens {
  */
 object DepthTokens {
     /** بُعد الإطار عن حافة الشاشة. */
-    const val FRAME_INSET_DP = 6f
+    const val FRAME_INSET_DP = 3.3f
     /** سماكة خط الإطار. */
-    const val FRAME_STROKE_DP = 1f
+    const val FRAME_STROKE_DP = 2.5f
     /** زاوية الإطار. */
-    const val FRAME_RADIUS_DP = 14f
+    const val FRAME_RADIUS_DP = 12f
     /** زاوية الكارت. */
     const val CARD_RADIUS_DP = 18f
     /** حدّ الكارت. */
@@ -114,8 +114,8 @@ object DepthTokens {
     /** عرض الشطف (bevel) على الحرف: أعلى/شمال فاتح، أسفل/يمين غامق. */
     const val BEVEL_DP = 3f
     /** خطوط الإطار المحفور: فاتح من بره، دهبي في النص، غامق من جوّه. */
-    const val FRAME_LIGHT_DP = 1f
-    const val FRAME_DARK_DP = 1f
+    const val FRAME_LIGHT_DP = 0.73f
+    const val FRAME_DARK_DP = 0.73f
     /** قطر الشارة الدائرية. */
     const val BADGE_DP = 28f
     /** قطر النجمة الزخرفية تحت العنوان. */

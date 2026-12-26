@@ -62,7 +62,7 @@ class SphereBall(
         val cx = width / 2f
         val cy = height / 2f
 
-        val ringT = 6f * k
+        val ringT = 5f * k   // v16: الحلقة ٥px
         val gap = 3f * k
         val ballR = d / 2f - ringT - gap - 1f * k
 
@@ -90,8 +90,10 @@ class SphereBall(
 
         // (١) جسم الكورة — تدرّج دائري، الضوء أعلى-شمال
         p.style = Paint.Style.FILL
-        p.shader = RadialGradient(
-            cx - 0.36f * ballR, cy - 0.40f * ballR, ballR * 1.55f,
+        // v16: تدرّج من #3A64B0 عند أعلى-شمال لـ #070F22 تحت-يمين.
+        p.shader = LinearGradient(
+            cx - 0.70f * ballR, cy - 0.70f * ballR,
+            cx + 0.70f * ballR, cy + 0.70f * ballR,
             BALL_LIGHT, BALL_DARK, Shader.TileMode.CLAMP
         )
         canvas.drawCircle(cx, cy, ballR, p)
@@ -145,8 +147,8 @@ class SphereBall(
     }
 
     private companion object {
-        const val BALL_LIGHT = 0xFF4A78C0.toInt()
-        const val BALL_DARK = 0xFF0A1630.toInt()
+        const val BALL_LIGHT = 0xFF3A64B0.toInt()
+        const val BALL_DARK = 0xFF070F22.toInt()
         const val RING_TOP = 0xFFF2D98A.toInt()
         const val RING_BOTTOM = 0xFF8B6E22.toInt()
         const val CREAM_ICON = 0xFFFFF6E2.toInt()

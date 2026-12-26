@@ -351,7 +351,7 @@ class Adhkar2Screen : Fragment() {
                 openGroup(g.name)
             })
         }
-        if (rows.isNotEmpty()) listBox.addView(Sys.creamCardOfRows(ctx, rows))
+        if (rows.isNotEmpty()) listBox.addView(Sys.creamCardsOfRows(ctx, rows))
         if (shown == 0) listBox.addView(Sys.text(ctx, "لا يوجد باب بهذه الكلمة.", 13f, Sys.SUB, gravity = Gravity.CENTER).apply {
             setPadding(0, dp(16), 0, dp(16))
         })

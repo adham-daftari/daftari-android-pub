@@ -303,6 +303,24 @@ object Sys {
         return box
     }
 
+    /**
+     * ٢٦ ديسمبر ٢٠٢٦ — **كل باب كارت طاير لوحده** (المرجع v16): برواز ذهبي وحواف محفورة
+     * وظلّين، والمسافة بين الكروت ٣٠px ≈ ١١dp. الكارت الواحد بصفوف بخطوط فاصلة كان
+     * شكل قديم؛ التصميم المعتمد كارت لكل صف.
+     */
+    fun creamCardsOfRows(ctx: Context, rows: List<View>): LinearLayout {
+        val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        rows.forEach { r ->
+            val c = card(ctx)
+            c.layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(ctx, 11) }
+            c.addView(r)
+            box.addView(c)
+        }
+        return box
+    }
+
     fun creamCardOfRows(ctx: Context, rows: List<View>): LinearLayout {
         val c = card(ctx)
         rows.forEachIndexed { i, r ->
