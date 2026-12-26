@@ -49,6 +49,46 @@ def reachable(placement_path):
             if s.get('id') and not s.get('hidden')}
 
 
+def check_hidden_contract(placement_path, doors_src, search_src):
+    """`hidden` بلا سبب = فشل، والمخفي لازم يتخطاه الجريد والبحث (مقيس من الكود).
+
+    ٢٦ ديسمبر ٢٠٢٦ — قرار الوالد: العلم من غير سبب بيتشال بسهولة وهو مش باين. السبب
+    الإجباري بيخلّي شيل العلم يتطلب شيل السبب كمان، وده بيلفت النظر. والفحص التاني
+    بيربط العلم بالكود: لو `Doors.kt` بطّل يتخطى `hidden` أو البحث بقى بياخد من
+    مصدر تاني، الحارس يحمر.
+    """
+    rc = 0
+    try:
+        d = json.load(open(placement_path, encoding='utf-8'))
+    except Exception as e:
+        print('SPEC_HIDDEN UNMEASURED — مش قادر أقرا placement: %s' % e)
+        return 2
+    hidden = [s for s in (d.get('screens') or []) if s.get('hidden')]
+    bad = [s.get('id') for s in hidden if not (s.get('hidden_why') or '').strip()]
+    print('SPEC_HIDDEN hidden=%d بلا سبب=%d' % (len(hidden), len(bad)))
+    if bad:
+        print('SPEC_HIDDEN_FAIL عناصر hidden بلا hidden_why: %s' % ', '.join(bad[:10]))
+        rc = 1
+    # الكود لازم يتخطى hidden، والبحث لازم ياخد من نفس المصدر.
+    try:
+        doors = open(doors_src, encoding='utf-8').read()
+    except Exception:
+        doors = ''
+    if 'optBoolean("hidden"' not in doors:
+        print('SPEC_HIDDEN_FAIL Doors.kt مش بيتخطى hidden (مفيش optBoolean("hidden"))')
+        rc = 1
+    try:
+        search = open(search_src, encoding='utf-8').read()
+    except Exception:
+        search = ''
+    if 'Placement.items(ctx)' not in search:
+        print('SPEC_HIDDEN_FAIL SearchFragment مش بياخد عناصره من Placement.items(ctx)')
+        rc = 1
+    if rc == 0:
+        print('SPEC_HIDDEN_GATE=PASS')
+    return rc
+
+
 def check(xml_dir, placement_path):
     reach = reachable(placement_path)
     if reach is None:
@@ -113,10 +153,17 @@ def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument('--xml')
     ap.add_argument('--placement', default='app/src/main/assets/design/placement.json')
+    ap.add_argument('--hidden-contract', action='store_true',
+                    help='كل hidden له hidden_why، والجريد والبحث بيتخطوه (من الكود)')
     ap.add_argument('--selftest', action='store_true')
     a = ap.parse_args(argv)
     if a.selftest:
         return selftest()
+    if a.hidden_contract:
+        return check_hidden_contract(
+            a.placement,
+            'app/src/main/java/com/daftari/app/ui/doors/Doors.kt',
+            'app/src/main/java/com/daftari/app/ui/doors/SearchFragment.kt')
     if not a.xml:
         print('SPEC_SCREENS SKIP — مفيش --xml')
         return 0

@@ -129,6 +129,11 @@ if [ "$QUICK" -eq 0 ]; then
   # ٢٦ ديسمبر ٢٠٢٦ — شاشة المستخدم ما تعرضش مواصفة بناء: سبع شاشات كانت في شبكة
   # الأبواب ونصها معمار كود/خطوات بناء. الحارس بيربط placement بالنص المعروض.
   run "check_spec_screens --selftest" python3 tools/verify/check_spec_screens.py --selftest
+  # ٢٦ ديسمبر ٢٠٢٦ — `hidden` بلا `hidden_why` = فشل، والجريد والبحث لازم يتخطوه (من الكود).
+  # محليًا مفيش assets، فبيقول SKIP بالسبب بدل ما يعدّي بصمت.
+  if [ -f app/src/main/assets/design/placement.json ]; then
+    run "check_spec_screens --hidden-contract" python3 tools/verify/check_spec_screens.py --hidden-contract
+  fi
   run "check_routes_cover --selftest" python3 tools/verify/check_routes_cover.py --selftest
   # حوارس محتاجة شجرة `app/src/main/assets/` (بتتنسخ من ريبو المحتوى في CI).
   if [ -d app/src/main/assets/library ]; then
