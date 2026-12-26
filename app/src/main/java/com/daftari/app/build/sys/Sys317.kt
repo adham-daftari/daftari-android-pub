@@ -57,7 +57,7 @@ class Sys317 : Fragment() {
         col.removeAllViews()
         val s = S.section(c, col, "الأسئلة والأجوبة", "بنك مصنّف وموثّق", "◈")
         S2.guardRow(c, s, "أسئلة معتمدة وظاهرة", Content.audit(c, "qna"))
-        S.note(c, s, "السؤال بيظهر بجوابه ومصدره. سؤال بلا مصدر ما بيظهرش — الحارس في Content.visible.")
+        S.note(c, s, "السؤال بيظهر بجوابه ومصدره. سؤال بلا مصدر ما بيظهرش.")
 
         val ts = topics()
         col.addView(S2.chips(c, ts, ts.indexOf(topic).coerceAtLeast(0)) { i -> topic = ts[i]; fillList() },

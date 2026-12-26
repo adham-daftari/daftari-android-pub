@@ -207,8 +207,8 @@ class Quran03 : Fragment() {
         }
 
         col.addView(B4.button(c, "اقتباس جديد") { askNew() })
-        val how = Q.section(c, col, "التحديد من شاشة القراءة", "محتاج ربط", "⚑")
-        Q.note(c, how, "التحديد بالضغط المطوّل جوّه المصحف لسه مش مربوط بالشاشة دي: بيحتاج سطرين في MushafFragment (ملف مش ملفي). الدالة الجاهزة للربط: Q3Quote.save(ctx, text, sura, ayah, note).")
+        val how = Q.section(c, col, "الاقتباس من المصحف", "من هنا", "⚑")
+        Q.note(c, how, "اقتبس بالزر تحت: اكتب النص ورقم السورة ورقم الآية، والاقتباس بيتحفظ بموضعه (سورة:آية).")
     }
 
     private fun askNew() {

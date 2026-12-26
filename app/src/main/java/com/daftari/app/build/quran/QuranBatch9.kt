@@ -293,7 +293,7 @@ class Quran074 : Fragment() {
         val done = Qa074.done(c)
         banner9(
             c, col,
-            if (all.isEmpty()) "محتاج مصدر: ملف " + Qa074.CSV + ".csv"
+            if (all.isEmpty()) "الدروس لسه مش محمّلة"
             else "دروس بمصدرها: " + Q2.n(c, all.size) + " · خلصت: " + Q2.n(c, done.size),
             if (all.isEmpty()) B4.accentInk(c) else B4.ok(c)
         )
@@ -302,8 +302,8 @@ class Quran074 : Fragment() {
 
         val s = Q.section(c, col, Qa074.levels[level] + " · " + Qa074.subjects[subject], "الدرس بمصدره", "▤")
         if (rows.isEmpty()) {
-            Q.note(c, s, "محتاج مصدر: مفتاح «" + Qa074.key(level, subject) + "» في " + Qa074.CSV + ".csv — الدرس ونصه ومصدره.")
-            Q.emptyState(c, s, "مفيش دروس للمسار ده", "لما الملف يوصل، الدروس بتظهر هنا لوحدها")
+            Q.note(c, s, "مفيش دروس في المسار ده لحد دلوقتي. جرّب مستوى أو مادة تانية.")
+            Q.emptyState(c, s, "مفيش دروس للمسار ده", "الدروس بتظهر هنا أول ما توصل، وكل درس بمصدره")
         }
         for (r in rows) {
             val id = Qa074.key(level, subject) + "#" + r.key
@@ -321,15 +321,14 @@ class Quran074 : Fragment() {
         }
 
         val q = Q.section(c, col, "الاختبار القصير", "لكل درس", "?")
-        Q.note(c, q, "الأسئلة محتاجة بنك أسئلة بمصدره (سؤال · جواب · مرجع). مفيش سؤال مكتوب من عندي.")
-        Q.note(c, q, "المطلوب: ملف بنك أسئلة لكل مادة — وبيتربط بالدرس بمفتاحه.")
+        Q.note(c, q, "الاختبار القصير بيظهر لما تكون أسئلة الدرس موثّقة بمرجعها.")
 
         val p = Q.section(c, col, "تقدّمك", "عدد الدروس اللي خلصتها", "◷")
         kv9(c, p, "دروس خلصتها", Q2.n(c, done.size))
         val allLessons = Q2.content(c, Qa074.CSV).size
         kv9(c, p, "نسبة المسار", Q2.n(c, pct9(done.size, allLessons)) + "%")
         Q.note(c, p, "النقاط = عدد الدروس المخلَّصة. مفيش وزن ولا مضاعف مخترع لثواب أو درجات.")
-        B4.footer(c, col, "مستويات ومَواد · درس بمصدر · أسئلة محتاجة بنك")
+        B4.footer(c, col, "مستويات ومواد · كل درس بمصدره")
     }
 
     override fun onCreateView(i: LayoutInflater, p: ViewGroup?, s: android.os.Bundle?): View {

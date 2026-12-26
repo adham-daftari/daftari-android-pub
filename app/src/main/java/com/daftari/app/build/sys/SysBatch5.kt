@@ -79,7 +79,7 @@ class Sys139 : Fragment() {
         listOf("البطاقات والحفظ", "الالتزامات والمصاريف", "دفتر النقوط والأمانات", "سجل السجدات").forEach {
             hid.addView(B4.text(c, "· $it", 12f, B4.ink(c)).apply { setPadding(0, B4.dp(c, 4), 0, 0) })
         }
-        S.note(c, hid, "الأقسام دي بتتقفل فعلًا: كل شاشة مش في قايمة وضع الضيف بتطلب الرمز في MainActivity.show(). البيانات مش بتتمسح — القفل على العبور بس.")
+        S.note(c, hid, "الأقسام دي بتتقفل فعلًا: أي شاشة مش في قايمة وضع الضيف بتطلب الرمز الأول. البيانات مش بتتمسح — القفل على العبور بس.")
         B4.footer(c, col, "قفل خروج محلي ببصمة رمز — مش تشفير")
     }
     override fun onCreateView(i: LayoutInflater, p: ViewGroup?, s: android.os.Bundle?): View {

@@ -1165,7 +1165,7 @@ class LibScreenFragment : Fragment() {
                             } catch (e: Throwable) { false }
                             android.util.Log.e("TAFSIR_OPEN", "file=" + assetPath + " sura=" + a + " in_package=" + present)
                             if (!present) {
-                                return@withContext TafsirPages.notInPackage(assetPath) { open(make("tafsir_list")) }
+                                return@withContext TafsirPages.notInPackage { open(make("tafsir_list")) }
                             }
                             val text = try {
                                 requireContext().assets.open(assetPath).bufferedReader(Charsets.UTF_8).use { it.readText() }

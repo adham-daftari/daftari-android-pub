@@ -15,6 +15,22 @@
 
 الأثر بيتقاس على **النص المعروض** (شجرة الجولة)، مش على الكود.
 
+٢٦ ديسمبر ٢٠٢٦ — **الحارس كان أعمى عن صنف كامل.** النسخة الأولى كانت قايمة سلاسل
+حرفية (`.kt` · `build/` · `tools/verify` …)، ففاتها ست شاشات بيوصلها المستخدم ونصها
+مواصفة: `Quran074` (اسم ملف `masarat.csv`) · `Quran03` («بيحتاج سطرين في
+MushafFragment») · `ChangelogScreen` (`parity.json`) · `Lib-tafsir_sura`
+(`tafsir/ik_000.json`) · `Sys139` (`MainActivity.show()`) · `Sys317`
+(`Content.visible`). **الدرس: قايمة أسماء بتفوّت الأسماء اللي لسه ما اتكتبتش.**
+بقى فيه نمطين بيغطوا الصنف كله:
+  * **`اسم.امتداد`** — أي مسار ملف بأي امتداد.
+  * **`CamelCase` جوه جملة عربية** — أي اسم كلاس/دالة (حرف كبير جوّه الكلمة).
+
+**والاستثناء على السطر مش على العلامة** (٢٦ ديسمبر ٢٠٢٦): `Sys301` بيعرض
+«المصدر: fawazahmed0/hadith-api (ara-muslim.json)» — ده **إسناد** المستخدم طلبه،
+والملف جزء من اسم المصدر. الاستثناء بيشتغل على السطر اللي فيه `المصدر:` أو
+`الإسناد:` **بنقطتين** — يعني سطر إسناد صريح، مش أي سطر فيه كلمة «مصدر».
+(`Sys317` فيها «سؤال بلا مصدر ما بيظهرش» — من غير نقطتين، فبتفضل متفحوصة.)
+
 الاستخدام:
     python3 tools/verify/check_spec_screens.py --xml route-shots --placement app/src/main/assets/design/placement.json
     python3 tools/verify/check_spec_screens.py --selftest
@@ -26,15 +42,49 @@ import os
 import re
 import sys
 
-# آثار الكود/المواصفة في نص معروض للمستخدم.
+# آثار الكود/المواصفة في نص معروض للمستخدم (أسماء حرفية).
 MARKERS = (
     'build/', 'tools/verify', '.kt', 'canPublish', 'ctx)', 'BuildConfig',
     'daftari-data', 'Publish.', 'Materials.', 'assets/', 'files/q', 'dexopt',
     'baseline.pro', 'Routes.', 'README.md', 'ChangeBounds', 'attachBaseContext',
+    '.json', '.csv', '.gradle', '.xml', '.db', 'MainActivity', 'Content.visible',
+    'MushafFragment',
 )
-# ٢٦ ديسمبر ٢٠٢٦ — **`.json` اتشال من العلامات بعد إيجابية كاذبة مقاسة:** `Sys301` بيعرض
-# «المصدر: fawazahmed0/hadith-api (ara-muslim.json)» — ده **سند** المستخدم طلبه بنفسه،
-# مش مسار داخلي. العلامة اللي بتصطاد السند بتعلّم الناس يتجاهلوا الحارس.
+
+# نمط ١: أي `اسم.امتداد` — مسار ملف أو اسم ملف بأي امتداد (مش بس اللي فاتت).
+RE_FILE = re.compile(r'[A-Za-z_][\w./-]*\.(?:json|csv|kt|kts|gradle|pro|xml|db|md|txt|yml|yaml|html|js|py|sh|apk|so|sql)\b')
+# نمط ٢: CamelCase / snake_case جوه جملة عربية = اسم كلاس أو دالة.
+RE_CAMEL = re.compile(r'\b[A-Za-z_]*[A-Z][a-z0-9]+[A-Z][A-Za-z0-9]*\b')
+RE_ARABIC = re.compile(r'[\u0600-\u06FF]')
+
+# سطر إسناد صريح: «المصدر: …» / «الإسناد: …» — الاستثناء هنا، مش على العلامة.
+RE_ATTRIB = re.compile(r'(?:^|[\s(])(?:المصدر|الإسناد|المصادر)\s*[:：]')
+
+# أسماء إنجليزية مشتركة على شاشة مستخدم ومش كود (بتتفحص برضه لو جوه سطر عربي،
+# فبنستثنيها بالاسم عشان الحارس ما يبقاش ضوضاء).
+ALLOW = {
+    'WhatsApp', 'YouTube', 'iPhone', 'iPad', 'iOS', 'Android', 'PayPal',
+    'OpenAI', 'WiFi', 'AlQuran', 'AlBukhari', 'CC BY', 'BY-SA',
+    # اسماء مصادر ورخص معروضة للمستخدم كاسناد مش كود
+    'OpenStreetMap', 'ODbL', 'DbCL', 'IslamHouse', 'HadeethEnc', 'mp3quran',
+}
+
+
+def _hit_in_line(line):
+    """علامة واحدة على الأقل في السطر ده، أو None."""
+    if RE_ATTRIB.search(line):
+        return None
+    for m in MARKERS:
+        if m in line:
+            return m
+    m = RE_FILE.search(line)
+    if m:
+        return m.group(0)
+    if RE_ARABIC.search(line):
+        for tok in RE_CAMEL.findall(line):
+            if tok not in ALLOW:
+                return tok
+    return None
 
 
 def reachable(placement_path):
@@ -45,8 +95,12 @@ def reachable(placement_path):
         return None
     # ٢٦ ديسمبر ٢٠٢٦ — `hidden: true` = موجودة في الملف ومش معروضة في الشبكة
     # (`Doors.kt` بيتخطاها). الحارس بيفحص اللي المستخدم بيشوفه فعلًا.
-    return {s.get('id') for s in (d.get('screens') or [])
-            if s.get('id') and not s.get('hidden')}
+    ids = {s.get('id') for s in (d.get('screens') or [])
+           if s.get('id') and not s.get('hidden')}
+    # ٢٦ ديسمبر ٢٠٢٦ — **المعرّفات اللي فيها نقطتين كانت خارج الفحص.** الهارنس بيسمّي
+    # اللقطة `Lib-tafsir_sura.xml` والشبكة بتسمّيها `Lib:tafsir_sura`، فالمقارنة كانت
+    # بتفشل في صمت (نفس صنف الثقب اللي فوق). بنضيف الشكل بنقطتين والشكل بشرطة.
+    return ids | {i.replace(':', '-') for i in ids}
 
 
 def check_hidden_contract(placement_path, doors_src, search_src):
@@ -96,22 +150,27 @@ def check(xml_dir, placement_path):
         return 2
     hits = []
     for x in sorted(glob.glob(os.path.join(xml_dir, '**', '*.xml'), recursive=True)):
-        rid = os.path.basename(x)[:-4].split('-')[0]
+        rid = os.path.basename(x)[:-4]
+        rid = re.sub(r'-(?:tap\d*|poll\d+|after2?)$', '', rid)
         if rid not in reach:
             continue
         try:
             s = open(x, encoding='utf-8', errors='replace').read()
         except Exception:
             continue
-        texts = re.findall(r'text="([^"]*)"', s)
-        joined = ' | '.join(texts)
-        got = [m for m in MARKERS if m in joined]
+        got = []
+        for raw in re.findall(r'text="([^"]*)"', s):
+            # السطر سطر: الاستثناء على سطر الإسناد، والباقي بيتفحص كله.
+            for line in raw.replace('&#10;', '\n').split('\n'):
+                m = _hit_in_line(line)
+                if m and m not in got:
+                    got.append(m)
         if got:
-            hits.append((rid, got, joined[:90]))
+            hits.append((rid, got, ' | '.join(re.findall(r'text="([^"]*)"', s))[:110]))
     if hits:
         print('SPEC_SCREENS hits=%d reachable=%d' % (len(hits), len(reach)))
-        for rid, got, t in hits[:40]:
-            print('  SPEC_SCREEN_HIT %-24s %-28s %s' % (rid, ','.join(got), t))
+        for rid, got, t in hits[:60]:
+            print('  SPEC_SCREEN_HIT %-24s %-30s %s' % (rid, ','.join(got)[:30], t))
         print('SPEC_SCREENS_GATE=FAIL — شاشة في شبكة المستخدم ونصها مواصفة بناء')
         return 1
     print('SPEC_SCREENS hits=0 reachable=%d' % len(reach))
@@ -119,32 +178,57 @@ def check(xml_dir, placement_path):
     return 0
 
 
-def selftest():
+def _run_case(name, screens, texts, want):
+    """حالة سيلف-تست: شاشات + نصوص معروضة + الحكم المتوقع. بيرجّع True لو طابق."""
     import tempfile
     d = tempfile.mkdtemp()
     pl = os.path.join(d, 'placement.json')
     xd = os.path.join(d, 'xml')
     os.makedirs(xd)
-    # السبعة اللي اتشالوا: لو رجعوا للشبكة، الحارس لازم يحمر.
-    json.dump({'screens': [{'id': i} for i in
-                           ('Itm255', 'Itm0251', 'Itm111', 'Sys142', 'Sys124', 'Itm145', 'Itm105')]},
-              open(pl, 'w', encoding='utf-8'), ensure_ascii=False)
-    for i in ('Itm255', 'Itm0251', 'Itm111', 'Sys142', 'Sys124', 'Itm145', 'Itm105'):
+    json.dump({'screens': [{'id': i} for i in screens]}, open(pl, 'w', encoding='utf-8'),
+              ensure_ascii=False)
+    for i, t in texts.items():
         open(os.path.join(xd, i + '.xml'), 'w', encoding='utf-8').write(
-            '<hierarchy><node text="شاشات جديدة في build/<باب>/ + فحص في tools/verify"/></hierarchy>')
-    rc_bad = check(xd, pl)
-    print('SPEC_SCREENS_SELFTEST seven_back_on_grid=%s (لازم 1)' % rc_bad)
-    # شاشة سليمة في الشبكة: تعدّي
-    json.dump({'screens': [{'id': 'PrayCaution'}]}, open(pl, 'w', encoding='utf-8'), ensure_ascii=False)
-    open(os.path.join(xd, 'PrayCaution.xml'), 'w', encoding='utf-8').write(
-        '<hierarchy><node text="كل حكم بيتعرض ومعه شرطه ومصدره"/></hierarchy>')
-    rc_ok = check(xd, pl)
-    print('SPEC_SCREENS_SELFTEST clean_reachable=%s (لازم 0)' % rc_ok)
-    # نفس النص على شاشة **مش** في الشبكة: تعدّي (الشاشة موجودة في الكود بس مش للمستخدم)
-    json.dump({'screens': []}, open(pl, 'w', encoding='utf-8'), ensure_ascii=False)
-    rc_off = check(xd, pl)
-    print('SPEC_SCREENS_SELFTEST unreachable=%s (لازم 0)' % rc_off)
-    ok = (rc_bad == 1 and rc_ok == 0 and rc_off == 0)
+            '<hierarchy><node text="%s"/></hierarchy>' % t)
+    rc = check(xd, pl)
+    ok = (rc == want)
+    print('SPEC_SCREENS_SELFTEST %-22s rc=%d want=%d %s' % (name, rc, want, 'OK' if ok else 'FAIL'))
+    return ok
+
+
+def selftest():
+    ok = True
+    seven = ('Itm255', 'Itm0251', 'Itm111', 'Sys142', 'Sys124', 'Itm145', 'Itm105')
+    # ١) السبعة اللي اتشالوا: لو رجعوا للشبكة، الحارس لازم يحمر.
+    ok &= _run_case('seven_back_on_grid', seven,
+                    {i: 'شاشات جديدة في build/ + فحص في tools/verify' for i in seven}, 1)
+    # ٢) شاشة سليمة في الشبكة: تعدّي.
+    ok &= _run_case('clean_reachable', ('PrayCaution',),
+                    {'PrayCaution': 'كل حكم بيتعرض ومعه شرطه ومصدره'}, 0)
+    # ٣) نفس النص على شاشة مش في الشبكة: تعدّي.
+    ok &= _run_case('unreachable', (), {'Itm255': 'build/ + tools/verify'}, 0)
+    # ٤) **إسناد صريح** فيه اسم ملف: تعدّي (ده سبب وجود الاستثناء).
+    ok &= _run_case('attribution_line', ('Sys301',),
+                    {'Sys301': 'المصدر: fawazahmed0/hadith-api (ara-muslim.json)'}, 0)
+    # ٥) **الستة اللي اتقاسوا** في r618s: كل واحد لازم يحمر لو رجع.
+    six = {
+        'Quran074': 'محتاج مصدر: مفتاح «مبتدئ:العقيدة» في masarat.csv — الدرس ونصه ومصدره.',
+        'Quran03': 'بيحتاج سطرين في MushafFragment (ملف مش ملفي).',
+        'ChangelogScreen': 'عقد التكافؤ (parity.json): 78 شاشة ومسارًا',
+        'Lib-tafsir_sura': 'الملف tafsir/ik_000.json مش موجود في حزمة التطبيق',
+        'Sys139': 'بتطلب الرمز في MainActivity.show()',
+        'Sys317': 'سؤال بلا مصدر ما بيظهرش — الحارس في Content.visible.',
+    }
+    ok &= _run_case('six_back', tuple(six), six, 1)
+    # ٦) اسم ملف بامتداد مش في القايمة الحرفية (`notes.yml`): لازم يتصاد.
+    ok &= _run_case('file_ext_pattern', ('X1',),
+                    {'X1': 'الشاشة دي بتقرا من notes.yml على الجهاز'}, 1)
+    # ٧) CamelCase جوّه جملة عربية من غير أي علامة حرفية: لازم يتصاد.
+    ok &= _run_case('camel_pattern', ('X2',),
+                    {'X2': 'الربط ناقص في QuoteStore.save لحد ما نخلص'}, 1)
+    # ٨) كلمة إنجليزية مش كود على شاشة مستخدم: تعدّي.
+    ok &= _run_case('brand_ok', ('X3',),
+                    {'X3': 'تقدر تشارك الذكر على WhatsApp'}, 0)
     print('SPEC_SCREENS_SELFTEST=%s' % ('OK' if ok else 'FAIL'))
     return 0 if ok else 1
 
