@@ -145,7 +145,13 @@ class DoorsGridFragment : Fragment() {
                 val box = com.daftari.app.ui.design.MoslayUi.glossyWrap(ctx, colors[i % colors.size], 34, ic)
                 card!!.addView(com.daftari.app.ui.design.MoslayUi.rowWith(ctx, box, d.label, "") {
                     // باب مرآة: بيفتح الشاشة المستهدفة مباشرة بدل شاشة باب فاضية.
-                    if (d.target.isNotBlank()) {
+                    if (d.target.startsWith("lib:")) {
+                        // ٢٦ ديسمبر ٢٠٢٦ — **باب تصنيف مكتبة**: `lib:<اسم التصنيف>` بيفتح
+                        // قايمة كتب التصنيف ده من الكتالوج. الاسم هو نفسه اللي في
+                        // `library2/catalog.json`، فمفيش رقم مكتوب بالإيد.
+                        val cat = d.target.removePrefix("lib:")
+                        T.push(this, com.daftari.app.library.BooksListScreen.make(cat))
+                    } else if (d.target.isNotBlank()) {
                         val f = Routes.open(d.target)
                         if (f == null) T.toast(ctx, "هذه الشاشة غير متاحة الآن") else T.push(this, f)
                     } else T.push(this, DoorFragment.of(d.id))
