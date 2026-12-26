@@ -470,8 +470,8 @@ object Depth {
         bottom: Int = if (light) CARD_LIGHT_BOTTOM else CARD_BOTTOM,
         // ٢٦ ديسمبر ٢٠٢٦ — درجة العمق المعتمدة: حد ذهبي #C9A227 عرض 2dp.
         strokeColor: Int = 0xFFC9A227.toInt(),
-        strokeDp: Float = 2f,
-        radiusDp: Float = DepthTokens.CARD_RADIUS_DP,
+        strokeDp: Float = 0.7f,   // ٢px ≈ ٠٫٧dp (المرجع v8)
+        radiusDp: Float = 10f,    // ٢٨px ≈ ١٠dp (المرجع v8)
         shadow: Boolean = true,
         role: Role = Role.CARD,
         padSideDp: Float = DepthTokens.CARD_SHADOW_PAD_DP,
@@ -649,7 +649,7 @@ object Depth {
                     // (1px/2px)، متوسط (4px/10px)، وبعيد خفيف (14px/30px). التلاتة مع
                     // بعض هي اللي بتعمل «العمق الكبير» اللي المستخدم طلبه.
                     // ٢٦ ديسمبر ٢٠٢٦ — الطبقة المعتمدة: 0 8dp 16dp بأسود غامق وواضح.
-                    softShadow(c, r, radius, dy = 8f * unit, blur = px(16f), weight = 150, steps = 12)
+                    softShadow(c, r, radius, dy = 9.5f * unit, blur = px(15f), weight = 230, steps = 12)
                     softShadow(c, r, radius, dy = 1f * unit, blur = px(2f), weight = 105, steps = 4)
                     softShadow(c, r, radius, dy = 4f * unit, blur = px(10f), weight = 82, steps = 9)
                     softShadow(c, r, radius, dy = 14f * unit, blur = px(30f), weight = 58, steps = 14)
@@ -699,7 +699,7 @@ object Depth {
             c.save()
             c.clipPath(bevelPath)
             // ٢٦ ديسمبر ٢٠٢٦ — حافة ضوء فوق #FFFFFA 3dp (المعتمد).
-            val edgePx = 3f * unit   // 3dp — `ctx` مش متاح جوه draw (باراميتر كونستراكتور).
+            val edgePx = 1.1f * unit   // ٣px ≈ ١٫١dp (المرجع v8) — `ctx` مش متاح جوه draw (باراميتر كونستراكتور).
             bevelPaint.shader = LinearGradient(0f, r.top, 0f, r.top + edgePx,
                 0xFFFFFEFA.toInt(), Color.TRANSPARENT, Shader.TileMode.CLAMP)
             c.drawRect(r.left, r.top, r.right, r.top + edgePx, bevelPaint)

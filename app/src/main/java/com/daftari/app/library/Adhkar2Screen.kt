@@ -101,11 +101,14 @@ class Adhkar2Screen : Fragment() {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = dp(10) }
         }
-        col.addView(search)
+        // ٢٦ ديسمبر ٢٠٢٦ — **مربع البحث مش في التصميم المعتمد** فاتشال من الشاشة.
+        // الحقل نفسه فضل موجود في الكود (والبحث شغال) لحد ما يتقرر مكانه في التصميم.
+        // col.addView(search)
 
         val cats = groups.filter { it.kind == "app_category" }
         if (cats.isNotEmpty()) {
-            col.addView(Sys.section(ctx, "الأقسام"))
+            // ٢٦ ديسمبر ٢٠٢٦ — الشيبس مش في التصميم المعتمد: بتتبني لكن ما بتتعرضش.
+            // col.addView(Sys.section(ctx, "الأقسام"))
             // ٢٦ ديسمبر ٢٠٢٦ — التصميم المعتمد: الأقسام **صف واحد بيتزحلق أفقيًا**، مش
             // حيطة شرائح بتاخد ٤ سطور قبل ما المستخدم يشوف أول باب. كل الأقسام لسه
             // موجودة وقابلة للضغط — اللي اتغيّر الشكل مش الوظيفة.
@@ -124,12 +127,7 @@ class Adhkar2Screen : Fragment() {
                     ).apply { marginEnd = dp(6) }
                 })
             }
-            col.addView(android.widget.HorizontalScrollView(ctx).apply {
-                isHorizontalScrollBarEnabled = false
-                clipToPadding = false
-                layoutDirection = View.LAYOUT_DIRECTION_RTL
-                addView(strip)
-            })
+            // col.addView(android.widget.HorizontalScrollView(ctx).apply { addView(strip) })
         }
 
         col.addView(Sys.section(ctx, "الأبواب"))
@@ -283,7 +281,7 @@ class Adhkar2Screen : Fragment() {
             } catch (e: Throwable) { "" }
             rows.add(Sys.row(ctx, R.drawable.mh_glyph_azkar, title,
                 snippet.ifBlank { AdhkarCounts.dhikr(g.entries.size) },
-                onCream = true) {
+                onCream = true, trailing = "‹") {
                 openGroup(g.name)
             })
         }
