@@ -118,7 +118,7 @@ class TourFragment : Fragment() {
             f.addView(TextView(ctx).apply {
                 text = "الشكل الجديد لا يحذف شيئًا: نفس الوحدات، ونفس البيانات، وتنظيم أوضح."
                 textSize = 12f
-                setTextColor(ctx.resources.getColor(R.color.ink, null))
+                setTextColor(ctx.resources.getColor(com.daftari.app.R.color.ink, null))
                 setPadding(0, Tokens.dp(ctx, 8), 0, 0)
                 gravity = Gravity.CENTER
             })
