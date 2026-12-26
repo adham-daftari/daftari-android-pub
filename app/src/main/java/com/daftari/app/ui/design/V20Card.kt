@@ -47,7 +47,7 @@ class V20CardDrawable(private val ctx: Context) : Drawable() {
     override fun draw(c: Canvas) {
         val b = bounds
         if (b.width() <= 4 || b.height() <= 4) return
-        val r = RectF(b.left + padSide, b.top, b.right - padSide, b.bottom - padBottom)
+        val r = RectF(b.left + padSide, b.top.toFloat(), b.right - padSide, b.bottom - padBottom)
         if (r.width() <= 4f || r.height() <= 4f) return
 
         // الظلّان — جوه الحدود، مش elevation.
