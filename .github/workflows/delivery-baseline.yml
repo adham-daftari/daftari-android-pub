@@ -98,7 +98,7 @@ jobs:
 
       - name: Decode keystore
         env:
-          KSTOREB64: ${{ secrets.DAFTARI_KEYSTORE_B64 }}
+          KSTOREB64: ${{ secrets.DAFTARI27_KEYSTORE_B64 }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/ks"
@@ -123,9 +123,9 @@ jobs:
           # «مش مقيس» ≠ «سليم» — والسطر بيتطبع في اللوج وبيتبعت لـMain.
           DAFTARI_PROBE_NO_CONTENT: '1'
           DAFTARI_STORE_FILE: ${{ runner.temp }}/ks/daftari.jks
-          DAFTARI_STORE_PASSWORD: ${{ secrets.DAFTARI_STORE_PASSWORD }}
-          DAFTARI_KEY_PASSWORD: ${{ secrets.DAFTARI_KEY_PASSWORD }}
-          DAFTARI_KEY_ALIAS: ${{ secrets.DAFTARI_KEY_ALIAS }}
+          DAFTARI_STORE_PASSWORD: ${{ secrets.DAFTARI27_STORE_PASSWORD }}
+          DAFTARI_KEY_PASSWORD: ${{ secrets.DAFTARI27_KEY_PASSWORD }}
+          DAFTARI_KEY_ALIAS: daftari27
           DAFTARI_APP_ID: ${{ inputs.app_id }}
           LANG: C.UTF-8
           LC_ALL: C.UTF-8
@@ -166,6 +166,10 @@ jobs:
           count 'assets/library/books/'          'library_books_MUST_BE_ZERO'
           count 'assets/ship_1080/'              'ship1080_MUST_BE_ZERO'
           count 'assets/sounds/'                 'sounds_MUST_BE_ZERO'
+          echo "--- الحجم المضغوط لكل أصل (مش المداخل بس) ---"
+          unzip -v "$APK" | awk 'NR>3 && $8 ~ /^assets\// {split($8,a,"/"); key=a[1]"/"a[2]; sz[key]+=$3} END {for (k in sz) printf "SIZE %-28s %10.2f MB\n", k, sz[k]/1048576}' | sort -k3 -nr | head -25
+          echo "--- حجم غير الأصول ---"
+          unzip -v "$APK" | awk 'NR>3 && $8 !~ /^assets\// {split($8,a,"/"); key=a[1]; sz[key]+=$3} END {for (k in sz) printf "SIZE %-28s %10.2f MB\n", k, sz[k]/1048576}' | sort -k3 -nr | head -10
           echo "LIB_ENTRIES=$(grep -c '^lib/' /tmp/entries.txt || true)"
           echo "LIB_ABIS=$(grep '^lib/' /tmp/entries.txt | cut -d/ -f2 | sort -u | tr '\n' ' ')"
           # الحارس: المصحف لازم يكون جوّه، والمحتوى الثقيل لازم يكون بره.
@@ -189,8 +193,16 @@ jobs:
           "$APKSIGNER" verify --print-certs "$APK" > /tmp/certs.txt 2>&1
           echo "APKSIGNER_RC=$?"
           grep -iE 'SHA-1|SHA-256|Verified using' /tmp/certs.txt | head -6
-          grep -qi '9a:4f:2b:58:18:60:fb:ba:00:1c:00:78:b6:c5:1e:fd:78:fc:49:80' /tmp/certs.txt \
-            && echo "SIGNER_OK=1" || { echo "SIGNER_OK=0"; exit 1; }
+          # ٢٦ ديسمبر ٢٠٢٦ — البوابة كانت بتقبل SHA-1 بس، و`apksigner --print-certs` بيطبع
+          # SHA-256 كمان. المفتاح `daftari27` بيتعرّف بأي واحد منهم:
+          #   SHA-1   9a:4f:2b:58:18:60:fb:ba:00:1c:00:78:b6:c5:1e:fd:78:fc:49:80
+          #   SHA-256 d6:47:81:3e:38:21:16:e0:f4:01:af:3e:eb:eb:e7:d3:df:3c:d3:02:23:78:e9:fe:31:5b:c8:96:13:b2:13:fd
+          # والقديم `f818da84…` لازم يفضل مرفوض: ملف متوقَّع بمفتاح قديم بيترفض على التليفون.
+          if grep -qiE '9a:4f:2b:58:18:60:fb:ba:00:1c:00:78:b6:c5:1e:fd:78:fc:49:80|d6:47:81:3e:38:21:16:e0:f4:01:af:3e:eb:eb:e7:d3:df:3c:d3:02:23:78:e9:fe:31:5b:c8:96:13:b2:13:fd' /tmp/certs.txt; then
+            echo "SIGNER_OK=1"
+          else
+            echo "SIGNER_OK=0"; echo "SIGNER_CERTS_BEGIN"; cat /tmp/certs.txt; echo "SIGNER_CERTS_END"; exit 1
+          fi
 
       - uses: actions/upload-artifact@v4
         if: always()
