@@ -11,7 +11,12 @@ android {
     namespace 'com.daftari.app'
     compileSdk 33
     defaultConfig {
-        applicationId "com.daftari.app"
+        // ٢٦ ديسمبر ٢٠٢٦ — معرّف التطبيق قابل للتغيير من البيئة **للتشخيص بس**.
+        // السبب: لو فيه نسخة قديمة من «دفتري» متسطبة بمفتاح تاني، أندرويد بيرفض
+        // التسطيب بـINSTALL_FAILED_UPDATE_INCOMPATIBLE. معرّف تاني بيسطّب جنبها مش
+        // فوقها، فبنشيل الاحتمال من غير ما نطلب من المستخدم يعمل حاجة.
+        // القيمة الافتراضية زي ما هي، فبناء التسليم العادي ما بيتغيّرش.
+        applicationId System.getenv("DAFTARI_APP_ID") ?: "com.daftari.app"
         minSdk 26
         targetSdk 33
         versionCode 156

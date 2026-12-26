@@ -217,6 +217,27 @@ jobs:
           fi
           echo "SIGNER_OK=1"
 
+      # ٢٦ ديسمبر ٢٠٢٦ — **بوابة المحاذاة.** الشرطين اللي أندرويد بيرفض التسطيب عشانهم:
+      # `resources.arsc` غير مضغوط ومحاذي ٤، وكل `.so` مخزّن ومحاذي ٤٠٩٦ (لما
+      # `extractNativeLibs=false`). `-p` هي اللي بتحاذي المكتبات على الصفحة.
+      # البوابة بتفشّل البناء، فمفيش ملف بيطلع للناس من غير ما يتفحص بالأداة نفسها.
+      - name: Alignment gate (zipalign -c -p)
+        run: |
+          set -uo pipefail
+          APK=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
+          ZIPALIGN=$(find "$ANDROID_HOME/build-tools" -name zipalign | sort -V | tail -1)
+          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -1)
+          echo "--- zipalign -c -p -v 4 ---"
+          "$ZIPALIGN" -c -p -v 4 "$APK" > /tmp/zipalign.txt 2>&1
+          RC=$?
+          tail -4 /tmp/zipalign.txt
+          if [ $RC -ne 0 ]; then echo "ZIPALIGN_GATE=FAIL"; exit 1; fi
+          echo "ZIPALIGN_GATE=PASS"
+          echo "--- extractNativeLibs ---"
+          "$AAPT" dump xmltree --file AndroidManifest.xml "$APK" 2>/dev/null | grep -iE 'extractNativeLibs' || echo "NO_EXTRACT_FLAG"
+          echo "--- badging ---"
+          "$AAPT" dump badging "$APK" 2>/dev/null | head -8
+
       # ------------------------------------------------------------------ بوابة الإركاب
       # ٢٦ ديسمبر ٢٠٢٦ — **«النسخة مش بتتسطب على تليفون المستخدم».** البوابة اللي اتقررت:
       # **أي APK بيتشحن لازم يتسطّب ويتفتح على إيموليتور الأول.** القاعدة مش الإصلاح:
