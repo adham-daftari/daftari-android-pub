@@ -173,7 +173,11 @@ class Adhkar2Screen : Fragment() {
             setBackgroundColor(0xFF202C48.toInt())
             setPadding(dp(16), dp(20), dp(16), dp(14))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            layoutParams = LinearLayout.LayoutParams(-1, -2)
+            // ٢٦ ديسمبر ٢٠٢٦ — الهيدر بعرض الشاشة من حرف لحرف (المرجع fix3): هوامش
+            // سالبة بقدر حشو العمود عشان يطلع من الـpadding بدل ما يبقى كارت جواه.
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply {
+                marginStart = -dp(15); marginEnd = -dp(15); topMargin = -dp(6)
+            }
         }
         box.addView(Sys.text(ctx, "الأذكار", 24f, Sys.CREAM, bold = true, gravity = Gravity.CENTER))
         box.addView(Sys.text(ctx, "أذكار اليوم والليلة", 12f, 0xFFB9C2D6.toInt(), gravity = Gravity.CENTER)
@@ -200,7 +204,7 @@ class Adhkar2Screen : Fragment() {
             background = com.daftari.app.ui.design.Depth.cardBg(ctx)
             // ٢٦ ديسمبر ٢٠٢٦ — **حشو سفلي بقدر الشريط الغامق** (٦px + هامش): سطر المصدر
             // كان بيتقطع تحت الشريط السفلي للكارت.
-            setPadding(dp(10), dp(10), dp(10), dp(13))
+            setPadding(dp(16), dp(12), dp(16), dp(18))
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(13) }
         }
         val top = LinearLayout(ctx).apply {
