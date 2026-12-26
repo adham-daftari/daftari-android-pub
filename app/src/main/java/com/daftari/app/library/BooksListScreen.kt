@@ -108,7 +108,15 @@ class BooksListScreen : Fragment() {
                     layoutDirection = View.LAYOUT_DIRECTION_RTL
                 })
                 for ((bid, ttl, recs) in indexed) {
-                    val name = if (ttl.isBlank()) bid else ttl
+                    // ٢٦ ديسمبر ٢٠٢٦ — **العنوان مش في ترويسة ملفات الكتب** (مقيس: `title=''`).
+                    // فمسار البحث كان بيمرّر المعرّف اللاتيني عنوانًا، والقارئ بيكتبه فوق
+                    // الصفحة — المستخدم يفتح كتاب ويلاقي «2348_riyad-salihin» عنوانًا.
+                    // العنوان بيتاخد من الكتالوج (مطابقة بالـid أو باسم الملف)، والمعرّف
+                    // اللاتيني آخر حل فقط.
+                    val catTitle = cat?.books?.firstOrNull {
+                        it.id == bid || it.file.substringAfterLast('/').substringBeforeLast('.') == bid
+                    }?.title.orEmpty()
+                    val name = ttl.ifBlank { catTitle }.ifBlank { bid }
                     col.addView(row(name, recs.toString() + " سجل", cover = BookCovers.forLibrary(bid, bid), onClick = {
                         parentFragmentManager.beginTransaction()
                             .replace(R.id.container, BookReaderFragment.make(bid, name))
