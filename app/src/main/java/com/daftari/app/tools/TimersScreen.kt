@@ -75,16 +75,29 @@ class TimersScreen : ToolScreen() {
         start()
     }
 
+    // ٢٦ ديسمبر ٢٠٢٦ — **التحديث كل دقيقة مش كل ثانية.** العرض بدقايق (`h:mm`)، فالتحديث
+    // كل ثانية بيعيد كتابة نفس النص في ٨ TextViews من غير ما الحاجة المعروضة تتغيّر.
+    // والأهم: `uiautomator dump` بيستنى نافذة ساكنة، والنافذة دي ما بتسكنش — جولة r618s
+    // (شارد ٣) فشلت ٧ محاولات بـ«ERROR: could not get idle state» والشجرة ما اتاخدتش
+    // خالص، وتجميد العملية (SIGSTOP) فشل برضه لأن الـdump محتاج التطبيق يرد. الدليل في
+    // `dump-errors.txt` جوه آرتيفاكت الشارد. التحديث بقى على أول الدقيقة الجاية، فباقي
+    // الدقيقة النافذة ساكنة والقياس ممكن.
     private fun start() {
         stop()
         val r = object : Runnable {
             override fun run() {
                 refresh()
-                handler.postDelayed(this, 1000)
+                handler.postDelayed(this, msToNextMinute())
             }
         }
         tick = r
         handler.post(r)
+    }
+
+    /** الميلي ثانية الباقية لأول الدقيقة الجاية (+ هامش صغير عشان ما نصحاش قبل الحد). */
+    private fun msToNextMinute(): Long {
+        val now = System.currentTimeMillis()
+        return 60_000L - (now % 60_000L) + 250L
     }
 
     private fun stop() { tick?.let { handler.removeCallbacks(it) }; tick = null }
