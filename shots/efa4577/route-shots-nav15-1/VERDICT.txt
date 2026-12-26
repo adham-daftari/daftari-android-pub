@@ -1,0 +1,30 @@
+VERDICT MoslayHomeFragment ok TEXTS=[دفتري | السبت · القاهرة | 17 رجب 1448 هـ  ·  26 ديسمبر 2026 م | الفجر | 05:16 | الشروق | 06:49 | الظهر | 11:57 | العصر]
+COVERAGE routes=1 ok=1 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=1 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=1 LAYOUT_FILES=0
+READER_MARKS_UNMEASURED — قارئ الكتب ما اتفتحش في الشارد ده (مفيش عدّاد)
+TAB_ACTIVE checked=1 gold=1 lapis=0 other=0 skipped=0
+HINDI_DIGITS_CORPUS_KEYS=427198 (من corpus/keys.txt)
+HINDI_DIGITS hits=0
+TAB_IDENTITY screens=1 mapped=23 violations=0
+TAB_IDENTITY_GATE=OK
+SPEC_SCREENS hits=0 reachable=538
+SPEC_SCREENS_GATE=PASS
+UI_MARKDOWN_SHOWN hits=0
+UI_MARKDOWN_GATE=PASS
+XML_COMPLETE files=1 incomplete=0
+XML_COMPLETE_RESULT=OK
+TEXT_CONTRAST_TINY=1 — عنصر نصه حرف واحد (حركة/علامة): قياس لوني مش بكسل
+  TEXT_CONTRAST_TINY_UNMEASURED '❖' bounds=(505, 1891, 575, 1938)
+TEXT_CONTRAST_SKIPPED_TIGHT=6 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST_NO_INK_TOTAL=2 — نص في الشجرة ومش مرسوم في لقطته
+  TEXT_CONTRAST_NO_INK الشروق bounds=(682, 1643, 823, 1685)
+  TEXT_CONTRAST_NO_INK 06:49 bounds=(682, 1722, 823, 1782)
+TEXT_CONTRAST screens=1 measured=1 violations=2
+  TEXT_CONTRAST_LOW MoslayHomeFragment         الشروق                         ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW MoslayHomeFragment         06:49                          ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+TAB_OVERLAP screens=1 measured=1 blind=0 violations=0 flush=2
+  TAB_OVERLAP_FLUSH MoslayHomeFragment         ﴿وَنَٰدَيْنَٰهُ مِن جَانِبِ ٱلطُّو node_y=1938..2039 bar_top=2039
+  TAB_OVERLAP_FLUSH MoslayHomeFragment         <بلا نص>                           node_y=1709..2039 bar_top=2039
+TAB_OVERLAP_GATE=OK
+TASHKEEL screens=1 violations=0
