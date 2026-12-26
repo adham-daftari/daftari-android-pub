@@ -88,6 +88,16 @@ jobs:
         run: |
           python3 .github/scripts/apply_placement_delta.py || echo "PLACEMENT_DELTA_SKIPPED"
           python3 .github/scripts/apply_asset_bridge.py || echo "ASSET_BRIDGE_SKIPPED"
+      # ٢٦ ديسمبر ٢٠٢٦ — **صور وأصوات الحزمة بتتضغط في مكانها قبل التغليف.**
+      # نفس الملفات ونفس الأسماء ونفس الصيغة: أغلفة الكتب ١٨٠٠×٢٤٠٠ → ١٠٨٠px
+      # (١٠٫٣٦ → ١٫٦٦ ميجا)، وصور الخلفيات في res/ (١٫٨٩ → ٠٫٤٥)، وصوت الأذان بمعدل 96k.
+      # **حتمي**: نفس المدخل + نفس الإعدادات = نفس البايتات. **idempotent**: بعد الترميز
+      # الملف بيبقى تحت الحد فتشغيل تاني ما بيعملش حاجة. مفيش صمت: بيطبع الأرقام أو بيفشل.
+      - name: Shrink bundled images and audio
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --disable-pip-version-check pillow
+          python3 .github/scripts/shrink_images.py
       # ٢٦ ديسمبر ٢٠٢٦ — **الشيل العنيف اتشال: `covers` أصل بيفتح بيه الكود.**
       # رن 51914898896 شال `covers` (١٠٫٣٦ ميجا) فحارس الأصول حمرّ بحق:
       # `FAIL ASSET_MISSING covers/cover-03.jpg — في الكود ومش في الحزمة`.

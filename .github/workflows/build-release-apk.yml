@@ -105,6 +105,16 @@ jobs:
 
       - name: Apply asset bridge (content lag)
         run: python3 .github/scripts/apply_asset_bridge.py
+      # ٢٦ ديسمبر ٢٠٢٦ — **صور وأصوات الحزمة بتتضغط في مكانها قبل التغليف.**
+      # نفس الملفات ونفس الأسماء ونفس الصيغة: أغلفة الكتب ١٨٠٠×٢٤٠٠ → ١٠٨٠px
+      # (١٠٫٣٦ → ١٫٦٦ ميجا)، وصور الخلفيات في res/ (١٫٨٩ → ٠٫٤٥)، وصوت الأذان بمعدل 96k.
+      # **حتمي**: نفس المدخل + نفس الإعدادات = نفس البايتات. **idempotent**: بعد الترميز
+      # الملف بيبقى تحت الحد فتشغيل تاني ما بيعملش حاجة. مفيش صمت: بيطبع الأرقام أو بيفشل.
+      - name: Shrink bundled images and audio
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --disable-pip-version-check pillow
+          python3 .github/scripts/shrink_images.py
 
       # ٢٣ ديسمبر ٢٠٢٦ — نسخة التسليم ما تتبنيش بكتالوج بيشاور على متن مش في الحزمة.
       - name: Library catalog files guard
