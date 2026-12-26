@@ -531,32 +531,52 @@ class BookReaderFragment : Fragment() {
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             setPadding(dp(14), dp(6), dp(14), dp(6))
         }
-        fun dotRow(label: String, items: List<Pair<String, Int>>) {
+        // ٢٦ ديسمبر ٢٠٢٦ — **مفتاح التجويد بيتفتح بالدوس** (قرار المالك): السطر بيبدأ
+        // مقفول وبيلف على سطرين لو اتفتح، فما بياخدش مساحة من الصفحة قبل ما المستخدم
+        // يطلبه. والمفتاح **٧ عائلات بأسمائها** — كل قاعدة في `TajweedStore` ليها
+        // عائلة ظاهرة، فمفيش قاعدة بتلوّن النص من غير مفتاح.
+        fun dotRow(label: String, items: List<Pair<String, Int>>, foldable: Boolean = false) {
             val row = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
                 setPadding(0, dp(3), 0, dp(3))
             }
-            row.addView(TextView(ctx).apply {
-                text = label
+            val title = TextView(ctx).apply {
+                text = if (foldable) label + " ▾" else label
                 textSize = 10f
                 setTextColor(resources.getColor(R.color.on_navy_soft, null))
                 setPadding(0, 0, dp(10), 0)
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
-            })
+            }
+            row.addView(title)
+            val chips = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+            }
             for ((name, color) in items) {
-                row.addView(View(ctx).apply {
+                chips.addView(View(ctx).apply {
                     setBackgroundColor(color)
                     layoutParams = LinearLayout.LayoutParams(dp(7), dp(7))
                 })
-                row.addView(TextView(ctx).apply {
+                chips.addView(TextView(ctx).apply {
                     text = name
                     textSize = 10f
                     setTextColor(resources.getColor(R.color.on_navy_soft, null))
                     setPadding(dp(4), 0, dp(10), 0)
                     layoutDirection = View.LAYOUT_DIRECTION_RTL
                 })
+            }
+            row.addView(chips)
+            if (foldable) {
+                chips.visibility = View.GONE
+                row.isClickable = true
+                row.setOnClickListener {
+                    val open = chips.visibility == View.VISIBLE
+                    chips.visibility = if (open) View.GONE else View.VISIBLE
+                    title.text = if (open) label + " ▾" else label + " ▴"
+                }
             }
             box.addView(row)
         }
@@ -572,7 +592,7 @@ class BookReaderFragment : Fragment() {
             "لا ينطق" to A.c_tj_silent,
             "قلقة" to A.c_tj_qalaqah,
             "إدغام" to A.c_tj_idgham,
-            "إقلاب" to A.c_tj_iqlab))
+            "إقلاب" to A.c_tj_iqlab), foldable = true)
         return box
     }
 
