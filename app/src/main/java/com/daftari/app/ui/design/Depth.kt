@@ -91,13 +91,14 @@ object Depth {
     // ——— ألوان الطبقة: كلها مزج من الأربعة المعتمدين ———
 
     /** أعلى الكارت: الكريمي مفتَّح ٥٥٪ ناحية الأبيض — الضوء بييجي من ناحية الكريمي. */
-    val CARD_TOP: Int = ColorUtils.blendARGB(DesignTokens.CREAM, Color.WHITE, 0.55f)
+    // ٢٦ ديسمبر ٢٠٢٦ — تدرّج الكارت المعتمد (depth-v7): #FFFDF8 فوق → #F3EDE1 تحت.
+    val CARD_TOP: Int = 0xFFFFFDF8.toInt()
 
     /** ظلّ دافي مشتق من الأربعة المعتمدين: الذهبي مغمَّق ٣٥٪ ناحية الكحلي. */
     val WARM_SHADE: Int = ColorUtils.blendARGB(DesignTokens.GOLD, DesignTokens.BG, 0.35f)
 
     /** أسفل الكارت: الكريمي مغمَّق ٢٦٪ ناحية [WARM_SHADE]. */
-    val CARD_BOTTOM: Int = ColorUtils.blendARGB(DesignTokens.CREAM, WARM_SHADE, 0.26f)
+    val CARD_BOTTOM: Int = 0xFFF3EDE1.toInt()
 
     /** أعلى الكارت على صفحة **فاتحة**: شبه أبيض. */
     val CARD_LIGHT_TOP: Int = ColorUtils.blendARGB(DesignTokens.CREAM, Color.WHITE, 0.85f)
@@ -642,17 +643,23 @@ object Depth {
                         r.left - padSide, r.top - padSide, r.right + padSide, r.bottom + padBottom,
                         RING_LAYER_ALPHA
                     )
-                    softShadow(c, r, radius, dy = 2f * unit, blur = px(4f), weight = 96, steps = 6)
-                    softShadow(c, r, radius, dy = 4f * unit, blur = px(6f), weight = 78, steps = 8)
-                    softShadow(c, r, radius, dy = 0f, blur = px(8f), weight = 64, steps = 10)
+                    // ٢٦ ديسمبر ٢٠٢٦ — **تلات طبقات ظل زي التصميم المعتمد:** قريب حاد
+                    // (1px/2px)، متوسط (4px/10px)، وبعيد خفيف (14px/30px). التلاتة مع
+                    // بعض هي اللي بتعمل «العمق الكبير» اللي المستخدم طلبه.
+                    softShadow(c, r, radius, dy = 1f * unit, blur = px(2f), weight = 105, steps = 4)
+                    softShadow(c, r, radius, dy = 4f * unit, blur = px(10f), weight = 82, steps = 9)
+                    softShadow(c, r, radius, dy = 14f * unit, blur = px(30f), weight = 58, steps = 14)
                     c.restoreToCount(save)
                 }
             }
 
             // الجسم: لون واحد مسطّح + شريط نور قصير عند الحرف العلوي.
-            val flat = ColorUtils.blendARGB(topColor, bottomColor, 0.45f)
-            body.shader = null
-            body.color = flat
+            // ٢٦ ديسمبر ٢٠٢٦ — **تدرّج كامل على طول الكارت** بدل لون مسطّح:
+            // أفتح فوق وأغمق تحت، فالكارت بيبان سطح مش بقعة لون.
+            body.shader = LinearGradient(
+                0f, r.top, 0f, r.bottom,
+                topColor, bottomColor, Shader.TileMode.CLAMP
+            )
             c.drawRoundRect(r, radius, radius, body)
             val hiSpan = minOf(r.height(), hiSpanPx)
             if (hiSpan > 1f) {

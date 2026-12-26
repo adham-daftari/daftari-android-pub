@@ -343,7 +343,7 @@ object Sys {
         elevation = dpf(ctx, 5f)
         layoutParams = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(ctx, 2) }
+        ).apply { topMargin = dp(ctx, 6) }
     }
 
     fun hairline(ctx: Context, colorArgb: Int = goldA(33)): View = View(ctx).apply {
