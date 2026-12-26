@@ -217,6 +217,67 @@ jobs:
           fi
           echo "SIGNER_OK=1"
 
+      # ------------------------------------------------------------------ بروب الإركاب
+      # ٢٦ ديسمبر ٢٠٢٦ — **«النسخة مش بتتسطب على تليفون المستخدم».** ده الفرع اللي
+      # بيعيد إنتاج السؤال: هل ملف الـrelease بيتركب أصلًا؟ بنقيس حاجتين على ملفين:
+      #   ١) الملف اللي اترفع فعلًا (من لينك الإصدار العام) — v1 بتاعه سليم؟ badging؟
+      #   ٢) ملف release مبني هنا بنفس الإعدادات + x86_64 — يتركب على إيموليتور API 30؟
+      - name: Diagnose the uploaded asset (v1 + badging)
+        continue-on-error: true
+        run: |
+          set -uo pipefail
+          URL="https://github.com/adham-daftari/daftari-android-pub/releases/download/daftari-15917da/daftari-27-release.apk"
+          curl -sL "$URL" -o /tmp/uploaded.apk
+          echo "UPLOADED_BYTES=$(stat -c%s /tmp/uploaded.apk)"
+          echo "UPLOADED_SHA256=$(sha256sum /tmp/uploaded.apk | cut -d' ' -f1)"
+          echo "--- jarsigner -verify (v1) ---"
+          jarsigner -verify -verbose -certs /tmp/uploaded.apk 2>&1 | tail -40 || true
+          echo "--- jarsigner: unsigned / warning lines ---"
+          jarsigner -verify -verbose -certs /tmp/uploaded.apk 2>&1 | grep -icE 'unsigned|warning|error' || echo 0
+          echo "--- aapt2 badging ---"
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 2>/dev/null | sort | tail -1)
+          "$AAPT" dump badging /tmp/uploaded.apk 2>&1 | head -8 || echo AAPT2_FAILED
+          echo "--- apksigner verify --verbose (كل المخططات) ---"
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --verbose /tmp/uploaded.apk 2>&1 | head -20 || true
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install the release APK on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: default
+          arch: x86_64
+          disable-animations: true
+          script: |
+            set -uo pipefail
+            APK=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
+            echo "APK=$APK"
+            echo "APK_SHA256=$(sha256sum "$APK" | cut -d' ' -f1)"
+            echo "ABI_LIST=$(unzip -l "$APK" | grep -E '\.so$' | awk -F/ '{print $2}' | sort -u | tr '\n' ' ')"
+            adb devices
+            echo "--- adb install -r (الرسالة بالحرف) ---"
+            adb install -r "$APK" 2>&1 | tee /tmp/install.txt || true
+            echo "--- pm install من داخل الجهاز ---"
+            adb push "$APK" /data/local/tmp/app.apk >/dev/null 2>&1 || true
+            adb shell pm install -r -t /data/local/tmp/app.apk 2>&1 | tee -a /tmp/install.txt || true
+            echo "--- الحزمة بعد المحاولة ---"
+            adb shell pm list packages | grep -c daftari || echo "PKG_ABSENT=0"
+            adb logcat -d -t 200 | grep -aiE 'PackageManager|installd|PackageParser|Invalid' | tail -20 || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: install-check
+          path: |
+            /tmp/install.txt
+          retention-days: 14
+
       - uses: actions/upload-artifact@v4
         with:
           name: daftari-release-apk

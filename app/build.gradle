@@ -65,6 +65,10 @@ android {
             // ٢٣ ديسمبر ٢٠٢٦ — قواعد الحفظ لمحرك sherpa-onnx (JNI) موجودة من دلوقتي،
             // قبل ما minify يتفتح. أول ما يتفتح من غيرها، المحرك بيشتغل في debug ويقع في release.
             minifyEnabled false
+            // بروب إعادة إنتاج (فرع مؤقت، مش التسليم): نفس إعدادات الـrelease بالحرف
+            // + x86_64 عشان الملف يتركب على إيموليتور CI. لولا ده مفيش طريقة نقيس
+            // «هل الـrelease بيتركب» أصلًا، لأن كل إيموليتورات هنا x86_64.
+            ndk { abiFilters "arm64-v8a", "x86_64" }
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (System.getenv("DAFTARI_STORE_FILE") && System.getenv("DAFTARI_STORE_PASSWORD") && System.getenv("DAFTARI_KEY_PASSWORD")) {
                 signingConfig signingConfigs.release
