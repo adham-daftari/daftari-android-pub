@@ -1,0 +1,3 @@
+12-26 09:15:04.813  2642  2642 I READER_OPEN: bookId=usd files=1 file0=usd.001.jsonl records=3696 chapters=389 pages=124 startPage=0
+12-26 09:15:04.931  2642  2642 I READER_PAGE: bookId=usd page=1/124 records=30 drawnLines=77 chapter=
+12-26 09:15:05.001  2642  2642 I READER_LINES: bookId=usd page=1 rendered=432 visible=13

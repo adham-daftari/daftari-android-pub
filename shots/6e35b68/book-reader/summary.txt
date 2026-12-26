@@ -1,0 +1,16 @@
+BOOK_FILES=63
+PICK category=قصص الصحابة id=usd file=usd.001.jsonl title=أسد الغابة
+PICK category=الناسخ والمنسوخ id=nasikh file=nasikh.001.jsonl title=الناسخ والمنسوخ للقاسم بن سلام
+PICK category=خلفاء وقادة id=0911_tarikh-khulafa file=0911_tarikh-khulafa.001.jsonl title=تاريخ الخلفاء
+BOOK1 id=usd file=usd.001.jsonl wait=5s lines_logged=1 png=272355
+CHECK n=1 records=60 matched=1 blocks=2 chars=2083 rendered=432 visible=13 rec_err=- tree_err=- verdict=PASS
+BOOK2 id=nasikh file=nasikh.001.jsonl wait=5s lines_logged=1 png=260809
+CHECK n=2 records=60 matched=2 blocks=3 chars=732 rendered=151 visible=13 rec_err=- tree_err=- verdict=PASS
+BOOK3 id=0911_tarikh-khulafa file=0911_tarikh-khulafa.001.jsonl wait=5s lines_logged=1 png=309342
+CHECK n=3 records=60 matched=1 blocks=2 chars=1766 rendered=719 visible=13 rec_err=- tree_err=- verdict=PASS
+JOURNEY_STEP1 tap=تصنيفات المكتبة xy=540 370
+JOURNEY_STEP2 tap=التصنيف [قصص الصحابة] xy=540 366
+JOURNEY_STEP3 tap=الكتاب [أسد الغابة] xy=430 329
+JOURNEY_STEP4 png=272525 log=3
+CHECK n=9 records=60 matched=1 blocks=2 chars=2083 rendered=432 visible=13 rec_err=- tree_err=- verdict=PASS
+JOURNEY=PASS — الضغط من التصنيف فتح القارئ بنص الكتاب

@@ -1,0 +1,3 @@
+12-26 09:14:23.108  2544  2544 I READER_OPEN: bookId=0911_tarikh-khulafa files=1 file0=0911_tarikh-khulafa.001.jsonl records=500 chapters=152 pages=17 startPage=0
+12-26 09:14:23.360  2544  2544 I READER_PAGE: bookId=0911_tarikh-khulafa page=1/17 records=30 drawnLines=72 chapter=
+12-26 09:14:23.495  2544  2544 I READER_LINES: bookId=0911_tarikh-khulafa page=1 rendered=719 visible=13

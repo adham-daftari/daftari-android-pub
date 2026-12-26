@@ -1,0 +1,3 @@
+قصص الصحابة|usd|usd.001.jsonl|أسد الغابة
+الناسخ والمنسوخ|nasikh|nasikh.001.jsonl|الناسخ والمنسوخ للقاسم بن سلام
+خلفاء وقادة|0911_tarikh-khulafa|0911_tarikh-khulafa.001.jsonl|تاريخ الخلفاء
