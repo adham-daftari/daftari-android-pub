@@ -94,6 +94,14 @@ jobs:
           printf '%s' "$KSTOREB64" | base64 -d > "$RUNNER_TEMP/ks/daftari.jks"
           echo "KEYSTORE_BYTES=$(stat -c%s "$RUNNER_TEMP/ks/daftari.jks")"
 
+      # ٢٦ ديسمبر ٢٠٢٦ — بوابة `verifyApk` بتقيس تغطية الترجمة على نواتج الـ**debug**.
+      # من غير الخطوة دي، `assembleRelease` بيفشل بـ«مفيش مجلد نواتج للـdebug».
+      - name: Compile debug classes (gate input)
+        env:
+          LANG: C.UTF-8
+          LC_ALL: C.UTF-8
+        run: gradle --no-daemon :app:compileDebugKotlin
+
       - name: Assemble probe release
         env:
           DAFTARI_STORE_FILE: ${{ runner.temp }}/ks/daftari.jks
