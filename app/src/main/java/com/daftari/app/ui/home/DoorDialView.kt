@@ -312,21 +312,29 @@ class DoorDialView @JvmOverloads constructor(
         // على ١١sp عرض الحجيرة بيكبر، والعقد المتجاورة بتبقى حجيراتها على نفس السطر فبتلم.
         // الحل: **نص قطرين** — الحجيرة الفردية بتنزل ٢٠dp زيادة، فمستوى كل اتنين متجاورين
         // مختلف ومفيش تلاصق أفقي.
+        // ٢٦ ديسمبر ٢٠٢٦ — **الاسم نص عادي على المحيط، والشيب الذهبي للعضو النشط بس**
+        // (المرجع home-v5). قبل كده كل اسم كان في حجيرة، فالمحيط كان حقل شيبس بيتخبط.
         labelPaint.textSize = dp(11f) * (1f + 0.12f * focus)
-        labelPaint.color = if (focus > 0.5f) 0xFFFBF6EA.toInt() else 0xCCBFB69C.toInt()
         val tw = labelPaint.measureText(label)
         val padX = dp(6f); val pillH = dp(17.5f)
         val drop = if (index % 2 == 0) dp(2f) else dp(22f)
-        // النص القطري: العقد اللي في النص التحتاني الحجيرة بتقعد **فوقها** مش تحتها،
-        // وإلا آخر الدايرة حجيراتها تتقص على حد الـView. sinA = إشارة الموضع الرأسي.
+        // العقد اللي في النص التحتاني الاسم بيقعد **فوقها** مش تحتها، وإلا بيتقص على حد الـView.
         val below = sinA <= 0.35f
         val top = if (below) y + rr + drop else y - rr - drop - pillH
-        val pr = RectF(x - tw / 2f - padX, top, x + tw / 2f + padX, top + pillH)
-        pill.color = if (focus > 0.5f) 0xCC0A1224.toInt() else 0x990A1224.toInt()
-        c.drawRoundRect(pr, pillH / 2f, pillH / 2f, pill)
-        pillStroke.color = if (focus > 0.5f) 0xCCF2D98A.toInt() else 0x55C9A227
-        c.drawRoundRect(pr, pillH / 2f, pillH / 2f, pillStroke)
-        c.drawText(label, x, pr.bottom - dp(4.6f), labelPaint)
+        // **مفيش اسم مقطوع:** النص بيتزق جوّه حدود الـView بدل ما يتقص على الحافة.
+        val halfW = tw / 2f + padX + dp(2f)
+        val tx = x.coerceIn(halfW, (width.toFloat() - halfW).coerceAtLeast(halfW))
+        if (focus > 0.5f) {
+            // العضو النشط: شيب ذهبي مصمت ونص كحلي — هو الوحيد اللي ليه خلفية
+            val pr = RectF(tx - tw / 2f - padX, top, tx + tw / 2f + padX, top + pillH)
+            pill.color = com.daftari.app.ui.design.Tokens.GOLD
+            c.drawRoundRect(pr, pillH / 2f, pillH / 2f, pill)
+            labelPaint.color = com.daftari.app.ui.design.Tokens.NAVY
+            c.drawText(label, tx, pr.bottom - dp(4.6f), labelPaint)
+        } else {
+            labelPaint.color = 0xFFD8CFB6.toInt()
+            c.drawText(label, tx, top + pillH - dp(4.6f), labelPaint)
+        }
     }
 
     // ——— اللف بالصبع + snap ———
