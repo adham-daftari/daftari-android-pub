@@ -698,17 +698,17 @@ object Depth {
             c.save()
             c.clipPath(bevelPath)
             // ٢٦ ديسمبر ٢٠٢٦ — حافة ضوء فوق #FFFFFA 3dp (المعتمد).
-            val edge = dpf(ctx, 3f)
-            bevelPaint.shader = LinearGradient(0f, r.top, 0f, r.top + edge,
+            val edgePx = 3f * unit   // 3dp — `ctx` مش متاح جوه draw (باراميتر كونستراكتور).
+            bevelPaint.shader = LinearGradient(0f, r.top, 0f, r.top + edgePx,
                 0xFFFFFEFA.toInt(), Color.TRANSPARENT, Shader.TileMode.CLAMP)
-            c.drawRect(r.left, r.top, r.right, r.top + edge, bevelPaint)
+            c.drawRect(r.left, r.top, r.right, r.top + edgePx, bevelPaint)
             bevelPaint.shader = LinearGradient(r.left, 0f, r.left + bevel, 0f,
                 ColorUtils.setAlphaComponent(GOLD_HI, 105), Color.TRANSPARENT, Shader.TileMode.CLAMP)
             c.drawRect(r.left, r.top, r.left + bevel, r.bottom, bevelPaint)
             // حافة غامقة تحت #967C48 3dp (المعتمد).
-            bevelPaint.shader = LinearGradient(0f, r.bottom, 0f, r.bottom - edge,
+            bevelPaint.shader = LinearGradient(0f, r.bottom, 0f, r.bottom - edgePx,
                 0xFF967C48.toInt(), Color.TRANSPARENT, Shader.TileMode.CLAMP)
-            c.drawRect(r.left, r.bottom - edge, r.right, r.bottom, bevelPaint)
+            c.drawRect(r.left, r.bottom - edgePx, r.right, r.bottom, bevelPaint)
             bevelPaint.shader = LinearGradient(r.right, 0f, r.right - bevel, 0f,
                 ColorUtils.setAlphaComponent(Color.BLACK, 76), Color.TRANSPARENT, Shader.TileMode.CLAMP)
             c.drawRect(r.right - bevel, r.top, r.right, r.bottom, bevelPaint)
