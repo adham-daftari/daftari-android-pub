@@ -359,30 +359,8 @@ object Sys {
      * فوق → غامق تحت) حوالين وش كحلي `#1F3B6F`، والدايرة طالعة من الكارت بظلّين
      * (قريب ٦٠٪ وبعيد ٤٠٪). القطر ٣٥dp والأيقونة جوّاها كريمي.
      */
-    fun iconCircle(ctx: Context, res: Int, sizeDp: Int = 35, glyphDp: Int = 18): FrameLayout {
-        val s = dp(ctx, sizeDp)
-        val ring = dp(ctx, 2).coerceAtLeast(1)
-        return FrameLayout(ctx).apply {
-            layoutParams = LinearLayout.LayoutParams(s, s)
-            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(0xFFF0D07A.toInt(), 0xFF8A6E1F.toInt())).apply { shape = GradientDrawable.OVAL }
-            setPadding(ring, ring, ring, ring)
-            elevation = dpf(ctx, 4f)
-            addView(android.view.View(ctx).apply {
-                background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                    intArrayOf(0xFF24457F.toInt(), 0xFF1F3B6F.toInt())).apply { shape = GradientDrawable.OVAL }
-                layoutParams = FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
-                )
-            })
-            addView(ImageView(ctx).apply {
-                setImageResource(res)
-                contentDescription = null
-                setColorFilter(CREAM)
-                layoutParams = FrameLayout.LayoutParams(dp(ctx, glyphDp), dp(ctx, glyphDp), Gravity.CENTER)
-            })
-        }
-    }
+    fun iconCircle(ctx: Context, res: Int, sizeDp: Int = 35, glyphDp: Int = 18): View =
+        SphereBall(ctx, res, sizeDp, glyphDp)
 
     fun chevron(ctx: Context): TextView = text(ctx, "\u2039", 20f, CHEV, gravity = Gravity.CENTER).apply {
         layoutParams = LinearLayout.LayoutParams(
