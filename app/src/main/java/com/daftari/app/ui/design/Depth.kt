@@ -20,6 +20,7 @@ import android.graphics.drawable.LayerDrawable
 import android.os.Build
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -395,8 +396,11 @@ object Depth {
             // وأي ولد بيعدّي حدود الحاوية (ظل كارت/سطر بيتمرر) بيترسم تحته، فالخط الدّهبي
             // بيطلع قاطع الكارت. القرار: القصّ على الحاوية — مفيش ولد بيطلع برّه الإطار،
             // والتمرير بيفضل شغّال جوّاه (`clipToPadding=false`).
-            v.clipChildren = true
-            v.clipToPadding = false
+            // `clipChildren` و`clipToPadding` على `ViewGroup` مش على `View`.
+            (v as? ViewGroup)?.let { g ->
+                g.clipChildren = true
+                g.clipToPadding = false
+            }
             v.foreground = EngravedFrameDrawable(v.context, onLight)
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
     }
