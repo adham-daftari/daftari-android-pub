@@ -208,7 +208,21 @@ dump_ui() {
         return 0
       fi
       echo "DUMP_PARTIAL try=$try max_y=$MY $1 — الشجرة وقفت قبل آخر الشاشة، إعادة"
-      sleep 2
+      # ٢٦ ديسمبر ٢٠٢٦ — **حوار فوق الشاشة = الشجرة الحوار بس.** `PrayerFragment` في
+      # r618l طلعت ١٦ عقدة وآخر حد ١٤٥١، واللقطة بتورّي حوار «لكي يصل الأذان في وقته»
+      # («افتح الإعدادات» / «لاحقًا»). مش شجرة ناقصة — نافذة فوق الشاشة. بنقفلها
+      # بالزرار اللي بيقول «بعدين»، ونسجّل إننا قفلناها.
+      for dlg in "لاحقًا" "إغلاق" "تم"; do
+        if grep -q "$dlg" "$1" 2>/dev/null; then
+          XY=$(python3 tools/verify/tap_text.py "$1" "$dlg" 2>/dev/null || true)
+          if [ -n "${XY:-}" ]; then
+            adb shell input tap $XY >/dev/null 2>&1
+            echo "DIALOG_DISMISSED "$dlg" xy=$XY $1"
+            sleep 2
+            break
+          fi
+        fi
+      done
     fi
     adb shell uiautomator dump --compressed /sdcard/ui.xml >>"$OUT/dump-errors.txt" 2>&1
     adb pull /sdcard/ui.xml "$1" >>"$OUT/dump-errors.txt" 2>&1
