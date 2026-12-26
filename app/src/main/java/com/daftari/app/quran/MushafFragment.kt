@@ -132,8 +132,41 @@ class MushafFragment : Fragment() {
         setTextColor(resources.getColor(R.color.heading, null)); setOnClickListener { try { f() } catch (e: Throwable) { CrashGuard.log(e) } }
     }
 
+    /**
+     * ٢٦ ديسمبر ٢٠٢٦ — **قنبل: الطبعة موجودة وبنيتها مش جاهزة.**
+     * `assets/riwayat/mushaf/qunbul.json` موجود (١٫٩٢ ميجا) بس **بلا `surahs`**، والكلمات
+     * شايلة علامات الوقف جوّاها (٤٤٨٤ كلمة) بدل طبقة `marks` زي السبعة — فالصفحة كانت
+     * بتطلع عنوان السورة واللجند وبس، بلا نص قرآن.
+     *
+     * قرار Main (٢٦ ديسمبر): **الكارت يفضل** — المستخدم طلب كل الروايات في ٢٢ ديسمبر —
+     * **والصفحة تقول الحقيقة بالعربي** بدل ما ترجع لحفص في سكوت. الرجوع الصامت لحفص
+     * بيكدب على المستخدم: يدوس «قنبل» ويقرا حفص وهو مش عارف.
+     * إصلاح بيانات قنبل نفسه على خط فبراير، مش النهاردة.
+     */
+    private fun riwayahUnavailable(ctx: android.content.Context, msg: String): View {
+        val col = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setBackgroundColor(resources.getColor(R.color.cream, null))
+            setPadding(28, 28, 28, 28)
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        col.addView(TextView(ctx).apply {
+            text = msg
+            textSize = 15f
+            gravity = Gravity.CENTER
+            setLineSpacing(0f, 1.4f)
+            setTextColor(resources.getColor(R.color.ink, null))
+        })
+        return col
+    }
+
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
         val ctx = requireContext(); prefs = Prefs(ctx)
+        // ٢٦ ديسمبر ٢٠٢٦ — قنبل: رسالة صريحة بدل صفحة فاضية (شوف `riwayahUnavailable`).
+        if (riwayahId() == "qunbul") {
+            return riwayahUnavailable(ctx, "مصحف قنبل — بياناته محتاجة إصلاح، هيتم إضافته بعد المراجعة.")
+        }
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(resources.getColor(R.color.cream, null)); setPadding(6, 4, 6, 4) }
         val t = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_18); setTextColor(resources.getColor(R.color.accent_ink, null)); gravity = Gravity.CENTER
             try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
