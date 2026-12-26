@@ -60,7 +60,7 @@ class Adhkar2Screen : Fragment() {
             setPadding(paddingLeft, paddingTop, paddingRight, (26 * resources.displayMetrics.density + 0.5f).toInt()); addView(col) }
         }
 
-        col.addView(Sys.header(ctx, "الأذكار", headerSub()))
+        col.addView(headerBlock(ctx, headerSub()))
 
         // ورد اليوم: تقدّم حقيقي محسوب من مخزن الأذكار، مش رقم مكتوب.
         val wird = todayProgress()
@@ -130,6 +130,8 @@ class Adhkar2Screen : Fragment() {
             // col.addView(android.widget.HorizontalScrollView(ctx).apply { addView(strip) })
         }
 
+        // ٢٦ ديسمبر ٢٠٢٦ — كارت الهيرو: أول باب مفتوح بالشكل المعتمد.
+        groups.firstOrNull { it.kind != "app_category" }?.let { g0 -> col.addView(heroCard(ctx, g0)) }
         col.addView(Sys.section(ctx, "الأبواب"))
         listBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         col.addView(listBox)
@@ -162,6 +164,70 @@ class Adhkar2Screen : Fragment() {
      * («٢٩١ ذكرًا في ١٣٢ بابًا»)، بدل التاريخ الهجري. التاريخ مش في التصميم، والعدد
      * معلومة بيطلبها المستخدم أول ما يفتح الفهرس.
      */
+    /**
+     * ٢٦ ديسمبر ٢٠٢٦ — **الهيدر المعتمد:** بلوك `#202C48` فيه «الأذكار» كبير كريمي،
+     * تحته «أذكار اليوم والليلة»، تحته التاريخ مطفي، وفاصل ذهبي رفيع تحته.
+     */
+    private fun headerBlock(ctx: android.content.Context, dateLine: String): View {
+        val box = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(0xFF202C48.toInt())
+            setPadding(dp(16), dp(20), dp(16), dp(14))
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            layoutParams = LinearLayout.LayoutParams(-1, -2)
+        }
+        box.addView(Sys.text(ctx, "الأذكار", 24f, Sys.CREAM, bold = true, gravity = Gravity.CENTER))
+        box.addView(Sys.text(ctx, "أذكار اليوم والليلة", 12f, 0xFFB9C2D6.toInt(), gravity = Gravity.CENTER)
+            .apply { setPadding(0, dp(5), 0, 0) })
+        box.addView(Sys.text(ctx, dateLine, 11f, 0xFF8E99B0.toInt(), gravity = Gravity.CENTER)
+            .apply { setPadding(0, dp(3), 0, 0) })
+        box.addView(View(ctx).apply {
+            setBackgroundColor(0xFFC9A227.toInt())
+            layoutParams = LinearLayout.LayoutParams(-1, dp(1)).apply { topMargin = dp(12) }
+        })
+        return box
+    }
+
+    /**
+     * ٢٦ ديسمبر ٢٠٢٦ — **كارت الهيرو** (أول باب): كريمي بعمق v9، دايرة كحلي بالأيقونة
+     * على الشمال فوق، والعنوان عريض على اليمين، والنص، وخط فاصل، وسطر المصدر مطفي.
+     */
+    private fun heroCard(ctx: android.content.Context, g: Adhkar2.Group): View {
+        val e = g.entries.firstOrNull()
+        val card = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            background = com.daftari.app.ui.design.Depth.cardBg(ctx)
+            setPadding(dp(10), dp(10), dp(10), dp(10))
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) }
+        }
+        val top = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        top.addView(Sys.iconCircle(ctx, R.drawable.mh_glyph_azkar, 35, 18))
+        top.addView(Sys.text(ctx, g.titleClean.ifBlank { g.name }, 15f, 0xFF12203A.toInt(),
+            bold = true, gravity = Gravity.END).apply {
+            setPadding(dp(8), 0, 0, 0)
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        card.addView(top)
+        if (e != null && e.displayText.isNotBlank()) {
+            card.addView(Sys.text(ctx, e.displayText, 15f, 0xFF12203A.toInt()).apply {
+                setPadding(0, dp(8), 0, dp(4))
+            })
+        }
+        card.addView(View(ctx).apply {
+            setBackgroundColor(0x33000000)
+            layoutParams = LinearLayout.LayoutParams(-1, dp(1)).apply { topMargin = dp(6) }
+        })
+        val src = (e?.source ?: "").ifBlank { AdhkarCounts.dhikr(g.entries.size) }
+        card.addView(Sys.text(ctx, src, 10f, 0xFF6B6A63.toInt(), gravity = Gravity.CENTER)
+            .apply { setPadding(0, dp(6), 0, 0) })
+        return card
+    }
+
     private fun headerSub(): String {
         if (headerCounts.isNotBlank()) return headerCounts
         val ar = false
