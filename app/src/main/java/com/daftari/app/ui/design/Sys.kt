@@ -343,7 +343,7 @@ object Sys {
         elevation = dpf(ctx, 5f)
         layoutParams = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(ctx, 10) }
+        ).apply { topMargin = dp(ctx, 12) }
     }
 
     fun hairline(ctx: Context, colorArgb: Int = goldA(33)): View = View(ctx).apply {
@@ -354,14 +354,27 @@ object Sys {
     }
 
     /** دائرة الأيقونة الخضراء (.ico): ٣٢dp. */
-    fun iconCircle(ctx: Context, res: Int, sizeDp: Int = 32, glyphDp: Int = 18): FrameLayout {
+    /**
+     * ٢٦ ديسمبر ٢٠٢٦ — **الدايرة الكحلي بالمرجع v9:** حلقة ذهبية معدنية (تدرّج فاتح
+     * فوق → غامق تحت) حوالين وش كحلي `#1F3B6F`، والدايرة طالعة من الكارت بظلّين
+     * (قريب ٦٠٪ وبعيد ٤٠٪). القطر ٣٥dp والأيقونة جوّاها كريمي.
+     */
+    fun iconCircle(ctx: Context, res: Int, sizeDp: Int = 35, glyphDp: Int = 18): FrameLayout {
         val s = dp(ctx, sizeDp)
+        val ring = dp(ctx, 2).coerceAtLeast(1)
         return FrameLayout(ctx).apply {
             layoutParams = LinearLayout.LayoutParams(s, s)
-            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(GREEN2, GREEN, 0xFF162C55.toInt())).apply {
-                shape = GradientDrawable.OVAL
-                setStroke(dp(ctx, 1).coerceAtLeast(1), goldA(140))
-            }
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                intArrayOf(0xFFF0D07A.toInt(), 0xFF8A6E1F.toInt())).apply { shape = GradientDrawable.OVAL }
+            setPadding(ring, ring, ring, ring)
+            elevation = dpf(ctx, 4f)
+            addView(android.view.View(ctx).apply {
+                background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                    intArrayOf(0xFF24457F.toInt(), 0xFF1F3B6F.toInt())).apply { shape = GradientDrawable.OVAL }
+                layoutParams = FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+                )
+            })
             addView(ImageView(ctx).apply {
                 setImageResource(res)
                 contentDescription = null
