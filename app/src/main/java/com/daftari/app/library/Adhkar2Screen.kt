@@ -259,9 +259,9 @@ class Adhkar2Screen : Fragment() {
             val last = p.getS("adh_last")?.trim().orEmpty()
             val g0 = if (last.isNotBlank()) bookBabs.firstOrNull { it.name == last } else null
             if (g0 != null) {
-                listBox.addView(Sys.creamCardOfRows(ctx, listOf(
+                listBox.addView(Sys.navyCardOfRows(ctx, listOf(
                     Sys.row(ctx, R.drawable.mh_glyph_azkar, "أكمل من حيث توقفت",
-                        g0.titleClean.ifBlank { g0.name }, onCream = true) { openGroup(g0.name) }
+                        g0.titleClean.ifBlank { g0.name }, onNavy = true) { openGroup(g0.name) }
                 )))
             }
         }
@@ -276,12 +276,18 @@ class Adhkar2Screen : Fragment() {
                 g.entries.any { SearchText.matches(it.displayText, filter) }
             if (!hit) continue
             shown++
+            // التصميم المعتمد: عنوان الباب + مقتطف من أول ذكر + معين ذهبي برقم الباب.
+            val snippet = try {
+                val t = g.entries.firstOrNull()?.displayText.orEmpty().replace("\n", " ").trim()
+                if (t.length > 44) t.substring(0, 44) + "…" else t
+            } catch (e: Throwable) { "" }
             rows.add(Sys.row(ctx, R.drawable.mh_glyph_azkar, title,
-                AdhkarCounts.dhikr(g.entries.size), onCream = true) {
+                snippet.ifBlank { AdhkarCounts.dhikr(g.entries.size) },
+                onNavy = true, badge = (shown).toString()) {
                 openGroup(g.name)
             })
         }
-        if (rows.isNotEmpty()) listBox.addView(Sys.creamCardOfRows(ctx, rows))
+        if (rows.isNotEmpty()) listBox.addView(Sys.navyCardOfRows(ctx, rows))
         if (shown == 0) listBox.addView(Sys.text(ctx, "لا يوجد باب بهذه الكلمة.", 13f, Sys.SUB, gravity = Gravity.CENTER).apply {
             setPadding(0, dp(16), 0, dp(16))
         })

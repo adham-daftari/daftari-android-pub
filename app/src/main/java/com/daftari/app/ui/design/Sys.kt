@@ -250,6 +250,54 @@ object Sys {
      * كروت كريمي فاتحة على أرضية كحلية، بفواصل ذهبية رفيعة. `darkCardOfRows` فضلت
      * للشاشات اللي التصميم بتاعها كحلي على كحلي.
      */
+    /**
+     * ٢٦ ديسمبر ٢٠٢٦ — **الشكل النهائي المعتمد من المستخدم: كحلي على كحلي.**
+     * «الشكل كان كحلي وكحلي، والسطور كحلي، كان شكل هندسي.» فالكروت مش كريمي:
+     * الصفوف كحلي أفتح درجة (`#14263C`) على أرضية `#0A1224`، والفواصل `#1E3550`.
+     * الكريمي (`creamCardOfRows`) فضل موجود على الفرع تحت مفتاح، مش افتراضي.
+     */
+    const val NAVY_ROW = 0xFF14263C.toInt()
+    const val NAVY_LINE = 0xFF1E3550.toInt()
+
+    fun navyCardOfRows(ctx: Context, rows: List<View>): LinearLayout {
+        val c = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            background = GradientDrawable().apply {
+                cornerRadius = dpf(ctx, 14f)
+                setColor(NAVY_ROW)
+                setStroke(dp(ctx, 1).coerceAtLeast(1), goldA(45))
+            }
+            clipToOutline = true
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(ctx, 2) }
+        }
+        rows.forEachIndexed { i, r ->
+            if (i > 0) c.addView(hairline(ctx, NAVY_LINE))
+            c.addView(r)
+        }
+        return c
+    }
+
+    /** معين ذهبي رفيع برقم جواه — زخرفة الصفوف في التصميم المعتمد. */
+    fun goldDiamond(ctx: Context, label: String, sizeDp: Int = 28): FrameLayout {
+        val s = dp(ctx, sizeDp)
+        val box = FrameLayout(ctx).apply { layoutParams = LinearLayout.LayoutParams(s, s) }
+        val inner = s - dp(ctx, 9)
+        box.addView(View(ctx).apply {
+            background = GradientDrawable().apply {
+                cornerRadius = dpf(ctx, 3f)
+                setColor(Color.TRANSPARENT)
+                setStroke(dp(ctx, 1).coerceAtLeast(1), goldA(190))
+            }
+            rotation = 45f
+            layoutParams = FrameLayout.LayoutParams(inner, inner, Gravity.CENTER)
+        })
+        box.addView(text(ctx, label, 9f, GOLD).apply { gravity = Gravity.CENTER })
+        return box
+    }
+
     fun creamCardOfRows(ctx: Context, rows: List<View>): LinearLayout {
         val c = card(ctx)
         rows.forEachIndexed { i, r ->
@@ -349,6 +397,10 @@ object Sys {
         // **قبل `onClick` بالقصد**: `onClick` هو آخر باراميتر عشان يفضل ياخد اللامدا
         // الأخيرة في كل الاستدعاءات القديمة.
         onCream: Boolean = false,
+        // ٢٦ ديسمبر ٢٠٢٦ — الصف الكحلي (الشكل النهائي المعتمد): نص فاتح على `#14263C`،
+        // ومعه معين ذهبي برقم اختياري (`badge`) زي التصميم.
+        onNavy: Boolean = false,
+        badge: String? = null,
         onClick: (() -> Unit)? = null
     ): LinearLayout {
         val row = LinearLayout(ctx).apply {
@@ -364,14 +416,16 @@ object Sys {
                 setOnClickListener { try { onClick() } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) } }
             }
         }
-        row.addView(iconCircle(ctx, iconRes))
+        // التصميم المعتمد: الصف الكحلي بمعين ذهبي برقم، مش دايرة أيقونة.
+        if (badge != null) row.addView(goldDiamond(ctx, badge))
+        else row.addView(iconCircle(ctx, iconRes))
         val box = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
                 .apply { marginStart = dp(ctx, 11) }
         }
-        box.addView(text(ctx, title, 13.5f, if (onCream) 0xFF10233F.toInt() else if (soon) 0xFF9AA3B8.toInt() else 0xFFE8E4D8.toInt(), bold = true))
-        if (!sub.isNullOrBlank()) box.addView(text(ctx, sub, 9.5f, if (onCream) 0xFF5A6472.toInt() else 0xFFA8B0C4.toInt()).apply {
+        box.addView(text(ctx, title, 13.5f, if (onCream) 0xFF10233F.toInt() else if (onNavy) 0xFFF2EEE2.toInt() else if (soon) 0xFF9AA3B8.toInt() else 0xFFE8E4D8.toInt(), bold = true))
+        if (!sub.isNullOrBlank()) box.addView(text(ctx, sub, 9.5f, if (onCream) 0xFF5A6472.toInt() else if (onNavy) 0xFF9FB0C8.toInt() else 0xFFA8B0C4.toInt()).apply {
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
             setPadding(0, dp(ctx, 2), 0, 0)
