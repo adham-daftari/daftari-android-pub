@@ -129,6 +129,11 @@ if [ "$QUICK" -eq 0 ]; then
   # ٢٦ ديسمبر ٢٠٢٦ — شاشة المستخدم ما تعرضش مواصفة بناء: سبع شاشات كانت في شبكة
   # الأبواب ونصها معمار كود/خطوات بناء. الحارس بيربط placement بالنص المعروض.
   run "check_spec_screens --selftest" python3 tools/verify/check_spec_screens.py --selftest
+  run "check_shard_inputs --selftest" python3 tools/verify/check_shard_inputs.py --selftest
+# ٢٦ ديسمبر ٢٠٢٦ — **نفس الغلطة مرتين:** حارس بيقرا ملف من assets والشاردات مش
+# بتستلمه (الكوربس، وبعده placement.json). القاعدة هنا: كل أداة بينده عليها الهارنس
+# وبتقرا assets لازم تكون مسجّلة بملفها وطريق وصوله للشاردات. أداة جديدة = أحمر.
+run "check_shard_inputs"          python3 tools/verify/check_shard_inputs.py
   # ٢٦ ديسمبر ٢٠٢٦ — `hidden` بلا `hidden_why` = فشل، والجريد والبحث لازم يتخطوه (من الكود).
   # محليًا مفيش assets، فبيقول SKIP بالسبب بدل ما يعدّي بصمت.
   if [ -f app/src/main/assets/design/placement.json ]; then
