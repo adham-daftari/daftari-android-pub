@@ -7,6 +7,13 @@
 //
 // Gradle task مش JUnit: البيئة offline، والأصول بتوصل في CI قبل البناء.
 def T_ROOT  = file('src/main/assets/tafsir3')
+// ٢٦ ديسمبر ٢٠٢٦ — **نسخة تشخيص بلا محتوى (app27 · app27-mini).**
+// الحارس **مش بيتشال ولا بيتخفف**: كل بناء حقيقي بيفضل يقيس ١١٤ سورة · ٦٢٣٦ آية ·
+// صفر فاضي، والرن `51912883344` لسه بيورّي إنه بيحمرّ لما المجلد يغيب.
+// اللي بيتضاف: البناء اللي **بيعلن بنفسه** إنه بلا محتوى (`DAFTARI_PROBE_NO_CONTENT=1`،
+// ومحدش بيحطه غير وركفلوين التشخيص) بيطبع `TAFSIR_PACKS_GUARD=UNMEASURED` مع السبب
+// بدل ما يعدّي في صمت. «مش مقيس» ≠ «سليم»: السطر بيقول UNMEASURED، مش «صفر آية سليم».
+def T_PROBE_NO_CONTENT = System.getenv("DAFTARI_PROBE_NO_CONTENT") == "1"
 // نسخة من `Tafsir3.BOOKS` — الحارس بيقراها من الكود نفسه مش من قايمة تانية، عشان ما يبقاش
 // عندنا مصدرين للحقيقة يختلفوا.
 def T_BOOKS = { ->
@@ -22,6 +29,10 @@ tasks.register('verifyTafsirPacksGuard') {
     description = 'كل تفسير في BOOKS لازم ١١٤ سورة · ٦٢٣٦ آية · صفر فاضي.'
     doLast {
         if (!T_ROOT.isDirectory()) {
+            if (T_PROBE_NO_CONTENT) {
+                println "TAFSIR_PACKS_GUARD=UNMEASURED reason=probe-no-content dir=${T_ROOT} books=0 — البناء ده معلن إنه بلا محتوى، فالحارس مقاسش حاجة."
+                return
+            }
             throw new GradleException("حارس التفاسير: مفيش ${T_ROOT} — الأصول ما وصلتش، والحارس مش هيعتبر الغياب نجاح.")
         }
         List books = T_BOOKS()

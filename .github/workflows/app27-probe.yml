@@ -19,6 +19,10 @@ jobs:
     runs-on: ubuntu-latest
     env:
       PROBE_PKG: com.daftari.app27
+      # ٢٦ ديسمبر ٢٠٢٦ — البناء ده بلا محتوى عن قصد، فحارس التفاسير مش قادر يقيس.
+      # الإعلان ده بيخلّيه يطبع UNMEASURED مع السبب بدل ما يحمرّ؛ ووركفلو التسليم
+      # مش بيحطه، فالحارس عند التسليم بيقيس عادي وبيحمرّ لو الأصول غابت.
+      DAFTARI_PROBE_NO_CONTENT: '1'
     steps:
       - uses: actions/checkout@v4
 
