@@ -204,7 +204,7 @@ class Adhkar2Screen : Fragment() {
             background = com.daftari.app.ui.design.Depth.cardBg(ctx)
             // ٢٦ ديسمبر ٢٠٢٦ — **حشو سفلي بقدر الشريط الغامق** (٦px + هامش): سطر المصدر
             // كان بيتقطع تحت الشريط السفلي للكارت.
-            setPadding(dp(16), dp(12), dp(16), dp(18))
+            setPadding(dp(13), dp(12), dp(13), dp(18))
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(13) }
         }
         val top = LinearLayout(ctx).apply {

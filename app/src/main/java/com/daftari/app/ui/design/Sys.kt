@@ -423,8 +423,10 @@ object Sys {
             orientation = LinearLayout.HORIZONTAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             gravity = Gravity.CENTER_VERTICAL
-            // ٢٦ ديسمبر ٢٠٢٦ — حشو أفقي أوسع: النص كان قريب من حرف الكارت (قياس ٤٠px).
-            setPadding(dp(ctx, 16), dp(ctx, 11), dp(ctx, 16), dp(ctx, 11))
+            // ٢٦ ديسمبر ٢٠٢٦ — الحشو من `fix3` بالبكسل: النص على ٢٦px من حرف جسم الكارت
+            // (قياس على الهيرو: ٨٢ من ٥٧ و٩٩٦ من ١٠٢٢). جسم الكارت نفسه متزحزح ٩px
+            // بمساحة الظل، فحشو الـView = ٩ + ٢٦ = ٣٥px ≈ ١٢٫٧dp → ١٣dp.
+            setPadding(dp(ctx, 13), dp(ctx, 11), dp(ctx, 13), dp(ctx, 11))
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             )
