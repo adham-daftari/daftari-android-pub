@@ -62,7 +62,17 @@ else log "GATE_LAUNCHES=FAIL fails=$fails pss_kb_list=[$pss_list ]"; fi
 # ---------- ٢) المكتبة أول مرة: بناء الفهرس ----------
 adb logcat -c >/dev/null 2>&1
 boot LibraryFragment
-sleep 45
+# ٢٦ ديسمبر ٢٠٢٦ — **انتظار الإشارة مش رقم ثابت.** الرن 51949919263 قال
+# `DB records=UNMEASURED` و`LIBRARY_BOOT` مفيهوش سطر: السكربت كان بيستنى ٤٥ ثانية
+# وبعدها `force-stop` عشان يسحب القاعدة — فالبناء على الإيموليتور (أبطأ من الجهاز)
+# كان بيتقتل في نصه، والقاعدة ما كانتش بتتخلق. ده مش عيب في التطبيق، ده عيب في القياس:
+# الأداة قالت «مش مقيس» صح، بس السبب كان التوقيت.
+BUILD_WAIT=0
+for i in $(seq 1 48); do
+  sleep 5; BUILD_WAIT=$((BUILD_WAIT + 5))
+  if adb logcat -d -s LIBRARY_BOOT:I </dev/null 2>/dev/null | grep -qE "build_ms=|prebuilt_ms="; then break; fi
+done
+log "INDEX_WAIT_S=$BUILD_WAIT"
 p1=$(pss); log "LIB_FIRST pss_kb=${p1:-UNMEASURED} pss_mb=$( [ -n "$p1" ] && echo $((p1/1024)) || echo UNMEASURED )"
 adb logcat -d -s LIBRARY_BOOT:I </dev/null 2>/dev/null | tr -d '\r' > "$OUT/boot-first.txt"
 grep -o "build_ms=[0-9]*" "$OUT/boot-first.txt" | tail -1 | sed 's/^/LIBRARY_BOOT_FIRST /' | tee -a "$R"
