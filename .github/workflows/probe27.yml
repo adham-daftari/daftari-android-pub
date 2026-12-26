@@ -1,0 +1,81 @@
+name: Probe27 tiny install probe
+
+# ٢٦ ديسمبر ٢٠٢٦ — **مسبار تسطيب.** يفصل سؤالين كانوا متلخبطين:
+#   ١) الملف (٢٦٢-٣٦١ ميجا · مكتبات native · assets) هو اللي بيترفض؟
+#   ٢) ولا الجهاز نفسه بيرفض أي حزمة من برّه المتجر؟
+# نفس المعرّف `com.daftari.app27` ونفس مفتاح التوقيع (DAFTARI27_*)، versionCode 1
+# فنسخة التسليم تبقى تحديث فوقه. activity واحدة · صفر مكتبات · صفر native · صفر assets.
+# الهدف < ١٥ ميجا، والرقم الحقيقي هو اللي بيتطبع.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.4'
+
+      - name: Decode keystore
+        env:
+          KSTOREB64: ${{ secrets.DAFTARI27_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          [ -n "${KSTOREB64:-}" ] || { echo "سر DAFTARI27_KEYSTORE_B64 مش موجود"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/ks"
+          printf '%s' "$KSTOREB64" | base64 -d > "$RUNNER_TEMP/ks/daftari.jks"
+          echo "KEYSTORE_BYTES=$(stat -c%s "$RUNNER_TEMP/ks/daftari.jks")"
+
+      - name: Assemble probe27 release
+        env:
+          DAFTARI_STORE_FILE: ${{ runner.temp }}/ks/daftari.jks
+          DAFTARI_STORE_PASSWORD: ${{ secrets.DAFTARI27_STORE_PASSWORD }}
+          DAFTARI_KEY_PASSWORD: ${{ secrets.DAFTARI27_KEY_PASSWORD }}
+          DAFTARI_KEY_ALIAS: daftari27
+          LANG: C.UTF-8
+          LC_ALL: C.UTF-8
+        run: |
+          set -euo pipefail
+          gradle -p probe27 --no-daemon :app:assembleRelease 2>&1 | tail -25
+          APK=$(find probe27/app/build/outputs/apk/release -name '*.apk' | head -1)
+          echo "PROBE27_APK=$APK"
+          echo "PROBE27_BYTES=$(stat -c%s "$APK")"
+          echo "PROBE27_SHA256=$(sha256sum "$APK" | cut -d' ' -f1)"
+          python3 -c "import os,sys;print('PROBE27_MB=%.2f'%(os.path.getsize(sys.argv[1])/1048576))" "$APK"
+
+      - name: Gates (zipalign · badging · signature · no native · no assets)
+        run: |
+          set -uo pipefail
+          APK=$(find probe27/app/build/outputs/apk/release -name '*.apk' | head -1)
+          ZIPALIGN=$(find "$ANDROID_HOME/build-tools" -name zipalign | sort -V | tail -1)
+          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -1)
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          echo "--- zipalign -c -p -v 4 ---"
+          "$ZIPALIGN" -c -p -v 4 "$APK" > /tmp/za.txt 2>&1; RC=$?
+          tail -3 /tmp/za.txt
+          if [ $RC -ne 0 ]; then echo "ZIPALIGN_GATE=FAIL"; exit 1; fi
+          echo "ZIPALIGN_GATE=PASS"
+          echo "--- badging ---"
+          "$AAPT" dump badging "$APK" | head -8
+          echo "--- signature ---"
+          "$APKSIGNER" verify --print-certs "$APK" | grep -iE 'Signer #1 certificate (DN|SHA-1|SHA-256)|Verified using' | head -8
+          echo "--- must be empty ---"
+          python3 -c "import sys,zipfile;z=zipfile.ZipFile(sys.argv[1]);n=z.namelist();print('PROBE27_LIB_ENTRIES=%d'%len([x for x in n if x.startswith('lib/')]));print('PROBE27_ASSET_ENTRIES=%d'%len([x for x in n if x.startswith('assets/')]));print('PROBE27_DEX='+','.join(x for x in n if x.endswith('.dex')));print('PROBE27_ENTRIES=%d'%len(n))" "$APK"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: probe27-apk
+          path: probe27/app/build/outputs/apk/release/*.apk
+          retention-days: 14

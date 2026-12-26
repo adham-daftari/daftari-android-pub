@@ -1,0 +1,45 @@
+plugins { id 'com.android.application' }
+
+def ks = System.getenv("DAFTARI_STORE_FILE")
+def ksp = System.getenv("DAFTARI_STORE_PASSWORD")
+def kp = System.getenv("DAFTARI_KEY_PASSWORD")
+def ka = System.getenv("DAFTARI_KEY_ALIAS") ?: "daftari27"
+
+android {
+    namespace 'com.daftari.probe27'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.daftari.app27'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0-probe'
+    }
+
+    signingConfigs {
+        release {
+            if (ks) {
+                storeFile file(ks)
+                storePassword ksp
+                keyPassword kp
+                keyAlias ka
+                enableV1Signing true
+                enableV2Signing true
+                enableV3Signing true
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+    buildFeatures { buildConfig false }
+    lintOptions { checkReleaseBuilds false; abortOnError false }
+}

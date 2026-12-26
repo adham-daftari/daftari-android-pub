@@ -676,7 +676,17 @@ else
   echo "XML_COMPLETE_GATE=FAIL"
   exit 1
 fi
-python3 tools/verify/text_contrast.py "$OUT" 2>&1 | tee -a "$OUT/VERDICT.txt" || true
+# ٢٦ ديسمبر ٢٠٢٦ — **بوابة بتطبع فشل وبتعدّي أسوأ من مفيش بوابة.**
+# الجولة r618v طلعت `TEXT_CONTRAST violations=385` في أربع شوارد وكلها «خضرا»،
+# لأن النداء كان بلا `--enforce` وعليه `|| true`. الرقم ده كان جوّه تقرير ناجح.
+# من دلوقتي: `--enforce`، وكود الخروج بيتقرا من PIPESTATUS (مش من tee) وبيفشل الشارد.
+python3 tools/verify/text_contrast.py "$OUT" --enforce 2>&1 | tee -a "$OUT/VERDICT.txt"
+TEXT_CONTRAST_RC=${PIPESTATUS[0]}
+if [ "$TEXT_CONTRAST_RC" -ne 0 ]; then
+  echo "TEXT_CONTRAST_GATE=FAIL rc=$TEXT_CONTRAST_RC"
+  exit 1
+fi
+echo "TEXT_CONTRAST_GATE=PASS"
 # ٢٤ ديسمبر ٢٠٢٦ — **عقدة تحت التاب بار.** `LAYOUT_CLIP_RISK=0` قال «مفيش قصّ» في جولة
 # فيها كارت مقطوع عند التاب بار، لأن حارس القصّ بيقيس تجاوز الأب مش تغطية الشريط.
 # القياس من الشجرة (مفيش رن زيادة). الشاشات اللي شجرتها ما اتسحبتش بتتطبع كـBLIND.

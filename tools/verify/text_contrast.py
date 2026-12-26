@@ -552,6 +552,7 @@ def scan(xml_path, png_path):
     if skipped:
         print('TEXT_CONTRAST_SKIPPED_TIGHT=%d — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا' % skipped)
     if unmeasured:
+        print('TEXT_CONTRAST_UNMEASURED_TOTAL=%d' % len(unmeasured))
         for item in unmeasured:
             t, b = item[0], item[1]
             why = item[2] if len(item) > 2 else ''
@@ -560,6 +561,12 @@ def scan(xml_path, png_path):
         for t, b in nonuniform:
             print('  TEXT_CONTRAST_NON_UNIFORM_SURFACE %s bounds=%s' % (t, b))
     if noink:
+        # ٢٦ ديسمبر ٢٠٢٦ — **الرقم المطبوعة كان مفقود.** الجولة r618v طلعت ٩ حالات
+        # `NO_INK` (نص في الشجرة ومش مرسوم في لقطته) وكل واحدة طلعت سطر، بس مفيش سطر
+        # مجموع — فاللي بيقرا الـVERDICT ما يعرفش إن في ٩ نصوص مش ظاهرة أصلًا، لأنهم
+        # كانوا مدسوسين جوّه عدّاد التباين كـ`ratio=0.00`. الصنفان مختلفان: ده نص مش
+        # مرسوم، مش نص تباينه وحش.
+        print('TEXT_CONTRAST_NO_INK_TOTAL=%d — نص في الشجرة ومش مرسوم في لقطته' % len(noink))
         for t, b in noink:
             print('  TEXT_CONTRAST_NO_INK %s bounds=%s' % (t, b))
         # نفس شكل صف المخالفة (النسبة ٠) عشان البوابة تفشل زي أي نص تحت الحد.
