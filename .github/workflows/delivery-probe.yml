@@ -18,6 +18,10 @@ on:
         description: 'applicationId للتجربة'
         required: false
         default: 'com.daftari.app27'
+      abis:
+        description: 'ABI list (comma separated)'
+        required: false
+        default: 'arm64-v8a'
 
 permissions:
   contents: read
@@ -62,14 +66,20 @@ jobs:
           rm -rf app/src/main/assets/.git
 
       # الحجم: الكتب والقرآن الكبير مش في حزمة التجربة.
+      # ٢٦ ديسمبر ٢٠٢٦ — قرار الوالد: أصغر ملف ممكن اللي بيفتح ويوري شاشة.
+      # كل مجلدات المحتوى الثقيلة برّه الحزمة (٧٤٤ ميجا غير مضغوط في نسخة التسليم).
+      # الشاشات اللي بتقرا منها هتقول «محتاج بيانات» — وده مقبول في نسخة تشخيص.
       - name: Strip heavy assets (probe only)
         run: |
           set -euo pipefail
           BEFORE=$(du -sm app/src/main/assets | cut -f1)
-          rm -rf app/src/main/assets/library/books app/src/main/assets/quran-library app/src/main/assets/reference app/src/main/assets/covers/source
+          for d in library library2 books tafsir tafsir3 hadith ship_1080 sounds covers quran-library reference riwayat; do
+            rm -rf "app/src/main/assets/$d"
+          done
           AFTER=$(du -sm app/src/main/assets | cut -f1)
           echo "ASSETS_MB_BEFORE=$BEFORE"
           echo "ASSETS_MB_AFTER=$AFTER"
+          echo "ASSETS_LEFT=$(find app/src/main/assets -type f | wc -l) ملف"
 
       - uses: actions/setup-java@v4
         with:
@@ -109,6 +119,7 @@ jobs:
           DAFTARI_KEY_PASSWORD: ${{ secrets.DAFTARI_KEY_PASSWORD }}
           DAFTARI_KEY_ALIAS: ${{ secrets.DAFTARI_KEY_ALIAS }}
           DAFTARI_APP_ID: ${{ inputs.app_id }}
+          DAFTARI_ABIS: ${{ inputs.abis }}
           LANG: C.UTF-8
           LC_ALL: C.UTF-8
         run: |
