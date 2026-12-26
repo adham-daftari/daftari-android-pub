@@ -475,13 +475,11 @@ class MainActivity : AppCompatActivity() {
                 // والنص بالذهبي — عشان يبان نشط من غير ما يبقى بقعة ذهبية.
                 val c = if(old) (if (i == sel) ContextCompat.getColor(this, R.color.main_color_dark) else AppColors.c_33546b)
                         else if (i == sel) com.daftari.app.ui.design.DesignTokens.GOLD else com.daftari.app.ui.design.DesignTokens.MUTED
-                val inset = (3f * resources.displayMetrics.density).toInt()
-                col.background = if (!old && i == sel) android.graphics.drawable.InsetDrawable(android.graphics.drawable.GradientDrawable().apply {
-                    setColor(0x00000000)
-                    cornerRadius = 10f * resources.displayMetrics.density
-                    setStroke((1.5f * resources.displayMetrics.density).toInt().coerceAtLeast(2),
-                        com.daftari.app.ui.design.DesignTokens.GOLD)
-                }, inset, inset, inset, inset) else null
+                // ٢٦ ديسمبر ٢٠٢٦ — **الدايرة حوالين الأيقونة، مش مستطيل حوالين الخانة**
+                // (المرجع home-v5: التاب النشط جوّه دايرة بهالة نور).
+                col.background = null
+                (col.getChildAt(0) as? ImageView)?.background =
+                    if (!old && i == sel) ContextCompat.getDrawable(this, R.drawable.bg_tab_active) else null
                 (col.getChildAt(0) as? ImageView)?.setColorFilter(c)
                 (col.getChildAt(1) as? TextView)?.apply {
                     setTextColor(c)

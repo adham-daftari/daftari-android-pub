@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ٢٦ ديسمبر ٢٠٢٦ — **التاب النشط جوّه دايرة بهالة نور** (المرجع home-v5)، مش مستطيل
+     بحدّ ذهبي. طبقتين: هالة ذهبية شعاعية باهتة، وجواها دايرة بحدّ ذهبي رفيع. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="22dp"
+                android:startColor="#77C9A227"
+                android:centerColor="#33C9A227"
+                android:endColor="#00C9A227" />
+        </shape>
+    </item>
+    <item
+        android:left="2dp"
+        android:top="2dp"
+        android:right="2dp"
+        android:bottom="2dp">
+        <shape android:shape="oval">
+            <solid android:color="#14000000" />
+            <stroke android:width="1.5dp" android:color="@color/gold" />
+        </shape>
+    </item>
+</layer-list>
