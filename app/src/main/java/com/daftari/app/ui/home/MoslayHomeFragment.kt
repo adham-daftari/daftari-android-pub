@@ -453,7 +453,10 @@ class MoslayHomeFragment : HomeFragment() {
         try {
             val host = root.findViewById<LinearLayout>(R.id.mh_after_card)
             if (host != null) {
-                if (host.childCount == 0) addAyahStrip(host, prefs, today.dayOfYear)
+                if (host.childCount == 0) {
+                    addAyahStrip(host, prefs, today.dayOfYear)
+                    addAdhkarCard(host)
+                }
             } else addDailyAyahAndHadith(col, prefs, today.dayOfYear)
         } catch (e: Throwable) { CrashGuard.log(e) }
         try { addDailyAyahAndHadith(col, prefs, today.dayOfYear) } catch (e: Throwable) { CrashGuard.log(e) }
@@ -561,6 +564,87 @@ class MoslayHomeFragment : HomeFragment() {
                 setTextColor(muted)
             })
         }
+        host.addView(box, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(10); marginStart = dp(22); marginEnd = dp(22)
+        })
+    }
+
+    /**
+     * ٢٦ ديسمبر ٢٠٢٦ — **كارت «أذكار النهاردة»** تحت الآية، بشريط تقدّم.
+     *
+     * الرقم من `AdhkarWard.today()` — نفس الدالة اللي شاشة الأذكار بتقرا منها، فمستحيل
+     * يعرضوا رقمين مختلفين لنفس اليوم. لو الحزمة مش مقروءة، الكارت بيقول الحالة
+     * («تعذّر قراءة…») بدل ما يرسم «٠ من ٤٥» كأنه إنجاز حقيقي.
+     */
+    private fun addAdhkarCard(host: LinearLayout) {
+        val ctx = requireContext()
+        val gold = ctx.getColor(R.color.gold)
+        val cream = ctx.getColor(R.color.home_a_efe3c4)
+        val muted = ctx.getColor(R.color.home_a_9fb0a4)
+        val box = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundResource(R.drawable.bg_astro_strip)
+            setPadding(dp(14), dp(11), dp(14), dp(12))
+        }
+        val w = try {
+            com.daftari.app.ui.adhkar.AdhkarWard.today(ctx)
+        } catch (e: Throwable) {
+            CrashGuard.log(e)
+            com.daftari.app.ui.adhkar.AdhkarWard.Wird(0, 0, "تعذّر قراءة حزمة الأذكار")
+        }
+        // سطر العنوان + الرقم
+        box.addView(LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            addView(TextView(ctx).apply {
+                text = "أذكار النهاردة"
+                textSize = 15f
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
+                setTextColor(cream)
+                layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+            })
+            addView(TextView(ctx).apply {
+                text = if (w.error != null) "—"
+                       else U.digits(w.done.toString()) + " من " + U.digits(w.total.toString())
+                textSize = 13f
+                setTextColor(if (w.error != null) muted else gold) // gold-on-dark: على شريط كحلي
+            })
+        })
+        if (w.error != null) {
+            box.addView(TextView(ctx).apply {
+                text = w.error
+                textSize = 12f
+                setTextColor(muted)
+                setPadding(0, dp(4), 0, 0)
+            })
+        } else if (w.total > 0) {
+            // شريط التقدّم: مسار باهت + ملى ذهبي بنسبة الإنجاز (مفيش رقم مخترع)
+            val bar = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(-1, dp(6)).apply { topMargin = dp(9) }
+            }
+            val doneW = w.done.coerceIn(0, w.total)
+            val restW = w.total - doneW
+            if (doneW > 0) bar.addView(View(ctx).apply {
+                layoutParams = LinearLayout.LayoutParams(0, -1, doneW.toFloat())
+                setBackgroundColor(gold)
+            })
+            if (restW > 0) bar.addView(View(ctx).apply {
+                layoutParams = LinearLayout.LayoutParams(0, -1, restW.toFloat())
+                setBackgroundColor(0x33F2D98A)
+            })
+            box.addView(bar)
+        }
+        box.addView(TextView(ctx).apply {
+            text = if (w.error == null && w.total > 0 && w.done >= w.total) "تم ورد اليوم" else "افتح الأذكار ›"
+            textSize = 12f
+            setTextColor(if (w.error == null && w.total > 0 && w.done >= w.total) muted else cream)
+            setPadding(0, dp(8), 0, 0)
+            isClickable = true
+            setOnClickListener {
+                try { open(com.daftari.app.library.Adhkar2Screen()) } catch (e: Throwable) { CrashGuard.log(e) }
+            }
+        })
         host.addView(box, LinearLayout.LayoutParams(-1, -2).apply {
             topMargin = dp(10); marginStart = dp(22); marginEnd = dp(22)
         })

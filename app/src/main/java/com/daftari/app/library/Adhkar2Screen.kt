@@ -330,56 +330,18 @@ class Adhkar2Screen : Fragment() {
      * والأسماء المعتمدة في الحزمة (v45) هي دي بالظبط: `الصباح والمساء` · `نوم` · `بعد الصلاة`.
      * فالمطابقة التامة بتدي ٣ مجموعات و٩ أذكار، بلا ازدواج وبلا فلوت.
      */
-    private val WIRD_NAMES = arrayOf("الصباحوالمساء", "نوم", "بعد الصلاة")
 
     /** تطبيع عنوان باب للمقارنة: تشكيل وتطويل وشكل الحروف. */
-    private fun normTitle(t: String): String {
-        var s = t.replace(Regex("[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]"), "")
-        s = s.replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا')
-            .replace('ى', 'ي').replace('ة', 'ه')
-            // **الليقيتشر حرف واحد ومش حرفين.** اللام-ألف المدمجة (U+FEFB) كود بوينت واحد،
-            // والتحويل بتاعها بيطلع حرفين — فالتعبير لازم يكون `String.replace` مش `Char.replace`.
-            // كتابتها كـchar قيمتها حرفين غلطة ترجمة مش بتتكومبايل. الشكل ده بيدّي نفس النتيجة.
-            .replace("\uFEFB", "لا")
-        return s.replace(Regex("\\s+"), "")
-    }
+    /** ٢٦ ديسمبر ٢٠٢٦ — القاعدة نفسها بقت في `AdhkarWard` عشان الرئيسية تاخد نفس الرقم. */
+    private fun normTitle(t: String): String = com.daftari.app.ui.adhkar.AdhkarWard.normTitle(t)
 
     /** تقدّم الورد. `error` مش null يعني الحزمة مش مقروءة — مش «صفر إنجاز». */
     data class Wird(val done: Int, val total: Int, val error: String? = null)
 
+    /** ٢٦ ديسمبر ٢٠٢٦ — الحساب انتقل لـ`AdhkarWard` (مصدر واحد مع كارت الرئيسية). */
     private fun todayProgress(): Wird {
-        return try {
-            val ctx = requireContext()
-            val every = com.daftari.app.ui.adhkar.AdhkarStore.get(ctx)
-            // الأبواب بتتطابق على جزء من العنوان مع أبواب الحزمة الحالية (library2/adhkar.json).
-            // المطابقة على جزء من العنوان، لا على العنوان كامل، لأن العنوان فيه تشكيل وزيادات.
-            // مطابقة تامة، لا `contains`. الشكل بعد `normTitle` للثلاثة: «الصباحوالمساء» ·
-            // «نوم» · «بعدالصلاه» (بعد توحيد التاء المربوطة والهاء).
-            val secs = every.filter { s -> normTitle(s.title) in WIRD_NAMES }
-            if (secs.isEmpty()) return Wird(0, 0, "أبواب الورد مش موجودة في الحزمة الحالية")
-            val sp = com.daftari.app.tools.T.sp(ctx)
-            val day = com.daftari.app.tools.T.today()
-            var done = 0; var all = 0
-            for (s in secs) {
-                // **باب مطابق بلا أذكار ما يعدّش بصمت.** لو الأبواب اتغيّرت في الحزمة وأحدها فضل
-                // فاضي، الرقم بيطلع «٠ من ٠» والرسالة مش بتظهر لأن `secs` مش فاضية.
-                if (s.items.isEmpty()) return Wird(0, 0, "أبواب الورد موجودة في الحزمة بس بلا أذكار")
-                // **الذكر اللي بلا عدد موثّق مش بيدخل ورد اليوم** (١٧ ديسمبر ٢٠٢٦):
-                // `AdhkarStore.repeatOf` بيرجّع ١ افتراضيًا لما النص فاضي، و«١» معناه
-                // «أي ضغطة = خلص» — إحساس كاذب بالإنجاز. فالمقام بيعدّ اللي له سقف
-                // حقيقي بس (repeat > 1)، ولو مفيش ولا واحد الشريط ما بيتعرضش أصلًا.
-                for (i in s.items.indices) {
-                    // ٢٦ ديسمبر ٢٠٢٦ — **قرار صاحب التطبيق (ج):** ورد اليوم = «أذكار خلصت
-                    // النهاردة» من التلات أبواب، مفيش شرط عدّ موثّق. المقام = كل أذكار
-                    // الأبواب التلاتة، والبسط = اللي خلص عدّه (واللي بلا عدّ موثّق يخلص
-                    // بضغطة واحدة، لأن `repeat` بترجع ١ في الحالة دي).
-                    // العدّ الموثّق لسه بيتعرض في الكارت — الفرق إنه بقى معلومة، مش شرط دخول.
-                    all++
-                    if (sp.getInt("adh_${day}_${s.id}_$i", 0) >= s.items[i].repeat) done++
-                }
-            }
-            Wird(done, all)
-        } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); Wird(0, 0, "تعذّر قراءة حزمة الأذكار") }
+        val w = com.daftari.app.ui.adhkar.AdhkarWard.today(requireContext())
+        return Wird(w.done, w.total, w.error)
     }
 
     private fun render(filter: String) {
