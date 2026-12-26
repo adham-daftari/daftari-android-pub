@@ -377,7 +377,7 @@ class MainActivity : AppCompatActivity() {
             // الأولى (View شقيق للمحتوى) ما ظهرتش في اللقطة، والـoverlay بيترسم فوق كل
             // حاجة في الـwindow بلا تخطيط ولا لمس. حدوده بتتظبط على مقاس الـdecor في
             // كل layout، فما بيتقصّش على أي حاوية وما بيتحركش مع الـscroll.
-            val decor = window.decorView as? ViewGroup ?: return
+            val decor = window.decorView as? android.view.ViewGroup ?: return
             val frame = com.daftari.app.ui.design.Depth.EngravedFrameDrawable(this, onLight = false)
             decor.overlay.clear()
             decor.overlay.add(frame)
