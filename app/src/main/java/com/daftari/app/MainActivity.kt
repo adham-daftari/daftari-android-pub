@@ -442,13 +442,18 @@ class MainActivity : AppCompatActivity() {
                 // كان `LAPIS` (أزرق #1E3A6E) جوّه حدّ ذهبي — وده اللازوردي اللي اتشال من
                 // الثيم في `0f2ddd7` ورجع هنا من توكن تاني. قاعدة صاحب المشروع:
                 // «كحلي الصفحة · كريمي الكروت · ذهبي الحدود · والتاب النشط في مربّع ذهبي».
+                // ٢٦ ديسمبر ٢٠٢٦ — **التاب النشط ببرواز ذهبي رفيع، مش مربع ذهبي مليان**
+                // (المرجع v20): خلفية شفافة على كحلي الشريط، حدّ ذهبي ١٫٥dp، والأيقونة
+                // والنص بالذهبي — عشان يبان نشط من غير ما يبقى بقعة ذهبية.
                 val c = if(old) (if (i == sel) ContextCompat.getColor(this, R.color.main_color_dark) else AppColors.c_33546b)
-                        else if (i == sel) com.daftari.app.ui.design.DesignTokens.INK else com.daftari.app.ui.design.DesignTokens.MUTED
+                        else if (i == sel) com.daftari.app.ui.design.DesignTokens.GOLD else com.daftari.app.ui.design.DesignTokens.MUTED
                 val inset = (3f * resources.displayMetrics.density).toInt()
                 col.background = if (!old && i == sel) android.graphics.drawable.InsetDrawable(android.graphics.drawable.GradientDrawable().apply {
-                    setColor(com.daftari.app.ui.design.DesignTokens.GOLD);cornerRadius=12f*resources.displayMetrics.density
-                    setStroke(inset.coerceAtLeast(1)/2+1,com.daftari.app.ui.design.DesignTokens.GOLD)
-                },inset,0,inset,0) else null
+                    setColor(0x00000000)
+                    cornerRadius = 10f * resources.displayMetrics.density
+                    setStroke((1.5f * resources.displayMetrics.density).toInt().coerceAtLeast(2),
+                        com.daftari.app.ui.design.DesignTokens.GOLD)
+                }, inset, inset, inset, inset) else null
                 (col.getChildAt(0) as? ImageView)?.setColorFilter(c)
                 (col.getChildAt(1) as? TextView)?.apply {
                     setTextColor(c)
