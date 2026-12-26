@@ -252,6 +252,25 @@ jobs:
               "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/$TAG" | jq -r '.id')
           fi
           echo "RELEASE_ID=$ID"
-          curl -s -X POST -H "Authorization: token $GH_TOKEN" -H "Content-Type: application/vnd.android.package-archive" \
+          # ٢٦ ديسمبر ٢٠٢٦ — **الأصل القديم بيتشال قبل الرفع.** الرفع باسم موجود بيرجع
+          # خطأ، و`jq -r '.browser_download_url // .message'` كان بيطبع الخطأ كأنه نجاح:
+          # رن `51930302107` قال «Publish success» والأصل على الـrelease فضل **البناء القديم**
+          # (٦٧٬٩٧٧٬٤٤٠) والتسليم الصح ٦٧٬٩٨٦٬٩٨٣. الرابط كان هيبعت ملف غلط.
+          OLD=$(curl -s -H "Authorization: token $GH_TOKEN" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/$ID/assets" \
+            | jq -r --arg n "$NAME" '.[] | select(.name==$n) | .id')
+          for a in $OLD; do
+            echo "DELETE_ASSET=$a"
+            curl -s -o /dev/null -w "DELETE_HTTP=%{http_code}\n" -X DELETE -H "Authorization: token $GH_TOKEN" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/assets/$a"
+          done
+          UP=$(curl -s -X POST -H "Authorization: token $GH_TOKEN" -H "Content-Type: application/vnd.android.package-archive" \
             --data-binary "@/tmp/$NAME" \
-            "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$ID/assets?name=$NAME" | jq -r '.browser_download_url // .message'
+            "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$ID/assets?name=$NAME")
+          echo "$UP" | jq -r '{id,name,size,url:.browser_download_url,msg:.message}'
+          # **الحارس:** الأصل المرفوع لازم يكون بنفس حجم الملف اللي اتبنى، وإلا البوابة تحمر.
+          REMOTE=$(echo "$UP" | jq -r '.size // 0')
+          LOCAL=$(stat -c%s "/tmp/$NAME")
+          echo "ASSET_SIZE local=$LOCAL remote=$REMOTE"
+          [ "$REMOTE" = "$LOCAL" ] || { echo "RELEASE_ASSET_GATE=FAIL"; exit 1; }
+          echo "RELEASE_ASSET_GATE=PASS"
