@@ -107,6 +107,11 @@ jobs:
 
       - name: Assemble baseline release
         env:
+          # **البناء ده معلن إنه بلا محتوى تفسير/حديث — والحارس مش بيتشال.**
+          # `verifyTafsirPacksGuard` بيرمي `TAFSIR_PACKS_GUARD=UNMEASURED` مع السبب
+          # بدل ما يعدّي في صمت (الرن 51912883344 لسه بيورّي إنه بيحمرّ على بناء حقيقي).
+          # «مش مقيس» ≠ «سليم» — والسطر بيتطبع في اللوج وبيتبعت لـMain.
+          DAFTARI_PROBE_NO_CONTENT: '1'
           DAFTARI_STORE_FILE: ${{ runner.temp }}/ks/daftari.jks
           DAFTARI_STORE_PASSWORD: ${{ secrets.DAFTARI_STORE_PASSWORD }}
           DAFTARI_KEY_PASSWORD: ${{ secrets.DAFTARI_KEY_PASSWORD }}
@@ -116,7 +121,12 @@ jobs:
           LC_ALL: C.UTF-8
         run: |
           set -euo pipefail
-          gradle --no-daemon :app:assembleRelease 2>&1 | tail -20
+          set +e
+          gradle --no-daemon :app:assembleRelease > /tmp/gradle.log 2>&1
+          RC=$?
+          set -e
+          grep -E "GUARD=|UNMEASURED|حارس " /tmp/gradle.log | head -25 || true
+          if [ $RC -ne 0 ]; then tail -40 /tmp/gradle.log; exit $RC; fi
           APK=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
           echo "BASELINE_APK=$APK"
           echo "BASELINE_BYTES=$(stat -c%s "$APK")"
