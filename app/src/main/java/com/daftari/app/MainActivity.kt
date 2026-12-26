@@ -373,22 +373,20 @@ class MainActivity : AppCompatActivity() {
      */
     private fun installWindowFrame() {
         try {
-            val content = findViewById<android.view.ViewGroup>(android.R.id.content) ?: return
-            val host = content.parent as? android.view.ViewGroup ?: return
-            // لو اتحط قبل كده (إعادة إنشاء) ما نكررش.
-            if (host.findViewWithTag<View>("daftari-window-frame") != null) return
-            val overlay = View(this).apply {
-                tag = "daftari-window-frame"
-                isClickable = false
-                isFocusable = false
-                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                setWillNotDraw(false)
-                background = com.daftari.app.ui.design.Depth.EngravedFrameDrawable(this@MainActivity, onLight = false)
+            // ٢٦ ديسمبر ٢٠٢٦ — **الإطار في `ViewOverlay` بتاع الـdecorView.** الطريقة
+            // الأولى (View شقيق للمحتوى) ما ظهرتش في اللقطة، والـoverlay بيترسم فوق كل
+            // حاجة في الـwindow بلا تخطيط ولا لمس. حدوده بتتظبط على مقاس الـdecor في
+            // كل layout، فما بيتقصّش على أي حاوية وما بيتحركش مع الـscroll.
+            val decor = window.decorView as? ViewGroup ?: return
+            val frame = com.daftari.app.ui.design.Depth.EngravedFrameDrawable(this, onLight = false)
+            decor.overlay.clear()
+            decor.overlay.add(frame)
+            val sync = Runnable {
+                frame.setBounds(0, 0, decor.width, decor.height)
+                decor.invalidate()
             }
-            host.addView(overlay, android.view.ViewGroup.LayoutParams(
-                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                android.view.ViewGroup.LayoutParams.MATCH_PARENT
-            ))
+            decor.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> sync.run() }
+            decor.post(sync)
         } catch (e: Throwable) { CrashGuard.log(e) }
     }
 
