@@ -287,6 +287,14 @@
                     android:visibility="gone" />
             </LinearLayout>
 
+            <!-- ٢٦ ديسمبر ٢٠٢٦ — **مكان الآية وكارت أذكار النهاردة:** تحت المواقيت
+                 مباشرةً، قبل شريط اليوم. المستضيف فاضي في الـXML والكود بيولّد جوّاه. -->
+            <LinearLayout
+                android:id="@+id/mh_after_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
             <!-- ===================== شريط اليوم ===================== -->
             <LinearLayout
                 android:id="@+id/mh_strip"

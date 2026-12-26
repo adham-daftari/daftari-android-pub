@@ -449,7 +449,13 @@ class MoslayHomeFragment : HomeFragment() {
             }
         } catch (e: Throwable) { CrashGuard.log(e) }
 
-        // ٢) آية اليوم وحديث اليوم بمصدرهم — كل قسم في try لوحده
+        // ٢) الآية في فاصل تحت المواقيت مباشرةً (مكانها في المرجع)، وحديث اليوم في الكارت
+        try {
+            val host = root.findViewById<LinearLayout>(R.id.mh_after_card)
+            if (host != null) {
+                if (host.childCount == 0) addAyahStrip(host, prefs, today.dayOfYear)
+            } else addDailyAyahAndHadith(col, prefs, today.dayOfYear)
+        } catch (e: Throwable) { CrashGuard.log(e) }
         try { addDailyAyahAndHadith(col, prefs, today.dayOfYear) } catch (e: Throwable) { CrashGuard.log(e) }
 
         // ٣) إنجاز اليوم
@@ -492,21 +498,80 @@ class MoslayHomeFragment : HomeFragment() {
         }
     }
 
-    /** آية اليوم وحديث اليوم بمصدرهم — نفس كود HomeFragment.draw، مفصول في دالة لوحده. */
-    private fun addDailyAyahAndHadith(col: LinearLayout, prefs: Prefs, dayOfYear: Int) {
+    /**
+     * ٢٦ ديسمبر ٢٠٢٦ — **الآية في فاصل مزخرف تحت المواقيت** (المرجع: شريط آية بين
+     * فاصلين، مش كارت). المصدر نفسه اللي كان في كارت «آية اليوم»: `QuranDb`، ونفس
+     * اختيار اليوم (`dayOfYear`) — مفيش آية مكتوبة في الكود.
+     */
+    private fun addAyahStrip(host: LinearLayout, prefs: Prefs, dayOfYear: Int) {
         val ctx = requireContext()
-        val ac = Ui.card(ctx)
-        ac.addView(Ui.heading(ctx, "آية اليوم"))
+        val box = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundResource(R.drawable.bg_astro_strip)
+            setPadding(dp(14), dp(11), dp(14), dp(11))
+        }
+        val gold = ctx.getColor(R.color.gold)
+        val muted = ctx.getColor(R.color.home_a_9fb0a4)
+        // الفاصل المزخرف: خط ذهبي — معيّن — خط ذهبي
+        fun hairline() = View(ctx).apply {
+            layoutParams = LinearLayout.LayoutParams(0, dp(1), 1f).apply {
+                gravity = android.view.Gravity.CENTER_VERTICAL
+            }
+            setBackgroundColor(gold)
+            alpha = 0.55f
+        }
+        box.addView(LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            addView(hairline())
+            addView(TextView(ctx).apply {
+                text = "\u2756"
+                textSize = 11f
+                setTextColor(gold) // gold-on-dark: المعيّن زخرفة على شريط كحلي، مش نص مقروء
+                setPadding(dp(8), 0, dp(8), 0)
+            })
+            addView(hairline())
+        })
         try {
             val sura = (dayOfYear % 114) + 1
             val ayahs = QuranDb.ayahs(ctx, sura)
             val pick = ayahs[(dayOfYear / 7) % ayahs.size]
-            ac.addView(Ui.quran(ctx, "﴿" + pick.second + "﴾", 22f, 1.8f))
-            ac.addView(Ui.source(ctx, "سورة " + QuranDb.SURA_NAMES[sura - 1]))
-            ac.addView(Ui.source(ctx, "الآية " + U.digits(pick.first.toString())))
-            ac.addView(Ui.source(ctx, "\u2066Tanzil (CC BY 3.0)\u2069"))
-        } catch (e: Throwable) { CrashGuard.log(e); ac.addView(Ui.muted(ctx, "تعذّر عرض آية اليوم.")) }
-        ac.addView(Ui.divider(ctx))
+            box.addView(TextView(ctx).apply {
+                text = "\uFD3F" + pick.second + "\uFD3E"
+                textSize = 19f
+                gravity = android.view.Gravity.CENTER
+                setLineSpacing(0f, 1.75f)
+                setTextColor(ctx.getColor(R.color.home_a_f2ead6))
+                setPadding(0, dp(7), 0, dp(3))
+                try { typeface = ctx.resources.getFont(R.font.kfgqpc_hafs) } catch (e: Throwable) {}
+            })
+            box.addView(TextView(ctx).apply {
+                text = "سورة " + QuranDb.SURA_NAMES[sura - 1] + " · الآية " + U.digits(pick.first.toString())
+                textSize = 11f
+                gravity = android.view.Gravity.CENTER
+                setTextColor(muted)
+            })
+        } catch (e: Throwable) {
+            // غياب القياس ≠ صفر: بنقول الحالة بدل ما الشريط يطلع فاضي
+            CrashGuard.log(e)
+            box.addView(TextView(ctx).apply {
+                text = "تعذّر عرض آية اليوم."
+                textSize = 12f
+                gravity = android.view.Gravity.CENTER
+                setTextColor(muted)
+            })
+        }
+        host.addView(box, LinearLayout.LayoutParams(-1, -2).apply {
+            topMargin = dp(10); marginStart = dp(22); marginEnd = dp(22)
+        })
+    }
+
+    /** آية اليوم وحديث اليوم بمصدرهم — نفس كود HomeFragment.draw، مفصول في دالة لوحده. */
+    private fun addDailyAyahAndHadith(col: LinearLayout, prefs: Prefs, dayOfYear: Int) {
+        val ctx = requireContext()
+        val ac = Ui.card(ctx)
+        // ٢٦ ديسمبر ٢٠٢٦ — الآية طلعت من الكارت ده لشريط مزخرف تحت المواقيت مباشرةً.
+        // لو فضلت هنا كمان كانت هتظهر مرتين في نفس الشاشة في نفس اليوم.
         ac.addView(Ui.heading(ctx, "حديث اليوم"))
         try {
             val bk = HadithStore.book(ctx, "bukhari") ?: throw IllegalStateException("no bukhari")
