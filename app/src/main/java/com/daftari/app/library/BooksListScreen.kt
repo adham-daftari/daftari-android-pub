@@ -98,6 +98,15 @@ class BooksListScreen : Fragment() {
                 // المستخدم شاف «٧٩٬١٦١ سجل» ثابت ٦٤ ثانية على جهاز حقيقي — البناء مكانش
                 // واقف، الشاشة مكانتش بتعيد الرسم. دلوقتي بتتابع لحد ما توصل `Ready`
                 // وتعيد بناء نفسها، أو تفشل فتقلب الرسالة.
+                var retryAdded = false
+                if (boot is LibraryBoot.State.Failed) {
+                    // الحالة الفاشلة قبل ما الشاشة تتبني: الزرار يتضاف فورًا، مفيش polling.
+                    retryAdded = true
+                    col.addView(com.daftari.app.build.blk4.B4.button(ctx, "إعادة المحاولة") {
+                        l2v.text = "بيحاول تاني…"
+                        LibraryBoot.start(ctx) { }
+                    })
+                }
                 if (boot is LibraryBoot.State.Building) {
                     val h = android.os.Handler(android.os.Looper.getMainLooper())
                     val poll = object : Runnable {
@@ -114,14 +123,17 @@ class BooksListScreen : Fragment() {
                                 is LibraryBoot.State.Failed -> {
                                     // ٢٦ ديسمبر ٢٠٢٦ — **زرار إعادة، مش رسالة وخلاص.**
                                     // البناء قابل للاستئناف، فالإعادة بتكمّل من آخر كتاب.
+                                    // **مش نص بلون accent** — حارس `verifyAccentText` بيمنع
+                                    // ده، وده صح: الزرار يبقى زرار مش سطر ملوّن.
                                     l1v.text = "تعذّر بناء فهرس المكتبة."
                                     l2v.text = st.message
-                                    l2v.isClickable = true
-                                    l2v.setTextColor(resources.getColor(R.color.accent_ink, null))
-                                    l2v.setOnClickListener {
-                                        l2v.text = "بيحاول تاني…"
-                                        LibraryBoot.start(requireContext()) { }
-                                        h.postDelayed(this, 400)
+                                    if (!retryAdded) {
+                                        retryAdded = true
+                                        col.addView(com.daftari.app.build.blk4.B4.button(ctx, "إعادة المحاولة") {
+                                            l2v.text = "بيحاول تاني…"
+                                            LibraryBoot.start(ctx) { }
+                                            h.postDelayed(this, 400)
+                                        })
                                     }
                                 }
                                 else -> Unit
