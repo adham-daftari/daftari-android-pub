@@ -105,6 +105,16 @@ jobs:
           printf '%s' "$KSTOREB64" | base64 -d > "$RUNNER_TEMP/ks/daftari.jks"
           echo "KEYSTORE_BYTES=$(stat -c%s "$RUNNER_TEMP/ks/daftari.jks")"
 
+      # ٢٦ ديسمبر ٢٠٢٦ — **`verifyApk` بيقيس تغطية الترجمة من نواتج الـdebug.**
+      # من غير السطر ده البناء وقف على `51926692080` بـ:
+      #   «بوابة check-compile-coverage.sh: مفيش مجلد نواتج للـdebug — مفيش ترجمة اتعملت — البناء واقف.»
+      # ونفس الترتيب في `build-release-apk.yml:170`.
+      - name: Compile debug (verifyApk reads its outputs)
+        env:
+          LANG: C.UTF-8
+          LC_ALL: C.UTF-8
+        run: gradle --no-daemon :app:compileDebugKotlin
+
       - name: Assemble baseline release
         env:
           # **البناء ده معلن إنه بلا محتوى تفسير/حديث — والحارس مش بيتشال.**
