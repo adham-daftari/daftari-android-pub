@@ -11,6 +11,11 @@ on:
         description: "كوميت أو فرع تقيسه (افتراضي: اللي اتبعت منه)"
         required: false
         default: ""
+      # ٢٦ ديسمبر ٢٠٢٦ — بوابة القبول على الجهاز لوحدها (من غير جولات القياس القديمة).
+      gate:
+        description: "true = بوابة القبول بس: ٥ فتحات + ذاكرة + مفيش إعادة بناء + بحث"
+        required: false
+        default: "false"
 
 concurrency:
   group: emulator-5554
@@ -146,6 +151,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Measure library memory
+        if: ${{ inputs.gate != 'true' }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
@@ -157,6 +163,7 @@ jobs:
 
       # ٢٠ ديسمبر ٢٠٢٦ — رحلة قارئ الكتب: تصنيفات ← قايمة كتب ← نص ظاهر.
       - name: Reader journey
+        if: ${{ inputs.gate != 'true' }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
@@ -166,6 +173,20 @@ jobs:
           disable-animations: true
           script: bash .github/scripts/reader_journey.sh
 
+      # ٢٦ ديسمبر ٢٠٢٦ — بوابة القبول: الأرقام اللي بتقول إن (أ)+(ب) اشتغلوا على الجهاز.
+      - name: Delivery gate
+        if: ${{ inputs.gate == 'true' }}
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          GATE_REF: ${{ inputs.ref || github.sha }}
+        with:
+          api-level: 30
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash .github/scripts/lib_gate.sh
+
       - name: Upload report
         if: always()
         uses: actions/upload-artifact@v4
@@ -174,5 +195,6 @@ jobs:
           path: |
             lib-mem/
             reader-journey/
+            lib-gate/
           if-no-files-found: warn
           retention-days: 7
