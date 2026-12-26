@@ -1,0 +1,21 @@
+VERDICT MoslayHomeFragment ok TEXTS=[دفتري | بيتم تحميل المواقيت | الرئيسية | المصحف | الأذكار | السبحة | المزيد]
+COVERAGE routes=1 ok=1 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=1 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=1 LAYOUT_FILES=0
+READER_MARKS_UNMEASURED — قارئ الكتب ما اتفتحش في الشارد ده (مفيش عدّاد)
+TAB_ACTIVE checked=1 gold=1 lapis=0 other=0 skipped=0
+HINDI_DIGITS_CORPUS_KEYS=427198 (من corpus/keys.txt)
+HINDI_DIGITS hits=0
+TAB_IDENTITY screens=1 mapped=23 violations=0
+TAB_IDENTITY_GATE=OK
+SPEC_SCREENS hits=0 reachable=538
+SPEC_SCREENS_GATE=PASS
+UI_MARKDOWN_SHOWN hits=0
+UI_MARKDOWN_GATE=PASS
+XML_COMPLETE files=1 incomplete=0
+XML_COMPLETE_RESULT=OK
+TEXT_CONTRAST screens=1 measured=1 violations=0
+TAB_OVERLAP screens=1 measured=1 blind=0 violations=0 flush=1
+  TAB_OVERLAP_FLUSH MoslayHomeFragment         <بلا نص>                           node_y=1709..2039 bar_top=2039
+TAB_OVERLAP_GATE=OK
+TASHKEEL screens=1 violations=0
