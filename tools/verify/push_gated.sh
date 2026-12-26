@@ -17,7 +17,23 @@
 set -uo pipefail
 
 TARGET="${1:-feat/design-v2}"
+# ٢٦ ديسمبر ٢٠٢٦ — **فحص الفراغ.** غلطة حقيقية: أمر دفع بمتغيّر فاضي بقى `push origin :refs/heads/…`
+# = حذف الفرع من الريموت. أي متغيّر بيدخل أمر دفع بيتفحص هنا الأول، والفشل بيوقف السكربت.
 SHA=$(git rev-parse HEAD)
+[ -n "${SHA:-}" ] || { echo "[gate] SHA فاضي — مفيش دفع."; exit 1; }
+[ -n "${TARGET:-}" ] || { echo "[gate] TARGET فاضي — مفيش دفع."; exit 1; }
+# شرط Main: القيمة مش لازم تكون غير فاضية، لازم تكون SHA حقيقي (٤٠ hex) — قيمة غلط
+# مش بتوقف أمر دفع، بتدفع لحاجة تانية.
+case "$SHA" in
+  *[!0-9a-f]*|"") echo "[gate] SHA مش ٤٠ حرف hex: «$SHA» — مفيش دفع."; exit 1 ;;
+esac
+[ ${#SHA} -eq 40 ] || { echo "[gate] SHA طوله ${#SHA} مش ٤٠ — مفيش دفع."; exit 1; }
+# ولو أي أمر دفع جاي فيه --force أو --delete، بيخرج ويطلب تأكيد يدوي.
+for a in "$@"; do
+  case "$a" in
+    --force*|--delete|-f) echo "[gate] الأمر فيه «$a» — الحذف/الإجبار عملية يدوية بتأكيد، مش سكربت."; exit 1 ;;
+  esac
+done
 SHORT=$(git rev-parse --short HEAD)
 TMP="ci/$SHORT"
 WORKFLOW="Compile only"
@@ -25,6 +41,15 @@ TIMEOUT_SECONDS="${GATE_TIMEOUT_SECONDS:-900}"
 POLL=20
 
 say() { echo "[gate] $*"; }
+
+# حارس الفراغ لكل أمر دفع — الحذف مش عملية بتتنفّذ من متغيّر.
+safe_push() {
+  local refspec="$1"
+  case "$refspec" in
+    :*|*::*|"") say "رفض دفع بمرجع فاضي: «$refspec»"; return 1 ;;
+  esac
+  git push origin "$refspec"
+}
 
 if [ -n "$(git status --porcelain)" ]; then
   say "شجرة العمل مش نضيفة — الكوميت الأول. مفيش دفع."
