@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- v8: نفس الرموز الموجودة في assets/design/tokens.json -->
-    <color name="navy">#0A1224</color>
+    <color name="navy">#0A1122</color>
     <color name="navy_dark">#0B2A1F</color>
     <color name="gold">#C9A227</color>
     <!-- ١٩ ديسمبر ٢٠٢٦ — نص تحذيري على خلفية كريمي. الذهبي الفاتح كان بيتقرا بالعافية. -->

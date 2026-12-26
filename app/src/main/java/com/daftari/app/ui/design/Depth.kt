@@ -92,13 +92,14 @@ object Depth {
 
     /** أعلى الكارت: الكريمي مفتَّح ٥٥٪ ناحية الأبيض — الضوء بييجي من ناحية الكريمي. */
     // ٢٦ ديسمبر ٢٠٢٦ — تدرّج الكارت المعتمد (depth-v7): #FFFDF8 فوق → #F3EDE1 تحت.
-    val CARD_TOP: Int = 0xFFFFFDF8.toInt()
+    // ٢٦ ديسمبر ٢٠٢٦ — الكارت #F8F1E0 **بالظبط** زي التصميم (كان #FFFDF8).
+    val CARD_TOP: Int = 0xFFF8F1E0.toInt()
 
     /** ظلّ دافي مشتق من الأربعة المعتمدين: الذهبي مغمَّق ٣٥٪ ناحية الكحلي. */
     val WARM_SHADE: Int = ColorUtils.blendARGB(DesignTokens.GOLD, DesignTokens.BG, 0.35f)
 
     /** أسفل الكارت: الكريمي مغمَّق ٢٦٪ ناحية [WARM_SHADE]. */
-    val CARD_BOTTOM: Int = 0xFFF4EDDC.toInt()
+    val CARD_BOTTOM: Int = 0xFFF8F1E0.toInt()
 
     /** أعلى الكارت على صفحة **فاتحة**: شبه أبيض. */
     val CARD_LIGHT_TOP: Int = ColorUtils.blendARGB(DesignTokens.CREAM, Color.WHITE, 0.85f)
