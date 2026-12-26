@@ -182,16 +182,44 @@ echo "SHOT_SIZE=$SIZE"
 adb shell settings put global debug_view_attributes 1 >/dev/null 2>&1 || true
 echo "DUMP_VIEW_ATTRS=$(adb shell settings get global debug_view_attributes 2>/dev/null | tr -d '\r')"
 
+# ٢٦ ديسمبر ٢٠٢٦ — **شجرة وقفت في نص الشاشة.** `PrayerFragment` في r618k طلعت آخر
+# حد فيها `y=1264` على شاشة ٢٢٦٨، والحارس (`XML_COMPLETE`) قال ناقصة. ده سحب حصل
+# والشاشة لسه بتتحوّل، مش شاشة قصيرة: باقي الشاشات في نفس الجولة وصلت لآخرها.
+# بنقيس آخر حد بعد كل سحب ناجح، ولو وقف قبل آخر الشاشة بنعيد السحب.
+max_y_of() {
+  python3 - "$1" <<'PYEOF' 2>/dev/null || echo 0
+import re, sys
+s = open(sys.argv[1], encoding='utf-8', errors='replace').read()
+ys = [int(b) for _a, b in re.findall(r'bounds="\[\d+,(\d+)\]\[\d+,(\d+)\]"', s)]
+print(max(ys) if ys else 0)
+PYEOF
+}
+
 dump_ui() {
   adb shell rm -f /sdcard/ui.xml >/dev/null 2>&1
   local try
   for try in 1 2 3; do
     adb shell uiautomator dump /sdcard/ui.xml >>"$OUT/dump-errors.txt" 2>&1
     adb pull /sdcard/ui.xml "$1" >>"$OUT/dump-errors.txt" 2>&1
-    [ -s "$1" ] && { [ "$try" -gt 1 ] && echo "DUMP_OK_TRY$try $1"; return 0; }
+    if [ -s "$1" ]; then
+      MY=$(max_y_of "$1")
+      if [ "${MY:-0}" -ge 2000 ]; then
+        [ "$try" -gt 1 ] && echo "DUMP_OK_TRY$try $1"
+        return 0
+      fi
+      echo "DUMP_PARTIAL try=$try max_y=$MY $1 — الشجرة وقفت قبل آخر الشاشة، إعادة"
+      sleep 2
+    fi
     adb shell uiautomator dump --compressed /sdcard/ui.xml >>"$OUT/dump-errors.txt" 2>&1
     adb pull /sdcard/ui.xml "$1" >>"$OUT/dump-errors.txt" 2>&1
-    [ -s "$1" ] && { echo "DUMP_OK_COMPRESSED $1"; return 0; }
+    if [ -s "$1" ]; then
+      MY=$(max_y_of "$1")
+      if [ "${MY:-0}" -ge 2000 ]; then
+        echo "DUMP_OK_COMPRESSED $1"
+        return 0
+      fi
+      echo "DUMP_PARTIAL compressed try=$try max_y=$MY $1"
+    fi
     echo "DUMP_RETRY_FAIL $try $1"
     sleep 1
   done
