@@ -103,6 +103,14 @@ class ReviewedMoreScreen : Fragment() {
 
         val pages = c.assets.list("ship_1080").orEmpty()
             .count { Regex("page_[0-9]{3}\\.webp").matches(it) }
+        // ٢٦ ديسمبر ٢٠٢٦ — **الكارت كان بيكدب على المستخدم.** عدد صفحات المصحف كان
+        // بيتقاس من `ship_1080` (صور الصفحات) اللي بتتشال في النسخة الأساسية، والمصحف
+        // شغال فعلًا من `quran.db` + `riwayat/mushaf` + `quran-library`. النتيجة: الكارت
+        // بيقول «غير مضمَّن في هذه النسخة» والتاب بيفتح ٨ روايات بنصها. القاعدة:
+        // **الكارت يقيس اللي بيشغّل الشاشة، مش أصل تاني بيخصها.**
+        val riwayatMushaf = c.assets.list("riwayat/mushaf").orEmpty().count { it.endsWith(".json") }
+        val hasQuranText = try { c.assets.open("quran.db").close(); true } catch (e: Throwable) { false }
+        val mushafOk = pages > 0 || (riwayatMushaf > 0 && hasQuranText)
         val adhkar = Adhkar2.total(c)
         val suras = QuranDb.SURA_NAMES.size
         // أعداد مقروءة من الحزمة نفسها، عشان النسخة المقتطعة ما تدّعيش محتوى مش موجود.
@@ -184,8 +192,25 @@ class ReviewedMoreScreen : Fragment() {
         }
 
         section("المحتوى")
-        row("المصحف", if (pages > 0) "الرسم العثماني، " + arCount(pages, "صفحة واحدة", "صفحات", "صفحة").replace(" ", "\u00A0") else "غير مضمَّن في هذه النسخة", R.drawable.mh_glyph_quran) { open(MushafFragment()) }
+        // ٢٦ ديسمبر ٢٠٢٦ — **ده الباب الوحيد للمكتبة والعلم في التطبيق.** كان الصف التاسع،
+        // تحت حد الشاشة على شاشة مبتسكرولش (مقيس: آخر عقدة ظاهرة «التطبيق» عند y=2043)،
+        // فالمستخدم مكانش بيوصله أصلًا و٥٧ كتاب كانوا بره المسار. **بقى أول صف.**
+        row("كل الأبواب والأدوات", "فهرس الوحدات والبحث", R.drawable.mh_glyph_home) { open(com.daftari.app.ui.doors.DoorsGridFragment()) }
+        row("المصحف", when {
+            pages > 0 -> "الرسم العثماني، " + arCount(pages, "صفحة واحدة", "صفحات", "صفحة").replace(" ", "\u00A0")
+            mushafOk -> "نص المصحف و" + arCount(riwayatMushaf, "رواية واحدة", "روايات", "رواية").replace(" ", "\u00A0")
+            else -> "غير مضمَّن في هذه النسخة"
+        }, R.drawable.mh_glyph_quran) { open(MushafFragment()) }
         row("الحديث", if (hadithBooks > 0) arCount(hadithBooks, "كتاب واحد بلا إنترنت", "كتب بلا إنترنت", "كتابًا بلا إنترنت") else "غير مضمَّن في هذه النسخة", R.drawable.mh_glyph_library) { open(Hadith2Screen.of("bukhari")) }
+        // ٢٦ ديسمبر ٢٠٢٦ — **المكتبة كانت على بُعد ٣ دوسات كلهم تحت حد الشاشة**
+        // (المزيد ← كل الأبواب ← العلم ← المكتبة)، والمستخدم مكانش بيوصلها. صف مباشر
+        // بيوصّلها بدوسة واحدة، والعدد من الكتالوج نفسه مش من رقم مكتوب في الكود.
+        val libBooks = try {
+            val js = org.json.JSONObject(
+                c.assets.open("library2/catalog.json").bufferedReader(Charsets.UTF_8).use { it.readText() })
+            js.optJSONObject("books")?.length() ?: 0
+        } catch (e: Throwable) { 0 }
+        row("المكتبة", if (libBooks > 0) arCount(libBooks, "كتاب واحد", "كتب", "كتابًا").replace(" ", "\u00A0") + " وكتب ومراجع" else "غير مضمَّنة في هذه النسخة", R.drawable.mh_glyph_library) { open(com.daftari.app.library.LibraryFragment()) }
         row("التفسير", if (tafsirs > 0) arCount(tafsirs, "تفسير واحد في التطبيق", "تفاسير في التطبيق", "تفسيرًا في التطبيق") else "غير مضمَّن في هذه النسخة", R.drawable.mh_glyph_library) { open(Tafsir3Screen.of(1, 1)) }
         row("التلاوة", "فهرس السور والاستماع", R.drawable.ic_playing_sound) { open(QuranFragment()) }
 
@@ -196,7 +221,6 @@ class ReviewedMoreScreen : Fragment() {
         section("التطبيق")
         row("الإعدادات", "الإشعارات والمظهر", R.drawable.mh_glyph_gear) { open(SettingsScreen()) }
         row("عن دفتري", "الإصدار والمصادر", R.drawable.mh_glyph_more) { open(LicensesScreen()) }
-        row("كل الأبواب والأدوات", "فهرس الوحدات والبحث", R.drawable.mh_glyph_home) { open(com.daftari.app.ui.doors.DoorsGridFragment()) }
         row("جولة في التطبيق", "أين تجد كل شيء، خطوة خطوة", R.drawable.mh_glyph_more) { open(com.daftari.app.ui.onboarding.TourFragment()) }
         // ٢٥ ديسمبر ٢٠٢٦ — المدخل اتشال من الواجهة. مزامنة جوجل محتاجة تسجيل SHA-1 على
         // Google Cloud، ومفيش طريق تاني على أندرويد ⇒ مش بند قبل ٢٧. شاشة بتفتح وتقول
@@ -213,8 +237,11 @@ class ReviewedMoreScreen : Fragment() {
         }
         val frame = FrameLayout(c).apply { setBackgroundColor(deep) }
         frame.addView(scroll, FrameLayout.LayoutParams(-1, -1))
-        frame.addView(View(c).apply { background = round(0x00000000, 18, 1, ScopedPalette.GOLD) },
-            FrameLayout.LayoutParams(-1, -1).apply { setMargins(dp(6), dp(6), dp(6), dp(6)) })
+        // ٢٦ ديسمبر ٢٠٢٦ — **اتشالت طبقة زخرفية كانت متراكبة على الشاشة كلها.**
+        // كانت `View` بإطار ذهبي ١px فوق الـScrollView بالظبط (`-1,-1`)، وهي الحاجة
+        // الوحيدة بين الإصبع والقايمة. الشاشة مش بتسكرول عند المستخدم رغم إن الشجرة
+        // بتقول `scrollable=true` — فالطبقة هي المشتبه الوحيد، وشيلها مش بيغيّر أي محتوى
+        // (إطار زخرفي). «ممنوع شغل تجميلي» — وده بالظبط اللي اتشال.
         return frame
     }
 }
