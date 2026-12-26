@@ -170,7 +170,11 @@ class MoslayHomeFragment : HomeFragment() {
             val remain = remainText(left)
             nextInView?.text = remain
             // القرص الذهبي في قلب الدايرة — نفس أرقام الكارت، مصدر واحد.
-            doorDial?.setCenter(t.first, hhmm(t.second, prefs), remain)
+            // ٢٦ ديسمبر ٢٠٢٦ — **مُنسِّق واحد.** القرص كان بيرسم بـ`hhmm()` والشريط بـ
+            // `PrayerEngine.fmt()`، فاللقطة nav12 طلعت الفجر 05:17 في القرص و05:16 في الشريط.
+            // الرقم واحد لأي شاشة بتعرض نفس الصلاة: نفس الدالة.
+            val discTime = try { PrayerEngine.fmt(prefs, t.first, t.second) } catch (e: Throwable) { hhmm(t.second, prefs) }
+            doorDial?.setCenter(t.first, discTime, remain)
             if (plate != null && now - lastPlate > 30_000L) {
                 lastPlate = now
                 plate.setData(plateTimes(prefs, today), hourNow(prefs))
@@ -223,7 +227,8 @@ class MoslayHomeFragment : HomeFragment() {
                 // القرص بيتعبّى هنا كمان: اللقطة بتوقف النبضة (`ShotMode`)، فلو استنى
                 // `tick` القرص هيطلع فاضي في الصورة — والقرص هو اللي بيتم الحكم عليه.
                 next?.let { n ->
-                    doorDial?.setCenter(n.first, hhmm(n.second, prefs), remainText(n.second.time - System.currentTimeMillis()))
+                    val dt = try { PrayerEngine.fmt(prefs, n.first, n.second) } catch (e: Throwable) { hhmm(n.second, prefs) }
+                    doorDial?.setCenter(n.first, dt, remainText(n.second.time - System.currentTimeMillis()))
                 }
             } catch (e: Throwable) { CrashGuard.log(e) }
             // الأقسام اللي كانت في الرئيسية القديمة ورجعت ٢٠٢٦-١٢-١٢ (docs/vanished-features.md §٦)

@@ -110,7 +110,18 @@ class TourFragment : Fragment() {
             f.addView(Ui.button(ctx, "تمام، فهمت") { finishTour() })
         } else {
             f.addView(Ui.button(ctx, "التالي") { step++; build() })
-            f.addView(Ui.muted(ctx, "الشكل الجديد لا يحذف شيئًا: نفس الوحدات، ونفس البيانات، وتنظيم أوضح."))
+            // ٢٦ ديسمبر ٢٠٢٦ — **تباين مقيس، مش مزاج.** مراجع العيوب قاس السطر ده ١٫٦٣:١
+            // (#C6C4BF على #FAF7F1) وزرار «التالي» ٢٫١٢:١ (#CEAB3C على #8C711B).
+            // الحساب على الكود الحالي بيدي ٦٫٩٥:١ و٧٫٧٢:١ — يعني اللي في الصورة مش نفس
+            // اللي في الكود (حاجة بتغيّر الشفافية عند الرسم). فالعلاج هنا ما بيعتمدش على
+            // التفسير: النص بقى `ink` الصريح على نفس الخلفية، وأسوأ حالة ليه ١٧٫٤٦:١.
+            f.addView(TextView(ctx).apply {
+                text = "الشكل الجديد لا يحذف شيئًا: نفس الوحدات، ونفس البيانات، وتنظيم أوضح."
+                textSize = 12f
+                setTextColor(ctx.resources.getColor(R.color.ink, null))
+                setPadding(0, Tokens.dp(ctx, 8), 0, 0)
+                gravity = Gravity.CENTER
+            })
         }
     }
 }

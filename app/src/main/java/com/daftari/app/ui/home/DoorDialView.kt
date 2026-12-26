@@ -124,25 +124,28 @@ class DoorDialView @JvmOverloads constructor(
     private val discRim = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE; strokeWidth = dp(1.6f); color = 0x88F2D98A.toInt()
     }
+    private val discStar = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+    }
     private val discCap = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
         typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.NORMAL)
-        color = 0xCC6B5222.toInt()
+        color = 0xFF3A4454.toInt()
     }
     private val discName = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
         typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
-        color = 0xFF3A2E08.toInt()
+        color = com.daftari.app.ui.design.Tokens.NAVY
     }
     private val discTime = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
         typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
-        color = 0xFF2B2306.toInt()
+        color = com.daftari.app.ui.design.Tokens.NAVY
     }
     private val discRemain = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
         typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.NORMAL)
-        color = 0xCC4A3D10.toInt()
+        color = 0xFF3A4454.toInt()
     }
 
     private val arc = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -174,13 +177,17 @@ class DoorDialView @JvmOverloads constructor(
         val outer = min(w, h) / 2f - dp(10f)
         // ٢٦ ديسمبر ٢٠٢٦ — القطر نزل من ٠٫٨٦ لـ٠٫٧٥: الاسم بقى ١١sp (الحد المقبول للقراية)،
         // والحجيرة اللي تحت العقدة بقت أعرض وأطول، فالمساحة الرأسية للهوامش لازم تكفيها.
-        val dialR = outer * 0.75f
+        // ٢٦ ديسمبر ٢٠٢٦ — الدايرة رجعت لـ٠٫٧٨ (كانت ٠٫٧٥) والقرص نزل لـ٠٫٤٨ من نص القطر:
+        // اللقطة nav12 قاست ٤ حجيرات قاعدة على حرف القرص (المكتبات · التجويد · الفتاوى · العلم).
+        // ٢٦ ديسمبر ٢٠٢٦ — ٠٫٨٢ بيدي قطر ٠٫٧٢ من عرض الشاشة بالظبط (المقاس في الموك أب):
+        // 2 × 0.82 × (W/2 − 10dp) ≈ 0.72W. كانت ٠٫٧٥ = ٠٫٦٧، فالفاصل بين القرص والعقد ضاق.
+        val dialR = outer * 0.82f
         val nodeR = dp(15f)
 
         drawMihrab(canvas, cx, cy, outer)
         canvas.drawCircle(cx, cy, dialR, thinRing)
         drawDots(canvas, cx, cy, dialR - dp(4f))
-        drawCenterDisc(canvas, cx, cy, dialR * 0.56f)
+        drawCenterDisc(canvas, cx, cy, dialR * 0.555f)
 
         val n = nodes.size
         if (n == 0) return
@@ -192,7 +199,7 @@ class DoorDialView @JvmOverloads constructor(
             val rel = normalize(rotationDeg + i * slotAngle)
             val top = min(rel, 360f - rel) / (slotAngle / 2f)      // ٠ = فوق بالظبط
             val focus = (1f - top).coerceIn(0f, 1f)
-            drawNode(canvas, x, y, nodeR, focus, nodes[i].label, i)
+            drawNode(canvas, x, y, nodeR, focus, nodes[i].label, i, sin(a).toFloat())
         }
     }
 
@@ -201,19 +208,43 @@ class DoorDialView @JvmOverloads constructor(
      * **ثابت** — مش بيلف مع الدواير، زي المرجع.
      */
     private fun drawCenterDisc(c: Canvas, cx: Float, cy: Float, r: Float) {
+        // ٢٦ ديسمبر ٢٠٢٦ — **القرص كريمي (رُق) بإطار ذهب غامق، والنص كحلي** زي الموك أب.
+        // كان دهب ممتلئ والنص غامق فوقه، فبقى تقيل وبيسحب العين. التدرّج من خطوات
+        // مسجّلة بين CREAM وGOLD (مش ألوان جديدة).
+        val creamHi = com.daftari.app.ui.design.Tokens.step(
+            com.daftari.app.ui.design.Tokens.CREAM, android.graphics.Color.WHITE, 0.55f)
+        val creamLo = com.daftari.app.ui.design.Tokens.step(
+            com.daftari.app.ui.design.Tokens.CREAM, com.daftari.app.ui.design.Tokens.GOLD, 0.34f)
         discBody.shader = android.graphics.RadialGradient(
-            cx, cy - r * 0.35f, r * 1.25f,
-            intArrayOf(0xFFFFF3C4.toInt(), 0xFFF2D98A.toInt(), 0xFFD9B34A.toInt(), 0xFFB08D24.toInt()),
-            floatArrayOf(0f, 0.42f, 0.78f, 1f), Shader.TileMode.CLAMP
+            cx, cy - r * 0.30f, r * 1.30f,
+            intArrayOf(creamHi, com.daftari.app.ui.design.Tokens.CREAM, creamLo),
+            floatArrayOf(0f, 0.55f, 1f), Shader.TileMode.CLAMP
         )
         discBody.setShadowLayer(dp(7f), 0f, dp(3f), 0x99000000.toInt())
         c.drawCircle(cx, cy, r, discBody)
         discBody.clearShadowLayer()
         discBody.shader = null
-        c.drawCircle(cx, cy, r, discRim)
+        discRim.strokeWidth = dp(4f)
+        discRim.color = com.daftari.app.ui.design.Tokens.GOLD
+        c.drawCircle(cx, cy, r - dp(2f), discRim)
+
+        // النجمة الثمانية فوق العنوان — زخرفة هندسية، مش صورة.
+        val starY = cy - r * 0.60f
+        val starR = r * 0.10f
+        val star = Path()
+        for (k in 0 until 16) {
+            val ang = Math.toRadians((k * 22.5) - 90.0)
+            val rad = if (k % 2 == 0) starR else starR * 0.42f
+            val sx = cx + (rad * cos(ang)).toFloat()
+            val sy = starY + (rad * sin(ang)).toFloat()
+            if (k == 0) star.moveTo(sx, sy) else star.lineTo(sx, sy)
+        }
+        star.close()
+        discStar.color = com.daftari.app.ui.design.Tokens.GOLD
+        c.drawPath(star, discStar)
 
         discCap.textSize = dp(10f)
-        c.drawText("الصلاة القادمة", cx, cy - r * 0.42f, discCap)
+        c.drawText("الصلاة القادمة", cx, cy - r * 0.40f, discCap)
         discName.textSize = dp(19f)
         val nm = centerName.ifBlank { "—" }
         c.drawText(nm, cx, cy + r * 0.06f, discName)
@@ -252,7 +283,7 @@ class DoorDialView @JvmOverloads constructor(
         }
     }
 
-    private fun drawNode(c: Canvas, x: Float, y: Float, r: Float, focus: Float, label: String, index: Int) {
+    private fun drawNode(c: Canvas, x: Float, y: Float, r: Float, focus: Float, label: String, index: Int, sinA: Float) {
         val rr = r * (1f + 0.28f * focus)
         // ٢٦ ديسمبر ٢٠٢٦ — **الدايرة بقت أيقونة حجرية** من `GoldGlyphDrawable` (تدرّج ذهبي،
         // حافة لامعة فوق، ظل داخلي تحت، رمز محفور). مفيش أيقونات خط رفيعة هنا.
@@ -272,7 +303,11 @@ class DoorDialView @JvmOverloads constructor(
         val tw = labelPaint.measureText(label)
         val padX = dp(6f); val pillH = dp(17.5f)
         val drop = if (index % 2 == 0) dp(2f) else dp(22f)
-        val pr = RectF(x - tw / 2f - padX, y + rr + drop, x + tw / 2f + padX, y + rr + drop + pillH)
+        // النص القطري: العقد اللي في النص التحتاني الحجيرة بتقعد **فوقها** مش تحتها،
+        // وإلا آخر الدايرة حجيراتها تتقص على حد الـView. sinA = إشارة الموضع الرأسي.
+        val below = sinA <= 0.35f
+        val top = if (below) y + rr + drop else y - rr - drop - pillH
+        val pr = RectF(x - tw / 2f - padX, top, x + tw / 2f + padX, top + pillH)
         pill.color = if (focus > 0.5f) 0xCC0A1224.toInt() else 0x990A1224.toInt()
         c.drawRoundRect(pr, pillH / 2f, pillH / 2f, pill)
         pillStroke.color = if (focus > 0.5f) 0xCCF2D98A.toInt() else 0x55C9A227
