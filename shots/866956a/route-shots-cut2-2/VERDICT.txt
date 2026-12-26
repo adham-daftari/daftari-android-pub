@@ -1,0 +1,27 @@
+VERDICT AdhkarFragment ok TEXTS=[الأذكار | السبت 17 رجب 1448 هـ · القاهرة | ابحث في الأذكار | الأقسام | الصباح والمساء | نوم | بعد الصلاة | الاستعاذة | استغفار من كتاب الدعوات | الدعاء لغيرك]
+COVERAGE routes=1 ok=1 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=1 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=1 LAYOUT_FILES=0
+READER_MARKS_UNMEASURED — قارئ الكتب ما اتفتحش في الشارد ده (مفيش عدّاد)
+TAB_ACTIVE checked=1 gold=1 lapis=0 other=0 skipped=0
+HINDI_DIGITS_CORPUS_KEYS=427164 (من corpus/keys.txt)
+HINDI_DIGITS hits=0
+TAB_IDENTITY screens=1 mapped=23 violations=0
+TAB_IDENTITY_GATE=OK
+SPEC_SCREENS hits=0 reachable=548
+SPEC_SCREENS_GATE=PASS
+UI_MARKDOWN_SHOWN hits=0
+UI_MARKDOWN_GATE=PASS
+XML_COMPLETE files=1 incomplete=0
+XML_COMPLETE_RESULT=OK
+TEXT_CONTRAST_TINY=5 — عنصر نصه حرف واحد (حركة/علامة): قياس لوني مش بكسل
+TEXT_CONTRAST_SKIPPED_TIGHT=2 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST screens=1 measured=1 violations=2
+  TEXT_CONTRAST_LOW AdhkarFragment             الأقسام                        ratio=2.18 < 3.0 bg=(24, 37, 48) ink=(110, 84, 18)
+  TEXT_CONTRAST_LOW AdhkarFragment             الأبواب                        ratio=2.21 < 3.0 bg=(23, 36, 48) ink=(110, 84, 18)
+TAB_OVERLAP screens=1 measured=1 blind=0 violations=0 flush=3
+  TAB_OVERLAP_FLUSH AdhkarFragment             <بلا نص>                           node_y=2034..2043 bar_top=2043
+  TAB_OVERLAP_FLUSH AdhkarFragment             دُعَاءُ الْخُرُوجِ مِنَ الْخَلاَءِ node_y=1998..2043 bar_top=2043
+  TAB_OVERLAP_FLUSH AdhkarFragment             ‹                                  node_y=2008..2043 bar_top=2043
+TAB_OVERLAP_GATE=OK
+TASHKEEL screens=1 violations=0
