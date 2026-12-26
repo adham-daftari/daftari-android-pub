@@ -120,6 +120,17 @@ android {
     packagingOptions {
         jniLibs {
             useLegacyPackaging = true
+            // ٢٦ ديسمبر ٢٠٢٦ — **نسخة `mini` للتجربة السريعة على الجهاز: بلا أي مكتبة
+            // أصلية.** الأربعة اللي في الحزمة كلها من sherpa/onnx (٣٥٫١ ميجا غير
+            // مضغوطة، ومخزّنة بلا ضغط فبتتحسب بالكامل): `libonnxruntime.so` ٢٥٫٨،
+            // `libsherpa-onnx-jni.so` ٤٫٦، `-c-api.so` ٤٫٣، `-cxx-api.so` ٠٫٤.
+            // شيلهم هو الفرق بين ~٥٧ ميجا و~٢٢ ميجا.
+            // **الكود بيحمي نفسه:** `TasmeeEngine.recognize` بيلفّ إنشاء المحرك في
+            // try/catch ويرجّع `null` مع `TASMEE_ENGINE ok=false` في اللوج، و`ready()`
+            // بيرجّع false لأن الموديل مش مركّب في نسخة بلا محتوى.
+            if (System.getenv("DAFTARI_NO_NATIVE") == "1") {
+                excludes.add("**/*.so")
+            }
         }
     }
 }

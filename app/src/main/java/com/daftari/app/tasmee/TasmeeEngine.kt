@@ -109,18 +109,22 @@ object TasmeeEngine {
             if (s < mn) mn = s
         }
         Log.i(TAG, "TASMEE_PEAK max=" + mx + " min=" + mn)
-        val config = OnlineRecognizerConfig(
-            featConfig = FeatureConfig(sampleRate = SAMPLE_RATE, featureDim = FEATURE_DIM),
-            modelConfig = OnlineModelConfig(
-                zipformer2Ctc = OnlineZipformer2CtcModelConfig(model = model.absolutePath),
-                tokens = tokens.absolutePath,
-                numThreads = 2,
-                modelType = "zipformer2_ctc"
-            ),
-            enableEndpoint = false,
-            decodingMethod = "greedy_search"
-        )
+        // ٢٦ ديسمبر ٢٠٢٦ — **إنشاء الإعدادات جوّه الـtry.** الإعدادات من كلاسات sherpa
+        // نفسها، وأول لمسة لكلاس منهم بتشغّل تحميل المكتبة الأصلية. برّه الـtry كان أي
+        // `UnsatisfiedLinkError` هيطلع **كراش** بدل `TASMEE_ENGINE ok=false` في اللوج —
+        // وفي نسخة `mini` (بلا مكتبات أصلية) ده كان هيبقى كراش عند أول تسميع.
         return try {
+            val config = OnlineRecognizerConfig(
+                featConfig = FeatureConfig(sampleRate = SAMPLE_RATE, featureDim = FEATURE_DIM),
+                modelConfig = OnlineModelConfig(
+                    zipformer2Ctc = OnlineZipformer2CtcModelConfig(model = model.absolutePath),
+                    tokens = tokens.absolutePath,
+                    numThreads = 2,
+                    modelType = "zipformer2_ctc"
+                ),
+                enableEndpoint = false,
+                decodingMethod = "greedy_search"
+            )
             val rec = OnlineRecognizer(assetManager = null, config = config)
             try {
                 val stream = rec.createStream()
