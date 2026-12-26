@@ -188,6 +188,18 @@ echo "PERMS_GRANTED=$(adb shell dumpsys package com.daftari.app | grep -c 'grant
 echo "INSTALL_EXIT=$?"
 # ٢١ ديسمبر ٢٠٢٦ — المقاس المطلوب لصفحة المراجعة: ١٠٨٠×٢٣٤٠.
 adb shell wm size 1080x2340 >/dev/null 2>&1
+# ٢٦ ديسمبر ٢٠٢٦ — **شريط تنقّل النظام بأزرار.** السبب: `Ui.page` كانت بتحط
+# `bottomMargin = navBarPx`، وعلى الإيموليتور (تنقّل بالإيماءات) `navBarPx = 0`
+# فالعيب (خط الإطار قاطع آخر كارت) **مش بيظهر خالص** في أي جولة. على تليفون
+# المستخدم بأزرار بيظهر. عشان الجولة تقيس نفس شرط الجهاز الحقيقي: NAV3=1 بيشغّل
+# شريط الأزرار قبل اللقطات، واللوج بيطبع الارتفاع المقاس.
+if [ "${NAV3:-0}" = "1" ]; then
+  adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton >/dev/null 2>&1
+  sleep 3
+fi
+NAVH=$(adb shell dumpsys window </dev/null 2>/dev/null | tr -d '\r' | awk '/navigationBarHeight|mNavigationBarHeight/{print; exit}')
+echo "NAV3=${NAV3:-0} NAV_HINT=$NAVH"
+
 adb shell wm density 440 >/dev/null 2>&1
 SIZE=$(adb shell wm size | tr -d '\r'); echo "DEVICE=${DEVICE:-phone} SIZE=$SIZE"
 echo "SHOT_SIZE=$SIZE"
