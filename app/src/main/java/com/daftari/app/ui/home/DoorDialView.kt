@@ -12,6 +12,7 @@ import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
 import android.widget.Scroller
+import com.daftari.app.ui.design.GoldGlyphDrawable
 import com.daftari.app.ui.doors.Placement
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -77,6 +78,30 @@ class DoorDialView @JvmOverloads constructor(
     private fun dp(v: Float) = v * density
 
     private var slotAngle = 360f / 14f
+
+    /** كاش الأيقونات: مكوّن واحد لكل اسم، مش رسم جديد في كل إطار. */
+    private val glyphs = HashMap<String, GoldGlyphDrawable>()
+
+    /** أيقونة الباب — من مجموعة التطبيق الموجودة، بلا أي صورة جديدة. */
+    private fun glyphFor(label: String): Int = when (label) {
+        "القرآن" -> com.daftari.app.R.drawable.mh_glyph_quran
+        "الأذكار" -> com.daftari.app.R.drawable.mh_glyph_azkar
+        "المكتبات" -> com.daftari.app.R.drawable.mh_glyph_library
+        "التجويد" -> com.daftari.app.R.drawable.mh_glyph_quran
+        "الفتاوى" -> com.daftari.app.R.drawable.mh_glyph_library
+        "العلم" -> com.daftari.app.R.drawable.mh_glyph_library
+        "المواسم" -> com.daftari.app.R.drawable.mh_glyph_tasks
+        "المنبه" -> com.daftari.app.R.drawable.mh_glyph_tasks
+        "المال" -> com.daftari.app.R.drawable.mh_glyph_zakat
+        "الأسرة" -> com.daftari.app.R.drawable.mh_glyph_hifz
+        "حياتي" -> com.daftari.app.R.drawable.mh_glyph_khatma
+        "النظام" -> com.daftari.app.R.drawable.mh_glyph_more
+        "الإعدادات" -> com.daftari.app.R.drawable.mh_glyph_more_grid
+        "العبادة" -> com.daftari.app.R.drawable.mh_glyph_qibla
+        "الحديث", "الفقه", "التاريخ", "التفسير", "التراجم", "الرقائق", "الأصول" ->
+            com.daftari.app.R.drawable.mh_glyph_library
+        else -> com.daftari.app.R.drawable.mh_glyph_more
+    }
 
     /** زاوية الدوران الحالية بالدرجات. */
     private var rotationDeg = 0f
@@ -160,11 +185,13 @@ class DoorDialView @JvmOverloads constructor(
 
     private fun drawNode(c: Canvas, x: Float, y: Float, r: Float, focus: Float, label: String) {
         val rr = r * (1f + 0.28f * focus)
-        nodeBody.color = if (focus > 0.5f) 0xFF1F3B6F.toInt() else 0xFF14263C.toInt()
-        c.drawCircle(x, y, rr, nodeBody)
-        nodeRing.strokeWidth = dp(1.5f) * (1f + 0.6f * focus)
-        nodeRing.color = if (focus > 0.5f) 0xFFF2D98A.toInt() else 0x88C9A227.toInt()
-        c.drawCircle(x, y, rr, nodeRing)
+        // ٢٦ ديسمبر ٢٠٢٦ — **الدايرة بقت أيقونة حجرية** من `GoldGlyphDrawable` (تدرّج ذهبي،
+        // حافة لامعة فوق، ظل داخلي تحت، رمز محفور). مفيش أيقونات خط رفيعة هنا.
+        val g = glyphs.getOrPut(label) {
+            GoldGlyphDrawable(context, glyphFor(label), glow = false)
+        }
+        g.setBounds((x - rr).toInt(), (y - rr).toInt(), (x + rr).toInt(), (y + rr).toInt())
+        g.draw(c)
 
         // الاسم في حجيرة تحت الدايرة — بيبان أوضح للباب اللي فوق.
         labelPaint.textSize = dp(9.5f) * (1f + 0.12f * focus)
