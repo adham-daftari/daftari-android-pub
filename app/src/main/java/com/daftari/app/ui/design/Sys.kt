@@ -215,7 +215,14 @@ object Sys {
         // (`setTextColor(if (high) INK else color)`)، والسطر ده كان **بيكتب الذهبي فوقه** —
         // يعني وضع التباين الأقصى كان بيلغي نفسه بنفسه، وكل عنوان قسم بيرجع خفيف.
         // الذهبي لون **عنوان على سطح غامق**؛ على صفحة بيضا هو لون تعبئة.
-        if (!(eink(ctx) || sun(ctx))) setTextColor(GOLD2) // gold-on-dark: الذهبي هنا على سطح غامق بس؛ وضع الورق/الشمس بيفضل INK
+        // ٢٦ ديسمبر ٢٠٢٦ — **السطر ده كان بيحط الذهبي الخام على الورق.** `GOLD2` = #C9A227،
+        // وعلى الكريمي #F8F1E0 بيدي **2.15:1** (والمطلوب ٤٫٥ للنص العادي؛ عنوان القسم
+        // 10.5sp يعني نص عادي). جولة r618v قاست ٦٣ سطر ذهبي-على-فاتح.
+        // القاعدة اللي الملف نفسه بيمشي عليها (سطر ٦٣): الذهبي **حبر** على سطح غامق،
+        // و`GOLD_INK` (#6E5410 · **6.35:1** مقاسة على الكريمي) على أي سطح فاتح.
+        if (!(eink(ctx) || sun(ctx))) {
+            setTextColor(if (com.daftari.app.U.isDarkNow(ctx)) GOLD2 else GOLD_INK)
+        }
         setPadding(dp(ctx, 4), dp(ctx, 12), dp(ctx, 4), dp(ctx, 5))
         layoutParams = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
