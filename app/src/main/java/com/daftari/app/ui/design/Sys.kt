@@ -314,7 +314,7 @@ object Sys {
             val c = card(ctx)
             c.layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(ctx, 11) }
+            ).apply { topMargin = dpf(ctx, 13.45f).toInt() }
             c.addView(r)
             box.addView(c)
         }
@@ -351,7 +351,9 @@ object Sys {
         orientation = LinearLayout.VERTICAL
         // التدرّج اللي وصفه تعليق الملف من الأول رجع هنا (١٧ ديسمبر ٢٠٢٦) — مشتقًّا من
         // الأربعة المعتمدين: كريمي مفتَّح فوق، كريمي دافي تحت، وظل ناعم تحته.
-        background = Depth.cardBg(ctx, light = false, strokeColor = goldA(115))
+        // ٢٦ ديسمبر ٢٠٢٦ — كارت v20 (مقاس بالبكسل من صورة المستخدم): حافة محفورة
+        // (#1F1E1A + خط نور #E8E7E3)، جسم #F4F3EF→#D2C7B5، وظلّين. مفيش ذهبي على الكارت.
+        background = V20CardDrawable(ctx)
         // `clipToOutline` مقفولة: الظل بيترسم بره حدود الكارت (تلات ظلال)، والقص على
         // شكل الحدود كان هيقطعه عند الحافة.
         clipToOutline = false

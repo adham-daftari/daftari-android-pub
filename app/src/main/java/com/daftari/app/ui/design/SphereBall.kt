@@ -62,8 +62,10 @@ class SphereBall(
         val cx = width / 2f
         val cy = height / 2f
 
-        val ringT = 5f * k   // v16: الحلقة ٥px
-        val gap = 3f * k
+        // v20: نصف قطر الكورة = نصف قطر القرص الكحلي + ١٧px، والحلقة ٧px لازقة في
+        // الحافة الخارجية، فبينها وبين القرص فرجة ١٠px (زي صورة المستخدم).
+        val ringT = 7f * k
+        val gap = 10f * k
         val ballR = d / 2f - ringT - gap - 1f * k
 
         // (٥) ظلّين تحت الكورة — قبل أي حاجة تانية
@@ -124,11 +126,11 @@ class SphereBall(
         val half = glyphPx / 2f
         p.style = Paint.Style.FILL
         p.shader = null
-        p.maskFilter = BlurMaskFilter(1f * k, BlurMaskFilter.Blur.NORMAL)
+        p.maskFilter = BlurMaskFilter(1f * k, BlurMaskFilter.Blur.NORMAL)  // ١dp
         p.color = Color.argb(136, 0, 0, 0)
         // قناع الظل: نفس شكل الأيقونة، مرسوم في مكانه المزحّف
         canvas.save()
-        canvas.translate(-2f * k, -2f * k)
+        canvas.translate(2f * k, 2f * k)   // v20: الظل تحت-يمين
         ic.setBounds(
             (cx - half).toInt(), (cy - half).toInt(),
             (cx + half).toInt(), (cy + half).toInt()
