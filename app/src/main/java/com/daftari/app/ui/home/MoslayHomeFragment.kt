@@ -1,5 +1,6 @@
 package com.daftari.app.ui.home
 
+import com.daftari.app.tools.T
 import com.daftari.app.ui.design.ScopedPalette
 
 import android.animation.ObjectAnimator
@@ -244,7 +245,11 @@ class MoslayHomeFragment : HomeFragment() {
         // ---- شبكة الوحدات ----
         val grid = root.findViewById<LinearLayout>(R.id.mh_grid)
         if (grid != null) {
-            buildGrid(grid)
+            // ٢٦ ديسمبر ٢٠٢٦ — **الشبكة اتشالت من العرض.** المرجع المعتمد للرئيسية
+            // دايرة أبواب (`DoorDialView`)، والوحدات بتتوصل من الفهرس والشريط.
+            // الكود فضل هنا (buildGrid) عشان الاختبارات والرجوع، بس مش بيترسم.
+            // buildGrid(grid)
+            try { installDoorDial(root) } catch (e: Throwable) { CrashGuard.log(e) }
             // الأقسام اللي كانت في الرئيسية القديمة ورجعت ٢٠٢٦-١٢-١٢ (docs/vanished-features.md §٦)
             try { restoreLegacySections(root, grid, prefs, today, error != null) } catch (e: Throwable) { CrashGuard.log(e) }
             // شيب الموسم (بند ٣٧٨): زي المصلي — يبان بس في رمضان والحج، وبلا أي أرقام.
@@ -611,6 +616,51 @@ class MoslayHomeFragment : HomeFragment() {
         })
         col.tag = key
         return col
+    }
+
+    /**
+     * ٢٦ ديسمبر ٢٠٢٦ — **دايرة الأبواب فوق كل حاجة في الرئيسية.**
+     * المكوّن بياخد مربع بعرض الشاشة، والقرص (كارت الصلاة) بيتحط فوقه في النص —
+     * القرص **ثابت**، الدواير هي اللي بتلف. الأسماء كلها من `placement.json`.
+     */
+    private fun installDoorDial(root: View) {
+        val ctx = context ?: return
+        val body = root.findViewById<LinearLayout>(R.id.mh_body) ?: return
+        if (root.findViewWithTag<View>("door-dial") != null) return
+        val box = android.widget.FrameLayout(ctx).apply {
+            tag = "door-dial"
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(6) }
+        }
+        val dial = DoorDialView(ctx).apply {
+            loadDoors()
+            layoutParams = android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            // المربع = عرض الشاشة ناقص هوامش، عشان الأسماء ما تتقطعش على ٧٢٠.
+            post {
+                val side = (width.toFloat()).coerceAtLeast(dp(240))
+                layoutParams = (layoutParams as android.widget.FrameLayout.LayoutParams).apply { height = side.toInt() }
+                requestLayout()
+            }
+            onPick = { n ->
+                try {
+                    if (n.target.startsWith("lib:")) {
+                        T.push(this@MoslayHomeFragment,
+                            com.daftari.app.library.BooksListScreen.make(n.target.removePrefix("lib:")))
+                    } else if (n.target.isNotBlank()) {
+                        val f = com.daftari.app.ui.doors.Routes.open(n.target)
+                        if (f != null) T.push(this@MoslayHomeFragment, f)
+                        else T.toast(ctx, "هذه الشاشة غير متاحة الآن")
+                    } else {
+                        T.push(this@MoslayHomeFragment, com.daftari.app.ui.doors.DoorFragment.of(n.id))
+                    }
+                } catch (e: Throwable) { CrashGuard.log(e) }
+            }
+        }
+        box.addView(dial)
+        body.addView(box, 0)
     }
 
     private fun buildGrid(grid: LinearLayout, placeholders: Boolean = false) {
