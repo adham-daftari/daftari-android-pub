@@ -217,6 +217,66 @@ jobs:
           fi
           echo "SIGNER_OK=1"
 
+      # ------------------------------------------------------------------ بوابة الإركاب
+      # ٢٦ ديسمبر ٢٠٢٦ — **«النسخة مش بتتسطب على تليفون المستخدم».** البوابة اللي اتقررت:
+      # **أي APK بيتشحن لازم يتسطّب ويتفتح على إيموليتور الأول.** القاعدة مش الإصلاح:
+      # ملف عمره ما اشتغل عمره ما يتبعت. البوابة دي بتفشّل البناء نفسه، فمفيش نسخة
+      # تطلع للناس من غير ما تكون اشتغلت فعلًا — نفس قاعدة «حارس بيقرا ملف لازم الملف
+      # يكون في الشاردات»، بس على التسليم.
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install + launch gate (emulator)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: default
+          arch: x86_64
+          disable-animations: true
+          script: |
+            set -uo pipefail
+            APK=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
+            [ -n "$APK" ] || { echo "INSTALL_GATE=FAIL — مفيش APK"; exit 1; }
+            echo "APK=$APK"
+            echo "APK_BYTES=$(stat -c%s "$APK")"
+            echo "ABI_LIST=$(unzip -l "$APK" | grep -E '\.so$' | awk -F/ '{print $2}' | sort -u | tr '\n' ' ')"
+            adb wait-for-device
+            echo "--- adb install -r ---"
+            adb install -r "$APK" 2>&1 | tee /tmp/install.txt
+            if ! grep -q 'Success' /tmp/install.txt; then
+              echo "INSTALL_GATE=FAIL — الرسالة فوق بالحرف"
+              adb logcat -d -t 200 | grep -aiE 'PackageManager|PackageParser|installd|Invalid' | tail -20 || true
+              exit 1
+            fi
+            echo "INSTALL_GATE=PASS"
+            echo "--- adb shell am start ---"
+            adb shell am start -W -n com.daftari.app/.MainActivity 2>&1 | tee /tmp/start.txt
+            sleep 8
+            echo "--- النافذة اللي في المقدمة ---"
+            adb shell dumpsys activity activities | grep -m3 -iE 'topResumedActivity|mResumedActivity' || true
+            TOP=$(adb shell dumpsys activity activities | grep -c 'com.daftari.app/.MainActivity' || true)
+            CRASH=$(adb logcat -d | grep -c 'FATAL EXCEPTION' || true)
+            echo "TOP_MAINACTIVITY=$TOP"
+            echo "FATAL_EXCEPTIONS=$CRASH"
+            if [ "${TOP:-0}" -lt 1 ] || [ "${CRASH:-0}" -gt 0 ]; then
+              echo "LAUNCH_GATE=FAIL — التطبيق ما فتحش أو وقع"
+              adb logcat -d | grep -A5 'FATAL EXCEPTION' | head -40 || true
+              exit 1
+            fi
+            echo "LAUNCH_GATE=PASS"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: install-launch-gate
+          path: |
+            /tmp/install.txt
+            /tmp/start.txt
+          retention-days: 14
+
       - uses: actions/upload-artifact@v4
         with:
           name: daftari-release-apk

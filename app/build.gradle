@@ -65,6 +65,13 @@ android {
             // ٢٣ ديسمبر ٢٠٢٦ — قواعد الحفظ لمحرك sherpa-onnx (JNI) موجودة من دلوقتي،
             // قبل ما minify يتفتح. أول ما يتفتح من غيرها، المحرك بيشتغل في debug ويقع في release.
             minifyEnabled false
+            // ٢٦ ديسمبر ٢٠٢٦ — **قرار صاحب التطبيق بعد ما النسخة ما اتسطبتش على تليفونه:**
+            // الـrelease بيتشحن بـ`arm64-v8a` + `x86_64` في ملف واحد. السبب: الملف اللي
+            // بيتبعت لازم يكون هو نفسه اللي اتجرّب، وكل إيموليتورات الـCI x86_64 — طول ما
+            // الـrelease arm64 بس، مفيش نسخة واحدة تقدر تختبر الملف اللي بيتبعت.
+            // `armeabi-v7a` مش هنا: مكتبات ONNX/sherpa الأصلية في المشروع مالهاش نسخة
+            // ٣٢-بت في الحزمة (المدقّق في `ABI_LIST` بيعرض الاتنين دول بس).
+            ndk { abiFilters "arm64-v8a", "x86_64" }
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (System.getenv("DAFTARI_STORE_FILE") && System.getenv("DAFTARI_STORE_PASSWORD") && System.getenv("DAFTARI_KEY_PASSWORD")) {
                 signingConfig signingConfigs.release
@@ -98,6 +105,17 @@ android {
     // كانت ميتة في صمت (PageMap.open بيرجع null فstarts() فاضية).
     androidResources {
         noCompress += ['sqlite3', 'db']
+    }
+    // ٢٦ ديسمبر ٢٠٢٦ — **`extractNativeLibs=true` بعد ما النسخة رجعت «الحزمة تبدو غير
+    // صالحة» على تليفون المستخدم.** الافتراضي في AGP الجديد هو `false`: النظام بيعمل
+    // mmap للمكتبات من جوّه الـAPK بدل ما يستخرجها. الملف عندنا ٢٦٢-٣٦١ ميجا وفيه ٤-٨
+    // مكتبات native، وده أكبر فرق بينه وبين أي تطبيق عادي — والفرضية إن الـmmap ده
+    // هو اللي بيفشل. التكلفة: ~٣٥ ميجا مساحة تسطيب زيادة. المقابل: المكتبات بتتستخرج
+    // زي أي تطبيق تاني، والفرضية بتتشال من أصلها.
+    packagingOptions {
+        jniLibs {
+            useLegacyPackaging = true
+        }
     }
 }
 // ٢٣ ديسمبر ٢٠٢٦ — **الـAAR بيتنزّل وقت البناء، مش متكمّد في الريبو.** ٥٨ ميجا ملف ثنائي
