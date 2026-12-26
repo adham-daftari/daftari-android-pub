@@ -142,7 +142,6 @@ class MoslayHomeFragment : HomeFragment() {
         val cityName = prefs.cityName.ifBlank { "لم تُحدَّد مدينة" }
         root.findViewById<TextView>(R.id.mh_sub)?.text =
             listOf(weekdayName, cityName).filter { it.isNotBlank() }.joinToString(" · ")
-        root.findViewById<ImageView>(R.id.mh_more)?.setOnClickListener { open(MoreFragment()) }
         // ترس الإعدادات في الهيدر (طلب المستخدم ٢٠٢٦-١٢-١٢: «أيوه حط ترس رئيسي»)
         root.findViewById<ImageView>(R.id.mh_gear)?.setOnClickListener {
             open(com.daftari.app.ui.misc.SettingsScreen())
@@ -959,7 +958,7 @@ class MoslayHomeFragment : HomeFragment() {
         tv(R.id.mh_date, p.ink)
         tv(R.id.mh_back_today, p.ink)
         tv(R.id.mh_offline_text, p.ink)
-        for (id in intArrayOf(R.id.mh_gear, R.id.mh_more, R.id.mh_prev_day, R.id.mh_next_day)) {
+        for (id in intArrayOf(R.id.mh_gear, R.id.mh_prev_day, R.id.mh_next_day)) {
             root.findViewById<ImageView>(id)?.setColorFilter(p.iconTint)
         }
         root.findViewById<View>(R.id.mh_strip)?.background = HomePalette.stripBackground(p, dp(1))

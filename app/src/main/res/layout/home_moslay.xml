@@ -46,15 +46,9 @@
                     android:src="@drawable/mh_glyph_gear"
                     android:tint="@color/home_a_efe3c4" />
 
-                <ImageView
-                    android:id="@+id/mh_more"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_marginStart="2dp"
-                    android:contentDescription="@string/mh_more_cd"
-                    android:padding="13dp"
-                    android:src="@drawable/main_more"
-                    android:tint="@color/home_a_efe3c4" />
+                <!-- ٢٦ ديسمبر ٢٠٢٦ — **⋮ اتشال من الرئيسية** (قرار Main). مكنش بيفتح الإعدادات:
+                     كان بيفتح النسخ الاحتياطي والاستعادة، والمدخل ده موجود جوّه الإعدادات
+                     في قسم لوحده، فمفيش ميزة بقت من غير مدخل. -->
             </LinearLayout>
 
             <!-- ===================== الهيدر ===================== -->

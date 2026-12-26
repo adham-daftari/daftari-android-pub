@@ -242,10 +242,15 @@ class SettingsScreen : ToolScreen() {
             row(this, ctx, "سجل الأعطال", null, { openT(CrashLogScreen()) })
         }
 
+        // ٨.٥) النسخ الاحتياطي والاستعادة — قسم لوحده، مش مدفون في «عام».
+        // ٢٦ ديسمبر ٢٠٢٦: ده كان مدخل ⋮ العايم على الرئيسية؛ الزرار اتشال والقسم فضل هنا.
+        group(ctx, "النسخ الاحتياطي والاستعادة") {
+            row(this, ctx, "نسخة احتياطية واستعادة", null, { openT(MoreFragment()) })
+        }
+
         // ٩) عام
         group(ctx, "عام") {
             addView(toggle(ctx, "توفير البطارية (يوقف الحركة والخلفيات)", p.powerSaving) { p.powerSaving = it; restart() })
-            row(this, ctx, "النسخ الاحتياطي والاستعادة", null, { openT(MoreFragment()) })
             row(this, ctx, "عن التطبيق", "الإصدار " + BuildConfig.VERSION_NAME, { openT(com.daftari.app.blk2.S54About()) })
         }
     }
