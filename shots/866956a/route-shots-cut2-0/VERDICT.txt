@@ -1,0 +1,36 @@
+VERDICT MushafatCards ok TEXTS=[المصاحف | كل رواية بنصها وعدّها. اضغط على الكارت تفتح المصحف عليها. | النسخ المدمجة في التطبيق: 8 — 7 بنص كامل، و1 أسطرها بالملاءمة (معلَّمة على كارتِها). مفيش تنزيل مطلوب. | حفص | القارئ: عاصم الكوفي | نظام العد: الكوفي | عدد الآيات: 6236 آية | مدمج · 3.0 م.ب | شعبة | القارئ: عاصم الكوفي]
+VERDICT HadithIndexScreen ok TEXTS=[فهرس الأبواب والموضوعات | الفهرس مبني على بيانات الأحاديث المعروضة نفسها: الكتاب ثم الكتاب البابي ثم الباب. | صحيح البخاري  (7580 · ناقص) | صحيح مسلم  (7507) | سنن أبي داود  (5272) | جامع الترمذي  (3924) | سنن النسائي  (5679) | سنن ابن ماجه  (4338) | موطأ مالك  (1829) | الرئيسية]
+COVERAGE routes=2 ok=2 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=2 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=2 LAYOUT_FILES=0
+READER_MARKS_UNMEASURED — قارئ الكتب ما اتفتحش في الشارد ده (مفيش عدّاد)
+TAB_ACTIVE checked=2 gold=0 lapis=0 other=0 skipped=2
+HINDI_DIGITS_CORPUS_KEYS=427164 (من corpus/keys.txt)
+HINDI_DIGITS hits=0
+TAB_IDENTITY screens=2 mapped=23 violations=0
+TAB_IDENTITY_GATE=OK
+SPEC_SCREENS hits=0 reachable=548
+SPEC_SCREENS_GATE=PASS
+UI_MARKDOWN_SHOWN hits=0
+UI_MARKDOWN_GATE=PASS
+XML_COMPLETE files=2 incomplete=0
+XML_COMPLETE_RESULT=OK
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE صحيح البخاري  (7580 · ناقص) bounds=(44, 442, 1036, 571)
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE صحيح مسلم  (7507) bounds=(44, 598, 1036, 727)
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE سنن أبي داود  (5272) bounds=(44, 754, 1036, 883)
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE جامع الترمذي  (3924) bounds=(44, 910, 1036, 1039)
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE سنن النسائي  (5679) bounds=(44, 1066, 1036, 1195)
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE سنن ابن ماجه  (4338) bounds=(44, 1222, 1036, 1351)
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE موطأ مالك  (1829) bounds=(44, 1378, 1036, 1507)
+TEXT_CONTRAST_SKIPPED_TIGHT=6 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE مدمج · 3.0 م.ب bounds=(82, 912, 998, 985)
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE مدمج · 1.9 م.ب bounds=(82, 1355, 998, 1428)
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE مدمج · 2.1 م.ب bounds=(82, 1798, 998, 1871)
+TEXT_CONTRAST screens=2 measured=2 violations=0
+  TEXT_CONTRAST_SHORT_CONTENT HadithIndexScreen          gap=470px color=#080F20
+  TEXT_CONTRAST_BAND_GAP MushafatCards              gap=134px color=#FCFBF7
+TEXT_CONTRAST_BAND_GAP_TOTAL=1
+TAB_OVERLAP screens=2 measured=2 blind=0 violations=0 flush=1
+  TAB_OVERLAP_FLUSH MushafatCards              قالون                              node_y=1974..2043 bar_top=2043
+TAB_OVERLAP_GATE=OK
+TASHKEEL screens=2 violations=0

@@ -1,0 +1,3 @@
+route,file,status,shot,note,built_on_red_guard
+MushafatCards,app/src/main/java/com/daftari/app/quran/MushafatCardsFragment.kt,ok,ok,TEXTS=[المصاحف | كل رواية بنصها وعدّها. اضغط على الكارت تفتح المصحف عليها. | النسخ المدمجة في التطبيق: 8 — 7 بنص كامل، و1 أسطرها بالملاءمة (معلَّمة على كارتِها). مفيش تنزيل مطلوب. | حفص | القارئ: عاصم,
+HadithIndexScreen,app/src/main/java/com/daftari/app/library/HadithIndexScreen.kt,ok,ok,TEXTS=[فهرس الأبواب والموضوعات | الفهرس مبني على بيانات الأحاديث المعروضة نفسها: الكتاب ثم الكتاب البابي ثم الباب. | صحيح البخاري  (7580 · ناقص) | صحيح مسلم  (7507) | سنن أبي داود  (5272) | جامع الترم,
