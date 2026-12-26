@@ -513,8 +513,9 @@ class MoslayHomeFragment : HomeFragment() {
             setBackgroundResource(R.drawable.bg_astro_strip)
             setPadding(dp(14), dp(11), dp(14), dp(11))
         }
-        val gold = ctx.getColor(R.color.gold)
-        val muted = ctx.getColor(R.color.home_a_9fb0a4)
+        // حارس اللوحة: الأربعة وبس. الكريمي بشفافية = نفس اللون، مش لون تاني.
+        val gold = com.daftari.app.ui.design.Tokens.GOLD
+        val muted = com.daftari.app.ui.design.Tokens.CREAM
         // الفاصل المزخرف: خط ذهبي — معيّن — خط ذهبي
         fun hairline() = View(ctx).apply {
             layoutParams = LinearLayout.LayoutParams(0, dp(1), 1f).apply {
@@ -544,7 +545,7 @@ class MoslayHomeFragment : HomeFragment() {
                 textSize = 19f
                 gravity = android.view.Gravity.CENTER
                 setLineSpacing(0f, 1.75f)
-                setTextColor(ctx.getColor(R.color.home_a_f2ead6))
+                setTextColor(com.daftari.app.ui.design.Tokens.CREAM)
                 setPadding(0, dp(7), 0, dp(3))
                 try { typeface = ctx.resources.getFont(R.font.kfgqpc_hafs) } catch (e: Throwable) {}
             })
@@ -578,9 +579,9 @@ class MoslayHomeFragment : HomeFragment() {
      */
     private fun addAdhkarCard(host: LinearLayout) {
         val ctx = requireContext()
-        val gold = ctx.getColor(R.color.gold)
-        val cream = ctx.getColor(R.color.home_a_efe3c4)
-        val muted = ctx.getColor(R.color.home_a_9fb0a4)
+        val gold = com.daftari.app.ui.design.Tokens.GOLD
+        val cream = com.daftari.app.ui.design.Tokens.CREAM
+        val muted = com.daftari.app.ui.design.Tokens.CREAM
         val box = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundResource(R.drawable.bg_astro_strip)
@@ -631,7 +632,9 @@ class MoslayHomeFragment : HomeFragment() {
             })
             if (restW > 0) bar.addView(View(ctx).apply {
                 layoutParams = LinearLayout.LayoutParams(0, -1, restW.toFloat())
-                setBackgroundColor(0x33F2D98A)
+                // المسار = نفس الذهبي بشفافية (حارس اللوحة: الشفافية على لون من الأربعة مسموحة)
+                setBackgroundColor(gold)
+                alpha = 0.22f
             })
             box.addView(bar)
         }
