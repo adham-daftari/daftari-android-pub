@@ -263,11 +263,16 @@ object Sys {
         val c = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            background = GradientDrawable().apply {
-                cornerRadius = dpf(ctx, 14f)
-                setColor(NAVY_ROW)
-                setStroke(dp(ctx, 1).coerceAtLeast(1), goldA(45))
-            }
+            // ٢٦ ديسمبر ٢٠٢٦ — **عمق v7 على الكارت الكحلي.** نفس `ShadowCardDrawable`
+            // اللي بيرسم ظل تدريجي تحت الكارت + تدرّج جوّاه + حد ذهبي رفيع، بس بألوان
+            // كحلية (`#1A2E48` فوق → `#14263C` تحت) بدل الكريمي. مكوّن واحد، فكل
+            // الشاشات اللي بتستخدم الكارت الكحلي بتاخد العمق من غير شغل شاشة شاشة.
+            background = Depth.cardBg(
+                ctx,
+                top = 0xFF1A2E48.toInt(),
+                bottom = NAVY_ROW,
+                strokeColor = goldA(70)
+            )
             clipToOutline = true
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
