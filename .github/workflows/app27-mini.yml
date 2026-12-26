@@ -75,6 +75,25 @@ jobs:
           echo "ASSETS_MB_AFTER=$AFTER"
           echo "ASSETS_LEFT=$(find app/src/main/assets -type f | wc -l) ملف"
 
+      # ٢٦ ديسمبر ٢٠٢٦ — **بعد الجسر، مش قبله.** القياس على أول بناء (٤٥٬٧٣٣٬٨١١ بايت = ٤٣ ميجا)
+      # قال إن `covers` و`adhan` بيرجعوا بعد خطوة «Strip» الأولى، لأن `apply_asset_bridge.py`
+      # بينسخ `tools/content-pending/assets/` فوق. فالشيل الحقيقي لازم يكون بعد الجسر.
+      # الأرقام من الحزمة نفسها (بايت مضغوط لكل مجلد): covers ١٠٫٣٦ ميجا · adhan ٤٫٢٢ ·
+      # mutoon.csv ٠٫٦٥ · pages ٠٫٦٢ · tajweed_hafs.txt ٠٫٤٨ · qpc ٠٫٤٧ · quran-tajweed ٠٫٤١ ·
+      # quran ٠٫٣٠ · library2 ٠٫٢٤ · fatawa ٠٫٢٤ · quran-glyph ٠٫٢٠ = ١٨٫١٩ ميجا.
+      # **`assets/quran.db` بيفضل:** الرئيسية بتنادي `QuranDb.get` من خيط الواجهة، وغيابه
+      # ممكن يبقى كراش عند الفتح — وده بالظبط اللي النسخة دي بتختبره.
+      - name: Strip heavy assets for mini (after bridge)
+        run: |
+          set -euo pipefail
+          for d in covers adhan pages qpc quran-tajweed quran library2 fatawa quran-glyph; do
+            rm -rf "app/src/main/assets/$d"
+          done
+          rm -f app/src/main/assets/mutoon.csv app/src/main/assets/tajweed_hafs.txt
+          echo "MINI_ASSETS_KB=$(du -sk app/src/main/assets | cut -f1)"
+          echo "MINI_ASSETS_FILES=$(find app/src/main/assets -type f | wc -l)"
+          echo "MINI_QURAN_DB=$([ -f app/src/main/assets/quran.db ] && echo PRESENT || echo MISSING)"
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -145,6 +164,7 @@ jobs:
           echo "MINI_LIB_ENTRIES=$LIBS"
           if [ "$LIBS" != "0" ]; then echo "MINI_NO_NATIVE_GATE=FAIL"; exit 1; fi
           echo "MINI_NO_NATIVE_GATE=PASS"
+          echo "MINI_SIZE_EXACT_MB=$(python3 -c "import os,sys; print('%.2f' % (os.path.getsize(sys.argv[1])/1048576))" "$APK")"
           MB=$(( $(stat -c%s "$APK") / 1048576 ))
           echo "MINI_SIZE_GATE=$([ "$MB" -le 25 ] && echo PASS || echo FAIL) MB=$MB"
           echo "--- aapt2 dump badging ---"
