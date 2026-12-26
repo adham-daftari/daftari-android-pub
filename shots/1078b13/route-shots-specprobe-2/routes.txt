@@ -1,0 +1,6 @@
+Class:com.daftari.app.build.quran.Quran074
+Class:com.daftari.app.build.quran.Quran03
+Class:com.daftari.app.build.sys.Sys139
+Class:com.daftari.app.build.sys.Sys317
+Class:com.daftari.app.tools.ChangelogScreen
+Lib:tafsir_sura

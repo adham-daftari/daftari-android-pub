@@ -1,0 +1,38 @@
+VERDICT Class:com.daftari.app.build.quran.Quran074 ok TEXTS=[دروس بمصدرها: 12 · خلصت: 0 | مبتدئ | متوسط | متقدم | العقيدة | الفقه | السيرة | التجويد | مبتدئ · العقيدة | الدرس بمصدره]
+VERDICT Class:com.daftari.app.build.quran.Quran03 ok TEXTS=[اقتباساتي | نص محفوظ + موضعه | ❝ | عدد الاقتباسات | 0 | كل اقتباس بيحمل موضعه (سورة:آية) — الاقتباس من غير موضعه بيضلّ صاحبه. | مفيش اقتباسات محفوظة. ضيف أول واحد بالزر تحت. | اقتباس جديد | الاقتباس من المصحف | من هنا]
+VERDICT Class:com.daftari.app.build.sys.Sys139 ok TEXTS=[وضع الضيف | قفل الخروج برمز | ◉ | الحالة | مقفول | رمز محفوظ | مفيش | محاولات خروج فاشلة | لا شيء | الرمز بيتخزّن كبصمة SHA-256 مش كنص. ده بيمنع قراءته من الإعدادات، بس مش تشفير كامل — الحماية الحقيقية إن الجهاز نفسه مقفول.]
+VERDICT Class:com.daftari.app.build.sys.Sys317 ok TEXTS=[الأسئلة والأجوبة | بنك مصنّف وموثّق | ◈ | أسئلة معتمدة وظاهرة | 48 من 48 | الأرقام من الملف المحمّل على الجهاز، مش من قائمة مكتوبة. | السؤال بيظهر بجوابه ومصدره. سؤال بلا مصدر ما بيظهرش. | الكل | الطهارة | الصلاة]
+VERDICT Class:com.daftari.app.tools.ChangelogScreen ok TEXTS=[ما الجديد | النسخة 3.9.1 | • إصلاحات بصرية على ⁦v8⁩: شريط التنقل في الوضع الليلي صار سطحًا غامقًا بأيقونات فاتحة وحالة نشطة واضحة التباين. | • شاشة اليوم في شبكة الأبواب لها أيقونة شمس خاصة بها بدل أيقونة العلم. | • جولة «ما الجديد»: ضبط الرأس (بلا وسم نصي تحت الأيقونة) وتوسيط المحتوى رأسيًا. | النسخة 3.9.0 | • الوضع الليلي كملف رموز منفصل: نفس أسماء الرموز بقيم أغمق، ومعروض في معرض المكوّنات | • عقد التكافؤ: 78 شاشة ومسارًا مسجّلة بأصنافها، مع اختبار آلي بيمسك أي شاشة تختفي | • معرض المكوّنات بقى يعرض لوحة الوضع الليلي كاملة | النسخة 3.8.0]
+VERDICT Lib:tafsir_sura ok TEXTS=[تفسير سورة | أ- | أ+ | تفسير السورة مش في النسخة | تفسير السورة ده مش في النسخة اللي على جهازك، فمفيش تفسير للسورة هنا. الآيات نفسها كاملة، وتقدر تقرا التفسير الميسر من قائمة التفاسير. | رجوع إلى قائمة السور | التفاسير المتاحة | الرئيسية | المصحف | الأذكار]
+COVERAGE routes=0 ok=0 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=6 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=6 LAYOUT_FILES=0
+READER_MARKS_UNMEASURED — قارئ الكتب ما اتفتحش في الشارد ده (مفيش عدّاد)
+TAB_ACTIVE checked=6 gold=0 lapis=0 other=0 skipped=6
+HINDI_DIGITS_CORPUS_KEYS=427164 (من corpus/keys.txt)
+HINDI_DIGITS hits=0
+TAB_IDENTITY screens=6 mapped=23 violations=0
+TAB_IDENTITY_GATE=OK
+SPEC_SCREENS hits=0 reachable=548
+SPEC_SCREENS_GATE=PASS
+UI_MARKDOWN_SHOWN hits=0
+UI_MARKDOWN_GATE=PASS
+XML_COMPLETE files=6 incomplete=0
+XML_COMPLETE_RESULT=OK
+TEXT_CONTRAST_TINY=3 — عنصر نصه حرف واحد (حركة/علامة): قياس لوني مش بكسل
+TEXT_CONTRAST_SKIPPED_TIGHT=5 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST_TINY=4 — عنصر نصه حرف واحد (حركة/علامة): قياس لوني مش بكسل
+TEXT_CONTRAST_SKIPPED_TIGHT=6 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST_TINY=2 — عنصر نصه حرف واحد (حركة/علامة): قياس لوني مش بكسل
+TEXT_CONTRAST_SKIPPED_TIGHT=5 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST_TINY=1 — عنصر نصه حرف واحد (حركة/علامة): قياس لوني مش بكسل
+TEXT_CONTRAST_SKIPPED_TIGHT=6 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST_SKIPPED_TIGHT=1 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+  TEXT_CONTRAST_NON_UNIFORM_SURFACE • معرض المكوّنات بقى يعرض لوحة الوضع الل bounds=(82, 1561, 998, 1620)
+TEXT_CONTRAST screens=6 measured=6 violations=0
+  TEXT_CONTRAST_SHORT_CONTENT Class-com.daftari.app.build.quran.Quran03 gap=860px color=#070D1A
+TAB_OVERLAP screens=6 measured=6 blind=0 violations=0 flush=2
+  TAB_OVERLAP_FLUSH Class-com.daftari.app.build.quran.Quran074 مستويات ومواد · كل درس بمصدره      node_y=1976..2043 bar_top=2043
+  TAB_OVERLAP_FLUSH Class-com.daftari.app.build.sys.Sys317 س: أَيَرْقُدُ أَحَدُنَا وَهْوَ جُن node_y=2023..2043 bar_top=2043
+TAB_OVERLAP_GATE=OK
+TASHKEEL screens=6 violations=0
