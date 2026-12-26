@@ -62,10 +62,11 @@ class SphereBall(
         val cx = width / 2f
         val cy = height / 2f
 
-        // v20: نصف قطر الكورة = نصف قطر القرص الكحلي + ١٧px، والحلقة ٧px لازقة في
-        // الحافة الخارجية، فبينها وبين القرص فرجة ١٠px (زي صورة المستخدم).
-        val ringT = 7f * k
-        val gap = 10f * k
+        // ٢٦ ديسمبر ٢٠٢٦ — **المرجع المعتمد `fix3`:** القرص كحلي، وحلقة ذهبية رفيعة لازقة
+        // في حافته، ولمعة صغيرة أعلى-شمال مش غطّاية. اللمعة الكبيرة اللي كانت بتخلّي
+        // الكورة تبان بيضا اتشالت.
+        val ringT = 3f * k
+        val gap = 1f * k
         val ballR = d / 2f - ringT - gap - 1f * k
 
         // (٥) ظلّين تحت الكورة — قبل أي حاجة تانية
@@ -101,13 +102,13 @@ class SphereBall(
         canvas.drawCircle(cx, cy, ballR, p)
 
         // (٢) اللمعة (specular) — قطع ناقص في أعلى-شمال، مبلور
-        val sw = 0.42f * d
-        val sh = 0.40f * d
-        val scx = cx - 0.40f * ballR
-        val scy = cy - 0.62f * ballR
+        val sw = 0.26f * d
+        val sh = 0.22f * d
+        val scx = cx - 0.42f * ballR
+        val scy = cy - 0.58f * ballR
         p.shader = null
-        p.maskFilter = BlurMaskFilter(0.13f * d, BlurMaskFilter.Blur.NORMAL)
-        p.color = Color.argb(191, 255, 255, 255)
+        p.maskFilter = BlurMaskFilter(0.10f * d, BlurMaskFilter.Blur.NORMAL)
+        p.color = Color.argb(84, 255, 255, 255)
         canvas.drawOval(RectF(scx - sw / 2f, scy - sh / 2f, scx + sw / 2f, scy + sh / 2f), p)
         p.maskFilter = null
 
@@ -115,7 +116,7 @@ class SphereBall(
         val rimR = ballR - 3f * k
         p.style = Paint.Style.STROKE
         p.strokeWidth = 3f * k
-        p.color = Color.argb(89, 0x78, 0xA0, 0xD7)
+        p.color = Color.argb(60, 0x78, 0xA0, 0xD7)
         canvas.drawArc(
             RectF(cx - rimR, cy - rimR, cx + rimR, cy + rimR),
             20f, 140f, false, p
@@ -149,8 +150,8 @@ class SphereBall(
     }
 
     private companion object {
-        const val BALL_LIGHT = 0xFF3A64B0.toInt()
-        const val BALL_DARK = 0xFF070F22.toInt()
+        const val BALL_LIGHT = 0xFF2E5490.toInt()
+        const val BALL_DARK = 0xFF12203A.toInt()
         const val RING_TOP = 0xFFF2D98A.toInt()
         const val RING_BOTTOM = 0xFF8B6E22.toInt()
         const val CREAM_ICON = 0xFFFFF6E2.toInt()

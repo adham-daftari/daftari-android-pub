@@ -84,6 +84,7 @@ class MainActivity : AppCompatActivity() {
             b = ActivityMainBinding.inflate(layoutInflater)
             setContentView(b.root)
             buildTabBar()
+            installWindowFrame()
             true
         } catch (e: Throwable) { CrashGuard.log(e); false }
         if (!built) { showBootFailure(); return }
@@ -359,6 +360,35 @@ class MainActivity : AppCompatActivity() {
                 setPadding(48, 48, 48, 48)
             }
             setContentView(android.widget.FrameLayout(this).apply { addView(tv) })
+        } catch (e: Throwable) { CrashGuard.log(e) }
+    }
+
+    /**
+     * ٢٦ ديسمبر ٢٠٢٦ — **الإطار الذهبي طبقة واحدة على الـwindow.**
+     *
+     * غلطة اتكررت: الإطار كان بيترسم جوّه المحتوى القابل للتمرير، فبينتهي في نص الشاشة
+     * ويبقى «برواز جوّه برواز». هنا بقى `View` واحد شقيق لحاوية المحتوى جوه الـdecor:
+     * بيغطي الشاشة من حرفها لحرفها (فوق الهيدر وتحت شريط التابات)، ما بيتحركش مع
+     * الـscroll، وما بيتقصّش على مقاس أي حاوية. مش قابل للدوس، فما بيمنعش أي لمسة.
+     */
+    private fun installWindowFrame() {
+        try {
+            val content = findViewById<android.view.ViewGroup>(android.R.id.content) ?: return
+            val host = content.parent as? android.view.ViewGroup ?: return
+            // لو اتحط قبل كده (إعادة إنشاء) ما نكررش.
+            if (host.findViewWithTag<View>("daftari-window-frame") != null) return
+            val overlay = View(this).apply {
+                tag = "daftari-window-frame"
+                isClickable = false
+                isFocusable = false
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                setWillNotDraw(false)
+                background = com.daftari.app.ui.design.Depth.EngravedFrameDrawable(this@MainActivity, onLight = false)
+            }
+            host.addView(overlay, android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT
+            ))
         } catch (e: Throwable) { CrashGuard.log(e) }
     }
 

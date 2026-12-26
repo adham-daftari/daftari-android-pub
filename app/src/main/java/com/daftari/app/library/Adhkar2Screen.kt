@@ -62,28 +62,11 @@ class Adhkar2Screen : Fragment() {
 
         col.addView(headerBlock(ctx, headerSub()))
 
-        // ورد اليوم: تقدّم حقيقي محسوب من مخزن الأذكار، مش رقم مكتوب.
+        // ٢٦ ديسمبر ٢٠٢٦ — **شريط ورد اليوم المعتمد:** «ورد اليوم» ذهبي عريض على اليمين،
+        // والعدّاد على الشمال، وشريط غامق بيتعبّى ذهبي من اليمين. كان الشريط بيختفي خالص
+        // لما مفيش أذكار بعدّاد موثّق، والشاشة كانت بتفضل ساكتة — الشاشة الفاضية عيب.
         val wird = todayProgress()
-        val doneItems = wird.done
-        val allItems = wird.total
-        if (allItems > 0) {
-            col.addView(Sys.section(ctx, "ورد اليوم"))
-            val head = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-            head.addView(Sys.text(ctx, U.digits("$doneItems") + " من " + U.digits("$allItems"), 12f, 0xFFCBBE9A.toInt(), bold = true).apply {
-                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-            })
-            // مفيش عدّاد تاني على الشاشة: الرقم ده ومنه الشريط، والاتنين من نفس المصدر
-            // (مخزن الأذكار library2/adhkar.json). الرقم اللي كان «٣٠٤ في ١٣٢» جانبه كان
-            // من ملف تاني (library2/adhkar.json) — اتشال عشان ما يبقاش رقمين متعارضين.
-            // العنوان الذهبي فوق كفاية — مفيش تكرار للكلمة نفسها تحته.
-            head.addView(Sys.text(ctx, "", 9.5f, Sys.SUB))
-            col.addView(head)
-            col.addView(Sys.progress(ctx, if (allItems == 0) 0f else doneItems.toFloat() / allItems))
-        } else if (wird.error != null) {
-            // مش بنسيب الورد يختفي: اختفاء الصف معناه «مفيش ورد»، والحقيقة إن الحزمة مش مقروءة.
-            col.addView(Sys.section(ctx, "ورد اليوم"))
-            col.addView(Sys.text(ctx, "تعذّر تحميل ورد اليوم — حزمة الأذكار مش مقروءة في هذه النسخة.", 12f, Sys.SUB))
-        }
+        col.addView(wardBar(ctx, wird))
 
         val search = EditText(ctx).apply {
             hint = "ابحث في الأذكار"; textSize = 14f; setSingleLine()
@@ -130,9 +113,23 @@ class Adhkar2Screen : Fragment() {
             // col.addView(android.widget.HorizontalScrollView(ctx).apply { addView(strip) })
         }
 
-        // ٢٦ ديسمبر ٢٠٢٦ — كارت الهيرو: أول باب مفتوح بالشكل المعتمد.
-        groups.firstOrNull { it.kind != "app_category" }?.let { g0 -> col.addView(heroCard(ctx, g0)) }
-        col.addView(Sys.section(ctx, "الأبواب"))
+        // ٢٦ ديسمبر ٢٠٢٦ — **كارت الهيرو = باب «أذكار الصباح والمساء»** (التصميم المعتمد:
+        // آية الكرسي). لو الباب مش موجود بالاسم ده في البيانات، بنرجع لأول باب — مش بنخترع محتوى.
+        val heroGroup = groups.firstOrNull { it.kind != "app_category" && normTitle(it.titleClean).contains("الصباح") }
+            ?: groups.firstOrNull { it.kind != "app_category" }
+        heroGroup?.let { g0 -> col.addView(heroCard(ctx, g0)) }
+        // ٢٦ ديسمبر ٢٠٢٦ — عنوان ذهبي رفيع «أقسام الأذكار» بخط فاصل تحته (التصميم المعتمد).
+        col.addView(LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(0, dp(10), 0, dp(2))
+            addView(Sys.text(ctx, "أقسام الأذكار", 14f, Sys.GOLD, bold = true))
+            addView(View(ctx).apply {
+                setBackgroundColor(Sys.goldA(90))
+                layoutParams = LinearLayout.LayoutParams(0, dp(1), 1f).apply { marginStart = dp(10) }
+            })
+        })
         listBox = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         col.addView(listBox)
         bookBabs = groups.filter { it.kind != "app_category" }
@@ -198,8 +195,10 @@ class Adhkar2Screen : Fragment() {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             background = com.daftari.app.ui.design.Depth.cardBg(ctx)
-            setPadding(dp(10), dp(10), dp(10), dp(10))
-            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) }
+            // ٢٦ ديسمبر ٢٠٢٦ — **حشو سفلي بقدر الشريط الغامق** (٦px + هامش): سطر المصدر
+            // كان بيتقطع تحت الشريط السفلي للكارت.
+            setPadding(dp(10), dp(10), dp(10), dp(13))
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(13) }
         }
         val top = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -216,6 +215,8 @@ class Adhkar2Screen : Fragment() {
         if (e != null && e.displayText.isNotBlank()) {
             card.addView(Sys.text(ctx, e.displayText, 15f, 0xFF12203A.toInt()).apply {
                 setPadding(0, dp(8), 0, dp(4))
+                // ٢٦ ديسمبر ٢٠٢٦ — المسافة بين سطور الآية +١٣px على مرجع ١٠٨٠ = ٤٫٧dp.
+                setLineSpacing(Sys.dpf(ctx, 4.73f), 1f)
             })
         }
         card.addView(View(ctx).apply {
@@ -228,8 +229,62 @@ class Adhkar2Screen : Fragment() {
         return card
     }
 
+    /**
+     * ٢٦ ديسمبر ٢٠٢٦ — شريط ورد اليوم (التصميم المعتمد): «ورد اليوم» ذهبي عريض على اليمين،
+     * «X من Y» على الشمال، وتحته شريط غامق بيتعبّى ذهبي من اليمين. الأرقام من التقدّم
+     * الحقيقي؛ ولو مفيش ورد محسوب بنقول السبب في سطر تحته بدل ما الشريط يختفي.
+     */
+    private fun wardBar(ctx: android.content.Context, w: Wird): View {
+        val box = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(0, dp(10), 0, dp(4))
+        }
+        val row = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        row.addView(Sys.text(ctx, "ورد اليوم", 14f, Sys.GOLD, bold = true))
+        row.addView(Sys.text(ctx, U.digits("${w.done}") + " من " + U.digits("${w.total}"),
+            11f, 0xFFCBBE9A.toInt()).apply {
+            gravity = Gravity.START
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        })
+        box.addView(row)
+
+        val fraction = if (w.total == 0) 0f else w.done.toFloat() / w.total
+        box.addView(android.widget.FrameLayout(ctx).apply {
+            layoutParams = LinearLayout.LayoutParams(-1, dp(3)).apply { topMargin = dp(7) }
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = Sys.dpf(ctx, 2f); setColor(Sys.goldA(51))
+            }
+            addView(View(ctx).apply {
+                background = android.graphics.drawable.GradientDrawable(
+                    android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                    intArrayOf(0xFFA58F64.toInt(), Sys.GOLD2)
+                ).apply { cornerRadius = Sys.dpf(ctx, 2f) }
+                layoutParams = android.widget.FrameLayout.LayoutParams(0, -1).apply {
+                    gravity = Gravity.END
+                    width = (fraction.coerceIn(0f, 1f) * ctx.resources.displayMetrics.widthPixels).toInt()
+                        .coerceAtLeast(if (fraction > 0f) dp(3) else 0)
+                }
+            })
+        })
+        if (w.total == 0) {
+            box.addView(Sys.text(ctx, w.error ?: "مفيش ورد محسوب النهاردة.", 9.5f, Sys.SUB).apply {
+                setPadding(0, dp(5), 0, 0)
+            })
+        }
+        return box
+    }
+
+    /**
+     * ٢٦ ديسمبر ٢٠٢٦ — **سطر الهيدر المعتمد:** «الأحد 4 رجب 1448 هـ · القاهرة».
+     * كان بيعرض عدد الأذكار («٣٠٢ ذكرًا في ١٢٢ بابًا») مكان التاريخ — التصميم المعتمد
+     * بيحط التاريخ، والعدد ملوش لازمة في وش الشاشة.
+     */
     private fun headerSub(): String {
-        if (headerCounts.isNotBlank()) return headerCounts
         val ar = false
         val today = LocalDate.now()
         val h = try { U.hijri(today, ar) } catch (e: Throwable) { "" }

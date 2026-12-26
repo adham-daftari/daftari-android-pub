@@ -403,7 +403,11 @@ object Depth {
                 g.clipChildren = true
                 g.clipToPadding = false
             }
-            v.foreground = EngravedFrameDrawable(v.context, onLight)
+            // ٢٦ ديسمبر ٢٠٢٦ — **الإطار طلع من المحتوى.** كان بيترسم `foreground` على
+            // حاوية الشاشة، فحدوده حدود المحتوى: بينتهي في نص الشاشة لما المحتوى يطول،
+            // وبتبقى «برواز جوّه برواز». بقى طبقة واحدة على الـwindow في `MainActivity`
+            // (`installWindowFrame`)، ودي بترسم على حدود الشاشة كلها وبتلفّ شريط التابات.
+            v.foreground = null
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
     }
 

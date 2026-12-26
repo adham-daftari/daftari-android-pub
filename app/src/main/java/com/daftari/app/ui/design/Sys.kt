@@ -314,7 +314,7 @@ object Sys {
             val c = card(ctx)
             c.layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dpf(ctx, 13.45f).toInt() }
+            ).apply { topMargin = dpf(ctx, 9.45f).toInt() }
             c.addView(r)
             box.addView(c)
         }
