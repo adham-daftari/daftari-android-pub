@@ -621,6 +621,16 @@ fi
 # ٢٦ ديسمبر ٢٠٢٦ — **ماركداون بيظهر للمستخدم في النص المعروض.** خمس شاشات كانت بتعرض
 # `**شرطه**` و`` `verified = false` `` و`` `files/q482/` `` — والحارس القديم كان بيفحص
 # كود Kotlin بس ويقول صفر. الفحص هنا على **النص اللي الشاشة عرضته** في شجرة الجولة.
+# ٢٦ ديسمبر ٢٠٢٦ — **شاشة في شبكة المستخدم ونصها مواصفة بناء.** الشيلان من
+# `placement.json` بيخفي الشاشة بس مش بيمنع رجوعها. الحارس بيربط الاتنين.
+if python3 tools/verify/check_spec_screens.py --xml "$OUT" --placement app/src/main/assets/design/placement.json > /tmp/spec.out 2>&1; then
+  cat /tmp/spec.out | tee -a "$OUT/VERDICT.txt"
+  echo "SPEC_SCREENS_GATE=PASS"
+else
+  cat /tmp/spec.out | tee -a "$OUT/VERDICT.txt"
+  echo "SPEC_SCREENS_GATE=FAIL"
+  exit 1
+fi
 if python3 tools/verify/check_ui_markdown.py --xml "$OUT" > /tmp/uimd.out 2>&1; then
   cat /tmp/uimd.out | tee -a "$OUT/VERDICT.txt"
   echo "UI_MARKDOWN_GATE=PASS"

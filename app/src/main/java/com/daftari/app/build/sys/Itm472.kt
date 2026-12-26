@@ -72,7 +72,7 @@ class Itm472 : Fragment() {
         val c = requireContext(); col.removeAllViews()
         val all = SysBStories.load(c)
 
-        val line = SB.n(c, all.size.toLong()) + " قصة في assets/stories · بتتقرا وقت التشغيل"
+        val line = SB.n(c, all.size.toLong()) + " قصة"
         SB.banner(c, col, line, if (all.isEmpty()) B4.accentInk(c) else B4.ok(c))
 
         val s = S.section(c, col, "القصص", "أي ملف JSON جديد بيظهر لوحده", "▤")
@@ -111,16 +111,15 @@ class Itm472 : Fragment() {
             }
         }
 
-        val t = S.section(c, col, "القالب", "الحقول المطلوبة", "⌘")
-        S.note(c, t, "format = daftari-story/1 · id · title · source · level · demo · pages[{text, note}] · moral.")
-        S.note(c, t, "أي ملف شكله مش متطابق بيتخطى بهدوء. الملف الموثّق: assets/stories/README.md.")
-        S.note(c, t, "القصة التجريبية في المجلد موسومة «تجريبي» ومصدرها بيقول إنها مثال قالب — مش نص ديني.")
-        B4.footer(c, col, "قالب JSON · إضافة بلا كود")
+        // ٢٦ ديسمبر ٢٠٢٦ — **قسم «القالب · الحقول المطلوبة» اتشال من الشاشة.** كان بيعرض
+        // مخطط JSON (`format = daftari-story/1 · id · title …`) ومسار `assets/stories/README.md`
+        // — ده كلام للباني، مش للمستخدم (قرار صاحب التطبيق). القصص نفسها فضلت.
+        B4.footer(c, col, "قصص بمصادرها")
     }
 
     override fun onCreateView(i: LayoutInflater, p: ViewGroup?, s: android.os.Bundle?): View {
         val c = requireContext()
-        val (sv, c0) = B4.screen(c, "القصص", "قالب JSON — إضافة بلا تعديل كود")
+        val (sv, c0) = B4.screen(c, "القصص", "قصص بمصادرها")
         col = c0; reload(); return sv
     }
 }

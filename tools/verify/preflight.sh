@@ -126,6 +126,9 @@ if [ "$QUICK" -eq 0 ]; then
   run "check_riwayah_fonts --selftest" python3 tools/verify/check_riwayah_fonts.py --selftest
   run "check_basmalah_once --selftest" python3 tools/verify/check_basmalah_once.py --selftest
   run "check_ui_markdown --selftest"  python3 tools/verify/check_ui_markdown.py --selftest
+  # ٢٦ ديسمبر ٢٠٢٦ — شاشة المستخدم ما تعرضش مواصفة بناء: سبع شاشات كانت في شبكة
+  # الأبواب ونصها معمار كود/خطوات بناء. الحارس بيربط placement بالنص المعروض.
+  run "check_spec_screens --selftest" python3 tools/verify/check_spec_screens.py --selftest
   run "check_routes_cover --selftest" python3 tools/verify/check_routes_cover.py --selftest
   # حوارس محتاجة شجرة `app/src/main/assets/` (بتتنسخ من ريبو المحتوى في CI).
   if [ -d app/src/main/assets/library ]; then
