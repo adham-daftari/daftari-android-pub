@@ -81,18 +81,44 @@ class BooksListScreen : Fragment() {
                     is LibraryBoot.State.Failed -> Pair("تعذّر بناء فهرس المكتبة.", boot.message)
                     else -> Pair("الفهرس لسه ما بدأش.", "كل الكتب هتظهر هنا أول ما يبدأ.")
                 }
-                col.addView(TextView(ctx).apply {
+                val l1v = TextView(ctx).apply {
                     text = l1
                     textSize = 14f; setTextColor(resources.getColor(R.color.muted, null))
                     setPadding(0, dp(6), 0, 0)
                     layoutDirection = View.LAYOUT_DIRECTION_RTL
-                })
-                col.addView(TextView(ctx).apply {
+                }
+                val l2v = TextView(ctx).apply {
                     text = l2
                     textSize = 12f; setTextColor(resources.getColor(R.color.muted, null))
                     setPadding(0, dp(4), 0, 0)
                     layoutDirection = View.LAYOUT_DIRECTION_RTL
-                })
+                }
+                col.addView(l1v); col.addView(l2v)
+                // ٢٦ ديسمبر ٢٠٢٦ — **الشاشة كانت بتقرا `state` مرة واحدة ومش بتسأل تاني.**
+                // المستخدم شاف «٧٩٬١٦١ سجل» ثابت ٦٤ ثانية على جهاز حقيقي — البناء مكانش
+                // واقف، الشاشة مكانتش بتعيد الرسم. دلوقتي بتتابع لحد ما توصل `Ready`
+                // وتعيد بناء نفسها، أو تفشل فتقلب الرسالة.
+                if (boot is LibraryBoot.State.Building) {
+                    val h = android.os.Handler(android.os.Looper.getMainLooper())
+                    val poll = object : Runnable {
+                        override fun run() {
+                            if (!isAdded) return
+                            when (val st = LibraryBoot.state) {
+                                is LibraryBoot.State.Ready -> try {
+                                    parentFragmentManager.beginTransaction()
+                                        .detach(this@BooksListScreen).attach(this@BooksListScreen)
+                                        .commitAllowingStateLoss()
+                                } catch (e: Throwable) { CrashGuard.log(e) }
+                                is LibraryBoot.State.Building ->
+                                    l1v.text = "الفهرس بيتبني — " + st.books + " كتاب · " + st.records + " سجل لحد دلوقتي."
+                                is LibraryBoot.State.Failed -> l1v.text = "تعذّر بناء فهرس المكتبة."
+                                else -> Unit
+                            }
+                            if (isAdded && LibraryBoot.state !is LibraryBoot.State.Ready) h.postDelayed(this, 400)
+                        }
+                    }
+                    h.postDelayed(poll, 400)
+                }
             } else if (indexed.isEmpty()) {
                 col.addView(TextView(ctx).apply {
                     text = "الفهرس جاهز ومفيهوش ولا كتاب. ده مش متوقع — بلّغ عنه."

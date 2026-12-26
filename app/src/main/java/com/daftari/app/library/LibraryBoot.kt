@@ -55,6 +55,16 @@ object LibraryBoot {
     private val running = AtomicBoolean(false)
 
     /**
+     * ٢٦ ديسمبر ٢٠٢٦ — **الـcallback كان بيترمي.**
+     * `start` كان بيعمل `compareAndSet` ويرجع فورًا لو فيه بناء شغال، فالـcaller الثاني
+     * (شاشة المكتبة) ما كانش بيتنادى خالص — والتطبيق نفسه بيبدأ البناء عند الإقلاع
+     * (`DaftariApp.kt:39`). النتيجة: شاشة المكتبة تقرا `state` مرة واحدة وقت الفتح،
+     * والرقم يفضل ثابت («٧٩٬١٦١ سجل» ٦٤ ثانية) والبحث ما يتنفذش أبدًا.
+     * القاعدة: كل اللي طلب التجهيز بيتبلّغ، مش اللي بدأه بس.
+     */
+    private val waiters = java.util.concurrent.CopyOnWriteArrayList<(State) -> Unit>()
+
+    /**
      * نفس الفهرس اللي بنيناه — أي مكان بيفتح المكتبة لازم يفتح الملف ده بالاسم ده.
      *
      * ٢٥ ديسمبر ٢٠٢٦ — **النسخة الواحدة.** كانت `LibraryStore(context, …)` جديدة كل نداء،
@@ -100,7 +110,14 @@ object LibraryBoot {
      * [onReady] بتتنادى على نفس الثريد اللي نادى [start] بعد ما يخلص — الواجهة تعمل refresh.
      */
     fun start(context: Context, onReady: (State) -> Unit = {}) {
-        if (!running.compareAndSet(false, true)) return
+        // خلص من قبل ومفيش بناء شغال: بلّغه فورًا بدل ما نعمل خيط بلا داعي.
+        val now = state
+        if (now is State.Ready && !running.get()) {
+            try { onReady(now) } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+            return
+        }
+        waiters.add(onReady)
+        if (!running.compareAndSet(false, true)) return   // فيه بناء شغال — اتسجّل وهيتنادى
         val app = context.applicationContext
         Thread({
             try {
@@ -129,7 +146,6 @@ object LibraryBoot {
                     if (books.isEmpty()) {
                         // الكتب مش في النسخة دي ولا في حزمة متنزّلة — رسالة واضحة بدل مكتبة فاضية
                         state = State.Failed(missingBooksMessage(app))
-                        onReady(state)
                         return@Thread
                     }
                     // ٢٥ ديسمبر ٢٠٢٦ — «الفهرس بيتبني — 63 كتاب» والمكتبة فيها 57.
@@ -152,12 +168,15 @@ object LibraryBoot {
                         (System.currentTimeMillis() - tStart) + " books=" + b + " records=" + n)
                     state = State.Ready(b, n, c)
                 }
-                onReady(state)
             } catch (e: Throwable) {
                 state = State.Failed(e.message ?: e.javaClass.simpleName)
-                onReady(state)
             } finally {
                 running.set(false)
+                // ٢٦ ديسمبر ٢٠٢٦ — **كل اللي طلب، مش اللي بدأ.** القايمة بتتفضّى بعد البلاغ
+                // عشان اللي ييجي بعد كده ياخد الحالة الجاهزة من الفرع اللي فوق.
+                val done = state
+                val list = ArrayList(waiters); waiters.clear()
+                for (w in list) { try { w(done) } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) } }
             }
         }, "library-index").apply { priority = Thread.MIN_PRIORITY }.start()
     }
