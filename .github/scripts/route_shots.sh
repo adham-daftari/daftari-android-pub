@@ -87,17 +87,40 @@ PYDECL
   # الفهرس، والهوك `--es book` موجود بس الجولة ما كانتش بتمرّره، فبند تخريج الأذكار
   # ودرجات الحديث فضلوا بلا دليل. السطر ده بيمرّر extra، والهارنس بيقارن عنوانه بعنوان
   # نفس المسار من غير extra: لو زي بعض يبقى الكتاب ما اتغيّرش واللقطة `INVALID` مش `ok`.
-  LIST="$LIST S42Live|book=abudawud"
+  # ٢٦ ديسمبر ٢٠٢٦ — الوسائط (S42Live|book · MushafFragment|riwayah) اتنقلوا تحت برّه
+  # فرع `ALL`، لأن الجولة اللي بتيجي بقايمة ROUTES صريحة ما كانتش بتاخدهم خالص.
   # ٢٥ ديسمبر ٢٠٢٦ — **٧ روايات في صورة واحدة لكل واحدة.** قبل كده كل لقطة مصحف
   # كانت بتطلع على حفص: الكارت بيكتب `Prefs.mushafRiwayah` وبيفتح الشاشة بلا وسيط،
   # فـ«٨ روايات» على الورق وواحدة في الصورة. الوسيط `--es riwayah` اتضاف في
   # `MushafFragment.riwayahId()`، والهارنس بيعلّم `EXTRA_INVALID` لو الصورة طلعت
   # **نفس** صورة المسار من غيره (عنوان زي بعض أو بصمة بكسل زي بعض).
-  for rw in shubah warsh qalun susi duri bazzi qunbul; do
-    LIST="$LIST MushafFragment|riwayah=$rw"
-  done
+  # (الروايات بتتضاف في البلوك الموحّد بعد `fi`.)
   echo "ROUTES_TOTAL=$(echo $LIST | wc -w) مسار + لقطة"
 fi
+
+# ٢٦ ديسمبر ٢٠٢٦ — **الوسائط تغطية، مش «لقطات زيادة».**
+# العيب المقاس: جولة r618v (رن 51905259549) اتبعتت بقايمة `ROUTES` صريحة، ففرع `ALL`
+# ما اشتغلش، و٨ مسارات (٧ روايات + S42Live|book=abudawud) ما دخلوش الجولة أصلًا:
+# routes.txt طلع ٦٠٩ سطر ومفيش فيه ولا سطر واحد فيه `|`. يعني ٧ روايات اتقال إنها
+# شغالة وهي ما اتصوّرش ولا مرة، و ROUTE_SHOTS ما كانش شايفها عشان ما كانتش في القايمة.
+# القاعدة: كل مسار له وسيط بيتضاف مع المسار الأصلي في أي جولة، سواء القايمة جت من
+# `ALL` أو من dispatch صريح. وبيتطبع رقمه (PARAM_ROUTES_ADDED) عشان الغياب يبان.
+PARAM_ADDED=0
+add_once() {
+  case " $LIST " in
+    *" $1 "*) return 0 ;;
+  esac
+  LIST="$LIST $1"; PARAM_ADDED=$((PARAM_ADDED+1))
+}
+case " $LIST " in *" S42Live "*) add_once "S42Live|book=abudawud" ;; esac
+case " $LIST " in
+  *" MushafFragment "*)
+    for rw in shubah warsh qalun susi duri bazzi qunbul; do
+      add_once "MushafFragment|riwayah=$rw"
+    done ;;
+esac
+echo "PARAM_ROUTES_ADDED=$PARAM_ADDED"
+echo "PARAM_ROUTES_TOTAL=$(echo $LIST | tr ' ' '\n' | grep -c '|' || true)"
 
 # زوج (رقم، مسار) — الرقم ثابت من القايمة الكاملة.
 PAIRS=""; gi=0
