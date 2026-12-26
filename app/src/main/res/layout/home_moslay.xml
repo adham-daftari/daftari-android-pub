@@ -167,10 +167,14 @@
                 android:visibility="gone" />
 
             <!-- ===================== قرص السماء ===================== -->
+            <!-- ٢٦ ديسمبر ٢٠٢٦ — **مخفي من الـXML، مش من الكود.** الإخفاء كان جوّه
+                 `installDoorDial` اللي بتشتغل بعد ما المواقيت توصل، ففي حالة التحميل
+                 القرص الفلكي (بوصلة شمال/جنوب/شرق/غرب) كان بيظهر مكان دايرة الأبواب. -->
             <com.daftari.app.ui.home.SkyPlateView
                 android:id="@+id/mh_plate"
                 android:layout_width="match_parent"
                 android:layout_height="300dp"
+                android:visibility="gone"
                 android:layout_marginStart="10dp"
                 android:layout_marginTop="6dp"
                 android:layout_marginEnd="10dp" />

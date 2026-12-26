@@ -110,6 +110,11 @@ class MoslayHomeFragment : HomeFragment() {
         // والحساب بيروح على خيط تاني. الشاشة بتتحدث كل ثانية فالعدّاد ما بيتأثرش —
         // اللي بيتغير إن أول إطار بقى «بيتم تحميل المواقيت» بدل أرقام ناقصة.
         showLoading(root, prefs)
+        // ٢٦ ديسمبر ٢٠٢٦ — **دايرة الأبواب ما بتستناش المواقيت.** كانت بتتركب جوّه
+        // `bindLoaded`، فلو الحساب اتأخر (أو فشل) الشاشة كانت بتقف على سكيلتون وقرص
+        // فلكي. الأبواب محتاجة `placement.json` بس، وهو محلي — تتركب فورًا، والقرص
+        // يتعبّى لما المواقيت توصل.
+        try { installDoorDial(root) } catch (e: Throwable) { CrashGuard.log(e) }
         lifecycleScope.launch {
             val data = try {
                 withContext(Dispatchers.Default) { computeData(prefs, today) }
