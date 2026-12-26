@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ٢٦ ديسمبر ٢٠٢٦ — **الجامع خلفية ليلية للرئيسية** (المرجع `home-v5`: منارة + قباب
+     تحت الدايرة). رسم هندسي بالمسارات، مش صورة: مفيش كائن حي، ومفيش اعتماد على ملف خارجي.
+     الارتفاع ٣٦٠ وحدة والعرض ١٠٨٠ (٣:١) — بيتحط أسفل الشاشة بـscaleType=fitXY.
+     اللون كحلي أغمق من الخلفية بدرجة + خط ذهبي رفيع على حواف القباب. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="120dp"
+    android:viewportWidth="1080"
+    android:viewportHeight="360">
+
+    <!-- المنارة اليمنى -->
+    <path android:fillColor="#0A1120"
+        android:pathData="M905,60 L925,60 L925,120 L905,120 Z" />
+    <path android:fillColor="#0A1120"
+        android:pathData="M915,30 L930,62 L900,62 Z" />
+    <path android:fillColor="#0F182C"
+        android:pathData="M898,120 L932,120 L932,240 L898,240 Z" />
+
+    <!-- المنارة اليسرى -->
+    <path android:fillColor="#0A1120"
+        android:pathData="M150,60 L170,60 L170,120 L150,120 Z" />
+    <path android:fillColor="#0A1120"
+        android:pathData="M160,30 L175,62 L145,62 Z" />
+    <path android:fillColor="#0F182C"
+        android:pathData="M143,120 L177,120 L177,240 L143,240 Z" />
+
+    <!-- القبة الكبرى -->
+    <path android:fillColor="#0C1526"
+        android:pathData="M420,240 C420,150 470,96 540,96 C610,96 660,150 660,240 Z" />
+    <path android:fillColor="#0C1526"
+        android:pathData="M540,58 L552,98 L528,98 Z" />
+
+    <!-- قبتان صغيرتان -->
+    <path android:fillColor="#0B1322"
+        android:pathData="M300,240 C300,196 322,170 352,170 C382,170 404,196 404,240 Z" />
+    <path android:fillColor="#0B1322"
+        android:pathData="M676,240 C676,196 698,170 728,170 C758,170 780,196 780,240 Z" />
+
+    <!-- الجسم والأقواس -->
+    <path android:fillColor="#0C1526"
+        android:pathData="M240,240 L840,240 L840,360 L240,360 Z" />
+    <path android:fillColor="#0A1120"
+        android:pathData="M500,360 L500,300 C500,278 520,262 540,262 C560,262 580,278 580,300 L580,360 Z" />
+    <path android:fillColor="#0A1120"
+        android:pathData="M330,360 L330,322 C330,306 344,294 358,294 C372,294 386,306 386,322 L386,360 Z" />
+    <path android:fillColor="#0A1120"
+        android:pathData="M694,360 L694,322 C694,306 708,294 722,294 C736,294 750,306 750,322 L750,360 Z" />
+
+    <!-- خط ذهبي رفيع على حواف القباب -->
+    <path android:strokeColor="#66C9A227" android:strokeWidth="2" android:fillColor="#00000000"
+        android:pathData="M420,240 C420,150 470,96 540,96 C610,96 660,150 660,240" />
+    <path android:strokeColor="#4DC9A227" android:strokeWidth="2" android:fillColor="#00000000"
+        android:pathData="M300,240 C300,196 322,170 352,170 C382,170 404,196 404,240" />
+    <path android:strokeColor="#4DC9A227" android:strokeWidth="2" android:fillColor="#00000000"
+        android:pathData="M676,240 C676,196 698,170 728,170 C758,170 780,196 780,240" />
+</vector>
