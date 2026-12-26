@@ -410,7 +410,10 @@ class BookReaderFragment : Fragment() {
                     " window=" + window.size + " rawNull=" + rawNull + " blank=" + blank)
                 if (col.childCount == 0) {
                     col.addView(TextView(requireContext()).apply {
-                        text = "تعذّر قراءة نص السجل " + (offset + 1) + " من " + total + " — الملف المصدر مش موجود في الحزمة."
+                        // ٢٦ ديسمبر ٢٠٢٦ — قرار Main: النص يقول الحقيقة عن **النسخة دي**، مش يوعد
+                        // بمركز تنزيلات مش موجود فيها. النسخة الأساسية شايلة الكتالوج والفهارس
+                        // من غير نصوص الكتب، فالمستخدم لازم يقرا كده صريح.
+                        text = "نص الكتاب مش في النسخة الأساسية — المحتوى الكامل بينزل في تحديث بعد كده."
                         textSize = 13f
                         setTextColor(resources.getColor(R.color.muted, null))
                         setPadding(0, dp(24), 0, 0)
