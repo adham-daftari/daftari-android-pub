@@ -36,7 +36,10 @@ class AdhkarPackTest {
         val all = Adhkar2.groups(ctx).flatMap { it.entries }
         // ٢٠ ديسمبر ٢٠٢٦ — ٣٠٣ ← ٣٠٢: `hisn-225` اتشال من المصدر لأنه موقوف على عمار بن ياسر
         // («البخاري مع الفتح 1/82، موقوفًا معلقًا») وليس ذكرًا مرفوعًا، ومكانه مش الأذكار.
-        assertEquals("إجمالي المداخل (٣٠٤ ناقص dhikr-041 المدموج في 034، ناقص hisn-225 الموقوف)", 302, all.size)
+        // ٢٦ ديسمبر ٢٠٢٦ — ٣٠٣ مش ٣٠٢: الحزمة v46 ضافت `dhikr-305` (آية الكرسي) في
+        // «الصباح والمساء». الرقم ده بيقيس الحزمة نفسها، فهو بيتحرك معاها بالقصد —
+        // والمدخل الجديد موثّق في changelog الحزمة بنصّه ومصدره.
+        assertEquals("إجمالي المداخل (٣٠٥ ناقص dhikr-041 المدموج في 034، ناقص hisn-225 الموقوف)", 303, all.size)
         assertEquals("الأصلية (v44: ٤٤ ناقص المدموج)", 43, all.count { it.id.startsWith("dhikr-") })
         val added = all.filter { it.id.startsWith("hisn-") }
         assertEquals("المضافة (v25 بعد شيل hisn-225)", 259, added.size)

@@ -27,7 +27,12 @@ import org.json.JSONObject
 /** يقرأ خريطة التموضع من الملف: الباب والترتيب ومستوى الظهور */
 object Placement {
     data class Item(val id: String, val door: String, val order: Int, val level: String, val shortcut: Boolean)
-    data class Door(val id: String, val label: String, val order: Int)
+    /**
+     * ٢٦ ديسمبر ٢٠٢٦ — **`target` = باب مرآة.** الباب اللي مالوش وحدات خاصة بيه
+     * (زي «المكتبة» و«الفتاوى» على الدايرة) بيفتح شاشة موجودة بدل ما يفتح شاشة باب
+     * فاضية. الوحدات نفسها بتفضل تحت بابها الأصلي (`knowledge`)، فمفيش وحدة بتتحسب مرتين.
+     */
+    data class Door(val id: String, val label: String, val order: Int, val target: String = "")
 
     private var cacheItems: List<Item>? = null
     private var cacheDoors: List<Door>? = null
@@ -70,7 +75,8 @@ object Placement {
             val arr = js.getJSONArray("doors")
             for (i in 0 until arr.length()) {
                 val o = arr.getJSONObject(i)
-                out.add(Door(o.getString("id"), o.getString("label"), o.optInt("order", i * 10)))
+                out.add(Door(o.getString("id"), o.getString("label"), o.optInt("order", i * 10),
+                    o.optString("target", "")))
             }
         } catch (e: Throwable) { CrashGuard.log(e) }
         cacheDoors = out.sortedBy { it.order }
@@ -138,7 +144,11 @@ class DoorsGridFragment : Fragment() {
                 }
                 val box = com.daftari.app.ui.design.MoslayUi.glossyWrap(ctx, colors[i % colors.size], 34, ic)
                 card!!.addView(com.daftari.app.ui.design.MoslayUi.rowWith(ctx, box, d.label, "") {
-                    T.push(this, DoorFragment.of(d.id))
+                    // باب مرآة: بيفتح الشاشة المستهدفة مباشرة بدل شاشة باب فاضية.
+                    if (d.target.isNotBlank()) {
+                        val f = Routes.open(d.target)
+                        if (f == null) T.toast(ctx, "هذه الشاشة غير متاحة الآن") else T.push(this, f)
+                    } else T.push(this, DoorFragment.of(d.id))
                 })
             }
 
