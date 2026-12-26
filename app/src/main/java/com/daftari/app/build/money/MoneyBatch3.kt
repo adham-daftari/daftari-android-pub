@@ -36,7 +36,7 @@ class Money22 : Fragment() {
 
         val head = M.section(c, col, "الماسح", if (NoCameraBarcode.available) "الكاميرا جاهزة" else "الكاميرا مش مربوطة", "▤")
         head.addView(B4.text(c, if (NoCameraBarcode.available) "وجّه الكاميرا على الباركود."
-        else "قراءة الباركود بالكاميرا محتاجة إذن الكاميرا وربطها في المانيفست — مش من نطاق الوحدة دي. الإدخال اليدوي والبحث في دفترك شغالين دلوقتي.",
+        else "قراءة الباركود بالكاميرا لسه مش متاحة. الإدخال اليدوي والبحث في دفترك شغالين دلوقتي.",
             11.5f, B4.ink(c)))
         val r = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 8) } }
         B4.addW(r, B4.button(c, "أدخل الباركود يدويًا") {

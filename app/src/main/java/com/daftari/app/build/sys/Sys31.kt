@@ -78,7 +78,7 @@ class Sys31 : Fragment() {
             val now = SysBMotion.dur(c, base)
             SB.kv(c, t, name, SB.n(c, base.toLong()) + " ms ← " + SB.n(c, now.toLong()) + " ms", if (now == 0) B4.ok(c) else B4.ink(c))
         }
-        S.note(c, t, "المدد دي مقاسة من الدرجة المختارة، مش أرقام مكتوبة. أي شاشة بتسأل SysBMotion.dur بتاخد نفس القيمة.")
+        S.note(c, t, "المدد دي مقاسة من الدرجة المختارة، مش أرقام مكتوبة. كل شاشة بتاخد نفس القيمة.")
 
         val demo = S.section(c, col, "معاينة حيّة", "شغّل وشوف المدة بنفسك", "▦")
         val frame = FrameLayout(c).apply {

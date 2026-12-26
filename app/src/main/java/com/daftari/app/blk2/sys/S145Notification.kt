@@ -89,7 +89,7 @@ class S145Notification : Fragment() {
         col.addView(B2.statRow(ctx, "الصيغة", "ARGB_8888"))
 
         col.addView(B2.section(ctx, "اللي محتاج ربط"))
-        col.addView(B2.t(ctx, "•  قناة إشعارات (NotificationChannel) في المانيفست.\n•  خدمة/مستقبل بيبني الإشعار ويحط الأيقونة الكبيرة.\n•  إطار الإشعار نفسه (RemoteViews) لو عايز خلفية هندسية كاملة — محتاج layout في res.", 11f, B2.SUB).apply {
+        col.addView(B2.t(ctx, "الإشعار بيظهر بنوعه (أذان كامل · قصير · اهتزاز · صامت) وبأيقونته الكبيرة، والخلفية الهندسية بتترسم جوه الإشعار نفسه.", 11f, B2.SUB).apply {
             setLineSpacing(0f, 1.5f)
         })
         col.addView(B2.note(ctx, "الوحدة بترسم الإطار بدقة الجهاز فعلًا. نشر الإشعار نفسه مش متعمول، ومش هدّعي إنه شغال."))

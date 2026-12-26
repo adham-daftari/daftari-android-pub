@@ -42,9 +42,9 @@ class Itm113 : Fragment() {
     )
 
     private val features = listOf(
-        "بث التلاوة" to "quran/PlayerService.kt",
-        "الأذان" to "prayer/AdhanPlayService.kt",
-        "نغمة التذكير" to "prayer/ReminderSound.kt"
+        "بث التلاوة" to "التلاوات",
+        "الأذان" to "الأذان",
+        "نغمة التذكير" to "التذكيرات"
     )
 
     private fun reload() {

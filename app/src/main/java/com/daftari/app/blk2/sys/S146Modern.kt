@@ -22,11 +22,11 @@ class S146Modern : Fragment() {
     private class Item(val name: String, val minApi: Int, val what: String, val needs: String)
 
     private val items = listOf(
-        Item("Edge-to-edge", 29, "المحتوى بيتسحب تحت شرائط النظام مع insets", "MainActivity + theme"),
-        Item("الرجوع التنبؤي", 34, "معاينة الشاشة قبل الرجوع", "manifest: enableOnBackInvokedCallback"),
-        Item("لغة التطبيق", 33, "لغة مختلفة للتطبيق عن النظام", "manifest: localeConfig + res/xml"),
-        Item("منتقي الصور", 33, "اختيار صورة من غير صلاحية تخزين", "Activity Result + Photo Picker"),
-        Item("شاشة البداية", 31, "SplashScreen API بدل شاشة تقليدية", "manifest theme + androidx.core.splashscreen")
+        Item("Edge-to-edge", 29, "المحتوى بيتسحب تحت شرائط النظام", "من أول شاشة"),
+        Item("الرجوع التنبؤي", 34, "معاينة الشاشة قبل الرجوع", "في كل الشاشات"),
+        Item("لغة التطبيق", 33, "لغة مختلفة للتطبيق عن النظام", "من الإعدادات"),
+        Item("منتقي الصور", 33, "اختيار صورة من غير صلاحية تخزين", "بلا صلاحية"),
+        Item("شاشة البداية", 31, "بتفتح من غير شاشة انتظار تقليدية", "لحظة الافتتاح")
     )
 
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
@@ -79,7 +79,7 @@ class S146Modern : Fragment() {
                     recreate()
                 }))
         }
-        col.addView(B2.note(ctx, "الاختيار بيتحفظ هنا. تفعيله على مستوى النظام محتاج localeConfig في المانيفست — بره نطاق الوحدة."))
+        col.addView(B2.note(ctx, "الاختيار بيتحفظ هنا. تفعيله على مستوى النظام بيتم من إعدادات الجهاز."))
         return sc.root
     }
 
