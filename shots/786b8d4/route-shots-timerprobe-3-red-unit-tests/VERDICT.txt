@@ -1,0 +1,26 @@
+VERDICT Class:com.daftari.app.tools.TimersScreen ok TEXTS=[المؤقتات | عدّاد للصلاة القادمة ووقت متبقٍّ لكل ميقات، محسوبة من مواقيتك المحفوظة على الجهاز. الإيقاف بيلغي إشعار الشريط المستمر. | القادم: الظهر | ⁦4⁩:⁦21⁩ | المواقيت · القاهرة (افتراضي) | الفجر | دخل | الشروق | دخل | الظهر]
+COVERAGE routes=0 ok=0 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=1 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=1 LAYOUT_FILES=0
+READER_MARKS_UNMEASURED — قارئ الكتب ما اتفتحش في الشارد ده (مفيش عدّاد)
+TAB_ACTIVE checked=1 gold=0 lapis=0 other=0 skipped=1
+HINDI_DIGITS_CORPUS_KEYS=427164 (من corpus/keys.txt)
+HINDI_DIGITS hits=0
+TAB_IDENTITY screens=1 mapped=23 violations=0
+TAB_IDENTITY_GATE=OK
+SPEC_SCREENS hits=0 reachable=522
+SPEC_SCREENS_GATE=PASS
+UI_MARKDOWN_SHOWN hits=0
+UI_MARKDOWN_GATE=PASS
+XML_COMPLETE files=1 incomplete=0
+XML_COMPLETE_RESULT=OK
+TEXT_CONTRAST_SKIPPED_TIGHT=6 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST screens=1 measured=1 violations=3
+  TEXT_CONTRAST_BAND_GAP Class-com.daftari.app.tools.TimersScreen gap=132px color=#F8F1E0
+TEXT_CONTRAST_BAND_GAP_TOTAL=1
+  TEXT_CONTRAST_LOW Class-com.daftari.app.tools.TimersScreen العشاء                         ratio=1.17 < 4.5 bg=(241, 235, 221) ink=(223, 218, 205)
+  TEXT_CONTRAST_LOW Class-com.daftari.app.tools.TimersScreen ⁦10⁩:⁦49⁩                      ratio=1.25 < 3.0 bg=(248, 242, 227) ink=(223, 218, 205)
+  TEXT_CONTRAST_LOW Class-com.daftari.app.tools.TimersScreen ⁦4⁩:⁦21⁩                       ratio=1.36 < 3.0 bg=(248, 242, 227) ink=(217, 209, 193)
+TAB_OVERLAP screens=1 measured=1 blind=0 violations=0 flush=0
+TAB_OVERLAP_GATE=OK
+TASHKEEL screens=1 violations=0
