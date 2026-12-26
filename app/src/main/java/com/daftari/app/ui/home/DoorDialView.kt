@@ -83,23 +83,34 @@ class DoorDialView @JvmOverloads constructor(
     private val glyphs = HashMap<String, GoldGlyphDrawable>()
 
     /** أيقونة الباب — من مجموعة التطبيق الموجودة، بلا أي صورة جديدة. */
+    /**
+     * ٢٦ ديسمبر ٢٠٢٦ — **كل باب أيقونته.** كان ١٤ باب بيرجعوا نفس أيقونة الكتاب،
+     * فالتايرة كانت ٢١ دايرة فيهم ٨ نسخ من نفس الرمز. الخريطة من ماب Main (Font Awesome
+     * Free solid)، والملفات في `res/drawable/door_*.xml` — مسار المصدر نفسه، واللون
+     * بيتحدد بالتنت في `GoldGlyphDrawable`.
+     */
     private fun glyphFor(label: String): Int = when (label) {
-        "القرآن" -> com.daftari.app.R.drawable.mh_glyph_quran
-        "الأذكار" -> com.daftari.app.R.drawable.mh_glyph_azkar
-        "المكتبات" -> com.daftari.app.R.drawable.mh_glyph_library
-        "التجويد" -> com.daftari.app.R.drawable.mh_glyph_quran
-        "الفتاوى" -> com.daftari.app.R.drawable.mh_glyph_library
-        "العلم" -> com.daftari.app.R.drawable.mh_glyph_library
-        "المواسم" -> com.daftari.app.R.drawable.mh_glyph_tasks
-        "المنبه" -> com.daftari.app.R.drawable.mh_glyph_tasks
-        "المال" -> com.daftari.app.R.drawable.mh_glyph_zakat
-        "الأسرة" -> com.daftari.app.R.drawable.mh_glyph_hifz
-        "حياتي" -> com.daftari.app.R.drawable.mh_glyph_khatma
-        "النظام" -> com.daftari.app.R.drawable.mh_glyph_more
-        "الإعدادات" -> com.daftari.app.R.drawable.mh_glyph_more_grid
-        "العبادة" -> com.daftari.app.R.drawable.mh_glyph_qibla
-        "الحديث", "الفقه", "التاريخ", "التفسير", "التراجم", "الرقائق", "الأصول" ->
-            com.daftari.app.R.drawable.mh_glyph_library
+        "القرآن" -> com.daftari.app.R.drawable.door_book_quran
+        "الأذكار" -> com.daftari.app.R.drawable.door_hands_praying
+        "المكتبات" -> com.daftari.app.R.drawable.door_book_open
+        "التجويد" -> com.daftari.app.R.drawable.door_highlighter
+        "الفتاوى" -> com.daftari.app.R.drawable.door_comment_dots
+        "العلم" -> com.daftari.app.R.drawable.door_graduation_cap
+        "المواسم" -> com.daftari.app.R.drawable.door_calendar_days
+        "المنبه" -> com.daftari.app.R.drawable.door_bell
+        "المال" -> com.daftari.app.R.drawable.door_coins
+        "الأسرة" -> com.daftari.app.R.drawable.door_users
+        "حياتي" -> com.daftari.app.R.drawable.door_heart
+        "النظام" -> com.daftari.app.R.drawable.door_sliders
+        "الإعدادات" -> com.daftari.app.R.drawable.door_gear
+        "الأصول" -> com.daftari.app.R.drawable.door_sitemap
+        "الرقائق" -> com.daftari.app.R.drawable.door_seedling
+        "التراجم" -> com.daftari.app.R.drawable.door_address_card
+        "التفسير" -> com.daftari.app.R.drawable.door_magnifying_glass
+        "التاريخ" -> com.daftari.app.R.drawable.door_landmark
+        "الفقه" -> com.daftari.app.R.drawable.door_scale_balanced
+        "الحديث" -> com.daftari.app.R.drawable.door_scroll
+        "العبادة" -> com.daftari.app.R.drawable.door_mosque
         else -> com.daftari.app.R.drawable.mh_glyph_more
     }
 
