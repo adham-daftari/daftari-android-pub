@@ -1,0 +1,3 @@
+12-26 08:53:17.749  2368  2368 I READER_OPEN: bookId=nasikh files=1 file0=nasikh.001.jsonl records=957 chapters=622 pages=32 startPage=0
+12-26 08:53:17.981  2368  2368 I READER_PAGE: bookId=nasikh page=1/32 records=30 drawnLines=54 chapter=
+12-26 08:53:18.026  2368  2368 I READER_LINES: bookId=nasikh page=1 rendered=151 visible=13

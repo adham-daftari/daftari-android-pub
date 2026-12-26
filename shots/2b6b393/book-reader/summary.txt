@@ -1,0 +1,16 @@
+BOOK_FILES=63
+PICK category=قصص الصحابة id=usd file=usd.001.jsonl title=أسد الغابة
+PICK category=الناسخ والمنسوخ id=nasikh file=nasikh.001.jsonl title=الناسخ والمنسوخ للقاسم بن سلام
+PICK category=خلفاء وقادة id=0911_tarikh-khulafa file=0911_tarikh-khulafa.001.jsonl title=تاريخ الخلفاء
+BOOK1 id=usd file=usd.001.jsonl wait=5s lines_logged=1 png=272794
+CHECK n=1 marker=فاتفق أنى سافرت إلى البلاد الشامية marker_err=- found=0 tree_err=- blocks=2 chars=2083 rendered=432 visible=13 verdict=FAIL
+BOOK2 id=nasikh file=nasikh.001.jsonl wait=5s lines_logged=1 png=261046
+CHECK n=2 marker=قال أبو عبيد: فمن قرأ هذه القراءة marker_err=- found=0 tree_err=- blocks=3 chars=732 rendered=151 visible=13 verdict=FAIL
+BOOK3 id=0911_tarikh-khulafa file=0911_tarikh-khulafa.001.jsonl wait=5s lines_logged=1 png=304982
+CHECK n=3 marker=* 4- ولم يل الخلافة من اسمه علي إل marker_err=- found=0 tree_err=- blocks=3 chars=1811 rendered=719 visible=12 verdict=FAIL
+JOURNEY_STEP1 tap=تصنيفات المكتبة xy=540 370
+JOURNEY_STEP2 tap=التصنيف [قصص الصحابة] xy=540 366
+JOURNEY_STEP3 tap=الكتاب [أسد الغابة] xy=430 329
+JOURNEY_STEP4 png=272908 log=3
+CHECK n=9 marker=فاتفق أنى سافرت إلى البلاد الشامية marker_err=- found=0 tree_err=- blocks=2 chars=2083 rendered=432 visible=13 verdict=FAIL
+JOURNEY=FAIL — الضغط ما وصّلش لنص الكتاب
