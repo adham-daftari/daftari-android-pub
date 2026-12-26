@@ -137,7 +137,10 @@ class PrayDeafAccess : Fragment() {
             }
         }
         for (n in intArrayOf(2, 3, 5)) {
-            PK.addW(fRow, B2.button(ctx, PK.n(ctx, n) + " ومضات", primary = false) { flash(n) }, 1f, if (n == 2) 0 else 6)
+            // ٢٦ ديسمبر ٢٠٢٦ — الزرار ده جوّه كارت **كريمي**، و`SURFACE` بيساوي خلفية الشاشة
+            // (كحلي)، فالحبر المحسوب كان `TITLE` = كريمي على كريمي = ١٫١:١ (٣ أزرار فاضية
+            // على الشاشة دي). الحبر بيتثبّت هنا صراحةً لحد ما ستاك الأسطح يدخل.
+            PK.addW(fRow, B2.button(ctx, PK.n(ctx, n) + " ومضات", primary = false, ink = B2.INK) { flash(n) }, 1f, if (n == 2) 0 else 6)
         }
         fCard.addView(fRow)
 
