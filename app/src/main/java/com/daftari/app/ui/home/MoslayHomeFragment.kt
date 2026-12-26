@@ -780,7 +780,9 @@ class MoslayHomeFragment : HomeFragment() {
                 // ٢٦ ديسمبر ٢٠٢٦ — الارتفاع ٠٫٨٤ من العرض مش مساوي له: الدايرة قطرها ٠٫٧٣
                 // من العرض، والباقي كان فراغ. القصّ ده بيوصّل الآية وكارت الأذكار لأول شاشة.
                 layoutParams = (layoutParams as android.widget.FrameLayout.LayoutParams).apply {
-                    height = (side * 0.84f).toInt()
+                    // ٠٫٩٢ مش ٠٫٨٤: المحراب المدبّب بيرتفع ٣٠dp فوق الدايرة، ولو الارتفاع
+                    // ٠٫٨٤ الرأس بيتقص على حد الـView.
+                    height = (side * 0.92f).toInt()
                 }
                 requestLayout()
             }

@@ -165,6 +165,12 @@ class DoorDialView @JvmOverloads constructor(
     private val thinRing = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE; strokeWidth = dp(1f); color = 0x33F2D98A
     }
+    private val arcInner = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+    }
+    private val innerRing = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+    }
     private val dotRing = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL; color = 0x55F2D98A
     }
@@ -199,6 +205,7 @@ class DoorDialView @JvmOverloads constructor(
         val nodeR = dp(15f)
 
         drawMihrab(canvas, cx, cy, outer)
+        drawInnerRing(canvas, cx, cy, dialR)
         canvas.drawCircle(cx, cy, dialR, thinRing)
         drawDots(canvas, cx, cy, dialR - dp(4f))
         drawCenterDisc(canvas, cx, cy, dialR * 0.555f)
@@ -274,17 +281,44 @@ class DoorDialView @JvmOverloads constructor(
         return v
     }
 
-    /** قوس المحراب: خط رفيع مدبّب فوق الدايرة. */
+    /**
+     * ٢٦ ديسمبر ٢٠٢٦ — **المحراب المدبّب** (المرجع home-v5): رأس مدبّب فوق الدايرة
+     * والجنبين نازلين حواليها لتحت — **خطين، خارجي وداخلي**.
+     * قبل كده كان قوسين تربيعيين بيرسموا نص دايرة رفيع، وده اللي Main سمّاه «خط نص دايرة».
+     */
     private fun drawMihrab(c: Canvas, cx: Float, cy: Float, r: Float) {
-        val p = Path()
-        val top = cy - r
-        p.moveTo(cx, top - dp(14f))
-        p.quadTo(cx - r * 0.92f, top + r * 0.10f, cx - r * 0.62f, cy + r * 0.30f)
-        p.moveTo(cx, top - dp(14f))
-        p.quadTo(cx + r * 0.92f, top + r * 0.10f, cx + r * 0.62f, cy + r * 0.30f)
-        arc.shader = LinearGradient(0f, top, 0f, cy, 0x99F2D98A.toInt(), 0x22C9A227, Shader.TileMode.CLAMP)
-        c.drawPath(p, arc)
-        arc.shader = null
+        val apexY = cy - r - dp(30f)
+        val footY = cy + r * 0.34f
+        val halfW = r * 1.02f
+        fun arch(scale: Float, paint: Paint) {
+            val p = Path()
+            val ax = cx
+            val ay = apexY - (r * (1f - scale))
+            val w = halfW * scale
+            val foot = footY
+            // الرأس المدبّب: الجناح الشمال من الرأس لتحت، ثم الجناح اليمين
+            p.moveTo(ax, ay)
+            p.cubicTo(ax - w * 0.55f, ay + r * 0.16f, cx - w, cy - r * 0.55f, cx - w, foot)
+            p.moveTo(ax, ay)
+            p.cubicTo(ax + w * 0.55f, ay + r * 0.16f, cx + w, cy - r * 0.55f, cx + w, foot)
+            paint.shader = LinearGradient(
+                0f, ay, 0f, foot,
+                0xFFF2D98A.toInt(), 0x33C9A227, Shader.TileMode.CLAMP
+            )
+            c.drawPath(p, paint)
+            paint.shader = null
+        }
+        arch(1f, arc)              // خارجي
+        arcInner.strokeWidth = dp(1f)
+        arcInner.color = 0x66C9A227
+        arch(0.94f, arcInner)      // داخلي
+    }
+
+    /** الحلقة الداخلية: مسار رفيع بتقعد عليه الأسماء، فالمحيط يبقى حلقة مش حقل نص سايب. */
+    private fun drawInnerRing(c: Canvas, cx: Float, cy: Float, r: Float) {
+        innerRing.strokeWidth = dp(1f)
+        innerRing.color = 0x22F2D98A
+        c.drawCircle(cx, cy, r - dp(20f), innerRing)
     }
 
     private fun drawDots(c: Canvas, cx: Float, cy: Float, r: Float) {
