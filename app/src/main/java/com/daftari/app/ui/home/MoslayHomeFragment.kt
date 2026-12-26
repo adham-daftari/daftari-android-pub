@@ -640,7 +640,7 @@ class MoslayHomeFragment : HomeFragment() {
             )
             // المربع = عرض الشاشة ناقص هوامش، عشان الأسماء ما تتقطعش على ٧٢٠.
             post {
-                val side = (width.toFloat()).coerceAtLeast(dp(240))
+                val side = width.toFloat().coerceAtLeast(dp(240).toFloat())
                 layoutParams = (layoutParams as android.widget.FrameLayout.LayoutParams).apply { height = side.toInt() }
                 requestLayout()
             }
