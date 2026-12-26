@@ -344,7 +344,7 @@ class Quran482 : Fragment() {
         bannerQ(c, col, line, B4.accentInk(c))
 
         val s = Q.section(c, col, "الملف الصوتي", "من ملفاتك — مش من الشبكة", "♪")
-        Q.note(c, s, "حط الملف في `files/q482/` على الجهاز. الأداة ما بتنزّلش صوت ولا بتشغّله من مصدر خارجي.")
+        Q.note(c, s, "حط الملف في files/q482/ على الجهاز. الأداة ما بتنزّلش صوت ولا بتشغّله من مصدر خارجي.")
         if (files.isEmpty()) Q.emptyState(c, s, "مفيش ملف صوتي", "حط ملفك في files/q482 وارجع")
         for (f in files.take(10)) {
             val card = B4.card(c, s, false)

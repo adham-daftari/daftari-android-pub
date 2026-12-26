@@ -149,7 +149,7 @@ class Itm335 : Fragment() {
         SB.kv(c, rev, "أيام فيها جلسة خلوة", SB.n(c, m[1].toLong()))
         SB.kv(c, rev, "إجمالي الجلسات", SB.n(c, m[2].toLong()))
         SB.kv(c, rev, "أطول تتابع", SB.n(c, m[3].toLong()) + " يوم")
-        S.note(c, rev, "جلسات الخلوة مقروءة من مفاتيح `kanz_sec_<التاريخ>_<القسم>` اللي شاشة الخلوة بتكتبها — مش عدّاد منفصل.")
+        S.note(c, rev, "جلسات الخلوة مقروءة من مفاتيح kanz_sec_<التاريخ>_<القسم> اللي شاشة الخلوة بتكتبها — مش عدّاد منفصل.")
 
         val h = S.section(c, col, "آخر الأيام", "تدوينك", "▤")
         val list = S.store(c, SysBSolitude.STORE).list().sortedByDescending { it.optString("d", "") }.take(10)

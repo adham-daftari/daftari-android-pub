@@ -110,7 +110,7 @@ class Sys31 : Fragment() {
         fx.getChildAt(fx.childCount - 1).setOnClickListener {
             p.meshTilt = !p.meshTilt; reload()
         }
-        S.note(c, fx, "المؤثرات دي بتتقرا من `Prefs` الحقيقي، فإطفاؤها هنا بيلغيها في الشاشات اللي بتستخدمها.")
+        S.note(c, fx, "المؤثرات دي بتتقرا من إعدادات النظام الحقيقية، فإطفاؤها هنا بيلغيها في الشاشات اللي بتستخدمها.")
 
         val gap = S.section(c, col, "اللي لسه بره الباب", "بصراحة", "⚑")
         S.note(c, gap, "الشاشات اللي بتحرّك نفسها بنفسها (Gate · TouchFx · MeshDrawable) ملفات مش ملك الباب ده. لازم صاحبها يبدّل المدة الثابتة بـ SysBMotion.dur(c, …) عشان الدرجة تتحكم فيها. الدرجة والمعامل جاهزين للنداء.")
