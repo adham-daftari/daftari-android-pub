@@ -419,7 +419,11 @@ class BookReaderFragment : Fragment() {
         val ctx = requireContext()
         return LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(10), 0, dp(10), dp(12))
+            // ٢٦ ديسمبر ٢٠٢٦ — الحشو الأفقي كان `dp(10)` هنا وفي `citeLine`، والمتن `0`.
+            // القياس على لقطة المستخدم: حقّة المتن اليمين x=1004 وحقّة سطر المرجع x=974 —
+            // فرق ٣٠px = ١٠dp بالظبط. فالسطور كانت بتبدأ من نقاط مختلفة. الكارت هو اللي
+            // بيحشو ١٤dp (`:112`)، والباقي صفر عشان كل السطور تقف على عرض واحد.
+            setPadding(0, 0, 0, dp(12))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             if (withLabel) addView(TextView(ctx).apply {
                 text = "الشرح"
@@ -444,7 +448,8 @@ class BookReaderFragment : Fragment() {
         text = U.latin(t)
         textSize = 11f
         setTextColor(resources.getColor(R.color.muted, null))
-        setPadding(dp(10), 0, dp(10), dp(12))
+        // ٢٦ ديسمبر ٢٠٢٦ — صفر زي المتن وزي الشرح: الحشو الأفقي كله على الكارت (`:112`).
+        setPadding(0, 0, 0, dp(12))
         layoutDirection = View.LAYOUT_DIRECTION_RTL
         textDirection = View.TEXT_DIRECTION_RTL
     }

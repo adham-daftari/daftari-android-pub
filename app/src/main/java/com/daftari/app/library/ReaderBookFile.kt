@@ -272,10 +272,39 @@ class ReaderBookFile(
         fun chapterText(v: Any?): String = when (v) {
             null, JSONObject.NULL -> ""
             is JSONArray -> (0 until v.length())
-                .map { v.optString(it).trim() }
+                .map { cleanChapter(v.optString(it)) }
                 .filter { it.isNotEmpty() }
                 .joinToString(" · ")
-            else -> v.toString().trim().let { if (it == "[]" || it == "null" || it == "{}") "" else it }
+            else -> cleanChapter(v.toString()).let { if (it == "[]" || it == "null" || it == "{}") "" else it }
+        }
+
+        /**
+         * ٢٦ ديسمبر ٢٠٢٦ — **وسخ تصدير المصدر، بيتشال وقت العرض بس.**
+         * `chapter` في الحزمة بيبدأ بـ`|` (`"| 12 - باب من أعتق شركا له في عبد"`)، و`text`
+         * بيبدأ بـ`$ 57 - (1668)` — علامة فاصل تقنية من تصدير OpenITI/الشاملة ورقم باب
+         * ورقم حديث في ترقيم الطبعة. المستخدم شاف `$` في اللقطة وسأل عنها، والرمز الغريب
+         * في نص ديني بيقلق. **الملف ما بيتلمسش** — التنضيف هنا عند القراءة للعرض، عشان
+         * البحث والفهرسة ما يتأثروش. القياس: ٣٠٥٨٧ مرة `$` في ٧ كتب من ٥٢.
+         */
+        fun cleanChapter(s: String): String {
+            var t = s.trim()
+            while (t.startsWith("|")) t = t.substring(1).trim()
+            return t
+        }
+
+        /**
+         * البادئة التقنية في أول المتن: `$` ثم `رقم - (رقم)`. الرقم الأول باب والثاني حديث
+         * في ترقيم المصدر — و**مش بنأكد ترقيم طبعة معروفة**، فالقاعدة المتفق عليها: ما
+         * يتعرضش. اللي بيتعرض للموضع هو `page_label` وسطر المرجع.
+         */
+        private val TECH_PREFIX = Regex("^\\$?\\s*[\\u0660-\\u0669\\d]+\\s*-\\s*\\([\\u0660-\\u0669\\d]+\\)\\s*")
+
+        fun cleanText(s: String): String {
+            var t = s.trim()
+            if (t.startsWith("$")) t = t.substring(1).trim()
+            val m = TECH_PREFIX.find(t)
+            if (m != null && m.range.first == 0) t = t.substring(m.range.last + 1).trim()
+            return t
         }
     }
 }
@@ -303,7 +332,7 @@ data class ReaderRecord(
                 cite = listOf(vol, pg).filter { it.isNotEmpty() }.joinToString(" / ")
             }
             ReaderRecord(
-                text = o.optString("text").trim(),
+                text = cleanText(o.optString("text")),
                 sharh = o.optString("sharh").trim(),
                 chapter = ReaderBookFile.chapterText(o.opt("chapter")),
                 cite = cite
