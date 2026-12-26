@@ -1,0 +1,97 @@
+name: Physical device (Firebase Test Lab)
+
+# ٢٦ ديسمبر ٢٠٢٦ — **بوابة الجهاز الحقيقي قبل الإرسال، مش قبل كل لقطة.**
+#
+# الفكرة: APK يتسطب ويتفتح على جهاز **فيزيائي** في Firebase Test Lab (خطة Spark المجانية:
+# ٥ تشغيلات يوميًا، بدون كارت). أي exception = فشل، ومعه فيديو ولقطات وlogcat.
+#
+# **مش بيعمل حاجة لحد ما السر يتسجل:** `FIREBASE_SA_JSON` في GitHub Actions secrets
+# (محتوى ملف الـservice account). من غيره الخطوة بتتخطى بنجاح — عشان ما يبقاش فيه
+# فشل أحمر كاذب في كل دفعة.
+#
+# **تحذيرين معروفين:**
+# - Test Lab بيتقفل ٣٠ سبتمبر ٢٠٢٧ (بيغطي تسليم فبراير ومش أبعد).
+# - توثيق جوجل متعارض: صفحة الكونسول بتقول Blaze، صفحة الحصص وgcloud بتقول Spark كفاية.
+#   بنمشي بمسار gcloud. لو gcloud طلب billing، الخطوة بتفشل برسالة واضحة —
+#   **مفيش ترقية تلقائية لأي خطة، ومفيش دفع من غير موافقة صاحب التطبيق.**
+
+on:
+  workflow_dispatch:
+    inputs:
+      apk_run_id:
+        description: 'رقم تشغيل فيه artifact اسمه route-apk (اختياري)'
+        required: false
+      model:
+        description: 'موديل الجهاز الفيزيائي (من gcloud firebase test android models list)'
+        required: true
+        default: 'redfin'
+      api:
+        description: 'نسخة أندرويد'
+        required: true
+        default: '30'
+
+jobs:
+  physical:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: هل السر موجود؟
+        id: gate
+        run: |
+          if [ -z "${{ secrets.FIREBASE_SA_JSON }}" ]; then
+            echo "ready=no" >> "$GITHUB_OUTPUT"
+            echo "FIREBASE_SA_JSON مش مسجّل — الخطوة بتتخطى (مش فشل)."
+          else
+            echo "ready=yes" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-java@v4
+        if: steps.gate.outputs.ready == 'yes'
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: سطّب gcloud
+        if: steps.gate.outputs.ready == 'yes'
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: سجّل الدخول بالـservice account
+        if: steps.gate.outputs.ready == 'yes'
+        run: |
+          printf '%s' '${{ secrets.FIREBASE_SA_JSON }}' > /tmp/sa.json
+          gcloud auth activate-service-account --key-file=/tmp/sa.json
+          gcloud config set project "$(python3 -c 'import json;print(json.load(open("/tmp/sa.json"))["project_id"])')"
+          rm -f /tmp/sa.json
+
+      - name: نزّل الـAPK من تشغيل سابق
+        if: steps.gate.outputs.ready == 'yes'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          RUN="${{ inputs.apk_run_id }}"
+          if [ -z "$RUN" ]; then RUN="${{ github.run_id }}"; fi
+          gh run download "$RUN" -n route-apk -D /tmp/apk || true
+          ls -l /tmp/apk
+
+      - name: شغّل Robo test على جهاز فيزيائي
+        if: steps.gate.outputs.ready == 'yes'
+        run: |
+          APK=$(find /tmp/apk -name '*.apk' | head -1)
+          if [ -z "$APK" ]; then echo "مفيش APK في الـartifact"; exit 1; fi
+          gcloud firebase test android run \
+            --type=robo \
+            --app="$APK" \
+            --device "model=${{ inputs.model }},version=${{ inputs.api }},locale=ar,orientation=portrait" \
+            --timeout=5m \
+            --record-video \
+            --results-bucket="gs://${{ github.repository_owner }}-tfl-results" \
+            --results-dir="run-${{ github.run_id }}" 2>&1 | tee /tmp/tfl.log
+
+      - name: ارفع تقرير Test Lab
+        if: always() && steps.gate.outputs.ready == 'yes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: testlab-report
+          path: /tmp/tfl.log
+          if-no-files-found: warn
