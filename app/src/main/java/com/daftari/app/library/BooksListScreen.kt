@@ -111,10 +111,23 @@ class BooksListScreen : Fragment() {
                                 } catch (e: Throwable) { CrashGuard.log(e) }
                                 is LibraryBoot.State.Building ->
                                     l1v.text = "الفهرس بيتبني — " + st.books + " كتاب · " + st.records + " سجل لحد دلوقتي."
-                                is LibraryBoot.State.Failed -> l1v.text = "تعذّر بناء فهرس المكتبة."
+                                is LibraryBoot.State.Failed -> {
+                                    // ٢٦ ديسمبر ٢٠٢٦ — **زرار إعادة، مش رسالة وخلاص.**
+                                    // البناء قابل للاستئناف، فالإعادة بتكمّل من آخر كتاب.
+                                    l1v.text = "تعذّر بناء فهرس المكتبة."
+                                    l2v.text = st.message
+                                    l2v.isClickable = true
+                                    l2v.setTextColor(resources.getColor(R.color.accent_ink, null))
+                                    l2v.setOnClickListener {
+                                        l2v.text = "بيحاول تاني…"
+                                        LibraryBoot.start(requireContext()) { }
+                                        h.postDelayed(this, 400)
+                                    }
+                                }
                                 else -> Unit
                             }
-                            if (isAdded && LibraryBoot.state !is LibraryBoot.State.Ready) h.postDelayed(this, 400)
+                            // الحالة النهائية (Ready أو Failed) بتوقف المتابعة — مفيش polling أبدي.
+                            if (isAdded && LibraryBoot.state is LibraryBoot.State.Building) h.postDelayed(this, 400)
                         }
                     }
                     h.postDelayed(poll, 400)

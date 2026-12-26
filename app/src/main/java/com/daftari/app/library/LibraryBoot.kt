@@ -179,7 +179,27 @@ object LibraryBoot {
                 for (w in list) { try { w(done) } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) } }
             }
         }, "library-index").apply { priority = Thread.MIN_PRIORITY }.start()
+
+        // ٢٦ ديسمبر ٢٠٢٦ — **مهلة على البناء.**
+        // الشاشة بتعرض «الفهرس بيتبني» طول ما `state` = Building. لو البناء علّق على جهاز
+        // (ملف تالف · مساحة · قفل قاعدة)، المستخدم يفضل يشوف «بيتبني» للأبد ومفيش زرار.
+        // ٣ دقايق سقف: البناء الكامل مقيس ٦٫٥ ثانية، فالـ٣ دقايق = ٢٧× الحد الطبيعي.
+        // بعدها الحالة تبقى Failed (فيها سبب عربي)، والشاشة بتدّي «إعادة المحاولة» —
+        // والبناء قابل للاستئناف، فالإعادة بتكمّل مش بتبدأ من الصفر.
+        Thread({
+            try {
+                Thread.sleep(BUILD_TIMEOUT_MS)
+                if (running.get()) {
+                    state = State.Failed("بناء فهرس المكتبة واخد وقت أطول من المتوقع — اضغط إعادة المحاولة.")
+                    val list = ArrayList(waiters); waiters.clear()
+                    for (w in list) { try { w(state) } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) } }
+                }
+            } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+        }, "library-index-timeout").apply { isDaemon = true }.start()
     }
+
+    /** سقف زمن بناء الفهرس — مقيس ٦٫٥ ثانية للبناء الكامل، فالـ٣ دقايق سقف آمن. */
+    const val BUILD_TIMEOUT_MS = 180_000L
 
     /** نسخ الفهرس الجاهز من مصدره لمكان القاعدة. */
     private fun copyPrebuilt(context: Context, dest: File) {
