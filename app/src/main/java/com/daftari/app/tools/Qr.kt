@@ -120,7 +120,7 @@ class QrScreen : ToolScreen() {
                 val dir = java.io.File(ctx.cacheDir, "shares").apply { mkdirs() }
                 val out = java.io.File(dir, "qr_" + System.currentTimeMillis() + ".png")
                 out.outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
-                val uri = androidx.core.content.FileProvider.getUriForFile(ctx, "com.daftari.app.fileprovider", out)
+                val uri = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".fileprovider", out)
                 val i = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                     type = "image/png"; putExtra(android.content.Intent.EXTRA_STREAM, uri)
                     addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)

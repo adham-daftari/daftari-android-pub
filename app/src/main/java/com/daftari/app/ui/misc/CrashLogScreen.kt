@@ -85,7 +85,7 @@ class CrashLogScreen : Fragment() {
                     if (f == null) {
                         Toast.makeText(ctx, "لا سجل للمشاركة.", Toast.LENGTH_SHORT).show()
                     } else {
-                        val uri = FileProvider.getUriForFile(requireContext(), "com.daftari.app.fileprovider", f)
+                        val uri = FileProvider.getUriForFile(requireContext(), requireContext().packageName + ".fileprovider", f)
                         val send = Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"
                             putExtra(Intent.EXTRA_STREAM, uri)

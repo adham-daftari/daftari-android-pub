@@ -285,7 +285,7 @@ class DocsLibrary : Fragment() {
     private fun sharePdf(f: File, title: String) {
         try {
             val ctx = requireContext()
-            val uri = androidx.core.content.FileProvider.getUriForFile(ctx, "com.daftari.app.fileprovider", f)
+            val uri = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".fileprovider", f)
             val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                 type = "application/pdf"
                 putExtra(android.content.Intent.EXTRA_STREAM, uri)
@@ -301,7 +301,7 @@ class DocsLibrary : Fragment() {
         if (f == null || !f.exists()) { T.toast(requireContext(), "الملف مش موجود، صدّره تاني"); return }
         try {
             val ctx = requireContext()
-            val uri = androidx.core.content.FileProvider.getUriForFile(ctx, "com.daftari.app.fileprovider", f)
+            val uri = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".fileprovider", f)
             val view = android.content.Intent(android.content.Intent.ACTION_VIEW).apply {
                 setDataAndType(uri, "application/pdf")
                 addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)

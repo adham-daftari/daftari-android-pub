@@ -129,9 +129,14 @@
             android:name="com.daftari.app.mushaf.core.IntegrityJobService"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- ٢٦ ديسمبر ٢٠٢٦ — **authority بالحرف كان هيمنع أي بناء تاني يتركب جنب القديم.**
+             `com.daftari.app.fileprovider` ثابت: أي نسخة بمعرّف تطبيق تاني (زي نسخة
+             تشخيص `com.daftari.app27`) بتصطدم بالقديمة بـ`INSTALL_FAILED_CONFLICTING_PROVIDER`
+             حتى لو الباكدج مختلف. بـ`${applicationId}` الـauthority بيتحرّك مع المعرّف.
+             ولازم كمان يتعدّل في الكود اللي بيقرا الـauthority (لو بيدوّر على النص الثابت). -->
         <provider
             android:name="androidx.core.content.FileProvider"
-            android:authorities="com.daftari.app.fileprovider"
+            android:authorities="${applicationId}.fileprovider"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data

@@ -413,7 +413,7 @@ class S46Live : Fragment() {
                 val vn = try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName } catch (e: Throwable) { "app" }
                 val out = java.io.File(dir, "daftari-" + vn + ".apk")
                 if (!out.exists() || out.length() != apk.length()) apk.copyTo(out, overwrite = true)
-                val uri = androidx.core.content.FileProvider.getUriForFile(ctx, "com.daftari.app.fileprovider", out)
+                val uri = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".fileprovider", out)
                 val i2 = Intent(Intent.ACTION_SEND).setType("application/vnd.android.package-archive")
                     .putExtra(Intent.EXTRA_STREAM, uri)
                     .putExtra(Intent.EXTRA_TEXT, "دفتري — بصمة الملف SHA-256:\n" + fp)

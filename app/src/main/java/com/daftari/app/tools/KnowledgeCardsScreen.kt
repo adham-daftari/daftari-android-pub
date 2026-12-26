@@ -170,7 +170,7 @@ private fun shareCardImage(ctx: android.content.Context, c: KnowledgeCards.Card,
             android.widget.Toast.makeText(ctx, "لم تُكتب الصورة — البطاقة غير موثّقة", android.widget.Toast.LENGTH_SHORT).show()
             return
         }
-        val uri = androidx.core.content.FileProvider.getUriForFile(ctx, "com.daftari.app.fileprovider", f)
+        val uri = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".fileprovider", f)
         val send = Intent(Intent.ACTION_SEND).apply {
             type = "image/png"
             putExtra(Intent.EXTRA_STREAM, uri)

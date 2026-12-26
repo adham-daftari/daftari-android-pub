@@ -135,7 +135,7 @@ class DhikrLibrary : Fragment() {
             val dir = java.io.File(ctx.cacheDir, "shares").apply { mkdirs() }
             val f = java.io.File(dir, "dhikr-backup.json")
             f.writeText(root.toString(2), Charsets.UTF_8)
-            val uri = androidx.core.content.FileProvider.getUriForFile(ctx, "com.daftari.app.fileprovider", f)
+            val uri = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".fileprovider", f)
             val i = Intent(Intent.ACTION_SEND).apply {
                 type = "application/json"
                 putExtra(Intent.EXTRA_STREAM, uri)

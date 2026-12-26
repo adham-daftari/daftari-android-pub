@@ -222,7 +222,7 @@ class DayFragment : Fragment() {
                 PdfExporter.exportDay(ctx, out, day, U.gregorian(date, false),
                     U.weekday(date), items, pr, hrs, phrase)
             }
-            val uri = androidx.core.content.FileProvider.getUriForFile(ctx, "com.daftari.app.fileprovider", f)
+            val uri = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".fileprovider", f)
             val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                 type = "application/pdf"
                 putExtra(android.content.Intent.EXTRA_STREAM, uri)
