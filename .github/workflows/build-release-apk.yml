@@ -26,6 +26,11 @@ on:
 jobs:
   release:
     runs-on: ubuntu-latest
+    # ٢٦ ديسمبر ٢٠٢٦ — بوابة الجهاز الحقيقي محتاجة توكن OIDC بيقراه GitHub.
+    # مفيش سر جديد: الاتحاد (WIF) بيتبادل التوكن ده بهوية service account.
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v4
 
@@ -264,3 +269,32 @@ jobs:
           name: daftari-release-apk
           path: app/build/outputs/apk/release/*.apk
           retention-days: 14
+
+      # ------------------------------------------------------------------ بوابة الجهاز الحقيقي
+      # ٢٦ ديسمبر ٢٠٢٦ — الإيموليتور مش دليل على تليفون. أربع نسخ وقعت على تليفون
+      # المستخدم، والبوابة دي بتشغّل نفس الـAPK اللي هيتشحن على جهاز حقيقي في Test Lab.
+      # **الخطوة هي البوابة**: `gcloud firebase test android run` بترجع exit code غير صفر
+      # لما التست يفشل، فمفيش `|| true` ولا `continue-on-error` هنا — لو وقع، الـjob
+      # يبقى أحمر والنسخة ما تطلعش.
+      # الهوية: workload identity federation، مش مفتاح JSON مخزّن. التلات معرّفات
+      # (المشروع · الـprovider · الـservice account) مش أسرار.
+      - id: gcp
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/172272694796/locations/global/workloadIdentityPools/github/providers/github-oidc
+          service_account: gha-testlab@practical-net-518012-d1.iam.gserviceaccount.com
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Robo test on a real device
+        run: |
+          set -euo pipefail
+          APK=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
+          echo "APK: $APK"
+          [ -n "$APK" ] || { echo "ROBO=NO_APK"; exit 1; }
+          gcloud firebase test android run \
+            --project=practical-net-518012-d1 \
+            --type=robo \
+            --app="$APK" \
+            --device model=SC-51E,version=36,locale=en,orientation=portrait \
+            --timeout=5m --record-video
