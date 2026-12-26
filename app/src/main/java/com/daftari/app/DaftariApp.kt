@@ -36,8 +36,15 @@ class DaftariApp : Application() {
         // `READER_ID: not_indexed … index_built=0 boot=NotStarted`.
         // `start` نفسه آمن للنداء المتكرر (compareAndSet) وبيشتغل على خيط لوحده،
         // والفهرس بيتخزن فبعد أول مرة بيفتح فورًا. الفشل بيتسجل ومش بيوقف الإقلاع.
-        try { com.daftari.app.library.LibraryBoot.start(this) }
-        catch (e: Throwable) { android.util.Log.w("DaftariBoot", "library index start: ${e.message}") }
+        // ٢٦ ديسمبر ٢٠٢٦ — **بناء الفهرس اتشال من الإقلاع.**
+        // كان بيبدأ هنا في كل فتحة تطبيق. على جهاز بمذاكرة ضيقة (أوبو رينو · كولور أو إس)
+        // البناء بيوصل ذروة ٥٠–٧٠ ميجا (أكبر كتاب واحد في الرام) فالـLMK بيقتل التطبيق
+        // في نص البناء ⇒ `already=false` كل إقلاع ⇒ **إعادة بناء من الأول كل مرة**.
+        // المستخدم وصفها: «تقيل قوي وبيطلع لوحده».
+        // القاعدة الجديدة: **أي شاشة بتقرا الفهرس بتناديه بنفسها قبل ما تقرا.**
+        // `LibraryFragment` · `BooksListScreen` · `LibraryCatsScreen` · `DownloadsCenter`.
+        // القارئ المباشر (`BookReaderFragment` v9) **مش بيعتمد على الفهرس خالص**
+        // (مكتوب في تعليقه: «مفيش أي اعتماد على LibraryBoot»)، فمسار `LibBook:<id>` سليم بلا بناء.
         // استرجاع قاعدة المراجعة من نسخة احتياطية: بتتنقل مكانها هنا، قبل أي حاجة تفتح القاعدة.
         // الكتابة فوق SQLite مفتوح بتخرّبه، فالنقل بيحصل مرة واحدة في أول الإقلاع.
         try { com.daftari.app.ui.misc.BackupZip.applyPendingReviewDb(this) } catch (e: Throwable) { CrashGuard.log(e) }

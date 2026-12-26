@@ -55,6 +55,11 @@ class BooksListScreen : Fragment() {
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         })
         val books = cat?.books?.filter { mine?.bookIds?.contains(it.id) == true }.orEmpty()
+        // ٢٦ ديسمبر ٢٠٢٦ — **الشاشة بتنادي التجهيز بنفسها** (اتشال من `DaftariApp.onCreate`).
+        // قبل كده كانت بتقرا `LibraryBoot.state` وتفترض إن حد بدّأ. لو محدش بدّأ، الحالة
+        // `NotStarted` والشاشة تقول «الفهرس لسه ما بدأش» للأبد.
+        LibraryBoot.start(ctx) { view?.post { if (isAdded) parentFragmentManager.beginTransaction()
+            .detach(this@BooksListScreen).attach(this@BooksListScreen).commitAllowingStateLoss() } }
         val store = try { LibraryBoot.open(ctx) } catch (e: Throwable) { CrashGuard.log(e); null }
 
         // ٢٤ ديسمبر ٢٠٢٦ — **«كل الكتب»: الرفّ بيوصل لكل كتاب في الفهرس.**

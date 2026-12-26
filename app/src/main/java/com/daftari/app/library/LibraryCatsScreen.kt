@@ -184,6 +184,8 @@ class LibraryCatsScreen : Fragment() {
         // و٨ متون معرّفها في الفهرس (`mutoon-aqida-tahawiyya`) مش معرّفها في الكتالوج
         // (`aqida-tahawiyya`). الكتاب كان يتلاقى في البحث وما يتلاقاش في الرفّ.
         // المدخل ده بيقرا الفهرس نفسه، فمستحيل كتاب مفهرس يفضل برّه.
+        // ٢٦ ديسمبر ٢٠٢٦ — نفس القاعدة: الشاشة بتنادي التجهيز بنفسها.
+        try { LibraryBoot.start(ctx) { } } catch (e: Throwable) { CrashGuard.log(e) }
         val indexedCount = try { LibraryBoot.open(ctx)?.indexedBooks()?.size ?: 0 } catch (e: Throwable) { CrashGuard.log(e); 0 }
         val allCard = Ui.card(ctx)
         allCard.contentDescription = BooksListScreen.ALL_BOOKS
