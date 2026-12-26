@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- خلفية الصلاة القادمة: بلون المصلي بشفافية خفيفة -->
+<!-- ٢٦ ديسمبر ٢٠٢٦ — خانة الصلاة الجاية: **مليانة ذهبي** والنص كحلي (المرجع).
+     كانت #14029CCD (أزرق شفاف من لوحة قديمة) — لون برّه الأربعة ومش بيقول «دي الجاية». -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#14029CCD" />
-    <corners android:radius="14dp" />
+    <solid android:color="@color/gold" />
+    <corners android:radius="12dp" />
 </shape>

@@ -199,47 +199,60 @@
                 android:paddingEnd="16dp"
                 android:paddingBottom="12dp">
 
-                <TextView
-                    android:id="@+id/mh_next_cap"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:letterSpacing="0.03"
-                    android:text="@string/mh_next_cap"
-                    android:textColor="@color/home_a_5b6b63"
-                    android:textSize="10sp" />
-
+                <!-- ٢٦ ديسمبر ٢٠٢٦ — **رأس مكرر مخفي.** «الصلاة القادمة + الفجر + بعد…»
+                     بقى في القرص الذهبي في نص الدايرة. تكراره هنا كان بياخد ~٢٠٠px من
+                     أول شاشة ويمنع الآية والأذكار من الظهور. الـViews لسه في الشجرة
+                     (الكود بيكتب فيها) بس الحاوية مخفية. -->
                 <LinearLayout
+                    android:id="@+id/mh_dup_header"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:gravity="center"
-                    android:orientation="horizontal">
+                    android:orientation="vertical"
+                    android:visibility="gone">
 
-                    <TextView
-                        android:id="@+id/mh_next_name"
-                        android:layout_width="wrap_content"
+                <TextView
+                        android:id="@+id/mh_next_cap"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/home_a_0f3b3a"
-                        android:textSize="23sp"
-                        android:textStyle="bold" />
+                        android:gravity="center"
+                        android:letterSpacing="0.03"
+                        android:text="@string/mh_next_cap"
+                        android:textColor="@color/home_a_5b6b63"
+                        android:textSize="10sp" />
 
-                    <TextView
-                        android:id="@+id/mh_next_in"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="9dp"
-                        android:textColor="@color/home_a_2a4a44"
-                        android:textSize="15sp" />
+                        android:layout_marginTop="2dp"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/mh_next_name"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/home_a_0f3b3a"
+                            android:textSize="23sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/mh_next_in"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="9dp"
+                            android:textColor="@color/home_a_2a4a44"
+                            android:textSize="15sp" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="11dp"
+                        android:background="@color/scoped_gold" />
+
+                    <!-- حالة ٧/٨: «الإقامة بعد …» والأزرار. النصوص والألوان من الكود. -->
                 </LinearLayout>
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="11dp"
-                    android:background="@color/scoped_gold" />
-
-                <!-- حالة ٧/٨: «الإقامة بعد …» والأزرار. النصوص والألوان من الكود. -->
                 <LinearLayout
                     android:id="@+id/mh_adhan_host"
                     android:layout_width="match_parent"
@@ -264,12 +277,18 @@
                         android:orientation="horizontal" />
                 </LinearLayout>
 
+                <!-- ٢٦ ديسمبر ٢٠٢٦ — شريط المواقيت على كحلي بإطار ذهب (المرجع)، مش كارت كريمي. -->
                 <LinearLayout
                     android:id="@+id/mh_times_row"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="9dp"
+                    android:background="@drawable/bg_times_strip"
                     android:orientation="horizontal"
-                    android:paddingTop="9dp" />
+                    android:paddingStart="4dp"
+                    android:paddingTop="7dp"
+                    android:paddingEnd="4dp"
+                    android:paddingBottom="7dp" />
 
                 <!-- حالة ٦: شريط «قرب الأذان · [الصلاة] [الوقت]» -->
                 <TextView

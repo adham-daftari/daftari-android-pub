@@ -52,7 +52,11 @@ class PlayerFragment : Fragment() {
         adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_dropdown_item, items)
     }
     private fun btn(t: String, onClick: () -> Unit) = com.google.android.material.button.MaterialButton(requireContext()).apply {
-        text = t; setOnClickListener { try { onClick() } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); toast("تعذّر تنفيذ الأمر") } }
+        text = t
+        // ٢٦ ديسمبر ٢٠٢٦ — الزرار ده كان أبيض على ذهبي (٢٫٤٢:١). النص كحلي على نفس الذهبي
+        // = ٧٫٧:١. اللون من التوكن، مش قيمة محلية.
+        setTextColor(resources.getColor(com.daftari.app.R.color.ink, null))
+        setOnClickListener { try { onClick() } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); toast("تعذّر تنفيذ الأمر") } }
     }
     private fun toast(t: String) = Toast.makeText(requireContext(), t, Toast.LENGTH_SHORT).show()
 

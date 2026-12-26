@@ -733,19 +733,22 @@ class MoslayHomeFragment : HomeFragment() {
             textSize = 10.5f
             gravity = Gravity.CENTER
             setTypeface(typeface, if (isNext) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
-            setTextColor(if (isNext) ScopedPalette.EMERALD else ScopedPalette.NAVY)
+            // ٢٦ ديسمبر ٢٠٢٦ — الشريط بقى كحلي: النص كريمي، وخانة الصلاة الجاية ذهبي بنص كحلي.
+            setTextColor(if (isNext) ScopedPalette.NAVY else ScopedPalette.CREAM)
         })
         col.addView(ImageView(ctx).apply {
             setImageResource(icon)
             contentDescription = null
             layoutParams = LinearLayout.LayoutParams(dp(17), dp(17)).apply { topMargin = dp(1); bottomMargin = dp(1) }
+            // الأيقونة بتاخد نفس حبر النص، وإلا بتفضل غامقة على كحلي = مش باينة
+            setColorFilter(if (isNext) ScopedPalette.NAVY else ScopedPalette.CREAM)
         })
         col.addView(TextView(ctx).apply {
             text = at?.let { hhmm(it, prefs) } ?: "--:--"
             textSize = 12.5f
             gravity = Gravity.CENTER
             setTypeface(typeface, android.graphics.Typeface.BOLD)
-            setTextColor(if (isNext) ScopedPalette.EMERALD else ScopedPalette.NAVY)
+            setTextColor(if (isNext) ScopedPalette.NAVY else ScopedPalette.CREAM)
         })
         col.tag = key
         return col
@@ -774,7 +777,11 @@ class MoslayHomeFragment : HomeFragment() {
             // المربع = عرض الشاشة ناقص هوامش، عشان الأسماء ما تتقطعش على ٧٢٠.
             post {
                 val side = width.toFloat().coerceAtLeast(dp(240).toFloat())
-                layoutParams = (layoutParams as android.widget.FrameLayout.LayoutParams).apply { height = side.toInt() }
+                // ٢٦ ديسمبر ٢٠٢٦ — الارتفاع ٠٫٨٤ من العرض مش مساوي له: الدايرة قطرها ٠٫٧٣
+                // من العرض، والباقي كان فراغ. القصّ ده بيوصّل الآية وكارت الأذكار لأول شاشة.
+                layoutParams = (layoutParams as android.widget.FrameLayout.LayoutParams).apply {
+                    height = (side * 0.84f).toInt()
+                }
                 requestLayout()
             }
             onPick = { n ->

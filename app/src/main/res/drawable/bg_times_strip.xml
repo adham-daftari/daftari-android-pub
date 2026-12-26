@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ٢٦ ديسمبر ٢٠٢٦ — شريط المواقيت على كحلي غامق بإطار ذهب رفيع (المرجع)، مش كارت كريمي.
+     الشريط بيقعد جوّه كارت الصلاة، فالتباين مع الكريمي حواليه مقصود: بلوك غامق في كارت فاتح. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/scoped_navy" />
+    <stroke android:width="1dp" android:color="@color/gold" />
+    <corners android:radius="14dp" />
+</shape>

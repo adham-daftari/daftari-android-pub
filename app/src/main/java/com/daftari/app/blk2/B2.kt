@@ -440,8 +440,20 @@ object B2 {
     // السيرة» ١٫٢٩ — `TITLE` (#F8F1E0 كريمي) على زر شفاف جوّه كارت كريمي. الزر شغّال
     // (`onClick` بيفتح `K20Seerah`)، فالمشكلة لونه مش حالته. الزر الثانوي على سطح فاتح
     // بياخد حبر غامق؛ الافتراضي `TITLE` بيفضل للأسطح الغامقة.
+    /**
+     * ٢٦ ديسمبر ٢٠٢٦ — **حبر الزرار بيتحدد من السطح، مش من اسم الزرار.**
+     *
+     * العيب المقاس: الزرار الثانوي (خلفية شفافة + حدّ ذهبي) كان بياخد `TITLE` = `#F8F1E0`
+     * على كارت فاتح `#ECE5D3` = **١٫١٢:١** — يعني نص بنفس لون الأرضية، الزرار بيبان فاضي.
+     * وُجد على ١٠ شاشات على الأقل (DhikrTibb · PrayFidya · PraySchedule · DhikrQrPlaces ·
+     * PrayWater · PrayRakatSmart · PrayEclipse · PrayHabits · PrayNfcTag · PrayDeafAccess)،
+     * ونفس الزرار على `PraySeerah` كان نصه `#1B2430` بـ١٢٫٤٦:١ — يعني النموذج الصح موجود
+     * في نفس الودجت. فالإصلاح هنا مرة واحدة: الزرار الأساسي (كحلي) ياخد `TITLE`،
+     * والثانوي ياخد حبر سطحه (`inkOn`)، واللي بيمرّر `ink` صراحةً ما بيتغيّرش.
+     */
     fun button(ctx: Context, text: String, primary: Boolean = true,
-               ink: Int = TITLE, onClick: (() -> Unit)? = null): TextView =
+               ink: Int = if (primary) TITLE else inkOn(SURFACE, INK, TITLE),
+               onClick: (() -> Unit)? = null): TextView =
         t(ctx, text, 12.5f, ink, bold = true, center = true).apply {
             background = if (primary) round(ctx, NAVY, 15, 1, GOLD)
             else round(ctx, Color.TRANSPARENT, 15, 1, GOLD)

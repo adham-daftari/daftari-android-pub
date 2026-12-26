@@ -62,7 +62,9 @@ class CourseFragment : Fragment() {
         for ((idx, l) in lessons.withIndex()) {
             if (idx % per == 0) {
                 val lv = (idx / per).coerceAtMost(2)
-                root.addView(txt(levels[lv] + " (" + U.digits("${idx + 1}") + "–" + U.digits("${Math.min(idx + per, lessons.size)}") + ")", 17f, R.color.gold, true))
+                // ٢٦ ديسمبر ٢٠٢٦ — كان ذهبي على ورق (٢٫١٥:١). عنوان مستوى = نص، مش زخرفة:
+                // ياخد حبر العنوان. الذهبي يفضل في الحدود والنجمة بس.
+                root.addView(txt(levels[lv] + " (" + U.digits("${idx + 1}") + "–" + U.digits("${Math.min(idx + per, lessons.size)}") + ")", 17f, R.color.heading, true))
             }
             val c = card(); c.addView(txt("${idx + 1}. ${l.title}", 16f, R.color.heading, true))
             c.addView(btn("فتح الدرس") { lesson(l) }); root.addView(c)
