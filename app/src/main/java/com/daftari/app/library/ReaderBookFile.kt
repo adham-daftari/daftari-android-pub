@@ -332,7 +332,7 @@ data class ReaderRecord(
                 cite = listOf(vol, pg).filter { it.isNotEmpty() }.joinToString(" / ")
             }
             ReaderRecord(
-                text = cleanText(o.optString("text")),
+                text = ReaderBookFile.cleanText(o.optString("text")),
                 sharh = o.optString("sharh").trim(),
                 chapter = ReaderBookFile.chapterText(o.opt("chapter")),
                 cite = cite

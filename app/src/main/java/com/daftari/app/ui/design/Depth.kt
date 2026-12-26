@@ -391,6 +391,12 @@ object Depth {
         if (!enabled) return
         pageLight(v, warm)
         try {
+            // ٢٦ ديسمبر ٢٠٢٦ — **الإطار ما يقطعش محتوى.** الـforeground بيترسم بعد الأولاد،
+            // وأي ولد بيعدّي حدود الحاوية (ظل كارت/سطر بيتمرر) بيترسم تحته، فالخط الدّهبي
+            // بيطلع قاطع الكارت. القرار: القصّ على الحاوية — مفيش ولد بيطلع برّه الإطار،
+            // والتمرير بيفضل شغّال جوّاه (`clipToPadding=false`).
+            v.clipChildren = true
+            v.clipToPadding = false
             v.foreground = EngravedFrameDrawable(v.context, onLight)
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
     }

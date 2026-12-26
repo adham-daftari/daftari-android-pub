@@ -49,10 +49,17 @@ object Ui {
         // عليها بيروح في الورق، فالخط بيتحول لـ`gold_dim` الغامق.
         Depth.attachFrame(sv, onLight = true)
         // الحاوية نفسها بتقف فوق شريط التابات — فالإطار المحفور بيقف معاها.
+        // ٢٦ ديسمبر ٢٠٢٦ — **`bottomMargin = navBarPx` اتشال.** الحاوية (`R.id.container`)
+        // في `activity_main.xml` بتنتهي عند شريط التابات، والشريط بينتهي عند آخر الشاشة،
+        // فشريط تنقّل النظام **مش تحت المحتوى أصلًا**. طرحه تاني كان بيقصّر الـScrollView
+        // بلا داعي: على الإيموليتور (تنقّل بالإيماءات) `navBarPx = 0` والعيب مش باين،
+        // وعلى تليفون بأزرار `navBarPx > 0` فالـScrollView بيخلص فوق شريط التابات بشريط
+        // فاضي، والإطار بيترسم على حدّه — **خط ذهبي بيقطع آخر كارت** (لقطة المستخدم:
+        // الإطار بيقفل عند y=1743 والمحتوى بيكمّل لـ2079).
         sv.layoutParams = android.widget.FrameLayout.LayoutParams(
             android.view.ViewGroup.LayoutParams.MATCH_PARENT,
             android.view.ViewGroup.LayoutParams.MATCH_PARENT
-        ).apply { bottomMargin = navBarPx(ctx) }
+        )
         return sv to col
     }
     /**
