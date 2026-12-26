@@ -42,6 +42,13 @@ object Placement {
                 val o = arr.getJSONObject(i)
                 val id = o.getString("id")
                 if (id == "AdhkarSectionFragment") continue // قسم قديم محجوب في هذه النسخة
+                // ٢٦ ديسمبر ٢٠٢٦ — **`hidden` = الشاشة موجودة ومش معروضة.** سبع شاشات
+                // محتواها مواصفة بناء (معمار كود · خطوات بناء · معرض مكوّنات) اتشالت من
+                // الشبكة بقرار صاحب التطبيق. شيلناها من الملف خالص كان بيكسر حارس
+                // `verifyRoutesPlacement` (مسار في الكود ومش في الشبكة = دين جديد)،
+                // فالعلم هنا بيقول «موجودة بقصد ومخفية بقصد» — والحارس بيفشل لو حد
+                // شال العلم ده من غير ما يشيل الشاشة.
+                if (o.optBoolean("hidden", false)) continue
                 out.add(Item(id, o.getString("door"), o.optInt("order", 900),
                     o.optString("level", "advanced"), o.optBoolean("shortcut", false)))
             }

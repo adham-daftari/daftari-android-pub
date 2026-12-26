@@ -43,7 +43,10 @@ def reachable(placement_path):
         d = json.load(open(placement_path, encoding='utf-8'))
     except Exception:
         return None
-    return {s.get('id') for s in (d.get('screens') or []) if s.get('id')}
+    # ٢٦ ديسمبر ٢٠٢٦ — `hidden: true` = موجودة في الملف ومش معروضة في الشبكة
+    # (`Doors.kt` بيتخطاها). الحارس بيفحص اللي المستخدم بيشوفه فعلًا.
+    return {s.get('id') for s in (d.get('screens') or [])
+            if s.get('id') and not s.get('hidden')}
 
 
 def check(xml_dir, placement_path):
