@@ -297,9 +297,12 @@ class BookReaderFragment : Fragment() {
                 shownChapter = chapterName
                 col.addView(chapterHead(chapterName))
             }
-            if (rec.text.isNotEmpty()) col.addView(bodyView(rec.text))
-            if (rec.sharh.isNotEmpty()) col.addView(sharhView(rec.sharh, rec.text.isNotEmpty()))
-            if (rec.cite.isNotEmpty()) col.addView(citeLine(rec.cite))
+            // ٢٦ ديسمبر ٢٠٢٦ — التصميم المعتمد: كارت للمتن (بادج + مصدر + درجة) وكارت
+            // للشرح، بدل نص متصل وسطر مرجع منفصل. المرجع (`page_label`) بقى جوّه رأس
+            // كارت المتن بدل ما يتكرر كسطر لوحده.
+            if (rec.text.isNotEmpty()) col.addView(matnCard(rec.text, rec.cite))
+            else if (rec.cite.isNotEmpty()) col.addView(citeLine(rec.cite))
+            if (rec.sharh.isNotEmpty()) col.addView(sharhView(rec.sharh, false))
         }
         if (recs.isEmpty()) {
             col.addView(TextView(ctx).apply {
@@ -372,6 +375,60 @@ class BookReaderFragment : Fragment() {
         }
     }
 
+    /** بادج صغير بحواف مدوّرة — «المتن» و«الشرح» في التصميم المعتمد. */
+    private fun pill(label: String, bg: Int, fg: Int): TextView = TextView(requireContext()).apply {
+        text = label
+        textSize = 11f
+        setTextColor(fg)
+        gravity = Gravity.CENTER
+        setPadding(dp(10), dp(3), dp(10), dp(3))
+        layoutDirection = View.LAYOUT_DIRECTION_RTL
+        background = GradientDrawable().apply {
+            cornerRadius = dp(12).toFloat()
+            setColor(bg)
+        }
+    }
+
+    /**
+     * ٢٦ ديسمبر ٢٠٢٦ — **كارت المتن** بالتصميم المعتمد: بادج أخضر «المتن» على اليمين،
+     * والمصدر («بلوغ المرام · حديث ٢٩» = `page_label`) على الشمال، والنص في الوسط.
+     * المحتوى نفسه ما اتغيّرش — نفس [TextKinds] اللي بتلوّن الآية واسم النبي ﷺ.
+     */
+    private fun matnCard(t: String, cite: String): View {
+        val ctx = requireContext()
+        val card = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            background = GradientDrawable().apply {
+                cornerRadius = dp(14).toFloat()
+                setColor(resources.getColor(R.color.cream, null))
+                setStroke(dp(1), resources.getColor(R.color.gold, null))
+            }
+            setPadding(dp(12), dp(10), dp(12), dp(10))
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) }
+        }
+        val head = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        head.addView(pill("المتن", resources.getColor(R.color.heading, null),
+            resources.getColor(R.color.on_navy, null)))
+        if (cite.isNotEmpty()) {
+            head.addView(TextView(ctx).apply {
+                text = U.latin(cite)
+                textSize = 10f
+                gravity = Gravity.START
+                setTextColor(resources.getColor(R.color.muted, null))
+                setPadding(dp(8), 0, 0, 0)
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+            }, LinearLayout.LayoutParams(0, -2, 1f))
+        }
+        card.addView(head)
+        card.addView(bodyView(t))
+        return card
+    }
+
     /** متن السجل: النوع (آية/حديث/متن) بيحدد اللون، والنص بيتلوّن من [TextKinds]. */
     private fun bodyView(t: String): View {
         val ctx = requireContext()
@@ -419,18 +476,22 @@ class BookReaderFragment : Fragment() {
         val ctx = requireContext()
         return LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
+            // ٢٦ ديسمبر ٢٠٢٦ — كارت مستقل بحدّ ذهبي زي التصميم المعتمد.
+            background = GradientDrawable().apply {
+                cornerRadius = dp(14).toFloat()
+                setColor(resources.getColor(R.color.cream, null))
+                setStroke(dp(1), resources.getColor(R.color.gold, null))
+            }
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) }
             // ٢٦ ديسمبر ٢٠٢٦ — الحشو الأفقي كان `dp(10)` هنا وفي `citeLine`، والمتن `0`.
             // القياس على لقطة المستخدم: حقّة المتن اليمين x=1004 وحقّة سطر المرجع x=974 —
             // فرق ٣٠px = ١٠dp بالظبط. فالسطور كانت بتبدأ من نقاط مختلفة. الكارت هو اللي
             // بيحشو ١٤dp (`:112`)، والباقي صفر عشان كل السطور تقف على عرض واحد.
             setPadding(0, 0, 0, dp(12))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            if (withLabel) addView(TextView(ctx).apply {
-                text = "الشرح"
-                textSize = 11f
-                setTextColor(resources.getColor(R.color.gold_ink, null))
-                layoutDirection = View.LAYOUT_DIRECTION_RTL
-            })
+            // ٢٦ ديسمبر ٢٠٢٦ — «الشرح» بقى بادج على كارت مستقل زي التصميم، مش سطر نص.
+            addView(pill("الشرح", resources.getColor(R.color.gold_ink, null),
+                resources.getColor(R.color.navy, null)))
             addView(TextView(ctx).apply {
                 text = U.latin(t)
                 textSize = fontSp() - 2f
@@ -454,40 +515,65 @@ class BookReaderFragment : Fragment() {
         textDirection = View.TEXT_DIRECTION_RTL
     }
 
+    /**
+     * ٢٦ ديسمبر ٢٠٢٦ — **لوحة أسفل الصفحة بالتصميم المعتمد:** صف «الطبقات» (المتن ·
+     * الشرح · الآية بخط أميري) وصف «التجويد» بنقط ملوّنة.
+     *
+     * **العدد ٧ مش ٤، والسبب مقاس:** `TajweedStore.RULES` فيه ١٧ قاعدة بتتوزع على
+     * ٧ عائلات لونية فعليًا في الكود (مد · غنة · إخفاء · لا ينطق · قلقة · إدغام ·
+     * إقلاب). التصميم بيرسم ٤. لو عرضت ٤ بس، ٣ عائلات بتلوّن النص من غير مفتاح =
+     * مفتاح ناقص بيكدب. فالسبعة معروضة، والدمج لـ٤ قرار صاحب التطبيق.
+     */
     private fun colorKey(): View {
         val ctx = requireContext()
-        val row = LinearLayout(ctx).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(14), dp(4), dp(14), dp(2))
+        val box = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(14), dp(6), dp(14), dp(6))
         }
-        val items = arrayOf(
-            "آية" to R.color.reader_ayah,
-            "حديث" to R.color.reader_hadith,
-            "اسم النبي ﷺ" to R.color.reader_prophet,
-            "متن" to R.color.on_navy)
-        for ((label, colorRes) in items) {
-            val chipRow = LinearLayout(ctx).apply {
+        fun dotRow(label: String, items: List<Pair<String, Int>>) {
+            val row = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(0, 0, dp(12), 0)
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
+                setPadding(0, dp(3), 0, dp(3))
             }
-            chipRow.addView(View(ctx).apply {
-                setBackgroundColor(resources.getColor(colorRes, null))
-                layoutParams = LinearLayout.LayoutParams(dp(8), dp(8))
-            })
-            chipRow.addView(TextView(ctx).apply {
+            row.addView(TextView(ctx).apply {
                 text = label
                 textSize = 10f
                 setTextColor(resources.getColor(R.color.on_navy_soft, null))
-                setPadding(dp(4), 0, 0, 0)
+                setPadding(0, 0, dp(10), 0)
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
             })
-            row.addView(chipRow)
+            for ((name, color) in items) {
+                row.addView(View(ctx).apply {
+                    setBackgroundColor(color)
+                    layoutParams = LinearLayout.LayoutParams(dp(7), dp(7))
+                })
+                row.addView(TextView(ctx).apply {
+                    text = name
+                    textSize = 10f
+                    setTextColor(resources.getColor(R.color.on_navy_soft, null))
+                    setPadding(dp(4), 0, dp(10), 0)
+                    layoutDirection = View.LAYOUT_DIRECTION_RTL
+                })
+            }
+            box.addView(row)
         }
-        return row
+        val A = com.daftari.app.ui.design.AppColors
+        dotRow("الطبقات", listOf(
+            "المتن" to resources.getColor(R.color.heading, null),
+            "الشرح" to resources.getColor(R.color.gold_ink, null),
+            "الآية بخط أميري" to resources.getColor(R.color.reader_ayah, null)))
+        dotRow("التجويد", listOf(
+            "مد" to A.c_tj_madd,
+            "غنة" to A.c_tj_ghunnah,
+            "إخفاء" to A.c_tj_ikhafa,
+            "لا ينطق" to A.c_tj_silent,
+            "قلقة" to A.c_tj_qalaqah,
+            "إدغام" to A.c_tj_idgham,
+            "إقلاب" to A.c_tj_iqlab))
+        return box
     }
 
     // ------------------------------------------------------------------ التنقّل
@@ -531,7 +617,7 @@ class BookReaderFragment : Fragment() {
     private fun updateCounter() {
         val L = "\u2066"
         val R = "\u2069"
-        counter?.text = L + U.digits((page + 1).toString()) + " / " + U.digits(pages.toString()) + R
+        counter?.text = L + "الصفحة " + U.digits((page + 1).toString()) + " من " + U.digits(pages.toString()) + R
     }
 
     // ------------------------------------------------------------------ حجم الخط
