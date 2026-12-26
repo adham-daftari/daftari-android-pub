@@ -112,7 +112,8 @@ class Itm145 : Fragment() {
 
         val q = S.section(c, col, "الأسئلة", "مرفوضة بتظهر بسببها", "▤")
         val all = SysBQBank.all(c)
-        if (all.isEmpty()) S.empty(c, q, "مفيش أسئلة في البنك", "أضف عنصر في items — والقواعد في quiz/README.md")
+        if (all.isEmpty()) // ٢٦ ديسمبر ٢٠٢٦ — مسار ملف داخلي كان بيظهر للمستخدم في الحالة الفاضية.
+        S.empty(c, q, "مفيش أسئلة في البنك", "أضف أول سؤال من الزر تحت")
         for (x in all.take(40)) {
             val card = B4.card(c, q, false)
             val head = B4.hrow(c)

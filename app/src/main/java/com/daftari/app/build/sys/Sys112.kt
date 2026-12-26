@@ -30,7 +30,8 @@ class Sys112 : Fragment() {
         Triple("نصوص ويكي مصدر", "ar.wikisource.org", false),
         Triple("أدعية", "opendua.org", false),
         Triple("كتب", "shamela.ws", false),
-        Triple("ملفات", "files.instinct.com", false),
+        // ٢٦ ديسمبر ٢٠٢٦ — مضيف داخلي بتاعنا، مش مصدر محتوى للمستخدم. اتشال من القايمة.
+        Triple("ملفات", "مخزن داخلي", false),
         Triple("نماذج", "huggingface.co", false)
     )
 

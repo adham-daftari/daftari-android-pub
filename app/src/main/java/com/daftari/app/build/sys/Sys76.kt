@@ -38,7 +38,8 @@ object SysBOffline {
         "نصوص من ويكي مصدر" to "ar.wikisource.org",
         "أدعية" to "opendua.org",
         "كتب" to "shamela.ws",
-        "ملفات" to "files.instinct.com",
+        // ٢٦ ديسمبر ٢٠٢٦ — مضيف داخلي، مش مصدر محتوى للمستخدم.
+        "ملفات" to "مخزن داخلي",
         "نماذج" to "huggingface.co",
         "خرائط" to "openstreetmap.org"
     )

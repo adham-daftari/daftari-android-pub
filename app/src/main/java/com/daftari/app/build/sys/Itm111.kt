@@ -67,10 +67,11 @@ class Itm111 : Fragment() {
         val s = S.section(c, col, "خطوات البناء", "من build.md — مش إرشادات عامة", "▤")
         val steps = SysBDocs.steps(build)
         if (steps.isEmpty()) {
-            S.empty(c, s, "assets/docs/build.md مش موجود في الشجرة دي.")
+            S.empty(c, s, "خطوات البناء مش متاحة في النسخة دي.")
         } else {
             steps.forEachIndexed { i, t -> SB.kv(c, s, SB.n(c, (i + 1).toLong()), t) }
-            S.note(c, s, "النص الكامل جوّه التطبيق في assets/docs/build.md — الشاشة دي بتعرض العناوين، والملف فيه الأوامر والأرقام.")
+            // ٢٦ ديسمبر ٢٠٢٦ — مسار ملف داخلي كان بيظهر للمستخدم. اتشال: بنقول اللي الشاشة بتعمله بس.
+            S.note(c, s, "الشاشة دي بتعرض عناوين الخطوات. الأوامر التفصيلية مش جزء من النسخة اللي بتتسطّب.")
         }
 
         val q = S.section(c, col, "قايمة المحتوى", "كل ملف ومكانه", "▦")
