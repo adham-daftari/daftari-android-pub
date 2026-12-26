@@ -25,9 +25,13 @@
             android:paddingBottom="14dp">
 
             <!-- شريط الأدوات العلوي: الترس و⋮ — ٤٨dp هدف لمس، محفورين بلون الكريم على السما -->
+            <!-- ٢٦ ديسمبر ٢٠٢٦ — شريط الأدوات بقى **فوق شمال** زي المرجع. التطبيق RTL،
+                 فالطفل الأول كان بيقع يمين؛ `layoutDirection=ltr` على الشريط لوحده بيحط
+                 الترس في أول الشمال، وباقي الشاشة تفضل RTL. -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
+                android:layoutDirection="ltr"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingStart="14dp"

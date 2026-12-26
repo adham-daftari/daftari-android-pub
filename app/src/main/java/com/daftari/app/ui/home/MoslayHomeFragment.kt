@@ -70,7 +70,9 @@ class MoslayHomeFragment : HomeFragment() {
         return try {
             val root = inflater.inflate(R.layout.home_moslay, container, false)
             bind(root)
-            welcomeIfFirstRun(root)
+            // ٢٦ ديسمبر ٢٠٢٦ — **كارت «أهلًا بك في دفتري» اتشال من الرئيسية.**
+            // المرجع مفيهوش، وكان واخد نص الشاشة فوق المحتوى. الترحيب مكانه شاشة أول
+            // تشغيل (`TourFragment` بخطواتها التلاتة)، فالميزة موجودة ومش مقطوعة.
             root
         } catch (e: Throwable) {
             CrashGuard.log(e)
@@ -81,38 +83,9 @@ class MoslayHomeFragment : HomeFragment() {
         }
     }
 
-    /**
-     * ترحيب أول مرة (بند ٣٧٧): الرئيسية القديمة كانت بتعرضه في HomeFragment.draw،
-     * ولما بقت الرئيسية MoslayHomeFragment (بتحمّل home_moslay لوحدها) الترحيب بقى
-     * مش بيتعرض أبدًا — يعني ميزة اتسلّمت واختفت. هنا بنعرضه فوق عمود المحتوى،
-     * ونسجّله «اتشاف» بمجرد ظهوره زي الأصل، فمايرجعش تاني حتى لو المستخدم مدوسش «ابدأ».
-     */
-    private fun welcomeIfFirstRun(root: View) {
-        val ctx = context ?: return
-        val prefs = Prefs(ctx)
-        if (prefs.welcomed) return
-        try { prefs.welcomed = true } catch (e: Throwable) { CrashGuard.log(e) }
-        val col = root.findViewById<android.widget.LinearLayout>(R.id.mh_body) ?: return
-        val card = com.daftari.app.ui.design.Ui.card(ctx)
-        // ١٥ ديسمبر ٢٠٢٦: الاسم من الملف الشخصي لو موجود — وإلا الترحيب الافتراضي
-        val userName = try { Prefs(ctx).userName.trim() } catch (e: Throwable) { "" }
-        card.addView(com.daftari.app.ui.design.Ui.heading(ctx, if (userName.isBlank()) "أهلًا بك في دفتري" else "أهلًا بك يا " + userName))
-        card.addView(com.daftari.app.ui.design.Ui.body(ctx,
-            "دفترك اليومي ورفيقك: مواقيت الصلاة والأذان، القرآن، الأذكار، والأدوات — كلها على جهازك من غير إنترنت ولا إعلانات ولا تتبع.", 13f))
-        val start = android.widget.TextView(ctx).apply {
-            text = "ابدأ"
-            textSize = 14f
-            isClickable = true
-            setPadding(0, com.daftari.app.tools.T.dp(ctx, 10), 0, com.daftari.app.tools.T.dp(ctx, 4))
-            setTextColor(ctx.resources.getColor(R.color.accent_text, null))
-            setOnClickListener { col.removeView(card) }
-        }
-        card.addView(start)
-        // **مش ٠.** الـ`col` ده `mh_body`، وفوقه الـheader (اسم التطبيق والترس و⋮) — فالكارت
-        // في ٠ كان بيقعد **فوق** شريط الأدوات. عيب أول تشغيل، يعني اللي بيشوفه المستخدم الجديد
-        // أول مرة. ١ = أول حاجة تحت الهيدر.
-        col.addView(card, 1)
-    }
+    // ٢٦ ديسمبر ٢٠٢٦ — `welcomeIfFirstRun` اتشال من هنا. كارت «أهلًا بك في دفتري» مكانه
+    // شاشة أول تشغيل (`TourFragment`: تلات خطوات + «أين ذهب...؟»)، ومش الرئيسية. المرجع
+    // مفيهوش الكارت، وكان واخد نص الشاشة فوق المحتوى وبيدفع المواقيت تحت الطية.
 
     override fun onDestroyView() {
         tick?.let { handler.removeCallbacks(it) }
@@ -195,13 +168,10 @@ class MoslayHomeFragment : HomeFragment() {
             if (t == null) { nextNameView?.text = "—"; nextInView?.text = ""; return }
             nextNameView?.text = t.first
             val left = t.second.time - now
-            nextInView?.text = if (left <= 0) "الآن" else {
-                var h = left / 3_600_000L
-                var m = (left % 3_600_000L) / 60_000L
-                if (m == 60L) { h += 1; m = 0 }
-                "بعد " + U.digits(h.toString()) + " س " +
-                    U.digits(m.toString()) + " د"
-            }
+            val remain = remainText(left)
+            nextInView?.text = remain
+            // القرص الذهبي في قلب الدايرة — نفس أرقام الكارت، مصدر واحد.
+            doorDial?.setCenter(t.first, hhmm(t.second, prefs), remain)
             if (plate != null && now - lastPlate > 30_000L) {
                 lastPlate = now
                 plate.setData(plateTimes(prefs, today), hourNow(prefs))
@@ -249,7 +219,14 @@ class MoslayHomeFragment : HomeFragment() {
             // دايرة أبواب (`DoorDialView`)، والوحدات بتتوصل من الفهرس والشريط.
             // الكود فضل هنا (buildGrid) عشان الاختبارات والرجوع، بس مش بيترسم.
             // buildGrid(grid)
-            try { installDoorDial(root) } catch (e: Throwable) { CrashGuard.log(e) }
+            try {
+                installDoorDial(root)
+                // القرص بيتعبّى هنا كمان: اللقطة بتوقف النبضة (`ShotMode`)، فلو استنى
+                // `tick` القرص هيطلع فاضي في الصورة — والقرص هو اللي بيتم الحكم عليه.
+                next?.let { n ->
+                    doorDial?.setCenter(n.first, hhmm(n.second, prefs), remainText(n.second.time - System.currentTimeMillis()))
+                }
+            } catch (e: Throwable) { CrashGuard.log(e) }
             // الأقسام اللي كانت في الرئيسية القديمة ورجعت ٢٠٢٦-١٢-١٢ (docs/vanished-features.md §٦)
             try { restoreLegacySections(root, grid, prefs, today, error != null) } catch (e: Throwable) { CrashGuard.log(e) }
             // شيب الموسم (بند ٣٧٨): زي المصلي — يبان بس في رمضان والحج، وبلا أي أرقام.
@@ -660,7 +637,15 @@ class MoslayHomeFragment : HomeFragment() {
             }
         }
         box.addView(dial)
-        body.addView(box, 0)
+        // ٢٦ ديسمبر ٢٠٢٦ — **مكان الدايرة: مكان القرص الفلكي بالظبط، مش فوق كل حاجة.**
+        // كانت بتتحط في ٠، فكانت بتدفع شريط الأدوات (الترس و⋮) والعنوان والتاريخ تحت
+        // الدايرة — فيبانوا في نص الشاشة. المرجع: العنوان والتاريخ فوق، وبعدهم الدايرة.
+        val plateIdx = body.indexOfChild(root.findViewById<View>(R.id.mh_plate))
+        body.addView(box, if (plateIdx >= 0) plateIdx else 0)
+        // القرص الفلكي بيتحفظ في الشجرة (الكود لسه بيغذّيه) لكن مخفي: الدايرة بقت هي الهيرو،
+        // والاتنين مع بعض = دايرتين كبار فوق بعض.
+        root.findViewById<View>(R.id.mh_plate)?.visibility = View.GONE
+        doorDial = dial
     }
 
     private fun buildGrid(grid: LinearLayout, placeholders: Boolean = false) {
@@ -866,6 +851,9 @@ class MoslayHomeFragment : HomeFragment() {
     private var paletteSlot: HomePalette.Slot? = null
     private var dayTimes: Map<String, Date> = emptyMap()
     private var prayerCard: PrayerCard.Holder? = null
+
+    /** الدايرة اللي في الرئيسية — بنحدّث قرصها في القلب مع كل نبضة. */
+    private var doorDial: DoorDialView? = null
     private val tileLabels = ArrayList<TextView>()
     private var inkColor: Int? = null
     private var adhanPhase: HomeAdhan.Phase = HomeAdhan.Phase.NONE
@@ -1261,6 +1249,15 @@ class MoslayHomeFragment : HomeFragment() {
 
     private fun open(f: Fragment) {
         try { (activity as? MainActivity)?.openUnit(f) } catch (e: Throwable) { CrashGuard.log(e) }
+    }
+
+    /** «باقي الصلاة» — نص واحد للكارت وللقرص، عشان ما يختلفوش. */
+    private fun remainText(left: Long): String {
+        if (left <= 0) return "الآن"
+        var h = left / 3_600_000L
+        var m = (left % 3_600_000L) / 60_000L
+        if (m == 60L) { h += 1; m = 0 }
+        return "بعد " + U.digits(h.toString()) + " س " + U.digits(m.toString()) + " د"
     }
 
     private fun hhmm(d: Date, prefs: Prefs): String {

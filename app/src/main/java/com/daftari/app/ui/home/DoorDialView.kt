@@ -106,6 +106,45 @@ class DoorDialView @JvmOverloads constructor(
     /** زاوية الدوران الحالية بالدرجات. */
     private var rotationDeg = 0f
 
+    // ——— القرص الذهبي في القلب (٢٦ ديسمبر ٢٠٢٦) ———
+    // المرجع بيحط «الصلاة القادمة» جوه قرص في نص الدايرة، والقرص **ثابت** والدواير هي
+    // اللي بتلف حواليه. البيانات بتيجي من MoslayHomeFragment.setCenter().
+    private var centerName: String = ""
+    private var centerTime: String = ""
+    private var centerRemain: String = ""
+
+    /** نص القرص. الفاضي بيترسم مكانه شرطة، مش سكوت. */
+    fun setCenter(name: String, time: String, remain: String) {
+        if (name == centerName && time == centerTime && remain == centerRemain) return
+        centerName = name; centerTime = time; centerRemain = remain
+        invalidate()
+    }
+
+    private val discBody = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val discRim = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE; strokeWidth = dp(1.6f); color = 0x88F2D98A.toInt()
+    }
+    private val discCap = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.CENTER
+        typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.NORMAL)
+        color = 0xCC6B5222.toInt()
+    }
+    private val discName = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.CENTER
+        typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
+        color = 0xFF3A2E08.toInt()
+    }
+    private val discTime = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.CENTER
+        typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
+        color = 0xFF2B2306.toInt()
+    }
+    private val discRemain = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.CENTER
+        typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.NORMAL)
+        color = 0xCC4A3D10.toInt()
+    }
+
     private val arc = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE; strokeWidth = dp(2f); color = 0x66C9A227
     }
@@ -133,12 +172,15 @@ class DoorDialView @JvmOverloads constructor(
         if (w <= 0f || h <= 0f) return
         val cx = w / 2f; val cy = h / 2f
         val outer = min(w, h) / 2f - dp(10f)
-        val dialR = outer * 0.86f
+        // ٢٦ ديسمبر ٢٠٢٦ — القطر نزل من ٠٫٨٦ لـ٠٫٧٥: الاسم بقى ١١sp (الحد المقبول للقراية)،
+        // والحجيرة اللي تحت العقدة بقت أعرض وأطول، فالمساحة الرأسية للهوامش لازم تكفيها.
+        val dialR = outer * 0.75f
         val nodeR = dp(15f)
 
         drawMihrab(canvas, cx, cy, outer)
         canvas.drawCircle(cx, cy, dialR, thinRing)
         drawDots(canvas, cx, cy, dialR - dp(4f))
+        drawCenterDisc(canvas, cx, cy, dialR * 0.56f)
 
         val n = nodes.size
         if (n == 0) return
@@ -150,8 +192,35 @@ class DoorDialView @JvmOverloads constructor(
             val rel = normalize(rotationDeg + i * slotAngle)
             val top = min(rel, 360f - rel) / (slotAngle / 2f)      // ٠ = فوق بالظبط
             val focus = (1f - top).coerceIn(0f, 1f)
-            drawNode(canvas, x, y, nodeR, focus, nodes[i].label)
+            drawNode(canvas, x, y, nodeR, focus, nodes[i].label, i)
         }
+    }
+
+    /**
+     * القرص الذهبي في القلب: «الصلاة القادمة» + اسمها + وقتها + الباقي عليها.
+     * **ثابت** — مش بيلف مع الدواير، زي المرجع.
+     */
+    private fun drawCenterDisc(c: Canvas, cx: Float, cy: Float, r: Float) {
+        discBody.shader = android.graphics.RadialGradient(
+            cx, cy - r * 0.35f, r * 1.25f,
+            intArrayOf(0xFFFFF3C4.toInt(), 0xFFF2D98A.toInt(), 0xFFD9B34A.toInt(), 0xFFB08D24.toInt()),
+            floatArrayOf(0f, 0.42f, 0.78f, 1f), Shader.TileMode.CLAMP
+        )
+        discBody.setShadowLayer(dp(7f), 0f, dp(3f), 0x99000000.toInt())
+        c.drawCircle(cx, cy, r, discBody)
+        discBody.clearShadowLayer()
+        discBody.shader = null
+        c.drawCircle(cx, cy, r, discRim)
+
+        discCap.textSize = dp(10f)
+        c.drawText("الصلاة القادمة", cx, cy - r * 0.42f, discCap)
+        discName.textSize = dp(19f)
+        val nm = centerName.ifBlank { "—" }
+        c.drawText(nm, cx, cy + r * 0.06f, discName)
+        discTime.textSize = dp(15f)
+        c.drawText(centerTime.ifBlank { "--:--" }, cx, cy + r * 0.40f, discTime)
+        discRemain.textSize = dp(11f)
+        c.drawText(centerRemain.ifBlank { " " }, cx, cy + r * 0.68f, discRemain)
     }
 
     private fun normalize(d: Float): Float {
@@ -183,7 +252,7 @@ class DoorDialView @JvmOverloads constructor(
         }
     }
 
-    private fun drawNode(c: Canvas, x: Float, y: Float, r: Float, focus: Float, label: String) {
+    private fun drawNode(c: Canvas, x: Float, y: Float, r: Float, focus: Float, label: String, index: Int) {
         val rr = r * (1f + 0.28f * focus)
         // ٢٦ ديسمبر ٢٠٢٦ — **الدايرة بقت أيقونة حجرية** من `GoldGlyphDrawable` (تدرّج ذهبي،
         // حافة لامعة فوق، ظل داخلي تحت، رمز محفور). مفيش أيقونات خط رفيعة هنا.
@@ -194,16 +263,21 @@ class DoorDialView @JvmOverloads constructor(
         g.draw(c)
 
         // الاسم في حجيرة تحت الدايرة — بيبان أوضح للباب اللي فوق.
-        labelPaint.textSize = dp(9.5f) * (1f + 0.12f * focus)
+        // ٢٦ ديسمبر ٢٠٢٦ — **الخط بقى ١١sp** (المرجع ≈٧٫٦sp، وده صغير للقراية على تليفون حقيقي).
+        // على ١١sp عرض الحجيرة بيكبر، والعقد المتجاورة بتبقى حجيراتها على نفس السطر فبتلم.
+        // الحل: **نص قطرين** — الحجيرة الفردية بتنزل ٢٠dp زيادة، فمستوى كل اتنين متجاورين
+        // مختلف ومفيش تلاصق أفقي.
+        labelPaint.textSize = dp(11f) * (1f + 0.12f * focus)
         labelPaint.color = if (focus > 0.5f) 0xFFFBF6EA.toInt() else 0xCCBFB69C.toInt()
         val tw = labelPaint.measureText(label)
-        val padX = dp(6f); val pillH = dp(15f)
-        val pr = RectF(x - tw / 2f - padX, y + rr + dp(2f), x + tw / 2f + padX, y + rr + dp(2f) + pillH)
+        val padX = dp(6f); val pillH = dp(17.5f)
+        val drop = if (index % 2 == 0) dp(2f) else dp(22f)
+        val pr = RectF(x - tw / 2f - padX, y + rr + drop, x + tw / 2f + padX, y + rr + drop + pillH)
         pill.color = if (focus > 0.5f) 0xCC0A1224.toInt() else 0x990A1224.toInt()
         c.drawRoundRect(pr, pillH / 2f, pillH / 2f, pill)
         pillStroke.color = if (focus > 0.5f) 0xCCF2D98A.toInt() else 0x55C9A227
         c.drawRoundRect(pr, pillH / 2f, pillH / 2f, pillStroke)
-        c.drawText(label, x, pr.bottom - dp(4.2f), labelPaint)
+        c.drawText(label, x, pr.bottom - dp(4.6f), labelPaint)
     }
 
     // ——— اللف بالصبع + snap ———
