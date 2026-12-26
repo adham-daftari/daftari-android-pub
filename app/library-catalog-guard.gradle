@@ -23,6 +23,26 @@ tasks.register('verifyLibraryCatalogGuard') {
         def res = run([])
         res.text.trim().readLines().each { println "حارس الكتالوج: ${it}" }
         if (res.code != 0) throw new GradleException("حارس الكتالوج: ملف كتاب بلا سجل كتالوج.\n${res.text}")
+
+        // ٢٦ ديسمبر ٢٠٢٦ — **حارس شاشة المكتبة.**
+        // العيب: `LibraryFragment.render()` كان بيرجع بلا ما يرسم أي حاجة لما البحث فاضي،
+        // فالمستخدم شاف هيدر وكارت حقوق وبعده بياض — والكتالوج جوّه الحزمة فيه ٢٥ تصنيفًا.
+        // الحارس بيقيس المصدر اللي الشاشة بتقرا منه فعلًا (`library2/catalog.json`) ويفشل
+        // لو التصنيفات صفر — يعني الشاشة هتفضل فاضية مهما كان الكود.
+        def catFile = file('src/main/assets/library2/catalog.json')
+        if (!catFile.isFile()) {
+            println "LIBRARY_SCREEN_GUARD=UNMEASURED reason=no-catalog-file — الأصول مش في الشجرة، بيتنسخوا في CI."
+            return
+        }
+        def cj = new groovy.json.JsonSlurper().parse(catFile)
+        def cats = cj.categories ?: []
+        def booksObj = cj.books
+        int booksN = (booksObj instanceof Map) ? booksObj.size() : (booksObj instanceof List ? booksObj.size() : 0)
+        println "LIBRARY_SCREEN_GUARD categories=${cats.size()} books=${booksN}"
+        if (cats.isEmpty() || booksN == 0) {
+            throw new GradleException("حارس شاشة المكتبة: الكتالوج فيه ${cats.size()} تصنيفًا و${booksN} كتابًا — الشاشة هتطلع فاضية.")
+        }
+        println "LIBRARY_SCREEN_GUARD=PASS"
     }
 }
 tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'verifyLibraryCatalogGuard' }

@@ -160,8 +160,38 @@ class LibraryFragment : Fragment() {
             return
         }
         // بحث فاضي: إرشاد، مش نتيجة سلبية
+        //
+        // ٢٦ ديسمبر ٢٠٢٦ — **الشاشة كانت بتفضى تمامًا.** `return` من غير ما ترسم حاجة،
+        // فالمستخدم بيشوف العنوان + كارت الحقوق + زرار البحث، وبعدهم بياض لحد آخر الشاشة
+        // (لقطة أندرويد ١١: «مفيش ٢٥ تصنيف ومفيش ٥٢ كتاب»). والتصنيفات موجودة في
+        // `library2/catalog.json` والكتالوج بيقراها — بس الشاشة مكانتش بترسمها.
+        // القاعدة: **الشاشة اللي فاضية بلا رسالة عيب** — والشاشة اللي عندها محتوى
+        // وبتعرض فراغ أسوأ. الحالة الفاضية هنا بقت **فهرس التصنيفات** نفسه.
         if (query.isBlank()) {
             bx.removeAllViews()
+            val cat = LibraryCatalogLoader.load(requireContext())
+            if (cat == null) {
+                bx.addView(txt("فهرس المكتبة مش في النسخة دي.", 13f, R.color.muted))
+                return
+            }
+            bx.addView(txt(cat.headerLine(), 11f, R.color.muted))
+            val byId = cat.books.associateBy { it.id }
+            for (c in cat.categories) {
+                val present = c.bookIds.count { id -> byId[id]?.present == true }
+                val card = com.daftari.app.ui.design.Ui.card(requireContext()).apply {
+                    isClickable = true
+                    contentDescription = c.name
+                    setOnClickListener {
+                        try {
+                            parentFragmentManager.beginTransaction()
+                                .replace(R.id.container, BooksListScreen.make(c.name))
+                                .addToBackStack(null).commitAllowingStateLoss()
+                        } catch (e: Throwable) { CrashGuard.log(e) }
+                    }
+                }
+                card.addView(txt(c.name + "  ·  " + present + " كتاب", 14f, R.color.ink))
+                bx.addView(card)
+            }
             return
         }
         bx.removeAllViews()
