@@ -1,0 +1,20 @@
+12-26 08:20:00.330 13585 13608 E LIBRARY_BOOT: prebuilt_ms=102 books=57 records=138983
+12-26 08:20:14.289 13670 13692 E LIBRARY_BOOT: prebuilt_ms=53 books=57 records=138983
+12-26 08:20:28.193 13755 13777 E LIBRARY_BOOT: prebuilt_ms=160 books=57 records=138983
+12-26 08:20:42.158 13840 13863 E LIBRARY_BOOT: prebuilt_ms=33 books=57 records=138983
+12-26 08:20:56.449 13925 13947 E LIBRARY_BOOT: prebuilt_ms=72 books=57 records=138983
+12-26 08:21:10.611 14010 14032 E LIBRARY_BOOT: prebuilt_ms=110 books=57 records=138983
+12-26 08:21:25.067 14097 14118 E LIBRARY_BOOT: prebuilt_ms=235 books=57 records=138983
+12-26 08:21:39.101 14183 14205 E LIBRARY_BOOT: prebuilt_ms=18 books=57 records=138983
+12-26 08:21:39.396 14183 14183 E BODY_NAMES: count=63 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-26 08:21:39.417 14183 14183 I READER_TITLE: bookId=1681_bukhari title=صحيح البخاري - ط السلطانية total=11147
+12-26 08:21:40.418 14183 14183 I READER_FIRST: bookId=1681_bukhari first_text_ms=1001 drawn=40
+12-26 08:21:40.418 14183 14183 I READER_WINDOW: bookId=1681_bukhari offset=499 window=40 drawn=40 rawNull=0 blank=0 src0=1681_bukhari.001 line0=500 rec0=500
+12-26 08:21:55.245 14288 14310 E LIBRARY_BOOT: prebuilt_ms=103 books=57 records=138983
+12-26 08:21:55.342 14288 14288 E BODY_NAMES: count=63 first=0001_quran-tanzil.001.jsonl,0261_sahih-muslim.001.jsonl,0273_sunan-ibn-maja.001.jsonl
+12-26 08:21:55.395 14288 14288 I READER_TITLE: bookId=1681_bukhari title=صحيح البخاري - ط السلطانية total=11147
+12-26 08:21:56.245 14288 14288 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+12-26 08:22:09.940 14373 14396 E LIBRARY_BOOT: prebuilt_ms=14 books=57 records=138983
+12-26 08:22:24.424 14458 14481 E LIBRARY_BOOT: prebuilt_ms=73 books=57 records=138983
+12-26 08:22:38.994 14549 14572 E LIBRARY_BOOT: prebuilt_ms=24 books=57 records=138983
+12-26 08:22:52.950 14636 14659 E LIBRARY_BOOT: prebuilt_ms=46 books=57 records=138983
