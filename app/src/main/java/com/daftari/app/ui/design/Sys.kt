@@ -245,6 +245,20 @@ object Sys {
         )
     }
 
+    /**
+     * ٢٦ ديسمبر ٢٠٢٦ — **كارت كريمي بصفوف** — الشكل المعتمد في المجموعة (٧٤ شاشة):
+     * كروت كريمي فاتحة على أرضية كحلية، بفواصل ذهبية رفيعة. `darkCardOfRows` فضلت
+     * للشاشات اللي التصميم بتاعها كحلي على كحلي.
+     */
+    fun creamCardOfRows(ctx: Context, rows: List<View>): LinearLayout {
+        val c = card(ctx)
+        rows.forEachIndexed { i, r ->
+            if (i > 0) c.addView(hairline(ctx, goldA(60)))
+            c.addView(r)
+        }
+        return c
+    }
+
     fun darkCardOfRows(ctx: Context, rows: List<View>): LinearLayout {
         val c = darkCard(ctx)
         rows.forEachIndexed { i, r ->
@@ -330,6 +344,11 @@ object Sys {
         sub: String? = null,
         soon: Boolean = false,
         trailing: String? = null,
+        // ٢٦ ديسمبر ٢٦٢٦ — الكارت الكريمي (التصميم المعتمد: كروت كريمي على كحلي).
+        // نفس الصف بألوان نص غامقة؛ الافتراضي (false) بيفضل ألوان الكارت الكحلي.
+        // **قبل `onClick` بالقصد**: `onClick` هو آخر باراميتر عشان يفضل ياخد اللامدا
+        // الأخيرة في كل الاستدعاءات القديمة.
+        onCream: Boolean = false,
         onClick: (() -> Unit)? = null
     ): LinearLayout {
         val row = LinearLayout(ctx).apply {
@@ -351,8 +370,8 @@ object Sys {
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
                 .apply { marginStart = dp(ctx, 11) }
         }
-        box.addView(text(ctx, title, 13.5f, if (soon) 0xFF9AA3B8.toInt() else 0xFFE8E4D8.toInt(), bold = true))
-        if (!sub.isNullOrBlank()) box.addView(text(ctx, sub, 9.5f, 0xFFA8B0C4.toInt()).apply {
+        box.addView(text(ctx, title, 13.5f, if (onCream) 0xFF10233F.toInt() else if (soon) 0xFF9AA3B8.toInt() else 0xFFE8E4D8.toInt(), bold = true))
+        if (!sub.isNullOrBlank()) box.addView(text(ctx, sub, 9.5f, if (onCream) 0xFF5A6472.toInt() else 0xFFA8B0C4.toInt()).apply {
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
             setPadding(0, dp(ctx, 2), 0, 0)

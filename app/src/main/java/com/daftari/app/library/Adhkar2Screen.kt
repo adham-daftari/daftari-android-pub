@@ -259,9 +259,9 @@ class Adhkar2Screen : Fragment() {
             val last = p.getS("adh_last")?.trim().orEmpty()
             val g0 = if (last.isNotBlank()) bookBabs.firstOrNull { it.name == last } else null
             if (g0 != null) {
-                listBox.addView(Sys.darkCardOfRows(ctx, listOf(
+                listBox.addView(Sys.creamCardOfRows(ctx, listOf(
                     Sys.row(ctx, R.drawable.mh_glyph_azkar, "أكمل من حيث توقفت",
-                        g0.titleClean.ifBlank { g0.name }) { openGroup(g0.name) }
+                        g0.titleClean.ifBlank { g0.name }, onCream = true) { openGroup(g0.name) }
                 )))
             }
         }
@@ -276,11 +276,12 @@ class Adhkar2Screen : Fragment() {
                 g.entries.any { SearchText.matches(it.displayText, filter) }
             if (!hit) continue
             shown++
-            rows.add(Sys.row(ctx, R.drawable.mh_glyph_azkar, title, AdhkarCounts.dhikr(g.entries.size)) {
+            rows.add(Sys.row(ctx, R.drawable.mh_glyph_azkar, title,
+                AdhkarCounts.dhikr(g.entries.size), onCream = true) {
                 openGroup(g.name)
             })
         }
-        if (rows.isNotEmpty()) listBox.addView(Sys.darkCardOfRows(ctx, rows))
+        if (rows.isNotEmpty()) listBox.addView(Sys.creamCardOfRows(ctx, rows))
         if (shown == 0) listBox.addView(Sys.text(ctx, "لا يوجد باب بهذه الكلمة.", 13f, Sys.SUB, gravity = Gravity.CENTER).apply {
             setPadding(0, dp(16), 0, dp(16))
         })
