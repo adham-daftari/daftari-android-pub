@@ -623,7 +623,10 @@ fi
 # كود Kotlin بس ويقول صفر. الفحص هنا على **النص اللي الشاشة عرضته** في شجرة الجولة.
 # ٢٦ ديسمبر ٢٠٢٦ — **شاشة في شبكة المستخدم ونصها مواصفة بناء.** الشيلان من
 # `placement.json` بيخفي الشاشة بس مش بيمنع رجوعها. الحارس بيربط الاتنين.
-if python3 tools/verify/check_spec_screens.py --xml "$OUT" --placement app/src/main/assets/design/placement.json > /tmp/spec.out 2>&1; then
+# ٢٦ ديسمبر ٢٠٢٦ — الشبكة بتتنقل من جوب البناء (`PLACEMENT_FILE`)، لأن `app/src/main/assets`
+# مش موجودة في الشاردات. ملف ناقص = UNMEASURED وفشل بالسبب، مش عدّي بصمت.
+PLACE="${PLACEMENT_FILE:-app/src/main/assets/design/placement.json}"
+if python3 tools/verify/check_spec_screens.py --xml "$OUT" --placement "$PLACE" > /tmp/spec.out 2>&1; then
   cat /tmp/spec.out | tee -a "$OUT/VERDICT.txt"
   echo "SPEC_SCREENS_GATE=PASS"
 else
