@@ -88,25 +88,19 @@ jobs:
         run: |
           python3 .github/scripts/apply_placement_delta.py || echo "PLACEMENT_DELTA_SKIPPED"
           python3 .github/scripts/apply_asset_bridge.py || echo "ASSET_BRIDGE_SKIPPED"
-      # ٢٦ ديسمبر ٢٠٢٦ — **بعد الجسر، فعلاً.** القياس على أول بناء (٤٥٬٧٣٣٬٨١١ بايت = ٤٣ ميجا)
-      # قال إن `covers` و`adhan` بيرجعوا بعد خطوة «Strip» الأولى، لأن `apply_asset_bridge.py`
-      # بينسخ `tools/content-pending/assets/` فوق. فالشيل الحقيقي لازم يكون بعد الجسر.
-      # الأرقام من الحزمة نفسها (بايت مضغوط لكل مجلد): covers ١٠٫٣٦ ميجا · adhan ٤٫٢٢ ·
-      # mutoon.csv ٠٫٦٥ · pages ٠٫٦٢ · tajweed_hafs.txt ٠٫٤٨ · qpc ٠٫٤٧ · quran-tajweed ٠٫٤١ ·
-      # quran ٠٫٣٠ · library2 ٠٫٢٤ · fatawa ٠٫٢٤ · quran-glyph ٠٫٢٠ = ١٨٫١٩ ميجا.
-      # **`assets/quran.db` بيفضل:** الرئيسية بتنادي `QuranDb.get` من خيط الواجهة، وغيابه
-      # ممكن يبقى كراش عند الفتح — وده بالظبط اللي النسخة دي بتختبره.
-      - name: Strip heavy assets for mini (after bridge)
+      # ٢٦ ديسمبر ٢٠٢٦ — **الشيل العنيف اتشال: `covers` أصل بيفتح بيه الكود.**
+      # رن 51914898896 شال `covers` (١٠٫٣٦ ميجا) فحارس الأصول حمرّ بحق:
+      # `FAIL ASSET_MISSING covers/cover-03.jpg — في الكود ومش في الحزمة`.
+      # يعني ٢٥ ميجا مش متاح في البناء ده: الأرضية حوالي ٣٥ ميجا لأن `covers` و`quran.db`
+      # و`res/` محمولة بالكود. اللي بيتشال هنا بس اللي مش مقروء بالاسم.
+      - name: Strip audio assets for mini (after bridge)
         run: |
           set -euo pipefail
-          for d in covers adhan pages qpc quran-tajweed quran library2 fatawa quran-glyph; do
-            rm -rf "app/src/main/assets/$d"
-          done
-          rm -f app/src/main/assets/mutoon.csv app/src/main/assets/tajweed_hafs.txt
+          rm -rf app/src/main/assets/adhan
           echo "MINI_ASSETS_KB=$(du -sk app/src/main/assets | cut -f1)"
           echo "MINI_ASSETS_FILES=$(find app/src/main/assets -type f | wc -l)"
           echo "MINI_QURAN_DB=$([ -f app/src/main/assets/quran.db ] && echo PRESENT || echo MISSING)"
-
+          echo "MINI_COVERS=$([ -d app/src/main/assets/covers ] && echo PRESENT || echo MISSING)"
 
       - name: Decode keystore
         env:
