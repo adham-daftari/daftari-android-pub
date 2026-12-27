@@ -17,7 +17,7 @@
     <string name="mh_stop_adhan">أوقف الأذان</string>
     <string name="mh_log_prayer">سجّل الصلاة</string>
     <string name="mh_iqama_settings">إعدادات الإقامة</string>
-    <string name="mh_iqama_prefix">الإقامة بعد </string>
+    <string name="mh_iqama_prefix">"الإقامة بعد "</string>
     <string name="mh_before_prefix">قرب الأذان · </string>
     <string name="mh_min_short">د</string>
     <string name="mh_home_error_title">تعذّر فتح الرئيسية</string>

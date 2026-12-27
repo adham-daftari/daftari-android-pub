@@ -66,6 +66,10 @@ class PrayerFragment : Fragment() {
         b.btnOffsets.setOnClickListener { pickOffsets() }
         b.btnPreReminder.setOnClickListener { pickPreReminder() }
         b.btnPlus.setOnClickListener { parentFragmentManager.beginTransaction().replace(com.daftari.app.R.id.container, PrayerPlusFragment()).addToBackStack(null).commit() }
+        // ٢٧ ديسمبر ٢٠٢٦ — **«سجّل الصلاة» انتقل من الرئيسية لشاشة الصلاة** (قرار الوالد:
+        // الرئيسية للعرض في لمحة، مش للأزرار). و«إعدادات الإقامة» موجودة هنا أصلًا في
+        // `btnPlus`، فمفيش حاجة اتشالت من غير بديل.
+        addLogPrayerButton()
         b.btnBattery.setOnClickListener { batteryHelp() }
         refresh()
     }
@@ -251,4 +255,55 @@ class PrayerFragment : Fragment() {
     override fun onResume() { super.onResume(); handler.post(ticker) }
     override fun onPause() { super.onPause(); handler.removeCallbacks(ticker) }
     override fun onDestroyView() { super.onDestroyView(); _b = null }
+
+    /**
+     * ٢٧ ديسمبر ٢٠٢٦ — زرار «سجّل الصلاة» اللي كان على الرئيسية. بيسجّل **آخر صلاة دخل
+     * وقتها** (نفس منطق `lastDuePrayer` في الرئيسية)، ومش بيعرض زرار كدّاب قبل الفجر:
+     * لو مفيش صلاة دخل وقتها بيقول الحالة بدل ما يسجّل غلط.
+     */
+    private fun addLogPrayerButton() {
+        val ctx = context ?: return
+        val parent = b.btnPlus.parent as? LinearLayout ?: return
+        val btn = com.google.android.material.button.MaterialButton(ctx).apply {
+            text = "سجّل الصلاة"
+            textSize = 14f
+            isAllCaps = false
+            minHeight = resources.getDimensionPixelSize(R.dimen.space_48)
+            setTextColor(androidx.core.content.ContextCompat.getColor(ctx, R.color.on_gold))
+            backgroundTintList = android.content.res.ColorStateList.valueOf(
+                androidx.core.content.ContextCompat.getColor(ctx, R.color.gold))
+            val lp = (b.btnPlus.layoutParams as? LinearLayout.LayoutParams)
+                ?.let { LinearLayout.LayoutParams(it) } ?: LinearLayout.LayoutParams(-1, -2)
+            lp.topMargin = resources.getDimensionPixelSize(R.dimen.space_s)
+            layoutParams = lp
+            setOnClickListener { logLastDuePrayer() }
+        }
+        parent.addView(btn, parent.indexOfChild(b.btnPlus) + 1)
+    }
+
+    private fun logLastDuePrayer() {
+        val ctx = context ?: return
+        val app = ctx.applicationContext
+        val now = java.util.Date()
+        val last = todayTimes.entries
+            .filter { it.key != "الشروق" && !it.value.after(now) }
+            .maxByOrNull { it.value.time }?.key
+        if (last == null) {
+            Toast.makeText(ctx, "مفيش صلاة دخل وقتها لسه النهاردة", Toast.LENGTH_SHORT).show()
+            return
+        }
+        Thread {
+            try {
+                val today = try { com.daftari.app.ui.design.Seasons.today() } catch (e: Throwable) { java.time.LocalDate.now() }
+                com.daftari.app.AppDb.get(app).dao().savePrayerState(
+                    com.daftari.app.data.PrayerState(today.toString(), last, true, ""))
+                Handler(Looper.getMainLooper()).post {
+                    Toast.makeText(app, "سُجّلت " + last, Toast.LENGTH_SHORT).show()
+                }
+            } catch (e: Throwable) {
+                com.daftari.app.CrashGuard.log(e)
+                android.util.Log.e("PRAYER_LOG", "savePrayerState failed: " + e, e)
+            }
+        }.start()
+    }
 }

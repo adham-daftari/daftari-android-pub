@@ -389,14 +389,16 @@ class MoslayHomeFragment : HomeFragment() {
         // `NAVY` لأنه كان بيتحط على شيب ذهبي في التصميم القديم (الكارت الكريمي). على
         // الشريط الكحلي بقى كحلي على كحلي: جولة nav17 طلعت عمود «الظهر 11:57» موجود
         // في الشجرة وصفر حبر في اللقطة — العمود الوحيد الناقص، وهو الصلاة القادمة.
-        val ink = if (isNext) ScopedPalette.GOLD else ScopedPalette.CREAM
-        col.addView(TextView(ctx).apply {
-            text = name
-            textSize = 10f
-            gravity = Gravity.CENTER
-            setTextColor(ink)
-            if (isNext) setTypeface(typeface, android.graphics.Typeface.BOLD)
-        })
+        // ٢٧ ديسمبر ٢٠٢٦ — **الخلية زي الموك أب بالترتيب:** أيقونة · الوقت · الاسم.
+        // كانت الاسم فوق والوقت تحت، والموك أب المعتمد عكسها. والوقت هو اللي بيتقرا
+        // في لمحة، فبيبقى فوق الاسم وبخط أكبر منه.
+        // **والوقت الحالي (الصلاة الجاية) في خلية ذهبية كاملة** — نص كحلي على ذهب،
+        // مش نص ذهبي على كحلي زي قبل كده (nav28).
+        val ink = if (isNext) ScopedPalette.NAVY else ScopedPalette.CREAM
+        if (isNext) {
+            col.setBackgroundResource(R.drawable.bg_times_cell_now)
+            col.setPadding(dp(2), dp(4), dp(2), dp(4))
+        }
         // أيقونة الشمس/القمر (المرجع): الفجر سحابة+قمر · الشروق شمس · الظهر/العصر شمس ·
         // المغرب سحابة+شمس · العشاء قمر.
         val icon = when (name) {
@@ -409,18 +411,24 @@ class MoslayHomeFragment : HomeFragment() {
             setImageResource(icon)
             contentDescription = null
             setColorFilter(ink)
-            layoutParams = LinearLayout.LayoutParams(dp(13), dp(13)).apply { topMargin = dp(1) }
+            layoutParams = LinearLayout.LayoutParams(dp(13), dp(13))
         })
         col.addView(TextView(ctx).apply {
             // ٢٧ ديسمبر ٢٠٢٦ — **مُنسِّق واحد مع القرص.** `hhmm` بيطبع الوقت الخام،
             // و`PrayerEngine.fmt` بيزوّد تعديل الوالد لكل صلاة (offset). فالقرص كان بيقول
             // ٠٥:١٧ والشريط ٠٥:١٦ لنفس الصلاة. الرقم واحد لأي سطح بيعرض نفس الصلاة.
             text = if (at != null) PrayerEngine.fmt(prefs, name, at) else "—"
-            textSize = 13f
+            textSize = 14f
             gravity = Gravity.CENTER
             setTextColor(ink)
-            if (isNext) setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
             setPadding(0, dp(2), 0, 0)
+        })
+        col.addView(TextView(ctx).apply {
+            text = name
+            textSize = 10f
+            gravity = Gravity.CENTER
+            setTextColor(ink)
         })
         // ٢١ ديسمبر ٢٠٢٦ — الشفافية ٠٫٤٥ على الكحلي كانت بتوصل ١٫٤٥:١ (أسوأ رقم في
         // مسح التباين). اتشالت، والتمييز بلون صلب #A8B0C4 (٨٫٦٠:١).
@@ -496,7 +504,23 @@ class MoslayHomeFragment : HomeFragment() {
             if (host != null) {
                 if (host.childCount == 0) {
                     addAyahStrip(host, prefs, today.dayOfYear)
-                    addAdhkarCard(host)
+                    // ٢٧ ديسمبر ٢٠٢٦ — **مفيش فشل صامت.** كان `addAdhkarCard` جوّه try واحد
+                    // مع الآية، ولو وقع كان بيسجّل في `CrashGuard` بس: الكارت يختفي من الشاشة
+                    // ومحدش يعرف. دلوقتي لو وقع، بيتكتب في اللوج بوسم `MH_ADHKAR` (اللي
+                    // بيتسحب في جولة اللقطات) **وبيتحط سطر ظاهر** مكان الكارت.
+                    try {
+                        addAdhkarCard(host)
+                    } catch (e: Throwable) {
+                        CrashGuard.log(e)
+                        android.util.Log.e("MH_ADHKAR", "addAdhkarCard failed: " + e, e)
+                        host.addView(TextView(ctx).apply {
+                            text = "تعذّر عرض كارت الأذكار"
+                            textSize = 12f
+                            gravity = android.view.Gravity.CENTER
+                            setTextColor(0xFFA8B0C4.toInt())
+                            setPadding(0, dp(8), 0, dp(8))
+                        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+                    }
                 }
             } else addDailyAyahAndHadith(col, prefs, today.dayOfYear)
         } catch (e: Throwable) { CrashGuard.log(e) }
@@ -1283,10 +1307,11 @@ class MoslayHomeFragment : HomeFragment() {
             adhanPhase = m.phase
             adhanPrayer = m.prayer
             adhanAtMs = m.at?.time
-            val gd = { r: Int, stroke: Int, color: Int ->
-                card.setBackgroundResource(r)
-                (card.background?.mutate() as? android.graphics.drawable.GradientDrawable)?.setStroke(stroke, color)
-            }
+            // ٢٧ ديسمبر ٢٠٢٦ — **الكارت الكريمي اتشال من الرئيسية** (قرار الوالد: الموك أب
+            // فيه شريط مواقيت كحلي رفيع، مش كارت كريمي بزرارين). فالخلفية بقت شفافة في
+            // الـXML، ومفيش لون سطح بيتغيّر مع الحالة. `gd` فضلت كـno-op عشان نداءاتها
+            // في الفروع التلاتة تفضل مقروءة، ومش بتحطّ خلفية على حاجة.
+            val gd = { _: Int, _: Int, _: Int -> }
             when (m.phase) {
                 HomeAdhan.Phase.NONE -> {
                     gd(R.drawable.bg_astro_card, 0, gold)
@@ -1346,11 +1371,16 @@ class MoslayHomeFragment : HomeFragment() {
                 }
             }
         }
+        // ٢٧ ديسمبر ٢٠٢٦ — **الرقم كان بيترسم «بعدد د»:** `mh_iqama_prefix` بينتهي بمسافة،
+        // وaapt بيقصّ المسافات الطرفية في `strings.xml`، فالرقم لزق في «بعد». والمسافة
+        // بقت في الكود، والأرقام عربية (`U.digits`) زي باقي الشاشة.
         when (m.phase) {
             HomeAdhan.Phase.ADHAN -> setText(iqama,
-                ctx.getString(R.string.mh_iqama_prefix) + HomeAdhan.iqamaClock(m.iqamaLeftSec, false))
+                ctx.getString(R.string.mh_iqama_prefix) + " " +
+                    U.digits(HomeAdhan.iqamaClock(m.iqamaLeftSec, false)))
             HomeAdhan.Phase.AFTER -> setText(iqama,
-                ctx.getString(R.string.mh_iqama_prefix) + HomeAdhan.iqamaMinutes(m.iqamaLeftSec, false) +
+                ctx.getString(R.string.mh_iqama_prefix) + " " +
+                    U.digits(HomeAdhan.iqamaMinutes(m.iqamaLeftSec, false)) +
                     " " + ctx.getString(R.string.mh_min_short))
             HomeAdhan.Phase.BEFORE -> {
                 val at = m.at
@@ -1370,10 +1400,17 @@ class MoslayHomeFragment : HomeFragment() {
      * ١٥ ديسمبر ٢٠٢٦ (قرار المستخدم): «سجّل الصلاة» بيظهر في الحالات الأربعة، مش في الأذان وبعده بس.
      * [logTarget] هو الصلاة اللي هتتسجّل: بعد الأذان = اللي سمعها، وقبل/لا شيء = آخر صلاة دخل وقتها.
      */
+    /**
+     * ٢٧ ديسمبر ٢٠٢٦ — **أزرار الرئيسية اتشالت** (قرار الوالد): «سجّل الصلاة» و«إعدادات
+     * الإقامة» اتنقلوا لشاشة الصلاة. الرئيسية للعرض في لمحة، مش للأزرار. الدالة بتفضى
+     * الحاوية وتخفيها، والنداءات في الفروع التلاتة فضلت زي ما هي.
+     */
     private fun buildAdhanActions(actions: LinearLayout?, adhan: Boolean, logTarget: String?) {
-        val ctx = context ?: return
         if (actions == null) return
         actions.removeAllViews()
+        actions.visibility = View.GONE
+        if (false) {
+            val ctx = requireContext()
         if (adhan) {
             actions.addView(adhanButton(ctx, ctx.getString(R.string.mh_stop_adhan), true, true) { stopAdhan() })
             actions.addView(adhanButton(ctx, ctx.getString(R.string.mh_log_prayer), false, true) { logPrayer(logTarget) })
@@ -1383,6 +1420,7 @@ class MoslayHomeFragment : HomeFragment() {
         } else {
             // قبل الفجر مفيش صلاة دخل وقتها: مفيش زرار تسجيل كدّاب
             actions.addView(adhanButton(ctx, ctx.getString(R.string.mh_iqama_settings), false, false) { open(com.daftari.app.prayer.PrayerPlusFragment()) })
+        }
         }
     }
 
