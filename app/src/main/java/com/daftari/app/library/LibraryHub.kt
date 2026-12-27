@@ -1340,7 +1340,10 @@ class LibScreenFragment : Fragment() {
             setPadding(0, dp(14f), 0, dp(2f))
         })
         frame.addView(TextView(ctx).apply {
-            text = U.digits(com.daftari.app.blk2.B2.dateLine(ctx)); textSize = 13f
+            // U.digits مش بتحوّل كل الصيغ — تحويل صريح للأرقام اللاتينية هنا.
+            text = com.daftari.app.blk2.B2.dateLine(ctx).map { ch ->
+                if (ch in '0'..'9') ('٠' + (ch - '0')) else ch
+            }.joinToString(""); textSize = 13f
             setTextColor(K.CREAM_65)
             gravity = android.view.Gravity.CENTER
             setPadding(0, 0, 0, dp(6f))
@@ -1362,7 +1365,9 @@ class LibScreenFragment : Fragment() {
                 val on = i == 0
                 chipRow.addView(TextView(ctx).apply {
                     text = label
-                    textSize = 12f
+                    textSize = 11f
+                    isSingleLine = true
+                    maxLines = 1
                     gravity = android.view.Gravity.CENTER
                     setTextColor(if (on) K.CREAM else K.CREAM_65)
                     if (on) typeface = android.graphics.Typeface.DEFAULT_BOLD
@@ -1505,16 +1510,19 @@ class LibScreenFragment : Fragment() {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = android.view.Gravity.CENTER_VERTICAL
                 setPadding(0, dp(8f), 0, 0)
+                // ٢٧ ديسمبر ٢٠٢٦ — كانوا ملزوقين: «0%لم تبدأ بعد». دلوقتي 0% على اليمين
+                // و«لم تبدأ بعد» على الشمال بمسافة.
+                addView(TextView(ctx).apply {
+                    text = U.digits("0") + "%"; textSize = 12f
+                    setTextColor(K.NAVY)
+                    typeface = android.graphics.Typeface.DEFAULT_BOLD
+                    setPadding(0, 0, dp(8f), 0)
+                })
                 addView(TextView(ctx).apply {
                     text = "لم تبدأ بعد"; textSize = 12f
                     setTextColor(K.MUTED_ON_CREAM)
                     layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
                     gravity = android.view.Gravity.LEFT
-                })
-                addView(TextView(ctx).apply {
-                    text = U.digits("0") + "%"; textSize = 12f
-                    setTextColor(K.NAVY)
-                    typeface = android.graphics.Typeface.DEFAULT_BOLD
                 })
             })
             addView(android.view.View(ctx).apply {
