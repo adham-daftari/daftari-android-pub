@@ -394,7 +394,9 @@ class MoslayHomeFragment : HomeFragment() {
         // في لمحة، فبيبقى فوق الاسم وبخط أكبر منه.
         // **والوقت الحالي (الصلاة الجاية) في خلية ذهبية كاملة** — نص كحلي على ذهب،
         // مش نص ذهبي على كحلي زي قبل كده (nav28).
-        val ink = if (isNext) ScopedPalette.NAVY else ScopedPalette.CREAM
+        // ٢٧ ديسمبر ٢٠٢٦ — **الشريط بقى كارت كريمي (لوحة الـ٧٤):** الحبر كحلي جوّاه،
+        // والخلية الحالية ذهب مصمت بحبر كحلي، والباقي كحلي على كريمي.
+        val ink = 0xFF0A1224.toInt()
         if (isNext) {
             col.setBackgroundResource(R.drawable.bg_times_cell_now)
             col.setPadding(dp(2), dp(4), dp(2), dp(4))
@@ -407,11 +409,15 @@ class MoslayHomeFragment : HomeFragment() {
             "العشاء" -> R.drawable.ic_pray_moon
             else -> R.drawable.ic_pray_sun
         }
+        // الأيقونة في **دايرة كحلي بحد ذهبي** والعلامة ذهبية — مش علامة كحلية على كريمي.
         col.addView(ImageView(ctx).apply {
             setImageResource(icon)
             contentDescription = null
-            setColorFilter(ink)
-            layoutParams = LinearLayout.LayoutParams(dp(13), dp(13))
+            setColorFilter(ScopedPalette.GOLD)
+            setBackgroundResource(R.drawable.bg_icon_circle_navy)
+            val pad = dp(4)
+            setPadding(pad, pad, pad, pad)
+            layoutParams = LinearLayout.LayoutParams(dp(21), dp(21))
         })
         col.addView(TextView(ctx).apply {
             // ٢٧ ديسمبر ٢٠٢٦ — **مُنسِّق واحد مع القرص.** `hhmm` بيطبع الوقت الخام،
@@ -434,12 +440,11 @@ class MoslayHomeFragment : HomeFragment() {
         // مسح التباين). اتشالت، والتمييز بلون صلب #A8B0C4 (٨٫٦٠:١).
         if (past && !isNext) {
             // ٢٧ ديسمبر ٢٠٢٦ — **الحبر الباهت بقى من سطح الكحلي، مش من الكارت الكريمي.**
-            // `Tokens.muted` (#6E675C) مصمّم للكريمي؛ على الكحلي قِيس في لقطة nav19
-            // (رن 52069246882) = **٣٫٣٤:١** — تحت الحد. البديل #A8B0C4 = ٨٫٦٠:١،
-            // وهو نفس اللون اللي التعليق القديم بيذكره.
+            // ٢٧ ديسمبر ٢٠٢٦ — الخلية «الفاتت» على كريمي: #6E5F3A (٥٫٥:١ على #F8F1E0)،
+            // وهو اللون اللي الورقة بتسمّيه للنص الثانوي على الكريمي.
             col.alpha = 1f
             for (i in 0 until col.childCount) {
-                (col.getChildAt(i) as? TextView)?.setTextColor(0xFFA8B0C4.toInt())
+                (col.getChildAt(i) as? TextView)?.setTextColor(0xFF6E5F3A.toInt())
             }
         }
         return col
@@ -575,7 +580,7 @@ class MoslayHomeFragment : HomeFragment() {
         val ctx = requireContext()
         val box = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundResource(R.drawable.bg_astro_strip)
+            setBackgroundResource(R.drawable.bg_card_cream)
             // ٢٧ ديسمبر ٢٠٢٦ — الهوامش نزلت من ١١dp لـ٦dp: الشريط كان آخر حاجة في أول
             // شاشة، وحدوده السفلية = حدّ الـScrollView بالظبط، فسطر «سورة طه · الآية ٥٢»
             // كان بيتقص برّه الـviewport (مش في الشجرة أصلًا في رن 52059958757).
@@ -583,7 +588,7 @@ class MoslayHomeFragment : HomeFragment() {
         }
         // حارس اللوحة: الأربعة وبس. الكريمي بشفافية = نفس اللون، مش لون تاني.
         val gold = com.daftari.app.ui.design.Tokens.GOLD
-        val muted = com.daftari.app.ui.design.Tokens.CREAM
+        val muted = 0xFF6E5F3A.toInt()   // نص ثانوي على كريمي (الورقة: #6E5F3A أو أغمق)
         // الفاصل المزخرف: خط ذهبي — معيّن — خط ذهبي
         fun hairline() = View(ctx).apply {
             layoutParams = LinearLayout.LayoutParams(0, dp(1), 1f).apply {
@@ -614,7 +619,7 @@ class MoslayHomeFragment : HomeFragment() {
                 gravity = android.view.Gravity.CENTER
                 // ١٫٧٥ كان بياخد ١٠٥px لسطر واحد؛ ١٫٥ بيدي مساحة لسطر المصدر تحته.
                 setLineSpacing(0f, 1.5f)
-                setTextColor(com.daftari.app.ui.design.Tokens.CREAM)
+                setTextColor(0xFF0A1224.toInt())
                 setPadding(0, dp(4), 0, dp(2))
                 try { typeface = ctx.resources.getFont(R.font.kfgqpc_hafs) } catch (e: Throwable) {}
             })
@@ -649,11 +654,11 @@ class MoslayHomeFragment : HomeFragment() {
     private fun addAdhkarCard(host: LinearLayout) {
         val ctx = requireContext()
         val gold = com.daftari.app.ui.design.Tokens.GOLD
-        val cream = com.daftari.app.ui.design.Tokens.CREAM
-        val muted = com.daftari.app.ui.design.Tokens.CREAM
+        val cream = 0xFF0A1224.toInt()      // نص الكارت الكريمي = كحلي
+        val muted = 0xFF6E5F3A.toInt()      // ثانوي على كريمي
         val box = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundResource(R.drawable.bg_astro_strip)
+            setBackgroundResource(R.drawable.bg_card_cream)
             // ٢٧ ديسمبر ٢٠٢٦ — الهوامش نزلت ١١/١٢ → ٦/٦: آخر سطر «افتح الأذكار ›» كان عند
             // حدّ الـScrollView بالظبط (٢٠٣٩) في لقطة nav26 — مقصوص.
             setPadding(dp(14), dp(4), dp(14), dp(4))
@@ -679,7 +684,10 @@ class MoslayHomeFragment : HomeFragment() {
                 text = if (w.error != null) "—"
                        else U.digits(w.done.toString()) + " من " + U.digits(w.total.toString())
                 textSize = 13f
-                setTextColor(if (w.error != null) muted else gold) // gold-on-dark: على شريط كحلي
+                // ٢٧ ديسمبر ٢٠٢٦ — الكارت بقى كريمي، والذهب ممنوع كنص على الكريمي (٢٫٣:١).
+                // العدّاد كحلي عريض زي باقي أرقام الكارت.
+                setTextColor(if (w.error != null) muted else 0xFF0A1224.toInt())
+                setTypeface(typeface, android.graphics.Typeface.BOLD)
             })
         })
         if (w.error != null) {
@@ -1332,7 +1340,7 @@ class MoslayHomeFragment : HomeFragment() {
                     // `setBackgroundResource(0)`: الكود بيشيل خلفية الشريط فيسيب أحباره
                     // الكريمي على الكارت الكريمي — ٩ نصوص في الشجرة وصفر حبر في اللقطة
                     // (nav16). اللون على سطح، والسطح ما يتغيّرش عشان «الحالة عادية».
-                    timesRow?.setBackgroundResource(R.drawable.bg_times_strip)
+                    timesRow?.setBackgroundResource(R.drawable.bg_card_cream)
                     buildAdhanActions(actions, false, lastDuePrayer())
                 }
                 HomeAdhan.Phase.BEFORE -> {
@@ -1342,7 +1350,7 @@ class MoslayHomeFragment : HomeFragment() {
                     name?.setTextColor(ScopedPalette.NAVY)
                     host?.visibility = View.GONE
                     before?.visibility = View.VISIBLE
-                    timesRow?.setBackgroundResource(R.drawable.bg_times_strip)
+                    timesRow?.setBackgroundResource(R.drawable.bg_card_cream)
                     buildAdhanActions(actions, false, lastDuePrayer())
                 }
                 HomeAdhan.Phase.ADHAN -> {
@@ -1358,7 +1366,7 @@ class MoslayHomeFragment : HomeFragment() {
                     // ٢٧ ديسمبر ٢٠٢٦ — **الشريط كحلي في كل الحالات** (قرار الوالد: الموكاب
                     // المعتمد فيه الشريط كحلي، ومفيش «كريمي في كل اللوحات» بعد النهاردة).
                     // الكارت كحلي في الأذان والشريط كحلي بإطار ذهب، فحدّه بيفصله.
-                    timesRow?.setBackgroundResource(R.drawable.bg_times_strip)
+                    timesRow?.setBackgroundResource(R.drawable.bg_card_cream)
                     buildAdhanActions(actions, true, adhanPrayer)
                 }
                 HomeAdhan.Phase.AFTER -> {
@@ -1373,7 +1381,7 @@ class MoslayHomeFragment : HomeFragment() {
                     iqama?.setTextColor(HomePalette.iqamaOnCream)
                     host?.visibility = View.VISIBLE
                     before?.visibility = View.GONE
-                    timesRow?.setBackgroundResource(R.drawable.bg_times_strip)
+                    timesRow?.setBackgroundResource(R.drawable.bg_card_cream)
                     buildAdhanActions(actions, false, adhanPrayer)
                 }
             }
