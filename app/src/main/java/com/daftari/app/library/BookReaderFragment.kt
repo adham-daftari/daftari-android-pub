@@ -526,11 +526,36 @@ class BookReaderFragment : Fragment() {
      */
     private fun colorKey(): View {
         val ctx = requireContext()
+        // ٢٧ ديسمبر ٢٠٢٦ — **المفتاح كله سطر واحد مقفول، مش صفوف مفتوحة.** قرار صاحب
+        // التطبيق: «يبقى ستريب مقفول زي مفتاح الألوان في المصحف». قبل كده «الطبقات»
+        // كانت مفتوحة دايمًا و«التجويد» بس اللي بيتفتح، فالمفتاح كان بياكل سطرين من
+        // الصفحة قبل ما المستخدم يطلبه.
+        val outer = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            setPadding(dp(14), dp(4), dp(14), dp(4))
+        }
         val box = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(dp(14), dp(6), dp(14), dp(6))
+            visibility = View.GONE
         }
+        val head = TextView(ctx).apply {
+            text = "مفتاح الألوان  ▼"
+            textSize = 10f
+            gravity = Gravity.CENTER
+            setTextColor(resources.getColor(R.color.on_navy_soft, null))
+            setPadding(0, dp(4), 0, dp(4))
+            isClickable = true
+            contentDescription = "مفتاح الألوان"
+            setOnClickListener {
+                val open = box.visibility == View.VISIBLE
+                box.visibility = if (open) View.GONE else View.VISIBLE
+                text = if (open) "مفتاح الألوان  ▼" else "مفتاح الألوان  ▲"
+            }
+        }
+        outer.addView(head, LinearLayout.LayoutParams(-1, -2))
+        outer.addView(box, LinearLayout.LayoutParams(-1, -2))
         // ٢٦ ديسمبر ٢٠٢٦ — **مفتاح التجويد بيتفتح بالدوس** (قرار المالك): السطر بيبدأ
         // مقفول وبيلف على سطرين لو اتفتح، فما بياخدش مساحة من الصفحة قبل ما المستخدم
         // يطلبه. والمفتاح **٧ عائلات بأسمائها** — كل قاعدة في `TajweedStore` ليها
@@ -593,7 +618,7 @@ class BookReaderFragment : Fragment() {
             "قلقة" to A.c_tj_qalaqah,
             "إدغام" to A.c_tj_idgham,
             "إقلاب" to A.c_tj_iqlab), foldable = true)
-        return box
+        return outer
     }
 
     // ------------------------------------------------------------------ التنقّل
