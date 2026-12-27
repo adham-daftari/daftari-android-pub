@@ -204,6 +204,20 @@ class Prefs(ctx: Context) {
     var tajweedColors: Boolean
         get() = sp.getBoolean("tajweedColors", true)
         set(v) = sp.edit().putBoolean("tajweedColors", v).apply()
+
+    /**
+     * ٢٧ ديسمبر ٢٠٢٦ — **حالة زر التلوين، ٣ حالات مش سويتش.**
+     * ٠ = عادي (الصفحة المطبوعة بلا تلوين) · ١ = ملون (تلوين التجويد على النص)
+     * · ٢ = ألوان التجويد (تلوين + مفتاح الـ١٧ قاعدة تحت الصفحة).
+     * الرقم هو المصدر الواحد للحقيقة، و`tajweedColors` بيفضل متزامن معاه
+     * لأن مسار الرسم بيقراه.
+     */
+    var tajweedMode: Int
+        get() = sp.getInt("tajweedMode", if (sp.getBoolean("tajweedColors", true)) 1 else 0)
+        set(v) {
+            val m = if (v < 0) 0 else if (v > 2) 2 else v
+            sp.edit().putInt("tajweedMode", m).putBoolean("tajweedColors", m >= 1).apply()
+        }
     var morningRem: Int
         get() = sp.getInt("morningRem", -1)
         set(v) = sp.edit().putInt("morningRem", v).apply()

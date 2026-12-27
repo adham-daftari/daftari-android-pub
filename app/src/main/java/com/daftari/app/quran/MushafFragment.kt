@@ -213,8 +213,19 @@ class MushafFragment : Fragment() {
         // ١٩ ديسمبر ٢٠٢٦: التكبير بقى مضاعف على مقاس الشاشة (mushafZoom)، مش رقم مطلق.
         bar.addView(btn("أ+", "تكبير الخط") { zoomBy(1.15f) })
         bar.addView(btn("أ-", "تصغير الخط") { zoomBy(1f / 1.15f) })
-        val tj = btn(if (prefs.tajweedColors) "تجويد: ملوّن" else "تجويد: عادي", "ألوان التجويد") {}
-        tj.setOnClickListener { prefs.tajweedColors = !prefs.tajweedColors; tj.text = if (prefs.tajweedColors) "تجويد: ملوّن" else "تجويد: عادي"; rv?.adapter?.notifyDataSetChanged() }
+        // ٢٧ ديسمبر ٢٠٢٦ — **الزر ٣ حالات** (قرار صاحب التطبيق): عادي · ملون ·
+        // ألوان التجويد. كان سويتش حالتين، والحالة التالتة بتضيف مفتاح الـ١٧ قاعدة
+        // تحت الصفحة. النص بيقول الحالة اللي انت عليها دلوقتي، والدوسة بتنقل للتالية.
+        val tjLabels = arrayOf("التلوين: عادي", "التلوين: ملون", "التلوين: ألوان التجويد")
+        val tj = btn(tjLabels[prefs.tajweedMode.coerceIn(0, 2)], "تلوين نص المصحف") {}
+        tj.setOnClickListener {
+            try {
+                val m = (prefs.tajweedMode + 1) % 3
+                prefs.tajweedMode = m
+                tj.text = tjLabels[m]
+                rv?.adapter?.notifyDataSetChanged()
+            } catch (e: Throwable) { CrashGuard.log(e) }
+        }
         bar.addView(tj)
         val more = btn("المزيد", "إعدادات المصحف") {}
         more.setOnClickListener {
@@ -1822,7 +1833,11 @@ class MushafFragment : Fragment() {
                     "rw=" + (rw != null) + " lb=" + (lb != null) +
                     " asset=" + assetOk +
                     " riwayah=" + (try { riwayahId() } catch (e: Throwable) { "?" }))
-                if (rw != null && lb != null) {
+                // ٢٧ ديسمبر ٢٠٢٦ — **وضع التلوين بيروح لمسار النص.** مسار الأسطر
+                // (`MushafLineView`) بيرسم بالـCanvas ومالوش تلوين خالص، فطول ما
+                // الزر على «عادي» بنعرض الصفحة المطبوعة زي ما هي، وأول ما يتغيّر
+                // لـ«ملون» أو «ألوان التجويد» بنعرض النص الملوّن من TajweedStore.
+                if (rw != null && lb != null && prefs.tajweedMode == 0) {
                     // النص من الرواية: أسطرها هي، مش إعادة بناء.
                     tv.visibility = View.GONE
                     lb.visibility = View.VISIBLE
@@ -1897,7 +1912,7 @@ class MushafFragment : Fragment() {
             // بتوري مفتاح ٦ ألوان والنص أسود. الشرط بقى: المفتاح يظهر **بس** في المسار
             // اللي بيلوّن فعلًا (مسار النص: طبعة بلا أسطر مطبوعة زي قنبل). لما
             // `MushafLineView` يتعلم يلوّن، الشرط بيتشال بسطر واحد.
-            if (prefs.tajweedColors && !embedded() && riwayah?.hasPrintedLines != true) {
+            if (prefs.tajweedMode == 2 && !embedded()) {
                 val sb = SpannableStringBuilder()
                 for (entry in TajweedStore.RULES.values) {
                     val st = sb.length; sb.append("● " + entry.first + "   ")
