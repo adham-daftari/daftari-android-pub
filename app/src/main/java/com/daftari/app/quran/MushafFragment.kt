@@ -1234,11 +1234,17 @@ class MushafFragment : Fragment() {
         val key = "$page|$w|$h"
         val base = fitCache[key] ?: run {
             val paint = TextPaint(tv.paint)
-            var size = 120f; var found = 14f
+            // ٢٧ ديسمبر ٢٠٢٦ — **السقف ٤٠ مش ١٢٠.** لقطة mq6 طلعت بخط ضخم (كلمة
+            // «سورة» واخدة تلت الصفحة) لأن الحلقة بتبدأ من ١٢٠ وبتقف عند أول مقاس
+            // يدخل في ١٥ سطر — ولو `StaticLayout` عدّ سطر واحد قبل اللف بيرجّع ١٢٠.
+            // سقف ٤٠ بيضمن إن الصفحة تتقري بالعين مهما حصل.
+            var size = 40f; var found = 14f
             while (size >= 14f) {
                 paint.textSize = size * dm.scaledDensity
-                val lay = StaticLayout.Builder.obtain(text, 0, text.length, paint, w)
-                    .setJustificationMode(Layout.JUSTIFICATION_MODE_INTER_WORD).build()
+                // ٢٧ ديسمبر ٢٠٢٦ — **بلا JUSTIFICATION_INTER_WORD.** التوسيع بين
+                // الكلمات في العربي بيفرّق الحروف ويقطع اتصالها (لقطة mq6: «بِسْمِ»
+                // طلعت حروف متباعدة). المحاذاة يمين بلا توسيع.
+                val lay = StaticLayout.Builder.obtain(text, 0, text.length, paint, w).build()
                 if (lay.lineCount <= 15) { found = size; break }
                 size -= 2f
             }
