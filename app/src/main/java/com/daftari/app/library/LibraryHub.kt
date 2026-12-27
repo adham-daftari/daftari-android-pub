@@ -233,7 +233,11 @@ class LibScreenFragment : Fragment() {
         val tt = txt(title, 22f, if (scopedHub) R.color.scoped_navy else R.color.accent_text, true); try { tt.typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {}
         bar.addView(tt, LinearLayout.LayoutParams(0, -2, 1f))
         col.addView(bar)
-        val orn = OrnamentView(ctx); col.addView(orn)
+        // ٢٧ ديسمبر ٢٠٢٦ — **الفاصل الزخرفي بيتشال من المكتبة.** `OrnamentView` بيرسم
+        // خطين ذهبيين تحت العنوان (C9A227) على أي خلفية، وأصل ٣٦ مفيهوش سطر تحت
+        // العنوان خالص — والقياس على أصل ٣٦: ٢٢٧ بكسل ذهبي عندنا، صفر عنده.
+        // الأصل هو الحكم، والسطر الزيادة بيتشال بدل ما يتلوّن.
+        val orn = OrnamentView(ctx)
         val m = txt("", 13f, R.color.muted); msg = m; col.addView(m)
         val searchModes = setOf("adab", "tafsir_list", "mu_list", "hd_secs")
         if (mode in searchModes) {
@@ -258,7 +262,7 @@ class LibScreenFragment : Fragment() {
         // ويخفي الزرار في شاشة فيها نص فعلًا.
         // وضع التركيز (ضياء، البند ٩) على شاشات القراءة دي: تلاوة/تفسير/أدب/كتب.
         // ضغطة تُخفي الشريط والزخرفة والرسالة والبحث، والقرص يغيّر حجم النص.
-        val chromeViews = mutableListOf<View>(bar, orn, m)
+        val chromeViews = mutableListOf<View>(bar, m)
         search?.let { chromeViews.add(it) }
         // الإيماءات بتتثبّت على جذر الشاشة مش على القائمة: القائمة بتتبدّل مع تحميل القسم،
         // وأول ضغطة كانت بتضيع لما تتوجّه للنسخة القديمة.
