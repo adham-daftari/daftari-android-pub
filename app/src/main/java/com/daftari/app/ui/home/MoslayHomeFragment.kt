@@ -382,7 +382,11 @@ class MoslayHomeFragment : HomeFragment() {
         }
         // ٢٦ ديسمبر ٢٠٢٦ — **الشريط بقى كحلي، فأحباره بقت من السطح.** الأحبار القديمة
         // (`cardAccent`/`cardMuted`/`cardInk`) كانت للكريمي؛ على الكحلي كانت هتبقى غير مقروءة.
-        val ink = if (isNext) ScopedPalette.NAVY else ScopedPalette.CREAM
+        // ٢٧ ديسمبر ٢٠٢٦ — **الصلاة الجاية ذهبي على الكحلي، مش كحلي.** العمود ده كان
+        // `NAVY` لأنه كان بيتحط على شيب ذهبي في التصميم القديم (الكارت الكريمي). على
+        // الشريط الكحلي بقى كحلي على كحلي: جولة nav17 طلعت عمود «الظهر 11:57» موجود
+        // في الشجرة وصفر حبر في اللقطة — العمود الوحيد الناقص، وهو الصلاة القادمة.
+        val ink = if (isNext) ScopedPalette.GOLD else ScopedPalette.CREAM
         col.addView(TextView(ctx).apply {
             text = name
             textSize = 10f
