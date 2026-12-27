@@ -421,7 +421,7 @@ def selftest():
         if ok:
             print('SELFTEST_FAIL: الحارس مش شايف #%s مخالفة — أعمى.' % rgb)
             return 1
-    good = [('FF', '0A1224'), ('FF', 'F8F1E0'), ('FF', 'C9A227'), ('FF', '0F3D2E'), ('FF', '14533E'),
+    good = [('FF', '0D172C'), ('FF', 'F8F1E0'), ('FF', 'C9A328'), ('FF', '0F3D2E'), ('FF', '14533E'),
             ('38', 'C9A227'), ('1F', '000000'), ('05', 'FFFFFF')]
     for a, rgb in good:
         ok, why = verdict(rgb, a)
@@ -459,7 +459,7 @@ def selftest():
             print('SELFTEST_FAIL: %s عدّى من غير مخالفة — الحارس أعمى عن الشكل ده.' % label)
             return 1
     # والاتنين المسجّلين بنصّهم لازم يعدّوا (مش كل حاجة تفشل).
-    for rgb in ('0A1224', 'F8F1E0', 'C9A227', '14533E', '0F3D2E'):
+    for rgb in ('0D172C', 'F8F1E0', 'C9A328', '14533E', '0F3D2E'):
         ok2, _ = verdict(rgb)
         if not ok2:
             print('SELFTEST_FAIL: اللون المعتمد #%s بقى مخالفة.' % rgb)
@@ -525,7 +525,7 @@ def main():
     print('PALETTE_SCREENS_OFF=%d' % off_files)
     print('PALETTE_SCREENS_WITH_RETIRED=%d' % len(retired_files))
     print('PALETTE_RETIRED_USES=%s' % ','.join(sorted(RETIRED)))
-    print('PALETTE_CANON=0A1224·F8F1E0·C9A227·0F3D2E·14533E')
+    print('PALETTE_CANON=0D172C·F8F1E0·C9A328·0F3D2E·14533E')
     print('PALETTE_FILES_CLEAN=%d/%d' % (clean, len(TARGETS)))
     print('PALETTE_OFFENDERS_TARGET=%d' % offenders_target)
     print('PALETTE_OFFENDERS_TREE=%d' % tree)
