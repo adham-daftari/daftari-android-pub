@@ -779,6 +779,8 @@ class MushafFragment : Fragment() {
     private val fitCache = HashMap<String, Float>()
     /** صفحات اتصلحت ألوانها مرة واحدة بعد ما الحجم اتحدد — عشان مفيش إعادة ربط لا نهائية. */
     private val repainted = HashSet<Int>()
+    /** ٢٧ ديسمبر ٢٠٢٦ — مفتاح ألوان التجويد مقفول افتراضيًا؛ الدوسة على السطر بتفتحه وتقفله. */
+    private var keyOpen = false
 
     /** تجميع الحجم لتلات درجات — التفتيح بيتغيّر عند الحدود دي بس. */
     private fun tajBucket(s: Float): Int = when { s < 28f -> 0; s < 44f -> 1; s < 64f -> 2; else -> 3 }
@@ -1976,14 +1978,37 @@ class MushafFragment : Fragment() {
             // بتوري مفتاح ٦ ألوان والنص أسود. الشرط بقى: المفتاح يظهر **بس** في المسار
             // اللي بيلوّن فعلًا (مسار النص: طبعة بلا أسطر مطبوعة زي قنبل). لما
             // `MushafLineView` يتعلم يلوّن، الشرط بيتشال بسطر واحد.
+            // ٢٧ ديسمبر ٢٠٢٦ — **المفتاح مقفول افتراضيًا، سطر واحد، وبيتفتح بالدوسة.**
+            // قرار صاحب التطبيق ١٥ ديسمبر: «افتح لما ادوس عليه». اللقطة `tjb3` (رن
+            // 52164584956) ورّت المفتاح مفتوح على ٣ سطور تحت الصفحة وبياكل الشاشة.
+            // الحالة في `keyOpen` (لكل صفحة على حدة) — الافتراضي مقفول.
             if (prefs.tajweedMode == 2 && !embedded()) {
-                val sb = SpannableStringBuilder()
-                for (entry in TajweedStore.RULES.values) {
-                    val st = sb.length; sb.append("● " + entry.first + "   ")
-                    sb.setSpan(ForegroundColorSpan(entry.second), st, sb.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                key.visibility = View.VISIBLE
+                val head = TextView(ctx()).apply {
+                    text = if (keyOpen) "مفتاح الألوان  ▲" else "مفتاح الألوان  ▼"
+                    setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 11f)
+                    gravity = Gravity.CENTER
+                    setPadding(0, (4 * resources.displayMetrics.density).toInt(), 0, (4 * resources.displayMetrics.density).toInt())
+                    setTextColor(resources.getColor(R.color.heading, null))
+                    isClickable = true
+                    contentDescription = "مفتاح ألوان التجويد"
+                    setOnClickListener {
+                        try { keyOpen = !keyOpen; notifyItemChanged(pos) } catch (e: Throwable) { CrashGuard.log(e) }
+                    }
                 }
-                val kt = TextView(ctx()); kt.text = sb; kt.textSize = resources.getDimension(R.dimen.text_px_9); kt.gravity = Gravity.CENTER; kt.maxLines = 3
-                key.addView(kt, FrameLayout.LayoutParams(-1, -2)); key.visibility = View.VISIBLE
+                key.addView(head, FrameLayout.LayoutParams(-1, -2))
+                if (keyOpen) {
+                    val sb = SpannableStringBuilder()
+                    for (entry in TajweedStore.RULES.values) {
+                        val st = sb.length; sb.append("● " + entry.first + "   ")
+                        sb.setSpan(ForegroundColorSpan(entry.second), st, sb.length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    }
+                    val kt = TextView(ctx()).apply {
+                        text = sb; textSize = resources.getDimension(R.dimen.text_px_9)
+                        gravity = Gravity.CENTER; maxLines = 6
+                    }
+                    key.addView(kt, FrameLayout.LayoutParams(-1, -2))
+                }
             } else key.visibility = View.GONE
             sv.scrollTo(0, 0)
             val pend = pageLines
