@@ -154,7 +154,16 @@ object MoslayUi {
     }
 
     /** الهيكل العام: سما + عنوان + محتوى قابل للتمرير على خلفية فاتحة. */
-    fun screen(ctx: Context, title: String, subtitle: String?, build: (LinearLayout) -> Unit): View {
+    // ٢٧ ديسمبر ٢٠٢٦ — **سطر القسم بقى جزء من الهيدر الكحلي** (المرجع المعتمد
+    // `tools-cc248753`): السطر عند ٤١٧–٤٤٦px **جوّه** الكحلي، والكحلي بيخلص عند ٤٧٩
+    // والكارت الأول بيبدأ من ٤٧٩. النسخة القديمة كانت بتحط السطر أول المحتوى على
+    // الورق، فالكحلي كان بيخلص عند ٣٨٩ والسطر يقع برّه.
+    // الشاشات اللي مالهاش سطر قسم بتنده النسخة القديمة، فبيفضل نفس الارتفاع ١٥٩dp
+    // ومن غير سطر — ومحتاجة تتقاس لوحدها (مش بنفترض إنها مطابقة).
+    fun screen(ctx: Context, title: String, subtitle: String?, build: (LinearLayout) -> Unit): View =
+        screen(ctx, title, subtitle, null, build)
+
+    fun screen(ctx: Context, title: String, subtitle: String?, section: String?, build: (LinearLayout) -> Unit): View {
         val outer = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         val header = FrameLayout(ctx).apply {
             setBackgroundResource(R.drawable.bg_home_sky)
@@ -167,7 +176,10 @@ object MoslayUi {
             // سطر القسم (الشاشة اللي بتحدده)، فلو مدّينا الهيدر لـ٤٧٨ من غير السطر نبقى
             // زوّدنا الفراغ الفاضي بالظبط. فالمظبوط دلوقتي: المحتوى **متوسّط** في هيدر
             // أقصر (١٠٠dp = ٣٠٠px)، فالعنوان يبدأ عند ~١٠٥px زي التصميم، ومفيش شريط فاضي.
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 100))
+            // ٢٧ ديسمبر ٢٠٢٦ — **١٥٩dp = ٤٧٨px زي المرجع الجديد** (`tools-cc248753`):
+            // الكحلي بيخلص عند ٤٧٩ وسطر القسم جوّه الكحلي عند ٤١٧–٤٤٦. الشاشات اللي
+            // مالهاش سطر قسم (٦٠ شاشة) هتاخد نفس الارتفاع، فمحتاجة تتقيس لوحدها.
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 159))
         }
         // ١٩ ديسمبر ٢٠٢٦ — قرار نطاق الصور (docs/decisions.md): الصور الطبيعية في مكانين بس،
         // شاشة الأذان والرئيسية. القالب المشترك ده بيبني شاشات كتير، فمكانش ينفع يحمل صورة:
@@ -185,8 +197,11 @@ object MoslayUi {
         header.addView(LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
+            // ٢٧ ديسمبر ٢٠٢٦ — **من فوق مش متوسّط**: المرجع بيبدأ العنوان عند ١٠٥px
+            // (٣٥dp) وسطر القسم في القاع، فالتوسيط كان بيسيب فراغ فوق وتحت.
+            setPadding(0, dp(ctx, 35), 0, 0)
             layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER)
+                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP)
             addView(titleBar(ctx, title, subtitle))
             // سطر التاريخ تحت السطر التوضيحي — من نفس مصدر التاريخ اللي الشاشات التانية بتستخدمه.
             addView(TextView(ctx).apply {
@@ -199,16 +214,37 @@ object MoslayUi {
                     ViewGroup.LayoutParams.WRAP_CONTENT)
             })
         })
+        // ٢٧ ديسمبر ٢٠٢٦ — سطر القسم في قاع الكحلي (٤١٧–٤٤٦px = ٣٣px من القاع).
+        if (section != null) {
+            header.addView(LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(ctx, 8), 0, dp(ctx, 8), 0)
+                layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM).apply {
+                    bottomMargin = dp(ctx, 11)
+                }
+                addView(TextView(ctx).apply {
+                    text = section; textSize = 12.5f; setTextColor(0xFFF8F1E0.toInt())
+                    typeface = ctx.resources.getFont(R.font.cairo_bold)
+                })
+            })
+        }
         outer.addView(header)
         val sv = ScrollView(ctx).apply {
             isVerticalScrollBarEnabled = false
             isFillViewport = true
-            setBackgroundColor(C_BG)
+            // ٢٧ ديسمبر ٢٠٢٦ — **خلفية المحتوى كحلية، مش كريمي** (المرجع الجديد):
+            // الكروت كريمي بتطفو على كحلي، وعناوين الأقسام على الكحلي. كانت كريمي
+            // فالعناوين اتلوّنت غامق والكروت ماكانش ليها ظل.
+            setBackgroundColor(0xFF0D172C.toInt())
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
         }
         val col = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(ctx, 10), 0, dp(ctx, 24))
+            // ٢٧ ديسمبر ٢٠٢٦ — **صفر فوق**: المرجع الكارت الأول بيبدأ عند ٤٧٩ وده نفس
+            // آخر بكسل في الكحلي. حشوة ١٠dp كانت بتزحلق الكارت ٣٠px تحت الأصل.
+            setPadding(0, 0, 0, dp(ctx, 24))
         }
         // ٢٧ ديسمبر ٢٠٢٦ — **السطر التوضيحي كان مكتوب مرتين.** اتقاس من `VERDICT.txt` بتاع
         // رن `52145043974`: قائمة النصوص فيها «كل الأدوات في مكان واحد، شغالة على جهازك»

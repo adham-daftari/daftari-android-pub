@@ -371,12 +371,15 @@ class ToolsHub : ToolScreen() {
                 gravity = Gravity.CENTER
                 layoutParams = LinearLayout.LayoutParams(dp(16f), -1)
             })
+            // ٢٧ ديسمبر ٢٠٢٦ — **الدايرة كحلية مليانة والعلامة كريمي** (المرجع الجديد
+            // `tools-cc248753`): مقيسة ٧٦px = ٢٥dp، لونها `#1F3B6F` (`K.BLUE`)، مش دايرة
+            // ذهبية مفرغة. المرجع القديم كان فيه أخطاء پاليت واتشال.
             row.addView(FrameLayout(ctx).apply {
-                layoutParams = LinearLayout.LayoutParams(dp(24f), dp(24f))
-                background = K.roundRect(dp(12f).toFloat(), 0x00000000, K.GOLD_55, dp(1f))
+                layoutParams = LinearLayout.LayoutParams(dp(25f), dp(25f))
+                background = K.roundRect(dp(12.5f).toFloat(), K.BLUE, 0, 0)
                 addView(ImageView(ctx).apply {
                     setImageResource(glyph)
-                    setColorFilter(K.GOLD)
+                    setColorFilter(K.CREAM)
                     // ٢٧ ديسمبر ٢٠٢٦ — **الأيقونة زخرفية، والوصف على الصف نفسه.**
                     // `A11yIconTest` رفض `Screens3.kt:377` («صور بلا contentDescription»)
                     // ووقّع `unit-tests` على الفرع كله. الأيقونة جوه دايرة ذهبية جنب اسم
@@ -416,19 +419,23 @@ class ToolsHub : ToolScreen() {
                     addView(TextView(ctx).apply {
                         // ٢٧ ديسمبر ٢٠٢٦ — العنوان كان بلون CREAM على أرضية كريمي،
                         // فطلع **مش باين** وساب فراغ ١١٤px في اللقطة. الحبر الغامق.
-                        text = secTitle; textSize = 15f; setTextColor(K.NAVY)
+                        // ٢٧ ديسمبر ٢٠٢٦ — العنوان على الكحلي مش على الورق، فبقى كريمي.
+                        text = secTitle; textSize = 15f; setTextColor(K.CREAM)
                         typeface = resources.getFont(R.font.cairo_bold)
                     })
                     addView(View(ctx), LinearLayout.LayoutParams(0, 1, 1f))
                     addView(TextView(ctx).apply {
                         text = com.daftari.app.U.digits(n.toString()) + " " + (if (n == 1) "أداة" else "أدوات")
-                        textSize = 12f; setTextColor(K.MUTED_ON_CREAM)
+                        textSize = 12f; setTextColor(K.CREAM_65)
                     })
                 })
             }
             col.addView(LinearLayout(ctx).apply {
                 orientation = LinearLayout.VERTICAL
-                background = K.roundRect(dp(12f).toFloat(), K.CREAM, K.GOLD_55, dp(0.67f))
+                // ٢٧ ديسمبر ٢٠٢٦ — **الكارت بلا حدّ ذهبي** (المرجع الجديد): الكارت بيطفو
+                // على الكحلي بالظل، والحدّ الذهبي كان بيلوّن الحواف من غير وظيفة.
+                background = K.roundRect(dp(12f).toFloat(), K.CREAM, 0, 0)
+                elevation = dp(6f).toFloat()
                 layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(2f) }
                 setPadding(0, dp(4f), 0, dp(6f))
                 buf.forEachIndexed { i, r ->
