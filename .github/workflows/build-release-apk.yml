@@ -299,11 +299,23 @@ jobs:
           APK=$(ls app/build/outputs/apk/release/*arm64-v8a*.apk 2>/dev/null | head -1); [ -n "$APK" ] || APK=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
           echo "APK: $APK"
           [ -n "$APK" ] || { echo "ROBO=NO_APK"; exit 1; }
+          # ٢٨ ديسمبر ٢٠٢٦ — **الملف اللي بيتجرّب هو اللي بيتسلّم** (سؤال Main ١:٢٦):
+          # `APK` فوق بيتحدد من `app/build/outputs/apk/release/*arm64-v8a*.apk` —
+          # يعني نسخة الـrelease الموقّعة بعد R8، مش app-debug.
+          echo "ROBO_APK=$APK"
+          echo "ROBO_APK_BYTES=$(stat -c %s "$APK")"
+          # ٢٨ ديسمبر ٢٠٢٦ — **جهازين، مش ٣٦ بس.** تليفون المستخدم Oppo Reno 5 5G على
+          # أندرويد ١١–١٣؛ أندرويد ١٦ أبعد جهاز ممكن عنه. فالبوابة بتشمل جهاز ٣٣ كمان
+          # (أقرب للأرضية اللي بيشتغل عليها) جنب الفيزيكال ٣٦.
+          echo "--- موديلات ٣٣ المتاحة (للتشخيص لو الاسم غلط) ---"
+          gcloud firebase test android models list --project=practical-net-518012-d1 \
+            --filter="supportedVersionIds:33" --format="value(id)" 2>/dev/null | head -10 || true
           gcloud firebase test android run \
             --project=practical-net-518012-d1 \
             --type=robo \
             --app="$APK" \
             --device model=SC-51E,version=36,locale=en,orientation=portrait \
+            --device model=MediumPhone.arm,version=33,locale=ar,orientation=portrait \
             --timeout=5m --record-video
 
       # ٢٨ ديسمبر ٢٠٢٦ — **بوابة الأرضية: API 26 على نسخة التسليم نفسها.**
