@@ -120,6 +120,11 @@ object B4 {
             // الفينييت فوق المحتوى: `foreground` بيترسم بعد الأبناء وما بياخدش لمس.
             foreground = try { com.daftari.app.build.sys.SysBPatterns.vignette(c) }
                          catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); null }
+            // ٢٧ ديسمبر ٢٠٢٦ — **الإطار الذهبي في B4 كمان** (كان في B5 بس).
+            // الإطار والفينييت في نفس الـforeground: طبقة فوق المحتوى بلا لمس.
+            foreground = android.graphics.drawable.LayerDrawable(arrayOf(
+                com.daftari.app.ui.design.ShellFrame.inset(c),
+                foreground ?: android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT)))
             addView(col)
         }
         return sv to col

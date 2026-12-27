@@ -139,7 +139,13 @@ object B2 {
         load(ctx)
         // السطح الافتراضي للشاشة = خلفيتها. أي حبر بيتكتب بعد كده بيتحسب عليه.
         SURFACE = BG
-        val root = FrameLayout(ctx).apply { setBackgroundColor(BG) }
+        // ٢٧ ديسمبر ٢٠٢٦ — **الإطار الذهبي في B2 كمان** (كان في B5 بس). نفس أرقام
+        // التصميم: حد ١dp · استدارة ١٨dp · هامش ٦dp — من `ShellFrame` عشان الرقم
+        // يبقى في مكان واحد.
+        val root = FrameLayout(ctx).apply {
+            setBackgroundColor(BG)
+            foreground = com.daftari.app.ui.design.ShellFrame.inset(ctx)
+        }
         // ضوء الصفحة والفينييت (18 ديسمبر 2026): طبقة على الجذر تحت كل العناصر.
         Depth.pageLight(root)
         val col = LinearLayout(ctx).apply {

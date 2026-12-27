@@ -155,7 +155,11 @@ object MoslayUi {
 
     /** الهيكل العام: سما + عنوان + محتوى قابل للتمرير على خلفية فاتحة. */
     fun screen(ctx: Context, title: String, subtitle: String?, build: (LinearLayout) -> Unit): View {
-        val outer = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        // ٢٧ ديسمبر ٢٠٢٦ — الإطار الذهبي في القالب المشترك (كان في B5 بس).
+        val outer = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            foreground = ShellFrame.inset(ctx)
+        }
         val header = FrameLayout(ctx).apply {
             setBackgroundResource(R.drawable.bg_home_sky)
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 150))
