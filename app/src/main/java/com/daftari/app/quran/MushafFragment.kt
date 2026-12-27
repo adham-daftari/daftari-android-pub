@@ -178,9 +178,17 @@ class MushafFragment : Fragment() {
             val on = a.intent.getBooleanExtra("tajweed_shot", false) ||
                 a.intent.getStringExtra("tajweed_shot") == "true"
             if (!on) return
-            prefs.tajweedMode = 1
+            // ٢٧ ديسمبر ٢٠٢٦ — الوضع من الفلاج: «1» ملون · «2» ألوان التجويد (بمفتاحها).
+            val want = a.intent.getStringExtra("tajweed_shot")
+            prefs.tajweedMode = if (want == "2") 2 else 1
+            // صفحة محددة للقطة — عشان نقيس صفحة معروفة (الملك ٥٦٢) مش اللي فتحتها الشاشة.
+            val pg = a.intent.getStringExtra("shot_page")?.toIntOrNull()
+                ?: a.intent.getIntExtra("shot_page", 0).takeIf { it > 0 }
+            if (pg != null && pg in 1..604) prefs.mushafPage = pg
+            textCache.clear(); repainted.clear()
             android.util.Log.e("DAFTARI_MUSHAF_TAJWEED",
-                "shot=1 mode=" + prefs.tajweedMode + " colors=" + prefs.tajweedColors)
+                "shot=1 mode=" + prefs.tajweedMode + " colors=" + prefs.tajweedColors +
+                " page=" + prefs.mushafPage)
         } catch (e: Throwable) { CrashGuard.log(e) }
     }
 
@@ -246,6 +254,13 @@ class MushafFragment : Fragment() {
             try {
                 val m = (prefs.tajweedMode + 1) % 3
                 prefs.tajweedMode = m
+                // ٢٧ ديسمبر ٢٠٢٦ — **كاش النص مش بيتفرّغ مع تغيير الوضع = التلوين ما بيظهرش.**
+                // `textCache` (سطر ١١١) بيتعمّر بـ`prefetch` **قبل** أي دوسة، ووقتها الوضع
+                // «عادي» فـ`buildPage` بتبني النص بلا spans. بعد الدوسة الصفحة بتتعاد
+                // بس من نفس الكاش، فبترجع نص أسود — والزر بيقول «ملون» والنص حبر واحد.
+                // القياس: لقطة صفحة ٥٦٢ (`b1-2-MushafFragment-d1e572bf`) فيها ٠٫٠٠٠٪ أزرق
+                // و٠٫٠٠٠٪ أخضر و٠٫٠٠٠٪ أحمر على صفحة بياناتها ١٥ فئة.
+                textCache.clear(); repainted.clear()
                 tj.text = tjLabels[m]
                 rv?.adapter?.notifyDataSetChanged()
             } catch (e: Throwable) { CrashGuard.log(e) }
@@ -702,7 +717,10 @@ class MushafFragment : Fragment() {
         val (s0, a0) = starts[page - 1]
         val end = if (page < com.daftari.app.library.Khatma.TOTAL_PAGES) starts[page] else (114 to 7)
         var s = s0; var a = a0
-        val useTaj = prefs.tajweedColors
+        // ٢٧ ديسمبر ٢٠٢٦ — **الوضع هو المصدر، مش بوليان تاني.** `tajweedColors` بيتزامن
+        // مع `tajweedMode` في السِتّر، لكن أي كتابة مباشرة عليه (أو قيمة قديمة في
+        // SharedPreferences من نسخة سابقة) بتخلي الوضع «ملون» والنص بلا لون.
+        val useTaj = prefs.tajweedMode >= 1
         val marks = AyahMarks.list(requireContext())
         while (s <= QuranDb.SURA_NAMES.size && (s < end.first || (s == end.first && a < end.second))) {
             if (a == 1) {
