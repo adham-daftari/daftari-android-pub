@@ -231,12 +231,16 @@ class DoorDialView @JvmOverloads constructor(
             val q = placed[i]
             drawGlyph(canvas, q[0], q[1], nodeR, q[2], nodes[i].label)
         }
+        // ٢٧ ديسمبر ٢٠٢٦ — **المسافة بين الاسم والأيقونة أكبر من نص عرض أطول اسم.**
+        // «التفسير» كان راكب على أيقونة المبنى بـ٤٢٪، و«المواسم» على قبعة التخرج ٣٦٪،
+        // و«الفقه» على الكتاب ٢٦٪. `rr + 3dp` مسافة ثابتة أصغر من نص عرض أي اسم.
+        // المسافة بقت `rr + نصف عرض أطول اسم + ٢dp` — مقيسة من النص نفسه مش رقم مكتوب.
+        labelPaint.textSize = width.toFloat() * 0.022f
+        val maxHalf = if (nodes.isEmpty()) 0f else
+            nodes.maxOf { labelPaint.measureText(it.label) } / 2f
         for (i in nodes.indices) {
             val q = placed[i]
-            // ٢٧ ديسمبر ٢٠٢٦ — **الأسماء كلها تترسم، والمقاس هو اللي بيتصلّح الأول.**
-            // قرار «النشط بس» اترجع: الوالد طلب قياس مقاس الخط (٢٫٢٪ من عرض الشاشة)
-            // والمحاذاة الشعاعية الأول، وبعد القياس يتقرر لو لسه فيه تقاطع.
-            drawLabel(canvas, q[0], q[1], nodeR, q[2], nodes[i].label, i, q[3], q[4])
+            drawLabel(canvas, q[0], q[1], nodeR, q[2], nodes[i].label, i, q[3], q[4], maxHalf)
         }
     }
 
@@ -362,7 +366,7 @@ class DoorDialView @JvmOverloads constructor(
         g.draw(c)
     }
 
-    private fun drawLabel(c: Canvas, x: Float, y: Float, r: Float, focus: Float, label: String, index: Int, sinA: Float, cosA: Float) {
+    private fun drawLabel(c: Canvas, x: Float, y: Float, r: Float, focus: Float, label: String, index: Int, sinA: Float, cosA: Float, maxHalf: Float) {
         val rr = r * (1f + 0.28f * focus)
 
         // ٢٧ ديسمبر ٢٠٢٦ — **مقاس الاسم من عرض الشاشة، مش من رقم ثابت.**
@@ -373,7 +377,7 @@ class DoorDialView @JvmOverloads constructor(
         labelPaint.textAlign = Paint.Align.CENTER
         // **محاذاة شعاعية:** منتصف الاسم على استقامة نصف قطر الباب، **جوّه** الحلقة
         // (ناحية المركز) — مش فوق دواير الأبواب ولا تحت حدّ الـView.
-        val gap = rr + dp(3f)
+        val gap = rr + maxHalf + dp(2f)
         val lx = x - cosA * gap
         val ly = y - sinA * gap
         val fm = labelPaint.fontMetrics
