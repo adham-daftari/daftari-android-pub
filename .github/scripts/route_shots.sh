@@ -176,6 +176,18 @@ python3 tools/verify/check_route_names.py "${GATE_NAMES[@]}" || {
 TAG="${TAG:-routes}"
 
 adb wait-for-device
+# ٢٨ ديسمبر ٢٠٢٦ — **المنطقة الزمنية بتتظبط قبل أي لقطة.** الإيميولاتور بيقوم على UTC،
+# ولقطة th12 (رن 52182199039، ١:٠٣ ص القاهرة = ٢٣:٠٣ UTC) طلعت «الأحد 18 رجب» بدل
+# الاثنين 19 رجب. التطبيق بياخد التاريخ من `LocalDate.now()` = توقيت الجهاز، فالعيب
+# في الإيميولاتور. ضبط المنطقة هنا بيخلّي اللقطة تعكس تليفون المستخدم في القاهرة.
+adb root >/dev/null 2>&1 || true
+sleep 2
+adb wait-for-device
+adb shell settings put global auto_time_zone 0 >/dev/null 2>&1 || true
+adb shell setprop persist.sys.timezone Africa/Cairo >/dev/null 2>&1 || true
+adb shell am broadcast -a android.intent.action.TIMEZONE_CHANGED >/dev/null 2>&1 || true
+sleep 2
+echo "EMU_TZ=$(adb shell getprop persist.sys.timezone | tr -d '\r') DEVICE_DATE=$(adb shell date | tr -d '\r')"
 adb shell settings put global window_animation_scale 0 >/dev/null 2>&1
 adb shell settings put global transition_animation_scale 0 >/dev/null 2>&1
 adb shell settings put global animator_duration_scale 0 >/dev/null 2>&1
@@ -813,6 +825,29 @@ if ! ls "$OUT"/*.png >/dev/null 2>&1; then
   echo "SHOTS_EMPTY — الشظية كان لها $NROUTES مسار وما اتكتبتش ولا صورة واحدة. فشل."
   echo "SHOTS_EMPTY routes=$NROUTES png=0" | tee -a "$OUT/VERDICT.txt"
   exit 1
+fi
+# ٢٨ ديسمبر ٢٠٢٦ — **مراقبة الأرضية: API ≤ 26 بيقعد ٥ دقايق بعد آخر لقطة.**
+# السبب (طلب Main ١:١٤): المستخدم قال «مفيش تليفون أقل من أندرويد 8»، وإحنا مجرّبناش
+# API 26 ولا مرة. المراقبة بترصد إن العملية لسه حية بعد ٥ دقايق، وبتفرّغ logcat
+# وكومة الـcrash في نفس الأرتيفاكت عشان أي وقوع يبان بالدليل مش بالكلام.
+API_LVL=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
+echo "API_LEVEL=${API_LVL:-unknown}"
+if [ -n "${API_LVL:-}" ] && [ "$API_LVL" -le 26 ]; then
+  echo "DWELL=start seconds=${DWELL_SECONDS:-300}"
+  adb logcat -c >/dev/null 2>&1 || true
+  ELAPSED=0
+  DWELL_TARGET="${DWELL_SECONDS:-300}"
+  while [ "$ELAPSED" -lt "$DWELL_TARGET" ]; do
+    sleep 60
+    ELAPSED=$((ELAPSED+60))
+    P=$(adb shell pidof com.daftari.app | tr -d '\r')
+    echo "DWELL t=${ELAPSED}s pid=${P:-none}"
+    adb exec-out screencap -p > "$OUT/dwell-${ELAPSED}s.png" 2>/dev/null || true
+    if [ -z "$P" ]; then echo "DWELL_CRASHED t=${ELAPSED}s" | tee -a "$OUT/VERDICT.txt"; break; fi
+  done
+  adb logcat -d -b crash > "$OUT/crash.txt" 2>&1 || true
+  adb logcat -d > "$OUT/logcat.txt" 2>&1 || true
+  echo "DWELL_FATAL=$(grep -c 'FATAL EXCEPTION' "$OUT/crash.txt" 2>/dev/null || echo 0)" | tee -a "$OUT/VERDICT.txt"
 fi
 python3 tools/verify/shard_gate.py "$OUT" || exit 1
 [ "$fails" -eq 0 ] || exit 1
