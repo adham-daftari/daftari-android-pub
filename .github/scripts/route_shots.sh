@@ -560,7 +560,14 @@ for pr in $LIST; do
   # مش شغالة. بندوس زر التلوين مرة (عادي ← ملون) من نفس الشجرة، ونسجّل الدوسة،
   # وبعدها اللقطة بتاخد الحالة الجديدة.
   if [ "$route" = "MushafFragment" ]; then
-    XY=$(python3 tools/verify/tap_text.py "$OUT/$NAME.xml" "التلوين: عادي" || true)
+    # ٢٧ ديسمبر ٢٠٢٦ — أول محاولة (mq3) طلعت بلا دوسة: النص الكامل «التلوين: عادي»
+    # مش دايماً في الشجرة زي ما هو (النقطتين ومسافة). فبندوّر على «التلوين» كبادئة،
+    # وبنسجّل النص اللي لقيناه عشان يبان لو الزر نفسه اتغيّر.
+    XY=$(python3 tools/verify/tap_text.py "$OUT/$NAME.xml" "التلوين" --prefix || true)
+    if [ -z "${XY:-}" ]; then
+      XY=$(python3 tools/verify/tap_text.py "$OUT/$NAME.xml" "التلوين: عادي" || true)
+    fi
+    echo "TAJWEED_BTN_XY=${XY:-none}"
     if [ -n "${XY:-}" ]; then
       adb shell input tap $XY >/dev/null 2>&1; sleep 3
       echo "TAJWEED_TAP xy=$XY"
