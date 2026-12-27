@@ -1,0 +1,7 @@
+TAB_READY_BLUE_PX=0
+VERDICT ToolsHub ok TEXTS=[أدواتي | كل الأدوات في مكان واحد، شغالة على جهازك | الأحد 18 رجب 1448 هـ · القاهرة | ‹ | ماذا أفعل الآن؟ | الصلاة الحاضرة والتالية والضحى والثلث الأخير | العبادة | 22 أدوات | ‹ | عدّاد الركعات]
+COVERAGE routes=1 ok=1 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=1 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=1 LAYOUT_CLIP_RISK=1 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=1 LAYOUT_FILES=1
+  CLIP_RISK ToolsHub                     bottom الأحد 18 رجب 1448 هـ · القاهرة ink=1px node=(0, 454, 1080, 503) parent=(0, 66, 1080, 503)
+LAYOUT_FAIL: CLIP_RISK زاد 1 > 0.
