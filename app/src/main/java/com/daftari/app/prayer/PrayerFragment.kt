@@ -295,7 +295,7 @@ class PrayerFragment : Fragment() {
         Thread {
             try {
                 val today = try { com.daftari.app.ui.design.Seasons.today() } catch (e: Throwable) { java.time.LocalDate.now() }
-                com.daftari.app.AppDb.get(app).dao().savePrayerState(
+                com.daftari.app.data.AppDb.get(app).dao().savePrayerState(
                     com.daftari.app.data.PrayerState(today.toString(), last, true, ""))
                 Handler(Looper.getMainLooper()).post {
                     Toast.makeText(app, "سُجّلت " + last, Toast.LENGTH_SHORT).show()
