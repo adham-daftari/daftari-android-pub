@@ -17,6 +17,8 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
+import android.view.View
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -336,24 +338,100 @@ class ToolsHub : ToolScreen() {
             ScopedPalette.NAVY, ScopedPalette.EMERALD, ScopedPalette.NAVY, ScopedPalette.NAVY,
             ScopedPalette.NAVY, ScopedPalette.NAVY
         )
-        var idx = 0
-        var card: LinearLayout? = null
-        fun newCard() { card = com.daftari.app.ui.design.MoslayUi.card(ctx); col.addView(card) }
-        fun sec(t: String) {
-            newCard()
-            col.addView(com.daftari.app.ui.design.MoslayUi.section(ctx, t))
+        // ٢٧ ديسمبر ٢٠٢٦ — **شكل صف «أدواتي» من التصميم المعتمد، والمحتوى كما هو.**
+        // قرار Main: التصميم مرجع للشكل مش قايمة محتوى — الـ٣٠+ صف كلهم بيفضلوا.
+        // الصف: ارتفاع ٤٣dp · دايرة ذهبية ٢٤dp · عنوان ١٣sp · وصف ٨sp · فاصل ١px ·
+        // شيفرون ذهبي على الشمال. والعداد «القسم · N أدوات» بيتحسب من صفوف القسم نفسه.
+        val K = com.daftari.app.build.blk5.B5
+        val d = resources.displayMetrics.density
+        fun dp(v: Float) = (v * d).toInt()
+        val buf = ArrayList<Triple<Int, Pair<String, String>, () -> androidx.fragment.app.Fragment>>()
+        var secTitle: String? = null
+
+        fun divider(): View = View(ctx).apply {
+            setBackgroundColor(0x33C9A328)
+            layoutParams = LinearLayout.LayoutParams(-1, 1).apply { marginStart = dp(24f) }
         }
-        fun go(label: String, sub: String, f: () -> androidx.fragment.app.Fragment) {
-            if (card == null) newCard()
-            val g = glyphs[idx % glyphs.size]; val cc = colors[idx % colors.size]; idx++
-            card!!.addView(com.daftari.app.ui.design.MoslayUi.row(ctx, g, cc, label, sub) { T.push(this, f()) }.apply {
-                // ٢١ ديسمبر ٢٠٢٦ — الدواير الملوّنة اتشالت (قرار صاحب التطبيق بصوره المرجعية):
-                // الأيقونة خطية كحلية على الكارت الكريمي، بلا دايرة ولا خلفية ملوّنة.
-                ((this as? LinearLayout)?.getChildAt(0) as? ImageView)?.apply {
-                    background = null
-                    setColorFilter(com.daftari.app.ui.design.DesignTokens.INK)
+        fun rowView(glyph: Int, label: String, sub: String, f: () -> androidx.fragment.app.Fragment): View {
+            val row = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutDirection = View.LAYOUT_DIRECTION_LTR   // الشيفرون والدايرة شمال، النص يمين
+                setPadding(dp(10f), 0, dp(14f), 0)
+                layoutParams = LinearLayout.LayoutParams(-1, dp(43f))
+                isClickable = true
+                setOnClickListener { try { T.push(this@ToolsHub, f()) } catch (e: Throwable) { CrashGuard.log(e) } }
+            }
+            row.addView(TextView(ctx).apply {
+                text = "\u203A"; textSize = 14f; setTextColor(K.GOLD)
+                gravity = Gravity.CENTER
+                layoutParams = LinearLayout.LayoutParams(dp(16f), -1)
+            })
+            row.addView(FrameLayout(ctx).apply {
+                layoutParams = LinearLayout.LayoutParams(dp(24f), dp(24f))
+                background = K.roundRect(dp(12f).toFloat(), 0x00000000, K.GOLD_55, dp(1f))
+                addView(ImageView(ctx).apply {
+                    setImageResource(glyph)
+                    setColorFilter(K.GOLD)
+                    layoutParams = FrameLayout.LayoutParams(dp(12f), dp(12f)).apply { gravity = Gravity.CENTER }
+                })
+            })
+            row.addView(LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.END or Gravity.CENTER_VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(12f) }
+                addView(TextView(ctx).apply {
+                    text = label; textSize = 13f; setTextColor(K.NAVY)
+                    gravity = Gravity.END
+                    typeface = resources.getFont(R.font.cairo_bold)
+                    maxLines = 1
+                })
+                if (sub.isNotBlank()) addView(TextView(ctx).apply {
+                    text = sub; textSize = 8f; setTextColor(K.MUTED_ON_CREAM)
+                    gravity = Gravity.END
+                    maxLines = 1
+                })
+            })
+            return row
+        }
+        fun flush() {
+            if (buf.isEmpty()) return
+            val n = buf.size
+            // عنوان القسم + عدّاده: الرقم من عدد صفوف القسم، مش مكتوب بالإيد.
+            if (secTitle != null) {
+                col.addView(LinearLayout(ctx).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(4f), dp(16f), dp(4f), dp(8f))
+                    addView(TextView(ctx).apply {
+                        text = secTitle; textSize = 15f; setTextColor(K.CREAM)
+                        typeface = resources.getFont(R.font.cairo_bold)
+                    })
+                    addView(View(ctx), LinearLayout.LayoutParams(0, 1, 1f))
+                    addView(TextView(ctx).apply {
+                        text = com.daftari.app.U.digits(n.toString()) + " " + (if (n == 1) "أداة" else "أدوات")
+                        textSize = 12f; setTextColor(K.CREAM_65)
+                    })
+                })
+            }
+            col.addView(LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                background = K.roundRect(dp(12f).toFloat(), K.CREAM, K.GOLD_55, dp(0.67f))
+                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(2f) }
+                setPadding(0, dp(4f), 0, dp(6f))
+                buf.forEachIndexed { i, r ->
+                    addView(rowView(r.first, r.second.first, r.second.second, r.third))
+                    if (i < buf.size - 1) addView(divider())
                 }
             })
+            // ٣٢px بين الأقسام بالظبط (قاعدة صاحب المشروع)، وأي زيادة تروح تحت آخر عنصر.
+            col.addView(View(ctx).apply { layoutParams = LinearLayout.LayoutParams(1, dp(32f)) })
+            buf.clear()
+        }
+        fun sec(t: String) { flush(); secTitle = t }
+        fun go(label: String, sub: String, f: () -> androidx.fragment.app.Fragment) {
+            val g = glyphs[idx % glyphs.size]; idx++
+            buf.add(Triple(g, label to sub, f))
         }
         col.addView(com.daftari.app.ui.design.MoslayUi.card(ctx).apply {
             addView(Ui.body(ctx, "كل ما هنا يعمل على جهازك ويُحفظ عليه، ويدخل في النسخة الاحتياطية. لا نصوص شرعية من تأليفنا.", 13f))
@@ -413,5 +491,6 @@ class ToolsHub : ToolScreen() {
         go("الإشعارات", "تذكيرات الصلاة والأذكار على جهازك") { NotificationsScreen() }
         go("الإعدادات", "إعدادات التطبيق الكاملة") { com.daftari.app.ui.misc.SettingsScreen() }
         go("ما الجديد", "سجل كل ميزة ونسخة داخل التطبيق") { ChangelogScreen() }
+        flush()
     }
 }
