@@ -32,14 +32,28 @@ SRC = os.path.join(ROOT, 'app/src/main/java')
 
 # ذهبي خام أو باهت: مش مناسب نصًا على ورق.
 BAD = re.compile(r'(#?C9A227|c_c9a227|8D6A18|c_gold_dim|'
-                 r'(?<![A-Za-z_0-9])(GOLD|GOLD2|GOLD_DIM)(?![A-Za-z_0-9])|'
+                 r'(?<![A-Za-z_0-9])(GOLD|GOLD2|GOLD_DIM|BADGE)(?![A-Za-z_0-9])|'
                  r'R\.color\.c_gold\b|R\.color\.gold\b)', re.I)
 # النسخ المخصّصة للنص: مسموحة.
 GOOD = re.compile(r'(GOLD_INK|c_gold_ink|6E5410)', re.I)
-ALLOW = re.compile(r'gold-on-dark\s*:', re.I)
+# ٢٧ ديسمبر ٢٠٢٦ — استثناء «الذهب على كحلي» اتشال بقرار المستخدم: الذهب مش بيكتب على أي
+# خلفية. اللي باقي استثناء واحد **معدود ومكتوب**: `// gold-ok: <السبب>` — وبيتطبّع عدده
+# في آخر كل تشغيل عشان الاستثناءات ما تبقاش صامتة.
+ALLOW = re.compile(r'gold-ok\s*:\s*\S', re.I)
 
 CALLS = ('setTextColor(', 'setHintTextColor(')
 PROPS = ('textColor =', 'titleColor =', 'hintTextColor =')
+
+# ٢٧ ديسمبر ٢٠٢٦ — **العيب اللي الحارس كان بيقوله OK عليه وهو موجود على الشاشة.**
+# `tv(ctx, "عنوان", 14f, GOLD)` · `txt(name, 14f, R.color.gold, true)` ·
+# `cardHeader(..., titleGold = true)` · `ChevronLeft(ctx, getColor(R.color.gold), 16)`
+# كلهم ذهبي بيترسم على الشاشة، ومفيش ولا واحد فيهم `setTextColor`. الحارس كان
+# بيعدّي الشاشة خضرا واللقطة فيها ٢٢٧ بكسل ذهبي في الهيدر. القاعدة: أي دالة بتبني
+# نص أو سهم وبتاخد اللون كوسيط = نداء نص، ويتقاس بنفس المسطرة.
+TEXT_CALLS = ('tv(', 'txt(', 'label(', 'section(', 'rowTitle(', 'rowSub(',
+              'cardHeader(', 'Ico.view(', 'ChevronLeft(', 'ChevronRight(')
+# الاسم المتغيّر اللي بيحمل الذهبي في وسيط دالة نص.
+TITLE_GOLD = re.compile(r'titleGold\s*=\s*true')
 
 
 def arg_of(text, at):
@@ -71,6 +85,13 @@ def scan(src):
             arg = arg_of(src, m.start())
             if BAD.search(arg) and not GOOD.search(arg):
                 bad.append((line_of(src, m.start()), arg.strip()))
+    for call in TEXT_CALLS:
+        for m in re.finditer(re.escape(call), src):
+            arg = arg_of(src, m.start())
+            if BAD.search(arg) and not GOOD.search(arg):
+                bad.append((line_of(src, m.start()), arg.strip()))
+    for m in TITLE_GOLD.finditer(src):
+        bad.append((line_of(src, m.start()), m.group(0)))
     for prop in PROPS:
         for m in re.finditer(re.escape(prop), src):
             end = src.find('\n', m.start())
@@ -105,9 +126,12 @@ def check():
             src = open(p, encoding='utf-8').read()
             if ALLOW.search(src) and not scan(src):
                 continue
+            lines = src.split('\n')
             for line, arg in scan(src):
-                text_line = src.split('\n')[line - 1]
-                if ALLOW.search(text_line):
+                # الاستثناء ينفع على السطر نفسه أو السطر اللي قبله — تعليق طويل جوه
+                # نداء كوتلن بيقفل باقي السطر، فالكتابة الآمنة فوقه.
+                window = '\n'.join(lines[max(0, line - 2):line])
+                if ALLOW.search(window):
                     continue
                 rel = os.path.relpath(p, ROOT)
                 key = '%s:%d' % (rel, line)
@@ -116,6 +140,15 @@ def check():
                         hits.append('%s  %s — الإقرار المؤقت خلص (%s)' % (key, arg[:60], KNOWN[key][0]))
                     continue
                 hits.append('%s  %s' % (key, arg[:70]))
+    try:
+        _n = 0
+        for dirpath, _, files in os.walk(SRC):
+            for f in files:
+                if f.endswith('.kt'):
+                    _n += len(ALLOW.findall(open(os.path.join(dirpath, f), encoding='utf-8').read()))
+        print('GOLD_OK_EXCEPTIONS=%d' % _n)
+    except Exception:
+        pass
     return hits
 
 
@@ -138,9 +171,9 @@ def selftest():
         else:
             print('GOLD_TEXT_SELFTEST OK %s' % name)
     # الاستثناء المكتوب لازم يعدّي.
-    src = 'v.setTextColor(GOLD) // gold-on-dark: كارت كحلي\n'
-    line = src.split('\n')[0]
-    if not ALLOW.search(line):
+    src = '// gold-ok: البسملة\nv.setTextColor(GOLD)\n'
+    line = src.split('\n')[1]
+    if not ALLOW.search(line) and not ALLOW.search(src.split('\n')[0]):
         print('GOLD_TEXT_SELFTEST FAIL allow — الاستثناء المكتوب مش بيتقرا')
         ok = False
     else:

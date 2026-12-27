@@ -52,6 +52,7 @@ object AyahCard {
             if (font != 0) try { typeface = ctx.resources.getFont(font) } catch (e: Throwable) {}
             if (bold) setTypeface(typeface, Typeface.BOLD)
         }
+        // gold-ok: البسملة — الذهب مسموح فيها بالنص (§١٧)
         root.addView(tv("بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", 24f, gold, font = R.font.kfgqpc_hafs))
         val card = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(22), dp(26), dp(22), dp(26))
@@ -65,7 +66,7 @@ object AyahCard {
         }
         card.addView(ay)
         root.addView(card)
-        root.addView(tv("سورة " + QuranDb.SURA_NAMES[s - 1] + "  ﴿" + U.ayahNum(a) + "﴾", 22f, gold, true, R.font.amiri_bold))   // قرار ٦:٤٧م
+        root.addView(tv("سورة " + QuranDb.SURA_NAMES[s - 1] + "  ﴿" + U.ayahNum(a) + "﴾", 22f, Color.parseColor("#F8F1E0"), true, R.font.amiri_bold))   // قرار ٦:٤٧م
         root.addView(tv("الختمة رقم " + U.digits("$count") + "\nالآية " + U.digits("${Khatma.indexOf(s, a)}") + " من " + U.digits("${Khatma.TOTAL}"), 13f, Color.parseColor("#B8C4D6")))
         root.addView(tv("اضغط الشاشة للإغلاق", 12f, Color.parseColor("#8FA0B8")).apply { setPadding(0, dp(10), 0, 0) })
         return root

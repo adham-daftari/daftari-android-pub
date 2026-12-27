@@ -30,7 +30,7 @@ object DeepX {
             if (tinted) background = GradientDrawable().apply { setColor(Deep.ROW_ON); cornerRadius = Deep.dp(ctx, 6f).toFloat() }
         }
         row.addView(Deep.tv(ctx, title, 13f, titleColor, bold = true), LinearLayout.LayoutParams(0, -2, 1f))
-        row.addView(Deep.tv(ctx, value, 12f, if (tinted) Deep.BADGE else Deep.INK, bold = tinted))
+        row.addView(Deep.tv(ctx, value, 12f, Deep.INK, bold = tinted))
         return row
     }
 
@@ -72,7 +72,7 @@ object DeepX {
             setPadding(Deep.dp(ctx, 12f), Deep.dp(ctx, 16f), Deep.dp(ctx, 12f), Deep.dp(ctx, 16f))
             if (heightDp > 0f) layoutParams = LinearLayout.LayoutParams(-1, Deep.dp(ctx, heightDp))
         }
-        if (icon != null) box.addView(Ico.view(ctx, icon, 22f, Deep.GOLD), LinearLayout.LayoutParams(Deep.dp(ctx, 22f), Deep.dp(ctx, 22f)))
+        if (icon != null) box.addView(Ico.view(ctx, icon, 22f, Deep.MUTED), LinearLayout.LayoutParams(Deep.dp(ctx, 22f), Deep.dp(ctx, 22f)))
         box.addView(Deep.tv(ctx, title, 13f, Deep.INK, bold = true).apply {
             gravity = Gravity.CENTER; setPadding(0, Deep.dp(ctx, 8f), 0, 0)
         })
@@ -91,8 +91,8 @@ object DeepX {
             background = DashedDrawable(Deep.NAVY, Deep.blend(Deep.GOLD, Deep.NAVY, 0.15f), Deep.dp(ctx, 12f).toFloat())
             layoutParams = LinearLayout.LayoutParams(-1, Deep.dp(ctx, 54f)).apply { bottomMargin = Deep.dp(ctx, Deep.CARD_GAP) }
         }
-        b.addView(Deep.tv(ctx, text, 14f, Deep.GOLD, bold = true).apply { gravity = Gravity.CENTER })
-        if (icon != null) b.addView(Ico.view(ctx, icon, 16f, Deep.GOLD), LinearLayout.LayoutParams(Deep.dp(ctx, 16f), Deep.dp(ctx, 16f)).apply {
+        b.addView(Deep.tv(ctx, text, 14f, Deep.ON_DARK, bold = true).apply { gravity = Gravity.CENTER })
+        if (icon != null) b.addView(Ico.view(ctx, icon, 16f, Deep.MUTED), LinearLayout.LayoutParams(Deep.dp(ctx, 16f), Deep.dp(ctx, 16f)).apply {
             marginEnd = Deep.dp(ctx, 8f)
         })
         return b

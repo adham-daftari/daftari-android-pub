@@ -62,7 +62,7 @@ object S69 {
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
                 setPadding(0, Deep.dp(ctx, 8f), 0, 0)
             }
-            foot.addView(Deep.tv(ctx, g.week, 10f, Deep.GOLD, bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            foot.addView(Deep.tv(ctx, g.week, 10f, Deep.MUTED, bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             foot.addView(Deep.tv(ctx, g.done, 10f, Deep.MUTED))
             card.addView(foot)
         }

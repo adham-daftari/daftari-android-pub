@@ -54,8 +54,8 @@ object S77 {
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             gravity = Gravity.CENTER_VERTICAL
         }
-        timeRow.addView(Deep.tv(ctx, "11:49", 36f, Deep.BADGE, bold = true))
-        timeRow.addView(Deep.tv(ctx, "ص", 14f, Deep.GOLD, bold = true).apply { setPaddingRelative(Deep.dp(ctx, 6f), 0, 0, Deep.dp(ctx, 10f)) })
+        timeRow.addView(Deep.tv(ctx, "11:49", 36f, Deep.INK, bold = true))
+        timeRow.addView(Deep.tv(ctx, "ص", 14f, Deep.INK, bold = true).apply { setPaddingRelative(Deep.dp(ctx, 6f), 0, 0, Deep.dp(ctx, 10f)) })
         c1.addView(timeRow)
         c1.addView(Deep.tv(ctx, "باقي 42 دقيقة · الموقع: المعادي، القاهرة", 10f, Deep.MUTED).apply {
             setPadding(0, Deep.dp(ctx, 2f), 0, 0)
@@ -140,8 +140,8 @@ object S78 {
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             gravity = Gravity.CENTER_VERTICAL
         }
-        timeRow.addView(Deep.tv(ctx, "11:49", 26f, Deep.BADGE, bold = true))
-        timeRow.addView(Deep.tv(ctx, "ص", 12f, Deep.GOLD, bold = true).apply { setPaddingRelative(Deep.dp(ctx, 4f), 0, 0, Deep.dp(ctx, 8f)) })
+        timeRow.addView(Deep.tv(ctx, "11:49", 26f, Deep.INK, bold = true))
+        timeRow.addView(Deep.tv(ctx, "ص", 12f, Deep.INK, bold = true).apply { setPaddingRelative(Deep.dp(ctx, 4f), 0, 0, Deep.dp(ctx, 8f)) })
         t.addView(timeRow)
         top.addView(t)
         top.addView(circle, LinearLayout.LayoutParams(Deep.dp(ctx, 80f), Deep.dp(ctx, 80f)).apply { marginStart = Deep.dp(ctx, 10f) })
@@ -217,7 +217,7 @@ object S79 {
         val p = Deep.page(ctx, "الطباعة", "إعدادات الورق والتنسيق", Blk3.date(ctx))
 
         val c1 = Deep.card(ctx)
-        c1.addView(Deep.cardHeader(ctx, Ico.Kind.PRINTER, "الورق", "مقاس الصفحة والهوامش", titleGold = true))
+        c1.addView(Deep.cardHeader(ctx, Ico.Kind.PRINTER, "الورق", "مقاس الصفحة والهوامش", titleGold = false))
         c1.addView(Deep.row(ctx, "مقاس الورق", "148×210 · A5 مم", Deep.segmented(ctx, listOf("A4", "A5"), 1)))
         c1.addView(Deep.divider(ctx))
         c1.addView(Deep.row(ctx, "الهوامش", "عادي", Deep.segmented(ctx, listOf("ضيق", "عادي", "واسع"), 1)))
@@ -228,7 +228,7 @@ object S79 {
         p.add(c1)
 
         val c2 = Deep.card(ctx)
-        c2.addView(Deep.cardHeader(ctx, Ico.Kind.DOC, "معاينة", "شكل الصفحة قبل الطباعة", titleGold = true))
+        c2.addView(Deep.cardHeader(ctx, Ico.Kind.DOC, "معاينة", "شكل الصفحة قبل الطباعة", titleGold = false))
         val row = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
@@ -240,7 +240,7 @@ object S79 {
         p.add(c2)
 
         val c3 = Deep.card(ctx)
-        c3.addView(Deep.cardHeader(ctx, Ico.Kind.PLUS, "إضافات", "خيارات الطباعة", titleGold = true))
+        c3.addView(Deep.cardHeader(ctx, Ico.Kind.PLUS, "إضافات", "خيارات الطباعة", titleGold = false))
         c3.addView(Deep.row(ctx, "عدد النسخ", "نسخة واحدة", Deep.segmented(ctx, listOf("1", "2", "3"), 0)))
         c3.addView(Deep.divider(ctx))
         c3.addView(Deep.row(ctx, "حفظ نسخة PDF", "في مجلد التنزيلات", Deep.toggle(ctx, true)))

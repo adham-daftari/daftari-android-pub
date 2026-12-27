@@ -98,7 +98,7 @@ class LibraryCatsScreen : Fragment() {
             val openable = (c.ready && hasBooks) || c.name == SIGNS_CATEGORY
             val head = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
             if (openable) {
-                head.addView(ChevronLeft(ctx, ctx.resources.getColor(R.color.gold, null), 16).apply {
+                head.addView(ChevronLeft(ctx, ctx.resources.getColor(R.color.muted, null), 16).apply {
                     layoutParams = LinearLayout.LayoutParams(dp(16), dp(16)).apply { marginStart = dp(6) }
                 })
             }
@@ -190,7 +190,7 @@ class LibraryCatsScreen : Fragment() {
         val allCard = Ui.card(ctx)
         allCard.contentDescription = BooksListScreen.ALL_BOOKS
         val allHead = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-        allHead.addView(ChevronLeft(ctx, ctx.resources.getColor(R.color.gold, null), 16).apply {
+        allHead.addView(ChevronLeft(ctx, ctx.resources.getColor(R.color.muted, null), 16).apply {
             layoutParams = LinearLayout.LayoutParams(dp(16), dp(16)).apply { marginStart = dp(6) }
         })
         allHead.addView(TextView(ctx).apply {

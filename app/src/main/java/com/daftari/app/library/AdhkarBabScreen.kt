@@ -144,7 +144,7 @@ class AdhkarBabScreen : Fragment() {
                     } catch (e: Throwable) { CrashGuard.log(e) }
                 }
             }
-            row.addView(ChevronLeft(ctx, ctx.resources.getColor(R.color.gold, null), 16).apply {
+            row.addView(ChevronLeft(ctx, ctx.resources.getColor(R.color.muted, null), 16).apply {
                 layoutParams = LinearLayout.LayoutParams(dp(16), dp(16)).apply { marginStart = dp(6) }
             })
             row.addView(TextView(ctx).apply {

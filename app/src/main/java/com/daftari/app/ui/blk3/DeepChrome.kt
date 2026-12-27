@@ -251,7 +251,7 @@ object Deep {
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
         }
-        texts.addView(tv(ctx, title, 14f, if (titleGold) GOLD else INK, bold = true))
+        texts.addView(tv(ctx, title, 14f, INK, bold = true))
         if (sub.isNotEmpty()) texts.addView(tv(ctx, sub, 10f, MUTED).apply { setPadding(0, dp(ctx, 2f), 0, 0) })
         row.addView(texts)
         if (icon != null) {
@@ -284,7 +284,7 @@ object Deep {
             setPadding(dp(ctx, 6f), dp(ctx, ROW_V), dp(ctx, 6f), dp(ctx, ROW_V))
             if (tinted) background = GradientDrawable().apply { setColor(ROW_ON); cornerRadius = dp(ctx, 6f).toFloat() }
         }
-        if (chevronLeft) row.addView(Ico.view(ctx, Ico.Kind.CHEVRON, 14f, GOLD), LinearLayout.LayoutParams(dp(ctx, 14f), dp(ctx, 14f)).apply {
+        if (chevronLeft) row.addView(Ico.view(ctx, Ico.Kind.CHEVRON, 14f, MUTED), LinearLayout.LayoutParams(dp(ctx, 14f), dp(ctx, 14f)).apply {
             marginEnd = dp(ctx, 10f)
         })
         val texts = LinearLayout(ctx).apply {
@@ -296,7 +296,7 @@ object Deep {
         if (sub.isNotEmpty()) texts.addView(tv(ctx, sub, 10f, MUTED).apply { setPadding(0, dp(ctx, 2f), 0, 0) })
         row.addView(texts)
         if (accessory != null) row.addView(accessory, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(ctx, 10f) })
-        if (chevron) row.addView(Ico.view(ctx, Ico.Kind.CHEVRON, 14f, GOLD), LinearLayout.LayoutParams(dp(ctx, 14f), dp(ctx, 14f)).apply {
+        if (chevron) row.addView(Ico.view(ctx, Ico.Kind.CHEVRON, 14f, MUTED), LinearLayout.LayoutParams(dp(ctx, 14f), dp(ctx, 14f)).apply {
             marginStart = dp(ctx, 10f)
         })
         return row

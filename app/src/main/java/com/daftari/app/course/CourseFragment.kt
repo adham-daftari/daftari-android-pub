@@ -91,7 +91,7 @@ class CourseFragment : Fragment() {
             val (name, color) = TajweedStore.RULES[r] ?: continue
             val exs = CourseLogic.examples(lines, r, 3)
             if (exs.isEmpty()) continue
-            root.addView(txt(name, 14f, R.color.gold, true))
+            root.addView(txt(name, 14f, R.color.heading, true))
             for (e in exs) root.addView(card().apply {
                 addView(txt(highlight(e), 22f, R.color.ink, false, true))
                 addView(txt("سورة " + com.daftari.app.quran.QuranDb.SURA_NAMES[e.sura - 1] + " آية " + e.ayah, 11f, R.color.muted))

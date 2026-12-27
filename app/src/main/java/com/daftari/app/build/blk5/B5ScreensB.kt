@@ -82,7 +82,7 @@ object S33 {
     fun build(ctx: Context): View = screen(ctx, NAME, "المواقيت حسب مكانك", com.daftari.app.blk2.B2.dateLine(ctx), 4) {
         addView(card(ctx).apply {
             addView(cardRow(ctx, "القاهرة، مصر", "30.04° شمالًا · 31.24° شرقًا", iconCircle(ctx, ICON_MOSQUE, 42), toggle(ctx, false), false))
-            addView(tv(ctx, "موقعك الحالي", 12f, GOLD).apply { typeface = cairoBold(ctx); gravity = Gravity.RIGHT })
+            addView(tv(ctx, "موقعك الحالي", 12f, CREAM).apply { typeface = cairoBold(ctx); gravity = Gravity.RIGHT })
         })
         addView(section(ctx, "المدينة"))
         addView(card(ctx).apply {
@@ -93,7 +93,7 @@ object S33 {
             )
             cities.forEachIndexed { i, (city, country, on) ->
                 if (i > 0) addView(divider(ctx))
-                addView(cardRow(ctx, city, country, null, if (on) tv(ctx, "✓", 16f, GOLD) else null, !on))
+                addView(cardRow(ctx, city, country, null, if (on) tv(ctx, "✓", 16f, CREAM) else null, !on))
             }
         })
         addView(section(ctx, "حساب المواقيت"))
@@ -179,7 +179,7 @@ object S35 {
             background = roundRect(dp(ctx, 14f).toFloat(), CREAM)
             setPadding(dp(ctx, 12f), dp(ctx, 10f), dp(ctx, 12f), dp(ctx, 10f))
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(ctx, 8f) }
-            addView(tv(ctx, "‹", 18f, GOLD_INK))
+            addView(tv(ctx, "‹", 18f, MUTED_ON_CREAM).apply { textDirection = android.view.View.TEXT_DIRECTION_LTR })
             addView(iconCircle(ctx, icon, 38).apply {
                 layoutParams = LinearLayout.LayoutParams(dp(ctx, 38f), dp(ctx, 38f)).apply { marginStart = dp(ctx, 8f) }
             })
@@ -356,7 +356,7 @@ object S38 {
             addView(tv(ctx, "سورة البقرة · آية الكرسي · عدد الآيات", 12f, MUTED_ON_CREAM).apply {
                 typeface = cairo(ctx); gravity = Gravity.RIGHT; setPadding(0, dp(ctx, 10f), 0, 0)
             })
-            addView(tv(ctx, "اسحب لليمين للبطاقة التالية ‹", 12f, GOLD_INK).apply {
+            addView(tv(ctx, "اسحب لليمين للبطاقة التالية ‹", 12f, MUTED_ON_CREAM).apply {
                 typeface = cairo(ctx); gravity = Gravity.CENTER; setPadding(0, dp(ctx, 12f), 0, 0)
             })
         })

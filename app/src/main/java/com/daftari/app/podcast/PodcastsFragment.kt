@@ -134,7 +134,7 @@ class PodcastsFragment : Fragment() {
             c.addView(txt(e.title, 14f, R.color.ink, true))
             c.addView(txt(e.date + (if (e.duration.isNotEmpty()) " • " + e.duration else "") + (if (local.exists()) " • محمّلة" else ""), 11f, R.color.muted))
             val pos = PodcastStore.pos(requireContext(), key)
-            if (pos > 5000) c.addView(txt("تكمل من " + fmt(pos), 11f, R.color.gold))
+            if (pos > 5000) c.addView(txt("تكمل من " + fmt(pos), 11f, R.color.muted))
             val row = LinearLayout(requireContext())
             row.addView(btn("تشغيل") { play(f, e, key, local) })
             row.addView(btn(if (favs.contains(key)) "★" else "☆") { PodcastStore.toggleFav(requireContext(), key); renderEpisodes() })

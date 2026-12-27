@@ -374,7 +374,7 @@ object B2 {
         })
         // **سهم = وعد بفعل** (من `batch46`). `onClick` بيتوصّل فوق أصلًا، فالحارس هنا بيمنع
         // السهم من أي صف بلا فعل — 51 صف في 13 ملف كان بيوعد ومفيش حاجة بتحصل.
-        if (chevron && onClick != null) line.addView(com.daftari.app.library.ChevronLeft(ctx, GOLD, 13, false).apply {
+        if (chevron && onClick != null) line.addView(com.daftari.app.library.ChevronLeft(ctx, 0xFF5F6675.toInt(), 13, false).apply {
             layoutParams = LinearLayout.LayoutParams(dp(ctx, 13), dp(ctx, 13)).apply { marginStart = dp(ctx, 8) }
         })
         // الآيقونة أقصى اليمين

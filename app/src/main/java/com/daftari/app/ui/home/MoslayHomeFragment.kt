@@ -602,7 +602,8 @@ class MoslayHomeFragment : HomeFragment() {
             addView(TextView(ctx).apply {
                 text = "\u2756"
                 textSize = 9f
-                setTextColor(gold) // gold-on-dark: المعيّن زخرفة على شريط كحلي، مش نص مقروء
+                // gold-ok: المعيّن «❖» زخرفة على شريط كحلي في تصميم الرئيسية المعتمد — مش نص مقروء
+                setTextColor(gold)
                 setPadding(dp(8), 0, dp(8), 0)
             })
             addView(hairline())

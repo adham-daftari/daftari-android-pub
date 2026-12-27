@@ -56,6 +56,9 @@ object B5 {
     /** ذهبي باهت للأيقونات غير المفعّلة */
     const val GOLD_55 = 0x8CC9A227.toInt()
 
+    /** حلقة فاتحة حول أيقونة صف على كريمي (§١٩) — الذهبي مش بيرسم حلقات. */
+    const val RING_LIGHT = 0x330A1224.toInt()
+
     // ===== مقاسات =====
     fun dp(c: Context, v: Float): Int = (v * c.resources.displayMetrics.density + 0.5f).toInt()
 
@@ -98,7 +101,7 @@ object B5 {
     }
 
     /** عنوان قسم ذهبي فوق الكارت */
-    fun section(c: Context, t: String): TextView = tv(c, t, 14f, GOLD).apply {
+    fun section(c: Context, t: String): TextView = tv(c, t, 14f, CREAM).apply {
         typeface = cairoBold(c)
         setPadding(dp(c, 4f), dp(c, 16f), dp(c, 4f), dp(c, 6f))
     }
@@ -186,8 +189,8 @@ object B5 {
         val box = FrameLayout(c)
         val size = dp(c, sizeDp.toFloat())
         box.layoutParams = LinearLayout.LayoutParams(size, size)
-        box.background = roundRect(size / 2f, if (filled) BLUE else Color.TRANSPARENT, GOLD_55, dp(c, 1f))
-        box.addView(IconView(c, icon, if (filled) CREAM else GOLD_55, (sizeDp * 0.52f).toInt()),
+        box.background = roundRect(size / 2f, if (filled) BLUE else Color.TRANSPARENT, if (filled) GOLD_55 else RING_LIGHT, dp(c, 1f))
+        box.addView(IconView(c, icon, if (filled) CREAM else MUTED_ON_CREAM, (sizeDp * 0.52f).toInt()),
             FrameLayout.LayoutParams(dp(c, sizeDp * 0.52f), dp(c, sizeDp * 0.52f)).apply { gravity = Gravity.CENTER })
         return box
     }
@@ -398,7 +401,7 @@ object B5 {
                 typeface = cairoBold(c); gravity = Gravity.CENTER
                 setPadding(dp(c, 6f), dp(c, 9f), dp(c, 6f), dp(c, 9f))
                 background = when {
-                    on && blueActive -> pill(c, BLUE, GOLD)
+                    on && blueActive -> pill(c, BLUE)
                     on -> pill(c, CREAM)
                     else -> null
                 }
@@ -418,7 +421,7 @@ object B5 {
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(c, 14f) }
             val ic = FrameLayout(c)
             ic.layoutParams = LinearLayout.LayoutParams(dp(c, 20f), dp(c, 20f))
-            ic.addView(IconView(c, ICON_SEARCH, GOLD, 16), FrameLayout.LayoutParams(dp(c, 16f), dp(c, 16f)).apply { gravity = Gravity.CENTER })
+            ic.addView(IconView(c, ICON_SEARCH, CREAM_65, 16), FrameLayout.LayoutParams(dp(c, 16f), dp(c, 16f)).apply { gravity = Gravity.CENTER })
             addView(ic)
             addView(tv(c, hint, 14f, CREAM_45).apply {
                 typeface = cairo(c); setPaddingRelative(dp(c, 10f), 0, 0, 0)
@@ -426,7 +429,7 @@ object B5 {
             })
             if (trailingChevron) {
                 val ch = TextView(c).apply {
-                    text = "‹"; textSize = 18f; setTextColor(GOLD_INK); gravity = Gravity.CENTER
+                    text = "‹"; textSize = 18f; setTextColor(MUTED_ON_CREAM); textDirection = View.TEXT_DIRECTION_LTR; gravity = Gravity.CENTER
                     layoutParams = LinearLayout.LayoutParams(dp(c, 22f), -2)
                 }
                 addView(ch)
@@ -453,7 +456,7 @@ object B5 {
                 addView(trailing)
             }
             if (chevron) addView(TextView(c).apply {
-                text = "‹"; textSize = 20f; setTextColor(GOLD_INK)
+                text = "‹"; textSize = 20f; setTextColor(MUTED_ON_CREAM); textDirection = View.TEXT_DIRECTION_LTR
                 layoutParams = LinearLayout.LayoutParams(dp(c, 18f), -2)
             })
             if (leading != null) {
@@ -528,9 +531,11 @@ object B5 {
 
     /** زر ذهبي/أزرق كامل العرض */
     fun button(c: Context, text: String, gold: Boolean = true, onClick: (() -> Unit)? = null): TextView =
-        tv(c, text, 15f, if (gold) NAVY else CREAM).apply {
+        // ٢٧ ديسمبر ٢٠٢٦ — الذهبي ما بيتعبّاش أبدًا (§١٧): الزر أزرق مليان، والنص كريمي.
+        // الپارامتر `gold` اتساب للتوقيع بس ومش بيأثر على اللون.
+        tv(c, text, 15f, CREAM).apply {
             typeface = cairoBold(c); gravity = Gravity.CENTER
-            background = pill(c, if (gold) GOLD else BLUE, if (gold) 0 else GOLD_55)
+            background = pill(c, BLUE)
             setPadding(dp(c, 18f), dp(c, 12f), dp(c, 18f), dp(c, 12f))
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(c, 12f) }
             isClickable = true

@@ -104,7 +104,7 @@ object S26 {
                 addView(LinearLayout(ctx).apply {
                     orientation = LinearLayout.VERTICAL
                     layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
-                    addView(tv(ctx, "السبع المثاني", 12f, GOLD).apply { typeface = cairoBold(ctx); gravity = Gravity.RIGHT })
+                    addView(tv(ctx, "السبع المثاني", 12f, CREAM).apply { typeface = cairoBold(ctx); gravity = Gravity.RIGHT })
                     addView(rowTitle(ctx, "سورة الفاتحة"))
                 })
                 addView(iconCircle(ctx, ICON_SHIELD, 40))
@@ -244,7 +244,7 @@ object S29 {
                     })
                     addView(android.widget.TextView(ctx).apply {
                         // ٢٥ ديسمبر ٢٠٢٦ — الرقم ده على كارت ورقي: الذهبي عليه 2.15:1، والنص بقى GOLD_INK.
-                        text = (i + 1).toString(); textSize = 13f; setTextColor(GOLD_INK); gravity = Gravity.CENTER
+                        text = (i + 1).toString(); textSize = 13f; setTextColor(CREAM); gravity = Gravity.CENTER
                         typeface = cairoBold(ctx)
                         background = roundRect(dp(ctx, 15f).toFloat(), android.graphics.Color.TRANSPARENT, GOLD_55, dp(ctx, 1f))
                         layoutParams = LinearLayout.LayoutParams(dp(ctx, 30f), dp(ctx, 30f))
@@ -318,7 +318,7 @@ object S31 {
         addView(card(ctx).apply {
             addView(LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
-                addView(tv(ctx, "آخر آية فتحتها", 12f, GOLD).apply { typeface = cairoBold(ctx) })
+                addView(tv(ctx, "آخر آية فتحتها", 12f, CREAM).apply { typeface = cairoBold(ctx) })
                 addView(android.view.View(ctx).apply { layoutParams = LinearLayout.LayoutParams(0, 1, 1f) })
                 addView(tv(ctx, "الملك · 1", 12f, MUTED_ON_CREAM).apply { typeface = cairo(ctx) })
             })
