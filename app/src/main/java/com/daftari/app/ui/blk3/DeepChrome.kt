@@ -321,7 +321,7 @@ object Deep {
         setPadding(dp(ctx, 8f), dp(ctx, 3f), dp(ctx, 8f), dp(ctx, 3f))
         when (style) {
             PillStyle.NEUTRAL -> { setTextColor(INK); background = GradientDrawable().apply { setColor(PILL_NEUTRAL); cornerRadius = dp(ctx, 8f).toFloat() } }
-            PillStyle.SOFT -> { setTextColor(com.daftari.app.ui.design.DesignTokens.LAPIS); background = GradientDrawable().apply { setColor(PILL_SOFT); cornerRadius = dp(ctx, 8f).toFloat() } }
+            PillStyle.SOFT -> { setTextColor(com.daftari.app.ui.design.DesignTokens.EMERALD); background = GradientDrawable().apply { setColor(PILL_SOFT); cornerRadius = dp(ctx, 8f).toFloat() } }
             PillStyle.NAVY -> { setTextColor(Color.WHITE); background = GradientDrawable().apply { setColor(BADGE); cornerRadius = dp(ctx, 8f).toFloat() } }
             PillStyle.GOLD -> { setTextColor(INK); background = GradientDrawable().apply { setColor(GOLD); cornerRadius = dp(ctx, 8f).toFloat() } }
             PillStyle.CREAM -> { setTextColor(INK); background = GradientDrawable().apply { setColor(CARD_IN); cornerRadius = dp(ctx, 8f).toFloat() } }

@@ -57,7 +57,7 @@ object B2 {
     @JvmField var GOLD_INK = com.daftari.app.ui.design.DesignTokens.GOLD_INK
     /** ذهبي-نص على الخلفية الكحلية (7٫7:1) — `GOLD_INK` عليها 2٫43:1. */
     @JvmField var GOLD_ON_DARK = com.daftari.app.ui.design.DesignTokens.GOLD_ON_DARK
-    @JvmField var NAVY = com.daftari.app.ui.design.DesignTokens.LAPIS
+    @JvmField var NAVY = com.daftari.app.ui.design.DesignTokens.EMERALD
     @JvmField var TRACK = 0xFFE8E1D4.toInt()
     @JvmField var TRACK_OFF = 0xFFD9D1C1.toInt()
     @JvmField var DIV = 0xFFE8E1D4.toInt()

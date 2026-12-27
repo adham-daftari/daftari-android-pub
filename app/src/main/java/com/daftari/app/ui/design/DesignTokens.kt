@@ -13,8 +13,8 @@ import com.daftari.app.R
  * `res/values/design_tokens.xml` (ببادئة c_) للشاشات اللي بتقرا من XML.
  *
  * التباين مقيس (WCAG): على الكحلي — CREAM 16.6:1 · MUTED 8.6:1 · GOLD 7.7:1 ·
- * GOLD_DIM 3.7:1 · LAPIS 1.7:1. وعلى الكارت الكريمي — INK 13.8:1 · INK2 6.6:1 ·
- * LAPIS 9.9:1 · GOLD_DIM 4.4:1. يعني LAPIS وGOLD_DIM ألوان كروت مش نصوص على الكحلي.
+ * GOLD_DIM 3.7:1 · EMERALD 1.7:1. وعلى الكارت الكريمي — INK 13.8:1 · INK2 6.6:1 ·
+ * EMERALD 9.9:1 · GOLD_DIM 4.4:1. يعني EMERALD وGOLD_DIM ألوان كروت مش نصوص على الكحلي.
  */
 object DesignTokens {
     @ColorInt val BG = 0xFF0A1224.toInt()
@@ -46,11 +46,12 @@ object DesignTokens {
     // المقيس قبل التغيير (WCAG على الأسطح): الأزرق ⇒ كريمي ٩٫٨٩ · ذهبي ٤٫٦٠ ·
     // GOLD_INK ١٫٥٦ · INK ١٫٥٦. والزمردي #0F3D2E ⇒ ١٠٫٨٠ · ٥٫٠٣ · ١٫٧٠ · ١٫٤٣.
     // يعني الزمردي **أحسن أو مساوي** في التلاتة اللي بتتقرا، ومش أسوأ في اللي مش بتتقرا أصلاً.
-    // **الاسم لسه `LAPIS`** — الرينيم مؤجّل بعد ٢٧ بقرار الوالد، ومكتوب في قايمة البعد.
-    @ColorInt val LAPIS = 0xFF0F3D2E.toInt()
-    @ColorInt val GREEN = 0xFF0F3D2E.toInt()
-    /** 23 ديسمبر 2026 — الزمردي، دور الإبراز (بدل الأزرق القديم #24446E). */
+    // ٢٧ ديسمبر ٢٠٢٦ — **`LAPIS` اتشال.** كان اسمه لازوردي (أزرق) وقيمته `#0F3D2E`
+    // زمردي، وكل الكود اللي بيعتمد عليه كان بيطلع أخضر وهو فاكره أزرق (شيبس «الكل»
+    // والتاب النشط في لقطة `Lib:hub`). اتوحّد على `EMERALD` بنفس القيمة — صفر تغيير
+    // بصري، والاسم بقى صادق. الأزرق المعتمد `#1F3B6F` بقى في `B5.BLUE` حرفيًا.
     @ColorInt val EMERALD = 0xFF0F3D2E.toInt()
+    @ColorInt val GREEN = 0xFF0F3D2E.toInt()
     /** 23 ديسمبر 2026 — الإبراز (مكان الأزرق القديم #24446E). */
     @ColorInt val ACCENT = 0xFF14533E.toInt()
     @ColorInt val HAIR = 0x38C9A227

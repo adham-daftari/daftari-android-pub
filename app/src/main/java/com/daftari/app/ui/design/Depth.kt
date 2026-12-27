@@ -108,16 +108,16 @@ object Depth {
     val CARD_LIGHT_BOTTOM: Int = ColorUtils.blendARGB(DesignTokens.CREAM, DesignTokens.GOLD, 0.12f)
 
     /** أعلى خلفية الشاشة: الكحلي مرفوع ٢٠٪ ناحية اللازوردي. */
-    val BG_TOP: Int = ColorUtils.blendARGB(DesignTokens.BG, DesignTokens.LAPIS, 0.20f)
+    val BG_TOP: Int = ColorUtils.blendARGB(DesignTokens.BG, DesignTokens.EMERALD, 0.20f)
 
     /** أسفل خلفية الشاشة: الكحلي مغمَّق ٤٥٪ ناحية الأسود. */
     val BG_BOTTOM: Int = ColorUtils.blendARGB(DesignTokens.BG, Color.BLACK, 0.45f)
 
     /** شارة الحلقة: اللازوردي مغمَّق ٦٠٪ ناحية الكحلي. */
-    val RING_CORE: Int = ColorUtils.blendARGB(DesignTokens.LAPIS, DesignTokens.BG, 0.60f)
+    val RING_CORE: Int = ColorUtils.blendARGB(DesignTokens.EMERALD, DesignTokens.BG, 0.60f)
 
     /** إضاءة داخلية أعلى الشارة: اللازوردي مفتَّح ٢٢٪ ناحية الكريمي. */
-    val RING_LIGHT: Int = ColorUtils.blendARGB(DesignTokens.LAPIS, DesignTokens.CREAM, 0.22f)
+    val RING_LIGHT: Int = ColorUtils.blendARGB(DesignTokens.EMERALD, DesignTokens.CREAM, 0.22f)
 
     /** الفاصل الرفيع: الذهبي بشفافية ١٥٪. */
     fun hairColor(alpha: Int = 38): Int = ColorUtils.setAlphaComponent(DesignTokens.GOLD, alpha)

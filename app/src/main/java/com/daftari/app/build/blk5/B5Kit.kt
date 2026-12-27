@@ -37,7 +37,7 @@ object B5 {
     val GOLD = com.daftari.app.ui.design.DesignTokens.GOLD          // الذهبي
     /** ذهبي-نص على الورق (٦٫٣٥:١ على الكريمي) — الذهبي نفسه ٢٫١٥:١، مش يصلح نص. */
     val GOLD_INK = com.daftari.app.ui.design.DesignTokens.GOLD_INK
-    // ٢٧ ديسمبر ٢٠٢٧ — **`BLUE` كان بيشاور على `DesignTokens.LAPIS` وقيمته `#0F3D2E`
+    // ٢٧ ديسمبر ٢٠٢٧ — **`BLUE` كان بيشاور على `DesignTokens.EMERALD` وقيمته `#0F3D2E`
     // أخضر زمردي، مش أزرق.** النتيجة: شيبس «الكل» والتاب النشط والأزرار طلعوا خضر في
     // لقطة `Lib:hub` (52108112447) والأصل أزرق `#1F3B6F`. الاسم كان بيكدب والقيمة معاه.
     const val BLUE = 0xFF1F3B6F.toInt()                              // الأزرق المعتمد (§١٧)

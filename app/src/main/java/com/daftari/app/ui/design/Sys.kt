@@ -57,8 +57,10 @@ object Sys {
     val INK = DesignTokens.INK
     val INK2 = DesignTokens.INK2
     val SUB = DesignTokens.SUB
-    val GREEN = DesignTokens.LAPIS
-    val GREEN2 = 0xFF2B4E8C.toInt()
+    val GREEN = DesignTokens.EMERALD
+    // ٢٧ ديسمبر ٢٠٢٦ — كان اسمه `GREEN2` وقيمته `#2B4E8C` **أزرق**. مفيش ولا نداء
+    // بيستخدمه، بس الاسم الكدّاب بيفضل فخ. بقى `BLUE2` وقيمته زي ما هي.
+    val BLUE2 = 0xFF2B4E8C.toInt()
     val CHEV = 0xFF8E96AA.toInt()
     // ٢٤ ديسمبر ٢٠٢٦ — كان GOLD_DIM (٤٫٤٣:١ على الكريمي، تحت ٤٫٥). النص الذهبي على الورق بقى GOLD_INK.
     val GOLD_TXT = DesignTokens.GOLD_INK
