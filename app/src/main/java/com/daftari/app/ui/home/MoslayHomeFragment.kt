@@ -145,8 +145,8 @@ class MoslayHomeFragment : HomeFragment() {
         val next = data.next
         val weekdayName = U.weekday(today)
         val cityName = prefs.cityName.ifBlank { "لم تُحدَّد مدينة" }
-        root.findViewById<TextView>(R.id.mh_sub)?.text =
-            listOf(weekdayName, cityName).filter { it.isNotBlank() }.joinToString(" · ")
+        // ٢٧ ديسمبر ٢٠٢٦ — «القاهرة» لوحدها في الكورنر (الموك أب)، و«الأحد» بيروح مع سطر التاريخ.
+        root.findViewById<TextView>(R.id.mh_sub)?.text = cityName
         // ترس الإعدادات في الهيدر (طلب المستخدم ٢٠٢٦-١٢-١٢: «أيوه حط ترس رئيسي»)
         root.findViewById<ImageView>(R.id.mh_gear)?.setOnClickListener {
             open(com.daftari.app.ui.misc.SettingsScreen())
@@ -327,8 +327,9 @@ class MoslayHomeFragment : HomeFragment() {
             }
         } catch (e: Throwable) { CrashGuard.log(e) }
 
+        // ٢٧ ديسمبر ٢٠٢٦ — سطر التاريخ تحت الحلقة بيبدأ باليوم: «الأحد · ١٨ رجب … · ٢٧ ديسمبر …»
         root.findViewById<TextView>(R.id.mh_date)?.text =
-            U.hijri(day, false) + "  ·  " + U.gregorian(day, false)
+            U.weekday(day) + "  ·  " + U.hijri(day, false) + "  ·  " + U.gregorian(day, false)
 
         val otherDay = offset != 0
         root.findViewById<View>(R.id.mh_next_name)?.visibility = if (otherDay) View.GONE else View.VISIBLE
@@ -629,7 +630,9 @@ class MoslayHomeFragment : HomeFragment() {
         val box = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundResource(R.drawable.bg_astro_strip)
-            setPadding(dp(14), dp(11), dp(14), dp(12))
+            // ٢٧ ديسمبر ٢٠٢٦ — الهوامش نزلت ١١/١٢ → ٦/٦: آخر سطر «افتح الأذكار ›» كان عند
+            // حدّ الـScrollView بالظبط (٢٠٣٩) في لقطة nav26 — مقصوص.
+            setPadding(dp(14), dp(6), dp(14), dp(6))
         }
         val w = try {
             com.daftari.app.ui.adhkar.AdhkarWard.today(ctx)

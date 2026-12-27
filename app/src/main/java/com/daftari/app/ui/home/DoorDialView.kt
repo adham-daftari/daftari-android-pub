@@ -377,7 +377,12 @@ class DoorDialView @JvmOverloads constructor(
         labelPaint.textAlign = Paint.Align.CENTER
         // **محاذاة شعاعية:** منتصف الاسم على استقامة نصف قطر الباب، **جوّه** الحلقة
         // (ناحية المركز) — مش فوق دواير الأبواب ولا تحت حدّ الـView.
-        val gap = rr + maxHalf + dp(2f)
+        // ٢٧ ديسمبر ٢٠٢٦ — **الاسم ما يخرجش على حدّ الشاشة.** نصف قطر الاسم = dialR + gap،
+        // والكلمة العريضة لازم تفضل جوّه: (dialR + gap) + maxHalf ≤ نصف عرض الـView.
+        // لقطة nav26: «التاريخ» و«الفتاوى» اتقصّوا على الحافتين.
+        val halfW = width.toFloat() / 2f
+        val gapMax = (halfW - dialR - maxHalf - dp(2f)).coerceAtLeast(rr + dp(2f))
+        val gap = minOf(rr + maxHalf + dp(2f), gapMax)
         // ٢٧ ديسمبر ٢٠٢٦ — **الأسماء برّه الحلقة، شعاعيًا للخارج** زي الموك أب المعتمد
         // (كانت جوّاها ناحية المركز). السبب اللي خلّى الأسماء تتركب قبل كده كان مقاس الخط،
         // وده اتصلّح (٢٫٢٪ من العرض)، فبرّه بقى ممكن. عرض الـView كامل، فنصف قطر الاسم
