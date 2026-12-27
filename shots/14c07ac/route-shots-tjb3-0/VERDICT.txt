@@ -1,0 +1,26 @@
+TAB_ABSENT — الشاشة مالهاش شريط تابات
+VERDICT MushafFragment|tajweed_shot=2;shot_page=562 ok TEXTS=[ⓘ | سُورَةُ المُلك · مَكِّيَّة · ٣٠ آية | الجُزْءُ ٢٩ · الحِزْبُ ٥٧ | ﴿ سورة الملك ﴾&#10;بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ&#10;تَبَـٰرَكَ ٱلَّذِى بِيَدِهِ ٱلْمُلْكُ وَهُوَ عَلَىٰ كُلِّ شَىْءٍ قَدِيرٌ ﴿١﴾ ٱلَّذِى خَلَقَ ٱلْمَوْتَ وَٱلْحَيَوٲةَ لِيَبْلُوَكُمْ أَيُّكُمْ أَحْسَنُ عَمَلاًۚ وَهُوَ ٱلْعَزِيزُ ٱلْغَفُورُ ﴿٢﴾ ٱلَّذِى خَلَقَ سَبْعَ سَمَـٰوَٲتٍ طِبَاقًاۖ مَّا تَرَىٰ فِى خَلْقِ ٱلرَّحْمَـٰنِ مِن تَفَـٰوُتٍۖ فَٱرْجِعِ ٱلْبَصَرَ هَلْ تَرَىٰ مِن فُطُورٍ ﴿٣﴾ ثُمَّ ٱرْجِعِ ٱلْبَصَرَ كَرَّتَيْنِ يَنقَلِبْ إِلَيْكَ ٱلْبَصَرُ خَاسِئًا وَهُوَ حَسِيرٌ ﴿٤﴾ وَلَقَدْ زَيَّنَّا ٱلسَّمَآءَ ٱلدُّنْيَا بِمَصَـٰبِيحَ وَجَعَلْنَـٰهَا رُجُومًا لِّلشَّيَـٰطِينِۖ وَأَعْتَدْنَا لَهُمْ عَذَابَ ٱلسَّعِيرِ ﴿٥﴾ وَلِلَّذِينَ كَفَرُواْ بِرَبِّهِمْ عَذَابُ جَهَنَّمَۖ وَبِئْسَ ٱلْمَصِيرُ ﴿٦﴾ إِذَآ أُلْقُواْ فِيهَا سَمِعُواْ لَهَا شَهِيقًا وَهِىَ تَفُورُ ﴿٧﴾ تَكَادُ تَمَيَّزُ مِنَ ٱلْغَيْظِۖ كُلَّمَآ أُلْقِىَ فِيهَا فَوْجٌ سَأَلَهُمْ خَزَنَتُهَآ أَلَمْ يَأْتِكُمْ نَذِيرٌ ﴿٨﴾ قَالُواْ بَلَىٰ قَدْ جَآءَنَا نَذِيرٌ فَكَذَّبْنَا وَقُلْنَا مَا نَزَّلَ ٱللَّهُ مِن شَىْءٍ إِنْ أَنتُمْ إِلَّا فِى ضَلَـٰلٍ كَبِيرٍ ﴿٩﴾ وَقَالُواْ لَوْ كُنَّا نَسْمَعُ أَوْ نَعْقِلُ مَا كُنَّا فِىٓ أَصْحَـٰبِ ٱلسَّعِيرِ ﴿١٠﴾ فَٱعْتَرَفُواْ بِذَنۢبِهِمْ فَسُحْقًا لِّأَصْحَـٰبِ ٱلسَّعِيرِ ﴿١١﴾ إِنَّ ٱلَّذِينَ يَخْشَوْنَ رَبَّهُم بِٱلْغَيْبِ لَهُم مَّغْفِرَةٌ وَأَجْرٌ كَبِيرٌ ﴿١٢﴾ | ● همزة الوصل   ● حرف ساكن (لا ينطق)   ● اللام الشمسية   ● مد طبيعي (حركتان)   ● مد جائز (2/4/6)   ● مد لازم (6 حركات)   ● قلقلة   ● مد واجب (4-5)   ● إخفاء شفوي   ● إخفاء   ● إدغام شفوي   ● إقلاب   ● إدغام بغنة   ● إدغام بغير غنة   ● إدغام متجانسين   ● إدغام متقاربين   ● غنة (حركتان) | ﴿ ٥٦٢ ﴾ | الرئيسية | المصحف | الأذكار | السبحة]
+COVERAGE routes=0 ok=0 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=1 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=1 LAYOUT_FILES=0
+READER_MARKS_UNMEASURED — قارئ الكتب ما اتفتحش في الشارد ده (مفيش عدّاد)
+TAB_ACTIVE checked=1 gold=0 lapis=1 other=0 skipped=0
+  TAB_ACTIVE_LAPIS MushafFragment-tajweed_shot=2;shot_page=562 gold=4 lapis=2382 of 3195
+TAB_ACTIVE_BLUE_OK: 1 شاشة التاب النشط فيها أزرق (#1F3B6F) — مطابق لـ§١٧.
+HINDI_DIGITS_CORPUS_KEYS=427391 (من corpus/keys.txt)
+HINDI_DIGITS hits=0
+TAB_IDENTITY screens=1 mapped=24 violations=0
+TAB_IDENTITY_GATE=OK
+SPEC_SCREENS hits=0 reachable=538
+SPEC_SCREENS_GATE=PASS
+UI_MARKDOWN_SHOWN hits=0
+UI_MARKDOWN_GATE=PASS
+XML_COMPLETE files=1 incomplete=0
+XML_COMPLETE_RESULT=OK
+TEXT_CONTRAST_TINY=1 — عنصر نصه حرف واحد (حركة/علامة): قياس لوني مش بكسل
+TEXT_CONTRAST_SKIPPED_TIGHT=1 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST screens=1 measured=1 violations=0
+TEXT_CONTRAST_NOINK_GATE_PASS count=0 screens=1 sha=14c07aca977f811c8d1f77456a4a73a05d5fc298
+TAB_OVERLAP screens=1 measured=1 blind=0 violations=0 flush=0
+TAB_OVERLAP_GATE=OK
+TASHKEEL screens=1 violations=0
