@@ -423,9 +423,13 @@ class MoslayHomeFragment : HomeFragment() {
         // ٢١ ديسمبر ٢٠٢٦ — الشفافية ٠٫٤٥ على الكحلي كانت بتوصل ١٫٤٥:١ (أسوأ رقم في
         // مسح التباين). اتشالت، والتمييز بلون صلب #A8B0C4 (٨٫٦٠:١).
         if (past && !isNext) {
+            // ٢٧ ديسمبر ٢٠٢٦ — **الحبر الباهت بقى من سطح الكحلي، مش من الكارت الكريمي.**
+            // `Tokens.muted` (#6E675C) مصمّم للكريمي؛ على الكحلي قِيس في لقطة nav19
+            // (رن 52069246882) = **٣٫٣٤:١** — تحت الحد. البديل #A8B0C4 = ٨٫٦٠:١،
+            // وهو نفس اللون اللي التعليق القديم بيذكره.
             col.alpha = 1f
             for (i in 0 until col.childCount) {
-                (col.getChildAt(i) as? TextView)?.setTextColor(com.daftari.app.ui.design.Tokens.muted)
+                (col.getChildAt(i) as? TextView)?.setTextColor(0xFFA8B0C4.toInt())
             }
         }
         return col

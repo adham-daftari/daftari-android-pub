@@ -300,7 +300,11 @@ class DoorDialView @JvmOverloads constructor(
      * قبل كده كان قوسين تربيعيين بيرسموا نص دايرة رفيع، وده اللي Main سمّاه «خط نص دايرة».
      */
     private fun drawMihrab(c: Canvas, cx: Float, cy: Float, r: Float) {
-        val apexY = cy - r - dp(30f)
+        // ٢٧ ديسمبر ٢٠٢٦ — **الرأس كان بيتقص برّه الـView.** `cy - r - 30dp` بيطلع
+        // سالب: صندوق الدايرة ارتفاعه ٠٫٩٠ من عرضه، فـcy ≈ ١٦٥dp وouter ≈ ١٧٣dp،
+        // يعني الرأس على ‎-٣٨dp. النتيجة في لقطة nav19: خطين بيرتفعوا ويتقاطعوا فوق،
+        // مش محراب. الرأس بيتثبّت جوّه الـView، والقوس بيتحسب من فوق لفوق.
+        val apexY = maxOf(cy - r - dp(30f), dp(6f))
         val footY = cy + r * 0.34f
         val halfW = r * 1.02f
         fun arch(scale: Float, paint: Paint) {
