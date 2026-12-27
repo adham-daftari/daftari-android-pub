@@ -1,14 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Font Awesome Free 6.5.2 — solid/grip. الرخصة: أيقونات CC BY 4.0 (fontawesome.com/license/free).
-     المصدر: cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/svgs/solid/grip.svg
-     المسار منقول كما هو، والـviewBox زي المصدر (448×512). اللون بيتحدد بالتنت في التاب بار.
-     الموك أب المعتمد بيرسم المزيد **شبكة ٣×٣**، مش ٣ نقط. -->
+<!-- ٢٧ ديسمبر ٢٠٢٦ — **شبكة ٣×٣ مربعات صغيرة** زي الموك أب المعتمد.
+     `grip` في Font Awesome طلعت **٣×٢** (٦ نقط) — واللقطة nav24 ورّتها ٦ مربعات،
+     والموك أب فيه ٩. `table-cells` بتدي ٩ خلايا بس جوه مربع مصمت، مش ٩ مربعات منفصلة.
+     فالشكل هنا هندسي بحت: ٩ مربعات ٦×٦ في مساحة ٢٤×٢٤ بفاصل ٣ — مفيش خطوط منحنية
+     ولا تفاصيل، فمفيش حاجة تبان غلط على ٢٤dp. اللون بيتحدد بالتنت في التاب بار. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="448"
-    android:viewportHeight="512">
-    <path
-        android:fillColor="#FF000000"
-        android:pathData="M128 136c0-22.1-17.9-40-40-40L40 96C17.9 96 0 113.9 0 136l0 48c0 22.1 17.9 40 40 40H88c22.1 0 40-17.9 40-40l0-48zm0 192c0-22.1-17.9-40-40-40H40c-22.1 0-40 17.9-40 40l0 48c0 22.1 17.9 40 40 40H88c22.1 0 40-17.9 40-40V328zm32-192v48c0 22.1 17.9 40 40 40h48c22.1 0 40-17.9 40-40V136c0-22.1-17.9-40-40-40l-48 0c-22.1 0-40 17.9-40 40zM288 328c0-22.1-17.9-40-40-40H200c-22.1 0-40 17.9-40 40l0 48c0 22.1 17.9 40 40 40h48c22.1 0 40-17.9 40-40V328zm32-192v48c0 22.1 17.9 40 40 40h48c22.1 0 40-17.9 40-40V136c0-22.1-17.9-40-40-40l-48 0c-22.1 0-40 17.9-40 40zM448 328c0-22.1-17.9-40-40-40H360c-22.1 0-40 17.9-40 40v48c0 22.1 17.9 40 40 40h48c22.1 0 40-17.9 40-40V328z" />
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:fillColor="#FF000000" android:pathData="M0,0 h6 v6 h-6 z" />
+    <path android:fillColor="#FF000000" android:pathData="M9,0 h6 v6 h-6 z" />
+    <path android:fillColor="#FF000000" android:pathData="M18,0 h6 v6 h-6 z" />
+    <path android:fillColor="#FF000000" android:pathData="M0,9 h6 v6 h-6 z" />
+    <path android:fillColor="#FF000000" android:pathData="M9,9 h6 v6 h-6 z" />
+    <path android:fillColor="#FF000000" android:pathData="M18,9 h6 v6 h-6 z" />
+    <path android:fillColor="#FF000000" android:pathData="M0,18 h6 v6 h-6 z" />
+    <path android:fillColor="#FF000000" android:pathData="M9,18 h6 v6 h-6 z" />
+    <path android:fillColor="#FF000000" android:pathData="M18,18 h6 v6 h-6 z" />
 </vector>

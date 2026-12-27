@@ -55,8 +55,11 @@
             </LinearLayout>
 
             <!-- ===================== الهيدر ===================== -->
+            <!-- ٢٧ ديسمبر ٢٠٢٦ — **«دفتري» مخفي** (قرار الوالد: الموك أب مفيهوش عنوان).
+                 `gone` مش `invisible`: بترجّع ١٤٨px مقاسة (١٣٤ للعنوان + ١٤ فراغه). -->
             <TextView
                 android:id="@+id/mh_title"
+                android:visibility="gone"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
@@ -77,8 +80,10 @@
                 android:paddingStart="10dp"
                 android:paddingEnd="10dp">
 
+                <!-- ٢٧ ديسمبر ٢٠٢٦ — **أسهم التنقل مخفية** (قرار الوالد: الموك أب مفيهاش). -->
                 <ImageView
                     android:id="@+id/mh_next_day"
+                    android:visibility="gone"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:contentDescription="اليوم التالي"
@@ -96,8 +101,10 @@
                     android:textColor="@color/home_a_9fb0a4"
                     android:textSize="11sp" />
 
+                <!-- ٢٧ ديسمبر ٢٠٢٦ — **أسهم التنقل مخفية** (قرار الوالد: الموك أب مفيهاش). -->
                 <ImageView
                     android:id="@+id/mh_prev_day"
+                    android:visibility="gone"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:contentDescription="اليوم السابق"
@@ -107,8 +114,10 @@
                     android:tint="@color/home_a_c9a227_tint" />
             </LinearLayout>
 
+            <!-- ٢٧ ديسمبر ٢٠٢٦ — **سطر التاريخ الهجري/الميلادي مخفي** (قرار الوالد: الموك أب مفيهوش). -->
             <TextView
                 android:id="@+id/mh_date"
+                android:visibility="gone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="1dp"
@@ -421,8 +430,9 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- الإطار الذهبي المزدوج فوق كل حاجة -->
+    <!-- ٢٧ ديسمبر ٢٠٢٦ — **الإطار الذهبي اتشال** (قرار الوالد: الموك أب مفيهوش إطار حوالين الشاشة). -->
     <View
+        android:visibility="gone"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_margin="7dp"
