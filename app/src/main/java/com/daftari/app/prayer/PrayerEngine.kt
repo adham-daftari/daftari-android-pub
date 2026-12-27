@@ -168,8 +168,24 @@ object PrayerEngine {
     private fun rawTimes(lat: Double, lon: Double, method: String, madhhab: String, date: LocalDate, rule: String,
                          zone: ZoneId = ZoneId.systemDefault()): PrayerTimes {
         val dc = DateComponents(date.year, date.monthValue, date.dayOfMonth)
-        return PrayerTimes(Coordinates(lat, lon), dc, baseParams(method, madhhab, rule),
-            java.util.TimeZone.getTimeZone(zone))
+        // ٢٨ ديسمبر ٢٠٢٦ — **adhan 1.2.1 ماعندهاش constructor بياخد TimeZone.**
+        // المحاولة الأولى (`PrayerTimes(coords, dc, params, TimeZone)`) وقعت بالترجمة:
+        // «Too many arguments». فالمنطقة بتتحقن بالطريقة الوحيدة المتاحة: تثبيت
+        // الافتراضي حول البناء نفسه وإرجاعه زي ما كان في `finally`. القفل بيمنع
+        // إن خيطين يحسبوا بمنطقتين مختلفتين في نفس اللحظة.
+        return withDefaultZone(zone) { PrayerTimes(Coordinates(lat, lon), dc, baseParams(method, madhhab, rule)) }
+    }
+
+    private val TZ_LOCK = Any()
+
+    private fun <T> withDefaultZone(zone: ZoneId, block: () -> T): T = synchronized(TZ_LOCK) {
+        val saved = java.util.TimeZone.getDefault()
+        try {
+            java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone(zone))
+            block()
+        } finally {
+            java.util.TimeZone.setDefault(saved)
+        }
     }
 
     /** ميل الشمس بالدرجات — معادلة سبنسر (خطأ أقل من ٠٫٠١°). */
