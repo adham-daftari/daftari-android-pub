@@ -204,13 +204,11 @@ object MoslayUi {
             orientation = LinearLayout.VERTICAL
             setPadding(0, dp(ctx, 10), 0, dp(ctx, 24))
         }
-        if (!subtitle.isNullOrBlank()) col.addView(TextView(ctx).apply {
-            text = subtitle
-            textSize = 12.5f
-            gravity = Gravity.CENTER
-            setTextColor(C_SUB)
-            setPadding(dp(ctx, 20), dp(ctx, 2), dp(ctx, 20), dp(ctx, 6))
-        })
+        // ٢٧ ديسمبر ٢٠٢٦ — **السطر التوضيحي كان مكتوب مرتين.** اتقاس من `VERDICT.txt` بتاع
+        // رن `52145043974`: قائمة النصوص فيها «كل الأدوات في مكان واحد، شغالة على جهازك»
+        // مرة في الهيدر ومرة تانية أول المحتوى — لأن الهيدر بياخده من `titleBar` والسطر ده
+        // بيضيفه تاني. التكرار ده في **كل** شاشة بتستخدم القالب، مش في أدواتي بس.
+        // اتشال من الجسم: مكانه الهيدر، والمحتوى يبدأ بأول عنصر حقيقي.
         build(col)
         sv.addView(col)
         outer.addView(sv)
