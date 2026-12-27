@@ -238,9 +238,12 @@ class DoorDialView @JvmOverloads constructor(
         labelPaint.textSize = width.toFloat() * 0.022f
         val maxHalf = if (nodes.isEmpty()) 0f else
             nodes.maxOf { labelPaint.measureText(it.label) } / 2f
+        // أقصى مسافة تقدر الكلمة العريضة تتحركها لبرّه وتفضل جوّه الـView
+        val gapMax = ((width.toFloat() / 2f) - dialR - maxHalf - dp(2f))
+            .coerceAtLeast(nodeR + dp(2f))
         for (i in nodes.indices) {
             val q = placed[i]
-            drawLabel(canvas, q[0], q[1], nodeR, q[2], nodes[i].label, i, q[3], q[4], maxHalf)
+            drawLabel(canvas, q[0], q[1], nodeR, q[2], nodes[i].label, i, q[3], q[4], maxHalf, gapMax)
         }
     }
 
@@ -366,7 +369,7 @@ class DoorDialView @JvmOverloads constructor(
         g.draw(c)
     }
 
-    private fun drawLabel(c: Canvas, x: Float, y: Float, r: Float, focus: Float, label: String, index: Int, sinA: Float, cosA: Float, maxHalf: Float) {
+    private fun drawLabel(c: Canvas, x: Float, y: Float, r: Float, focus: Float, label: String, index: Int, sinA: Float, cosA: Float, maxHalf: Float, gapMax: Float) {
         val rr = r * (1f + 0.28f * focus)
 
         // ٢٧ ديسمبر ٢٠٢٦ — **مقاس الاسم من عرض الشاشة، مش من رقم ثابت.**
@@ -377,11 +380,8 @@ class DoorDialView @JvmOverloads constructor(
         labelPaint.textAlign = Paint.Align.CENTER
         // **محاذاة شعاعية:** منتصف الاسم على استقامة نصف قطر الباب، **جوّه** الحلقة
         // (ناحية المركز) — مش فوق دواير الأبواب ولا تحت حدّ الـView.
-        // ٢٧ ديسمبر ٢٠٢٦ — **الاسم ما يخرجش على حدّ الشاشة.** نصف قطر الاسم = dialR + gap،
-        // والكلمة العريضة لازم تفضل جوّه: (dialR + gap) + maxHalf ≤ نصف عرض الـView.
-        // لقطة nav26: «التاريخ» و«الفتاوى» اتقصّوا على الحافتين.
-        val halfW = width.toFloat() / 2f
-        val gapMax = (halfW - dialR - maxHalf - dp(2f)).coerceAtLeast(rr + dp(2f))
+        // ٢٧ ديسمبر ٢٠٢٦ — **الاسم ما يخرجش على حدّ الشاشة** (nav26: «التاريخ» و«الفتاوى»
+        // اتقصّوا على الحافتين). `gapMax` محسوبة في `onDraw` من dialR ونصف عرض الـView.
         val gap = minOf(rr + maxHalf + dp(2f), gapMax)
         // ٢٧ ديسمبر ٢٠٢٦ — **الأسماء برّه الحلقة، شعاعيًا للخارج** زي الموك أب المعتمد
         // (كانت جوّاها ناحية المركز). السبب اللي خلّى الأسماء تتركب قبل كده كان مقاس الخط،
