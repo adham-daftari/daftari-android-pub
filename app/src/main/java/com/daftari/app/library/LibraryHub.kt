@@ -1327,7 +1327,7 @@ class LibScreenFragment : Fragment() {
         val frame = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             background = com.daftari.app.build.blk5.B5.roundRect(
-                dp(18f), android.graphics.Color.TRANSPARENT, com.daftari.app.build.blk5.B5.GOLD, dp(1f))
+                dp(18f).toFloat(), android.graphics.Color.TRANSPARENT, com.daftari.app.build.blk5.B5.GOLD, dp(1f))
             layoutParams = android.widget.FrameLayout.LayoutParams(-1, -1).apply {
                 setMargins(dp(6f), dp(6f), dp(6f), dp(6f))
             }
@@ -1433,7 +1433,7 @@ class LibScreenFragment : Fragment() {
         return LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = android.view.Gravity.CENTER_VERTICAL
-            background = K.roundRect(dp(14f), K.CREAM)
+            background = K.roundRect(dp(14f).toFloat(), K.CREAM)
             setPadding(dp(12f), dp(12f), dp(12f), dp(12f))
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8f) }
             addView(K.iconCircle(ctx, K.ICON_BOOK, 40, false).apply {
