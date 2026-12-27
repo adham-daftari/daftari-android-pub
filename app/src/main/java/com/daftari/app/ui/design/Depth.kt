@@ -446,7 +446,8 @@ object Depth {
             // خط مرافق** — والاختلاف بين حواف الموك أب (يمينه أغمق) عيب رندر في الصورة
             // المرجعية، مش تصميم، فبنرسم لون واحد.
             gold.shader = null
-            gold.color = 0xFF403924.toInt()
+            // ٢٧ ديسمبر ٢٠٢٦ — الورقة §11: الإطار ذهبي صريح `#C9A227` ٢px، مش #403924.
+            gold.color = 0xFFC9A227.toInt()
             c.drawRoundRect(r, radius, radius, gold)
         }
 

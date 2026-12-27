@@ -578,7 +578,7 @@ class MoslayHomeFragment : HomeFragment() {
         val ctx = requireContext()
         val box = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundResource(R.drawable.bg_card_cream)
+            setBackgroundResource(R.drawable.bg_card_cream_depth)
             // ٢٧ ديسمبر ٢٠٢٦ — الهوامش نزلت من ١١dp لـ٦dp: الشريط كان آخر حاجة في أول
             // شاشة، وحدوده السفلية = حدّ الـScrollView بالظبط، فسطر «سورة طه · الآية ٥٢»
             // كان بيتقص برّه الـviewport (مش في الشجرة أصلًا في رن 52059958757).
@@ -656,7 +656,7 @@ class MoslayHomeFragment : HomeFragment() {
         val muted = 0xFF6E5F3A.toInt()      // ثانوي على كريمي
         val box = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundResource(R.drawable.bg_card_cream)
+            setBackgroundResource(R.drawable.bg_card_cream_depth)
             // ٢٧ ديسمبر ٢٠٢٦ — الهوامش نزلت ١١/١٢ → ٦/٦: آخر سطر «افتح الأذكار ›» كان عند
             // حدّ الـScrollView بالظبط (٢٠٣٩) في لقطة nav26 — مقصوص.
             setPadding(dp(14), dp(4), dp(14), dp(4))
@@ -1345,7 +1345,7 @@ class MoslayHomeFragment : HomeFragment() {
                     // `setBackgroundResource(0)`: الكود بيشيل خلفية الشريط فيسيب أحباره
                     // الكريمي على الكارت الكريمي — ٩ نصوص في الشجرة وصفر حبر في اللقطة
                     // (nav16). اللون على سطح، والسطح ما يتغيّرش عشان «الحالة عادية».
-                    timesRow?.setBackgroundResource(R.drawable.bg_card_cream)
+                    timesRow?.setBackgroundResource(R.drawable.bg_card_cream_depth)
                     buildAdhanActions(actions, false, lastDuePrayer())
                 }
                 HomeAdhan.Phase.BEFORE -> {
@@ -1355,7 +1355,7 @@ class MoslayHomeFragment : HomeFragment() {
                     name?.setTextColor(ScopedPalette.NAVY)
                     host?.visibility = View.GONE
                     before?.visibility = View.VISIBLE
-                    timesRow?.setBackgroundResource(R.drawable.bg_card_cream)
+                    timesRow?.setBackgroundResource(R.drawable.bg_card_cream_depth)
                     buildAdhanActions(actions, false, lastDuePrayer())
                 }
                 HomeAdhan.Phase.ADHAN -> {
@@ -1371,7 +1371,7 @@ class MoslayHomeFragment : HomeFragment() {
                     // ٢٧ ديسمبر ٢٠٢٦ — **الشريط كحلي في كل الحالات** (قرار الوالد: الموكاب
                     // المعتمد فيه الشريط كحلي، ومفيش «كريمي في كل اللوحات» بعد النهاردة).
                     // الكارت كحلي في الأذان والشريط كحلي بإطار ذهب، فحدّه بيفصله.
-                    timesRow?.setBackgroundResource(R.drawable.bg_card_cream)
+                    timesRow?.setBackgroundResource(R.drawable.bg_card_cream_depth)
                     buildAdhanActions(actions, true, adhanPrayer)
                 }
                 HomeAdhan.Phase.AFTER -> {
@@ -1386,7 +1386,7 @@ class MoslayHomeFragment : HomeFragment() {
                     iqama?.setTextColor(HomePalette.iqamaOnCream)
                     host?.visibility = View.VISIBLE
                     before?.visibility = View.GONE
-                    timesRow?.setBackgroundResource(R.drawable.bg_card_cream)
+                    timesRow?.setBackgroundResource(R.drawable.bg_card_cream_depth)
                     buildAdhanActions(actions, false, adhanPrayer)
                 }
             }

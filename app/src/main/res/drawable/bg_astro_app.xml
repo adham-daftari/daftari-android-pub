@@ -3,11 +3,12 @@
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
+            <!-- ٢٧ ديسمبر ٢٠٢٦ — **تدرج الصفحة (الورقة §11):** كان لون واحد مسطح
+                 (`scoped_navy` تلات مرات). بقى `#141E35` فوق ← `#0B1223` تحت. -->
             <gradient
                 android:angle="270"
-                android:centerColor="@color/scoped_navy"
-                android:endColor="@color/scoped_navy"
-                android:startColor="@color/scoped_navy"
+                android:endColor="#0B1223"
+                android:startColor="#141E35"
                 android:type="linear" />
         </shape>
     </item>
