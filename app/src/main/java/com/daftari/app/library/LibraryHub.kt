@@ -1416,7 +1416,7 @@ class LibScreenFragment : Fragment() {
         fun header(title: String, count: Int): View = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = android.view.Gravity.CENTER_VERTICAL
-            setPadding(dp(4f), dp(16f), dp(4f), dp(6f))
+            setPadding(dp(4f), dp(12f), dp(4f), dp(4f))
             addView(TextView(ctx).apply {
                 text = title; textSize = 14f
                 setTextColor(K.CREAM)
@@ -1485,13 +1485,13 @@ class LibScreenFragment : Fragment() {
         return LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             background = K.roundRect(dp(16f).toFloat(), K.CREAM)
-            setPadding(dp(14f), dp(14f), dp(14f), dp(14f))
-            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8f) }
+            setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10f) }
             addView(LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = android.view.Gravity.CENTER_VERTICAL
-                addView(K.iconCircle(ctx, K.ICON_BOOK, 52, true).apply {
-                    layoutParams = LinearLayout.LayoutParams(dp(52f), dp(52f))
+                addView(K.iconCircle(ctx, K.ICON_BOOK, 44, true).apply {
+                    layoutParams = LinearLayout.LayoutParams(dp(44f), dp(44f))
                 })
                 addView(LinearLayout(ctx).apply {
                     orientation = LinearLayout.VERTICAL
@@ -1504,7 +1504,7 @@ class LibScreenFragment : Fragment() {
             addView(LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = android.view.Gravity.CENTER_VERTICAL
-                setPadding(0, dp(12f), 0, 0)
+                setPadding(0, dp(8f), 0, 0)
                 addView(TextView(ctx).apply {
                     text = "لم تبدأ بعد"; textSize = 12f
                     setTextColor(K.MUTED_ON_CREAM)
@@ -1528,9 +1528,9 @@ class LibScreenFragment : Fragment() {
                 typeface = android.graphics.Typeface.DEFAULT_BOLD
                 gravity = android.view.Gravity.CENTER
                 background = K.pill(ctx, K.BLUE)
-                setPadding(dp(16f), dp(10f), dp(16f), dp(10f))
+                setPadding(dp(14f), dp(8f), dp(14f), dp(8f))
                 layoutParams = LinearLayout.LayoutParams(-2, -2).apply {
-                    topMargin = dp(12f); gravity = android.view.Gravity.LEFT
+                    topMargin = dp(8f); gravity = android.view.Gravity.LEFT
                 }
                 isClickable = true
                 setOnClickListener { try { r.onClick?.invoke() } catch (e: Throwable) { CrashGuard.log(e) } }
@@ -1547,8 +1547,9 @@ class LibScreenFragment : Fragment() {
             orientation = LinearLayout.HORIZONTAL
             gravity = android.view.Gravity.CENTER_VERTICAL
             background = K.roundRect(dp(14f).toFloat(), K.CREAM)
-            setPadding(dp(12f), dp(12f), dp(12f), dp(12f))
-            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8f) }
+            // ٢٧ ديسمبر ٢٠٢٦ — مقاس أصل ٣٦: ارتفاع الصف ٧٣٫٥dp والفجوة ١٧٫٥dp.
+            setPadding(dp(12f), dp(8f), dp(12f), dp(8f))
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10f) }
             addView(K.iconCircle(ctx, K.ICON_BOOK, 40, false).apply {
                 layoutParams = LinearLayout.LayoutParams(dp(40f), dp(40f))
             })
