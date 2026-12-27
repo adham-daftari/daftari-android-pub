@@ -156,9 +156,20 @@ object PrayerEngine {
         return p
     }
 
-    private fun rawTimes(lat: Double, lon: Double, method: String, madhhab: String, date: LocalDate, rule: String): PrayerTimes {
+    /**
+     * ٢٨ ديسمبر ٢٠٢٦ — **المنطقة الزمنية بقت بتتحقن، ومش بتتساب للجهاز.**
+     *
+     * العيب اللي اتقاس: `PrayerTimes(coords, date, params)` في adhan بياخد
+     * `TimeZone.getDefault()` — يعني على جهاز/إيميولاتور على UTC بيرجّع أوقات UTC
+     * (المغرب ١٥:٠٢ بدل ١٧:٠٢ في القاهرة). الشاشة كانت بتعرضها كأنها محلية.
+     * المنطقة اللي بتتبعت هنا هي منطقة **المدينة المختارة** (`Prefs.cityTz`)،
+     * فالوقت مابيتغيّرش لو المستخدم سافر أو غيّر توقيت الجهاز.
+     */
+    private fun rawTimes(lat: Double, lon: Double, method: String, madhhab: String, date: LocalDate, rule: String,
+                         zone: ZoneId = ZoneId.systemDefault()): PrayerTimes {
         val dc = DateComponents(date.year, date.monthValue, date.dayOfMonth)
-        return PrayerTimes(Coordinates(lat, lon), dc, baseParams(method, madhhab, rule))
+        return PrayerTimes(Coordinates(lat, lon), dc, baseParams(method, madhhab, rule),
+            java.util.TimeZone.getTimeZone(zone))
     }
 
     /** ميل الشمس بالدرجات — معادلة سبنسر (خطأ أقل من ٠٫٠١°). */
@@ -207,14 +218,14 @@ object PrayerEngine {
         // الأساس دايمًا بقاعدة «نصف الليل»: لو الزاوية اتحققت، المكتبة بترجّع وقت الزاوية الصافي
         // (اتأكد بالتجربة: القاهرة 21 يونيو = 04:18 / 21:30). قاعدة العرض العالي بتتطبّق **بعد كده**
         // وبس لما الزاوية ماتكونش اتحققت — عشان القاهرة ماتتغيرش لما نغير القاعدة.
-        val pt = rawTimes(lat, lon, method, madhhab, date, "MIDDLE")
+        val pt = rawTimes(lat, lon, method, madhhab, date, "MIDDLE", zone)
         var fajr = pt.fajr
         var isha = pt.isha
         if (!angleReached(lat, lon, method, madhhab, date)) {
             val sunrise = pt.sunrise
             val maghrib = pt.maghrib
-            val prevMaghrib = rawTimes(lat, lon, method, madhhab, date.minusDays(1), "MIDDLE").maghrib
-            val nextSunrise = rawTimes(lat, lon, method, madhhab, date.plusDays(1), "MIDDLE").sunrise
+            val prevMaghrib = rawTimes(lat, lon, method, madhhab, date.minusDays(1), "MIDDLE", zone).maghrib
+            val nextSunrise = rawTimes(lat, lon, method, madhhab, date.plusDays(1), "MIDDLE", zone).sunrise
             val nightF = if (sunrise != null && prevMaghrib != null) sunrise.time - prevMaghrib.time else 0L
             val nightI = if (maghrib != null && nextSunrise != null) nextSunrise.time - maghrib.time else 0L
             when (rule) {
@@ -227,7 +238,7 @@ object PrayerEngine {
                     val c = nearestCity(lat, lon, method, madhhab, date)
                     var applied = false
                     if (c != null) {
-                        val r = rawTimes(c.second, c.third, method, madhhab, date, "MIDDLE")
+                        val r = rawTimes(c.second, c.third, method, madhhab, date, "MIDDLE", zone)
                         val rf = r.fajr; val ri = r.isha
                         if (rf != null && ri != null) { fajr = rf; isha = ri; applied = true }
                     }
@@ -241,7 +252,7 @@ object PrayerEngine {
                 "AQRAB" -> {
                     val ref = nearestReachedDay(lat, lon, method, madhhab, date)
                     if (ref != null && sunrise != null && maghrib != null) {
-                        val r = rawTimes(lat, lon, method, madhhab, ref, "MIDDLE")
+                        val r = rawTimes(lat, lon, method, madhhab, ref, "MIDDLE", zone)
                         val rf = r.fajr
                         val ri = r.isha
                         val rs = r.sunrise
