@@ -367,7 +367,7 @@ class ToolsHub : ToolScreen() {
                 // ٢٧ ديسمبر ٢٠٢٦ — **الذهبي مش بيكتب.** الحارس قاس الشيفرون ٢٫١٥:١
                 // على الورق (تحت ٤٫٥). الشكل من التصميم، واللون من البالِت المسموح:
                 // GOLD_INK = ٤٫٤٣:١ — لسه تحت ٤٫٥، فالحبر الغامق هو اللي بيعدّي.
-                text = "\u203A"; textSize = 14f; setTextColor(K.MUTED_ON_CREAM)
+                text = "\u2039"; textSize = 14f; setTextColor(K.MUTED_ON_CREAM)
                 gravity = Gravity.CENTER
                 layoutParams = LinearLayout.LayoutParams(dp(16f), -1)
             })
@@ -440,7 +440,11 @@ class ToolsHub : ToolScreen() {
                 // على الكحلي بالظل، والحدّ الذهبي كان بيلوّن الحواف من غير وظيفة.
                 background = K.roundRect(dp(12f).toFloat(), K.CREAM, 0, 0)
                 elevation = dp(6f).toFloat()
-                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(2f) }
+                // ٢٨ ديسمبر ٢٠٢٦ — **٨dp (٢٤px) فراغ جنب الكارت** زي المرجع الجديد
+                // `tools-c4c1efbd`: الكارت من x=٢٤ لـ١٠٥٥ والبعرض ده بالظبط.
+                layoutParams = LinearLayout.LayoutParams(-1, -2).apply {
+                    topMargin = dp(2f); marginStart = dp(8f); marginEnd = dp(8f)
+                }
                 setPadding(0, dp(4f), 0, dp(6f))
                 buf.forEachIndexed { i, r ->
                     addView(rowView(r.first, r.second.first, r.second.second, r.third))
