@@ -908,6 +908,16 @@ class MoslayHomeFragment : HomeFragment() {
         // الدايرة — فيبانوا في نص الشاشة. المرجع: العنوان والتاريخ فوق، وبعدهم الدايرة.
         val plateIdx = body.indexOfChild(root.findViewById<View>(R.id.mh_plate))
         body.addView(box, if (plateIdx >= 0) plateIdx else 0)
+        // ٢٧ ديسمبر ٢٠٢٦ — **سطر التاريخ تحت الحلقة وفوق شريط المواقيت** (مكانه في الموك أب).
+        // كان فوق الدايرة، والموك أب بيحطه تحتها. بننقله بعد الصندوق بدل ما نغيّر ترتيب الـXML
+        // (الصندوق نفسه بيتحط في الكود).
+        try {
+            val dateV = root.findViewById<View>(R.id.mh_date)
+            if (dateV != null && dateV.parent is android.view.ViewGroup) {
+                (dateV.parent as android.view.ViewGroup).removeView(dateV)
+                body.addView(dateV, body.indexOfChild(box) + 1)
+            }
+        } catch (e: Throwable) { CrashGuard.log(e) }
         // القرص الفلكي بيتحفظ في الشجرة (الكود لسه بيغذّيه) لكن مخفي: الدايرة بقت هي الهيرو،
         // والاتنين مع بعض = دايرتين كبار فوق بعض.
         root.findViewById<View>(R.id.mh_plate)?.visibility = View.GONE

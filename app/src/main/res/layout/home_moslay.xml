@@ -114,10 +114,10 @@
                     android:tint="@color/home_a_c9a227_tint" />
             </LinearLayout>
 
-            <!-- ٢٧ ديسمبر ٢٠٢٦ — **سطر التاريخ الهجري/الميلادي مخفي** (قرار الوالد: الموك أب مفيهوش). -->
+            <!-- ٢٧ ديسمبر ٢٠٢٦ — سطر التاريخ **بيرجع**، بس مكانه في الموك أب: تحت الحلقة
+                 وفوق شريط المواقيت — الكود بينقله (`installDoorDial`). -->
             <TextView
                 android:id="@+id/mh_date"
-                android:visibility="gone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="1dp"

@@ -378,8 +378,12 @@ class DoorDialView @JvmOverloads constructor(
         // **محاذاة شعاعية:** منتصف الاسم على استقامة نصف قطر الباب، **جوّه** الحلقة
         // (ناحية المركز) — مش فوق دواير الأبواب ولا تحت حدّ الـView.
         val gap = rr + maxHalf + dp(2f)
-        val lx = x - cosA * gap
-        val ly = y - sinA * gap
+        // ٢٧ ديسمبر ٢٠٢٦ — **الأسماء برّه الحلقة، شعاعيًا للخارج** زي الموك أب المعتمد
+        // (كانت جوّاها ناحية المركز). السبب اللي خلّى الأسماء تتركب قبل كده كان مقاس الخط،
+        // وده اتصلّح (٢٫٢٪ من العرض)، فبرّه بقى ممكن. عرض الـView كامل، فنصف قطر الاسم
+        // = dialR + rr + maxHalf + 2dp ≈ ١٩٦dp من ٢٠٥dp المتاحة.
+        val lx = x + cosA * gap
+        val ly = y + sinA * gap
         val fm = labelPaint.fontMetrics
         val baseline = ly - (fm.ascent + fm.descent) / 2f
         val tw = labelPaint.measureText(label)
