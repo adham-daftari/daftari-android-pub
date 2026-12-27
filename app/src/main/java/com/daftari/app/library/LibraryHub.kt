@@ -1440,7 +1440,10 @@ class LibScreenFragment : Fragment() {
             list.removeAllViews()
             val needle = q.trim()
             // «جاهز للقراءة» — كارت واحد كبير لأول كتاب قابل للفتح (بيانات حقيقية)
-            val ready = rows.firstOrNull { it.kind == 2 && it.onClick != null }
+            // ٢٧ ديسمبر ٢٠٢٦ — الكارت للكتب بس: «المصادر والتراخيص» و«علاماتي المرجعية» مش كتب.
+            val notBooks = setOf("المصادر والتراخيص", "علاماتي المرجعية", "تابع القراءة")
+            val booksOnly = rows.filter { it.kind == 2 && it.onClick != null && it.text !in notBooks }
+            val ready = booksOnly.firstOrNull()
             if (needle.isEmpty() && ready != null) {
                 list.addView(header("جاهز للقراءة", 1))
                 list.addView(hubV5ReadyCard(ctx, ready))
@@ -1490,58 +1493,56 @@ class LibScreenFragment : Fragment() {
         return LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             background = K.roundRect(dp(16f).toFloat(), K.CREAM)
-            setPadding(dp(12f), dp(10f), dp(12f), dp(10f))
+            // ٢٧ ديسمبر ٢٠٢٦ — **الكارت اتضغط لمقاس أصل ٣٦ (٧٣dp).** كان ٢٢٧px في
+            // لقطة e32f242 والأصل ١٤٧px: بادنج ١٠→٨dp · أيقونة ٤٤→٤٠dp · سطر «لم تبدأ
+            // بعد» دخل تحت العنوان بدل سطر لوحده · الشريط والزرار في سطر واحد.
+            setPadding(dp(10f), dp(8f), dp(10f), dp(8f))
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10f) }
             addView(LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = android.view.Gravity.CENTER_VERTICAL
-                addView(K.iconCircle(ctx, K.ICON_BOOK, 44, true).apply {
-                    layoutParams = LinearLayout.LayoutParams(dp(44f), dp(44f))
+                addView(K.iconCircle(ctx, K.ICON_BOOK, 40, true).apply {
+                    layoutParams = LinearLayout.LayoutParams(dp(40f), dp(40f))
                 })
                 addView(LinearLayout(ctx).apply {
                     orientation = LinearLayout.VERTICAL
-                    setPaddingRelative(dp(12f), 0, dp(8f), 0)
+                    setPaddingRelative(dp(10f), 0, dp(6f), 0)
                     layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
                     addView(K.rowTitle(ctx, U.latin(r.text)))
-                    if (r.sub.isNotBlank()) addView(K.rowSub(ctx, U.latin(r.sub)))
+                    addView(TextView(ctx).apply {
+                        text = if (r.sub.isNotBlank()) U.latin(r.sub) + " · لم تبدأ بعد" else "لم تبدأ بعد"
+                        textSize = 12f
+                        setTextColor(K.MUTED_ON_CREAM)
+                        setPadding(0, dp(2f), 0, 0)
+                    })
                 })
             })
             addView(LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = android.view.Gravity.CENTER_VERTICAL
                 setPadding(0, dp(8f), 0, 0)
-                // ٢٧ ديسمبر ٢٠٢٦ — كانوا ملزوقين: «0%لم تبدأ بعد». دلوقتي 0% على اليمين
-                // و«لم تبدأ بعد» على الشمال بمسافة.
                 addView(TextView(ctx).apply {
-                    text = U.digits("0") + "%"; textSize = 12f
+                    text = "ابدأ القراءة ‹"
+                    textSize = 13f
+                    setTextColor(K.CREAM)
+                    typeface = android.graphics.Typeface.DEFAULT_BOLD
+                    gravity = android.view.Gravity.CENTER
+                    background = K.pill(ctx, K.BLUE)
+                    setPadding(dp(12f), dp(6f), dp(12f), dp(6f))
+                    layoutParams = LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(10f) }
+                    isClickable = true
+                    setOnClickListener { try { r.onClick?.invoke() } catch (e: Throwable) { CrashGuard.log(e) } }
+                })
+                addView(TextView(ctx).apply {
+                    text = U.digits("0") + "%"; textSize = 11f
                     setTextColor(K.NAVY)
                     typeface = android.graphics.Typeface.DEFAULT_BOLD
-                    setPadding(0, 0, dp(8f), 0)
+                    setPadding(0, 0, dp(6f), 0)
                 })
-                addView(TextView(ctx).apply {
-                    text = "لم تبدأ بعد"; textSize = 12f
-                    setTextColor(K.MUTED_ON_CREAM)
-                    layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
-                    gravity = android.view.Gravity.LEFT
+                addView(android.view.View(ctx).apply {
+                    background = K.roundRect(dp(3f).toFloat(), K.CREAM_LINE)
+                    layoutParams = LinearLayout.LayoutParams(0, dp(6f), 1f)
                 })
-            })
-            addView(android.view.View(ctx).apply {
-                background = K.roundRect(dp(3f).toFloat(), K.CREAM_LINE)
-                layoutParams = LinearLayout.LayoutParams(-1, dp(6f)).apply { topMargin = dp(6f) }
-            })
-            addView(TextView(ctx).apply {
-                text = "ابدأ القراءة ‹"
-                textSize = 14f
-                setTextColor(K.CREAM)
-                typeface = android.graphics.Typeface.DEFAULT_BOLD
-                gravity = android.view.Gravity.CENTER
-                background = K.pill(ctx, K.BLUE)
-                setPadding(dp(14f), dp(8f), dp(14f), dp(8f))
-                layoutParams = LinearLayout.LayoutParams(-2, -2).apply {
-                    topMargin = dp(8f); gravity = android.view.Gravity.LEFT
-                }
-                isClickable = true
-                setOnClickListener { try { r.onClick?.invoke() } catch (e: Throwable) { CrashGuard.log(e) } }
             })
         }
     }
