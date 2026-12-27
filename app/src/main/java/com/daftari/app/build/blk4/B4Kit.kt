@@ -100,9 +100,15 @@ object B4 {
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             // ٢٢ ديسمبر ٢٠٢٦ — نفس عيب `Ui.page`: dp(40) = ١٢٠px والناف بار ١٧١px،
             // فآخر كارت (Quran46Games) كان بيتقصّ تحت شريط التابات. الرقم من النظام.
+            // ٢٧ ديسمبر ٢٠٢٦ — **هامش سفلي = شريط النظام + شريط التابات الفعلي + ٢٤dp.**
+            // الرقم القديم كان `navigation_bar_height` بس، وشريط التابات بتاع التطبيق
+            // بيرسم **فوق** المحتوى — فآخر كارت كان بيتقصّ في B4ZakatLive وB4CalcLive
+            // وست شاشات تانية (مراجعة Main ٦:٠١م). الارتفاع من `TabInset` لأنه بيقيس
+            // الشريط الحقيقي بعد ما يتقاس، مش رقم مفترض.
             setPadding(dp(c, 14), dp(c, 14), dp(c, 14),
                 (try { val id = c.resources.getIdentifier("navigation_bar_height", "dimen", "android")
-                       if (id > 0) c.resources.getDimensionPixelSize(id) else 0 } catch (e: Throwable) { 0 }) + dp(c, 24))
+                       if (id > 0) c.resources.getDimensionPixelSize(id) else 0 } catch (e: Throwable) { 0 })
+                + com.daftari.app.ui.design.TabInset.barHeight(c) + dp(c, 24))
         }
         val sv = ScrollView(c).apply {
             isVerticalScrollBarEnabled = false; isFillViewport = true
