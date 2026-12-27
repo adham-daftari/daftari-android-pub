@@ -229,6 +229,7 @@ class MoslayHomeFragment : HomeFragment() {
             // buildGrid(grid)
             try {
                 installDoorDial(root)
+                installMosqueBackdrop(root)
                 padScrollForTabBar(root)
                 // القرص بيتعبّى هنا كمان: اللقطة بتوقف النبضة (`ShotMode`)، فلو استنى
                 // `tick` القرص هيطلع فاضي في الصورة — والقرص هو اللي بيتم الحكم عليه.
@@ -804,6 +805,41 @@ class MoslayHomeFragment : HomeFragment() {
      * الشريط، فبيقراه من الـActivity بعد أول layout ويحطه padding سفلي — الـScrollView
      * `clipToPadding=false`، فالمحتوى بيسكرول تحت الشريط بدل ما يتقص عنده.
      */
+    /**
+     * ٢٧ ديسمبر ٢٠٢٦ — **الجامع: صورة من الموك أب المعتمد، مش رسم بالكود.**
+     * الرسم بالكود (bg_mosque_skyline) طلّع بلوكات: قبة + مستطيلين + قاعدة، مفيش قمم ولا أقواس.
+     * الصورة `mosque_backdrop` مقصوصة من `home-v5.png` (اللي المستخدم اعتمده) — قناة الشفافية
+     * من سطوع البكسل بعد استبعاد الذهبي (التاب/الحلقة)، واللون `#1F2532` (فرق ٥٣ عن الخلفية،
+     * نفس فرق الموك أب). الموضع والنسبة **من الموك أب**: أعلى ٣٫٥٪ من الشاشة، وارتفاع ٣٦٫٥٪.
+     */
+    private fun installMosqueBackdrop(root: View) {
+        try {
+            val parent = root as? android.view.ViewGroup ?: return
+            if (parent.findViewWithTag<View>("mosque-backdrop") != null) return
+            val iv = android.widget.ImageView(requireContext()).apply {
+                tag = "mosque-backdrop"
+                setImageResource(R.drawable.mosque_backdrop)
+                contentDescription = null
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                scaleType = android.widget.ImageView.ScaleType.FIT_XY
+                layoutParams = android.widget.FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, 0
+                ).apply { gravity = android.view.Gravity.TOP }
+            }
+            parent.addView(iv, 0)   // أول طفل = أعمق طبقة
+            parent.post {
+                val h = parent.height
+                if (h > 0) {
+                    (iv.layoutParams as android.widget.FrameLayout.LayoutParams).apply {
+                        height = (h * 0.365f).toInt()
+                        topMargin = (h * 0.035f).toInt()
+                    }
+                    iv.requestLayout()
+                }
+            }
+        } catch (e: Throwable) { CrashGuard.log(e) }
+    }
+
     private fun padScrollForTabBar(root: View) {
         try {
             val scroll = root.findViewById<View>(R.id.mh_scroll) ?: return
@@ -831,15 +867,8 @@ class MoslayHomeFragment : HomeFragment() {
         // بيرسم فوق المحتوى كله (الآية و٥ أعمدة مواقيت: نص في الشجرة وصفر حبر في اللقطة).
         // ولما اتنقل لأول طفل، راح تحت خالص ورا الكارت — مكانه غلط. هنا بقى جوه صندوق
         // الدايرة، أول طفل، يعني أعمق طبقة تحت الدايرة بالظبط.
-        box.addView(android.widget.ImageView(ctx).apply {
-            setImageResource(R.drawable.bg_mosque_skyline)
-            contentDescription = null
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            scaleType = android.widget.ImageView.ScaleType.FIT_XY
-            layoutParams = android.widget.FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { gravity = android.view.Gravity.BOTTOM }
-        })
+        // ٢٧ ديسمبر ٢٠٢٦ — الجامع بقى **صورة مقصوصة من الموك أب المعتمد** (mosque_backdrop)
+        // وبيتحط خلفية للشاشة كلها في `installMosqueBackdrop`، مش جوه صندوق الدايرة.
         val dial = DoorDialView(ctx).apply {
             loadDoors()
             layoutParams = android.widget.FrameLayout.LayoutParams(
