@@ -256,6 +256,11 @@ class LibScreenFragment : Fragment() {
         frame.addView(list, android.widget.FrameLayout.LayoutParams(-1, -1))
         col.addView(frame, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = 8; bottomMargin = 8 })
         try { if (!loadMore(mode)) load(mode) } catch (e: Throwable) { CrashGuard.log(e); m.text = "تعذّر فتح هذا القسم." }
+        // ٢٧ ديسمبر ٢٠٢٦ — **المكتبة بقت بتترسم بشكل أصل ٣٦** بدل القائمة الكريمية.
+        // قياس fitcheck قبل التغيير على `Lib:hub` مقابل أصل ٣٦: كريمي ٧٧٫١٩٪ مقابل ٤٢٫٢٥٪،
+        // كحلي ١٧٫٣١٪ مقابل ٥١٫٩٣٪، وذهبي في الجسم ١٠٤٨٧ بكسل مقابل ١٤٥٥. الشاشة كانت
+        // قائمة صفوف على كريمي، والأصل صفحة كحلية بإطار ذهبي وعنوان في النص وشيبس وبحث.
+        if (scopedHub) return hubV5(ctx)
         // قاعدة المالك (١٨ ديسمبر ٢٠٢٦): أي عنصر واجهة بلا وظيفة في الوضع الحالي = بيتشال أو بيتشرط.
         // القرار بيتاخد في `applyReadingChrome` بعد ما الصفوف توصل — مش هنا: بعض الأوضاع
         // (زي فتح كتاب) بتحمّل الصفوف بشكل غير متزامن، فالسطر هنا كان بيشوف `lastRows` فاضية
@@ -1295,6 +1300,159 @@ class LibScreenFragment : Fragment() {
             if (r.last < t.length) ss.setSpan(android.text.style.ForegroundColorSpan(mark), r.first, r.last + 1, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
         return ss
+    }
+
+
+    // ───────── شكل المكتبة (أصل ٣٦) ─────────
+    /**
+     * ٢٧ ديسمبر ٢٠٢٦ — الشاشة زي أصل ٣٦ بالحرف: صفحة كحلية بتدرّج، إطار ذهبي، عنوان
+     * في النص وسطر تاريخ تحته، شيبس، خانة بحث حقيقية بتفلتر، وعناوين أقسام كريمي
+     * وصفوف كريمي **بلا أي إطار ذهبي**.
+     *
+     * البحث هنا **بيفلتر فعلًا** — خانة بتكتب ومفيش حاجة بتحصل هي عيب بند ٨ في السجل.
+     */
+    private fun hubV5(ctx: Context): View {
+        val d = resources.displayMetrics.density
+        fun dp(v: Float) = (v * d).toInt()
+        val rows = lastRows
+        val root = android.widget.FrameLayout(ctx)
+        root.layoutDirection = View.LAYOUT_DIRECTION_RTL
+        root.background = android.graphics.drawable.GradientDrawable(
+            android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(0xFF141E35.toInt(), 0xFF0B1223.toInt()))
+        val frame = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            background = com.daftari.app.build.blk5.B5Kit.roundRect(
+                dp(18f), android.graphics.Color.TRANSPARENT, com.daftari.app.build.blk5.B5Kit.GOLD, dp(1f))
+            layoutParams = android.widget.FrameLayout.LayoutParams(-1, -1).apply {
+                setMargins(dp(6f), dp(6f), dp(6f), dp(6f))
+            }
+        }
+        // العنوان في النص + سطر التاريخ تحته (زي الأصل: مفيش سهم رجوع ولا نجمة)
+        frame.addView(TextView(ctx).apply {
+            text = "المكتبة"; textSize = 26f
+            setTextColor(com.daftari.app.build.blk5.B5Kit.CREAM)
+            gravity = android.view.Gravity.CENTER
+            try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {}
+            setPadding(0, dp(14f), 0, dp(2f))
+        })
+        frame.addView(TextView(ctx).apply {
+            text = com.daftari.app.blk2.B2.dateLine(ctx); textSize = 13f
+            setTextColor(com.daftari.app.build.blk5.B5Kit.CREAM_65)
+            gravity = android.view.Gravity.CENTER
+            setPadding(0, 0, 0, dp(6f))
+        })
+        // الشيبس — التصنيفات الخمسة زي الأصل
+        frame.addView(LinearLayout(ctx).apply {
+            setPadding(dp(14f), 0, dp(14f), 0)
+            addView(com.daftari.app.build.blk5.B5Kit.tabs(ctx,
+                listOf("الكل", "الأحاديث القدسية", "قصص الأنبياء", "الطب النبوي", "إعجاز القرآن"), 0, true))
+        })
+        // خانة البحث الحقيقية
+        val field = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            background = com.daftari.app.build.blk5.B5Kit.pill(
+                ctx, com.daftari.app.build.blk5.B5Kit.NAVY_FIELD, com.daftari.app.build.blk5.B5Kit.NAVY_LINE)
+            setPadding(dp(14f), dp(4f), dp(14f), dp(4f))
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply {
+                topMargin = dp(10f); leftMargin = dp(14f); rightMargin = dp(14f)
+            }
+        }
+        val books = rows.count { it.kind == 2 }
+        val input = EditText(ctx).apply {
+            hint = "ابحث في " + U.digits("$books") + " كتب"
+            setHintTextColor(com.daftari.app.build.blk5.B5Kit.CREAM_45)
+            setTextColor(com.daftari.app.build.blk5.B5Kit.CREAM)
+            textSize = 14f; setSingleLine(true)
+            setBackgroundColor(android.graphics.Color.TRANSPARENT)
+            layoutParams = LinearLayout.LayoutParams(0, dp(44f), 1f)
+        }
+        field.addView(input)
+        field.addView(TextView(ctx).apply {
+            text = "⌕"; textSize = 18f
+            setTextColor(com.daftari.app.build.blk5.B5Kit.CREAM_65)
+            gravity = android.view.Gravity.CENTER
+        })
+        frame.addView(field)
+
+        val list = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        val scroll = android.widget.ScrollView(ctx).apply {
+            isVerticalScrollBarEnabled = false; clipToPadding = false; isFillViewport = true
+            setPadding(dp(14f), 0, dp(14f), dp(24f))
+            addView(list)
+            layoutParams = LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = dp(8f) }
+        }
+        frame.addView(scroll)
+
+        fun render(q: String) {
+            list.removeAllViews()
+            val needle = q.trim()
+            var shown = 0
+            for (r in rows) {
+                when (r.kind) {
+                    3 -> if (needle.isEmpty()) list.addView(com.daftari.app.build.blk5.B5Kit.section(ctx, r.text))
+                    2 -> {
+                        if (needle.isNotEmpty() && !(r.text.contains(needle) || r.sub.contains(needle))) continue
+                        list.addView(hubV5Row(ctx, r)); shown++
+                    }
+                    1 -> if (needle.isEmpty()) list.addView(TextView(ctx).apply {
+                        text = U.latin(r.text); textSize = 12f
+                        setTextColor(com.daftari.app.build.blk5.B5Kit.CREAM_65)
+                        setLineSpacing(0f, 1.5f)
+                        setPadding(dp(4f), dp(10f), dp(4f), dp(4f))
+                    })
+                }
+            }
+            if (needle.isNotEmpty() && shown == 0) list.addView(TextView(ctx).apply {
+                text = "مفيش كتاب بالاسم ده."; textSize = 14f
+                setTextColor(com.daftari.app.build.blk5.B5Kit.CREAM_65)
+                gravity = android.view.Gravity.CENTER
+                setPadding(0, dp(24f), 0, 0)
+            })
+        }
+        render("")
+        input.addTextChangedListener(object : android.text.TextWatcher {
+            override fun afterTextChanged(s: android.text.Editable?) { render(s?.toString() ?: "") }
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+        })
+        root.addView(frame)
+        return root
+    }
+
+    /** صف كريمي زي أصل ٣٦: أيقونة حلقة على اليمين · عنوان ووصف · شيفرون ‹ على الشمال. */
+    private fun hubV5Row(ctx: Context, r: LibRow): View {
+        val d = resources.displayMetrics.density
+        fun dp(v: Float) = (v * d).toInt()
+        val K = com.daftari.app.build.blk5.B5Kit
+        return LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            background = K.roundRect(dp(14f), K.CREAM)
+            setPadding(dp(12f), dp(12f), dp(12f), dp(12f))
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8f) }
+            addView(K.iconCircle(ctx, K.ICON_BOOK, 40, false).apply {
+                layoutParams = LinearLayout.LayoutParams(dp(40f), dp(40f))
+            })
+            addView(LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL
+                setPaddingRelative(dp(12f), 0, dp(8f), 0)
+                layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+                addView(K.rowTitle(ctx, U.latin(r.text)))
+                if (r.sub.isNotBlank()) addView(K.rowSub(ctx, U.latin(r.sub)))
+            })
+            addView(TextView(ctx).apply {
+                text = "‹"; textSize = 18f
+                setTextColor(K.MUTED_ON_CREAM)
+                textDirection = View.TEXT_DIRECTION_LTR
+                gravity = android.view.Gravity.CENTER
+            })
+            if (r.onClick != null) {
+                isClickable = true
+                setOnClickListener { try { r.onClick.invoke() } catch (e: Throwable) { CrashGuard.log(e) } }
+            }
+        }
     }
 
     private inner class RowsAdapter(val rows: List<LibRow>) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {

@@ -145,7 +145,7 @@ class MainActivity : AppCompatActivity() {
             val routeId = i?.getStringExtra("route")
             if (!routeId.isNullOrBlank()) {
                 val f = com.daftari.app.ui.doors.Routes.open(routeId)
-                if (f != null) { openUnit(f); return }
+                if (f != null) { openUnit(f); syncTabAfterOpen(); return }
                 // ٢٠ ديسمبر ٢٠٢٦: مسار مش معروف كان بيعدّي من هنا ويسكت، فيقف التطبيق
                 // على الشاشة اللي قبله (أو صفحة فاضية) من غير ما يقول حاجة.
                 openUnit(com.daftari.app.ui.doors.RouteMissingScreen.make(
@@ -542,6 +542,18 @@ class MainActivity : AppCompatActivity() {
      * للشاشات اللي بتتنقّل من `T.push` — تحديث الخرزة النشطة بعد الانتقال.
      * `tabFor` بتقرا `ToolScreen.parentTab` الأول، فالشاشة اللي بتقول تابها بتتغلب على الجدول.
      */
+    /**
+     * ٢٧ ديسمبر ٢٠٢٦ — **التاب بيفضل على اللي قبلها لما الشاشة تتفتح بمسار.**
+     * `handleShortcut` كان بينادي `openUnit` وبس، فشاشة المكتبة اتفتحت والتاب المنوّر
+     * «الرئيسية» — مقيس في لقطة `Lib:hub` (٥٢١٠٤٩٥١٩٦٨). النداء بعد ما الـcommit يخلص
+     * (`post`) لأن `findFragmentById` قبل كده بيرجّع الشاشة القديمة.
+     */
+    private fun syncTabAfterOpen() {
+        try {
+            window.decorView.post { try { refreshTabHighlight() } catch (e: Throwable) { CrashGuard.log(e) } }
+        } catch (e: Throwable) { CrashGuard.log(e) }
+    }
+
     internal fun syncTabFor(f: Fragment) { try { val t = tabFor(f); if (t >= 0) paintTabs(t) } catch (e: Throwable) { CrashGuard.log(e) } }
 
     private fun tabFor(f: Fragment): Int {
@@ -594,7 +606,10 @@ class MainActivity : AppCompatActivity() {
         // `LibBook:aqida-tahawiyya`): الشاشة مش في الجدول، فكانت بترجع -1 والتاب
         // بيفضل على اللي قبلها. قارئ الكتاب جوّه المكتبة، فتابه «المزيد» (٤).
         is com.daftari.app.library.BookReaderFragment,
-        is com.daftari.app.library.BooksListScreen -> 4
+        is com.daftari.app.library.BooksListScreen,
+        // ٢٧ ديسمبر ٢٠٢٦ — `LibraryHub` (المكتبة الحقيقية، مسار `Lib:hub`) مكانتش في
+        // الجدول خالص، فكانت بترجع -1 والتاب يفضل على اللي قبلها.
+        is com.daftari.app.library.LibraryHub -> 4
         else -> -1
     }
 
