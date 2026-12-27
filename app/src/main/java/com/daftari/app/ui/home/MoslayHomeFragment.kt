@@ -394,7 +394,7 @@ class MoslayHomeFragment : HomeFragment() {
         // مش نص ذهبي على كحلي زي قبل كده (nav28).
         // ٢٧ ديسمبر ٢٠٢٦ — **الشريط بقى كارت كريمي (لوحة الـ٧٤):** الحبر كحلي جوّاه،
         // والخلية الحالية ذهب مصمت بحبر كحلي، والباقي كحلي على كريمي.
-        val ink = 0xFF0A1224.toInt()
+        val ink = 0xFF0D172C.toInt()
         if (isNext) {
             col.setBackgroundResource(R.drawable.bg_times_cell_now)
             col.setPadding(dp(2), dp(2), dp(2), dp(2))
@@ -618,7 +618,7 @@ class MoslayHomeFragment : HomeFragment() {
                 gravity = android.view.Gravity.CENTER
                 // ١٫٧٥ كان بياخد ١٠٥px لسطر واحد؛ ١٫٥ بيدي مساحة لسطر المصدر تحته.
                 setLineSpacing(0f, 1.5f)
-                setTextColor(0xFF0A1224.toInt())
+                setTextColor(0xFF0D172C.toInt())
                 setPadding(0, dp(4), 0, dp(2))
                 try { typeface = ctx.resources.getFont(R.font.kfgqpc_hafs) } catch (e: Throwable) {}
             })
@@ -653,7 +653,7 @@ class MoslayHomeFragment : HomeFragment() {
     private fun addAdhkarCard(host: LinearLayout) {
         val ctx = requireContext()
         val gold = com.daftari.app.ui.design.Tokens.GOLD
-        val cream = 0xFF0A1224.toInt()      // نص الكارت الكريمي = كحلي
+        val cream = 0xFF0D172C.toInt()      // نص الكارت الكريمي = كحلي
         val muted = 0xFF6E5F3A.toInt()      // ثانوي على كريمي
         val box = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
@@ -685,7 +685,7 @@ class MoslayHomeFragment : HomeFragment() {
                 textSize = 13f
                 // ٢٧ ديسمبر ٢٠٢٦ — الكارت بقى كريمي، والذهب ممنوع كنص على الكريمي (٢٫٣:١).
                 // العدّاد كحلي عريض زي باقي أرقام الكارت.
-                setTextColor(if (w.error != null) muted else 0xFF0A1224.toInt())
+                setTextColor(if (w.error != null) muted else 0xFF0D172C.toInt())
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
             })
         })
