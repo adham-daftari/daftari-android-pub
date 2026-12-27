@@ -11,3 +11,8 @@
 -keepclasseswithmembernames class * {
     native <methods>;
 }
+
+# ٢٨ ديسمبر ٢٠٢٦ — **onnxruntime كمان، مش sherpa بس.** `minifyEnabled true` اتفتح،
+# والمكتبة بتوصل لصفحات Java بالاسم من الـnative (JNI). نفس عيب sherpa بالظبط.
+-keep class ai.onnxruntime.** { *; }
+-dontwarn ai.onnxruntime.**

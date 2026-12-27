@@ -187,8 +187,15 @@ jobs:
           DAFTARI_ABIS: arm64-v8a
         run: |
           set -euo pipefail
-          gradle --no-daemon :app:assembleRelease 2>&1 | tee /tmp/release.log
+          # ٢٨ ديسمبر ٢٠٢٦ — **التقسيم بالـABI** (قرار Main ١:٢٠): ملف لكل معمارية
+          # بدل ملف واحد. الملف اللي بيتبعت للمستخدم هو `arm64-v8a`، و`x86_64` بيفضل
+          # عشان اختبار الإيميوليتور يقدر يشغّل نفس الكود.
+          gradle --no-daemon -PdaftariAbiSplit :app:assembleRelease 2>&1 | tee /tmp/release.log
           ls -la app/build/outputs/apk/release/
+          echo "--- مقاسات الملفات الناتجة ---"
+          for f in app/build/outputs/apk/release/*.apk; do
+            echo "APK_SIZE $(basename "$f") $(stat -c %s "$f")"
+          done
 
       # ٢١ ديسمبر ٢٠٢٦ — البصمة هي الدليل: نسخة التسليم لازم تكون بنفس المفتاح اللي
       # عميل OAuth مسجّل عليه، وإلا تسجيل الدخول بجوجل يقع عند المستخدم.
@@ -199,7 +206,7 @@ jobs:
       - name: ABI inventory (from the APK)
         run: |
           set -uo pipefail
-          APK=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
+          APK=$(ls app/build/outputs/apk/release/*arm64-v8a*.apk 2>/dev/null | head -1); [ -n "$APK" ] || APK=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
           echo "APK=$APK"
           echo "--- كل الملفات تحت lib/ ---"
           unzip -l "$APK" | grep -E '\.so$' || echo "NO_SO_FILES"
@@ -221,7 +228,7 @@ jobs:
       - name: Verify signature
         run: |
           set -euo pipefail
-          APK=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
+          APK=$(ls app/build/outputs/apk/release/*arm64-v8a*.apk 2>/dev/null | head -1); [ -n "$APK" ] || APK=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
           [ -n "$APK" ] || { echo "SIGNER=NO_APK"; exit 1; }
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
           [ -n "$APKSIGNER" ] || { echo "SIGNER=NO_APKSIGNER"; exit 1; }
@@ -244,7 +251,7 @@ jobs:
       - name: Alignment gate (zipalign -c -p)
         run: |
           set -uo pipefail
-          APK=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
+          APK=$(ls app/build/outputs/apk/release/*arm64-v8a*.apk 2>/dev/null | head -1); [ -n "$APK" ] || APK=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
           ZIPALIGN=$(find "$ANDROID_HOME/build-tools" -name zipalign | sort -V | tail -1)
           AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort -V | tail -1)
           echo "--- zipalign -c -p -v 4 ---"
@@ -289,7 +296,7 @@ jobs:
       - name: Robo test on a real device
         run: |
           set -euo pipefail
-          APK=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
+          APK=$(ls app/build/outputs/apk/release/*arm64-v8a*.apk 2>/dev/null | head -1); [ -n "$APK" ] || APK=$(find app/build/outputs/apk/release -name '*.apk' | head -1)
           echo "APK: $APK"
           [ -n "$APK" ] || { echo "ROBO=NO_APK"; exit 1; }
           gcloud firebase test android run \
