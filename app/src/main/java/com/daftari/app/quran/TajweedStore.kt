@@ -75,6 +75,12 @@ object TajweedStore {
                 if (r != null && sb.length > openAt) spans.add(Span(r, openAt, sb.length))
                 openClass = null
                 i += 10
+            } else if (tagged[i] == '\u200c' || tagged[i] == '\u200d') {
+                // ٢٧ ديسمبر ٢٠٢٦ — **ZWNJ/ZWJ بتقطّع الحروف.** نص quran.com فيه
+                // `\u200c` بعد علامة الوقف، والخط بيرسمها فاصل يمنع اتصال الحرف
+                // اللي بعدها — اللقطة طلعت فيها كلمات متقطعة حرف حرف. بنشيلها وهي
+                // بتتبني، فإزاحات الـspans بتفضل صح لأننا مش بنزحزح النص بعدين.
+                i++
             } else { sb.append(tagged[i]); i++ }
         }
         return TajAyah(sb.toString(), spans)

@@ -213,7 +213,9 @@ class Prefs(ctx: Context) {
      * لأن مسار الرسم بيقراه.
      */
     var tajweedMode: Int
-        get() = sp.getInt("tajweedMode", if (sp.getBoolean("tajweedColors", true)) 1 else 0)
+        // ٢٧ ديسمبر ٢٠٢٦ — **الافتراضي «عادي»** (قرار صاحب التطبيق): التلوين بيتفعّل
+        // بالزر، والصفحة اللي بتتفتح افتراضيًا تفضل الصفحة المطبوعة زي ما هي.
+        get() = sp.getInt("tajweedMode", 0)
         set(v) {
             val m = if (v < 0) 0 else if (v > 2) 2 else v
             sp.edit().putInt("tajweedMode", m).putBoolean("tajweedColors", m >= 1).apply()

@@ -1810,9 +1810,20 @@ class MushafFragment : Fragment() {
                 // للصفحة المصوّرة؛ في النص بقوا هوامش فاضية حوالين كلام الله.
                 try {
                     val d = resources.displayMetrics.density
-                    inner.background = null
-                    inner.elevation = 0f
-                    inner.setPadding((8 * d).toInt(), (6 * d).toInt(), (8 * d).toInt(), (6 * d).toInt())
+                    // ٢٧ ديسمبر ٢٠٢٦ — **صفحة النص الملوّن لازم تبقى نفس صفحة المصحف.**
+                    // وضع النص كان بيشيل خلفية الورق (لأنه كان احتياطي لما الحزمة
+                    // تكون ناقصة)، فالصفحة طلعت كحلي بلا ورق ولا إطار. قرار صاحب
+                    // التطبيق: نفس الورق الكريمي ونفس الإطار الذهبي، الفرق الوحيد
+                    // إن النص ملوّن.
+                    if (prefs.tajweedMode >= 1) {
+                        inner.background = resources.getDrawable(R.drawable.bg_page, null)
+                        inner.elevation = 6 * d
+                        inner.setPadding((14 * d).toInt(), (12 * d).toInt(), (14 * d).toInt(), (10 * d).toInt())
+                    } else {
+                        inner.background = null
+                        inner.elevation = 0f
+                        inner.setPadding((8 * d).toInt(), (6 * d).toInt(), (8 * d).toInt(), (6 * d).toInt())
+                    }
                     frame.setPadding((2 * d).toInt(), 0, (2 * d).toInt(), 0)
                 } catch (e: Throwable) { CrashGuard.log(e) }
                 svBox?.layoutParams = LinearLayout.LayoutParams(-1, 0, 1f)

@@ -555,6 +555,20 @@ for pr in $LIST; do
     if [ -n "$XY2" ]; then adb shell input tap $XY2; sleep 3; fi
     echo "DHIKR_TAP juz_xy=${XY:-none} open_xy=${XY2:-none}"
   fi
+  # ٢٧ ديسمبر ٢٠٢٦ — **لقطة التلوين لازم تكون والتلوين شغّال.** الافتراضي بقى «عادي»
+  # (قرار صاحب التطبيق)، فلقطة المصحف من غير دوسة بتطلع بلا ألوان وبتقول إن الميزة
+  # مش شغالة. بندوس زر التلوين مرة (عادي ← ملون) من نفس الشجرة، ونسجّل الدوسة،
+  # وبعدها اللقطة بتاخد الحالة الجديدة.
+  if [ "$route" = "MushafFragment" ]; then
+    XY=$(python3 tools/verify/tap_text.py "$OUT/$NAME.xml" "التلوين: عادي" || true)
+    if [ -n "${XY:-}" ]; then
+      adb shell input tap $XY >/dev/null 2>&1; sleep 3
+      echo "TAJWEED_TAP xy=$XY"
+      dump_ui "$OUT/$NAME-tajweed.xml"
+    else
+      echo "TAJWEED_TAP_MISSING — زر التلوين مش في الشجرة"
+    fi
+  fi
   # ٢٣ ديسمبر ٢٠٢٦ — **اللوج بعد الدوس، مش قبله.** السطر كان فوق بلوك
   # `DhikrNightMushaf`، فالصفحة اللي الشاشة فتحتها ماكانتش بتتسجّل أصلًا.
   # ٢٣ ديسمبر ٢٠٢٦ — **`TasmeeVoiceScreen-log.txt` طلع صفر بايت** لأن فلتر اللوج ما كانش
