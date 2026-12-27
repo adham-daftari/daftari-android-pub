@@ -278,7 +278,7 @@ class RingProgress(ctx: Context, private val done: Int, private val total: Int, 
         typeface = Typeface.create(Sys.tf(ctx, true), Typeface.BOLD)
     }
     private val small = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = 0xFF4A5570.toInt()
+        color = 0xFF1F3B6F.toInt()
         textAlign = Paint.Align.CENTER
         typeface = Sys.tf(ctx, false)
     }

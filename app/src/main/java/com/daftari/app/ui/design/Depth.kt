@@ -743,7 +743,7 @@ object Depth {
             // #F0D07A فوق → #8A6E1F تحت (المرجع v9).
             stroke.shader = LinearGradient(
                 inner.left, inner.top, inner.left, inner.bottom,
-                0xFFF0D07A.toInt(), 0xFF8A6E1F.toInt(), Shader.TileMode.CLAMP
+                0xFFC9A328.toInt(), 0xFF8A6E1F.toInt(), Shader.TileMode.CLAMP
             )
             c.drawRoundRect(inner, radius, radius, stroke)
             val lit = RectF(inner.left, inner.top, inner.right, inner.top + 1f)

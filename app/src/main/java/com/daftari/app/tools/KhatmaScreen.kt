@@ -213,7 +213,7 @@ class KhatmaScreen : ToolScreen() {
             override fun onDraw(canvas: android.graphics.Canvas) {
                 val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
                 p.color = 0xFFE6E1D6.toInt(); canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), p)
-                p.color = 0xFF2E6B4F.toInt(); canvas.drawRect(0f, 0f, width * frac, height.toFloat(), p)
+                p.color = 0xFF1F3B6F.toInt(); canvas.drawRect(0f, 0f, width * frac, height.toFloat(), p)
             }
         }
 }

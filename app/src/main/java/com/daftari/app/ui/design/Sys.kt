@@ -446,7 +446,7 @@ object Sys {
                 .apply { marginStart = dp(ctx, 11) }
         }
         box.addView(text(ctx, title, 13.5f, if (onCream) 0xFF10233F.toInt() else if (onNavy) 0xFFF2EEE2.toInt() else if (soon) 0xFF9AA3B8.toInt() else 0xFFE8E4D8.toInt(), bold = true))
-        if (!sub.isNullOrBlank()) box.addView(text(ctx, sub, 9.5f, if (onCream) 0xFF5A6472.toInt() else if (onNavy) 0xFF9FB0C8.toInt() else 0xFFA8B0C4.toInt()).apply {
+        if (!sub.isNullOrBlank()) box.addView(text(ctx, sub, 9.5f, if (onCream) 0xFF6E5F3A.toInt() else if (onNavy) 0xFF9FB0C8.toInt() else 0xFFA8B0C4.toInt()).apply {
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
             setPadding(0, dp(ctx, 2), 0, 0)
@@ -489,7 +489,7 @@ object Sys {
                     .apply { if (i > 0) marginStart = dp(ctx, 3) }
                 background = GradientDrawable().apply {
                     cornerRadius = dpf(ctx, 3f)
-                    if (i < done) setColors(intArrayOf(0xFFA58F64.toInt(), GOLD2))
+                    if (i < done) setColors(intArrayOf(0xFFC9A328.toInt(), GOLD2))
                     else setColor(goldA(41))
                 }
             }
@@ -507,7 +507,7 @@ object Sys {
             ).apply { topMargin = dp(ctx, 8) }
             background = GradientDrawable().apply { cornerRadius = dpf(ctx, 2f); setColor(goldA(51)) }
             addView(View(ctx).apply {
-                background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(0xFFA58F64.toInt(), GOLD2)).apply {
+                background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(0xFFC9A328.toInt(), GOLD2)).apply {
                     cornerRadius = dpf(ctx, 2f)
                 }
                 layoutParams = FrameLayout.LayoutParams(
@@ -569,7 +569,7 @@ object Sys {
 
     /** حبّة حالة صغيرة (مثل «حاضرة» / «ملوّن»). */
     fun pill(ctx: Context, label: String, on: Boolean): TextView = text(
-        ctx, label, 11f, if (on) INK else 0xFFD9CBA4.toInt(), bold = on, gravity = Gravity.CENTER
+        ctx, label, 11f, if (on) INK else 0xFF9FA8B8.toInt(), bold = on, gravity = Gravity.CENTER
     ).apply {
         setPadding(dp(ctx, 11), dp(ctx, 5), dp(ctx, 11), dp(ctx, 5))
         background = GradientDrawable().apply {
@@ -593,7 +593,7 @@ object Sys {
             background = GradientDrawable().apply {
                 cornerRadius = dpf(ctx, 7f)
                 setColor(Color.TRANSPARENT)
-                setStroke(dp(ctx, 1).coerceAtLeast(1), 0xFF8A6A16.toInt())
+                setStroke(dp(ctx, 1).coerceAtLeast(1), 0xFF6E5F3A.toInt())
             }
             setPadding(dp(ctx, 11), dp(ctx, 6), dp(ctx, 11), dp(ctx, 5))
         }

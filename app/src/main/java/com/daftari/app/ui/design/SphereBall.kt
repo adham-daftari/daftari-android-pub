@@ -152,7 +152,7 @@ class SphereBall(
     private companion object {
         const val BALL_LIGHT = 0xFF2E5490.toInt()
         const val BALL_DARK = 0xFF12203A.toInt()
-        const val RING_TOP = 0xFFF2D98A.toInt()
+        const val RING_TOP = 0xFFF8F1E0.toInt()
         const val RING_BOTTOM = 0xFF8B6E22.toInt()
         const val CREAM_ICON = 0xFFFFF6E2.toInt()
     }

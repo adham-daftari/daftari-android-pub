@@ -63,7 +63,7 @@ class GoldGlyphDrawable(
         // (١) جسم الذهب المتدرّج
         body.shader = LinearGradient(
             0f, cy - r, 0f, cy + r,
-            intArrayOf(0xFFF6DE96.toInt(), 0xFFF0D07A.toInt(), 0xFFC9A227.toInt(), 0xFF8A6E1F.toInt()),
+            intArrayOf(0xFFF8F1E0.toInt(), 0xFFC9A328.toInt(), 0xFFC9A227.toInt(), 0xFF8A6E1F.toInt()),
             floatArrayOf(0f, 0.28f, 0.68f, 1f),
             Shader.TileMode.CLAMP
         )
@@ -96,7 +96,7 @@ class GoldGlyphDrawable(
         }
         glyphPaint.color = Color.BLACK
         put(0.9f * density, 1.1f * density, Color.argb(150, 0, 0, 0))   // ظل تحت
-        put(0f, 0f, 0xFF5A4410.toInt())                                  // الرمز نفسه: أغمق من الذهب
+        put(0f, 0f, 0xFF6E5F3A.toInt())                                  // الرمز نفسه: أغمق من الذهب
         put(0f, -0.7f * density, Color.argb(120, 255, 246, 214))         // لمعة فوق
     }
 

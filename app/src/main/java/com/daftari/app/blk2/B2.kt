@@ -37,16 +37,16 @@ object B2 {
     @JvmField var BG = com.daftari.app.ui.design.DesignTokens.BG
     @JvmField var CARD = com.daftari.app.ui.design.DesignTokens.CARD
     @JvmField var CARD_EDGE = 0xFFE8E1D4.toInt()
-    @JvmField var CARD_IN = 0xFFD9D1C1.toInt()
+    @JvmField var CARD_IN = 0xFFF8F1E0.toInt()
     @JvmField var INK = 0xFF1B2430.toInt()
-    @JvmField var MUTED = 0xFF545B68.toInt()
+    @JvmField var MUTED = 0xFF6E5F3A.toInt()
     /** ٢٥ ديسمبر ٢٠٢٦ — **حبر الشريحة الفاتحة درجة أغمق من `MUTED`.**
      * المقيس في `sharh9`: «ناقص» `ratio=4.46` (المطلوب ٤٫٥) — `MUTED` على `CHIP`
      * = `#545B68` على `#D8D0C0`. `#4E5561` بيدي ٤٫٦٩ على نفس الخلفية.
      * التغيير للشريحة بس، مش لـ`MUTED` نفسه — ده مستخدم في كل التطبيق. */
-    @JvmField var CHIP_INK = 0xFF4E5561.toInt()
+    @JvmField var CHIP_INK = 0xFF6E5F3A.toInt()
     /** نص ثانوي على CARD (#F8F1E0) بس — 5.12:1. على CARD_IN استخدم [MUTED]. */
-    @JvmField var MUTED_SOFT = 0xFF5F6675.toInt()
+    @JvmField var MUTED_SOFT = 0xFF6E5F3A.toInt()
     @JvmField var TITLE = 0xFFF8F1E0.toInt()
     @JvmField var SUB = 0xFF9FB6C2.toInt()
     @JvmField var GOLD = com.daftari.app.ui.design.DesignTokens.GOLD
@@ -63,9 +63,9 @@ object B2 {
     // اللي محتاج زمردي فعلًا ياخد `DesignTokens.EMERALD` صريح.
     @JvmField var NAVY = 0xFF0D172C.toInt()
     @JvmField var TRACK = 0xFFE8E1D4.toInt()
-    @JvmField var TRACK_OFF = 0xFFD9D1C1.toInt()
+    @JvmField var TRACK_OFF = 0xFFF8F1E0.toInt()
     @JvmField var DIV = 0xFFE8E1D4.toInt()
-    @JvmField var CHIP = 0xFFD9D1C1.toInt()
+    @JvmField var CHIP = 0xFFF8F1E0.toInt()
     private var loaded = false
 
     /** يحمّل رموز الألوان من الريسورس (نفس مفاتيح الثيم، فالوضع الليلي بيتغيّر معاها). */
@@ -378,7 +378,7 @@ object B2 {
         })
         // **سهم = وعد بفعل** (من `batch46`). `onClick` بيتوصّل فوق أصلًا، فالحارس هنا بيمنع
         // السهم من أي صف بلا فعل — 51 صف في 13 ملف كان بيوعد ومفيش حاجة بتحصل.
-        if (chevron && onClick != null) line.addView(com.daftari.app.library.ChevronLeft(ctx, 0xFF5F6675.toInt(), 13, false).apply {
+        if (chevron && onClick != null) line.addView(com.daftari.app.library.ChevronLeft(ctx, 0xFF6E5F3A.toInt(), 13, false).apply {
             layoutParams = LinearLayout.LayoutParams(dp(ctx, 13), dp(ctx, 13)).apply { marginStart = dp(ctx, 8) }
         })
         // الآيقونة أقصى اليمين

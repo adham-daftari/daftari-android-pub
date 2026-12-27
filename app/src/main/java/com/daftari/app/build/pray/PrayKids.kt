@@ -145,8 +145,8 @@ class GeoColoring(ctx: Context) : View(ctx) {
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = B2.dp(context, 2).toFloat(); color = B2.CARD_EDGE }
     private val path = Path()
-    private val colors = intArrayOf(0xFFC9A227.toInt(), 0xFF0A1224.toInt(), 0xFFC9A227.toInt(), 0xFF2E7D4F.toInt(),
-        0xFFC08A3E.toInt(), 0xFF6B5B7B.toInt(), 0xFF1B2A4A.toInt(), 0xFFE8DFC8.toInt())
+    private val colors = intArrayOf(0xFFC9A227.toInt(), 0xFF0A1224.toInt(), 0xFFC9A227.toInt(), 0xFF6E5F3A.toInt(),
+        0xFFC08A3E.toInt(), 0xFF6E5F3A.toInt(), 0xFF1B2A4A.toInt(), 0xFFE8DFC8.toInt())
     private val shapeColor = IntArray(6) { 0xFFF2EDE3.toInt() }
     private var selected = 0
     private var color = 0

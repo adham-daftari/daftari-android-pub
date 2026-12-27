@@ -57,7 +57,7 @@ class V20CardDrawable(private val ctx: Context) : Drawable() {
         // الجسم: تدرّج غير خطّي — التغميق في التلت السفلي.
         fill.shader = LinearGradient(
             0f, r.top, 0f, r.bottom,
-            intArrayOf(0xFFF4F3EF.toInt(), 0xFFEDE9E1.toInt(), 0xFFD2C7B5.toInt()),
+            intArrayOf(0xFFF4F3EF.toInt(), 0xFFEDE9E1.toInt(), 0xFF9FA8B8.toInt()),
             floatArrayOf(0f, 0.62f, 1f),
             Shader.TileMode.CLAMP
         )

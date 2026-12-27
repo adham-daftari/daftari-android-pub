@@ -31,7 +31,7 @@ object MoslayUi {
     // (كريمي/كحلي/ذهبي) عشان ما تفضلش أي شاشة على اللوحة القديمة.
     private val C_BG = 0xFFF8F1E0.toInt()    // cream
     private val C_TITLE = 0xFF0A1224.toInt() // navy
-    private val C_SUB = 0xFF4A5570.toInt()   // muted
+    private val C_SUB = 0xFF1F3B6F.toInt()   // muted
     private val C_ACCENT = 0xFFC9A227.toInt()// gold
     private val C_SEC = 0xFF1B2436.toInt()   // ink
     private val C_CHEV = 0xFFC9A227.toInt()  // gold

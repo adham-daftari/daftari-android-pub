@@ -146,8 +146,8 @@ object HomeHero {
         // وR.color.gold بقى #C9A227. الاتنين اتوحّدوا على رمز التصميم، والفاتح/الغامق
         // من نفس العائلة (accentSoft #E6D08A وgold_text #8A6200).
         private val gold = 0xFFC9A227.toInt()
-        private val goldLight = 0xFFE6D08A.toInt()
-        private val goldDark = 0xFF8A6200.toInt()
+        private val goldLight = 0xFF9FA8B8.toInt()
+        private val goldDark = 0xFF6E5F3A.toInt()
         private val teal = AppColors.c_12402f
         private val tealLight = AppColors.c_4fc3f7
         private val plinth = AppColors.c_0a5c82

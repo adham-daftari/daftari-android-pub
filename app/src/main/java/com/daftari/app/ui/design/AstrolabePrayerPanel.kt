@@ -44,7 +44,7 @@ class AstrolabePrayerPanel : Fragment() {
         const val NAVY = 0xFF0A1224.toInt()
         const val PAPER = 0xFFF0E8D4.toInt()
         const val INK = 0xFF173B34.toInt()
-        const val GOLD = 0xFFC8A86A.toInt()
+        const val GOLD = 0xFFC9A328.toInt()
     }
     val isPrayer get() = arguments?.getBoolean("prayer") == true
     private var updateView: (() -> Unit)? = null

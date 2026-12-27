@@ -180,7 +180,7 @@ class Adhkar2Screen : Fragment() {
             }
         }
         box.addView(Sys.text(ctx, "الأذكار", 24f, Sys.CREAM, bold = true, gravity = Gravity.CENTER))
-        box.addView(Sys.text(ctx, "أذكار اليوم والليلة", 12f, 0xFFB9C2D6.toInt(), gravity = Gravity.CENTER)
+        box.addView(Sys.text(ctx, "أذكار اليوم والليلة", 12f, 0xFF9FA8B8.toInt(), gravity = Gravity.CENTER)
             .apply { setPadding(0, dp(5), 0, 0) })
         box.addView(Sys.text(ctx, dateLine, 11f, 0xFF8E99B0.toInt(), gravity = Gravity.CENTER)
             .apply { setPadding(0, dp(3), 0, 0) })
@@ -257,7 +257,7 @@ class Adhkar2Screen : Fragment() {
         }
         row.addView(Sys.text(ctx, "ورد اليوم", 14f, Sys.GOLD, bold = true))
         row.addView(Sys.text(ctx, U.digits("${w.done}") + " من " + U.digits("${w.total}"),
-            11f, 0xFFCBBE9A.toInt()).apply {
+            11f, 0xFF9FA8B8.toInt()).apply {
             gravity = Gravity.START
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         })
@@ -272,7 +272,7 @@ class Adhkar2Screen : Fragment() {
             addView(View(ctx).apply {
                 background = android.graphics.drawable.GradientDrawable(
                     android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
-                    intArrayOf(0xFFA58F64.toInt(), Sys.GOLD2)
+                    intArrayOf(0xFFC9A328.toInt(), Sys.GOLD2)
                 ).apply { cornerRadius = Sys.dpf(ctx, 2f) }
                 layoutParams = android.widget.FrameLayout.LayoutParams(0, -1).apply {
                     gravity = Gravity.END

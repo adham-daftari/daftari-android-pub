@@ -109,11 +109,11 @@ class PathsScreen : Fragment() {
             setPadding(dp(ctx, 8), dp(ctx, 3), dp(ctx, 8), dp(ctx, 3))
             val fill: Int; val stroke: Int; val fg: Int
             when (h.state) {
-                "weak" -> { fill = 0xFF7A2E1C.toInt(); stroke = 0xFFB4543A.toInt(); fg = 0xFFFFF1EA.toInt() }
+                "weak" -> { fill = 0xFF6E5F3A.toInt(); stroke = 0xFF6E5F3A.toInt(); fg = 0xFFFFF1EA.toInt() }
                 "mixed" -> { fill = 0x00000000; stroke = 0xFFB08A3E.toInt(); fg = 0xFF8A6A2A.toInt() }
-                "danger" -> { fill = 0xFF4A1410.toInt(); stroke = 0xFF8E2F26.toInt(); fg = 0xFFFFE9E4.toInt() }
-                "unknown" -> { fill = 0x00000000; stroke = 0xFF9AA4AC.toInt(); fg = 0xFF64717D.toInt() }
-                else -> { fill = 0x00000000; stroke = 0xFF3E6B62.toInt(); fg = 0xFF2E5B52.toInt() }
+                "danger" -> { fill = 0xFF0D172C.toInt(); stroke = 0xFF6E5F3A.toInt(); fg = 0xFFFFE9E4.toInt() }
+                "unknown" -> { fill = 0x00000000; stroke = 0xFF9AA4AC.toInt(); fg = 0xFF6E5F3A.toInt() }
+                else -> { fill = 0x00000000; stroke = 0xFF1F3B6F.toInt(); fg = 0xFF1F3B6F.toInt() }
             }
             background = GradientDrawable().apply {
                 cornerRadius = dp(ctx, 9).toFloat()
