@@ -37,6 +37,15 @@ on:
         description: '1 = شريط تنقّل بأزرار قبل اللقطات (شرط تليفون المستخدم)'
         required: false
         default: '0'
+      # ٢٧ ديسمبر ٢٠٢٦ — **جولة تصميم ≠ جولة تسليم.** `green` (الافتراضي) بتستنى
+      # `Guards sweep` + `Unit tests` على نفس الكوميت (١٦–٢٢ دقيقة النهاردة)، وده
+      # شرط **نسخة تتسلّم**. `off` بتشغّل `assembleDebug` على طول: لو الكود مش بيتجمّع،
+      # الجولة بتفشل عند البناء نفسه — فمفيش لقطة من كود مكسور. اللي بتشيله `off` هو
+      # انتظار الاختبارات والحوارس، مش التحقق إن البناء بيتجمّع.
+      gate:
+        description: 'green = استنى Guards + Unit tests · off = جولة تصميم بسرعة'
+        required: false
+        default: 'green'
 
 
 jobs:
@@ -57,9 +66,16 @@ jobs:
       # ٢٤ ديسمبر ٢٠٢٦ — البوابة بقت action مركزي واحد بدل نسخة في كل workflow.
       - name: Build gate (green, or red and labelled)
         id: gate
+        if: ${{ inputs.gate != 'off' }}
         uses: ./.github/actions/green-gate
         with:
           allow-red: 'true'
+
+      # جولة تصميم: مفيش انتظار لاختبارات. التحقق إن البناء بيتجمّع هو `Assemble debug`
+      # اللي بعد كده — لو فشل، مفيش لقطة أصلًا.
+      - name: Build gate skipped (design shot)
+        if: ${{ inputs.gate == 'off' }}
+        run: echo "GATE=OFF design shot — اللقطة دي للتصميم، مش للنسخة اللي تتسلّم."
 
       # ٢٣ ديسمبر ٢٠٢٦ — **الحارس اللي بيقول فشل وهو ناجح أسوأ من مفيش حارس.** الرن
       # ٥١٣٧٦٩٠٥٨٥٣ طلّع الأربع شوارد `failure` بـ`SHARD_INCOMPLETE missing=124` وكل
