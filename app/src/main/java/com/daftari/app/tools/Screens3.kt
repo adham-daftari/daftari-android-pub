@@ -345,6 +345,7 @@ class ToolsHub : ToolScreen() {
         val K = com.daftari.app.build.blk5.B5
         val d = resources.displayMetrics.density
         fun dp(v: Float) = (v * d).toInt()
+        var idx = 0
         val buf = ArrayList<Triple<Int, Pair<String, String>, () -> androidx.fragment.app.Fragment>>()
         var secTitle: String? = null
 
