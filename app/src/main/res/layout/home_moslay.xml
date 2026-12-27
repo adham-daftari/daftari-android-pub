@@ -31,9 +31,12 @@
             <!-- ٢٦ ديسمبر ٢٠٢٦ — شريط الأدوات بقى **فوق شمال** زي المرجع. التطبيق RTL،
                  فالطفل الأول كان بيقع يمين؛ `layoutDirection=ltr` على الشريط لوحده بيحط
                  الترس في أول الشمال، وباقي الشاشة تفضل RTL. -->
+            <!-- ٢٧ ديسمبر ٢٠٢٦ — **الترس اتشال من الكورنر** (قرار الوالد): الإعدادات ليها
+                 بابها المستقل في الحلقة، فالترس كان مدخل مكرر. الكورنر الشمال = **الشمس**
+                 بس، واليمين = اسم المدينة بس، زي الورقة. -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
+                android:layout_height="52dp"
                 android:layoutDirection="rtl"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
@@ -41,13 +44,14 @@
                 android:paddingEnd="14dp">
 
                 <ImageView
-                    android:id="@+id/mh_gear"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:contentDescription="@string/mh_gear_cd"
-                    android:padding="13dp"
-                    android:src="@drawable/mh_glyph_gear"
-                    android:tint="@color/home_a_efe3c4" />
+                    android:id="@+id/mh_sun"
+                    android:layout_width="44dp"
+                    android:layout_height="44dp"
+                    android:contentDescription="@null"
+                    android:background="@drawable/bg_icon_circle_navy"
+                    android:padding="11dp"
+                    android:src="@drawable/mh_glyph_sun"
+                    android:tint="@color/home_a_c9a227_tint" />
 
                 <!-- ٢٦ ديسمبر ٢٠٢٦ — **⋮ اتشال من الرئيسية** (قرار Main). مكنش بيفتح الإعدادات:
                      كان بيفتح النسخ الاحتياطي والاستعادة، والمدخل ده موجود جوّه الإعدادات
@@ -73,12 +77,12 @@
             <!-- سطر التاريخ + المدينة + سهمَي التنقل بين الأيام -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="5dp"
+                android:layout_height="32dp"
+                android:layout_marginTop="2dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp">
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp">
 
                 <!-- ٢٧ ديسمبر ٢٠٢٦ — **أسهم التنقل مخفية** (قرار الوالد: الموك أب مفيهاش). -->
                 <ImageView
@@ -105,14 +109,6 @@
                     android:paddingStart="6dp"
                     android:textColor="@color/home_a_efe3c4"
                     android:textSize="12sp" />
-                <ImageView
-                    android:id="@+id/mh_sun"
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:contentDescription="@null"
-                    android:padding="2dp"
-                    android:src="@drawable/mh_glyph_sun"
-                    android:tint="@color/home_a_c9a227_tint" />
 
 
                 <!-- ٢٧ ديسمبر ٢٠٢٦ — **أسهم التنقل مخفية** (قرار الوالد: الموك أب مفيهاش). -->

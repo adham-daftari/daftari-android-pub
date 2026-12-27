@@ -147,10 +147,8 @@ class MoslayHomeFragment : HomeFragment() {
         val cityName = prefs.cityName.ifBlank { "لم تُحدَّد مدينة" }
         // ٢٧ ديسمبر ٢٠٢٦ — «القاهرة» لوحدها في الكورنر (الموك أب)، و«الأحد» بيروح مع سطر التاريخ.
         root.findViewById<TextView>(R.id.mh_sub)?.text = cityName
-        // ترس الإعدادات في الهيدر (طلب المستخدم ٢٠٢٦-١٢-١٢: «أيوه حط ترس رئيسي»)
-        root.findViewById<ImageView>(R.id.mh_gear)?.setOnClickListener {
-            open(com.daftari.app.ui.misc.SettingsScreen())
-        }
+        // ٢٧ ديسمبر ٢٠٢٦ — **الترس اتشال من الهيدر** (قرار الوالد): الإعدادات بابها
+        // المستقل في الحلقة، والكورنر الشمال للشمس بس. مفيش مدخل مكرر.
 
         // ---- كارت الصلاة القادمة + قرص السماء ----
         val nextNameView = root.findViewById<TextView>(R.id.mh_next_name)
@@ -1275,7 +1273,7 @@ class MoslayHomeFragment : HomeFragment() {
         tv(R.id.mh_date, p.ink)
         tv(R.id.mh_back_today, p.ink)
         tv(R.id.mh_offline_text, p.ink)
-        for (id in intArrayOf(R.id.mh_gear, R.id.mh_prev_day, R.id.mh_next_day)) {
+        for (id in intArrayOf(R.id.mh_sun, R.id.mh_prev_day, R.id.mh_next_day)) {
             root.findViewById<ImageView>(id)?.setColorFilter(p.iconTint)
         }
         root.findViewById<View>(R.id.mh_strip)?.background = HomePalette.stripBackground(p, dp(1))

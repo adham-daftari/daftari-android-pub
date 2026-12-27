@@ -23,8 +23,7 @@
     <LinearLayout
         android:id="@+id/mh_tabbar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:minHeight="@dimen/space_60"
+        android:layout_height="80dp"
         android:orientation="horizontal"
         android:background="#FFFFFFFF"
         android:elevation="@dimen/space_10"
