@@ -607,9 +607,11 @@ class MainActivity : AppCompatActivity() {
         // بيفضل على اللي قبلها. قارئ الكتاب جوّه المكتبة، فتابه «المزيد» (٤).
         is com.daftari.app.library.BookReaderFragment,
         is com.daftari.app.library.BooksListScreen,
-        // ٢٧ ديسمبر ٢٠٢٦ — `LibraryHub` (المكتبة الحقيقية، مسار `Lib:hub`) مكانتش في
+        // ٢٧ ديسمبر ٢٠٢٦ — **المكتبة الحقيقية (مسار `Lib:hub`) اسمها في الكود
+        // `LibScreenFragment`** (الملف اسمه LibraryHub.kt والكلاس جواه LibScreenFragment —
+        // كتبت LibraryHub الأول والبناء الأحمر قال `Unresolved reference`). مكانتش في
         // الجدول خالص، فكانت بترجع -1 والتاب يفضل على اللي قبلها.
-        is com.daftari.app.library.LibraryHub -> 4
+        is com.daftari.app.library.LibScreenFragment -> 4
         else -> -1
     }
 
