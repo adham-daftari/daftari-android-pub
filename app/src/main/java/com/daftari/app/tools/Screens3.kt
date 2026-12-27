@@ -377,6 +377,12 @@ class ToolsHub : ToolScreen() {
                 addView(ImageView(ctx).apply {
                     setImageResource(glyph)
                     setColorFilter(K.GOLD)
+                    // ٢٧ ديسمبر ٢٠٢٦ — **الأيقونة زخرفية، والوصف على الصف نفسه.**
+                    // `A11yIconTest` رفض `Screens3.kt:377` («صور بلا contentDescription»)
+                    // ووقّع `unit-tests` على الفرع كله. الأيقونة جوه دايرة ذهبية جنب اسم
+                    // الصف، ومفيش معلومة فيها زيادة على اللي في النص — فوصفها `null`
+                    // (تخرج من قارئ الشاشة) هي القاعدة المكتوبة في نفس الاختبار.
+                    contentDescription = null
                     layoutParams = FrameLayout.LayoutParams(dp(12f), dp(12f)).apply { gravity = Gravity.CENTER }
                 })
             })
