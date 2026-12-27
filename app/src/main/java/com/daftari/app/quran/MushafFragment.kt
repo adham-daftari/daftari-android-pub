@@ -172,7 +172,12 @@ class MushafFragment : Fragment() {
         try {
             if (!com.daftari.app.BuildConfig.DEBUG) return
             val a = activity ?: return
-            if (!a.intent.getBooleanExtra("tajweed_shot", false)) return
+            // ٢٧ ديسمبر ٢٠٢٦ — **الفلاج بيوصل كنص، مش بوليان.** سكربت اللقطات بيبني
+            // الـextras بـ`--es` (نص)، فقراءة `getBooleanExtra` كانت بترجع false
+            // والجولة mq5 طلعت بلا تلوين مع إن الفلاج اتبعت. بنقبل الصيغتين.
+            val on = a.intent.getBooleanExtra("tajweed_shot", false) ||
+                a.intent.getStringExtra("tajweed_shot") == "true"
+            if (!on) return
             prefs.tajweedMode = 1
             android.util.Log.e("DAFTARI_MUSHAF_TAJWEED",
                 "shot=1 mode=" + prefs.tajweedMode + " colors=" + prefs.tajweedColors)
