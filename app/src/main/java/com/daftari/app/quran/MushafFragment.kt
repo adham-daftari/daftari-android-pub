@@ -161,8 +161,27 @@ class MushafFragment : Fragment() {
         return col
     }
 
+    /**
+     * ٢٧ ديسمبر ٢٠٢٦ — **حالة التلوين للحطة، من غير دوسة.**
+     * لقطة المصحف كانت بتعتمد على دوس زر في الشجرة، وجولتين (mq3/mq4) طلعوا
+     * بالصفحة المطبوعة بلا ألوان لأن الدوسة ماوصلتش. اللقطة لازم تبقى حتمية:
+     * `route_shots.sh` بيمرّر `--es tajweed_shot true`، والشاشة بتحوّل الوضع
+     * لـ«ملون» قبل أي رسم. **في وضع التصحيح بس** — مفيش تأثير على نسخة المستخدم.
+     */
+    private fun applyShotTajweed() {
+        try {
+            if (!com.daftari.app.BuildConfig.DEBUG) return
+            val a = activity ?: return
+            if (!a.intent.getBooleanExtra("tajweed_shot", false)) return
+            prefs.tajweedMode = 1
+            android.util.Log.e("DAFTARI_MUSHAF_TAJWEED",
+                "shot=1 mode=" + prefs.tajweedMode + " colors=" + prefs.tajweedColors)
+        } catch (e: Throwable) { CrashGuard.log(e) }
+    }
+
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
         val ctx = requireContext(); prefs = Prefs(ctx)
+        applyShotTajweed()
         // ٢٦ ديسمبر ٢٠٢٦ — قنبل: رسالة صريحة بدل صفحة فاضية (شوف `riwayahUnavailable`).
         if (riwayahId() == "qunbul") {
             return riwayahUnavailable(ctx, "مصحف قنبل — بياناته محتاجة إصلاح، هيتم إضافته بعد المراجعة.")
