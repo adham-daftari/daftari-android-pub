@@ -319,60 +319,97 @@ class DoorDialView @JvmOverloads constructor(
         // فجنباه كانوا بيطلعوا برّه الـView)، والقمة أعلى ما الـView يسمح (`2dp` من حده
         // العلوي) — والـView نفسه كله فوق سطر التاريخ، فالشرط «ما توصلش سطر التاريخ»
         // محقّق بالبناء مش بالتقدير.
-        val apexY = dp(2f)
+        // ٢٧ ديسمبر ٢٠٢٦ — **القوس من جدول الوالد المقاس من الموك أب**، مش تقدير:
+        // `up` = الارتفاع فوق مركز الحلقة ÷ عرض الشاشة، `hw` = نصف العرض ÷ عرض الشاشة.
+        //   up 0.4618 → hw 0.0026 (الرأس)   up 0.4197 → 0.0763
+        //   up 0.3776 → 0.1671             up 0.3355 → 0.2355
+        //   up 0.2724 → 0.3066             up 0.2303 → 0.3401
+        //   up 0.1632 → 0.3750             up 0.1421 → 0.3822
+        // الشكل: قرب الرأس العرض بيتحرك ببطء (٠٫٠٠٣→٠٫٠٧٦ على ٠٫٠٤ ارتفاع)، وبعدين
+        // بيتسارع، وبعدين بيفلطح — توقيع قوسين بيلتقوا في نقطة. الخط المستقيم مستحيل
+        // يطلع الشكل ده (الجولة nav34 قاست ٢٢px لكل ٢٠ صف = خط).
+        // القوس بينزل لتحت الحلقة كمان: أقل نقطة عند up=٠٫١٤٢١ = ١٥٣px تحت المركز،
+        // فهو بيأطّر الحلقة كلها مش «طاقية» فوقها.
+        val w = width.toFloat()
+        val apexY = cy - 0.4618f * w
         val footY = cy + r * 0.34f
-        val halfW = r * 0.78f
-        // ٢٧ ديسمبر ٢٠٢٦ — **القوس مش خطين مستقيمين.** الجولة nav32 طلعت «مثلث/سقف» لأن
-        // نقاط التحكّم كانت بتقرّب المنحنى لخط. الشكل ده **مقروء من بكسلات الموك أب نفسه**:
-        // قصّيت دايرات الأبواب الـ٢١ من `home-v5.png` وقرأت حدود خط القوس في كل صف من
-        // y=٢٢٨ (القمة) لـy=٤٨٨، وقسمتهم على عرض الصورة (٧٦٠). يعني المنحنى اللي بيت رسم
-        // هو منحنى الموك أب بالرقم، مش تقديري — ولو حد قاسه على الصورة يطلع نفسه.
-        // أزواج (نصف العرض، النزول من القمة) ÷ عرض الشاشة.
+        // (dy من الرأس، نصف العرض) ÷ العرض
         val ARCH = floatArrayOf(
-            0.003f, 0.000f,
-            0.043f, 0.026f,
-            0.109f, 0.053f,
-            0.163f, 0.079f,
-            0.209f, 0.105f,
-            0.246f, 0.132f,
-            0.276f, 0.158f,
-            0.305f, 0.184f,
-            0.327f, 0.211f,
-            0.346f, 0.237f,
-            0.372f, 0.289f,
-            0.388f, 0.342f
+            0.0000f, 0.0026f,
+            0.0421f, 0.0763f,
+            0.0842f, 0.1671f,
+            0.1263f, 0.2355f,
+            0.1894f, 0.3066f,
+            0.2315f, 0.3401f,
+            0.2986f, 0.3750f,
+            0.3197f, 0.3822f,
+            // امتداد لتحت لحد قاعدة القوس — ورا دواير الأبواب فشكله هناك مش بيتشاف
+            0.4000f, 0.4100f
         )
-        fun arch(scale: Float, paint: Paint) {
-            val w = width.toFloat()
+        val n = ARCH.size / 2
+
+        /** نقطة على الجناح: [sign] = -1 شمال، +1 يمين. */
+        fun pt(i: Int, sign: Float, scale: Float, dy: Float, dx: Float): FloatArray {
+            val k = i.coerceIn(0, n - 1) * 2
+            return floatArrayOf(
+                cx + sign * (ARCH[k + 1] + dx) * w * scale,
+                apexY + (ARCH[k] + dy) * w
+            )
+        }
+
+        /**
+         * الجناح كـ**منحنى Catmull-Rom محوَّل لـcubic** — بيمرّ بالنقط المقاسة كلها
+         * (انحراف صفر عندها) وبيدوّر بينها، فمفيش «خطين مستقيمين».
+         */
+        fun flank(sign: Float, scale: Float, dy: Float, dx: Float): Path {
             val p = Path()
-            // الجناح الشمال: من الرأس لتحت لبرّه، نقطة بنقطة من منحنى الموك أب
-            p.moveTo(cx, apexY)
-            var i = 2
-            while (i < ARCH.size) {
-                p.lineTo(cx - ARCH[i] * w * scale, apexY + ARCH[i + 1] * w)
-                i += 2
+            val p0 = pt(0, sign, scale, dy, dx)
+            p.moveTo(p0[0], p0[1])
+            for (i in 0 until n - 1) {
+                val pm = pt(i - 1, sign, scale, dy, dx)
+                val a = pt(i, sign, scale, dy, dx)
+                val b = pt(i + 1, sign, scale, dy, dx)
+                val bp = pt(i + 2, sign, scale, dy, dx)
+                val c1x = a[0] + (b[0] - pm[0]) / 6f
+                val c1y = a[1] + (b[1] - pm[1]) / 6f
+                val c2x = b[0] - (bp[0] - a[0]) / 6f
+                val c2y = b[1] - (bp[1] - a[1]) / 6f
+                p.cubicTo(c1x, c1y, c2x, c2y, b[0], b[1])
             }
-            // امتداد لتحت لحد قاعدة القوس (ورا الدواير، فشكله هناك مش بيتشاف)
-            p.lineTo(cx - ARCH[ARCH.size - 2] * w * scale * 1.05f, footY)
-            // الجناح اليمين: نفس النقط معكوسة، ونفس الرأس بالظبط (نقطة واحدة)
-            p.moveTo(cx, apexY)
-            i = 2
-            while (i < ARCH.size) {
-                p.lineTo(cx + ARCH[i] * w * scale, apexY + ARCH[i + 1] * w)
-                i += 2
-            }
-            p.lineTo(cx + ARCH[ARCH.size - 2] * w * scale * 1.05f, footY)
+            // نزول لتحت لحد footY بنفس اتجاه آخر جزء
+            p.lineTo(p0[0] + sign * 0.004f * w, footY)
+            return p
+        }
+
+        fun arch(scale: Float, dy: Float, paint: Paint) {
+            val left = flank(-1f, scale, dy, 0f)
+            val right = flank(1f, scale, dy, 0f)
             paint.shader = LinearGradient(
                 0f, apexY, 0f, footY,
                 0xFFF2D98A.toInt(), 0x33C9A227, Shader.TileMode.CLAMP
             )
-            c.drawPath(p, paint)
+            c.drawPath(left, paint)
+            c.drawPath(right, paint)
             paint.shader = null
         }
-        arch(1f, arc)              // خارجي
+        arch(1f, 0f, arc)              // خارجي
         arcInner.strokeWidth = dp(1f)
         arcInner.color = 0x66C9A227
-        arch(0.94f, arcInner)      // داخلي
+        arch(0.965f, 0.004f, arcInner) // داخلي: أضيق ٣٫٥٪ ونازل شوية
+
+        // ٢٧ ديسمبر ٢٠٢٦ — **نجمة ثمانية عند الرأس** (زي الموك أب): الرأس كان نقطة عريانة.
+        val starR = w * 0.016f
+        val star = Path()
+        for (k in 0 until 16) {
+            val ang = Math.toRadians((k * 22.5) - 90.0)
+            val rad = if (k % 2 == 0) starR else starR * 0.42f
+            val sx = cx + (rad * cos(ang)).toFloat()
+            val sy = apexY + (rad * sin(ang)).toFloat()
+            if (k == 0) star.moveTo(sx, sy) else star.lineTo(sx, sy)
+        }
+        star.close()
+        val starPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = 0xFFF2D98A.toInt() }
+        c.drawPath(star, starPaint)
     }
 
     /** الحلقة الداخلية: مسار رفيع بتقعد عليه الأسماء، فالمحيط يبقى حلقة مش حقل نص سايب. */

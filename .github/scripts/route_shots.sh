@@ -148,7 +148,13 @@ echo "SHARD=$SHARD/$SHARDS ROUTES=$NROUTES"
 # ترجع حمراء: الحوارس (تاب بار · تشكيل · قصّ) شافت صفر لقطات وقالت «أعمى = فشل»،
 # والجولة كلها اتقرت فاشلة وهي شغالة. الشظية الفاضية بتقولها وتخرج ناجحة.
 if [ "$NROUTES" -eq 0 ]; then
+  # ٢٧ ديسمبر ٢٠٢٦ — **الشظية الفاضية بتقولها في الملفات، مش في اللوج بس.** كانت بتخرج
+  # ناجحة والـartifacts صفر بايت، فمراجع سحب `nav34-1` و`nav34-3` ولقى فاضي وقال
+  # «الجولة مش بتكتب حاجة» — والصح إن الشظيتين دول ملهمش مسارات أصلًا (مسار واحد على
+  # ٤ شوارد). الصمت في الـartifact أسوأ من الفشل: بيدّي انطباع إن فيه شغل ضاع.
   echo "SHARD_EMPTY $SHARD/$SHARDS — مفيش مسارات في الشظية دي (مش فشل)"
+  echo "VERDICT SHARD_EMPTY $SHARD/$SHARDS — no routes assigned to this shard; work is in another shard" | tee -a "$OUT/VERDICT.txt"
+  echo "SHARD_EMPTY $SHARD/$SHARDS" >> "$OUT/failed.txt"
   exit 0
 fi
 # ٢٤ ديسمبر ٢٠٢٦ — **أسماء المسارات تتحقق قبل أول أمر `adb`.** جولة `sharh3` كتبت
@@ -738,6 +744,13 @@ if QURAN_DB="$QDB" python3 tools/verify/tashkeel_guard.py "$OUT" --enforce > /tm
 else
   cat /tmp/tashkeel.out | tee -a "$OUT/VERDICT.txt"
   echo "TASHKEEL_GATE=FAIL"
+  exit 1
+fi
+# ٢٧ ديسمبر ٢٠٢٦ — **شظية لها مسارات وما كتبتش ولا صورة = فشل، مش نجاح.**
+# ده الحارس اللي كان ناقص: `exit 0` في آخر السكربت بيمشي حتى لو التصوير كله فشل.
+if ! ls "$OUT"/*.png >/dev/null 2>&1; then
+  echo "SHOTS_EMPTY — الشظية كان لها $NROUTES مسار وما اتكتبتش ولا صورة واحدة. فشل."
+  echo "SHOTS_EMPTY routes=$NROUTES png=0" | tee -a "$OUT/VERDICT.txt"
   exit 1
 fi
 python3 tools/verify/shard_gate.py "$OUT" || exit 1

@@ -439,21 +439,15 @@ object Depth {
             val r = RectF(b.left + inset, b.top + inset, b.right - inset, b.bottom - inset)
             if (r.width() <= 2f || r.height() <= 2f) return
 
-            lit.shader = null
-            lit.color = ColorUtils.setAlphaComponent(Color.WHITE, if (onLight) 165 else 70)
-            c.drawRoundRect(
-                RectF(r.left - lightW, r.top - lightW, r.right + lightW, r.bottom + lightW),
-                radius + lightW, radius + lightW, lit
-            )
-
-            // ٢٦ ديسمبر ٢٠٢٦ — تدرّج البرواز المعتمد (v16): #F6DE96 فوق → #80641E تحت.
-            gold.shader = LinearGradient(0f, r.top, 0f, r.bottom, 0xFFF6DE96.toInt(), 0xFF80641E.toInt(), Shader.TileMode.CLAMP)
+            // ٢٧ ديسمبر ٢٠٢٦ — **خط واحد رفيع بلون واحد، زي الموك أب بالظبط.**
+            // كان: خط أبيض فاتح فوق + تدرّج #F6DE96→#80641E + خط أسود جوّه. التلاتة مع
+            // بعض طلّعوا قلب ٢px ساطع (187,161,90) + توهّج ٤px، فالإطار اتقرا «برواز تقيل».
+            // الموك أب: خط ١px بلون #403924، مسطّح على الأربع حواف. **مفيش تدرّج ولا
+            // خط مرافق** — والاختلاف بين حواف الموك أب (يمينه أغمق) عيب رندر في الصورة
+            // المرجعية، مش تصميم، فبنرسم لون واحد.
+            gold.shader = null
+            gold.color = 0xFF403924.toInt()
             c.drawRoundRect(r, radius, radius, gold)
-
-            dark.color = ColorUtils.setAlphaComponent(Color.BLACK, if (onLight) 130 else 100)
-            val dr = RectF(r.left + darkW, r.top + darkW, r.right - darkW, r.bottom - darkW)
-            val drRadius = (radius - darkW).coerceAtLeast(1f)
-            c.drawRoundRect(dr, drRadius, drRadius, dark)
         }
 
         override fun setAlpha(alpha: Int) {}
