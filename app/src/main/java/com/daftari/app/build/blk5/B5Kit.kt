@@ -51,6 +51,7 @@ object B5 {
     /** نص ثانوي على الكحلي: كريمي بشفافية ٦٥٪ */
     const val CREAM_65 = 0xA6F8F1E0.toInt()
     /** نص ثانوي على الكحلي: كريمي بشفافية ٤٥٪ */
+    /** ٤٥٪ كريمي = **٤٫٠٥:١** على `NAVY_FIELD` — تحت ٤٫٥، ممنوع للنص. للنص استخدم [CREAM_65] (٦٫٩٧:١). */
     const val CREAM_45 = 0x73F8F1E0.toInt()
     /** نص ثانوي على الكريمي: كحلي بشفافية ٥٨٪ */
     const val MUTED_ON_CREAM = 0x940A1224.toInt()
@@ -60,7 +61,9 @@ object B5 {
     const val GOLD_55 = 0x8CC9A227.toInt()
 
     /** حلقة فاتحة حول أيقونة صف على كريمي (§١٩) — الذهبي مش بيرسم حلقات. */
-    const val RING_LIGHT = 0x330A1224.toInt()
+    // ٢٧ ديسمبر ٢٠٢٦ — الحلقة كانت ٠٫٢ شفافية = **٢٫١٦:١** على الكريمي (الحد ٣:١ لحد
+    // غير النص). ٠٫٥٥ = **٤٫٠٣:١**.
+    const val RING_LIGHT = 0x8C0A1224.toInt()
 
     // ===== مقاسات =====
     fun dp(c: Context, v: Float): Int = (v * c.resources.displayMetrics.density + 0.5f).toInt()
@@ -400,7 +403,7 @@ object B5 {
         }
         items.forEachIndexed { i, s ->
             val on = i == selected
-            val t = tv(c, s, 13f, if (on) (if (blueActive) CREAM else NAVY) else CREAM_45).apply {
+            val t = tv(c, s, 13f, if (on) (if (blueActive) CREAM else NAVY) else CREAM_65).apply {
                 typeface = cairoBold(c); gravity = Gravity.CENTER
                 setPadding(dp(c, 6f), dp(c, 9f), dp(c, 6f), dp(c, 9f))
                 background = when {
@@ -426,7 +429,7 @@ object B5 {
             ic.layoutParams = LinearLayout.LayoutParams(dp(c, 20f), dp(c, 20f))
             ic.addView(IconView(c, ICON_SEARCH, CREAM_65, 16), FrameLayout.LayoutParams(dp(c, 16f), dp(c, 16f)).apply { gravity = Gravity.CENTER })
             addView(ic)
-            addView(tv(c, hint, 14f, CREAM_45).apply {
+            addView(tv(c, hint, 14f, CREAM_65).apply {
                 typeface = cairo(c); setPaddingRelative(dp(c, 10f), 0, 0, 0)
                 layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
             })
@@ -587,7 +590,7 @@ object B5 {
             icBox.addView(IconView(c, icon, if (on) CREAM else CREAM_45, 18),
                 FrameLayout.LayoutParams(dp(c, 18f), dp(c, 18f)).apply { gravity = Gravity.CENTER })
             cell.addView(icBox)
-            cell.addView(tv(c, label, 10f, if (on) CREAM else CREAM_45).apply {
+            cell.addView(tv(c, label, 10f, if (on) CREAM else CREAM_65).apply {
                 typeface = cairo(c); gravity = Gravity.CENTER; setPadding(0, dp(c, 3f), 0, 0)
             })
             row.addView(cell, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(c, 3f); marginEnd = dp(c, 3f) })
