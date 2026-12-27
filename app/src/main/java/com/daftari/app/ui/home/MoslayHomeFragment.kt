@@ -840,7 +840,7 @@ class MoslayHomeFragment : HomeFragment() {
     /**
      * ٢٧ ديسمبر ٢٠٢٦ — **الجامع: صورة من الموك أب المعتمد، مش رسم بالكود.**
      * الرسم بالكود (bg_mosque_skyline) طلّع بلوكات: قبة + مستطيلين + قاعدة، مفيش قمم ولا أقواس.
-     * الصورة `mosque_backdrop` مقصوصة من `home-v5.png` (اللي المستخدم اعتمده) — قناة الشفافية
+     * الصورة `home_courtyard` مقصوصة من `home-v5.png` (اللي المستخدم اعتمده) — قناة الشفافية
      * من سطوع البكسل بعد استبعاد الذهبي (التاب/الحلقة)، واللون `#1F2532` (فرق ٥٣ عن الخلفية،
      * نفس فرق الموك أب). الموضع والنسبة **من الموك أب**: أعلى ٣٫٥٪ من الشاشة، وارتفاع ٣٦٫٥٪.
      */
@@ -850,7 +850,7 @@ class MoslayHomeFragment : HomeFragment() {
             if (parent.findViewWithTag<View>("mosque-backdrop") != null) return
             val iv = android.widget.ImageView(requireContext()).apply {
                 tag = "mosque-backdrop"
-                setImageResource(R.drawable.mosque_backdrop)
+                setImageResource(R.drawable.home_courtyard)
                 contentDescription = null
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                 scaleType = android.widget.ImageView.ScaleType.FIT_XY
@@ -899,7 +899,7 @@ class MoslayHomeFragment : HomeFragment() {
         // بيرسم فوق المحتوى كله (الآية و٥ أعمدة مواقيت: نص في الشجرة وصفر حبر في اللقطة).
         // ولما اتنقل لأول طفل، راح تحت خالص ورا الكارت — مكانه غلط. هنا بقى جوه صندوق
         // الدايرة، أول طفل، يعني أعمق طبقة تحت الدايرة بالظبط.
-        // ٢٧ ديسمبر ٢٠٢٦ — الجامع بقى **صورة مقصوصة من الموك أب المعتمد** (mosque_backdrop)
+        // ٢٧ ديسمبر ٢٠٢٦ — الجامع بقى **صورة مقصوصة من الموك أب المعتمد** (home_courtyard)
         // وبيتحط خلفية للشاشة كلها في `installMosqueBackdrop`، مش جوه صندوق الدايرة.
         val dial = DoorDialView(ctx).apply {
             loadDoors()
