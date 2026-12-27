@@ -4,6 +4,9 @@ name: Route shots
 # وشاشة محتواها ناقص، بعين صاحب التطبيق لا بملخص الجولة. يدوي.
 permissions:
   contents: write
+  # ٢٨ ديسمبر ٢٠٢٦ — عشان الجولة تشغّل الحوارس والاختبارات بنفسها لو مش موجودة
+  # على نفس الـSHA، فالترتيب «أخضر ← لقطة» يبقى في الـworkflow مش في التوجيه.
+  actions: write
 
 on:
   workflow_dispatch:
@@ -64,6 +67,25 @@ jobs:
       # عمود `built_on_red_guard` في `coverage-register.csv` — يعني العلامة تفضل مع
       # اللقطات نفسها. واللقطة على بناء أحمر **«شافها بعينه» مش «متحقق»**.
       # ٢٤ ديسمبر ٢٠٢٦ — البوابة بقت action مركزي واحد بدل نسخة في كل workflow.
+      # ٢٨ ديسمبر ٢٠٢٦ — **الترتيب مثبّت في الـworkflow** (طلب Main ١:٥٥): لو مفيش
+      # حوارس أو اختبارات على نفس الـSHA، الجولة بتشغّلها بنفسها قبل ما تحكم. قبل كده
+      # كان الاعتماد على إن حد يفتكر يوجّههم، وده اللي خلّى رن API 26 يطلع «أحمر».
+      - name: Ensure guards + unit-tests exist on this SHA
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          SHA=$(git rev-parse HEAD)
+          echo "GATE_SHA=$SHA"
+          for wf in guards-sweep.yml unit-tests.yml; do
+            N=$(gh run list --workflow "$wf" --commit "$SHA" --limit 5 --json databaseId --jq 'length' 2>/dev/null || echo 0)
+            echo "EXISTING $wf on $SHA = $N"
+            if [ "${N:-0}" = "0" ]; then
+              echo "DISPATCH $wf on $SHA"
+              gh workflow run "$wf" --ref "${GITHUB_REF_NAME:-screen/tools}" || echo "DISPATCH_FAILED $wf"
+            fi
+          done
+
       - name: Build gate (green, or red and labelled)
         id: gate
         if: ${{ inputs.gate != 'off' }}

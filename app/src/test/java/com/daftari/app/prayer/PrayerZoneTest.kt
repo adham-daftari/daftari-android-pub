@@ -39,6 +39,44 @@ class PrayerZoneTest {
     private fun times(zone: ZoneId): Map<String, Date> =
         PrayerEngine.timesFor(cairoLat, cairoLon, "EGYPTIAN", "SHAFI", day, zone, "CITY")
 
+    /**
+     * ٢٨ ديسمبر ٢٠٢٦ — **الست مواقيت اللي المحرك بيطبعها فعلًا للقاهرة ٢٨/١٢/٢٠٢٦.**
+     * طلب Main ١:٥٥: عايز يرسم شاشة «البرنامج اليومي» بأرقام التطبيق نفسه، مش بأرقام
+     * محسوبة بالإيد. التست بيطبعها في سطر واحد بصيغة يقرأها اللوج مباشرة:
+     * `PRAYER_TIMES_CAIRO_2026-12-28 الفجر=.. الشروق=.. ...`
+     */
+    @Test
+    fun printsTheSixTimesTheEngineProduces() {
+        val t = times(cairo)
+        val order = listOf("الفجر", "الشروق", "الظهر", "العصر", "المغرب", "العشاء")
+        val line = order.joinToString(" ") { name ->
+            val d = t[name] ?: error("مفيش «$name» في نتيجة المحرك")
+            "$name=${hhmm(minutesInZone(d, cairo))}"
+        }
+        println("PRAYER_TIMES_CAIRO_2026-12-28 " + line)
+        assertEquals("المحرك لازم يرجّع الست مواقيت كلها", 6, t.size)
+    }
+
+    /**
+     * ٢٨ ديسمبر ٢٠٢٦ — الحالة اللي وقعت بالظبط (طلب Main ١:٥٥، بند ٢):
+     * المدينة المختارة = القاهرة والجهاز على UTC.
+     */
+    @Test
+    fun cityZoneCairoWithDeviceOnUtcStillGivesCairoTimes() {
+        val saved = TimeZone.getDefault()
+        try {
+            TimeZone.setDefault(TimeZone.getTimeZone("UTC"))
+            val t = times(ZoneId.of("Africa/Cairo"))
+            val m = minutesInZone(t.getValue("المغرب"), cairo)
+            assertTrue(
+                "الجهاز على UTC والمدينة القاهرة: المغرب لازم يفضل 16:55–17:10 — طلع ${hhmm(m)}",
+                m in (16 * 60 + 55)..(17 * 60 + 10)
+            )
+        } finally {
+            TimeZone.setDefault(saved)
+        }
+    }
+
     @Test
     fun cairoMaghribAndFajrAreLocalTimes() {
         val t = times(cairo)

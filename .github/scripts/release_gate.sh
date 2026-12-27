@@ -21,13 +21,13 @@ APK=$(ls app/build/outputs/apk/release/*x86_64*.apk 2>/dev/null | head -1)
 echo "GATE_APK=$APK"
 echo "GATE_APK_BYTES=$(stat -c %s "$APK" 2>/dev/null)"
 
+# ٢٨ ديسمبر ٢٠٢٦ — **مفيش `adb root` هنا.** رن 52188728928 وقع بـ
+# «could not connect to TCP port 5554: Connection refused» بعد ما `adb root` أعاد
+# تشغيل adbd. التطبيق بقى بياخد منطقة المدينة من `Prefs.cityTz` مش من توقيت الجهاز،
+# فمش محتاجين نغيّر منطقة الإيميولاتور في البوابة دي أصلاً — بنسجّلها وبس.
+for i in $(seq 1 30); do adb devices | grep -q "device$" && break; sleep 2; done
 adb wait-for-device
-adb root >/dev/null 2>&1 || true
-sleep 2
-adb wait-for-device
-adb shell settings put global auto_time_zone 0 >/dev/null 2>&1 || true
-adb shell setprop persist.sys.timezone Africa/Cairo >/dev/null 2>&1 || true
-adb shell am broadcast -a android.intent.action.TIMEZONE_CHANGED >/dev/null 2>&1 || true
+echo "GATE_DEVICE_TZ=$(adb shell getprop persist.sys.timezone | tr -d '\r')"
 echo "GATE_TZ=$(adb shell getprop persist.sys.timezone | tr -d '\r')"
 echo "GATE_API=$(adb shell getprop ro.build.version.sdk | tr -d '\r')"
 echo "GATE_DEVICE_DATE=$(adb shell date | tr -d '\r')"
