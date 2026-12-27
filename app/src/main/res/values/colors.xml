@@ -3,7 +3,7 @@
     <!-- v8: نفس الرموز الموجودة في assets/design/tokens.json -->
     <color name="navy">#0A1122</color>
     <color name="navy_dark">#0B2A1F</color>
-    <color name="gold">#C9A227</color>
+    <color name="gold">#C9A328</color>
     <!-- ١٩ ديسمبر ٢٠٢٦ — نص تحذيري على خلفية كريمي. الذهبي الفاتح كان بيتقرا بالعافية. -->
     <color name="warn_text">#12402F</color>
     <!-- ذهبي للنص: #F0A500 تباينه 1.9:1 (تحت AA) — للحدود والزينة بس، والنص يستخدم gold_text -->
@@ -15,23 +15,23 @@
          التوكن ده يتستخدم بس في موضع أثبت القياس إنه محتاج ذهبي. -->
     <color name="gold_ink">#8A6200</color>
     <color name="cream">#F8F1E0</color>
-    <color name="ink">#0A1224</color>
+    <color name="ink">#0D172C</color>
     <!-- ٢٣ ديسمبر ٢٠٢٦ — **التباين:** #6F727A على الورق #F8F1E0 = 4.27:1 (اسم الكتاب 4.46،
          سطر الحالة 4.27، سطر «٢٥ تصنيفًا» 4.27) — التلاتة تحت 4.5. #5A5D63 = 5.86:1 على
          نفس الورق، ويفضل رمادي هادي مش أسود. -->
     <!-- ٢٣ ديسمبر ٢٠٢٦ — #5A5D63 لون برّه اللوحة. حبر٢ `4A5570` هو التوكن المسجّل لنص ثانوي على ورق. -->
     <color name="muted">#4A5570</color>
     <color name="card">#F8F1E0</color>
-    <color name="line">#C9A227</color>
+    <color name="line">#C9A328</color>
     <color name="soft">#F8F1E0</color>
     <color name="card2">#F8F1E0</color>
     <color name="paper">#F8F1E0</color>
-    <color name="accent">#C9A227</color>
+    <color name="accent">#C9A328</color>
     <!-- accent (دهبي) تعبئة وزينة مش نص: 2.26:1 على الورق. accent_text للنص (10.91:1).
          الأرقام بتتقاس في ContrastTest، مش في التعليق. -->
     <color name="accent_text">#0F3D2E</color>
     <color name="heading">#0F3D2E</color>
-    <color name="on_gold">#0A1224</color>
+    <color name="on_gold">#0D172C</color>
     <!-- ٢٠٢٦/١٢/٢٠ — ألوان أنواع نص قارئ المكتبة. التباين **محسوب** على cream #F8F1E0
          (WCAG، نسبة الإضاءة): reader_ayah 7.06:1 · reader_hadith 10.00:1 ·
          reader_prophet 6.58:1 · المتن = ink 13.79:1 — كله فوق AA للنص العادي. -->
@@ -41,7 +41,7 @@
 
     <!-- شريط التنقل: سطح غامق في الوضعين، وحالات واضحة -->
     <color name="bar">#0F3D2E</color>
-    <color name="bar_active">#C9A227</color>
+    <color name="bar_active">#C9A328</color>
     <color name="bar_inactive">#A8B0C4</color>
     <color name="on_navy">#F8F1E0</color>
     <color name="on_navy_soft">#E6D08A</color>

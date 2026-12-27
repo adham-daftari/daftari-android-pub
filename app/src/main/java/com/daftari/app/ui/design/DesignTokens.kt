@@ -17,12 +17,12 @@ import com.daftari.app.R
  * EMERALD 9.9:1 · GOLD_DIM 4.4:1. يعني EMERALD وGOLD_DIM ألوان كروت مش نصوص على الكحلي.
  */
 object DesignTokens {
-    @ColorInt val BG = 0xFF0A1224.toInt()
+    @ColorInt val BG = 0xFF0D172C.toInt()
     @ColorInt val CARD = 0xFFF8F1E0.toInt()
     @ColorInt val CREAM = 0xFFF8F1E0.toInt()
     @ColorInt val CREAM2 = 0xFFEFE3C9.toInt()
-    @ColorInt val GOLD = 0xFFC9A227.toInt()
-    @ColorInt val GOLD2 = 0xFFC9A227.toInt()
+    @ColorInt val GOLD = 0xFFC9A328.toInt()
+    @ColorInt val GOLD2 = 0xFFC9A328.toInt()
     @ColorInt val GOLD_DIM = 0xFF6E5F3A.toInt()
     /** 24 ديسمبر 2026 — **ذهبي-نص على الورق.** الذهبي نفسه على الكريمي 2٫15:1، وGOLD_DIM
      *  4٫43 (تحت 4٫5). ده 6٫35 على الكريمي · 7٫03 على CARD · 4٫71 على الشريحة. */
@@ -30,10 +30,10 @@ object DesignTokens {
     /**
      * 24 ديسمبر 2026 — **ذهبي-نص على الكحلي.** مقيس بالبكسل في جولة `streamC4`:
      * `GOLD_INK` (#6E5410) كنص على خلفية كحلية (19,26,43) = **2٫43:1** — مش مقروء.
-     * الذهبي #C9A227 على نفس الخلفية = **7٫7:1**، فهو الصح هنا.
+     * الذهبي #C9A328 على نفس الخلفية = **7٫7:1**، فهو الصح هنا.
      * القاعدة: `GOLD_INK` على الورق · `GOLD_ON_DARK` على الكحلي. والحكم النهائي للقطة.
      */
-    @ColorInt val GOLD_ON_DARK = 0xFFC9A227.toInt()
+    @ColorInt val GOLD_ON_DARK = 0xFFC9A328.toInt()
     @ColorInt val INK = 0xFF1B2436.toInt()
     // ٢٧ ديسمبر ٢٠٢٦ — **`INK2` رجع `#4A5570` زي مصدر اللوحة.** كان اتغيّر لكحلي
     // `#1F3B6F` في الكود والمصدر (`values/design_tokens.xml`) فضل `#4A5570`، فحارس
@@ -45,7 +45,7 @@ object DesignTokens {
     // ٢٥ ديسمبر ٢٠٢٦ — **الأزرق #1E3A6E خرج من اللوحة.** مصدر التصميم
     // (`design/diya_tokens.json`) فيه: ink · inkSoft · paper · paperLayer1/2 · **emerald
     // #0F3D2E** · emeraldDeep · ruby · gold · goldSoft · glass · shadow — **مفيش أزرق**.
-    // و`tokens.json` بيرتّب الأدوار: primary #12402F (زمردي) · accent #C9A227.
+    // و`tokens.json` بيرتّب الأدوار: primary #12402F (زمردي) · accent #C9A328.
     // و`GREEN` كان بيشاور على نفس الأزرق، فهو كمان بقى زمردي (اسمه بقى صادق أخيرًا).
     // المقيس قبل التغيير (WCAG على الأسطح): الأزرق ⇒ كريمي ٩٫٨٩ · ذهبي ٤٫٦٠ ·
     // GOLD_INK ١٫٥٦ · INK ١٫٥٦. والزمردي #0F3D2E ⇒ ١٠٫٨٠ · ٥٫٠٣ · ١٫٧٠ · ١٫٤٣.
@@ -97,7 +97,7 @@ object DesignTokens {
 object DepthTokens {
     /**
      * ٢٧ ديسمبر ٢٠٢٦ — **الورقة §11 (الأحدث، مقيسة من اللوحة الـ٧٤):** الإطار ذهبي
-     * `#C9A227` بسماكة **٢px**، ومتروك من الحد **١٢px** (1.1% من العرض). ده supersedes
+     * `#C9A328` بسماكة **٢px**، ومتروك من الحد **١٢px** (1.1% من العرض). ده supersedes
      * رقم §2 القديم (#403924 · ١px · ١٣px). على ١٠٨٠: ١٢px = ٤٫٥٧dp، و٢px = ٠٫٧٦dp.
      */
     const val FRAME_INSET_DP = 4.57f
