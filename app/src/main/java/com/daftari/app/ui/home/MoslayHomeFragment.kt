@@ -397,7 +397,7 @@ class MoslayHomeFragment : HomeFragment() {
         val ink = 0xFF0A1224.toInt()
         if (isNext) {
             col.setBackgroundResource(R.drawable.bg_times_cell_now)
-            col.setPadding(dp(2), dp(4), dp(2), dp(4))
+            col.setPadding(dp(2), dp(2), dp(2), dp(2))
         }
         // أيقونة الشمس/القمر (المرجع): الفجر سحابة+قمر · الشروق شمس · الظهر/العصر شمس ·
         // المغرب سحابة+شمس · العشاء قمر.
@@ -413,9 +413,9 @@ class MoslayHomeFragment : HomeFragment() {
             contentDescription = null
             setColorFilter(ScopedPalette.GOLD)
             setBackgroundResource(R.drawable.bg_icon_circle_navy)
-            val pad = dp(4)
+            val pad = dp(3)
             setPadding(pad, pad, pad, pad)
-            layoutParams = LinearLayout.LayoutParams(dp(21), dp(21))
+            layoutParams = LinearLayout.LayoutParams(dp(17), dp(17))
         })
         col.addView(TextView(ctx).apply {
             // ٢٧ ديسمبر ٢٠٢٦ — **مُنسِّق واحد مع القرص.** `hhmm` بيطبع الوقت الخام،
@@ -921,7 +921,14 @@ class MoslayHomeFragment : HomeFragment() {
                     // **١٫٠٢ مش ١٫٠٦ عن قصد:** ١٫٠٦ بتطلّع ٠٫١٧٦ بس بتدفع كارت الأذكار تحت
                     // الطيّة تاني (المحتوى كان بيخلص عند ١٩٥٨ والسقف ٢٠٣٩). ١٫٠٢ + شيل
                     // «شريط اليوم» (١١٠px) بيسيب ٦١px فراغ.
-                    height = (side * 1.02f).toInt()
+                    // ٢٧ ديسمبر ٢٠٢٦ — **٠٫٨٧ بعد ما الهيدر بقى ١٠٤dp والتاب بار ٨٠dp**
+                    // (قرار الوالد): الشاشة كانت محتاجة ١٦٢px، والصندوق هو المصدر الوحيد
+                    // اللي مش بيلمس نص. **المحراب بيتصغّر معاه تلقائيًا** لأنه معرّف نسبةً
+                    // من `cy` مش من حدّ الـView: `apexY = cy − 0.4618×العرض`، فالمسافة
+                    // بين قمة الحلقة وقمة القوس = ٠٫٤٦١٨W − dialR وبتفضل ثابتة مهما
+                    // تغيّر ارتفاع الصندوق. اللي كسر النسبة قبل كده كان تثبيت القمة على
+                    // حدّ الـView، وده اتشال خلاص.
+                    height = (side * 0.87f).toInt()
                 }
                 requestLayout()
             }
