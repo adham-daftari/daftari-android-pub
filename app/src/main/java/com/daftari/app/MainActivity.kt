@@ -444,23 +444,20 @@ class MainActivity : AppCompatActivity() {
                     setOnClickListener { selectTab(i) }
                 }
                 val d = resources.displayMetrics.density
-                // ٢٧ ديسمبر ٢٠٢٦ — **قوس ذهبي متوهّج فوق التاب النشط** (المرجع home-v5).
-                // ٤dp فوق الأيقونة، ظاهر للتاب المختار بس، وباقي التابات مساحة فاضية بنفس
-                // الارتفاع عشان الأيقونات ما تتحركش لما الاختيار يتغيّر.
-                col.addView(View(this).apply {
-                    layoutParams = LinearLayout.LayoutParams((36 * d).toInt(), (4 * d).toInt())
-                        .apply { bottomMargin = (2 * d).toInt() }
-                    background = ContextCompat.getDrawable(this@MainActivity, R.drawable.tab_glow_arc)
-                    visibility = View.INVISIBLE
-                })
-                tabArcs.add(col.getChildAt(col.childCount - 1))
+                // ٢٧ ديسمبر ٢٠٢٦ — **القوس اتشال من الشجرة، مش بس اتخفى.** كان `View` بـ٤dp
+                // + هامش ٢dp فوق كل تاب (١٨px) وهو `INVISIBLE` في الخمسة كلهم — مساحة ميتة
+                // بتدفع الأيقونة والليبل لتحت جوه البيضاوي. القياس على `th7`: الليبل خلص عند
+                // ٢١١٤ والحد السفلي للبيضاوي ٢١١٨ — **٤px بس**، فالحروف كانت على الحدّ نفسه.
+                // حشوة ٦dp فوق وتحت هي اللي بتحدد المسافة، والـlayout هو اللي بيحسبها.
+                col.setPadding(0, (6 * d).toInt(), 0, (6 * d).toInt())
                 col.addView(ImageView(this).apply {
                     setImageResource(item.second)
                     contentDescription = null
-                    // ٢٧ ديسمبر ٢٠٢٦ — **الأيقونة ١٨dp مش ٢٦.** المراجعة البصرية:
-                    // «الأيقونات كبيرة أوي على البيضاوي، والليبل راكب فوق أيقونة البيت».
-                    // التصميم: أيقونة صغيرة جوّه البيضاوي والليبل تحتها في مساحته.
-                    layoutParams = LinearLayout.LayoutParams((18 * d).toInt(), (18 * d).toInt())
+                    // ٢٧ ديسمبر ٢٠٢٦ — **الأيقونة ١٠dp، مقيسة من التصميم مش بالتخمين.**
+                    // تصميم ٣٦ (`36-library-bf239d4d`، الخانة اليمين النشطة): الأيقونة ٢٩px
+                    // والليبل ٢٢px والفرق بينهم ١٩px، والحدّ السفلي للخانة ٢٠px تحت الليبل.
+                    // الـ١٨dp اللي كانت هنا طلعت ٤٩px — أكبر من التصميم بـ٢٠px.
+                    layoutParams = LinearLayout.LayoutParams((10 * d).toInt(), (10 * d).toInt())
                 })
                 col.addView(TextView(this).apply {
                     text = item.first
@@ -474,13 +471,14 @@ class MainActivity : AppCompatActivity() {
                     // عشان يتحرك مع كثافة الشاشة. الرقم الحاكم هو الفايض (≥٦dp) مش الصيغة.
                     val scale = resources.configuration.fontScale
                     val barDp = resources.configuration.screenWidthDp.toFloat()
-                    val labelDp = minOf(10f * scale, 0.036f * barDp)
+                    // ٢٧ ديسمبر ٢٠٢٦ — الأساس ٨٫٥dp مش ١٠: الليبل المقيس ٣١px في تصميم ٢٢px.
+                    val labelDp = minOf(8.5f * scale, 0.036f * barDp)
                     setTextSize(android.util.TypedValue.COMPLEX_UNIT_DIP, labelDp)
                     maxLines = 1
                     isSingleLine = true
                     val narrow = resources.configuration.screenWidthDp < 360
                     val inset = ((if (narrow) 2 else 4) * d).toInt()
-                    setPadding(inset, (2 * d).toInt(), inset, 0)
+                    setPadding(inset, (4 * d).toInt(), inset, 0)
                     setTypeface(typeface, android.graphics.Typeface.BOLD)
                     gravity = android.view.Gravity.CENTER
                 })
@@ -515,12 +513,10 @@ class MainActivity : AppCompatActivity() {
                 // ٥ خلايا ليها حدود رفيعة، والنشطة مليانة أزرق — مش أيقونات حرّة.
                 col.background = ContextCompat.getDrawable(this,
                     if (i == sel) R.drawable.bg_tab_cell_active else R.drawable.bg_tab_cell)
-                // الفهارس زادت واحد: ٠ = قوس التاب النشط · ١ = الأيقونة · ٢ = الاسم.
-                (col.getChildAt(1) as? ImageView)?.background = null
-                (col.getChildAt(1) as? ImageView)?.setColorFilter(c)
-                // قوس النور فوق التاب النشط اتشال — الأصل مفيهوش.
-                tabArcs.getOrNull(i)?.visibility = View.INVISIBLE
-                (col.getChildAt(2) as? TextView)?.apply {
+                // ٢٧ ديسمبر ٢٠٢٦ — الفهرسة رجعت من الأول: ٠ = الأيقونة · ١ = الاسم (القوس اتشال).
+                (col.getChildAt(0) as? ImageView)?.background = null
+                (col.getChildAt(0) as? ImageView)?.setColorFilter(c)
+                (col.getChildAt(1) as? TextView)?.apply {
                     setTextColor(c)
                     typeface = if (old) android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD) else resources.getFont(R.font.cairo_bold)
                 }

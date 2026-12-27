@@ -171,17 +171,27 @@ object MoslayUi {
             background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0x4D0B2E3A, 0x1A0B2E3A, 0x000B2E3A))
             layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 80), Gravity.TOP)
         })
-        header.addView(titleBar(ctx, title, subtitle))
-        // سطر التاريخ تحت السطر التوضيحي — من نفس مصدر التاريخ اللي الشاشات التانية بتستخدمه.
-        header.addView(TextView(ctx).apply {
-            text = try { com.daftari.app.blk2.B2.dateLine(ctx) } catch (e: Throwable) { "" }
-            textSize = 10.5f
+        // ٢٧ ديسمبر ٢٠٢٦ — **العنوان والتاريخ في عمود واحد مش اتنين مربوطين بحرفين متعاكسين.**
+        // القياس على رن `52142664154` (لقطة `th7`): العنوان اتوسّط في الهيدر، والتاريخ اتثبّت
+        // في القاع، فالسطر التوضيحي نزل على سطر التاريخ — الحروف كانت متداخلة (صفوف ٣٠٠–٣٥٠px
+        // فيهم ٤٤٧ و٤٩١ و٥٨٣ بكسل مش خلفية، يعني سطرين في نفس المكان). العمود الواحد بيخلي
+        // المسافة بينهم محسوبة بالـlayout نفسه، مش بالحظ.
+        header.addView(LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setTextColor(0xCCF8F1E0.toInt())
             layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
-                bottomMargin = dp(ctx, 10)
-            }
+                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER)
+            addView(titleBar(ctx, title, subtitle))
+            // سطر التاريخ تحت السطر التوضيحي — من نفس مصدر التاريخ اللي الشاشات التانية بتستخدمه.
+            addView(TextView(ctx).apply {
+                text = try { com.daftari.app.blk2.B2.dateLine(ctx) } catch (e: Throwable) { "" }
+                textSize = 10.5f
+                gravity = Gravity.CENTER
+                setTextColor(0xCCF8F1E0.toInt())
+                setPadding(0, dp(ctx, 2), 0, 0)
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT)
+            })
         })
         outer.addView(header)
         val sv = ScrollView(ctx).apply {
