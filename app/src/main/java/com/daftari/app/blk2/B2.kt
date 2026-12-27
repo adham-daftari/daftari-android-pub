@@ -57,7 +57,11 @@ object B2 {
     @JvmField var GOLD_INK = com.daftari.app.ui.design.DesignTokens.GOLD_INK
     /** ذهبي-نص على الخلفية الكحلية (7٫7:1) — `GOLD_INK` عليها 2٫43:1. */
     @JvmField var GOLD_ON_DARK = com.daftari.app.ui.design.DesignTokens.GOLD_ON_DARK
-    @JvmField var NAVY = com.daftari.app.ui.design.DesignTokens.EMERALD
+    // ٢٧ ديسمبر ٢٠٢٦ — **`NAVY` كان `#0F3D2E` زمردي.** كل خلفية «كحلية» في شاشات blk2
+    // (شيبس مختار · سيجمنت · دايرة · خلفية بطاقة) كانت بتطلع أخضر غامق، والنص اللي
+    // بيعتمد عليه كان أخضر على كريمي. بقى الكحلي المعتمد `#0D172C` — والاسم بقى صادق.
+    // اللي محتاج زمردي فعلًا ياخد `DesignTokens.EMERALD` صريح.
+    @JvmField var NAVY = 0xFF0D172C.toInt()
     @JvmField var TRACK = 0xFFE8E1D4.toInt()
     @JvmField var TRACK_OFF = 0xFFD9D1C1.toInt()
     @JvmField var DIV = 0xFFE8E1D4.toInt()
