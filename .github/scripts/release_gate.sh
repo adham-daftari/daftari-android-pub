@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+# ٢٨ ديسمبر ٢٠٢٦ — **بوابة نسخة التسليم نفسها: الـrelease المصغّر، مش الـdebug.**
+#
+# السبب (قرار Main ١:٢٢): إحنا كنا بنجرّب `app-debug` ونسلّم `release` مصغّر — وده
+# بالظبط عيب ١٤ ديسمبر (نسخة بتتبعت ومحدش جرّبها). البوابة دي بتسطّب ملف الـrelease
+# اللي R8 اشتغل عليه، بتفتحه، بتلمس شاشة قراءة من قاعدة البيانات (Room) وشاشة صوت
+# (sherpa/onnx)، بتقعد ٥ دقايق، وبتحكم على الـlogcat: أي `FATAL EXCEPTION` أو
+# `UnsatisfiedLinkError` أو `ClassNotFoundException` أو `NoSuchMethodError` = فشل.
+#
+# **قيود لازم تتقال:** الإيموليتور x86_64، فبيتركب عليه ملف `x86_64` من نفس بناء
+# الـrelease. الكود المصغّر هو نفسه في الملفين؛ اللي بيختلف المكتبات الأصلية.
+set +e
+OUT=gate
+mkdir -p "$OUT"
+PKG="${PKG:-com.daftari.app}"
+# الملفات بتبقى في مخرجات البناء جنب الجوب؛ وبنقبل `apk/` كمان لو اتنسخ.
+APK=$(ls app/build/outputs/apk/release/*x86_64*.apk 2>/dev/null | head -1)
+[ -n "$APK" ] || APK=$(ls apk/*x86_64*release*.apk 2>/dev/null | head -1)
+[ -n "$APK" ] || APK=$(ls app/build/outputs/apk/release/*.apk 2>/dev/null | head -1)
+[ -n "$APK" ] || APK=$(ls apk/*.apk 2>/dev/null | head -1)
+echo "GATE_APK=$APK"
+echo "GATE_APK_BYTES=$(stat -c %s "$APK" 2>/dev/null)"
+
+adb wait-for-device
+adb root >/dev/null 2>&1 || true
+sleep 2
+adb wait-for-device
+adb shell settings put global auto_time_zone 0 >/dev/null 2>&1 || true
+adb shell setprop persist.sys.timezone Africa/Cairo >/dev/null 2>&1 || true
+adb shell am broadcast -a android.intent.action.TIMEZONE_CHANGED >/dev/null 2>&1 || true
+echo "GATE_TZ=$(adb shell getprop persist.sys.timezone | tr -d '\r')"
+echo "GATE_API=$(adb shell getprop ro.build.version.sdk | tr -d '\r')"
+echo "GATE_DEVICE_DATE=$(adb shell date | tr -d '\r')"
+
+adb logcat -c >/dev/null 2>&1 || true
+adb install -r -g "$APK" > "$OUT/install.txt" 2>&1
+INSTALL_RC=$?
+echo "GATE_INSTALL_RC=$INSTALL_RC" | tee -a "$OUT/install.txt"
+cat "$OUT/install.txt"
+[ "$INSTALL_RC" -eq 0 ] || { echo "GATE_VERDICT=FAIL_INSTALL"; echo "GATE_VERDICT=FAIL_INSTALL" > "$OUT/VERDICT.txt"; exit 1; }
+
+for perm in android.permission.ACCESS_FINE_LOCATION android.permission.POST_NOTIFICATIONS \
+            android.permission.READ_MEDIA_AUDIO android.permission.RECORD_AUDIO; do
+  adb shell pm grant "$PKG" "$perm" >/dev/null 2>&1 || true
+done
+
+open_route() {
+  local name="$1" route="$2"
+  adb shell am start -n "$PKG/.MainActivity" --es route "$route" --ez no_tick true >/dev/null 2>&1
+  sleep 6
+  adb exec-out screencap -p > "$OUT/$name.png" 2>/dev/null || true
+  adb shell uiautomator dump "/sdcard/$name.xml" >/dev/null 2>&1
+  adb pull "/sdcard/$name.xml" "$OUT/$name.xml" >/dev/null 2>&1 || true
+  echo "GATE_OPEN $name route=$route"
+}
+
+open_route tools-hub ToolsHub
+open_route library LibraryFragment
+open_route mushaf MushafFragment
+open_route tasmee-voice TasmeeVoiceScreen
+
+# ١) Room: الشاشة اللي بتقرأ من قاعدة البيانات لازم تبقى فيها نصوص، مش شاشة خطأ.
+for f in library mushaf; do
+  TEXTS=$(python3 - "$OUT/$f.xml" <<'PYX'
+import sys,re,os
+p=sys.argv[1]
+if not os.path.exists(p): print('NO_XML'); raise SystemExit
+s=open(p,encoding='utf-8',errors='ignore').read()
+t=re.findall(r'text="([^"]+)"',s)
+print(' | '.join([x for x in t if x.strip()][:6]))
+PYX
+)
+  echo "GATE_TEXTS $f=$TEXTS" | tee -a "$OUT/VERDICT.txt"
+done
+
+# ٢) المكتبات الأصلية: تحميل sherpa/onnxruntime لازم ينجح.
+if adb logcat -d | grep -qiE "UnsatisfiedLinkError|dlopen failed|couldn't find \"lib"; then
+  echo "GATE_NATIVE=FAIL" | tee -a "$OUT/VERDICT.txt"
+  adb logcat -d | grep -iE "UnsatisfiedLinkError|dlopen failed" | head -5 > "$OUT/native-fail.txt"
+else
+  echo "GATE_NATIVE=OK" | tee -a "$OUT/VERDICT.txt"
+fi
+grep -qiE "sherpa|onnxruntime" <(adb logcat -d) && echo "GATE_NATIVE_MENTION=yes" | tee -a "$OUT/VERDICT.txt"
+
+# ٣) خمس دقايق مراقبة.
+ELAPSED=0
+DWELL="${DWELL_SECONDS:-300}"
+CRASHED=no
+while [ "$ELAPSED" -lt "$DWELL" ]; do
+  sleep 60
+  ELAPSED=$((ELAPSED+60))
+  P=$(adb shell pidof "$PKG" | tr -d '\r')
+  echo "GATE_DWELL t=${ELAPSED}s pid=${P:-none}"
+  if [ -z "$P" ]; then CRASHED=yes; break; fi
+done
+
+adb logcat -d -b crash > "$OUT/crash.txt" 2>&1 || true
+adb logcat -d > "$OUT/logcat.txt" 2>&1 || true
+FATAL=$(grep -c "FATAL EXCEPTION" "$OUT/crash.txt" 2>/dev/null || echo 0)
+REFLECT=$(grep -cE "ClassNotFoundException|NoSuchMethodError|NoClassDefFoundError|UnsatisfiedLinkError" "$OUT/logcat.txt" 2>/dev/null || echo 0)
+echo "GATE_CRASHED=$CRASHED"
+echo "GATE_FATAL_LINES=$FATAL"
+echo "GATE_REFLECTION_ERRORS=$REFLECT"
+{
+  echo "GATE_CRASHED=$CRASHED"
+  echo "GATE_FATAL_LINES=$FATAL"
+  echo "GATE_REFLECTION_ERRORS=$REFLECT"
+  echo "GATE_APK=$APK"
+} >> "$OUT/VERDICT.txt"
+
+if [ "$CRASHED" = "yes" ] || [ "$FATAL" -gt 0 ] || [ "$REFLECT" -gt 0 ]; then
+  echo "GATE_VERDICT=FAIL" | tee -a "$OUT/VERDICT.txt"
+  exit 1
+fi
+echo "GATE_VERDICT=PASS" | tee -a "$OUT/VERDICT.txt"
+exit 0

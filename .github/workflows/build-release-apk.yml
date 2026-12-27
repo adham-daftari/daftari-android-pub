@@ -305,3 +305,36 @@ jobs:
             --app="$APK" \
             --device model=SC-51E,version=36,locale=en,orientation=portrait \
             --timeout=5m --record-video
+
+      # ٢٨ ديسمبر ٢٠٢٦ — **بوابة الأرضية: API 26 على نسخة التسليم نفسها.**
+      # قرار Main ١:٢٢: اللي بيتسلّم هو الـrelease المصغّر، فهو اللي لازم يعدّي
+      # التسطيب والفتح. الروبو بيغطي جهاز حقيقي (SC-51E)، والبوابة دي بتغطي
+      # أندرويد 8 (API 26) — الأرضية اللي المستخدم قال عليها «مفيش تليفون أقل من كده» —
+      # وبتلمس شاشة قاعدة بيانات (Room) وشاشة صوت (sherpa/onnx) قبل الـ٥ دقايق.
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: API 26 gate on the release build
+        env:
+          DWELL_SECONDS: '300'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 26
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash .github/scripts/release_gate.sh
+
+      - name: Upload release-gate evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-gate
+          path: gate/
+          if-no-files-found: warn

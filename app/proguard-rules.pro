@@ -16,3 +16,12 @@
 # والمكتبة بتوصل لصفحات Java بالاسم من الـnative (JNI). نفس عيب sherpa بالظبط.
 -keep class ai.onnxruntime.** { *; }
 -dontwarn ai.onnxruntime.**
+
+# ٢٨ ديسمبر ٢٠٢٦ — **Room + ZXing** قبل ما الـminify يتشغّل على نسخة التسليم.
+# Room بيولّد `_Impl` بالاسم وبيوصل لـ`@Entity` بالانعكاس؛ ZXing بيستخدم كلاسات
+# جوّا مكتبته. الحفظ هنا وقاية مكتوبة قبل الرن، زي sherpa.
+-keep class * extends androidx.room.RoomDatabase { *; }
+-keep @androidx.room.Entity class * { *; }
+-keep class * implements androidx.room.RoomDatabase$Callback { *; }
+-dontwarn androidx.room.**
+-keep class com.google.zxing.** { *; }
