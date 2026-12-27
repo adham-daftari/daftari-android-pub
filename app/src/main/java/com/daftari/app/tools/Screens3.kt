@@ -371,11 +371,14 @@ class ToolsHub : ToolScreen() {
                 gravity = Gravity.CENTER
                 layoutParams = LinearLayout.LayoutParams(dp(16f), -1)
             })
+            // ٢٧ ديسمبر ٢٠٢٦ — **الدايرة على اليمين جنب العنوان** (تصحيح Main ١١:٤٧،
+            // مرفقا الحديث والمكتبة): في المرجع القديم كانت على الشمال ودي الحالة الوحيدة
+            // كده في الشغل كله. الترتيب المعتمد: السهم › على الشمال · النص على اليمين · الدايرة أقصى اليمين.
             // ٢٧ ديسمبر ٢٠٢٦ — **الدايرة كحلية مليانة والعلامة كريمي** (المرجع الجديد
             // `tools-cc248753`): مقيسة ٧٦px = ٢٥dp، لونها `#1F3B6F` (`K.BLUE`)، مش دايرة
             // ذهبية مفرغة. المرجع القديم كان فيه أخطاء پاليت واتشال.
-            row.addView(FrameLayout(ctx).apply {
-                layoutParams = LinearLayout.LayoutParams(dp(25f), dp(25f))
+            val circle = FrameLayout(ctx).apply {
+                layoutParams = LinearLayout.LayoutParams(dp(25f), dp(25f)).apply { marginStart = dp(8f) }
                 background = K.roundRect(dp(12.5f).toFloat(), K.BLUE, 0, 0)
                 addView(ImageView(ctx).apply {
                     setImageResource(glyph)
@@ -388,7 +391,7 @@ class ToolsHub : ToolScreen() {
                     contentDescription = null
                     layoutParams = FrameLayout.LayoutParams(dp(12f), dp(12f)).apply { gravity = Gravity.CENTER }
                 })
-            })
+            }
             row.addView(LinearLayout(ctx).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.END or Gravity.CENTER_VERTICAL
@@ -405,6 +408,7 @@ class ToolsHub : ToolScreen() {
                     maxLines = 1
                 })
             })
+            row.addView(circle)
             return row
         }
         fun flush() {
