@@ -685,16 +685,14 @@ class MoslayHomeFragment : HomeFragment() {
             })
             box.addView(bar)
         }
-        box.addView(TextView(ctx).apply {
-            text = if (w.error == null && w.total > 0 && w.done >= w.total) "تم ورد اليوم" else "افتح الأذكار ›"
-            textSize = 12f
-            setTextColor(if (w.error == null && w.total > 0 && w.done >= w.total) muted else cream)
-            setPadding(0, dp(8), 0, 0)
-            isClickable = true
-            setOnClickListener {
-                try { open(com.daftari.app.library.Adhkar2Screen()) } catch (e: Throwable) { CrashGuard.log(e) }
-            }
-        })
+        // ٢٧ ديسمبر ٢٠٢٦ — **الكارت كله هو الزرار، مش سطر «افتح الأذكار ›» تحته.**
+        // السطر ده كان بياخد ~٧٠px وآخره عند حدّ الـScrollView بالظبط (٢٠٣٩) فكان بيتقص
+        // تحت التاب بار في nav26 وnav27. والموك أب المعتمد مفيهوش السطر ده أصلًا:
+        // كارت فيه الاسم والعدّاد وشريط التقدّم وأيقونة باب — والكارت نفسه بيتفتح.
+        box.isClickable = true
+        box.setOnClickListener {
+            try { open(com.daftari.app.library.Adhkar2Screen()) } catch (e: Throwable) { CrashGuard.log(e) }
+        }
         host.addView(box, LinearLayout.LayoutParams(-1, -2).apply {
             topMargin = dp(10); marginStart = dp(22); marginEnd = dp(22)
         })
