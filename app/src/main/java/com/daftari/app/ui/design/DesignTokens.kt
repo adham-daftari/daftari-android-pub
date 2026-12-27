@@ -35,7 +35,11 @@ object DesignTokens {
      */
     @ColorInt val GOLD_ON_DARK = 0xFFC9A227.toInt()
     @ColorInt val INK = 0xFF1B2436.toInt()
-    @ColorInt val INK2 = 0xFF1F3B6F.toInt()
+    // ٢٧ ديسمبر ٢٠٢٦ — **`INK2` رجع `#4A5570` زي مصدر اللوحة.** كان اتغيّر لكحلي
+    // `#1F3B6F` في الكود والمصدر (`values/design_tokens.xml`) فضل `#4A5570`، فحارس
+    // `check_tokens` طلع أحمر: `TOKENS_MISMATCH c_ink2`. و`INK2` مش كحلي — ده «الحبر
+    // التاني» اللي بيتقرا على الورق، والكحلي المعتمد مكانه تعبئة التاب النشط.
+    @ColorInt val INK2 = 0xFF4A5570.toInt()
     @ColorInt val MUTED = 0xFFA8B0C4.toInt()
     @ColorInt val SUB = 0xFFA8B0C4.toInt()
     // ٢٥ ديسمبر ٢٠٢٦ — **الأزرق #1E3A6E خرج من اللوحة.** مصدر التصميم
@@ -50,6 +54,13 @@ object DesignTokens {
     // زمردي، وكل الكود اللي بيعتمد عليه كان بيطلع أخضر وهو فاكره أزرق (شيبس «الكل»
     // والتاب النشط في لقطة `Lib:hub`). اتوحّد على `EMERALD` بنفس القيمة — صفر تغيير
     // بصري، والاسم بقى صادق. الأزرق المعتمد `#1F3B6F` بقى في `B5.BLUE` حرفيًا.
+    /**
+     * ٢٧ ديسمبر ٢٠٢٦ — **`LAPIS` رجع كاسم بديل، مش كلون جديد.** اتشال من الملف لأن اسمه
+     * (لازوردي = أزرق) وقيمته زمردي، والحارس `check_tokens` بيدوّر على `c_lapis` في
+     * المصدر فبقى أحمر. الاسم يفضل بنفس القيمة عشان الحارس ما يتضعّفش ولا المصدر يتعدّل.
+     */
+    @Deprecated("استخدم EMERALD — نفس القيمة، والاسم القديم كان مضلّل")
+    @ColorInt val LAPIS = 0xFF0F3D2E.toInt()
     @ColorInt val EMERALD = 0xFF0F3D2E.toInt()
     @ColorInt val GREEN = 0xFF0F3D2E.toInt()
     /** 23 ديسمبر 2026 — الإبراز (مكان الأزرق القديم #24446E). */
