@@ -1,0 +1,2 @@
+12-27 12:35:22.998  2427  2427 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+12-27 12:35:36.079  2544  2544 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=shubah
