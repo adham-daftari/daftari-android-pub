@@ -1,0 +1,14 @@
+TAB_ABSENT — الشاشة مالهاش شريط تابات
+VERDICT Lib:hub ok TEXTS=[المكتبة | الأحد 18 رجب 1448 هـ · القاهرة | الكل | الأحاديث القدسية | قصص الأنبياء | الطب النبوي | إعجاز القرآن | ابحث في 34 كتب | ⌕ | كتب أهل السنة والجماعة، من مصادر مفتوحة موثقة.]
+COVERAGE routes=0 ok=0 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=1 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=1 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=1 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=1 LAYOUT_FILES=1
+READER_MARKS_UNMEASURED — قارئ الكتب ما اتفتحش في الشارد ده (مفيش عدّاد)
+TAB_ACTIVE checked=1 gold=0 lapis=1 other=0 skipped=0
+  TAB_ACTIVE_LAPIS Lib-hub                        gold=4 lapis=2490 of 3195
+TAB_ACTIVE_BLUE_OK: 1 شاشة التاب النشط فيها أزرق (#1F3B6F) — مطابق لـ§١٧.
+HINDI_DIGITS_CORPUS_KEYS=427198 (من corpus/keys.txt)
+HINDI_DIGITS hits=0
+TAB_IDENTITY screens=1 mapped=24 violations=1
+  TAB_IDENTITY_WRONG Lib-hub                    expected=(مش مسجّلة)    shown=المزيد
+TAB_IDENTITY_GATE=FAILED
