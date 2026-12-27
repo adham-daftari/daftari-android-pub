@@ -349,7 +349,11 @@ class LibScreenFragment : Fragment() {
         val q = arguments?.getString("q") ?: ""
         when (mode) {
             "hub" -> {
-                val rows = mutableListOf(LibRow(1, "لكل كتاب مؤلفه ومصدره ورخصته ظاهرة في أول صفحته لتراجعها. نقبل فقط كتب أهل السنة والجماعة من مصادر مفتوحة موثقة. لا فتاوى من عندنا."))
+                // ٢٧ ديسمبر ٢٠٢٦ — الفقرة الطويلة اللي كانت في وش المكتبة اتشالت (قرار الوالد):
+                // اللي بيفتح المكتبة عايز يقرا، مش يقرا سياسة التحرير قبل الكتب. سطر واحد
+                // + لينك لشاشة المصادر، والتفاصيل الكاملة هناك.
+                val rows = mutableListOf(LibRow(1, "كتب أهل السنة والجماعة، من مصادر مفتوحة موثقة."))
+                rows.add(LibRow(2, "المصادر والتراخيص", "من أين جاء كل نص، وبرخصة إيه") { open(com.daftari.app.blk2.S55Sources()) })
                 val last = prefs.libLast.split("|")
                 if (last.size >= 4) rows.add(LibRow(2, "تابع القراءة", last[3]) { open(make(last[0], last[1].toIntOrNull() ?: 0, last[2])) })
                 rows.add(LibRow(2, "علاماتي المرجعية", "الأحاديث التي حفظتَها") { open(make("bookmarks")) })

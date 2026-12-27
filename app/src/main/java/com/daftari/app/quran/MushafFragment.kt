@@ -188,8 +188,10 @@ class MushafFragment : Fragment() {
             text = "ⓘ"
             textSize = 17f
             gravity = Gravity.CENTER
-            // ٢٥ ديسمبر ٢٠٢٦ — الأيقونة على صفحة القارئ الورقية: الذهبي 2.15:1 ⇒ GOLD_INK.
-            setTextColor(com.daftari.app.ui.design.DesignTokens.GOLD_INK)
+            // ٢٧ ديسمبر ٢٠٢٦ — **ⓘ كان ٢٫٦١:١ على #0A1224** (GOLD_INK #6E5410) — تحت ٣:١
+            // اللي بيتطلب لأي أيقونة وظيفية. والذهب مش بيكتب أصلًا (§١٨)، فالحل كريمي:
+            // #F8F1E0 على #0A1224 = **١٦٫٥٨:١**.
+            setTextColor(com.daftari.app.build.blk5.B5Kit.CREAM)
             isClickable = true
             contentDescription = "معلومات الطبعة"
             setOnClickListener { try { showEditionInfo() } catch (e: Throwable) { CrashGuard.log(e) } }
