@@ -363,14 +363,27 @@ class ToolsHub : ToolScreen() {
                 isClickable = true
                 setOnClickListener { try { T.push(this@ToolsHub, f()) } catch (e: Throwable) { CrashGuard.log(e) } }
             }
-            row.addView(TextView(ctx).apply {
-                // ٢٧ ديسمبر ٢٠٢٦ — **الذهبي مش بيكتب.** الحارس قاس الشيفرون ٢٫١٥:١
-                // على الورق (تحت ٤٫٥). الشكل من التصميم، واللون من البالِت المسموح:
-                // GOLD_INK = ٤٫٤٣:١ — لسه تحت ٤٫٥، فالحبر الغامق هو اللي بيعدّي.
-                text = "\u2039"; textSize = 14f; setTextColor(K.MUTED_ON_CREAM)
-                gravity = Gravity.CENTER
-                layoutParams = LinearLayout.LayoutParams(dp(16f), -1)
-            })
+            // ٢٨ ديسمبر ٢٠٢٦ — **السهم بقى مرسوم مش حرف.** Main لقى «‹» في نص اللقطة
+            // وقال إنه حرف حقيقي في الواجهة مش عنصر تصميم. الحرف كان بيتحوّل لـTextView
+            // فبيظهر في تفريغ النصوص وفي قارئ الشاشة كأنه محتوى. الرسم بنفس الشكل
+            // (سهم لليسار، نفس اللون ونفس السماكة) ومابيتسجّلش كنص خالص.
+            row.addView(object : View(ctx) {
+                private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    color = K.MUTED_ON_CREAM
+                    style = android.graphics.Paint.Style.STROKE
+                    strokeWidth = dp(1.6f).toFloat()
+                    strokeCap = android.graphics.Paint.Cap.ROUND
+                    strokeJoin = android.graphics.Paint.Join.ROUND
+                }
+                override fun onDraw(c: android.graphics.Canvas) {
+                    val cx = width / 2f; val cy = height / 2f; val r = dp(4f).toFloat()
+                    val path = android.graphics.Path()
+                    path.moveTo(cx + r, cy - r)
+                    path.lineTo(cx - r, cy)
+                    path.lineTo(cx + r, cy + r)
+                    c.drawPath(path, paint)
+                }
+            }.apply { layoutParams = LinearLayout.LayoutParams(dp(16f), dp(44f)) })
             // ٢٧ ديسمبر ٢٠٢٦ — **الدايرة على اليمين جنب العنوان** (تصحيح Main ١١:٤٧،
             // مرفقا الحديث والمكتبة): في المرجع القديم كانت على الشمال ودي الحالة الوحيدة
             // كده في الشغل كله. الترتيب المعتمد: السهم › على الشمال · النص على اليمين · الدايرة أقصى اليمين.

@@ -1,0 +1,66 @@
+name: Install and dwell
+
+# ٢٨ ديسمبر ٢٠٢٦ — **بوابة التسطيب الحقيقية اللي نقدر نشغّلها** (طلب Main ١:١٤).
+#
+# Firebase Test Lab (`.github/workflows/physical-device.yml`) لسه مش شغالة: الملف مش
+# على `main`، والـsecret `FIREBASE_SA_JSON` مش مسجّل. دي البديل اللي بيشتغل النهاردة:
+# إيميوليتور بالمستوى اللي نختاره، تسطيب الـAPK، فتح، و٥ دقايق مراقبة، مع logcat.
+#
+# **مش بديل عن جهاز حقيقي.** الإيميولاتور x86_64 بيثبت إن التطبيق بيفتح ومابيكرشش
+# على أندرويد 26، ومابيثبتش حاجة عن arm64 على تليفون المستخدم.
+
+on:
+  workflow_dispatch:
+    inputs:
+      apk_run_id:
+        description: 'رقم تشغيل فيه artifact اسمه route-apk'
+        required: true
+      api:
+        description: 'مستوى API (الأرضية الحقيقية 26)'
+        required: false
+        default: '26'
+      dwell_seconds:
+        description: 'مدة المراقبة بعد الفتح بالثواني'
+        required: false
+        default: '300'
+
+jobs:
+  dwell:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: route-apk
+          path: apk
+          run-id: ${{ inputs.apk_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Emulator + install + dwell
+        env:
+          DWELL_SECONDS: ${{ inputs.dwell_seconds }}
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ inputs.api }}
+          target: default
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash .github/scripts/install_dwell.sh
+
+      - name: Upload dwell evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dwell-api${{ inputs.api }}
+          path: dwell/
+          if-no-files-found: warn
