@@ -403,7 +403,7 @@ class ToolsHub : ToolScreen() {
                 col.addView(LinearLayout(ctx).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
-                    setPadding(dp(4f), dp(16f), dp(4f), dp(8f))
+                    setPadding(dp(4f), dp(12f), dp(4f), dp(10f))
                     addView(TextView(ctx).apply {
                         // ٢٧ ديسمبر ٢٠٢٦ — العنوان كان بلون CREAM على أرضية كريمي،
                         // فطلع **مش باين** وساب فراغ ١١٤px في اللقطة. الحبر الغامق.
@@ -427,8 +427,10 @@ class ToolsHub : ToolScreen() {
                     if (i < buf.size - 1) addView(divider())
                 }
             })
-            // ٣٢px بين الأقسام بالظبط (قاعدة صاحب المشروع)، وأي زيادة تروح تحت آخر عنصر.
-            col.addView(View(ctx).apply { layoutParams = LinearLayout.LayoutParams(1, dp(32f)) })
+            // ٢٧ ديسمبر ٢٠٢٦ — **٣٢px مش ٣٢dp.** كنت حاطط dp(32) = ٩٦px، واللقطة th2
+            // قاست الفجوة بين كروت الأقسام **١٤٥px** والأصل **١١٤px**. الرقم في القاعدة
+            // بالبكسل، وعنوان القسم نفسه بياخد جزء من الفجوة.
+            col.addView(View(ctx).apply { layoutParams = LinearLayout.LayoutParams(1, dp(10.67f)) })
             buf.clear()
         }
         fun sec(t: String) { flush(); secTitle = t }
