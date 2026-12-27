@@ -1398,6 +1398,23 @@ class MoslayHomeFragment : HomeFragment() {
         }
     }
 
+    /**
+     * ٢٧ ديسمبر ٢٠٢٦ — **الرئيسية بلا إطار ذهبي** (قرار الوالد، وقياسه على الموك أب: أعمدة
+     * وصفوف الحافة لونها خلفية صافية). الإطار بيتشال في `onResume` وبيرجع في `onPause`
+     * لأي شاشة تانية، فمفيش شاشة تانية بتتغيّر.
+     */
+    override fun onResume() {
+        super.onResume()
+        try { (activity as? com.daftari.app.MainActivity)?.setWindowFrameVisible(false) }
+        catch (e: Throwable) { CrashGuard.log(e) }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        try { (activity as? com.daftari.app.MainActivity)?.setWindowFrameVisible(true) }
+        catch (e: Throwable) { CrashGuard.log(e) }
+    }
+
     private fun setText(tv: TextView?, s: String) {
         if (tv != null && tv.text?.toString() != s) tv.text = s
     }

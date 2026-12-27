@@ -34,7 +34,7 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:layoutDirection="ltr"
+                android:layoutDirection="rtl"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingStart="14dp"
@@ -105,7 +105,6 @@
                     android:paddingStart="6dp"
                     android:textColor="@color/home_a_efe3c4"
                     android:textSize="12sp" />
-
                 <ImageView
                     android:id="@+id/mh_sun"
                     android:layout_width="20dp"
@@ -114,6 +113,7 @@
                     android:padding="2dp"
                     android:src="@drawable/mh_glyph_sun"
                     android:tint="@color/home_a_c9a227_tint" />
+
 
                 <!-- ٢٧ ديسمبر ٢٠٢٦ — **أسهم التنقل مخفية** (قرار الوالد: الموك أب مفيهاش). -->
                 <ImageView

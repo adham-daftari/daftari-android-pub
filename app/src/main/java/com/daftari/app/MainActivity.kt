@@ -371,6 +371,23 @@ class MainActivity : AppCompatActivity() {
      * بيغطي الشاشة من حرفها لحرفها (فوق الهيدر وتحت شريط التابات)، ما بيتحركش مع
      * الـscroll، وما بيتقصّش على مقاس أي حاوية. مش قابل للدوس، فما بيمنعش أي لمسة.
      */
+    /** ٢٧ ديسمبر ٢٠٢٦ — مرجع للإطار عشان الرئيسية تقدر تشيله (قرار الوالد: الموك أب مفيهوش إطار). */
+    private var windowFrame: com.daftari.app.ui.design.Depth.EngravedFrameDrawable? = null
+
+    /**
+     * ٢٧ ديسمبر ٢٠٢٦ — **إظهار/إخفاء إطار الشاشة من الشاشة اللي بتحكم.**
+     * الرئيسية بقت بلا إطار (الموك أب المعتمد: صفر ذهب على الحواف)، وباقي الشاشات زي ما هي.
+     */
+    fun setWindowFrameVisible(visible: Boolean) {
+        try {
+            val decor = window.decorView as? android.view.ViewGroup ?: return
+            val f = windowFrame ?: return
+            decor.overlay.clear()
+            if (visible) decor.overlay.add(f)
+            decor.invalidate()
+        } catch (e: Throwable) { CrashGuard.log(e) }
+    }
+
     private fun installWindowFrame() {
         try {
             // ٢٦ ديسمبر ٢٠٢٦ — **الإطار في `ViewOverlay` بتاع الـdecorView.** الطريقة
@@ -379,6 +396,7 @@ class MainActivity : AppCompatActivity() {
             // كل layout، فما بيتقصّش على أي حاوية وما بيتحركش مع الـscroll.
             val decor = window.decorView as? android.view.ViewGroup ?: return
             val frame = com.daftari.app.ui.design.Depth.EngravedFrameDrawable(this, onLight = false)
+            windowFrame = frame
             decor.overlay.clear()
             decor.overlay.add(frame)
             val sync = Runnable {
