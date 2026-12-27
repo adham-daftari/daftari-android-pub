@@ -1,0 +1,4 @@
+12-27 15:21:01.954  2428  2428 E DAFTARI_MUSHAF_TAJWEED: shot=1 mode=1 colors=true
+12-27 15:21:02.969  2428  2428 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+12-27 15:21:03.070  2428  2428 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+12-27 15:21:03.081  2428  2428 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
