@@ -225,7 +225,7 @@ class DoorDialView @JvmOverloads constructor(
             val rel = normalize(rotationDeg + i * slotAngle)
             val top = min(rel, 360f - rel) / (slotAngle / 2f)      // ٠ = فوق بالظبط
             val focus = (1f - top).coerceIn(0f, 1f)
-            placed.add(floatArrayOf(x, y, focus, sin(a).toFloat()))
+            placed.add(floatArrayOf(x, y, focus, sin(a).toFloat(), cos(a).toFloat()))
         }
         for (i in nodes.indices) {
             val q = placed[i]
@@ -233,12 +233,10 @@ class DoorDialView @JvmOverloads constructor(
         }
         for (i in nodes.indices) {
             val q = placed[i]
-            // ٢٧ ديسمبر ٢٠٢٦ — **اسم الباب للباب اللي في النص بس** (قرار الوالد).
-            // قاع الدايرة بيزنق الأسماء لأن المسافة الأفقية بتقل، واللقطة nav19 طلعت
-            // «الحديث» و«الإعدادات» و«الفقه» و«الآداب» فوق بعض بالحرف، و«حياتي/الأسرة/النظام»
-            // كمان. الاسم للباب المقابل للعين (focus > ٠٫٨) — زي التاب النشط بالظبط.
-            if (q[2] <= 0.8f) continue
-            drawLabel(canvas, q[0], q[1], nodeR, q[2], nodes[i].label, i, q[3])
+            // ٢٧ ديسمبر ٢٠٢٦ — **الأسماء كلها تترسم، والمقاس هو اللي بيتصلّح الأول.**
+            // قرار «النشط بس» اترجع: الوالد طلب قياس مقاس الخط (٢٫٢٪ من عرض الشاشة)
+            // والمحاذاة الشعاعية الأول، وبعد القياس يتقرر لو لسه فيه تقاطع.
+            drawLabel(canvas, q[0], q[1], nodeR, q[2], nodes[i].label, i, q[3], q[4])
         }
     }
 
@@ -364,37 +362,36 @@ class DoorDialView @JvmOverloads constructor(
         g.draw(c)
     }
 
-    private fun drawLabel(c: Canvas, x: Float, y: Float, r: Float, focus: Float, label: String, index: Int, sinA: Float) {
+    private fun drawLabel(c: Canvas, x: Float, y: Float, r: Float, focus: Float, label: String, index: Int, sinA: Float, cosA: Float) {
         val rr = r * (1f + 0.28f * focus)
 
-        // الاسم في حجيرة تحت الدايرة — بيبان أوضح للباب اللي فوق.
-        // ٢٦ ديسمبر ٢٠٢٦ — **الخط بقى ١١sp** (المرجع ≈٧٫٦sp، وده صغير للقراية على تليفون حقيقي).
-        // على ١١sp عرض الحجيرة بيكبر، والعقد المتجاورة بتبقى حجيراتها على نفس السطر فبتلم.
-        // الحل: **نص قطرين** — الحجيرة الفردية بتنزل ٢٠dp زيادة، فمستوى كل اتنين متجاورين
-        // مختلف ومفيش تلاصق أفقي.
-        // ٢٦ ديسمبر ٢٠٢٦ — **الاسم نص عادي على المحيط، والشيب الذهبي للعضو النشط بس**
-        // (المرجع home-v5). قبل كده كل اسم كان في حجيرة، فالمحيط كان حقل شيبس بيتخبط.
-        labelPaint.textSize = dp(11f) * (1f + 0.12f * focus)
+        // ٢٧ ديسمبر ٢٠٢٦ — **مقاس الاسم من عرض الشاشة، مش من رقم ثابت.**
+        // الموك أب المعتمد: اسم الباب ≈ **٢٫٢٪ من عرض الشاشة** (≈١٧px على ٧٦٠). على ١١sp
+        // (اللي كان هنا) الاسم كان أكبر من كده بالضعف تقريبًا، و٢١ اسم بالحجم ده على محيط
+        // دايرة مستحيل ما يتركبوش — وده اللي طلّع «الحديث/الإعدادات/الفقه» فوق بعض في nav21.
+        labelPaint.textSize = width.toFloat() * 0.022f * (1f + 0.10f * focus)
+        labelPaint.textAlign = Paint.Align.CENTER
+        // **محاذاة شعاعية:** منتصف الاسم على استقامة نصف قطر الباب، **جوّه** الحلقة
+        // (ناحية المركز) — مش فوق دواير الأبواب ولا تحت حدّ الـView.
+        val gap = rr + dp(3f)
+        val lx = x - cosA * gap
+        val ly = y - sinA * gap
+        val fm = labelPaint.fontMetrics
+        val baseline = ly - (fm.ascent + fm.descent) / 2f
         val tw = labelPaint.measureText(label)
-        val padX = dp(6f); val pillH = dp(17.5f)
-        val drop = if (index % 2 == 0) dp(2f) else dp(22f)
-        // العقد اللي في النص التحتاني الاسم بيقعد **فوقها** مش تحتها، وإلا بيتقص على حد الـView.
-        val below = sinA <= 0.35f
-        val top = if (below) y + rr + drop else y - rr - drop - pillH
-        // **مفيش اسم مقطوع:** النص بيتزق جوّه حدود الـView بدل ما يتقص على الحافة.
-        val halfW = tw / 2f + padX + dp(2f)
-        val tx = x.coerceIn(halfW, (width.toFloat() - halfW).coerceAtLeast(halfW))
+        val padX = dp(4f); val pillH = labelPaint.textSize + dp(6f)
         if (focus > 0.5f) {
-            // العضو النشط: شيب ذهبي مصمت ونص كحلي — هو الوحيد اللي ليه خلفية
-            val pr = RectF(tx - tw / 2f - padX, top, tx + tw / 2f + padX, top + pillH)
+            // الباب النشط: شيب ذهبي مصمت ونص كحلي — هو الوحيد اللي ليه خلفية.
+            val pr = RectF(lx - tw / 2f - padX, baseline + fm.ascent - dp(3f),
+                lx + tw / 2f + padX, baseline + fm.descent + dp(3f))
             pill.color = com.daftari.app.ui.design.Tokens.GOLD
             c.drawRoundRect(pr, pillH / 2f, pillH / 2f, pill)
             labelPaint.color = com.daftari.app.ui.design.Tokens.NAVY
-            c.drawText(label, tx, pr.bottom - dp(4.6f), labelPaint)
         } else {
             labelPaint.color = 0xFFD8CFB6.toInt()
-            c.drawText(label, tx, top + pillH - dp(4.6f), labelPaint)
         }
+        c.drawText(label, lx, baseline, labelPaint)
+        labelPaint.textAlign = Paint.Align.LEFT
     }
 
     // ——— اللف بالصبع + snap ———
