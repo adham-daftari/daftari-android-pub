@@ -635,7 +635,7 @@ class MoslayHomeFragment : HomeFragment() {
             })
         }
         host.addView(box, LinearLayout.LayoutParams(-1, -2).apply {
-            topMargin = dp(10); marginStart = dp(22); marginEnd = dp(22)
+            topMargin = dp(6); marginStart = dp(22); marginEnd = dp(22)
         })
     }
 
@@ -656,7 +656,7 @@ class MoslayHomeFragment : HomeFragment() {
             setBackgroundResource(R.drawable.bg_astro_strip)
             // ٢٧ ديسمبر ٢٠٢٦ — الهوامش نزلت ١١/١٢ → ٦/٦: آخر سطر «افتح الأذكار ›» كان عند
             // حدّ الـScrollView بالظبط (٢٠٣٩) في لقطة nav26 — مقصوص.
-            setPadding(dp(14), dp(6), dp(14), dp(6))
+            setPadding(dp(14), dp(4), dp(14), dp(4))
         }
         val w = try {
             com.daftari.app.ui.adhkar.AdhkarWard.today(ctx)
@@ -718,7 +718,7 @@ class MoslayHomeFragment : HomeFragment() {
             try { open(com.daftari.app.library.Adhkar2Screen()) } catch (e: Throwable) { CrashGuard.log(e) }
         }
         host.addView(box, LinearLayout.LayoutParams(-1, -2).apply {
-            topMargin = dp(10); marginStart = dp(22); marginEnd = dp(22)
+            topMargin = dp(6); marginStart = dp(22); marginEnd = dp(22)
         })
     }
 
