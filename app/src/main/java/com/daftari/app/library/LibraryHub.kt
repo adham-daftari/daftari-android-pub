@@ -1341,7 +1341,10 @@ class LibScreenFragment : Fragment() {
             setPadding(0, dp(14f), 0, dp(2f))
         })
         frame.addView(TextView(ctx).apply {
-            text = com.daftari.app.blk2.B2.dateLine(ctx); textSize = 13f
+            // ٢٧ ديسمبر ٢٠٢٦ — أصل ٣٦ بيكتب التاريخ بأرقام عربية-هندية («الأحد ٤ رجب ١٤٤٨ هـ»)،
+            // و`B2.dateLine` بترجّع أرقام لاتينية. بنحوّل هنا بدل ما نغيّر الدالة (بتستخدم
+            // في شاشات تانية بأرقام لاتينية مقصودة).
+            text = U.digits(com.daftari.app.blk2.B2.dateLine(ctx)); textSize = 13f
             setTextColor(com.daftari.app.build.blk5.B5.CREAM_65)
             gravity = android.view.Gravity.CENTER
             setPadding(0, 0, 0, dp(6f))
@@ -1365,7 +1368,8 @@ class LibScreenFragment : Fragment() {
         }
         val books = rows.count { it.kind == 2 }
         val input = EditText(ctx).apply {
-            hint = "ابحث في " + U.digits("$books") + " كتب"
+            // «٣٤ كتب» غلط نحوي — الصحيح «٣٤ كتابًا». والرقم من العدّ مش ثابت.
+            hint = "ابحث في " + U.digits("$books") + " كتابًا"
             setHintTextColor(com.daftari.app.build.blk5.B5.CREAM_45)
             setTextColor(com.daftari.app.build.blk5.B5.CREAM)
             textSize = 14f; setSingleLine(true)
