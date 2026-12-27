@@ -322,23 +322,48 @@ class DoorDialView @JvmOverloads constructor(
         val apexY = dp(2f)
         val footY = cy + r * 0.34f
         val halfW = r * 0.78f
+        // ٢٧ ديسمبر ٢٠٢٦ — **القوس مش خطين مستقيمين.** الجولة nav32 طلعت «مثلث/سقف» لأن
+        // نقاط التحكّم كانت بتقرّب المنحنى لخط. الشكل ده **مقروء من بكسلات الموك أب نفسه**:
+        // قصّيت دايرات الأبواب الـ٢١ من `home-v5.png` وقرأت حدود خط القوس في كل صف من
+        // y=٢٢٨ (القمة) لـy=٤٨٨، وقسمتهم على عرض الصورة (٧٦٠). يعني المنحنى اللي بيت رسم
+        // هو منحنى الموك أب بالرقم، مش تقديري — ولو حد قاسه على الصورة يطلع نفسه.
+        // أزواج (نصف العرض، النزول من القمة) ÷ عرض الشاشة.
+        val ARCH = floatArrayOf(
+            0.003f, 0.000f,
+            0.043f, 0.026f,
+            0.109f, 0.053f,
+            0.163f, 0.079f,
+            0.209f, 0.105f,
+            0.246f, 0.132f,
+            0.276f, 0.158f,
+            0.305f, 0.184f,
+            0.327f, 0.211f,
+            0.346f, 0.237f,
+            0.372f, 0.289f,
+            0.388f, 0.342f
+        )
         fun arch(scale: Float, paint: Paint) {
+            val w = width.toFloat()
             val p = Path()
-            val ax = cx
-            // الخط الداخلي ينزل تحت الرأس شوية بدل ما يطلع فوقه — مع `apexY = 2dp`
-            // كان `apexY - r*(1-scale)` بيطلع سالب والخط الداخلي بيتقص من فوق.
-            val ay = apexY + r * (1f - scale) * 0.5f
-            val w = halfW * scale
-            val foot = footY
-            // الرأس المدبّب: الجناح الشمال من الرأس لتحت، ثم الجناح اليمين.
-            // ٢٧ ديسمبر ٢٠٢٦ — **نقطة تحكّم قريبة من الرأس** (٠٫١٨ من المسافة لتحت) عشان
-            // الرأس يبقى مدبّب مش قوسًا مسطّحًا: القوس المسطّح كان بيطلع «خطين بيتقاطعوا».
-            p.moveTo(ax, ay)
-            p.cubicTo(ax - w * 0.18f, ay + r * 0.22f, cx - w, cy - r * 0.62f, cx - w, foot)
-            p.moveTo(ax, ay)
-            p.cubicTo(ax + w * 0.18f, ay + r * 0.22f, cx + w, cy - r * 0.62f, cx + w, foot)
+            // الجناح الشمال: من الرأس لتحت لبرّه، نقطة بنقطة من منحنى الموك أب
+            p.moveTo(cx, apexY)
+            var i = 2
+            while (i < ARCH.size) {
+                p.lineTo(cx - ARCH[i] * w * scale, apexY + ARCH[i + 1] * w)
+                i += 2
+            }
+            // امتداد لتحت لحد قاعدة القوس (ورا الدواير، فشكله هناك مش بيتشاف)
+            p.lineTo(cx - ARCH[ARCH.size - 2] * w * scale * 1.05f, footY)
+            // الجناح اليمين: نفس النقط معكوسة، ونفس الرأس بالظبط (نقطة واحدة)
+            p.moveTo(cx, apexY)
+            i = 2
+            while (i < ARCH.size) {
+                p.lineTo(cx + ARCH[i] * w * scale, apexY + ARCH[i + 1] * w)
+                i += 2
+            }
+            p.lineTo(cx + ARCH[ARCH.size - 2] * w * scale * 1.05f, footY)
             paint.shader = LinearGradient(
-                0f, ay, 0f, foot,
+                0f, apexY, 0f, footY,
                 0xFFF2D98A.toInt(), 0x33C9A227, Shader.TileMode.CLAMP
             )
             c.drawPath(p, paint)
