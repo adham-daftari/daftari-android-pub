@@ -68,6 +68,14 @@ object AudioTrim {
 class ChangelogScreen : ToolScreen() {
     override val screenTitle = "ما الجديد"
     override fun render(ctx: Context, col: LinearLayout) {
+        // ٢٨ ديسمبر ٢٠٢٦ — **النسخة اللي على الجهاز بتيجي من البناء مش من نص مكتوب**
+        // (طلب Main ١:١٩). كان المستخدم بيفتح «ما الجديد» فيلاقي 3.9.1 وهو مسطّب
+        // 3.66.0 — لأن السطور جاية من `CHANGELOG.json` اللي في المحتوى. السطر ده
+        // بيقرأ `BuildConfig` نفسه، فمستحيل يتأخر عن النسخة المسطّبة.
+        col.addView(Ui.card(ctx).apply {
+            addView(Ui.heading(ctx, "النسخة المسطّبة: " + com.daftari.app.BuildConfig.VERSION_NAME))
+            addView(Ui.body(ctx, "رقم البناء " + com.daftari.app.BuildConfig.VERSION_CODE.toString() + " · ده اللي على جهازك دلوقتي", 14f))
+        })
         try {
             val js = org.json.JSONObject(ctx.assets.open("CHANGELOG.json").bufferedReader(Charsets.UTF_8).use { it.readText() })
             val a = js.getJSONArray("entries")
