@@ -697,9 +697,20 @@ fi
 # ما بيقفش. السبب: الرقم الحقيقي لسه ~٣٥٠، والبوابة اتشدّت في نص يوم التسليم فحوّلت
 # تحسين في القياس لسدّ طريق. معيار التسليم: **الـAPK بيتسطب ويفتح**.
 # البند المسجّل: «إعادة --enforce على التباين بعد ما الرقم يوصل صفر» — بعد ٢٧.
-python3 tools/verify/text_contrast.py "$OUT" 2>&1 | tee -a "$OUT/VERDICT.txt"
-TEXT_CONTRAST_RC=${PIPESTATUS[0]}
-echo "TEXT_CONTRAST_GATE=MEASURE rc=$TEXT_CONTRAST_RC (--enforce معطّل لحد ما الرقم يوصل صفر)" 
+# ٢٧ ديسمبر ٢٠٢٦ — **`NO_INK` بقى بوابة تفشل، مش قياس.** الجولة nav16 (`52012515505`)
+# طلعت `TEXT_CONTRAST_NO_INK_TOTAL=9` و`VERDICT MoslayHomeFragment ok` في نفس الملف:
+# تسع نصوص في الشجرة وصفر حبر في اللقطة، والجولة عدّت. `--enforce` الكامل لسه معطّل
+# (مخزون التباين مش صفر)، لكن `--enforce-noink` بيفشل على الصنف الوحيد اللي معناه
+# «حاجة المستخدم مش شايفها». المستثنى جوّه الحارس: `alpha=0`/`gone` (مخفي بقصد)
+# والنص المقصوص عند حد شاشة بتتمرّر. والباقي بيتطبع بالشاشة والنص والحدود والـSHA.
+if python3 tools/verify/text_contrast.py "$OUT" --enforce-noink > /tmp/contrast.out 2>&1; then
+  cat /tmp/contrast.out | tee -a "$OUT/VERDICT.txt"
+  echo "TEXT_CONTRAST_NOINK_GATE=PASS"
+else
+  cat /tmp/contrast.out | tee -a "$OUT/VERDICT.txt"
+  echo "TEXT_CONTRAST_NOINK_GATE=FAIL"
+  exit 1
+fi
 # ٢٤ ديسمبر ٢٠٢٦ — **عقدة تحت التاب بار.** `LAYOUT_CLIP_RISK=0` قال «مفيش قصّ» في جولة
 # فيها كارت مقطوع عند التاب بار، لأن حارس القصّ بيقيس تجاوز الأب مش تغطية الشريط.
 # القياس من الشجرة (مفيش رن زيادة). الشاشات اللي شجرتها ما اتسحبتش بتتطبع كـBLIND.

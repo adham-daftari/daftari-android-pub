@@ -405,7 +405,10 @@ class MoslayHomeFragment : HomeFragment() {
             layoutParams = LinearLayout.LayoutParams(dp(13), dp(13)).apply { topMargin = dp(1) }
         })
         col.addView(TextView(ctx).apply {
-            text = if (at != null) hhmm(at, prefs) else "—"
+            // ٢٧ ديسمبر ٢٠٢٦ — **مُنسِّق واحد مع القرص.** `hhmm` بيطبع الوقت الخام،
+            // و`PrayerEngine.fmt` بيزوّد تعديل الوالد لكل صلاة (offset). فالقرص كان بيقول
+            // ٠٥:١٧ والشريط ٠٥:١٦ لنفس الصلاة. الرقم واحد لأي سطح بيعرض نفس الصلاة.
+            text = if (at != null) PrayerEngine.fmt(prefs, name, at) else "—"
             textSize = 13f
             gravity = Gravity.CENTER
             setTextColor(ink)
@@ -1206,7 +1209,11 @@ class MoslayHomeFragment : HomeFragment() {
                     name?.setTextColor(ScopedPalette.NAVY)
                     host?.visibility = View.GONE
                     before?.visibility = View.GONE
-                    timesRow?.setBackgroundResource(0)
+                    // ٢٧ ديسمبر ٢٠٢٦ — **الشريط الكحلي ما بيتشالش في أي حالة.** كان هنا
+                    // `setBackgroundResource(0)`: الكود بيشيل خلفية الشريط فيسيب أحباره
+                    // الكريمي على الكارت الكريمي — ٩ نصوص في الشجرة وصفر حبر في اللقطة
+                    // (nav16). اللون على سطح، والسطح ما يتغيّرش عشان «الحالة عادية».
+                    timesRow?.setBackgroundResource(R.drawable.bg_times_strip)
                     buildAdhanActions(actions, false, lastDuePrayer())
                 }
                 HomeAdhan.Phase.BEFORE -> {
@@ -1216,7 +1223,7 @@ class MoslayHomeFragment : HomeFragment() {
                     name?.setTextColor(ScopedPalette.NAVY)
                     host?.visibility = View.GONE
                     before?.visibility = View.VISIBLE
-                    timesRow?.setBackgroundResource(0)
+                    timesRow?.setBackgroundResource(R.drawable.bg_times_strip)
                     buildAdhanActions(actions, false, lastDuePrayer())
                 }
                 HomeAdhan.Phase.ADHAN -> {
@@ -1229,8 +1236,10 @@ class MoslayHomeFragment : HomeFragment() {
                     heardAt = m.at?.time
                     host?.visibility = View.VISIBLE
                     before?.visibility = View.GONE
-                    // المواقيت بتفضل مقروءة: لوح كريمي جوه الكارت الكحلي
-                    timesRow?.setBackgroundResource(R.drawable.bg_astro_card)
+                    // ٢٧ ديسمبر ٢٠٢٦ — **الشريط كحلي في كل الحالات** (قرار الوالد: الموكاب
+                    // المعتمد فيه الشريط كحلي، ومفيش «كريمي في كل اللوحات» بعد النهاردة).
+                    // الكارت كحلي في الأذان والشريط كحلي بإطار ذهب، فحدّه بيفصله.
+                    timesRow?.setBackgroundResource(R.drawable.bg_times_strip)
                     buildAdhanActions(actions, true, adhanPrayer)
                 }
                 HomeAdhan.Phase.AFTER -> {
@@ -1245,7 +1254,7 @@ class MoslayHomeFragment : HomeFragment() {
                     iqama?.setTextColor(HomePalette.iqamaOnCream)
                     host?.visibility = View.VISIBLE
                     before?.visibility = View.GONE
-                    timesRow?.setBackgroundResource(0)
+                    timesRow?.setBackgroundResource(R.drawable.bg_times_strip)
                     buildAdhanActions(actions, false, adhanPrayer)
                 }
             }

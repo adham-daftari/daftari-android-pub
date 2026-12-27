@@ -212,6 +212,11 @@ class DoorDialView @JvmOverloads constructor(
 
         val n = nodes.size
         if (n == 0) return
+        // ٢٧ ديسمبر ٢٠٢٦ — **الأسماء قبل الأيقونات، مش معاها.** كان الرسم في حلقة واحدة:
+        // أيقونة العقدة i+1 بتترسم فوق اسم العقدة i، فاللقطة nav16 طلعت «المواسم» تحت
+        // أيقونة التخرج و«مكتبات» تحت القلم و«التفسير» تحت أيقونته. حلقتين: كل الأيقونات،
+        // وبعدها كل الأسماء — فمهما زحمت الدايرة، الاسم فوق الأيقونة اللي جنبه.
+        val placed = ArrayList<FloatArray>(n)
         for (i in nodes.indices) {
             val a = Math.toRadians((rotationDeg + i * slotAngle - 90f).toDouble())
             val x = cx + (dialR * cos(a)).toFloat()
@@ -220,7 +225,15 @@ class DoorDialView @JvmOverloads constructor(
             val rel = normalize(rotationDeg + i * slotAngle)
             val top = min(rel, 360f - rel) / (slotAngle / 2f)      // ٠ = فوق بالظبط
             val focus = (1f - top).coerceIn(0f, 1f)
-            drawNode(canvas, x, y, nodeR, focus, nodes[i].label, i, sin(a).toFloat())
+            placed.add(floatArrayOf(x, y, focus, sin(a).toFloat()))
+        }
+        for (i in nodes.indices) {
+            val q = placed[i]
+            drawGlyph(canvas, q[0], q[1], nodeR, q[2], nodes[i].label)
+        }
+        for (i in nodes.indices) {
+            val q = placed[i]
+            drawLabel(canvas, q[0], q[1], nodeR, q[2], nodes[i].label, i, q[3])
         }
     }
 
@@ -331,7 +344,7 @@ class DoorDialView @JvmOverloads constructor(
         }
     }
 
-    private fun drawNode(c: Canvas, x: Float, y: Float, r: Float, focus: Float, label: String, index: Int, sinA: Float) {
+    private fun drawGlyph(c: Canvas, x: Float, y: Float, r: Float, focus: Float, label: String) {
         val rr = r * (1f + 0.28f * focus)
         // ٢٦ ديسمبر ٢٠٢٦ — **الدايرة بقت أيقونة حجرية** من `GoldGlyphDrawable` (تدرّج ذهبي،
         // حافة لامعة فوق، ظل داخلي تحت، رمز محفور). مفيش أيقونات خط رفيعة هنا.
@@ -340,6 +353,10 @@ class DoorDialView @JvmOverloads constructor(
         }
         g.setBounds((x - rr).toInt(), (y - rr).toInt(), (x + rr).toInt(), (y + rr).toInt())
         g.draw(c)
+    }
+
+    private fun drawLabel(c: Canvas, x: Float, y: Float, r: Float, focus: Float, label: String, index: Int, sinA: Float) {
+        val rr = r * (1f + 0.28f * focus)
 
         // الاسم في حجيرة تحت الدايرة — بيبان أوضح للباب اللي فوق.
         // ٢٦ ديسمبر ٢٠٢٦ — **الخط بقى ١١sp** (المرجع ≈٧٫٦sp، وده صغير للقراية على تليفون حقيقي).

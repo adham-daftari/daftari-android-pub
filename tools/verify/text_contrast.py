@@ -505,6 +505,11 @@ def scan(xml_path, png_path):
         b = _bounds(n)
         if not b:
             continue
+        # ٢٧ ديسمبر ٢٠٢٦ — **المخفي بقصد مش «نص مش مرسوم».** عنصر `visible-to-user="false"`
+        # (alpha=0 أو INVISIBLE/GONE) مش مرسوم لأنه اتصمّم كده، مش لأنه غلط. طلب الوالد:
+        # `alpha=0` أو `gone` مش عيب. واللي بره الـviewport بيتخطّاه `_viewport_cut` تحت.
+        if (n.get('visible-to-user') or 'true') == 'false':
+            continue
         # ٢٥ ديسمبر ٢٠٢٦ — **الحاوية مش نص.** عنصر عنده أبناء = زر/كارت/صف، والنص جوّاه
         # بيتقاس لوحده في ابنه. قياسه كوحدة بيخلط تعبئة الزر مع نصه: «امسح بلاغاتي»
         # و«تصنيفات المكتبة» طلعوا ١٫٣٥ و١٫٤٣ كاذبين لأن «الحبر» كان التعبئة.
@@ -593,6 +598,10 @@ def scan(xml_path, png_path):
         # نفس شكل صف المخالفة (النسبة ٠) عشان البوابة تفشل زي أي نص تحت الحد.
         for t, b in noink:
             out.append((t, 0.0, MIN_RATIO, ('—', '—', '—'), ('—', '—', '—'), b))
+    # ٢٧ ديسمبر ٢٠٢٦ — الحالات نفسها بتتسلّم للبوابة بالاسم (شاشة + نص + حدود)،
+    # مش رقم. `TEXT_CONTRAST_NO_INK_TOTAL=9` كان بيطلع في نفس ملف الـVERDICT اللي
+    # بيقول `VERDICT MoslayHomeFragment ok` — تناقض.
+    scan.last_noink = noink
     scan.unmeasured = getattr(scan, 'unmeasured', 0) + len(unmeasured)
     scan.noink = getattr(scan, 'noink', 0) + len(noink)
     scan.nonuniform = getattr(scan, 'nonuniform', 0) + len(nonuniform)
@@ -638,6 +647,27 @@ def selftest():
         if scan(xml, good):
             print('TEXT_CONTRAST_SELFTEST_FAIL: حبر على ذهبي (٧٫٧) وطلع مخالفة.')
             ok = False
+        # ٢٧ ديسمبر ٢٠٢٦ — **بوابة NO_INK بتتجرّب على العيب قبل ما تحكم على الشاشة.**
+        # أرضية بلون واحد وصفر حبر = «نص في الشجرة ومش مرسوم» لازم يطلع بالاسم.
+        blank = os.path.join(d, 'blank.png')
+        if _mkpng(blank, (0xF8, 0xF1, 0xE0), (0xF8, 0xF1, 0xE0)):
+            scan(xml, blank)
+            got = getattr(scan, 'last_noink', []) or []
+            if len(got) != 1:
+                print('TEXT_CONTRAST_SELFTEST_FAIL: نص على أرضية بلون واحد وNO_INK=%d (المفروض ١).' % len(got))
+                ok = False
+            # المخفي بقصد (alpha=0/gone → visible-to-user=false) مش عيب.
+            hid = os.path.join(d, 'h.xml')
+            open(hid, 'w', encoding='utf-8').write(
+                '<hierarchy><node package="com.daftari.app" text="مخفي" visible-to-user="false" '
+                'bounds="[10,10][230,50]"/></hierarchy>')
+            scan(hid, blank)
+            if getattr(scan, 'last_noink', []) or []:
+                print('TEXT_CONTRAST_SELFTEST_FAIL: عنصر visible-to-user=false اتحسب NO_INK.')
+                ok = False
+        else:
+            print('TEXT_CONTRAST_SELFTEST_FAIL: مفيش وسيلة رسم لصورة الاختبار.')
+            ok = False
     if ok:
         print('TEXT_CONTRAST_SELFTEST=OK')
     return 0 if ok else 1
@@ -653,12 +683,15 @@ def main(argv):
     xmls = sorted(glob.glob(os.path.join(args[0], '**', '*.xml'), recursive=True))
     checked = fails = measured = 0
     rows = []
+    noink_rows = []
     for x in xmls:
         png = x[:-4] + '.png'
         if not os.path.exists(png):
             continue
         checked += 1
         hits = scan(x, png)
+        for tt, bb in getattr(scan, 'last_noink', []) or []:
+            noink_rows.append((os.path.basename(x)[:-4], tt, bb))
         if hits:
             fails += len(hits)
             for h in hits:
@@ -695,6 +728,19 @@ def main(argv):
     rows.sort(key=lambda r: r[2])
     for name, text, r, need, bgc, inkc, b in rows[:400]:
         print('  TEXT_CONTRAST_LOW %-26s %-30s ratio=%.2f < %.1f bg=%s ink=%s' % (name, text, r, need, bgc, inkc))
+    # ٢٧ ديسمبر ٢٠٢٦ — **بوابة NO_INK وحدها.** طلب الوالد: البوابة تفشل على `NO_INK > 0`
+    # حتى لو باقي مخزون التباين لسه مش صفر — الصنفان مختلفان: ده نص **مش مرسوم**،
+    # والتاني نص مرسوم بلون قريب. البوابة دي بتطبع الشاشة والنص والحدود والـSHA.
+    sha = os.environ.get('GATE_SHA') or os.environ.get('GITHUB_SHA') or 'unknown'
+    if noink_rows:
+        print('TEXT_CONTRAST_NOINK_GATE_FAIL count=%d sha=%s' % (len(noink_rows), sha))
+        for scr, tt, bb in noink_rows:
+            print('  NO_INK screen=%s text=%r bounds=%s sha=%s' % (scr, tt, bb, sha))
+    else:
+        print('TEXT_CONTRAST_NOINK_GATE_PASS count=0 screens=%d sha=%s' % (checked, sha))
+    if '--enforce-noink' in argv and noink_rows:
+        print('TEXT_CONTRAST_NOINK_FAIL: %d نص في الشجرة ومش مرسوم في لقطته.' % len(noink_rows))
+        return 1
     if '--enforce' in argv:
         if measured == 0:
             print('TEXT_CONTRAST_BLIND: مفيش لقطة اتقرت — الحارس مش قادر يحكم.')

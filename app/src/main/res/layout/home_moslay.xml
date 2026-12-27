@@ -10,6 +10,20 @@
     android:layout_height="match_parent"
     android:background="@drawable/bg_astro_app">
 
+    <!-- ٢٧ ديسمبر ٢٠٢٦ — **الجامع طبقة خلفية، مش فوق.** كان آخر طفل في الـFrameLayout فكان
+         بيرسم فوق المحتوى كله: الآية و٥ أعمدة مواقيت (نص في الشجرة، صفر حبر في اللقطة).
+         الترتيب في الـFrameLayout = ترتيب الرسم، فأول طفل = أعمق طبقة. -->
+    <ImageView
+        android:id="@+id/mh_mosque"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:adjustViewBounds="false"
+        android:contentDescription="@string/mh_mosque_cd"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/bg_mosque_skyline" />
+
     <androidx.core.widget.NestedScrollView
         android:id="@+id/mh_scroll"
         android:layout_width="match_parent"
@@ -417,19 +431,6 @@
                 android:orientation="vertical" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
-
-    <!-- ٢٦ ديسمبر ٢٠٢٦ — **الجامع خلفية ليلية تحت الدايرة** (المرجع home-v5: منارة + قباب).
-         رسم هندسي بالمسارات، مش صورة: مفيش كائن حي ولا ملف خارجي. -->
-    <ImageView
-        android:id="@+id/mh_mosque"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:adjustViewBounds="false"
-        android:contentDescription="@string/mh_mosque_cd"
-        android:importantForAccessibility="no"
-        android:scaleType="fitXY"
-        android:src="@drawable/bg_mosque_skyline" />
 
     <!-- الإطار الذهبي المزدوج فوق كل حاجة -->
     <View
