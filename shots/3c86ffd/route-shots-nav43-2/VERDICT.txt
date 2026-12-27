@@ -1,0 +1,8 @@
+VERDICT MoslayHomeFragment ok TEXTS=[القاهرة | الأحد  ·  18 رجب 1448 هـ  ·  27 ديسمبر 2026 م | 05:17 | الفجر | 06:49 | الشروق | 11:57 | الظهر | 14:44 | العصر]
+COVERAGE routes=1 ok=1 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=1 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=1 LAYOUT_FILES=0
+READER_MARKS_UNMEASURED — قارئ الكتب ما اتفتحش في الشارد ده (مفيش عدّاد)
+TAB_ACTIVE checked=1 gold=0 lapis=1 other=0 skipped=0
+  TAB_ACTIVE_LAPIS MoslayHomeFragment             gold=45 lapis=2267 of 3195
+TAB_ACTIVE_FAIL: 1 شاشة التاب النشط فيها مش ذهبي.
