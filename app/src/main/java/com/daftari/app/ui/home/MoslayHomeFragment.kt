@@ -549,7 +549,7 @@ class MoslayHomeFragment : HomeFragment() {
             // ٢٧ ديسمبر ٢٠٢٦ — الهوامش نزلت من ١١dp لـ٦dp: الشريط كان آخر حاجة في أول
             // شاشة، وحدوده السفلية = حدّ الـScrollView بالظبط، فسطر «سورة طه · الآية ٥٢»
             // كان بيتقص برّه الـviewport (مش في الشجرة أصلًا في رن 52059958757).
-            setPadding(dp(14), dp(6), dp(14), dp(6))
+            setPadding(dp(14), dp(5), dp(14), dp(5))
         }
         // حارس اللوحة: الأربعة وبس. الكريمي بشفافية = نفس اللون، مش لون تاني.
         val gold = com.daftari.app.ui.design.Tokens.GOLD
@@ -568,7 +568,7 @@ class MoslayHomeFragment : HomeFragment() {
             addView(hairline())
             addView(TextView(ctx).apply {
                 text = "\u2756"
-                textSize = 11f
+                textSize = 9f
                 setTextColor(gold) // gold-on-dark: المعيّن زخرفة على شريط كحلي، مش نص مقروء
                 setPadding(dp(8), 0, dp(8), 0)
             })
@@ -847,9 +847,10 @@ class MoslayHomeFragment : HomeFragment() {
                 // ٢٦ ديسمبر ٢٠٢٦ — الارتفاع ٠٫٨٤ من العرض مش مساوي له: الدايرة قطرها ٠٫٧٣
                 // من العرض، والباقي كان فراغ. القصّ ده بيوصّل الآية وكارت الأذكار لأول شاشة.
                 layoutParams = (layoutParams as android.widget.FrameLayout.LayoutParams).apply {
-                    // ٠٫٩٢ مش ٠٫٨٤: المحراب المدبّب بيرتفع ٣٠dp فوق الدايرة، ولو الارتفاع
-                    // ٠٫٨٤ الرأس بيتقص على حد الـView.
-                    height = (side * 0.92f).toInt()
+                    // ٠٫٩٠ مش ٠٫٨٤: المحراب المدبّب بيرتفع ٣٠dp فوق الدايرة، ولو الارتفاع
+                    // ٠٫٨٤ الرأس بيتقص على حد الـView. نزل من ٠٫٩٢ لـ٠٫٩٠ في ٢٧ ديسمبر
+                    // عشان سطر مصدر الآية يبان كامل فوق التاب بار (كان ١٠px من ٢٩px).
+                    height = (side * 0.90f).toInt()
                 }
                 requestLayout()
             }

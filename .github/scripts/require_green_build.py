@@ -244,7 +244,11 @@ def main():
         return out
 
     try:
-        wait_seconds = int(os.environ.get('GATE_WAIT_SECONDS', '1200'))
+        # ٢٧ ديسمبر ٢٠٢٦ — **الانتظار ٢٠ دقيقة كان بيختم جولات سليمة حمرا.**
+        # `Unit tests` على 5dab081 و6f25347 خدت ١٩–٢٠ دقيقة، والبوابة كانت بتضرب
+        # timeout قبلها بدقيقة وتسمّي الآرتيفاكت `red-unit-tests` والاختبارات نجحت.
+        # الأحمر معناه «البناء مش متحقق» — مش «استعجلت». ٤٥ دقيقة تغطي أسوأ يوم شفناه.
+        wait_seconds = int(os.environ.get('GATE_WAIT_SECONDS', '2700'))
     except ValueError:
         wait_seconds = 1200
     runs_by_workflow = wait_for_runs(fetch_all, wait_seconds)
