@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- ٢٧ ديسمبر ٢٠٢٦ — **قوس التاب النشط** (المرجع home-v5: فوق التاب المختار قوس ذهبي
+     متوهّج، مش لون خط بس). الشكل: شريط رفيع بتدرّج ذهبي من الشفاف للأطراف للمصمت في
+     النص، وحوافه مدوّرة — فيقرأ كقوس نور فوق الأيقونة على ٢٤dp. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="3dp" />
+    <gradient
+        android:startColor="#00C9A227"
+        android:centerColor="#FFE9C25A"
+        android:endColor="#00C9A227"
+        android:angle="0" />
+</shape>

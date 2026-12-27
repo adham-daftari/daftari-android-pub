@@ -390,6 +390,8 @@ class MainActivity : AppCompatActivity() {
         } catch (e: Throwable) { CrashGuard.log(e) }
     }
 
+    private val tabArcs = ArrayList<View>()
+
     private fun buildTabBar() {
         try {
             val bar = findViewById<LinearLayout>(R.id.mh_tabbar) ?: return
@@ -410,7 +412,7 @@ class MainActivity : AppCompatActivity() {
                 // ٣٣–٣٧٪ لجيرانها. mh_glyph_more فضل زي ما هو لـ٨ مواضع تانية.
                 Pair("المزيد", R.drawable.mh_glyph_more_grid)
             )
-            bar.removeAllViews(); tabViews.clear()
+            bar.removeAllViews(); tabViews.clear(); tabArcs.clear()
             items.forEachIndexed { i, item ->
                 val col = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
@@ -424,6 +426,16 @@ class MainActivity : AppCompatActivity() {
                     setOnClickListener { selectTab(i) }
                 }
                 val d = resources.displayMetrics.density
+                // ٢٧ ديسمبر ٢٠٢٦ — **قوس ذهبي متوهّج فوق التاب النشط** (المرجع home-v5).
+                // ٤dp فوق الأيقونة، ظاهر للتاب المختار بس، وباقي التابات مساحة فاضية بنفس
+                // الارتفاع عشان الأيقونات ما تتحركش لما الاختيار يتغيّر.
+                col.addView(View(this).apply {
+                    layoutParams = LinearLayout.LayoutParams((36 * d).toInt(), (4 * d).toInt())
+                        .apply { bottomMargin = (2 * d).toInt() }
+                    background = ContextCompat.getDrawable(this@MainActivity, R.drawable.tab_glow_arc)
+                    visibility = View.INVISIBLE
+                })
+                tabArcs.add(col.getChildAt(col.childCount - 1))
                 col.addView(ImageView(this).apply {
                     setImageResource(item.second)
                     contentDescription = null
@@ -478,10 +490,12 @@ class MainActivity : AppCompatActivity() {
                 // ٢٦ ديسمبر ٢٠٢٦ — **الدايرة حوالين الأيقونة، مش مستطيل حوالين الخانة**
                 // (المرجع home-v5: التاب النشط جوّه دايرة بهالة نور).
                 col.background = null
-                (col.getChildAt(0) as? ImageView)?.background =
+                // الفهارس زادت واحد: ٠ = قوس التاب النشط · ١ = الأيقونة · ٢ = الاسم.
+                (col.getChildAt(1) as? ImageView)?.background =
                     if (!old && i == sel) ContextCompat.getDrawable(this, R.drawable.bg_tab_active) else null
-                (col.getChildAt(0) as? ImageView)?.setColorFilter(c)
-                (col.getChildAt(1) as? TextView)?.apply {
+                (col.getChildAt(1) as? ImageView)?.setColorFilter(c)
+                tabArcs.getOrNull(i)?.visibility = if (!old && i == sel) View.VISIBLE else View.INVISIBLE
+                (col.getChildAt(2) as? TextView)?.apply {
                     setTextColor(c)
                     typeface = if (old) android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD) else resources.getFont(R.font.cairo_bold)
                 }

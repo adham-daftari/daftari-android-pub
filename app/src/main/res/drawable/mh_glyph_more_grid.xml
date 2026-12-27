@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Font Awesome Free 6.5.2 — solid/ellipsis. الرخصة: أيقونات CC BY 4.0 (fontawesome.com/license/free).
-     المصدر: cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/svgs/solid/ellipsis.svg
-     المسار منقول كما هو، والـviewBox زي المصدر (448×512). اللون بيتحدد بالتنت في التاب بار. -->
+<!-- Font Awesome Free 6.5.2 — solid/grip. الرخصة: أيقونات CC BY 4.0 (fontawesome.com/license/free).
+     المصدر: cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/svgs/solid/grip.svg
+     المسار منقول كما هو، والـviewBox زي المصدر (448×512). اللون بيتحدد بالتنت في التاب بار.
+     الموك أب المعتمد بيرسم المزيد **شبكة ٣×٣**، مش ٣ نقط. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -9,5 +10,5 @@
     android:viewportHeight="512">
     <path
         android:fillColor="#FF000000"
-        android:pathData="M8 256a56 56 0 1 1 112 0A56 56 0 1 1 8 256zm160 0a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm216-56a56 56 0 1 1 0 112 56 56 0 1 1 0-112z" />
+        android:pathData="M128 136c0-22.1-17.9-40-40-40L40 96C17.9 96 0 113.9 0 136l0 48c0 22.1 17.9 40 40 40H88c22.1 0 40-17.9 40-40l0-48zm0 192c0-22.1-17.9-40-40-40H40c-22.1 0-40 17.9-40 40l0 48c0 22.1 17.9 40 40 40H88c22.1 0 40-17.9 40-40V328zm32-192v48c0 22.1 17.9 40 40 40h48c22.1 0 40-17.9 40-40V136c0-22.1-17.9-40-40-40l-48 0c-22.1 0-40 17.9-40 40zM288 328c0-22.1-17.9-40-40-40H200c-22.1 0-40 17.9-40 40l0 48c0 22.1 17.9 40 40 40h48c22.1 0 40-17.9 40-40V328zm32-192v48c0 22.1 17.9 40 40 40h48c22.1 0 40-17.9 40-40V136c0-22.1-17.9-40-40-40l-48 0c-22.1 0-40 17.9-40 40zM448 328c0-22.1-17.9-40-40-40H360c-22.1 0-40 17.9-40 40v48c0 22.1 17.9 40 40 40h48c22.1 0 40-17.9 40-40V328z" />
 </vector>
