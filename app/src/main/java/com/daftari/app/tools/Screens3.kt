@@ -359,7 +359,7 @@ class ToolsHub : ToolScreen() {
                 gravity = Gravity.CENTER_VERTICAL
                 layoutDirection = View.LAYOUT_DIRECTION_LTR   // الشيفرون والدايرة شمال، النص يمين
                 setPadding(dp(10f), 0, dp(14f), 0)
-                layoutParams = LinearLayout.LayoutParams(-1, dp(43f))
+                layoutParams = LinearLayout.LayoutParams(-1, dp(44f))
                 isClickable = true
                 setOnClickListener { try { T.push(this@ToolsHub, f()) } catch (e: Throwable) { CrashGuard.log(e) } }
             }
@@ -419,7 +419,9 @@ class ToolsHub : ToolScreen() {
                 col.addView(LinearLayout(ctx).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
-                    setPadding(dp(4f), dp(12f), dp(4f), dp(10f))
+                    // ٢٨ ديسمبر ٢٠٢٦ — الفراغات من المرجع `tools-c4c1efbd`: ٥٥px فوق
+                    // سطر القسم و٣٣px تحته (قياس بكسل، مش تقدير).
+                    setPadding(dp(4f), dp(18f), dp(4f), dp(11f))
                     addView(TextView(ctx).apply {
                         // ٢٧ ديسمبر ٢٠٢٦ — العنوان كان بلون CREAM على أرضية كريمي،
                         // فطلع **مش باين** وساب فراغ ١١٤px في اللقطة. الحبر الغامق.
