@@ -354,9 +354,9 @@ class LibScreenFragment : Fragment() {
                 if (last.size >= 4) rows.add(LibRow(2, "تابع القراءة", last[3]) { open(make(last[0], last[1].toIntOrNull() ?: 0, last[2])) })
                 rows.add(LibRow(2, "علاماتي المرجعية", "الأحاديث التي حفظتَها") { open(make("bookmarks")) })
                 rows.add(LibRow(3, "الحديث"))
-                rows.add(LibRow(2, "صحيح البخاري", "بيانات fawazahmed0 · رخصة Unlicense · التفاصيل في سجل التراخيص") { open(make("hd_secs", 0, "bukhari")) })
-                rows.add(LibRow(2, "صحيح مسلم", "بيانات fawazahmed0 · رخصة Unlicense · التفاصيل في سجل التراخيص") { open(make("hd_secs", 0, "muslim")) })
-                for (k in listOf("abudawud", "tirmidhi", "nasai", "ibnmajah", "malik")) rows.add(LibRow(2, HadithStore.label(k), "بيانات fawazahmed0 مع درجات العلماء كما في المصدر، مع بحث") { open(make("hd_secs", 0, k)) })
+                rows.add(LibRow(2, "صحيح البخاري", "حديث · البخاري · الترخيص في سجل التراخيص") { open(make("hd_secs", 0, "bukhari")) })
+                rows.add(LibRow(2, "صحيح مسلم", "حديث · مسلم · الترخيص في سجل التراخيص") { open(make("hd_secs", 0, "muslim")) })
+                for (k in listOf("abudawud", "tirmidhi", "nasai", "ibnmajah", "malik")) rows.add(LibRow(2, HadithStore.label(k), "حديث · بدرجات العلماء كما في المصدر · ببحث") { open(make("hd_secs", 0, k)) })
                 rows.add(LibRow(2, "الأدب المفرد للإمام البخاري", "1322 حديثًا، ويكي مصدر") { open(make("adab")) })
                 rows.add(LibRow(2, "الأربعون النووية", "42 حديثًا بتخريج المصنف") { open(LibraryFragment()) })
                 rows.add(LibRow(2, "علامات الساعة الكبرى", "ستة مداخل من الصحيحين بتخريج المصنف — الأرقام من حزمة التصنيف") { open(SignsScreen()) })
@@ -679,7 +679,7 @@ class LibScreenFragment : Fragment() {
                 val rows = mutableListOf(LibRow(1, SHELF_HADITH_NOTE))
                 rows.add(LibRow(3, "الصحيحان", "بلا درجات في المصدر"))
                 for (k in listOf("bukhari", "muslim")) {
-                    rows.add(LibRow(2, HadithStore.label(k), "بيانات fawazahmed0 · رخصة Unlicense · التفاصيل في سجل التراخيص") { open(make("hd_secs", 0, k)) })
+                    rows.add(LibRow(2, HadithStore.label(k), "حديث · بدرجات العلماء كما في المصدر · ببحث") { open(make("hd_secs", 0, k)) })
                 }
                 rows.add(LibRow(3, "السنن والموطأ", "فيها الصحيح والضعيف كما في المصدر"))
                 for (k in listOf("abudawud", "tirmidhi", "nasai", "ibnmajah", "malik")) {
@@ -718,7 +718,7 @@ class LibScreenFragment : Fragment() {
                 val rows = mutableListOf(LibRow(1, SHELF_NISA_NOTE))
                 rows.add(LibRow(3, "أين تقرأ في التطبيق", "كتب موجودة، والبحث داخلها هو الطريق إلى ما ورد فيها"))
                 for (k in listOf("bukhari", "muslim")) {
-                    rows.add(LibRow(2, HadithStore.label(k), "بيانات fawazahmed0 · رخصة Unlicense · التفاصيل في سجل التراخيص") { open(make("hd_secs", 0, k)) })
+                    rows.add(LibRow(2, HadithStore.label(k), "حديث · بدرجات العلماء كما في المصدر · ببحث") { open(make("hd_secs", 0, k)) })
                 }
                 rows.add(LibRow(2, "الأدب المفرد للإمام البخاري", "1322 حديثًا، ويكي مصدر") { open(make("adab")) })
                 rows.add(LibRow(3, "ما لم يُضف بعد", "كتب تراجم تُطلب منها تراجم النساء العالمات، ولا يوجد لها في التطبيق نص مرخّص متحقّق"))
