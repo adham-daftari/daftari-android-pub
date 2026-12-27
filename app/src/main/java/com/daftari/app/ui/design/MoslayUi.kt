@@ -158,7 +158,10 @@ object MoslayUi {
         val outer = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         val header = FrameLayout(ctx).apply {
             setBackgroundResource(R.drawable.bg_home_sky)
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 150))
+            // ٢٧ ديسمبر ٢٠٢٦ — **الهيدر بقى مضغوط وفيه السطر التوضيحي والتاريخ.**
+            // المراجعة البصرية: كان ١٥٠dp والتاريخ مش موجود خالص، فطلع بلوك كحلي فاضي
+            // فوق أول كارت. التصميم المعتمد فيه: العنوان + سطر توضيحي + سطر تاريخ.
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 118))
         }
         // ١٩ ديسمبر ٢٠٢٦ — قرار نطاق الصور (docs/decisions.md): الصور الطبيعية في مكانين بس،
         // شاشة الأذان والرئيسية. القالب المشترك ده بيبني شاشات كتير، فمكانش ينفع يحمل صورة:
@@ -168,7 +171,18 @@ object MoslayUi {
             background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(0x4D0B2E3A, 0x1A0B2E3A, 0x000B2E3A))
             layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(ctx, 80), Gravity.TOP)
         })
-        header.addView(titleBar(ctx, title, null))
+        header.addView(titleBar(ctx, title, subtitle))
+        // سطر التاريخ تحت السطر التوضيحي — من نفس مصدر التاريخ اللي الشاشات التانية بتستخدمه.
+        header.addView(TextView(ctx).apply {
+            text = try { com.daftari.app.blk2.B2.dateLine(ctx) } catch (e: Throwable) { "" }
+            textSize = 10.5f
+            gravity = Gravity.CENTER
+            setTextColor(0xCCF8F1E0.toInt())
+            layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
+                bottomMargin = dp(ctx, 10)
+            }
+        })
         outer.addView(header)
         val sv = ScrollView(ctx).apply {
             isVerticalScrollBarEnabled = false

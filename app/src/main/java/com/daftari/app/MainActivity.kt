@@ -457,7 +457,10 @@ class MainActivity : AppCompatActivity() {
                 col.addView(ImageView(this).apply {
                     setImageResource(item.second)
                     contentDescription = null
-                    layoutParams = LinearLayout.LayoutParams((26 * d).toInt(), (26 * d).toInt())
+                    // ٢٧ ديسمبر ٢٠٢٦ — **الأيقونة ١٨dp مش ٢٦.** المراجعة البصرية:
+                    // «الأيقونات كبيرة أوي على البيضاوي، والليبل راكب فوق أيقونة البيت».
+                    // التصميم: أيقونة صغيرة جوّه البيضاوي والليبل تحتها في مساحته.
+                    layoutParams = LinearLayout.LayoutParams((18 * d).toInt(), (18 * d).toInt())
                 })
                 col.addView(TextView(this).apply {
                     text = item.first
