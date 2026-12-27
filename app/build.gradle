@@ -36,7 +36,9 @@ android {
         targetSdk 33
         versionCode 158
         versionName "3.66.0"
-        ndk { abiFilters "arm64-v8a" }
+        // ٢٨ ديسمبر ٢٠٢٦ — التقسيم بالـABI و`ndk.abiFilters` مابيتجمعوش (جرادل بيرمي
+        // «Conflicting configuration»). لما التقسيم يتفتح، الفلاتر كلها بتتشال.
+        if (!project.hasProperty('daftariAbiSplit')) { ndk { abiFilters "arm64-v8a" } }
         // معرّف عميل OAuth لوحدة المزامنة. اللي بيسقط بالترجمة هو **غياب السطر ده نفسه**
         // (ساعتها `BuildConfig.OAUTH_CLIENT_ID` مش موجود). أما **غياب المعرّف** فمش خطأ ترجمة:
         // بيرجع نص فاضي، والمزامنة تقول «مش متظبط» من غير أي نداء شبكة — وده الصح لحد ما
@@ -121,7 +123,7 @@ android {
             // x86_64، و`abiFilters` في defaultConfig بيسيب arm64 بس — يعني
             // مكتبة ONNX الأصلية بتتشال والتحميل يفشل بـUnsatisfiedLinkError
             // وده هيبان كأنه عيب في الموديل. الـdebug بس بياخد الاتنين.
-            ndk { abiFilters "arm64-v8a", "x86_64" }
+            if (!project.hasProperty('daftariAbiSplit')) { ndk { abiFilters "arm64-v8a", "x86_64" } }
         }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
