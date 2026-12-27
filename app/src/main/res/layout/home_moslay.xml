@@ -10,20 +10,9 @@
     android:layout_height="match_parent"
     android:background="@drawable/bg_astro_app">
 
-    <!-- ٢٧ ديسمبر ٢٠٢٦ — **الجامع طبقة خلفية، مش فوق.** كان آخر طفل في الـFrameLayout فكان
-         بيرسم فوق المحتوى كله: الآية و٥ أعمدة مواقيت (نص في الشجرة، صفر حبر في اللقطة).
-         الترتيب في الـFrameLayout = ترتيب الرسم، فأول طفل = أعمق طبقة. -->
-    <ImageView
-        android:id="@+id/mh_mosque"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:adjustViewBounds="false"
-        android:contentDescription="@string/mh_mosque_cd"
-        android:importantForAccessibility="no"
-        android:scaleType="fitXY"
-        android:src="@drawable/bg_mosque_skyline" />
-
+    <!-- ٢٧ ديسمبر ٢٠٢٦ — **الجامع اتنقل مكانه:** من فوق المحتوى كله إلى خلفية للدايرة في
+         النص العلوي (`installDoorDial` بتحطه أول طفل في صندوق الدايرة). في `home-v5` الجامع
+         حوالين القرص، مش تحت خالص ورا الآية. -->
     <androidx.core.widget.NestedScrollView
         android:id="@+id/mh_scroll"
         android:layout_width="match_parent"

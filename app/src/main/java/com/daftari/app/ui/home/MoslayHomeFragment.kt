@@ -229,6 +229,7 @@ class MoslayHomeFragment : HomeFragment() {
             // buildGrid(grid)
             try {
                 installDoorDial(root)
+                padScrollForTabBar(root)
                 // القرص بيتعبّى هنا كمان: اللقطة بتوقف النبضة (`ShotMode`)، فلو استنى
                 // `tick` القرص هيطلع فاضي في الصورة — والقرص هو اللي بيتم الحكم عليه.
                 next?.let { n ->
@@ -545,7 +546,10 @@ class MoslayHomeFragment : HomeFragment() {
         val box = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundResource(R.drawable.bg_astro_strip)
-            setPadding(dp(14), dp(11), dp(14), dp(11))
+            // ٢٧ ديسمبر ٢٠٢٦ — الهوامش نزلت من ١١dp لـ٦dp: الشريط كان آخر حاجة في أول
+            // شاشة، وحدوده السفلية = حدّ الـScrollView بالظبط، فسطر «سورة طه · الآية ٥٢»
+            // كان بيتقص برّه الـviewport (مش في الشجرة أصلًا في رن 52059958757).
+            setPadding(dp(14), dp(6), dp(14), dp(6))
         }
         // حارس اللوحة: الأربعة وبس. الكريمي بشفافية = نفس اللون، مش لون تاني.
         val gold = com.daftari.app.ui.design.Tokens.GOLD
@@ -578,9 +582,10 @@ class MoslayHomeFragment : HomeFragment() {
                 text = "\uFD3F" + pick.second + "\uFD3E"
                 textSize = 19f
                 gravity = android.view.Gravity.CENTER
-                setLineSpacing(0f, 1.75f)
+                // ١٫٧٥ كان بياخد ١٠٥px لسطر واحد؛ ١٫٥ بيدي مساحة لسطر المصدر تحته.
+                setLineSpacing(0f, 1.5f)
                 setTextColor(com.daftari.app.ui.design.Tokens.CREAM)
-                setPadding(0, dp(7), 0, dp(3))
+                setPadding(0, dp(4), 0, dp(2))
                 try { typeface = ctx.resources.getFont(R.font.kfgqpc_hafs) } catch (e: Throwable) {}
             })
             box.addView(TextView(ctx).apply {
@@ -788,6 +793,25 @@ class MoslayHomeFragment : HomeFragment() {
      * المكوّن بياخد مربع بعرض الشاشة، والقرص (كارت الصلاة) بيتحط فوقه في النص —
      * القرص **ثابت**، الدواير هي اللي بتلف. الأسماء كلها من `placement.json`.
      */
+    /**
+     * ٢٧ ديسمبر ٢٠٢٦ — **آخر سطر في الرئيسية لازم يقدر يطلع فوق التاب بار.**
+     * `mh_scroll` بيمتد لحدّ الشريط بالظبط (القياس في رن 52059958757: `mh_scroll` و
+     * `mh_tabbar` عند ٢٠٤٣ بالظبط)، والـviewport بيقص اللي بعده. الهوم مش عارف ارتفاع
+     * الشريط، فبيقراه من الـActivity بعد أول layout ويحطه padding سفلي — الـScrollView
+     * `clipToPadding=false`، فالمحتوى بيسكرول تحت الشريط بدل ما يتقص عنده.
+     */
+    private fun padScrollForTabBar(root: View) {
+        try {
+            val scroll = root.findViewById<View>(R.id.mh_scroll) ?: return
+            val bar = activity?.findViewById<View>(R.id.mh_tabbar) ?: return
+            bar.post {
+                val h = bar.height
+                if (h > 0) scroll.setPadding(scroll.paddingLeft, scroll.paddingTop,
+                    scroll.paddingRight, h + dp(6))
+            }
+        } catch (e: Throwable) { CrashGuard.log(e) }
+    }
+
     private fun installDoorDial(root: View) {
         val ctx = context ?: return
         val body = root.findViewById<LinearLayout>(R.id.mh_body) ?: return
@@ -798,6 +822,20 @@ class MoslayHomeFragment : HomeFragment() {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = dp(6) }
         }
+        // ٢٧ ديسمبر ٢٠٢٦ — **الجامع خلفية للدايرة في النص العلوي** (المرجع home-v5: منارات
+        // وقباب حوالين القرص). كان ImageView آخر طفل في الـFrameLayout بتاع الشاشة، فكان
+        // بيرسم فوق المحتوى كله (الآية و٥ أعمدة مواقيت: نص في الشجرة وصفر حبر في اللقطة).
+        // ولما اتنقل لأول طفل، راح تحت خالص ورا الكارت — مكانه غلط. هنا بقى جوه صندوق
+        // الدايرة، أول طفل، يعني أعمق طبقة تحت الدايرة بالظبط.
+        box.addView(android.widget.ImageView(ctx).apply {
+            setImageResource(R.drawable.bg_mosque_skyline)
+            contentDescription = null
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            scaleType = android.widget.ImageView.ScaleType.FIT_XY
+            layoutParams = android.widget.FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { gravity = android.view.Gravity.BOTTOM }
+        })
         val dial = DoorDialView(ctx).apply {
             loadDoors()
             layoutParams = android.widget.FrameLayout.LayoutParams(
