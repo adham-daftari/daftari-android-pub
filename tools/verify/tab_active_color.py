@@ -200,6 +200,11 @@ def main(argv):
     for name, kind, detail in bad:
         print('  TAB_ACTIVE_%s %-30s %s' % (kind, name, detail))
     if '--enforce' in argv:
+        # ٢٧ ديسمبر ٢٠٢٦ — **مفيش تخطّي.** البوابة كانت بتعدّي شاشة مفيهاش تاب نشط
+        # (`skipped=1`) والمستخدم شافها بعينه. لو مقدرتش تحدد النشط → فشل.
+        if skip:
+            print('TAB_ACTIVE_UNREADABLE: %d شاشة فيها شريط تابات ومقدرتش أحدد النشط.' % skip)
+            return 1
         if seen == 0:
             print('TAB_ACTIVE_BLIND: مفيش لقطة اتقرت — الحارس مش قادر يحكم.')
             return 1

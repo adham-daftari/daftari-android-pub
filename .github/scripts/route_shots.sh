@@ -520,6 +520,29 @@ for pr in $LIST; do
       *) break;;
     esac
   done
+  # ٢٧ ديسمبر ٢٠٢٦ — **الالتقاط بيستنى حالة، مش ثانية.** لقطة `Lib:hub` طلعت بخمس خلايا
+  # متطابقة ومفيها ولا تاب نشط، والباقي كله «صح». الشرط: لو الشجرة فيها أسماء التابات
+  # الخمسة يبقى الشاشة ليها شريط، ولازم تعبئة `#1F3B6F` تبان في آخر ٢٢٠ بكسل.
+  # لو مش بانت بعد ١٠ محاولات (٠٫٦ ثانية بينهم) → فشل صريح، مش تخطّي.
+  if [ -s "$OUT/$NAME.xml" ]; then
+    T=$(texts_of "$OUT/$NAME.xml")
+    case "$T" in
+      *"الرئيسية"*"المزيد"*)
+        for k in 1 2 3 4 5 6 7 8 9 10; do
+          if python3 tools/verify/tab_ready.py "$OUT/$NAME.png" >/dev/null 2>&1; then
+            echo "TAB_READY k=$k"
+            break
+          fi
+          sleep 0.6
+          adb exec-out screencap -p > "$OUT/$NAME.png"
+        done
+        if ! python3 tools/verify/tab_ready.py "$OUT/$NAME.png" | tee -a "$OUT/VERDICT.txt"; then
+          echo "TAB_NOT_DRAWN — التاب النشط مش مرسوم بعد ١٠ محاولات ($NAME)" | tee -a "$OUT/VERDICT.txt"
+          GATE_FAILED=1
+        fi;;
+      *) echo "TAB_ABSENT — الشاشة مالهاش شريط تابات" | tee -a "$OUT/VERDICT.txt";;
+    esac
+  fi
   # ٢٣ ديسمبر ٢٠٢٦ — **التحقق على جهاز لـ`DhikrNightMushaf` محتاج دوس، مش فتح بس.**
   # الشاشة بتتقاس من الشجرة، لكن سطر `DAFTARI_MUSHAF page=` بيتكتب لما المستخدم يدوس
   # «افتح المصحف على الجزء». فبندوس على شريحة الجزء ٢ وبعدها الزر — الإحداثيات من نفس
