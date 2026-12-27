@@ -638,7 +638,7 @@ class MoslayHomeFragment : HomeFragment() {
             })
         }
         host.addView(box, LinearLayout.LayoutParams(-1, -2).apply {
-            topMargin = dp(6); marginStart = dp(22); marginEnd = dp(22)
+            topMargin = dp(6); marginStart = dp(9); marginEnd = dp(9)
         })
     }
 
@@ -724,7 +724,7 @@ class MoslayHomeFragment : HomeFragment() {
             try { open(com.daftari.app.library.Adhkar2Screen()) } catch (e: Throwable) { CrashGuard.log(e) }
         }
         host.addView(box, LinearLayout.LayoutParams(-1, -2).apply {
-            topMargin = dp(6); marginStart = dp(22); marginEnd = dp(22)
+            topMargin = dp(6); marginStart = dp(9); marginEnd = dp(9)
         })
     }
 

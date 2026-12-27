@@ -503,16 +503,20 @@ class MainActivity : AppCompatActivity() {
                 // ٢٦ ديسمبر ٢٠٢٦ — **التاب النشط ببرواز ذهبي رفيع، مش مربع ذهبي مليان**
                 // (المرجع v20): خلفية شفافة على كحلي الشريط، حدّ ذهبي ١٫٥dp، والأيقونة
                 // والنص بالذهبي — عشان يبان نشط من غير ما يبقى بقعة ذهبية.
-                val c = if(old) (if (i == sel) ContextCompat.getColor(this, R.color.main_color_dark) else AppColors.c_33546b)
-                        else if (i == sel) com.daftari.app.ui.design.DesignTokens.GOLD else com.daftari.app.ui.design.DesignTokens.MUTED
+                // ٢٧ ديسمبر ٢٠٢٦ — **التاب النشط أزرق #1F3B6F والأيقونة والنص كريمي**
+                // (الورقة §15/§16: الأصل أزرق، والذهبي كان غلط في الورقة القديمة).
+                val CREAM = 0xFFF8F1E0.toInt()
+                val c = if (i == sel) CREAM else com.daftari.app.ui.design.DesignTokens.MUTED
                 // ٢٦ ديسمبر ٢٠٢٦ — **الدايرة حوالين الأيقونة، مش مستطيل حوالين الخانة**
                 // (المرجع home-v5: التاب النشط جوّه دايرة بهالة نور).
-                col.background = null
+                // ٥ خلايا ليها حدود رفيعة، والنشطة مليانة أزرق — مش أيقونات حرّة.
+                col.background = ContextCompat.getDrawable(this,
+                    if (i == sel) R.drawable.bg_tab_cell_active else R.drawable.bg_tab_cell)
                 // الفهارس زادت واحد: ٠ = قوس التاب النشط · ١ = الأيقونة · ٢ = الاسم.
-                (col.getChildAt(1) as? ImageView)?.background =
-                    if (!old && i == sel) ContextCompat.getDrawable(this, R.drawable.bg_tab_active) else null
+                (col.getChildAt(1) as? ImageView)?.background = null
                 (col.getChildAt(1) as? ImageView)?.setColorFilter(c)
-                tabArcs.getOrNull(i)?.visibility = if (!old && i == sel) View.VISIBLE else View.INVISIBLE
+                // قوس النور فوق التاب النشط اتشال — الأصل مفيهوش.
+                tabArcs.getOrNull(i)?.visibility = View.INVISIBLE
                 (col.getChildAt(2) as? TextView)?.apply {
                     setTextColor(c)
                     typeface = if (old) android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD) else resources.getFont(R.font.cairo_bold)

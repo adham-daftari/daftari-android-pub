@@ -476,9 +476,13 @@ class DoorDialView @JvmOverloads constructor(
             // الباب النشط: شيب ذهبي مصمت ونص كحلي — هو الوحيد اللي ليه خلفية.
             val pr = RectF(lx - tw / 2f - padX, baseline + fm.ascent - dp(3f),
                 lx + tw / 2f + padX, baseline + fm.descent + dp(3f))
-            pill.color = com.daftari.app.ui.design.Tokens.GOLD
+            // ٢٧ ديسمبر ٢٠٢٦ — **البيل النشط كحلي #19253E بحد ذهبي رفيع والنص كريمي**
+            // (الورقة §15/§16). كان ذهب مليان بنص كحلي.
+            pill.color = 0xFF19253E.toInt()
             c.drawRoundRect(pr, pillH / 2f, pillH / 2f, pill)
-            labelPaint.color = com.daftari.app.ui.design.Tokens.NAVY
+            pillStroke.color = com.daftari.app.ui.design.Tokens.GOLD
+            c.drawRoundRect(pr, pillH / 2f, pillH / 2f, pillStroke)
+            labelPaint.color = 0xFFF8F1E0.toInt()
         } else {
             labelPaint.color = 0xFFD8CFB6.toInt()
         }
