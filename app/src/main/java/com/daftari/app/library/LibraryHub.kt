@@ -1326,8 +1326,8 @@ class LibScreenFragment : Fragment() {
             intArrayOf(0xFF141E35.toInt(), 0xFF0B1223.toInt()))
         val frame = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
-            background = com.daftari.app.build.blk5.B5Kit.roundRect(
-                dp(18f), android.graphics.Color.TRANSPARENT, com.daftari.app.build.blk5.B5Kit.GOLD, dp(1f))
+            background = com.daftari.app.build.blk5.B5.roundRect(
+                dp(18f), android.graphics.Color.TRANSPARENT, com.daftari.app.build.blk5.B5.GOLD, dp(1f))
             layoutParams = android.widget.FrameLayout.LayoutParams(-1, -1).apply {
                 setMargins(dp(6f), dp(6f), dp(6f), dp(6f))
             }
@@ -1335,29 +1335,29 @@ class LibScreenFragment : Fragment() {
         // العنوان في النص + سطر التاريخ تحته (زي الأصل: مفيش سهم رجوع ولا نجمة)
         frame.addView(TextView(ctx).apply {
             text = "المكتبة"; textSize = 26f
-            setTextColor(com.daftari.app.build.blk5.B5Kit.CREAM)
+            setTextColor(com.daftari.app.build.blk5.B5.CREAM)
             gravity = android.view.Gravity.CENTER
             try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {}
             setPadding(0, dp(14f), 0, dp(2f))
         })
         frame.addView(TextView(ctx).apply {
             text = com.daftari.app.blk2.B2.dateLine(ctx); textSize = 13f
-            setTextColor(com.daftari.app.build.blk5.B5Kit.CREAM_65)
+            setTextColor(com.daftari.app.build.blk5.B5.CREAM_65)
             gravity = android.view.Gravity.CENTER
             setPadding(0, 0, 0, dp(6f))
         })
         // الشيبس — التصنيفات الخمسة زي الأصل
         frame.addView(LinearLayout(ctx).apply {
             setPadding(dp(14f), 0, dp(14f), 0)
-            addView(com.daftari.app.build.blk5.B5Kit.tabs(ctx,
+            addView(com.daftari.app.build.blk5.B5.tabs(ctx,
                 listOf("الكل", "الأحاديث القدسية", "قصص الأنبياء", "الطب النبوي", "إعجاز القرآن"), 0, true))
         })
         // خانة البحث الحقيقية
         val field = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = android.view.Gravity.CENTER_VERTICAL
-            background = com.daftari.app.build.blk5.B5Kit.pill(
-                ctx, com.daftari.app.build.blk5.B5Kit.NAVY_FIELD, com.daftari.app.build.blk5.B5Kit.NAVY_LINE)
+            background = com.daftari.app.build.blk5.B5.pill(
+                ctx, com.daftari.app.build.blk5.B5.NAVY_FIELD, com.daftari.app.build.blk5.B5.NAVY_LINE)
             setPadding(dp(14f), dp(4f), dp(14f), dp(4f))
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply {
                 topMargin = dp(10f); leftMargin = dp(14f); rightMargin = dp(14f)
@@ -1366,8 +1366,8 @@ class LibScreenFragment : Fragment() {
         val books = rows.count { it.kind == 2 }
         val input = EditText(ctx).apply {
             hint = "ابحث في " + U.digits("$books") + " كتب"
-            setHintTextColor(com.daftari.app.build.blk5.B5Kit.CREAM_45)
-            setTextColor(com.daftari.app.build.blk5.B5Kit.CREAM)
+            setHintTextColor(com.daftari.app.build.blk5.B5.CREAM_45)
+            setTextColor(com.daftari.app.build.blk5.B5.CREAM)
             textSize = 14f; setSingleLine(true)
             setBackgroundColor(android.graphics.Color.TRANSPARENT)
             layoutParams = LinearLayout.LayoutParams(0, dp(44f), 1f)
@@ -1375,7 +1375,7 @@ class LibScreenFragment : Fragment() {
         field.addView(input)
         field.addView(TextView(ctx).apply {
             text = "⌕"; textSize = 18f
-            setTextColor(com.daftari.app.build.blk5.B5Kit.CREAM_65)
+            setTextColor(com.daftari.app.build.blk5.B5.CREAM_65)
             gravity = android.view.Gravity.CENTER
         })
         frame.addView(field)
@@ -1395,14 +1395,14 @@ class LibScreenFragment : Fragment() {
             var shown = 0
             for (r in rows) {
                 when (r.kind) {
-                    3 -> if (needle.isEmpty()) list.addView(com.daftari.app.build.blk5.B5Kit.section(ctx, r.text))
+                    3 -> if (needle.isEmpty()) list.addView(com.daftari.app.build.blk5.B5.section(ctx, r.text))
                     2 -> {
                         if (needle.isNotEmpty() && !(r.text.contains(needle) || r.sub.contains(needle))) continue
                         list.addView(hubV5Row(ctx, r)); shown++
                     }
                     1 -> if (needle.isEmpty()) list.addView(TextView(ctx).apply {
                         text = U.latin(r.text); textSize = 12f
-                        setTextColor(com.daftari.app.build.blk5.B5Kit.CREAM_65)
+                        setTextColor(com.daftari.app.build.blk5.B5.CREAM_65)
                         setLineSpacing(0f, 1.5f)
                         setPadding(dp(4f), dp(10f), dp(4f), dp(4f))
                     })
@@ -1410,7 +1410,7 @@ class LibScreenFragment : Fragment() {
             }
             if (needle.isNotEmpty() && shown == 0) list.addView(TextView(ctx).apply {
                 text = "مفيش كتاب بالاسم ده."; textSize = 14f
-                setTextColor(com.daftari.app.build.blk5.B5Kit.CREAM_65)
+                setTextColor(com.daftari.app.build.blk5.B5.CREAM_65)
                 gravity = android.view.Gravity.CENTER
                 setPadding(0, dp(24f), 0, 0)
             })
@@ -1429,7 +1429,7 @@ class LibScreenFragment : Fragment() {
     private fun hubV5Row(ctx: Context, r: LibRow): View {
         val d = resources.displayMetrics.density
         fun dp(v: Float) = (v * d).toInt()
-        val K = com.daftari.app.build.blk5.B5Kit
+        val K = com.daftari.app.build.blk5.B5
         return LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = android.view.Gravity.CENTER_VERTICAL

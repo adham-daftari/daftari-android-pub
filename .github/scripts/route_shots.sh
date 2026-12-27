@@ -617,8 +617,11 @@ if python3 tools/verify/tab_active_color.py "$OUT" --enforce > /tmp/tabcolor.out
   echo "TAB_ACTIVE_GATE=PASS"
 else
   cat /tmp/tabcolor.out | tee -a "$OUT/VERDICT.txt"
+  # ٢٧ ديسمبر ٢٠٢٦ — **البوابة كانت بتوقف الفحص كله.** `exit 1` هنا كان بيقطع الشارد
+  # قبل `TEXT_CONTRAST` و`TAB_OVERLAP`، فالفيردكت كان ٨٤٧ بايت وباقي البوابات ما اشتغلتش
+  # أصلًا (شوف nav43). البوابة بتسجّل فشلها وبتكمّل، والحكم النهائي في آخر الشارد.
   echo "TAB_ACTIVE_GATE=FAIL"
-  exit 1
+  GATE_FAILED=1
 fi
 # ٢٤ ديسمبر ٢٠٢٦ — **قاعدة الأرقام: 1234 بس.** الفحص على **النص اللي الشاشة عرضته**
 # (شجرة الواجهة)، لأن الأرقام الهندية اللي لقتها الجولة جاية من المحتوى مش من الكود.
@@ -756,3 +759,10 @@ fi
 python3 tools/verify/shard_gate.py "$OUT" || exit 1
 [ "$fails" -eq 0 ] || exit 1
 exit 0
+
+# ٢٧ ديسمبر ٢٠٢٦ — الحكم النهائي بعد ما كل البوابات اشتغلت (مش أول واحدة تفشل).
+if [ "${GATE_FAILED:-0}" -ne 0 ]; then
+  echo "GATE_SUMMARY=FAIL — بوابة واحدة على الأقل فشلت، والباقي اتفحص"
+  exit 1
+fi
+echo "GATE_SUMMARY=PASS"

@@ -3,6 +3,8 @@
      كان ذهبي — والذهبي في الورقة لون حد وعلامة بس، مش تعبئة. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="#1F3B6F" />
-    <stroke android:width="1dp" android:color="#2E5A9E" />
+    <!-- ٢٧ ديسمبر ٢٠٢٦ — الحد ذهبي ١px (أصل ٣٦ #B49223 · أصل ٥٥ #C9A328)، والتعبئة
+         أزرق #1F3B6F. كان الحد أزرق 1dp = ٣px — والأصل حد ذهبي ١px حوالين تعبئة زرقاء. -->
+    <stroke android:width="0.5dp" android:color="#C9A328" />
     <corners android:radius="18dp" />
 </shape>

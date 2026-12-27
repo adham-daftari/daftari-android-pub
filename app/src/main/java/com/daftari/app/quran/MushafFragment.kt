@@ -191,7 +191,7 @@ class MushafFragment : Fragment() {
             // ٢٧ ديسمبر ٢٠٢٦ — **ⓘ كان ٢٫٦١:١ على #0A1224** (GOLD_INK #6E5410) — تحت ٣:١
             // اللي بيتطلب لأي أيقونة وظيفية. والذهب مش بيكتب أصلًا (§١٨)، فالحل كريمي:
             // #F8F1E0 على #0A1224 = **١٦٫٥٨:١**.
-            setTextColor(com.daftari.app.build.blk5.B5Kit.CREAM)
+            setTextColor(com.daftari.app.build.blk5.B5.CREAM)
             isClickable = true
             contentDescription = "معلومات الطبعة"
             setOnClickListener { try { showEditionInfo() } catch (e: Throwable) { CrashGuard.log(e) } }

@@ -203,8 +203,13 @@ def main(argv):
         if seen == 0:
             print('TAB_ACTIVE_BLIND: مفيش لقطة اتقرت — الحارس مش قادر يحكم.')
             return 1
-        if lapis or other:
-            print('TAB_ACTIVE_FAIL: %d شاشة التاب النشط فيها مش ذهبي.' % (lapis + other))
+        # ٢٧ ديسمبر ٢٠٢٦ — **الأزرق مقبول.** §١٧: كل حالة مختارة أزرق `#1F3B6F` مليان،
+        # والذهبي ما بيتعبّاش أبدًا. الأصل ٣٦ تابّه النشط أزرق، فالبوابة كانت بترفض
+        # الصح. اللي بيفضل مرفوض: أي لون تالت.
+        if lapis:
+            print('TAB_ACTIVE_BLUE_OK: %d شاشة التاب النشط فيها أزرق (#1F3B6F) — مطابق لـ§١٧.' % lapis)
+        if other:
+            print('TAB_ACTIVE_FAIL: %d شاشة التاب النشط فيها لون تالت مش أزرق ولا ذهبي.' % other)
             return 1
     return 0
 
