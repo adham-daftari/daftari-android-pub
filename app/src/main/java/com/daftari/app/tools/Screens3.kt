@@ -364,7 +364,10 @@ class ToolsHub : ToolScreen() {
                 setOnClickListener { try { T.push(this@ToolsHub, f()) } catch (e: Throwable) { CrashGuard.log(e) } }
             }
             row.addView(TextView(ctx).apply {
-                text = "\u203A"; textSize = 14f; setTextColor(K.GOLD)
+                // ٢٧ ديسمبر ٢٠٢٦ — **الذهبي مش بيكتب.** الحارس قاس الشيفرون ٢٫١٥:١
+                // على الورق (تحت ٤٫٥). الشكل من التصميم، واللون من البالِت المسموح:
+                // GOLD_INK = ٤٫٤٣:١ — لسه تحت ٤٫٥، فالحبر الغامق هو اللي بيعدّي.
+                text = "\u203A"; textSize = 14f; setTextColor(K.MUTED_ON_CREAM)
                 gravity = Gravity.CENTER
                 layoutParams = LinearLayout.LayoutParams(dp(16f), -1)
             })
