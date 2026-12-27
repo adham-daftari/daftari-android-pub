@@ -1,0 +1,67 @@
+TAB_READY_BLUE_PX=779
+VERDICT MushafFragment ok TEXTS=[ⓘ | سُورَةُ الفَاتِحة · مَكِّيَّة · ٧ آيات | الجُزْءُ ١ · الحِزْبُ ١ | الفَاتِحة | ﴿ ١ ﴾ | الرئيسية | المصحف | الأذكار | السبحة | المزيد]
+TAB_READY_BLUE_PX=779
+VERDICT MushafFragment|riwayah=shubah ok TEXTS=[ⓘ | سُورَةُ الفَاتِحة · مَكِّيَّة · ٧ آيات | الجُزْءُ ١ · الحِزْبُ ١ | الفَاتِحة | ﴿ ١ ﴾ | الرئيسية | المصحف | الأذكار | السبحة | المزيد]
+TAB_READY_BLUE_PX=779
+VERDICT MushafFragment|riwayah=warsh ok TEXTS=[ⓘ | سُورَةُ الفَاتِحة · مَكِّيَّة · ٧ آيات | الجُزْءُ ١ · الحِزْبُ ١ | الفَاتِحة | ﴿ ١ ﴾ | الرئيسية | المصحف | الأذكار | السبحة | المزيد]
+TAB_READY_BLUE_PX=779
+VERDICT MushafFragment|riwayah=qalun ok TEXTS=[ⓘ | سُورَةُ الفَاتِحة · مَكِّيَّة · ٧ آيات | الجُزْءُ ١ · الحِزْبُ ١ | الفَاتِحة | ﴿ ١ ﴾ | الرئيسية | المصحف | الأذكار | السبحة | المزيد]
+TAB_READY_BLUE_PX=779
+VERDICT MushafFragment|riwayah=susi ok TEXTS=[ⓘ | سُورَةُ الفَاتِحة · مَكِّيَّة · ٧ آيات | الجُزْءُ ١ · الحِزْبُ ١ | الفَاتِحة | ﴿ ١ ﴾ | الرئيسية | المصحف | الأذكار | السبحة | المزيد]
+TAB_READY_BLUE_PX=779
+VERDICT MushafFragment|riwayah=duri ok TEXTS=[ⓘ | سُورَةُ الفَاتِحة · مَكِّيَّة · ٧ آيات | الجُزْءُ ١ · الحِزْبُ ١ | الفَاتِحة | ﴿ ١ ﴾ | الرئيسية | المصحف | الأذكار | السبحة | المزيد]
+TAB_READY_BLUE_PX=779
+VERDICT MushafFragment|riwayah=bazzi ok TEXTS=[ⓘ | سُورَةُ الفَاتِحة · مَكِّيَّة · ٧ آيات | الجُزْءُ ١ | الفَاتِحة | ﴿ ١ ﴾ | الرئيسية | المصحف | الأذكار | السبحة | المزيد]
+TAB_READY_BLUE_PX=779
+VERDICT MushafFragment|riwayah=qunbul ok TEXTS=[مصحف قنبل — بياناته محتاجة إصلاح، هيتم إضافته بعد المراجعة. | الرئيسية | المصحف | الأذكار | السبحة | المزيد]
+COVERAGE routes=1 ok=1 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=8 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=8 LAYOUT_FILES=0
+READER_MARKS_UNMEASURED — قارئ الكتب ما اتفتحش في الشارد ده (مفيش عدّاد)
+TAB_ACTIVE checked=8 gold=0 lapis=8 other=0 skipped=0
+  TAB_ACTIVE_LAPIS MushafFragment-riwayah=bazzi   gold=4 lapis=2382 of 3195
+  TAB_ACTIVE_LAPIS MushafFragment-riwayah=duri    gold=4 lapis=2382 of 3195
+  TAB_ACTIVE_LAPIS MushafFragment-riwayah=qalun   gold=4 lapis=2382 of 3195
+  TAB_ACTIVE_LAPIS MushafFragment-riwayah=qunbul  gold=4 lapis=2382 of 3195
+  TAB_ACTIVE_LAPIS MushafFragment-riwayah=shubah  gold=4 lapis=2382 of 3195
+  TAB_ACTIVE_LAPIS MushafFragment-riwayah=susi    gold=4 lapis=2382 of 3195
+  TAB_ACTIVE_LAPIS MushafFragment-riwayah=warsh   gold=4 lapis=2382 of 3195
+  TAB_ACTIVE_LAPIS MushafFragment                 gold=4 lapis=2382 of 3195
+TAB_ACTIVE_BLUE_OK: 8 شاشة التاب النشط فيها أزرق (#1F3B6F) — مطابق لـ§١٧.
+HINDI_DIGITS_CORPUS_KEYS=427198 (من corpus/keys.txt)
+HINDI_DIGITS hits=0
+TAB_IDENTITY screens=8 mapped=24 violations=0
+TAB_IDENTITY_GATE=OK
+SPEC_SCREENS hits=0 reachable=538
+SPEC_SCREENS_GATE=PASS
+UI_MARKDOWN_SHOWN hits=0
+UI_MARKDOWN_GATE=PASS
+XML_COMPLETE files=8 incomplete=0
+XML_COMPLETE_RESULT=OK
+TEXT_CONTRAST_TINY=1 — عنصر نصه حرف واحد (حركة/علامة): قياس لوني مش بكسل
+TEXT_CONTRAST_UNMEASURED_TOTAL=1
+  TEXT_CONTRAST_UNMEASURED ﴿ ١ ﴾ bounds=(33, 1869, 1047, 1968) why=مسار قياس مش مغطّى — السبب مش مسجّل
+TEXT_CONTRAST_TINY=1 — عنصر نصه حرف واحد (حركة/علامة): قياس لوني مش بكسل
+TEXT_CONTRAST_UNMEASURED_TOTAL=1
+  TEXT_CONTRAST_UNMEASURED ﴿ ١ ﴾ bounds=(33, 1869, 1047, 1968) why=مسار قياس مش مغطّى — السبب مش مسجّل
+TEXT_CONTRAST_TINY=1 — عنصر نصه حرف واحد (حركة/علامة): قياس لوني مش بكسل
+TEXT_CONTRAST_UNMEASURED_TOTAL=1
+  TEXT_CONTRAST_UNMEASURED ﴿ ١ ﴾ bounds=(33, 1869, 1047, 1968) why=مسار قياس مش مغطّى — السبب مش مسجّل
+TEXT_CONTRAST_TINY=1 — عنصر نصه حرف واحد (حركة/علامة): قياس لوني مش بكسل
+TEXT_CONTRAST_UNMEASURED_TOTAL=1
+  TEXT_CONTRAST_UNMEASURED ﴿ ١ ﴾ bounds=(33, 1869, 1047, 1968) why=مسار قياس مش مغطّى — السبب مش مسجّل
+TEXT_CONTRAST_TINY=1 — عنصر نصه حرف واحد (حركة/علامة): قياس لوني مش بكسل
+TEXT_CONTRAST_UNMEASURED_TOTAL=1
+  TEXT_CONTRAST_UNMEASURED ﴿ ١ ﴾ bounds=(33, 1869, 1047, 1968) why=مسار قياس مش مغطّى — السبب مش مسجّل
+TEXT_CONTRAST_TINY=1 — عنصر نصه حرف واحد (حركة/علامة): قياس لوني مش بكسل
+TEXT_CONTRAST_UNMEASURED_TOTAL=1
+  TEXT_CONTRAST_UNMEASURED ﴿ ١ ﴾ bounds=(33, 1869, 1047, 1968) why=مسار قياس مش مغطّى — السبب مش مسجّل
+TEXT_CONTRAST_TINY=1 — عنصر نصه حرف واحد (حركة/علامة): قياس لوني مش بكسل
+TEXT_CONTRAST_UNMEASURED_TOTAL=1
+  TEXT_CONTRAST_UNMEASURED ﴿ ١ ﴾ bounds=(33, 1869, 1047, 1968) why=مسار قياس مش مغطّى — السبب مش مسجّل
+TEXT_CONTRAST screens=8 measured=8 violations=0
+  TEXT_CONTRAST_SHORT_CONTENT MushafFragment-riwayah=qunbul gap=877px color=#F8F1E0
+TEXT_CONTRAST_NOINK_GATE_PASS count=0 screens=8 sha=1fa8bcfd875437b25f9324ddc65186ec1ec09c63
+TAB_OVERLAP screens=8 measured=8 blind=0 violations=0 flush=0
+TAB_OVERLAP_GATE=OK
+TASHKEEL screens=8 violations=0
