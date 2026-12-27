@@ -405,13 +405,15 @@ class ToolsHub : ToolScreen() {
                     gravity = Gravity.CENTER_VERTICAL
                     setPadding(dp(4f), dp(16f), dp(4f), dp(8f))
                     addView(TextView(ctx).apply {
-                        text = secTitle; textSize = 15f; setTextColor(K.CREAM)
+                        // ٢٧ ديسمبر ٢٠٢٦ — العنوان كان بلون CREAM على أرضية كريمي،
+                        // فطلع **مش باين** وساب فراغ ١١٤px في اللقطة. الحبر الغامق.
+                        text = secTitle; textSize = 15f; setTextColor(K.NAVY)
                         typeface = resources.getFont(R.font.cairo_bold)
                     })
                     addView(View(ctx), LinearLayout.LayoutParams(0, 1, 1f))
                     addView(TextView(ctx).apply {
                         text = com.daftari.app.U.digits(n.toString()) + " " + (if (n == 1) "أداة" else "أدوات")
-                        textSize = 12f; setTextColor(K.CREAM_65)
+                        textSize = 12f; setTextColor(K.MUTED_ON_CREAM)
                     })
                 })
             }
@@ -434,9 +436,6 @@ class ToolsHub : ToolScreen() {
             val g = glyphs[idx % glyphs.size]; idx++
             buf.add(Triple(g, label to sub, f))
         }
-        col.addView(com.daftari.app.ui.design.MoslayUi.card(ctx).apply {
-            addView(Ui.body(ctx, "كل ما هنا يعمل على جهازك ويُحفظ عليه، ويدخل في النسخة الاحتياطية. لا نصوص شرعية من تأليفنا.", 13f))
-        })
         go("ماذا أفعل الآن؟", "الصلاة الحاضرة والتالية والضحى والثلث الأخير") { WhatNowScreen() }
         sec("العبادة")
         go("عدّاد الركعات", "لمس أو قرب اليد، مع اهتزاز") { RakatScreen() }
@@ -493,5 +492,14 @@ class ToolsHub : ToolScreen() {
         go("الإعدادات", "إعدادات التطبيق الكاملة") { com.daftari.app.ui.misc.SettingsScreen() }
         go("ما الجديد", "سجل كل ميزة ونسخة داخل التطبيق") { ChangelogScreen() }
         flush()
+        // ٢٧ ديسمبر ٢٠٢٦ — الملاحظة بقت **تذييل** زي التصميم (تحت آخر قسم)، مش كارت
+        // فوق أول صف. ونصها من التصميم المعتمد.
+        col.addView(TextView(ctx).apply {
+            text = "كل أداة تُحسب محليًا · مفيش إرسال لأي خدمة خارجية"
+            textSize = 11f
+            setTextColor(K.MUTED_ON_CREAM)
+            gravity = Gravity.CENTER
+            setPadding(dp(16f), dp(16f), dp(16f), dp(24f))
+        })
     }
 }
