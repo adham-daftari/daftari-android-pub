@@ -85,6 +85,15 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
     /** إطار الصفحة الدهبي — نفس مواصفة `MushafFragment` (١٫٤dp · 0xFFC9A227 · استدارة ٢dp). */
     private val framePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private var lines: List<List<QpcTok>> = emptyList()
+    /** سورة → (الاسم · مكية/مدنية · عدد الآيات) — من ملف الصفحة. */
+    private val surahMeta = HashMap<Int, Triple<String, String, Int>>()
+    private val lineSurah = HashMap<Int, Int>()
+    /** حبر الصفحة على الكريمي (الورقة §16: كحلي #0D172C). */
+    private val inkColor = 0xFF0D172C.toInt()
+    /** قلم نصوص الواجهة (شريط السورة والعدّاد) — خط التطبيق، مش خط المصحف. */
+    private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
+    }
     private val words = ArrayList<QpcWord>()
     private var size = 0f
     /** سقف فراغ الكلمة كنسبة من مقاس الحرف — مقيس من المطبوع، مش مختار. */
@@ -99,6 +108,15 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
         try {
             val o = JSONObject(ctx.assets.open("qpc/p" + page + ".json").bufferedReader().use { it.readText() })
+            // ٢٧ ديسمبر ٢٠٢٦ — بيانات شريط السورة (الاسم · مكية/مدنية · عدد الآيات) من نفس
+            // الملف، مش أرقام مكتوبة في الكود.
+            o.optJSONObject("surahs")?.let { m ->
+                for (k in m.keys()) {
+                    val a = m.optJSONArray(k) ?: continue
+                    surahMeta[k.toIntOrNull() ?: continue] =
+                        Triple(a.optString(0), a.optString(1), a.optInt(2))
+                }
+            }
             val arr = o.optJSONArray("lines") ?: org.json.JSONArray()
             val out = ArrayList<List<QpcTok>>(arr.length())
             for (k in 0 until arr.length()) {
@@ -111,6 +129,7 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                     if (tok.c.isNotEmpty()) l.add(tok)
                 }
                 out.add(l)
+                arr.optJSONObject(k)?.optInt("surah", 0)?.let { sid -> if (sid > 0) lineSurah[k] = sid }
             }
             lines = out
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
@@ -162,12 +181,17 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         // لون `0xFFC9A227`، استدارة ٢dp، ومسافة ٣dp من الحد (زي `border` margin).
         // بيترسم قبل المحتوى وقبل أي `return` عشان الصفحة تبقى مؤطّرة حتى لو مفيش سطور.
         try {
+            // ٢٧ ديسمبر ٢٠٢٦ — **إطار مزدوج** (أصل ٣٠): إطار خارجي ذهبي، وبعده إطار داخلي
+            // أرفع بمسافة صغيرة. كان إطار واحد.
             val d = resources.displayMetrics.density
             val inset = 3f * d
             framePaint.strokeWidth = (1.4f * d).coerceAtLeast(1f)
             framePaint.color = 0xFFC9A227.toInt()
             val r = 2f * d
             canvas.drawRoundRect(inset, inset, width - inset, height - inset, r, r, framePaint)
+            val inset2 = inset + 4f * d
+            framePaint.strokeWidth = (0.8f * d).coerceAtLeast(1f)
+            canvas.drawRoundRect(inset2, inset2, width - inset2, height - inset2, r, r, framePaint)
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
         if (lines.isEmpty()) return
         val inner = (width - 2 * pad).toFloat()
@@ -176,7 +200,9 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         if (n == 0) return
         // المقاس = الأصغر بين «أعرض سطر يدخل في العرض» و«عدد السطور يدخل في الارتفاع».
         val byWidth = fitSize(inner)
-        val availH = (height - 2 * pad).toFloat()
+        // ٢٧ ديسمبر ٢٠٢٦ — شريط سفلي للصفحة: «٥٦٢ من ٦٠٤» + شريط تقدم (أصل ٣٠).
+        val bottomBand = 46f * resources.displayMetrics.density
+        val availH = (height - 2 * pad - bottomBand).toFloat()
         val byHeight = if (availH > 0f) availH / (n * lineHeightPerEm()) else byWidth
         size = if (byHeight in 1f..byWidth) byHeight else byWidth
         paint.textSize = size
@@ -205,6 +231,9 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
             val startX = if (isCentered) (width - lineW) / 2f else (width - pad) - lineW
             if (isCentered) centered++
             val baseline = topPad + i * lineH - paint.fontMetrics.ascent
+            // ٢٧ ديسمبر ٢٠٢٦ — **البسملة ذهبية** (أصل ٣٠). غير كده حبر الصفحة.
+            val isBasmala = ws.all { it.t == "basmala" }
+            paint.color = if (isBasmala) 0xFFC9A227.toInt() else inkColor
             val y0 = topPad + i * lineH
             val y1 = y0 + lineH
             var right = startX + lineW
@@ -233,6 +262,43 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                 " lines=" + n + " line_h=" + Math.round(lineH) + " last_y1=" + Math.round(topPad + n * lineH) +
                 " fits=" + ((topPad + n * lineH) <= (height - pad)) + " draw=" + draws)
         }
+        // ٢٧ ديسمبر ٢٠٢٦ — **شريط السورة بسطرين** فوق أول سطر: الاسم + «مكية · ٣٠ آية».
+        try {
+            val d = resources.displayMetrics.density
+            val firstHeader = lines.indexOfFirst { ws -> ws.any { it.t == "surah_name" } }
+            if (firstHeader >= 0) {
+                val sid = lineSurah[firstHeader] ?: 0
+                val meta = surahMeta[sid]
+                if (meta != null) {
+                    barPaint.textAlign = Paint.Align.CENTER
+                    barPaint.color = 0xFF0D172C.toInt()
+                    barPaint.textSize = size * 0.55f
+                    val cy = topPad + firstHeader * lineH + lineH / 2f
+                    val name = "سُورَةُ " + meta.first
+                    canvas.drawText(name, width / 2f, cy + barPaint.textSize * 0.15f, barPaint)
+                    barPaint.textSize = size * 0.32f
+                    val place = if (meta.second == "makkah") "مكية" else "مدنية"
+                    canvas.drawText(place + " · " + meta.third + " آية", width / 2f,
+                        cy + barPaint.textSize * 1.5f, barPaint)
+                }
+            }
+            // شريط الصفحة: العدد + شريط التقدم
+            val bandTop = height - bottomBand
+            barPaint.textAlign = Paint.Align.CENTER
+            barPaint.color = inkColor
+            barPaint.textSize = 13f * d
+            canvas.drawText(U.digits(page.toString()) + " من " + U.digits("604"),
+                width / 2f, bandTop + 18f * d, barPaint)
+            val trackY = bandTop + 30f * d
+            val trackL = pad.toFloat(); val trackR = width - pad.toFloat()
+            barPaint.color = 0x33C9A227
+            canvas.drawRoundRect(trackL, trackY, trackR, trackY + 3f * d, 2f * d, 2f * d, barPaint)
+            barPaint.color = 0xFFC9A227.toInt()
+            val frac = page.toFloat() / 604f
+            canvas.drawRoundRect(trackL, trackY, trackL + (trackR - trackL) * frac, trackY + 3f * d,
+                2f * d, 2f * d, barPaint)
+        } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+
         if (!logged) {
             logged = true
             android.util.Log.e("QPC_PAGE", "page=" + page + " lines=" + n + " size=" + String.format("%.2f", size) +
