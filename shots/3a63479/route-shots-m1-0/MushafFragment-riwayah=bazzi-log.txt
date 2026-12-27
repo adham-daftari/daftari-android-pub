@@ -1,0 +1,7 @@
+12-27 12:35:40.855  2414  2414 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+12-27 12:35:54.655  2531  2531 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=shubah
+12-27 12:36:09.426  2617  2617 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=warsh
+12-27 12:36:24.609  2728  2728 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=qalun
+12-27 12:36:39.266  2814  2814 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=susi
+12-27 12:36:54.177  2900  2900 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=duri
+12-27 12:37:08.726  2988  2988 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=bazzi
