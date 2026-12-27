@@ -175,12 +175,17 @@ class MushafFragment : Fragment() {
             // ٢٧ ديسمبر ٢٠٢٦ — **الفلاج بيوصل كنص، مش بوليان.** سكربت اللقطات بيبني
             // الـextras بـ`--es` (نص)، فقراءة `getBooleanExtra` كانت بترجع false
             // والجولة mq5 طلعت بلا تلوين مع إن الفلاج اتبعت. بنقبل الصيغتين.
+            // ٢٧ ديسمبر ٢٠٢٦ — **الفلاج بييجي «2» من السكربت، والشرط القديم كان بيقبل «true» بس.**
+            // القياس على رن `52158862196` (لقطة `tjb1`): اللوج فيه `DAFTARI_MUSHAF_PATH` بس
+            // و**مفيش `DAFTARI_MUSHAF_TAJWEED` خالص** — يعني `applyShotTajweed` رجعت من أول
+            // سطر، فالوضع فضل «عادي» والمسار اللي اشتغل هو مسار الأسطر (`MushafLineView`)
+            // اللي بيرسم بالـCanvas وبلا أي تلوين. ده كان سبب «صفر ألوان» على صفحة ٥٦٢ كمان.
+            val raw = a.intent.getStringExtra("tajweed_shot")
             val on = a.intent.getBooleanExtra("tajweed_shot", false) ||
-                a.intent.getStringExtra("tajweed_shot") == "true"
+                (raw != null && raw.isNotBlank() && raw != "false")
             if (!on) return
             // ٢٧ ديسمبر ٢٠٢٦ — الوضع من الفلاج: «1» ملون · «2» ألوان التجويد (بمفتاحها).
-            val want = a.intent.getStringExtra("tajweed_shot")
-            prefs.tajweedMode = if (want == "2") 2 else 1
+            prefs.tajweedMode = if (raw == "2") 2 else 1
             // صفحة محددة للقطة — عشان نقيس صفحة معروفة (الملك ٥٦٢) مش اللي فتحتها الشاشة.
             val pg = a.intent.getStringExtra("shot_page")?.toIntOrNull()
                 ?: a.intent.getIntExtra("shot_page", 0).takeIf { it > 0 }
