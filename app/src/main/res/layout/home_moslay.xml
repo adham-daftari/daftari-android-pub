@@ -94,6 +94,18 @@
 
                 <!-- ٢٧ ديسمبر ٢٠٢٦ — **«القاهرة» في الكورنر بأيقونة شمس** (الموك أب المعتمد):
                      اسم المدينة على اليمين صغير، والشمس جنبه. كان «الأحد · القاهرة» في النص. -->
+                <!-- ٢٧ ديسمبر ٢٠٢٦ — **الترتيب في RTL.** الشاشة RTL، فأول طفل بيقع يمين.
+                     الموك أب: «القاهرة» يمين (start) والشمس شمال (end). فالنص الأول والشمس بعده. -->
+                <TextView
+                    android:id="@+id/mh_sub"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="start|center_vertical"
+                    android:paddingStart="6dp"
+                    android:textColor="@color/home_a_efe3c4"
+                    android:textSize="12sp" />
+
                 <ImageView
                     android:id="@+id/mh_sun"
                     android:layout_width="20dp"
@@ -102,16 +114,6 @@
                     android:padding="2dp"
                     android:src="@drawable/mh_glyph_sun"
                     android:tint="@color/home_a_c9a227_tint" />
-
-                <TextView
-                    android:id="@+id/mh_sub"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:gravity="end|center_vertical"
-                    android:paddingEnd="6dp"
-                    android:textColor="@color/home_a_efe3c4"
-                    android:textSize="12sp" />
 
                 <!-- ٢٧ ديسمبر ٢٠٢٦ — **أسهم التنقل مخفية** (قرار الوالد: الموك أب مفيهاش). -->
                 <ImageView

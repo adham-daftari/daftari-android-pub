@@ -238,12 +238,9 @@ class DoorDialView @JvmOverloads constructor(
         labelPaint.textSize = width.toFloat() * 0.022f
         val maxHalf = if (nodes.isEmpty()) 0f else
             nodes.maxOf { labelPaint.measureText(it.label) } / 2f
-        // أقصى مسافة تقدر الكلمة العريضة تتحركها لبرّه وتفضل جوّه الـView
-        val gapMax = ((width.toFloat() / 2f) - dialR - maxHalf - dp(2f))
-            .coerceAtLeast(nodeR + dp(2f))
         for (i in nodes.indices) {
             val q = placed[i]
-            drawLabel(canvas, q[0], q[1], nodeR, q[2], nodes[i].label, i, q[3], q[4], maxHalf, gapMax)
+            drawLabel(canvas, q[0], q[1], nodeR, q[2], nodes[i].label, i, q[3], q[4], maxHalf)
         }
     }
 
@@ -369,7 +366,7 @@ class DoorDialView @JvmOverloads constructor(
         g.draw(c)
     }
 
-    private fun drawLabel(c: Canvas, x: Float, y: Float, r: Float, focus: Float, label: String, index: Int, sinA: Float, cosA: Float, maxHalf: Float, gapMax: Float) {
+    private fun drawLabel(c: Canvas, x: Float, y: Float, r: Float, focus: Float, label: String, index: Int, sinA: Float, cosA: Float, maxHalf: Float) {
         val rr = r * (1f + 0.28f * focus)
 
         // ٢٧ ديسمبر ٢٠٢٦ — **مقاس الاسم من عرض الشاشة، مش من رقم ثابت.**
@@ -378,18 +375,26 @@ class DoorDialView @JvmOverloads constructor(
         // دايرة مستحيل ما يتركبوش — وده اللي طلّع «الحديث/الإعدادات/الفقه» فوق بعض في nav21.
         labelPaint.textSize = width.toFloat() * 0.022f * (1f + 0.10f * focus)
         labelPaint.textAlign = Paint.Align.CENTER
-        // **محاذاة شعاعية:** منتصف الاسم على استقامة نصف قطر الباب، **جوّه** الحلقة
-        // (ناحية المركز) — مش فوق دواير الأبواب ولا تحت حدّ الـView.
-        // ٢٧ ديسمبر ٢٠٢٦ — **الاسم ما يخرجش على حدّ الشاشة** (nav26: «التاريخ» و«الفتاوى»
-        // اتقصّوا على الحافتين). `gapMax` محسوبة في `onDraw` من dialR ونصف عرض الـView.
-        val gap = minOf(rr + maxHalf + dp(2f), gapMax)
+        // **محاذاة شعاعية:** منتصف الاسم على استقامة نصف قطر الباب، **برّه** دواير الأبواب.
+        // ٢٧ ديسمبر ٢٠٢٦ — **المسافة الشعاعية ثابتة، والقصّ بيتعالج بزحزحة أفقية.**
+        // كنت بقلّل `gap` عشان الكلمة تفضل جوّه، والنتيجة إن الاسمين اللي على القمة
+        // («القرآن» و«الأصول») لزقوا في دواير الأبواب — لأن `gapMax` بتاعت العرض بترجّع
+        // الاسم على الأيقونة. الصح: المسافة الشعاعية تفضل `rr + maxHalf + 2dp`، والنص
+        // نفسه يتزحزح أفقيًا جوّه حدود الـView بدل ما نصف القطر يقل.
+        val gap = rr + maxHalf + dp(2f)
         // ٢٧ ديسمبر ٢٠٢٦ — **الأسماء برّه الحلقة، شعاعيًا للخارج** زي الموك أب المعتمد
         // (كانت جوّاها ناحية المركز). السبب اللي خلّى الأسماء تتركب قبل كده كان مقاس الخط،
         // وده اتصلّح (٢٫٢٪ من العرض)، فبرّه بقى ممكن. عرض الـView كامل، فنصف قطر الاسم
         // = dialR + rr + maxHalf + 2dp ≈ ١٩٦dp من ٢٠٥dp المتاحة.
-        val lx = x + cosA * gap
-        val ly = y + sinA * gap
+        val lxRaw = x + cosA * gap
+        val lyRaw = y + sinA * gap
         val fm = labelPaint.fontMetrics
+        // **مفيش اسم مقطوع:** النص بيتزحزح جوّه حدود الـView بدل ما نصف القطر يقل
+        val halfTxt = labelPaint.measureText(label) / 2f + dp(3f)
+        val lx = lxRaw.coerceIn(halfTxt, (width.toFloat() - halfTxt).coerceAtLeast(halfTxt))
+        val ly = lyRaw.coerceIn(dp(4f) + (fm.descent - fm.ascent) / 2f,
+            (height.toFloat() - dp(4f) - (fm.descent - fm.ascent) / 2f)
+                .coerceAtLeast(dp(4f) + (fm.descent - fm.ascent) / 2f))
         val baseline = ly - (fm.ascent + fm.descent) / 2f
         val tw = labelPaint.measureText(label)
         val padX = dp(4f); val pillH = labelPaint.textSize + dp(6f)
