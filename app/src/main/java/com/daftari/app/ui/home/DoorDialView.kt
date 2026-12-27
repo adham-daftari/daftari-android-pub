@@ -478,9 +478,11 @@ class DoorDialView @JvmOverloads constructor(
                 lx + tw / 2f + padX, baseline + fm.descent + dp(3f))
             // ٢٧ ديسمبر ٢٠٢٦ — **البيل النشط كحلي #19253E بحد ذهبي رفيع والنص كريمي**
             // (الورقة §15/§16). كان ذهب مليان بنص كحلي.
-            pill.color = 0xFF19253E.toInt()
+            // ٢٧ ديسمبر ٢٠٢٦ — الورقة §17: **كل حالة مختارة = أزرق #1F3B6F مليان.**
+            // الذهبي ما بيتعبّاش أبدًا (حد رفيع · أيقونة · نص عنوان بس).
+            pill.color = 0xFF1F3B6F.toInt()
             c.drawRoundRect(pr, pillH / 2f, pillH / 2f, pill)
-            pillStroke.color = com.daftari.app.ui.design.Tokens.GOLD
+            pillStroke.color = 0xFF2E5A9E.toInt()
             c.drawRoundRect(pr, pillH / 2f, pillH / 2f, pillStroke)
             labelPaint.color = 0xFFF8F1E0.toInt()
         } else {
