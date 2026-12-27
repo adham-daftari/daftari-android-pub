@@ -8,6 +8,7 @@ import android.graphics.Typeface
 import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.Fragment
+import com.daftari.app.U
 import org.json.JSONObject
 import kotlin.random.Random
 
