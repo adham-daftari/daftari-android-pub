@@ -403,11 +403,20 @@ class TadabburFragment : Fragment() {
             ?.sorted() ?: emptyList()
     } catch (e: Throwable) { CrashGuard.log(e); emptyList() }
 
-    /** يقرا صفحة التدبر من الحزمة. null = مش موجودة (مش صفر، ومش بديل مخترع). */
+    /**
+     * يقرا صفحة التدبر. null = مش موجودة (مش صفر، ومش بديل مخترع).
+     *
+     * ٢٧ ديسمبر ٢٠٢٦ — **الأولوية لملف الكتاب الكامل** (`tadabbur_book.csv`، ٦٠٤ صفحة)
+     * قبل ملفات `tadabbur/pNNN.json` (كانت صفحتين بس: ١ و١١). الاتنين بنفس شكل الكائن،
+     * فكل الرسم اللي تحت ما اتغيّرش. لو الصفحة مش في الاتنين، الشاشة بتقول إنها مش
+     * موجودة — ومش بتخترع محتوى.
+     */
     private fun load(): JSONObject? = try {
-        val name = "tadabbur/p" + String.format(java.util.Locale.ROOT, "%03d", page) + ".json"
-        val txt = requireContext().assets.open(name).bufferedReader().use { it.readText() }
-        JSONObject(txt)
+        TadabburBook.pageJson(requireContext(), page) ?: run {
+            val name = "tadabbur/p" + String.format(java.util.Locale.ROOT, "%03d", page) + ".json"
+            val txt = requireContext().assets.open(name).bufferedReader().use { it.readText() }
+            JSONObject(txt)
+        }
     } catch (e: Throwable) { CrashGuard.log(e); null }
 
     /** نص الآية من quran.db — الشكل الكامل، ومش من نص الكتاب. */
