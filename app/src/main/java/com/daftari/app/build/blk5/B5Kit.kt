@@ -21,7 +21,7 @@ import android.widget.Toast
 /**
  * عدة البناء لشاشات ٢٦–٤٠ (حزمة blk5).
  *
- * الألوان الأربعة مقيسة من التصميم: كحلي #0A1224 · كريمي #FAF7F1 · ذهبي #C9A227 · زمردي #0F3D2E.
+ * الألوان الأربعة مقيسة من التصميم: كحلي #0A1224 · كريمي #F8F1E0 · ذهبي #C9A227 · زمردي #0F3D2E.
  * (كان مكتوب «أزرق #1E3A6E» — الأزرق خرج من اللوحة ٢٥ ديسمبر، ومصدره `design/diya_tokens.json`.)
  * الباقي مش ألوان جديدة — تدرّجات شفافية من الأربعة دول (نفس اللون بألفا أو مخلوط بالكريمي/الكحلي).
  *
@@ -33,8 +33,7 @@ object B5 {
 
     // ===== اللوحة =====
     val NAVY = com.daftari.app.ui.design.DesignTokens.BG          // خلفية الشاشة
-    // ٢٨ ديسمبر ٢٠٢٦ — لوحة ٧٤ المعتمدة: كارت #FAF7F1 ونص ثانوي #74777B.
-    val CARD74 = com.daftari.app.ui.design.DesignTokens.CARD74
+    // ٢٨ ديسمبر ٢٠٢٦ — لوحة ٧٤ المعتمدة: كارت #F8F1E0 ونص ثانوي #74777B.
     val SUB74 = com.daftari.app.ui.design.DesignTokens.SUB74
     val CREAM = com.daftari.app.ui.design.DesignTokens.CREAM         // الكروت
     val GOLD = com.daftari.app.ui.design.DesignTokens.GOLD          // الذهبي
@@ -52,10 +51,10 @@ object B5 {
     /** شريط سفلي أغمق من الخلفية */
     const val NAVY_BAR = 0xFF0B1322.toInt()
     /** نص ثانوي على الكحلي: كريمي بشفافية ٦٥٪ */
-    const val CREAM_65 = 0xA6FAF7F1.toInt()
+    const val CREAM_65 = 0xA6F8F1E0.toInt()
     /** نص ثانوي على الكحلي: كريمي بشفافية ٤٥٪ */
     /** ٤٥٪ كريمي = **٤٫٠٥:١** على `NAVY_FIELD` — تحت ٤٫٥، ممنوع للنص. للنص استخدم [CREAM_65] (٦٫٩٧:١). */
-    const val CREAM_45 = 0x73FAF7F1.toInt()
+    const val CREAM_45 = 0x73F8F1E0.toInt()
     /** نص ثانوي على الكريمي: كحلي بشفافية ٥٨٪ */
     // ٢٨ ديسمبر ٢٠٢٦ — كان كحلي بشفافية ٥٨٪ (بيرسم #6F727A = ٤٫٢٦:١ على الكريمي القديم).
     // بقى الدور المسجّل في المصدر الواحد: أفتح قيمة بتعدّي ٤٫٥:١ على كريمي لوحة ٧٤.

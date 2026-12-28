@@ -5,7 +5,7 @@ import com.daftari.app.R
 
 /**
  * رموز التصميم المعتمد الجديد (الشاشات 22+): القيم الأربعة مقيسة من صور التصميم نفسها
- * (كحلي 0A1224 · كريمي FAF7F1 · ذهبي C9A227 · زمردي 0F3D2E) وباقي المتغيّرات من CSS التصميم.
+ * (كحلي 0A1224 · كريمي F8F1E0 · ذهبي C9A227 · زمردي 0F3D2E) وباقي المتغيّرات من CSS التصميم.
  * ٢٥ ديسمبر ٢٠٢٦ — الأزرق 1E3A6E اتشال: مش موجود في `design/diya_tokens.json` ولا في `tokens.json`.
  *
  * **مش بديل لـ[Tokens]**: [Tokens] بتقرا `assets/design/tokens.json` وبتخدم الشاشات القديمة
@@ -18,12 +18,10 @@ import com.daftari.app.R
  */
 object DesignTokens {
     @ColorInt val BG = 0xFF0D172C.toInt()
-    // ٢٨ ديسمبر ٢٠٢٦ — لوحة ٧٤ المعتمدة (كارت · نص ثانوي · أيقونة تاب خاملة).
-    @ColorInt val CARD74 = 0xFFFAF7F1.toInt()
     @ColorInt val SUB74 = 0xFF74777B.toInt()
     /**
      * ٢٨ ديسمبر ٢٠٢٦ — **نص ثانوي على الكريمي، والمقروئية هي الحكم.**
-     * `#74777B` (لوحة ٧٤) على `#FAF7F1` = **٤٫٢١:١** — تحت AA (٤٫٥). و`#707276` =
+     * `#74777B` (لوحة ٧٤) على `#F8F1E0` = **٤٫٢١:١** — تحت AA (٤٫٥). و`#707276` =
      * **٤٫٥١:١**، وΔE76 = ١٫٩٥ عن لون اللوحة (يعني مش باين للعين). ده الدور المسجّل
      * لأي نص ثانوي على كريمي؛ `SUB74` فضل قيمة اللوحة الخام للمرجع والقياس.
      */
@@ -31,10 +29,14 @@ object DesignTokens {
     /** ٢٨ ديسمبر ٢٠٢٦ — **ورق المصحف: لون مقصود، مش بقايا.** دافي وثابت في الوضع
      *  الليلي كمان (`OnPaper` بيسمّيه «ورق ثابت»). كان `AstrolabePrayerPanel.PAPER`
      *  بلا تسجيل، فأي حد يشوفه ما يعرفش ده قرار ولا لون قديم. */
+    /** ٢٨ ديسمبر ٢٠٢٦ — **آخر درجة في تدرّج الكارت**، مقيسة من المرجع المعتمد:
+     *  الكارت بيبدأ `#F8F1E0` وينزل لـ`(205,199,187)` = `#CDC7BB` عند حرفه السفلي.
+     *  ده «العمق» اللي المستخدم طلبه («العمق عمق عمق») — مش ظل، تدرّج جوّه الكارت. */
+    @ColorInt val CARD_SHADE = 0xFFCDC7BB.toInt()
     @ColorInt val PAGE_MUSHAF = 0xFFF0E8D4.toInt()
     @ColorInt val TAB_IDLE = 0xFFA9B0C4.toInt()
-    @ColorInt val CARD = 0xFFFAF7F1.toInt()
-    @ColorInt val CREAM = 0xFFFAF7F1.toInt()
+    @ColorInt val CARD = 0xFFF8F1E0.toInt()
+    @ColorInt val CREAM = 0xFFF8F1E0.toInt()
     @ColorInt val CREAM2 = 0xFFEFE3C9.toInt()
     @ColorInt val GOLD = 0xFFC9A328.toInt()
     @ColorInt val GOLD2 = 0xFFC9A328.toInt()

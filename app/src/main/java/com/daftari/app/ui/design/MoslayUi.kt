@@ -29,7 +29,7 @@ object MoslayUi {
     // ٢١ ديسمبر ٢٠٢٦ — لوحة الأدوات كانت بتترسم بألوان اللوحة القديمة (أزرق #029CCD
     // على خلفية #F3FAFC). الشكل والترتيب زي ما هما؛ الألوان بس بقت رموز اللوحة الجديدة
     // (كريمي/كحلي/ذهبي) عشان ما تفضلش أي شاشة على اللوحة القديمة.
-    private val C_BG = 0xFFFAF7F1.toInt()    // cream
+    private val C_BG = 0xFFF8F1E0.toInt()    // cream
     private val C_TITLE = 0xFF0A1224.toInt() // navy
     private val C_SUB = 0xFF1F3B6F.toInt()   // muted
     private val C_ACCENT = 0xFFC9A227.toInt()// gold
@@ -216,7 +216,7 @@ object MoslayUi {
                 text = try { com.daftari.app.blk2.B2.dateLine(ctx) } catch (e: Throwable) { "" }
                 textSize = 10.5f
                 gravity = Gravity.CENTER
-                setTextColor(0xCCFAF7F1.toInt())
+                setTextColor(0xCCF8F1E0.toInt())
                 setPadding(0, dp(ctx, 2), 0, 0)
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -233,7 +233,7 @@ object MoslayUi {
                     bottomMargin = dp(ctx, 11)
                 }
                 addView(TextView(ctx).apply {
-                    text = section; textSize = 12.5f; setTextColor(0xFFFAF7F1.toInt())
+                    text = section; textSize = 12.5f; setTextColor(0xFFF8F1E0.toInt())
                     typeface = ctx.resources.getFont(R.font.cairo_bold)
                 })
             })
@@ -270,17 +270,27 @@ object MoslayUi {
         screenWithScroll(ctx, title, subtitle, section) { col, _ -> build(col) }
 
     /**
-     * ٢٨ ديسمبر ٢٠٢٦ — **كارت لوحة ٧٤: كريمي `#FAF7F1` مسطّح، بلا ظل.**
+     * ٢٨ ديسمبر ٢٠٢٦ — **كارت لوحة ٧٤: كريمي `#F8F1E0` مسطّح، بلا ظل.**
      * `card()` القديم بيستخدم `bg_word_card` + elevation ٩dp (ظل تقيل). المرجع
      * المعتمد بيقول كروت مسطّحة على كحلي، فالفرق في النوع مش في الرقم.
      */
+    /**
+     * ٢٨ ديسمبر ٢٠٢٦ — **خلفية الكارت: كريمي `#F8F1E0` بتدرّج بيغمق في آخره.**
+     * المقيس على المرجع: التدرّج في آخر ~٢٠٪ من ارتفاع الكارت، من `(248,241,224)`
+     * لـ`(205,199,187)`. ده اللي بيدّي إحساس إن الكارت مرفوع — مش ظل خارجي.
+     */
+    fun cardBg(ctx: Context, radiusDp: Int): GradientDrawable = GradientDrawable(
+        GradientDrawable.Orientation.TOP_BOTTOM,
+        intArrayOf(DesignTokens.CREAM, DesignTokens.CREAM, DesignTokens.CARD_SHADE)
+    ).apply {
+        setPositions(floatArrayOf(0f, 0.8f, 1f))
+        cornerRadius = dp(ctx, radiusDp).toFloat()
+    }
+
     fun cardFlat(ctx: Context, padDp: Int = 14): LinearLayout = LinearLayout(ctx).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(dp(ctx, padDp), dp(ctx, padDp), dp(ctx, padDp), dp(ctx, padDp))
-        background = GradientDrawable().apply {
-            cornerRadius = dp(ctx, 12).toFloat()
-            setColor(com.daftari.app.ui.design.DesignTokens.CARD74)
-        }
+        background = cardBg(ctx, 12)
         layoutParams = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { setMargins(dp(ctx, 12), dp(ctx, 6), dp(ctx, 12), dp(ctx, 6)) }

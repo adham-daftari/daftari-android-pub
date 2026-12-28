@@ -30,11 +30,11 @@ PAIRS = {
     # ٢٨ ديسمبر ٢٠٢٦ — **أدوار لوحة ٧٤ اتقفلت على المصدر.** الكارت والنص الثانوي
     # وأيقونة التاب الخاملة كانوا معرّفين في `DesignTokens.kt` وبس، يعني مصدر تاني
     # للون برّه `design_tokens.xml`. دلوقتي أي انحراف بينهم = أحمر.
-    'c_card74': ('CARD74', None),
     'c_sub74': ('SUB74', None),
     'c_tab_idle': ('TAB_IDLE', None),
     'c_sub_on_cream': ('SUB_ON_CREAM', None),
     'c_page_mushaf': ('PAGE_MUSHAF', None),
+    'c_card_shade': ('CARD_SHADE', None),
 }
 
 

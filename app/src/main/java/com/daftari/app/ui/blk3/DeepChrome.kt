@@ -47,7 +47,7 @@ object Deep {
     const val INK = 0xFF17242E.toInt()
     /** نص ثانوي على الكريمي */
     const val MUTED = 0xFF6E5F3A.toInt()
-    /** نص ثانوي على CARD (#FAF7F1) بس — 5.12:1. على CARD_IN استخدم [MUTED]. */
+    /** نص ثانوي على CARD (#F8F1E0) بس — 5.12:1. على CARD_IN استخدم [MUTED]. */
     const val MUTED_SOFT = 0xFF6E5F3A.toInt()
     /** نص فاتح على الكحلي (العنوان الفرعي) */
     const val ON_DARK = 0xFFE8E1D4.toInt()
@@ -62,7 +62,7 @@ object Deep {
     /** صف متعلّم (خلفية) */
     const val ROW_ON = 0xFFEFEADB.toInt()
     /** مسار شريط التقدّم */
-    const val TRACK_BAR = 0xFFFAF7F1.toInt()
+    const val TRACK_BAR = 0xFFF8F1E0.toInt()
     /** خلفية البلاطة جوه الكارت (شبكة الأدوات) */
     const val TILE = 0xFFF1EBDB.toInt()
 

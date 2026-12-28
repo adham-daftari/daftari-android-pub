@@ -7,7 +7,7 @@ package com.daftari.app.ui.design
  */
 object AppColors {
     // ٢٤ ديسمبر ٢٠٢٦ — **مفتاح التجويد المعتمد: ١٧ قاعدة ← ٩ ألوان.**
-    // تسعة من أربعتاشر لونًا كانوا فاشلين على كريمي اللوحة (#FAF7F1): AAAAAA 2.06 ·
+    // تسعة من أربعتاشر لونًا كانوا فاشلين على كريمي اللوحة (#F8F1E0): AAAAAA 2.06 ·
     // 26BFFD 1.87 · 58B800 2.25 · FF7E1E 2.26 · A1A1A1 2.29 … والذنب ذنب المفتاح مش
     // النص. التسعة دول كلهم ≥ 4.88 على نفس الكريمي، والتفريق بين قواعد العائلة الواحدة
     // بالرقم (٢ · ٢-٤-٦ · ٤-٦ · ٦) مش بدرجة لون — قرار صاحب التطبيق: «أربع درجات أزرق
@@ -132,7 +132,7 @@ object AppColors {
     const val c_f6fafd = 0xFFF6FAFD.toInt()
     const val c_f7f2f7 = 0xFFF7F2F7.toInt()
     const val c_faf4ec = 0xFFFAF4EC.toInt()
-    const val c_faf7f1 = 0xFFFAF7F1.toInt()
+    const val c_F8F1E0 = 0xFFF8F1E0.toInt()
     const val c_fbf6e9 = 0xFFFBF6E9.toInt()
     const val c_fbf7ef = 0xFFFBF7EF.toInt()
     const val c_ff7e1e = 0xFFFF7E1E.toInt()

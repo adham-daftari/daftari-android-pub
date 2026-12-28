@@ -2,7 +2,7 @@
 <resources>
     <!-- Opt-in only. The default theme and every existing resource keep their values. -->
     <color name="scoped_navy">#0A1224</color>
-    <color name="scoped_cream">#FAF7F1</color>
+    <color name="scoped_cream">#F8F1E0</color>
     <color name="scoped_gold">#C9A227</color>
     <color name="scoped_emerald">#0F3D2E</color>
     <color name="scoped_ink_on_window">@color/scoped_cream</color>

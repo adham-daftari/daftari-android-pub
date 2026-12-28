@@ -509,8 +509,11 @@ class MainActivity : AppCompatActivity() {
             if (tabViews.isEmpty()) return
             val old = false // تاب الأذكار بقى بنفس شكل بقية التابات: لا شريط أبيض استثنائي
             val bar = findViewById<LinearLayout>(R.id.mh_tabbar)
-            // ٢٨ ديسمبر ٢٠٢٦ — **شريط التابات كريمي مش كحلي** (لوحة ٧٤ المعتمدة).
-            bar.setBackgroundColor(if (old) android.graphics.Color.WHITE else com.daftari.app.ui.design.DesignTokens.CARD74)
+            // ٢٨ ديسمبر ٢٠٢٦ — **الشريط كحلي، والتاب النشط كحلي أفتح بحدّ ذهبي.**
+            // القياس على المرجعين المعتمدين (`22-adhkar` و`tools-bed96ee2`): الشريط
+            // `(11,19,37)`/`(10,15,30)`، والخلية النشطة `#1F3B6F` من x ٤٦٥ لـ٦١٤
+            // بحدّ ذهبي ~٢px. كان اتغيّر لكريمي بغلطة مني — اترجع.
+            bar.setBackgroundColor(if (old) android.graphics.Color.WHITE else 0xFF0B1322.toInt())
             tabViews.forEachIndexed { i, col ->
                 col.isSelected = i == sel
                 // ٢٣ ديسمبر ٢٠٢٦ — **التاب النشط: مربّع ذهبي، والأيقونة والنص بحبر غامق.**
@@ -522,7 +525,7 @@ class MainActivity : AppCompatActivity() {
                 // والنص بالذهبي — عشان يبان نشط من غير ما يبقى بقعة ذهبية.
                 // ٢٧ ديسمبر ٢٠٢٦ — **التاب النشط أزرق #1F3B6F والأيقونة والنص كريمي**
                 // (الورقة §15/§16: الأصل أزرق، والذهبي كان غلط في الورقة القديمة).
-                val CREAM = 0xFFFAF7F1.toInt()
+                val CREAM = 0xFFF8F1E0.toInt()
                 // غير المفعّل #A9B0C4 (لوحة ٧٤)، والمفعّل كريمي على التعبئة الكحلية.
                 val c = if (i == sel) CREAM else com.daftari.app.ui.design.DesignTokens.TAB_IDLE
                 // ٢٦ ديسمبر ٢٠٢٦ — **الدايرة حوالين الأيقونة، مش مستطيل حوالين الخانة**

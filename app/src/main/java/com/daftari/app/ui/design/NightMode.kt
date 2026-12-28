@@ -22,7 +22,7 @@ object NightMode {
     const val FADE_MS = 30L * 60L * 1000L
 
     /** ألوان الخلفية من الموارد: نهاري cream · ليلي #12100E. */
-    private const val DAY_BG = 0xFFFAF7F1.toInt()
+    private const val DAY_BG = 0xFFF8F1E0.toInt()
     private const val NIGHT_BG = 0xFF12100E.toInt()
 
     /** هل المستخدم مختار وضع صريح؟ (1 نهاري · 2 ليلي · 0 حسب النظام) */

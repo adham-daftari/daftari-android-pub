@@ -466,7 +466,7 @@ class ToolsHub : ToolScreen() {
                 orientation = LinearLayout.VERTICAL
                 // ٢٧ ديسمبر ٢٠٢٦ — **الكارت بلا حدّ ذهبي** (المرجع الجديد): الكارت بيطفو
                 // على الكحلي بالظل، والحدّ الذهبي كان بيلوّن الحواف من غير وظيفة.
-                background = K.roundRect(dp(12f).toFloat(), K.CARD74, 0, 0)
+                background = com.daftari.app.ui.design.MoslayUi.cardBg(ctx, 12)
                 elevation = dp(6f).toFloat()
                 // ٢٨ ديسمبر ٢٠٢٦ — **٨dp (٢٤px) فراغ جنب الكارت** زي المرجع الجديد
                 // `tools-c4c1efbd`: الكارت من x=٢٤ لـ١٠٥٥ والبعرض ده بالظبط.

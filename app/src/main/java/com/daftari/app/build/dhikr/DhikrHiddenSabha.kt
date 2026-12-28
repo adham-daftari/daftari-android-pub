@@ -104,14 +104,14 @@ class DhikrHiddenSabha : Fragment() {
         val num = TextView(ctx).apply {
             text = DK.n(ctx, DK.i(ctx, "hsabha_n", 0))
             textSize = 92f
-            setTextColor(0xFFFAF7F1.toInt())
+            setTextColor(0xFFF8F1E0.toInt())
             gravity = Gravity.CENTER
             typeface = B2.cairo(ctx, true)
         }
         val hint = TextView(ctx).apply {
             text = "زرار الصوت يعدّ · ضغطة طويلة تقفل"
             textSize = 12f
-            setTextColor(0x88FAF7F1.toInt())
+            setTextColor(0x88F8F1E0.toInt())
             gravity = Gravity.CENTER
         }
         box.addView(num)

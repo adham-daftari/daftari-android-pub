@@ -3,8 +3,8 @@
      الأصل ٥ خلايا ليها حدود، مش ٥ أيقونات حرّة. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <solid android:color="#00000000" />
-    <!-- ٢٨ ديسمبر ٢٠٢٦ — الشريط بقى كريمي، فالحد الغامق #243352 كان هيبان خط أسود.
-         حد رمادي فاتح #E2DCCB على الكريمي. -->
-    <stroke android:width="1dp" android:color="#E2DCCB" />
+    <!-- ٢٨ ديسمبر ٢٠٢٦ — الشريط كحلي (11,19,37)، والحد المقيس في المرجع (74,80,93)
+         — خط فاتح رفيع على الكحلي، مش #E2DCCB اللي كان للشريط الكريمي. -->
+    <stroke android:width="1dp" android:color="#4A505D" />
     <corners android:radius="18dp" />
 </shape>

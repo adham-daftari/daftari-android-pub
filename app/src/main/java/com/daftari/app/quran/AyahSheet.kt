@@ -63,7 +63,7 @@ object AyahSheet {
             isClickable = true; setOnClickListener { try { f() } catch (e: Throwable) { CrashGuard.log(e) } }
             layoutParams = LinearLayout.LayoutParams(-2, -2).apply { marginEnd = 14; topMargin = 10 }
         }
-        fun label(t: String) = tv(t, 13f, 0xFFFAF7F1.toInt(), true).apply { setPadding(0, 22, 0, 4) }
+        fun label(t: String) = tv(t, 13f, 0xFFF8F1E0.toInt(), true).apply { setPadding(0, 22, 0, 4) }
         val bar = View(ctx).apply { setBackgroundColor(gold); layoutParams = LinearLayout.LayoutParams(90, 6).apply { gravity = Gravity.CENTER_HORIZONTAL; bottomMargin = 16 } }
         col.addView(bar)
         col.addView(tv("سورة " + QuranDb.SURA_NAMES[sura - 1] + " • الآية " + U.digits("$ayah"), 18f, accent, true, true))
