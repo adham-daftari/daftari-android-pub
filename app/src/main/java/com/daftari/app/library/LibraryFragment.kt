@@ -109,7 +109,10 @@ class LibraryFragment : Fragment() {
         }
         val head = LibraryAttribution.card(requireContext(), booksCount = 0, openTitle = b.title, openAuthor = b.author, openSource = b.source)
         headTitle = (head as? android.view.ViewGroup)?.getChildAt(0) as? android.widget.TextView
-        root.addView(head)
+        // ٢٨ ديسمبر ٢٠٢٦ — **صندوق الترخيص مش أول حاجة في المكتبة.** المستخدم بيفتح
+        // المكتبة عشان الكتب، وكان بياخد أغلب الشاشة قبل أي تصنيف (Main ٩:٠٤).
+        // مكانه آخر الشاشة، وأول حاجة تبقى التصنيفات. ‏`head` لسه في قائمة
+        // `FocusTouch` فبيختفي في وضع التركيز زي الأول.
         val searchCard = com.daftari.app.ui.design.MoslayUi.cardFlat(requireContext())
         val et = EditText(requireContext()).apply { hint = "ابحث في الأحاديث"; imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH; setOnEditorActionListener { v, _, _ -> Kb.hide(v); true }; textSize = 14f; minHeight = 48; setTextColor(resources.getColor(R.color.ink, null)); setHintTextColor(resources.getColor(R.color.muted, null)); setBackgroundResource(R.drawable.bg_field); setPadding(36, 0, 36, 0); minHeight = 120 }
         // نفس الكلاس المختبر في SearchDebounceTest — مش منطق مكرر في الشاشة.
@@ -134,6 +137,7 @@ class LibraryFragment : Fragment() {
         LibraryBoot.start(requireContext()) { view?.post { render() } }
         box = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }
         root.addView(box); render()
+        root.addView(head)
         // وضع التركيز (ضياء، البند ٩): ضغطة تُخفي العنوان وبطاقة التعريف والبحث، والقرص يغيّر حجم النص
         val chrome = com.daftari.app.ui.design.FocusTouch.Chrome(listOfNotNull(titleView, head, searchCard))
         com.daftari.app.ui.design.FocusTouch.attach(

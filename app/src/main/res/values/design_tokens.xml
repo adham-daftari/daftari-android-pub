@@ -27,7 +27,7 @@
          ٧:٥٧: «هي لون مقصود للصفحة ولا لون قديم؟» — مقصود: صفحة المصحف ورق دافي
          `#F0E8D4` وثابت في الوضع الليلي كمان (`OnPaper`: «ورق ثابت»). اتسجّل هنا
          عشان يبقى قرار مكتوب، مش صدفة. -->
-    <color name="c_card_shade">#CDC7BB</color>
+    <color name="c_card_shade">#CAC3B2</color>
     <color name="c_page_mushaf">#F0E8D4</color>
     <color name="c_tab_idle">#A9B0C4</color>
     <color name="c_cream">#F8F1E0</color>
