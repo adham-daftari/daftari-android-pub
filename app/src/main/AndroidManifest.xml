@@ -1,18 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- كاميرا مسح الباركود (Money22). مش required: التطبيق شغال بالإدخال اليدوي من غيرها. -->
-    <uses-permission android:name="android.permission.CAMERA" />
+    <!-- ٢٨ ديسمبر ٢٠٢٦ — **الكاميرا اتشالت.** صفر استخدام لـCameraManager/CameraDevice/
+         ACTION_IMAGE_CAPTURE/BarcodeDetector. الـZXing في المشروع بيرسم QR بس (tools/Qr.kt
+         بيستخدم QRCodeWriter)، مابيمسحش حاجة بالكاميرا. -->
     <!-- ٢٨ ديسمبر ٢٠٢٦ — **NFC اتشالت.** الصلاحية كانت مطلوبة من غير أي كود:
          صفر استخدام لـNfcAdapter/Ndef/NfcManager في app/src. الشاشتين اللي عن الفكرة
          (build/pray/NfcPrayTag.kt · NfcPrayActivity.kt) بتقول في تعليقاتها إنها مش
          بتقرا الوسم ولا بتكتبه. طلب صلاحية بلا كود بيتقرا كطلب زيادة في أي مراجعة. -->
-    <!-- ITM-0200: عدّاد تسبيح بلوتوث. مش required: التطبيق شغال من غيره. -->
-    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
-    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
-    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
-    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
-    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
-    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- ٢٨ ديسمبر ٢٠٢٦ — **البلوتوث اتشال.** صفر ذكر لـBluetooth في app/src/main/java كله
+         (مفيش BluetoothAdapter ولا BluetoothA2dp). الصوت بيخرج من مسار النظام، والنظام
+         هو اللي بيحوّله للسماعة — التطبيق مش بيعمل اتصال بلوتوث بنفسه. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- وضع الصدى (ITM-0435): تسجيل صوت المستخدم للمقارنة، في مخزن التطبيق الخاص وبيمسح بعد الجلسة -->
