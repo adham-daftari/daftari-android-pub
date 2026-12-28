@@ -99,10 +99,9 @@ class LibraryFragment : Fragment() {
                 gravity = android.view.Gravity.RIGHT
                 layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
             })
-            row.addView(ChevronLeft(requireContext(), resources.getColor(R.color.muted, null), 16).apply {
-                layoutParams = LinearLayout.LayoutParams(dp(16), dp(16)).apply { marginStart = dp(6) }
-            })
-            card.addView(row)
+            // ٢٨ ديسمبر ٢٠٢٦ — **السهم «‹» اتشال.** مش في أي تصميم معتمد (Main ٤:٠٣)،
+            // وكان بيوحي بإن الكارت بيتفتح لشاشة تانية بدل ما هو نفسه المدخل.
+                        card.addView(row)
             root.addView(card)
         }
         val b = book
