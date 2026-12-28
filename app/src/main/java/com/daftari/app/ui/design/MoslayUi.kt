@@ -288,11 +288,16 @@ object MoslayUi {
      */
     fun cardBg(ctx: Context, radiusDp: Int): GradientDrawable = GradientDrawable(
         GradientDrawable.Orientation.TOP_BOTTOM,
-        // ٢٨ ديسمبر ٢٠٢٦ — **تلات توقفات بلا `setPositions`.** التدرّج بتوقّفين على
+        // ٢٨ ديسمبر ٢٠٢٦ — **خمس توقفات بلا `setPositions`.** التدرّج بتوقّفين على
         // الطول كله كان بيوصل ٢٢ درجة بس عند الحرف (المطلوب ٣٦). تلات توقفات بتتوزّع
-        // ٠٪/٥٠٪/١٠٠٪، فالنص الأول مسطّح والتغميق في النص التاني — أقرب لآخر ٢٠٪ في
-        // المرجع وبلا API ممكن ما يتحلّش (`setPositions` وقع في رن 52238572035).
-        intArrayOf(DesignTokens.CREAM, DesignTokens.CREAM, DesignTokens.CARD_SHADE)
+        // ٠٪/٥٠٪/١٠٠٪، واللقطة 52352262236 قاست التغميق بيمسك **آخر ٤٦٪** من الكارت
+        // والمرجع آخره ~٢٠٪. خمس توقفات بتتوزّع ٠٪/٢٥٪/٥٠٪/٧٥٪/١٠٠٪، فالنص بيغمّق
+        // في آخر ٢٥٪ بس — أقرب للمرجع وبلا API ممكن ما يتحلّش (`setPositions` وقع في
+        // رن 52238572035). اللون النهائي زي ما هو `(205,199,187)`.
+        intArrayOf(
+            DesignTokens.CREAM, DesignTokens.CREAM, DesignTokens.CREAM,
+            DesignTokens.CREAM, DesignTokens.CARD_SHADE
+        )
     ).apply {
         // ٢٨ ديسمبر ٢٠٢٦ — **تدرّج خطّي بسيط، بلا `setPositions`.** الطريقة الأولى
         // استخدمت `setPositions` (API 24) والبناء وقع: `Unresolved reference: setPositions`

@@ -445,15 +445,30 @@ class ToolsHub : ToolScreen() {
                 col.addView(LinearLayout(ctx).apply {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
-                    // ٢٨ ديسمبر ٢٠٢٦ — الفراغات من المرجع `tools-c4c1efbd`: ٥٥px فوق
-                    // سطر القسم و٣٣px تحته (قياس بكسل، مش تقدير).
-                    setPadding(dp(4f), dp(18f), dp(4f), dp(11f))
+                    // ٢٨ ديسمبر ٢٠٢٦ — **اتجاه سطر القسم RTL صريح.** Main قاس على لقطة
+                    // 52352262236 إن العنوان راح على الحد وملزوق ومقصوص. السطر كان
+                    // بيورّث الاتجاه من الأب. المعتمد: العنوان يمين والعدّاد شمال.
+                    layoutDirection = View.LAYOUT_DIRECTION_RTL
+                    // ٢٨ ديسمبر ٢٠٢٦ — **ده سبب العيب الحقيقي.** السطر كان بيتضاف
+                    // بلا LayoutParams، فـLinearLayout الافتراضي wrap_content: العرض
+                    // بيبقى قد المحتوى، والفاصل اللي وزنه ١ (عرض ٠) مالوش فراغ يتمدد
+                    // فيه، فالعنوان والعدّاد بيلزقوا في بعض عند بداية السطر. مع اتجاه
+                    // LTR موروث، البداية = الشمال، فـ«العبادة» طلعت أقصى الشمال و«22
+                    // أداة» جنبها. الحل: عرض MATCH_PARENT للفاصل يتمدد، والعنوان يمين.
+                    layoutParams = LinearLayout.LayoutParams(-1, -2)
+                    // الفراغات من المرجع `tools-c4c1efbd`: ٥٥px فوق سطر القسم و٣٣px تحته.
+                    // ٢٨ ديسمبر ٢٠٢٦ — والجنبين ١٢dp (٣٦px) مش ٤dp (١٢px = حد الإطار
+                    // بالظبط)، فالاتنين جوّه الإطار مش لازقين فيه.
+                    setPadding(dp(12f), dp(18f), dp(12f), dp(11f))
                     addView(TextView(ctx).apply {
                         // ٢٧ ديسمبر ٢٠٢٦ — العنوان كان بلون CREAM على أرضية كريمي،
                         // فطلع **مش باين** وساب فراغ ١١٤px في اللقطة. الحبر الغامق.
                         // ٢٧ ديسمبر ٢٠٢٦ — العنوان على الكحلي مش على الورق، فبقى كريمي.
                         text = secTitle; textSize = 15f; setTextColor(K.CREAM)
                         typeface = resources.getFont(R.font.cairo_bold)
+                        // ٢٨ ديسمبر ٢٠٢٦ — العنوان على اليمين (START في RTL) باتجاه نص RTL.
+                        gravity = Gravity.START or Gravity.CENTER_VERTICAL
+                        textDirection = View.TEXT_DIRECTION_RTL
                         // ٢٨ ديسمبر ٢٠٢٦ — **العنوان ميتقطّعش.** «العبادة» كانت بتطلع
                         // «العباد» + «ة» في سطر تحته (لقطة 52292428403) لأن النص بيلتف.
                         isSingleLine = true
@@ -468,6 +483,10 @@ class ToolsHub : ToolScreen() {
                         text = com.daftari.app.U.digits(n.toString()) + " " +
                             when { n == 1 -> "أداة واحدة"; n == 2 -> "أداتان"; n in 3..10 -> "أدوات"; else -> "أداة" }
                         textSize = 12f; setTextColor(K.CREAM_65)
+                        // ٢٨ ديسمبر ٢٠٢٦ — العدّاد على الشمال (END في RTL) وسطر واحد.
+                        gravity = Gravity.END or Gravity.CENTER_VERTICAL
+                        maxLines = 1
+                        ellipsize = android.text.TextUtils.TruncateAt.END
                     })
                 })
             }
