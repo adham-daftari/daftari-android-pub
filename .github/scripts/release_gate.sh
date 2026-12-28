@@ -89,7 +89,10 @@ open_route tasmee-voice TasmeeVoiceScreen
 
 # ٠) التطبيق لازم يكون اتفتح فعلًا: العملية موجودة والشاشة في المقدمة.
 PID_START=$(adb shell pidof "$PKG" | tr -d '\r')
-FG_START=$(adb shell dumpsys activity activities 2>/dev/null | grep -c "topResumedActivity.*$PKG" || true)
+# ٢٨ ديسمبر ٢٠٢٦ — **API 26 مابيعرفش `topResumedActivity`** (ده اسم أحدث)، بيكتب
+# `mResumedActivity`. رن 52205003731: العملية كانت عايشة (pid=2949) والفحص قال fg=0
+# فالبوابة حكمت FAIL — عيب في الفحص مش في التطبيق. بنقبل الاسمين.
+FG_START=$(adb shell dumpsys activity activities 2>/dev/null | grep -ciE "(topResumedActivity|mResumedActivity).*$PKG" || true)
 echo "GATE_FOREGROUND pid=${PID_START:-none} fg=${FG_START:-0}" | tee -a "$OUT/VERDICT.txt"
 if [ -z "$PID_START" ] || [ "${FG_START:-0}" = "0" ]; then
   echo "GATE_VERDICT=FAIL_NOT_LAUNCHED — الحزمة $PKG ما وصلتش للمقدمة" | tee -a "$OUT/VERDICT.txt"
@@ -148,7 +151,7 @@ while [ "$ELAPSED" -lt "$DWELL" ]; do
   sleep 60
   ELAPSED=$((ELAPSED+60))
   P=$(adb shell pidof "$PKG" | tr -d '\r')
-  FG=$(adb shell dumpsys activity activities 2>/dev/null | grep -c "topResumedActivity.*$PKG" || true)
+  FG=$(adb shell dumpsys activity activities 2>/dev/null | grep -ciE "(topResumedActivity|mResumedActivity).*$PKG" || true)
   echo "GATE_DWELL t=${ELAPSED}s pid=${P:-none} fg=${FG:-0}"
   if [ -z "$P" ]; then CRASHED=yes; break; fi
 done
