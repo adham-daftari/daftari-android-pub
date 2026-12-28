@@ -26,12 +26,60 @@ class SbomTest {
         File(mainDir(), "assets/docs/sbom.json").readText(Charsets.UTF_8)
     )
 
+    /**
+     * ٢٨ ديسمبر ٢٠٢٦ — **الحارس كان بيقرا الملف كله بنص حر.**
+     *
+     * العيب: النمط `(?:implementation|api|kapt|…)\s*['"]([^:'"]+):([^:'"]+)` كان بيلتقط
+     * كلمة `kapt` جوّه سطر الپلجن `id 'kotlin-kapt'`، وبعدين يمطّ لحد أول نقطتين في
+     * الملف — فأي كومنت جديد فيه «:» كان بيطلّع «اعتمادية» وهمية ويسقّط الاختبار.
+     * (وقع فعلًا على كوميت d6aae83).
+     *
+     * الإصلاح: **سطور الاعتماديات جوه `dependencies { }` بس**، بعد شيل الكومنتات،
+     * وبأسماء إعلان معروفة في أول السطر. الكومنتات وسطور الپلجنز ما بتتقريش خالص.
+     * الحارس ده أضيق من الأول، مش أوسع.
+     */
+    private fun declaredDependencyLines(text: String): Set<String> {
+        val decl = Regex("""^\s*(implementation|api|compileOnly|runtimeOnly|kapt|ksp|testImplementation|androidTestImplementation|debugImplementation|releaseImplementation)\s*\(?\s*['"]([^:'"]+):([^:'"]+)""")
+        val out = LinkedHashSet<String>()
+        var depth = 0
+        var inside = false
+        for (raw in text.lineSequence()) {
+            val line = raw.substringBefore("//")
+            if (!inside) {
+                if (Regex("""^\s*dependencies\s*\{""").containsMatchIn(line)) { inside = true; depth = 1 }
+                continue
+            }
+            depth += line.count { it == '{' } - line.count { it == '}' }
+            if (depth <= 0) { inside = false; continue }
+            decl.find(line)?.let { m -> out.add(m.groupValues[2] + ":" + m.groupValues[3]) }
+        }
+        return out
+    }
+
+    @Test
+    fun dependencyParserIgnoresCommentsAndPlugins() {
+        val fake = """
+            plugins {
+                id 'com.android.application'
+                id 'kotlin-kapt'
+            }
+            android {
+                // كومنت فيه نقطتين: وبعده اقتباس 'وشيء'
+                splits { abi { include 'arm64-v8a' } }
+            }
+            dependencies {
+                // implementation 'comment:not-a-dep:1.0'
+                implementation 'com.example:real:1.0'
+                kapt "androidx.room:room-compiler:2.5.2"
+            }
+        """.trimIndent()
+        val got = declaredDependencyLines(fake)
+        assertTrue("لازم يقرا الاعتماديات الحقيقية بس، طلع: " + got, got == setOf("com.example:real", "androidx.room:room-compiler"))
+    }
+
     @Test
     fun everyDeclaredDependencyIsInSbom() {
-        val declared = Regex("""(?:implementation|api|kapt|testImplementation|androidTestImplementation)\s*['"]([^:'"]+):([^:'"]+)""")
-            .findAll(buildGradle().readText(Charsets.UTF_8))
-            .map { it.groupValues[1] + ":" + it.groupValues[2] }
-            .toSet()
+        val declared = declaredDependencyLines(buildGradle().readText(Charsets.UTF_8))
         val arr = sbom().getJSONArray("dependencies")
         val listed = (0 until arr.length()).map {
             val o = arr.getJSONObject(it); o.getString("group") + ":" + o.getString("artifact")
