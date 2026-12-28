@@ -12,7 +12,11 @@
 set +e
 OUT=gate
 mkdir -p "$OUT"
-PKG="${PKG:-com.daftari.app}"
+# ٢٨ ديسمبر ٢٠٢٦ — **اسم الحزمة بيتقرا من الـAPK نفسه، مش من نص مكتوب بالإيد.**
+# العيب اللي وقع في رن 52194358709: الـrelease بيتبني بـDAFTARI_APP_ID=com.daftari.app27،
+# والسكربت كان بيفتح com.daftari.app — حزمة مش مسطبة. فـam start فشل، والشاشة فضلت
+# اللانشر، والـdump طلع نصوص اللانشر (Email | Gallery | WALLPAPERS)، وpidof رجع فاضي
+# فالبوابة قالت «وقع» وهو ما اتفتحش أصلاً.
 # الملفات بتبقى في مخرجات البناء جنب الجوب؛ وبنقبل `apk/` كمان لو اتنسخ.
 APK=$(ls app/build/outputs/apk/release/*x86_64*.apk 2>/dev/null | head -1)
 [ -n "$APK" ] || APK=$(ls apk/*x86_64*release*.apk 2>/dev/null | head -1)
@@ -20,6 +24,16 @@ APK=$(ls app/build/outputs/apk/release/*x86_64*.apk 2>/dev/null | head -1)
 [ -n "$APK" ] || APK=$(ls apk/*.apk 2>/dev/null | head -1)
 echo "GATE_APK=$APK"
 echo "GATE_APK_BYTES=$(stat -c %s "$APK" 2>/dev/null)"
+
+AAPT=$(ls "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/build-tools/*/aapt2 2>/dev/null | sort | tail -1)
+APK_PKG=""
+if [ -n "${AAPT:-}" ] && [ -n "$APK" ]; then
+  APK_PKG=$("$AAPT" dump badging "$APK" 2>/dev/null | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -1)
+fi
+PKG="${PKG:-$APK_PKG}"
+[ -n "${PKG:-}" ] || PKG="com.daftari.app"
+ACT="${ACT:-$PKG/.MainActivity}"
+echo "GATE_PKG=$PKG (من الـAPK: ${APK_PKG:-غير معروف})"
 
 # ٢٨ ديسمبر ٢٠٢٦ — **مفيش `adb root` هنا.** رن 52188728928 وقع بـ
 # «could not connect to TCP port 5554: Connection refused» بعد ما `adb root` أعاد
@@ -59,6 +73,16 @@ open_route library LibraryFragment
 open_route mushaf MushafFragment
 open_route tasmee-voice TasmeeVoiceScreen
 
+# ٠) التطبيق لازم يكون اتفتح فعلًا: العملية موجودة والشاشة في المقدمة.
+PID_START=$(adb shell pidof "$PKG" | tr -d '\r')
+FG_START=$(adb shell dumpsys activity activities 2>/dev/null | grep -c "topResumedActivity.*$PKG" || true)
+echo "GATE_FOREGROUND pid=${PID_START:-none} fg=${FG_START:-0}" | tee -a "$OUT/VERDICT.txt"
+if [ -z "$PID_START" ] || [ "${FG_START:-0}" = "0" ]; then
+  echo "GATE_VERDICT=FAIL_NOT_LAUNCHED — الحزمة $PKG ما وصلتش للمقدمة" | tee -a "$OUT/VERDICT.txt"
+  adb logcat -d > "$OUT/logcat.txt" 2>&1 || true
+  exit 1
+fi
+
 # ١) Room: الشاشة اللي بتقرأ من قاعدة البيانات لازم تبقى فيها نصوص، مش شاشة خطأ.
 for f in library mushaf; do
   TEXTS=$(python3 - "$OUT/$f.xml" <<'PYX'
@@ -90,7 +114,8 @@ while [ "$ELAPSED" -lt "$DWELL" ]; do
   sleep 60
   ELAPSED=$((ELAPSED+60))
   P=$(adb shell pidof "$PKG" | tr -d '\r')
-  echo "GATE_DWELL t=${ELAPSED}s pid=${P:-none}"
+  FG=$(adb shell dumpsys activity activities 2>/dev/null | grep -c "topResumedActivity.*$PKG" || true)
+  echo "GATE_DWELL t=${ELAPSED}s pid=${P:-none} fg=${FG:-0}"
   if [ -z "$P" ]; then CRASHED=yes; break; fi
 done
 
