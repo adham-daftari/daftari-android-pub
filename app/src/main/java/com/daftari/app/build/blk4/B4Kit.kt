@@ -146,22 +146,30 @@ object B4 {
     }
 
     fun header(c: Context, col: LinearLayout, title: String, sub: String = "", date: String = dateLine(c)) {
-        // ٢١ ديسمبر ٢٠٢٦ — العنوان على خلفية الصفحة. `cream` في الليلي = c_card غامق،
-        // فالعنوان كان بيختفي. بقى يمرّ على fgOn بخلفية الصفحة.
-        col.addView(text(c, title, 26f, fgOn(c, navy(c), cream(c)), bold = true).apply {
-            gravity = Gravity.CENTER; setPadding(0, dp(c, 8), 0, dp(c, 4))
-        })
-        // **معرّف التذكرة ما بيتعرضش.** ٣٢ شاشة بتبعت `"SYS-95 · الاستيقاظ والتكلفة"` في الـ`sub`،
-        // فالمستخدم كان بيقرا `SYS-95` تحت العنوان في نص الشاشات — والتطبيق يبان نصّه شغل.
-        // بنشيل المعرّف وأول `·` بعده، ونسيب باقي الوصف. لو الـ`sub` كله معرّف، بيتشال بالكامل.
-        // **لون الباب:** خط رفيع متدرّج تحت العنوان، من لون الباب نفسه. محفور (بيتلاشى من الطرفين)
-        // مش شريط مصمت — عشان ما ينافسش العنوان وما ياكلش التباين.
-        val accent = doorAccent(c)
-        if (accent != 0) col.addView(accentRule(c, accent))
+        // ٢٨ ديسمبر ٢٠٢٦ — **بلوك العنوان بقى كحلي `#131D34` زي التصميم المعتمد (family patch، B4).**
+        // قبل كده العنوان والسطر والتاريخ كانوا بيتكتبوا على خلفية الصفحة نفسها. دلوقتي
+        // بقوا جوّه بلوك كحلي مسطّح بزوايا سفلية — نفس بلوك B2 بالحرف، عشان الـ٤٠٠ شاشة
+        // يبقى شكلهم واحد.
+        // **مهم:** البلوك بيتضاف للـ`col` الموجود اللي الشاشة بتملكه. مفيش wrapper ومفيش
+        // view جديدة بترجع — الرجوع اللي فات كسر ٣٠١ شاشة بـ`The specified child already
+        // has a parent` لأن القالب بيرجّع views محتجزين جوّاه.
         val shownSub = sub.replace(Regex("^[A-Z]+-\\d+\\s*[·•-]?\\s*"), "")
-        if (shownSub.isNotBlank()) col.addView(text(c, shownSub, 13f, onNavySoft(c)).apply { gravity = Gravity.CENTER })
-        if (date.isNotBlank()) col.addView(text(c, date, 12f, onNavySoft(c)).apply {
-            gravity = Gravity.CENTER; setPadding(0, dp(c, 4), 0, dp(c, 6))
+        col.addView(LinearLayout(c).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xFF131D34.toInt())
+                cornerRadii = floatArrayOf(0f, 0f, 0f, 0f,
+                    dp(c, 18).toFloat(), dp(c, 18).toFloat(), dp(c, 18).toFloat(), dp(c, 18).toFloat())
+            }
+            setPadding(dp(c, 14), dp(c, 16), dp(c, 14), dp(c, 14))
+            addView(text(c, title, 20f, 0xFFF8F1E0.toInt(), bold = true).apply { gravity = Gravity.CENTER })
+            if (shownSub.isNotBlank()) addView(text(c, shownSub, 13f, 0xFFC9CEDA.toInt()).apply {
+                gravity = Gravity.CENTER; setPadding(0, dp(c, 4), 0, 0)
+            })
+            if (date.isNotBlank()) addView(text(c, date, 12f, 0xFFC9CEDA.toInt()).apply {
+                gravity = Gravity.CENTER; setPadding(0, dp(c, 4), 0, dp(c, 6))
+            })
         })
     }
 
