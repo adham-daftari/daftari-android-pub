@@ -327,11 +327,16 @@ class ToolsHub : ToolScreen() {
     }
 
     override fun render(ctx: Context, col: LinearLayout) {
+        // ٢٨ ديسمبر ٢٠٢٦ — **كل صف له أيقونة مختلفة** (طلب Main ٤:١٨): «عدّاد الركعات»
+        // و«أقرب المساجد» طلعوا بنفس الشكل لأن الدورة كانت ١٠ رموز على ٣٠+ صف.
+        // الدورة بقت ١٧ (كل الرموز الموجودة)، وبرضه فيه رموز مخصّصة للصفوف المهمة تحت.
         val glyphs = intArrayOf(
             R.drawable.mh_glyph_quran, R.drawable.mh_glyph_azkar, R.drawable.mh_glyph_sebha,
             R.drawable.mh_glyph_qibla, R.drawable.mh_glyph_tasks, R.drawable.mh_glyph_hifz,
             R.drawable.mh_glyph_khatma, R.drawable.mh_glyph_zakat, R.drawable.mh_glyph_library,
-            R.drawable.mh_glyph_more
+            R.drawable.mh_glyph_more, R.drawable.mh_glyph_mihrab, R.drawable.mh_glyph_sun,
+            R.drawable.mh_glyph_day, R.drawable.mh_glyph_gear, R.drawable.mh_glyph_home,
+            R.drawable.mh_glyph_library_notebook, R.drawable.mh_glyph_more_grid
         )
         val colors = intArrayOf(
             ScopedPalette.NAVY, ScopedPalette.NAVY, ScopedPalette.EMERALD, ScopedPalette.NAVY,
@@ -476,13 +481,14 @@ class ToolsHub : ToolScreen() {
             buf.clear()
         }
         fun sec(t: String) { flush(); secTitle = t }
-        fun go(label: String, sub: String, f: () -> androidx.fragment.app.Fragment) {
-            val g = glyphs[idx % glyphs.size]; idx++
+        // ٢٨ ديسمبر ٢٠٢٦ — رمز مخصّص اختياري للصف. الترتيب بيخلي اللامدا الأخيرة زي ما هي.
+        fun go(label: String, sub: String, glyph: Int? = null, f: () -> androidx.fragment.app.Fragment) {
+            val g = glyph ?: glyphs[idx % glyphs.size]; idx++
             buf.add(Triple(g, label to sub, f))
         }
         go("ماذا أفعل الآن؟", "الصلاة الحاضرة والتالية والضحى والثلث الأخير") { WhatNowScreen() }
         sec("العبادة")
-        go("عدّاد الركعات", "لمس أو قرب اليد، مع اهتزاز") { RakatScreen() }
+        go("عدّاد الركعات", "لمس أو قرب اليد، مع اهتزاز", R.drawable.mh_glyph_sebha) { RakatScreen() }
         go("وضع الخشوع", "شاشة سوداء بمؤقت، وكتم الإشعارات إن سمحت") { KhushuScreen() }
         go("صيام التطوع والأيام الفاضلة", "عدّ تنازلي وسجل صيام") { FastScreen() }
         go("سجل القضاء", "صلوات وصيام مع خطة سداد") { QadaScreen() }
@@ -496,7 +502,7 @@ class ToolsHub : ToolScreen() {
         go("ورد المحاسبة", "مراجعة يومية لنفسك: نية، عمل، شكر") { MuhasabaScreen() }
         go("تعليم الختمة", "خطة ختم القرآن بالصفحة، والجزء والحزب والربع محسوبين من الصفحات") { KhatmaScreen() }
         go("المؤقتات", "مؤقتات متعددة للعبادة والمراجعة") { TimersScreen() }
-        go("أقرب المساجد", "من خريطة OpenStreetMap") { MosquesScreen() }
+        go("أقرب المساجد", "من خريطة OpenStreetMap", R.drawable.mh_glyph_mihrab) { MosquesScreen() }
         go("الخصوصية وسجل الأذان", "ماذا يُحفظ وماذا يخرج، وموثوقية المنبّهات") { PrivacyScreen() }
         go("معرض المكوّنات", "رموز التصميم وكل مكوّن بحالاته (مرجعي)") { com.daftari.app.ui.design.GalleryScreen() }
         go("أوقات النهي عن الصلاة", "محسوبة من مواقيت يومك") { NahyScreen() }

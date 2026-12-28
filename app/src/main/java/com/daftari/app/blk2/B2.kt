@@ -126,8 +126,10 @@ object B2 {
     /** «الأحد 4 رجب 1448 هـ · القاهرة» — نفس سطر التصميم، بأرقام لاتينية زي الصور. */
     fun dateLine(ctx: Context): String = try {
         val today = LocalDate.now()
-        val city = Prefs(ctx).cityName
-        (U.weekday(today) + " " + U.hijri(today, false) + " · " + city).trim()
+        // ٢٨ ديسمبر ٢٠٢٦ — **«أم القرى» بدل اسم المدينة** (طلب Main ٤:١٨): الهجري
+        // محسوب بـISLAMIC_UMALQURA، فكتابة «القاهرة» جنبه بتوهم بمعيارين — القاهرة
+        // موقع حساب مواقيت، مش مرجع تقويم. ده بيخص كل شاشة فيها الهيدر المشترك.
+        (U.weekday(today) + " " + U.hijri(today, false) + " · " + "أم القرى").trim()
     } catch (e: Throwable) { CrashGuard.log(e); "" }
 
     /** حاوية الشاشة: خلفية + إطار ذهبي + سكرول + هيدر. بترجّع عمود المحتوى. */
