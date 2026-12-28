@@ -97,6 +97,26 @@ if [ -z "$PID_START" ] || [ "${FG_START:-0}" = "0" ]; then
   exit 1
 fi
 
+# ٢٨ ديسمبر ٢٠٢٦ — **الدليل مش RC=0** (طلب Main ٣:٥٢): اسم الـactivity المستأنفة،
+# ولقطة بعد ٨ ثواني، وأول ٣ سطور من أي crash. البوابة دي اتصلحت تلات مرات والغلط
+# كان فيها هي — فدلوقتي لازم تثبت إنها فتحت التطبيق نفسه.
+RESUMED=$(adb shell dumpsys activity activities 2>/dev/null | grep -iE "mResumedActivity|topResumedActivity" | head -2)
+echo "GATE_RESUMED=$RESUMED" | tee -a "$OUT/VERDICT.txt"
+echo "$RESUMED" > "$OUT/resumed.txt"
+sleep 8
+adb exec-out screencap -p > "$OUT/after-open.png" 2>/dev/null || true
+PID_8=$(adb shell pidof "$PKG" | tr -d '\r')
+echo "GATE_PID_8S=${PID_8:-none}" | tee -a "$OUT/VERDICT.txt"
+FIRST_CRASH=$(adb logcat -d -b crash 2>/dev/null | head -3)
+echo "GATE_CRASH_HEAD=${FIRST_CRASH:-مفيش}" | tee -a "$OUT/VERDICT.txt"
+
+# ٢٨ ديسمبر ٢٠٢٦ — **التحكم السالب**: لو NEGATIVE_CONTROL=1 بنوقف العملية بنفسنا
+# بعد الفتح. بوابة بتعدّي على نسخة مكسورة مش بوابة. ده يثبت إن كشف «وقع» شغال.
+if [ "${NEGATIVE_CONTROL:-0}" = "1" ]; then
+  echo "GATE_NEGATIVE_CONTROL=force-stop after open" | tee -a "$OUT/VERDICT.txt"
+  adb shell am force-stop "$PKG" >/dev/null 2>&1 || true
+fi
+
 # ١) Room: الشاشة اللي بتقرأ من قاعدة البيانات لازم تبقى فيها نصوص، مش شاشة خطأ.
 for f in library mushaf; do
   TEXTS=$(python3 - "$OUT/$f.xml" <<'PYX'

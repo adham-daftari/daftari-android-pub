@@ -18,6 +18,10 @@ name: Build release APK
 on:
   workflow_dispatch:
     inputs:
+      gate_negative_control:
+        description: '1 = تشغيل البوابة على نسخة متعطّلة بقصد (إثبات إن البوابة بتكشف الوقوع)'
+        required: false
+        default: '0'
       reason:
         description: 'سبب البناء (بيتسجل في اللوج)'
         required: false
@@ -347,6 +351,7 @@ jobs:
       - name: API 26 gate on the release build
         env:
           DWELL_SECONDS: '300'
+          NEGATIVE_CONTROL: ${{ inputs.gate_negative_control }}
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 26
