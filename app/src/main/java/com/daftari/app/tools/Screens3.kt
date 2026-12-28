@@ -426,7 +426,10 @@ class ToolsHub : ToolScreen() {
                     maxLines = 1
                 })
                 if (sub.isNotBlank()) addView(TextView(ctx).apply {
-                    text = sub; textSize = 8f; setTextColor(K.SUB_ON_CREAM)
+                    text = sub; textSize = 8f
+                    // ٢٨ ديسمبر ٢٠٢٦ — دور النص الثانوي على الكريمي (#707276، ٤٫٥١:١)
+                    // بدل SUB74 الخام (#74777B، ٤٫٢١:١). نفس الدور اللي B5 بيستخدمه.
+                    setTextColor(K.MUTED_ON_CREAM)
                     gravity = Gravity.END
                     maxLines = 1
                 })
