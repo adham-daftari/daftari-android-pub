@@ -95,6 +95,7 @@ open_route tools-hub ToolsHub
 open_route library LibraryFragment
 open_route mushaf MushafFragment
 open_route tasmee-voice TasmeeVoiceScreen
+open_route doors DoorsGridFragment
 
 # ٢٨ ديسمبر ٢٠٢٦ — **أربع مسارات لازم يطلعوا أربع شاشات.** اللي كان بيحصل: اللقطات
 # كلها متطابقة بايت-بايت ومحدش لاحظ. المقارنة على نص الـuiautomator، مش على حجم الملف.
