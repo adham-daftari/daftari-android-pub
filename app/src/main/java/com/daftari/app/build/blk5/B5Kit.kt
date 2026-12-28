@@ -33,6 +33,9 @@ object B5 {
 
     // ===== اللوحة =====
     val NAVY = com.daftari.app.ui.design.DesignTokens.BG          // خلفية الشاشة
+    // ٢٨ ديسمبر ٢٠٢٦ — لوحة ٧٤ المعتمدة: كارت #FAF7F1 ونص ثانوي #74777B.
+    val CARD74 = com.daftari.app.ui.design.DesignTokens.CARD74
+    val SUB74 = com.daftari.app.ui.design.DesignTokens.SUB74
     val CREAM = com.daftari.app.ui.design.DesignTokens.CREAM         // الكروت
     val GOLD = com.daftari.app.ui.design.DesignTokens.GOLD          // الذهبي
     /** ذهبي-نص على الورق (٦٫٣٥:١ على الكريمي) — الذهبي نفسه ٢٫١٥:١، مش يصلح نص. */

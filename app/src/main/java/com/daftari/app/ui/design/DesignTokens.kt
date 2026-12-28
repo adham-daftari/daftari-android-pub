@@ -18,6 +18,10 @@ import com.daftari.app.R
  */
 object DesignTokens {
     @ColorInt val BG = 0xFF0D172C.toInt()
+    // ٢٨ ديسمبر ٢٠٢٦ — لوحة ٧٤ المعتمدة (كارت · نص ثانوي · أيقونة تاب خاملة).
+    @ColorInt val CARD74 = 0xFFFAF7F1.toInt()
+    @ColorInt val SUB74 = 0xFF74777B.toInt()
+    @ColorInt val TAB_IDLE = 0xFFA9B0C4.toInt()
     @ColorInt val CARD = 0xFFF8F1E0.toInt()
     @ColorInt val CREAM = 0xFFF8F1E0.toInt()
     @ColorInt val CREAM2 = 0xFFEFE3C9.toInt()

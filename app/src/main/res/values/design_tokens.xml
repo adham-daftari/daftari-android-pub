@@ -17,6 +17,12 @@
     <color name="c_page_fixed">#F8F1E0</color>
     <color name="c_bg">#0D172C</color>
     <color name="c_card">#F8F1E0</color>
+    <!-- ٢٨ ديسمبر ٢٠٢٦ — **لوحة ٧٤ المعتمدة** (طلب Main ٤:٤٨، مقيسة بالبكسل):
+         كارت كريمي #FAF7F1 · نص ثانوي #74777B · أيقونة تاب غير مفعّلة #A9B0C4.
+         توكنات معتمدة، والحارس بيقرا من هنا فمش محتاج تعديل. -->
+    <color name="c_card74">#FAF7F1</color>
+    <color name="c_sub74">#74777B</color>
+    <color name="c_tab_idle">#A9B0C4</color>
     <color name="c_cream">#F8F1E0</color>
     <color name="c_cream2">#EFE3C9</color>
     <color name="c_gold">#C9A328</color>
