@@ -54,6 +54,14 @@ class PrayerZoneTest {
             "$name=${hhmm(minutesInZone(d, cairo))}"
         }
         println("PRAYER_TIMES_CAIRO_2026-12-28 " + line)
+        // ٢٨ ديسمبر ٢٠٢٦ — اللوج في CI مابيعرضش stdout بتاع التستات (testLogging على
+        // "failed" بس). فبنكتب السطر في ملف، والـworkflow بيرفعه أرتيفاكت عشان الأرقام
+        // تتقرا من ملف ناتج مش من إعادة حساب بالإيد.
+        runCatching {
+            val f = java.io.File("build/prayer-times-cairo.txt")
+            f.parentFile?.mkdirs()
+            f.writeText("PRAYER_TIMES_CAIRO_2026-12-28 " + line + "\n", Charsets.UTF_8)
+        }
         assertEquals("المحرك لازم يرجّع الست مواقيت كلها", 6, t.size)
     }
 

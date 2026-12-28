@@ -205,6 +205,14 @@ jobs:
   # ٢٠ ديسمبر ٢٠٢٦ — جوب سريع للاختبارات اللي بتثبّت أرقام المحتوى، بيشتغل **قبل**
   # الاختبارات الكاملة وبالتوازي معاها. السبب: كل تصليح محتوى كان بيستهلك دورة CI
   # كاملة (~٢٠ دقيقة) عشان تعرف إن رقم اتغيّر. الاختبارات دي بتفشل في دقايق.
+      - name: Upload prayer times (app output, not hand-computed)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prayer-times
+          path: app/build/prayer-times-cairo.txt
+          if-no-files-found: warn
+
   content-counts:
     runs-on: ubuntu-latest
     steps:
