@@ -386,7 +386,7 @@ class DoorDialView @JvmOverloads constructor(
             val right = flank(1f, scale, dy, 0f)
             paint.shader = LinearGradient(
                 0f, apexY, 0f, footY,
-                0xFFF8F1E0.toInt(), 0x33C9A227, Shader.TileMode.CLAMP
+                0xFFFAF7F1.toInt(), 0x33C9A227, Shader.TileMode.CLAMP
             )
             c.drawPath(left, paint)
             c.drawPath(right, paint)
@@ -408,7 +408,7 @@ class DoorDialView @JvmOverloads constructor(
             if (k == 0) star.moveTo(sx, sy) else star.lineTo(sx, sy)
         }
         star.close()
-        val starPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = 0xFFF8F1E0.toInt() }
+        val starPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; color = 0xFFFAF7F1.toInt() }
         c.drawPath(star, starPaint)
     }
 
@@ -484,9 +484,9 @@ class DoorDialView @JvmOverloads constructor(
             c.drawRoundRect(pr, pillH / 2f, pillH / 2f, pill)
             pillStroke.color = 0xFF1F3B6F.toInt()
             c.drawRoundRect(pr, pillH / 2f, pillH / 2f, pillStroke)
-            labelPaint.color = 0xFFF8F1E0.toInt()
+            labelPaint.color = 0xFFFAF7F1.toInt()
         } else {
-            labelPaint.color = 0xFFF8F1E0.toInt()
+            labelPaint.color = 0xFFFAF7F1.toInt()
         }
         c.drawText(label, lx, baseline, labelPaint)
         labelPaint.textAlign = Paint.Align.LEFT

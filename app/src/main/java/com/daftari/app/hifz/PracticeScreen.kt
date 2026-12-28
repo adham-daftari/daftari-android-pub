@@ -81,7 +81,7 @@ class PracticeScreen : Fragment() {
         val box = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL; background = round(if (dark) green else Color.WHITE, 16, 0xFFD8E1D8.toInt()); setPadding(dp(14), dp(10), dp(14), dp(12)) }
         // السطح بياخد دور CARD بألوانه هو (أخضر/أبيض) — الطبقة بتضيف الظل والحافة المضيئة بس.
         if (!dark) Depth.raised(box, Depth.Role.CARD)
-        box.addView(label(title, 15f, true, if (dark) 0xFFF8F1E0.toInt() else ink)); add(c, box, 11); return box
+        box.addView(label(title, 15f, true, if (dark) 0xFFFAF7F1.toInt() else ink)); add(c, box, 11); return box
     }
     private fun lead(c: LinearLayout, big: String, detail: String, value: Int, total: Int) {
         c.addView(label(big, cap(23f, 26f), true, Color.WHITE)); c.addView(label(detail, 14f, false, 0xFFDEEBDF.toInt()))

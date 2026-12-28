@@ -5,7 +5,7 @@ import com.daftari.app.R
 
 /**
  * رموز التصميم المعتمد الجديد (الشاشات 22+): القيم الأربعة مقيسة من صور التصميم نفسها
- * (كحلي 0A1224 · كريمي F8F1E0 · ذهبي C9A227 · زمردي 0F3D2E) وباقي المتغيّرات من CSS التصميم.
+ * (كحلي 0A1224 · كريمي FAF7F1 · ذهبي C9A227 · زمردي 0F3D2E) وباقي المتغيّرات من CSS التصميم.
  * ٢٥ ديسمبر ٢٠٢٦ — الأزرق 1E3A6E اتشال: مش موجود في `design/diya_tokens.json` ولا في `tokens.json`.
  *
  * **مش بديل لـ[Tokens]**: [Tokens] بتقرا `assets/design/tokens.json` وبتخدم الشاشات القديمة
@@ -22,8 +22,8 @@ object DesignTokens {
     @ColorInt val CARD74 = 0xFFFAF7F1.toInt()
     @ColorInt val SUB74 = 0xFF74777B.toInt()
     @ColorInt val TAB_IDLE = 0xFFA9B0C4.toInt()
-    @ColorInt val CARD = 0xFFF8F1E0.toInt()
-    @ColorInt val CREAM = 0xFFF8F1E0.toInt()
+    @ColorInt val CARD = 0xFFFAF7F1.toInt()
+    @ColorInt val CREAM = 0xFFFAF7F1.toInt()
     @ColorInt val CREAM2 = 0xFFEFE3C9.toInt()
     @ColorInt val GOLD = 0xFFC9A328.toInt()
     @ColorInt val GOLD2 = 0xFFC9A328.toInt()

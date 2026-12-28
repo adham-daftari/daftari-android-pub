@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- ٢٧ ديسمبر ٢٠٢٦ — **الكارت الكريمي المعتمد (لوحة الـ٧٤ شاشة).**
-     تعبئة #F8F1E0 · حد ١dp ذهبي صريح #C9A227 · زاوية ١٠٫٦٥dp = ٢٨px على ١٠٨٠ (٢٫٦٪ من
+     تعبئة #FAF7F1 · حد ١dp ذهبي صريح #C9A227 · زاوية ١٠٫٦٥dp = ٢٨px على ١٠٨٠ (٢٫٦٪ من
      العرض) · مفيش ظل. النص جوّاه كحلي #0A1224 دايماً. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#F8F1E0" />
+    <solid android:color="#FAF7F1" />
     <stroke android:width="1dp" android:color="@color/gold" />
     <corners android:radius="10.65dp" />
 </shape>

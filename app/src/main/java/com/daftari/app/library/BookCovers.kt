@@ -179,7 +179,7 @@ class TypographicCover(
         android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
     private fun bgColor() = if (isNight()) 0xFF3A322A.toInt() else 0xFF2A2118.toInt()
     private fun edgeColor() = if (isNight()) 0xFFD4AF37.toInt() else 0xFFC9A227.toInt()
-    private fun inkColor() = if (isNight()) 0xFFF2EDE3.toInt() else 0xFFF8F1E0.toInt()
+    private fun inkColor() = if (isNight()) 0xFFF2EDE3.toInt() else 0xFFFAF7F1.toInt()
     private fun ruleColor() = if (isNight()) 0xFFB08D2E.toInt() else 0xFF8C7434.toInt()
 
     private val titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {

@@ -29,7 +29,7 @@ object MoslayUi {
     // ٢١ ديسمبر ٢٠٢٦ — لوحة الأدوات كانت بتترسم بألوان اللوحة القديمة (أزرق #029CCD
     // على خلفية #F3FAFC). الشكل والترتيب زي ما هما؛ الألوان بس بقت رموز اللوحة الجديدة
     // (كريمي/كحلي/ذهبي) عشان ما تفضلش أي شاشة على اللوحة القديمة.
-    private val C_BG = 0xFFF8F1E0.toInt()    // cream
+    private val C_BG = 0xFFFAF7F1.toInt()    // cream
     private val C_TITLE = 0xFF0A1224.toInt() // navy
     private val C_SUB = 0xFF1F3B6F.toInt()   // muted
     private val C_ACCENT = 0xFFC9A227.toInt()// gold
@@ -208,7 +208,7 @@ object MoslayUi {
                 text = try { com.daftari.app.blk2.B2.dateLine(ctx) } catch (e: Throwable) { "" }
                 textSize = 10.5f
                 gravity = Gravity.CENTER
-                setTextColor(0xCCF8F1E0.toInt())
+                setTextColor(0xCCFAF7F1.toInt())
                 setPadding(0, dp(ctx, 2), 0, 0)
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -225,7 +225,7 @@ object MoslayUi {
                     bottomMargin = dp(ctx, 11)
                 }
                 addView(TextView(ctx).apply {
-                    text = section; textSize = 12.5f; setTextColor(0xFFF8F1E0.toInt())
+                    text = section; textSize = 12.5f; setTextColor(0xFFFAF7F1.toInt())
                     typeface = ctx.resources.getFont(R.font.cairo_bold)
                 })
             })

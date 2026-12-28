@@ -14,25 +14,25 @@
     <!-- ذهبي حبر حقيقي للورق (٤٫٩٢:١ على الكريمي). مش بديل عن `accent_ink`:
          التوكن ده يتستخدم بس في موضع أثبت القياس إنه محتاج ذهبي. -->
     <color name="gold_ink">#8A6200</color>
-    <color name="cream">#F8F1E0</color>
+    <color name="cream">#FAF7F1</color>
     <color name="ink">#0D172C</color>
-    <!-- ٢٣ ديسمبر ٢٠٢٦ — **التباين:** #6F727A على الورق #F8F1E0 = 4.27:1 (اسم الكتاب 4.46،
+    <!-- ٢٣ ديسمبر ٢٠٢٦ — **التباين:** #6F727A على الورق #FAF7F1 = 4.27:1 (اسم الكتاب 4.46،
          سطر الحالة 4.27، سطر «٢٥ تصنيفًا» 4.27) — التلاتة تحت 4.5. #5A5D63 = 5.86:1 على
          نفس الورق، ويفضل رمادي هادي مش أسود. -->
     <!-- ٢٣ ديسمبر ٢٠٢٦ — #5A5D63 لون برّه اللوحة. حبر٢ `4A5570` هو التوكن المسجّل لنص ثانوي على ورق. -->
     <color name="muted">#4A5570</color>
-    <color name="card">#F8F1E0</color>
+    <color name="card">#FAF7F1</color>
     <color name="line">#C9A328</color>
-    <color name="soft">#F8F1E0</color>
-    <color name="card2">#F8F1E0</color>
-    <color name="paper">#F8F1E0</color>
+    <color name="soft">#FAF7F1</color>
+    <color name="card2">#FAF7F1</color>
+    <color name="paper">#FAF7F1</color>
     <color name="accent">#C9A328</color>
     <!-- accent (دهبي) تعبئة وزينة مش نص: 2.26:1 على الورق. accent_text للنص (10.91:1).
          الأرقام بتتقاس في ContrastTest، مش في التعليق. -->
     <color name="accent_text">#0F3D2E</color>
     <color name="heading">#0F3D2E</color>
     <color name="on_gold">#0D172C</color>
-    <!-- ٢٠٢٦/١٢/٢٠ — ألوان أنواع نص قارئ المكتبة. التباين **محسوب** على cream #F8F1E0
+    <!-- ٢٠٢٦/١٢/٢٠ — ألوان أنواع نص قارئ المكتبة. التباين **محسوب** على cream #FAF7F1
          (WCAG، نسبة الإضاءة): reader_ayah 7.06:1 · reader_hadith 10.00:1 ·
          reader_prophet 6.58:1 · المتن = ink 13.79:1 — كله فوق AA للنص العادي. -->
     <color name="reader_ayah">#0B5D3B</color>
@@ -43,7 +43,7 @@
     <color name="bar">#0F3D2E</color>
     <color name="bar_active">#C9A328</color>
     <color name="bar_inactive">#A8B0C4</color>
-    <color name="on_navy">#F8F1E0</color>
+    <color name="on_navy">#FAF7F1</color>
     <color name="on_navy_soft">#E6D08A</color>
     <color name="error">#9B2C2C</color>
 
@@ -59,7 +59,7 @@
          كان بيبان كخط عشوائي مش جزء من دايرة. #3A8CB8 = 2.03:1، كفاية لعنصر مش بيحمل معلومة لوحده. -->
     <color name="masjid_track">#FF3E6B58</color>
     <color name="masjid_time">#FFE6D08A</color>
-    <color name="screen_adhkar">#F8F1E0</color>
+    <color name="screen_adhkar">#FAF7F1</color>
     <color name="c_c9a227">#FFC9A227</color>
     <!-- رمضان / الحج: ألوان المواسم السادة (شيب الرئيسية). الاسم زي ما هو — تغييره مكسب صفري ومخاطرة. -->
     <color name="c_643c0a">#FF643C0A</color>
@@ -70,7 +70,7 @@
     <color name="c_e8e1d4">#FFE8E1D4</color>
     <color name="c_9fcbe4">#FF9FCBE4</color>
     <!-- كروت صفحة المصادر — نفس القيم اللي كانت مكتوبة في الكود، بس في النظام. -->
-    <color name="license_disclosure_card">#F8F1E0</color>
+    <color name="license_disclosure_card">#FAF7F1</color>
     <color name="license_free_card">#EFE3C9</color>
     <!-- ٢٣ ديسمبر ٢٠٢٦ — #567568 برّه اللوحة. حد كارت «مجاني» بقى زمردي-غامق المسجّل. -->
     <color name="license_free_card_stroke">#0F3D2E</color>

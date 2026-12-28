@@ -140,7 +140,7 @@ class BookReaderFragment : Fragment() {
         scroller.addView(View(ctx).apply {
             background = GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                intArrayOf(0x00F8F1E0, resources.getColor(R.color.cream, null))
+                intArrayOf(0x00FAF7F1, resources.getColor(R.color.cream, null))
             )
             isClickable = false
             isFocusable = false

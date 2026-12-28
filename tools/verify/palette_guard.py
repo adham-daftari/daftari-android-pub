@@ -46,7 +46,10 @@ JAVA = MAIN / 'java'
 # و**درجات مشتقّة مسجّلة بسببها** (نص/باهت/حبر) — مش أي توكن. أي لون تاني، حتى لو
 # توكن، = مخالفة.
 CANON = {
-    '0D172C': 'كحلي', 'F8F1E0': 'كريمي', 'C9A328': 'ذهبي', '14533E': 'زمردي (دور الإبراز)',
+    # ٢٨ ديسمبر ٢٠٢٦ — **الكريمي بقى `FAF7F1` (لوحة ٧٤ المعتمدة).** كان `F8F1E0`.
+    # التغيير اتعمل في نفس الكوميت في كل مصادر اللون (design_tokens.xml · DesignTokens.kt ·
+    # Tokens.kt · ScopedPalette.kt · colors.xml · الأدراج)، فمفيش لونين كريميين في الشجرة.
+    '0D172C': 'كحلي', 'FAF7F1': 'كريمي (لوحة ٧٤)', 'C9A328': 'ذهبي', '14533E': 'زمردي (دور الإبراز)',
     # درجات مشتقّة مسجّلة بسببها:
     'EFE3C9': 'كريمي٢ — درجة على خط كريمي↔ذهبي (أسطح)',
     # ٢٤ ديسمبر ٢٠٢٦ — الرقم اللي كان مكتوب هنا («تباين ٤٫٥+») كان **غلط**: المقيس ٤٫٤٣
@@ -525,7 +528,7 @@ def main():
     print('PALETTE_SCREENS_OFF=%d' % off_files)
     print('PALETTE_SCREENS_WITH_RETIRED=%d' % len(retired_files))
     print('PALETTE_RETIRED_USES=%s' % ','.join(sorted(RETIRED)))
-    print('PALETTE_CANON=0D172C·F8F1E0·C9A328·0F3D2E·14533E')
+    print('PALETTE_CANON=0D172C·FAF7F1·C9A328·0F3D2E·14533E')
     print('PALETTE_FILES_CLEAN=%d/%d' % (clean, len(TARGETS)))
     print('PALETTE_OFFENDERS_TARGET=%d' % offenders_target)
     print('PALETTE_OFFENDERS_TREE=%d' % tree)

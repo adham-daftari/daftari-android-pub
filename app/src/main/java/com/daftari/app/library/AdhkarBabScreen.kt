@@ -94,7 +94,7 @@ class AdhkarBabScreen : Fragment() {
         })
         if (group != null && group.entries.isEmpty() && group.note.isNotBlank()) {
             // باب ملاحظة فقط (hisn-ch-045): كلمة «ملاحظة» بدل عدّاد «٠ أذكار».
-            // ٢٢ ديسمبر ٢٠٢٦ — **التباين:** `muted` (#6F727A) على `paper` (#F8F1E0)
+            // ٢٢ ديسمبر ٢٠٢٦ — **التباين:** `muted` (#6F727A) على `paper` (#FAF7F1)
             // = ٢٫١٢:١، والحد ٤٫٥ للنص العادي. الكلمة ١١sp (٢١px على الشاشة) فمش نص كبير.
             // بقت `heading` (#0F3D2E) = ١٠٫٨:١ على نفس الخلفية، وزيها زي العدّاد تحت.
             bar.addView(TextView(ctx).apply {

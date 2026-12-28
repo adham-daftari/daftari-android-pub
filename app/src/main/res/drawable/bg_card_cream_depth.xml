@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- ٢٧ ديسمبر ٢٠٢٦ — **تدرّج الكارت المقيس من الأصل (§16):**
-     `#E7D49C` عند الحرف ← `#EDE3CB` جوّه ← `#F8F1E0` في القلب. الكارت غاطس من حرفه،
+     `#E7D49C` عند الحرف ← `#EDE3CB` جوّه ← `#FAF7F1` في القلب. الكارت غاطس من حرفه،
      مش سطح مستوي. مفيش حد ذهبي (الحد الذهبي لإطار الشاشة بس). -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <gradient
         android:angle="270"
         android:startColor="#E7D49C"
         android:centerColor="#EDE3CB"
-        android:endColor="#F8F1E0"
+        android:endColor="#FAF7F1"
         android:type="linear" />
     <corners android:radius="10.65dp" />
 </shape>

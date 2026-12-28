@@ -11,7 +11,7 @@ import java.util.WeakHashMap
 /** Opt-in colors for individual audited call sites. Existing theme packs and default components are unchanged. */
 internal object ScopedPalette {
     const val NAVY = 0xFF0A1224.toInt()
-    const val CREAM = 0xFFF8F1E0.toInt()
+    const val CREAM = 0xFFFAF7F1.toInt()
     const val GOLD = AppColors.c_c9a227
     const val EMERALD = AppColors.c_0f3d2e
     /** ٢٣ ديسمبر ٢٠٢٦ — دور الإبراز (مكان #24446E القديم). */

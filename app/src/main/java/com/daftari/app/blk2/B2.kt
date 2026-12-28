@@ -37,7 +37,7 @@ object B2 {
     @JvmField var BG = com.daftari.app.ui.design.DesignTokens.BG
     @JvmField var CARD = com.daftari.app.ui.design.DesignTokens.CARD
     @JvmField var CARD_EDGE = 0xFFE8E1D4.toInt()
-    @JvmField var CARD_IN = 0xFFF8F1E0.toInt()
+    @JvmField var CARD_IN = 0xFFFAF7F1.toInt()
     @JvmField var INK = 0xFF1B2430.toInt()
     @JvmField var MUTED = 0xFF6E5F3A.toInt()
     /** ٢٥ ديسمبر ٢٠٢٦ — **حبر الشريحة الفاتحة درجة أغمق من `MUTED`.**
@@ -45,9 +45,9 @@ object B2 {
      * = `#545B68` على `#D8D0C0`. `#4E5561` بيدي ٤٫٦٩ على نفس الخلفية.
      * التغيير للشريحة بس، مش لـ`MUTED` نفسه — ده مستخدم في كل التطبيق. */
     @JvmField var CHIP_INK = 0xFF6E5F3A.toInt()
-    /** نص ثانوي على CARD (#F8F1E0) بس — 5.12:1. على CARD_IN استخدم [MUTED]. */
+    /** نص ثانوي على CARD (#FAF7F1) بس — 5.12:1. على CARD_IN استخدم [MUTED]. */
     @JvmField var MUTED_SOFT = 0xFF6E5F3A.toInt()
-    @JvmField var TITLE = 0xFFF8F1E0.toInt()
+    @JvmField var TITLE = 0xFFFAF7F1.toInt()
     @JvmField var SUB = 0xFF9FB6C2.toInt()
     @JvmField var GOLD = com.daftari.app.ui.design.DesignTokens.GOLD
     /** ٢٥ ديسمبر ٢٠٢٦ — الحبر الثانوي على الورق (#4A5570). `SUB` هنا #9FB6C2 ومش
@@ -63,9 +63,9 @@ object B2 {
     // اللي محتاج زمردي فعلًا ياخد `DesignTokens.EMERALD` صريح.
     @JvmField var NAVY = 0xFF0D172C.toInt()
     @JvmField var TRACK = 0xFFE8E1D4.toInt()
-    @JvmField var TRACK_OFF = 0xFFF8F1E0.toInt()
+    @JvmField var TRACK_OFF = 0xFFFAF7F1.toInt()
     @JvmField var DIV = 0xFFE8E1D4.toInt()
-    @JvmField var CHIP = 0xFFF8F1E0.toInt()
+    @JvmField var CHIP = 0xFFFAF7F1.toInt()
     private var loaded = false
 
     /** يحمّل رموز الألوان من الريسورس (نفس مفاتيح الثيم، فالوضع الليلي بيتغيّر معاها). */
@@ -443,13 +443,13 @@ object B2 {
 
     /** زر أساسي كحلي، أو ثانوي بإطار ذهبي. */
     // ٢٥ ديسمبر ٢٠٢٦ — **زر شغّال بنص مش بيتشاف.** المقيس على `PraySeerah`: «افتح مكتبة
-    // السيرة» ١٫٢٩ — `TITLE` (#F8F1E0 كريمي) على زر شفاف جوّه كارت كريمي. الزر شغّال
+    // السيرة» ١٫٢٩ — `TITLE` (#FAF7F1 كريمي) على زر شفاف جوّه كارت كريمي. الزر شغّال
     // (`onClick` بيفتح `K20Seerah`)، فالمشكلة لونه مش حالته. الزر الثانوي على سطح فاتح
     // بياخد حبر غامق؛ الافتراضي `TITLE` بيفضل للأسطح الغامقة.
     /**
      * ٢٦ ديسمبر ٢٠٢٦ — **حبر الزرار بيتحدد من السطح، مش من اسم الزرار.**
      *
-     * العيب المقاس: الزرار الثانوي (خلفية شفافة + حدّ ذهبي) كان بياخد `TITLE` = `#F8F1E0`
+     * العيب المقاس: الزرار الثانوي (خلفية شفافة + حدّ ذهبي) كان بياخد `TITLE` = `#FAF7F1`
      * على كارت فاتح `#ECE5D3` = **١٫١٢:١** — يعني نص بنفس لون الأرضية، الزرار بيبان فاضي.
      * وُجد على ١٠ شاشات على الأقل (DhikrTibb · PrayFidya · PraySchedule · DhikrQrPlaces ·
      * PrayWater · PrayRakatSmart · PrayEclipse · PrayHabits · PrayNfcTag · PrayDeafAccess)،

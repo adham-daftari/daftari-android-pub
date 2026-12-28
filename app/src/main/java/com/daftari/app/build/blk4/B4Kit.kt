@@ -23,7 +23,7 @@ object B4 {
     fun dp(c: Context, v: Int): Int = (v * c.resources.displayMetrics.density).toInt()
 
     // ربط الرموز: الأسماء دي هي نقطة التحويل الوحيدة في الحزمة.
-    // المطلوب عند الدمج: navy → R.color.c_bg (#0A1224) · cream → R.color.c_card (#F8F1E0)
+    // المطلوب عند الدمج: navy → R.color.c_bg (#0A1224) · cream → R.color.c_card (#FAF7F1)
     // · gold → R.color.c_gold (#C9A227) · blue → R.color.c_lapis (#1E3A6E).
     // لحد ما توكنات design_tokens.xml تبقى موجودة، القيم الحالية هي أقرب توكنات c_* متاحة.
     /**
@@ -206,7 +206,7 @@ object B4 {
      * فبقى فيه مرشّحين ثابتين (فاتح وغامق) بيتنافسوا بالتباين مع ألوان النظام — الأعلى
      * بيفوز، فالنهاري زي ما هو والليلي بيتصلح من نفسه.
      */
-    private const val FG_LIGHT = 0xFFF8F1E0.toInt()
+    private const val FG_LIGHT = 0xFFFAF7F1.toInt()
     private const val FG_DARK = 0xFF1B2436.toInt()
 
     fun fgOn(c: Context, bg: Int, preferred: Int): Int {

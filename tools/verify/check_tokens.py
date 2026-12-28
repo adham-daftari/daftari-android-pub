@@ -27,6 +27,12 @@ PAIRS = {
     'c_cream2': ('CREAM2', None),
     'c_emerald': ('EMERALD', 'EMERALD'),
     'c_accent': ('ACCENT', None),
+    # ٢٨ ديسمبر ٢٠٢٦ — **أدوار لوحة ٧٤ اتقفلت على المصدر.** الكارت والنص الثانوي
+    # وأيقونة التاب الخاملة كانوا معرّفين في `DesignTokens.kt` وبس، يعني مصدر تاني
+    # للون برّه `design_tokens.xml`. دلوقتي أي انحراف بينهم = أحمر.
+    'c_card74': ('CARD74', None),
+    'c_sub74': ('SUB74', None),
+    'c_tab_idle': ('TAB_IDLE', None),
 }
 
 
@@ -80,8 +86,10 @@ def selftest():
     d = tempfile.mkdtemp()
     # (اسم الحالة، الملف اللي هيتعدّل، النص المعدّل)
     cases = [
-        ('DesignTokens يخالف المصدر', 'dt', dt.replace('0xFFF8F1E0', '0xFFFAF7F1', 1)),
-        ('Tokens يخالف المصدر', 'tk', tk.replace('0xFFF8F1E0', '0xFFFAF7F1', 1)),
+        ('DesignTokens يخالف المصدر', 'dt',
+         re.sub(r'(val\s+CARD\s*=\s*)0x[0-9A-Fa-f]{8}', r'\g<1>0xFFF9F2E1', dt, count=1)),
+        ('Tokens يخالف المصدر', 'tk',
+         re.sub(r'(val\s+CREAM\s*=\s*)0x[0-9A-Fa-f]{8}', r'\g<1>0xFFF9F2E1', tk, count=1)),
         # ٢٥ ديسمبر ٢٠٢٦ — **الحالة بتعدّل `c_card` بالاسم مش «أول #F8F1E0 في الملف».**
         # التوكن الجديد `c_page_fixed` بقى أول `#F8F1E0`، فالتعديل ضرب توكن الحارس
         # ما بيقارنهوش → الحارس عدّى → السيلف-تست قال «المصدر اتغيّر لوحده» وفشل.

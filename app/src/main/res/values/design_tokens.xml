@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     رموز التصميم المعتمد (design tokens) — مأخوذة حرفيًا من متغيّرات التصميم في ملفات الـHTML:
-    الخلفية 0A1224 · الكارت F8F1E0 · الكريمي F8F1E0 · الكريمي٢ EFE3C9 ·
+    الخلفية 0A1224 · الكارت FAF7F1 · الكريمي FAF7F1 · الكريمي٢ EFE3C9 ·
     الذهبي C9A227 · الذهبي للنص 8D6A18 · الحبر 1B2436 · الحبر٢ 4A5570 ·
     الباهت A8B0C4 · اللازوردي 0F3D2E (زمردي — الأزرق خرج من اللوحة ٢٥ ديسمبر) · الأخضر 0F3D2E · الشعر (ذهبي ٢٢٪) 38C9A227
 
@@ -14,16 +14,16 @@
          الشاشات بترسم ورق كريمي في الوضعين (`OnPaper`)، فحاوية المحتوى لازم تفضل
          كريمي برضه، وإلا الفراغ بين آخر المحتوى والتاب بار بيبان مستطيل غامق
          (مقيس: ٦١ شاشة · ١٣٢px · `#12100E`). -->
-    <color name="c_page_fixed">#F8F1E0</color>
+    <color name="c_page_fixed">#FAF7F1</color>
     <color name="c_bg">#0D172C</color>
-    <color name="c_card">#F8F1E0</color>
+    <color name="c_card">#FAF7F1</color>
     <!-- ٢٨ ديسمبر ٢٠٢٦ — **لوحة ٧٤ المعتمدة** (طلب Main ٤:٤٨، مقيسة بالبكسل):
          كارت كريمي #FAF7F1 · نص ثانوي #74777B · أيقونة تاب غير مفعّلة #A9B0C4.
          توكنات معتمدة، والحارس بيقرا من هنا فمش محتاج تعديل. -->
     <color name="c_card74">#FAF7F1</color>
     <color name="c_sub74">#74777B</color>
     <color name="c_tab_idle">#A9B0C4</color>
-    <color name="c_cream">#F8F1E0</color>
+    <color name="c_cream">#FAF7F1</color>
     <color name="c_cream2">#EFE3C9</color>
     <color name="c_gold">#C9A328</color>
     <color name="c_gold_dim">#8D6A18</color>
