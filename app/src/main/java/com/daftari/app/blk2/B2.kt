@@ -192,28 +192,31 @@ object B2 {
             isClickable = false
         }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT).apply { bottomMargin = navInset })
 
-        col.addView(t(ctx, title, 22f, TITLE, bold = true, center = true).apply {
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                topMargin = dp(ctx, 8)
-            }
-        })
-        // نجمة ثمانية صغيرة تحت العنوان — زخرفة المرجع (17 ديسمبر 2026).
-        col.addView(Depth.star(ctx).apply {
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                topMargin = dp(ctx, 6)
-                gravity = Gravity.CENTER_HORIZONTAL
-            }
-        })
-        if (!sub.isNullOrBlank()) col.addView(t(ctx, sub, 11f, SUB, center = true).apply {
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                topMargin = dp(ctx, 2)
-            }
-        })
+        // ٢٨ ديسمبر ٢٠٢٦ — **بلوك العنوان بقى زي التصميم المعتمد (family patch، B2 لوحده).**
+        // كان: عنوان + نجمة + سطرين رماديين على ورق كريمي. بقى: بلوك كحلي مسطّح `#131D34`
+        // بزوايا سفلية، والعنوان كريمي في النص، وتحته السطر التوضيحي والتاريخ.
+        // **مهم:** الـScrollView والـcol هما هما اللي الشاشة بتملكهم — مفيش wrapper جديد
+        // ولا view بتترجع تاني. الرجوع اللي فات كسر ٣٠١ شاشة بـ`The specified child already
+        // has a parent` لأن القالب بيرجّع views محتجزين جوّاه.
         val d = date ?: dateLine(ctx)
-        if (d.isNotBlank()) col.addView(t(ctx, d, 11f, SUB, center = true).apply {
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                topMargin = dp(ctx, 2)
+        col.addView(LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xFF131D34.toInt())
+                cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, dp(ctx, 18).toFloat(), dp(ctx, 18).toFloat(), dp(ctx, 18).toFloat(), dp(ctx, 18).toFloat())
             }
+            setPadding(dp(ctx, 14), dp(ctx, 16), dp(ctx, 14), dp(ctx, 14))
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(ctx, 4)
+            }
+            addView(t(ctx, title, 20f, 0xFFF8F1E0.toInt(), bold = true, center = true))
+            if (!sub.isNullOrBlank()) addView(t(ctx, sub, 12f, 0xFFC9CEDA.toInt(), center = true).apply {
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(ctx, 4) }
+            })
+            if (d.isNotBlank()) addView(t(ctx, d, 11f, 0xFFC9CEDA.toInt(), center = true).apply {
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(ctx, 2) }
+            })
         })
         return Screen(root, col, sv)
     }
