@@ -323,6 +323,21 @@ jobs:
       # التسطيب والفتح. الروبو بيغطي جهاز حقيقي (SC-51E)، والبوابة دي بتغطي
       # أندرويد 8 (API 26) — الأرضية اللي المستخدم قال عليها «مفيش تليفون أقل من كده» —
       # وبتلمس شاشة قاعدة بيانات (Room) وشاشة صوت (sherpa/onnx) قبل الـ٥ دقايق.
+
+  # ٢٨ ديسمبر ٢٠٢٦ — **البوابة في job لوحدها.** كانت في نفس الـjob بعد الروبو،
+  # والإيميولاتور ما قامش مرتين (`could not connect to TCP port 5554`) لأن الجوب
+  # كان شايل جرادل + gcloud + KVM. هنا بيئة نضيفة وذاكرة نضيفة.
+  gate:
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: daftari-release-apk
+          path: apk
+
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

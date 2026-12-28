@@ -7,11 +7,11 @@ plugins {
 }
 android {
 
-    // ٢٨ ديسمبر ٢٠٢٦ — **ABI split للـrelease** (قرار Main ١:٢٠، بعد تدقيق الـAPK):
+    // ٢٨ ديسمبر ٢٠٢٦ — **ABI split للـrelease** (قرار Main بعد تدقيق الـAPK)،
     // الملف كان ٣١٦ ميجا وفيه ٣٩.٥ ميجا مكتبات `x86_64` مالهاش لازمة على تليفون
     // المستخدم (arm64-v8a). الـsplit بيدي ملف لكل معمارية بدل ملف واحد شايل الاتنين.
     //
-    // **مش بيتفتح غير بـ`-PdaftariAbiSplit`** عن قصد: مسار `route-shots` بيعتمد على
+    // **مش بيتفتح غير بـ`-PdaftariAbiSplit`** عن قصد، ومسار `route-shots` بيعتمد على
     // `apk/app-debug.apk` بالاسم، ولو التقسيم اتفتح للـdebug البناء كله يتكسر.
     splits {
         abi {
@@ -27,7 +27,7 @@ android {
     compileSdk 33
     defaultConfig {
         // ٢٦ ديسمبر ٢٠٢٦ — معرّف التطبيق قابل للتغيير من البيئة **للتشخيص بس**.
-        // السبب: لو فيه نسخة قديمة من «دفتري» متسطبة بمفتاح تاني، أندرويد بيرفض
+        // السبب، لو فيه نسخة قديمة من «دفتري» متسطبة بمفتاح تاني، أندرويد بيرفض
         // التسطيب بـINSTALL_FAILED_UPDATE_INCOMPATIBLE. معرّف تاني بيسطّب جنبها مش
         // فوقها، فبنشيل الاحتمال من غير ما نطلب من المستخدم يعمل حاجة.
         // القيمة الافتراضية زي ما هي، فبناء التسليم العادي ما بيتغيّرش.
@@ -40,7 +40,7 @@ android {
         // «Conflicting configuration»). لما التقسيم يتفتح، الفلاتر كلها بتتشال.
         if (!project.hasProperty('daftariAbiSplit')) { ndk { abiFilters "arm64-v8a" } }
         // معرّف عميل OAuth لوحدة المزامنة. اللي بيسقط بالترجمة هو **غياب السطر ده نفسه**
-        // (ساعتها `BuildConfig.OAUTH_CLIENT_ID` مش موجود). أما **غياب المعرّف** فمش خطأ ترجمة:
+        // (ساعتها `BuildConfig.OAUTH_CLIENT_ID` مش موجود). أما **غياب المعرّف** فمش خطأ ترجمة،
         // بيرجع نص فاضي، والمزامنة تقول «مش متظبط» من غير أي نداء شبكة — وده الصح لحد ما
         // مشروع Google Cloud يتعمل.
         def oauthClientId = System.getenv("DAFTARI_OAUTH_CLIENT_ID")
@@ -54,7 +54,7 @@ android {
         // اتشالت من التتبّع، والمفتاح بقى بيتقرا **من البيئة بس** — مفيش fallback على
         // ملف في الريبو ولا على local.properties.
         //
-        // لو المتغيّرات مش موجودة: الـrelease **مش بيتوقّع** (وده مقصود — بناء إصدار
+        // لو المتغيّرات مش موجودة، الـrelease **مش بيتوقّع** (وده مقصود — بناء إصدار
         // بلا مفتاح لازم يفشل، مش يوقّع بمفتاح تاني). الـdebug بيمشي على مفتاح الـdebug
         // الافتراضي زي قرار ١٤ ديسمبر، عشان البناء العادي ما يحتاجش أسرار.
         release {
@@ -86,18 +86,18 @@ android {
         release {
             // ٢٣ ديسمبر ٢٠٢٦ — قواعد الحفظ لمحرك sherpa-onnx (JNI) موجودة من دلوقتي،
             // قبل ما minify يتفتح. أول ما يتفتح من غيرها، المحرك بيشتغل في debug ويقع في release.
-            // ٢٨ ديسمبر ٢٠٢٦ — **minify اتفتح بقرار Main ١:٢٠** كنسخة الإرسال، بعد ما
+            // ٢٨ ديسمبر ٢٠٢٦ — **minify اتفتح بقرار Main ١،٢٠** كنسخة الإرسال، بعد ما
             // كانت وقاية بس. القواعد في `proguard-rules.pro` (sherpa JNI + native methods)
-            // + حفظ onnxruntime تحت. **الحقيقة اللي لازم تتقال:** النسخة المصغّرة
+            // + حفظ onnxruntime تحت. **الحقيقة اللي لازم تتقال،** النسخة المصغّرة
             // ماتجرّبتش على جهاز — التسطيب في CI بيستخدم app-debug. أي تسليم بيها
             // محتاج تشغيل على جهاز الأول.
             minifyEnabled true
             shrinkResources true
-            // ٢٦ ديسمبر ٢٠٢٦ — **قرار صاحب التطبيق بعد ما النسخة ما اتسطبتش على تليفونه:**
-            // الـrelease بيتشحن بـ`arm64-v8a` + `x86_64` في ملف واحد. السبب: الملف اللي
+            // ٢٦ ديسمبر ٢٠٢٦ — **قرار صاحب التطبيق بعد ما النسخة ما اتسطبتش على تليفونه،**
+            // الـrelease بيتشحن بـ`arm64-v8a` + `x86_64` في ملف واحد. السبب، الملف اللي
             // بيتبعت لازم يكون هو نفسه اللي اتجرّب، وكل إيموليتورات الـCI x86_64 — طول ما
             // الـrelease arm64 بس، مفيش نسخة واحدة تقدر تختبر الملف اللي بيتبعت.
-            // `armeabi-v7a` مش هنا: مكتبات ONNX/sherpa الأصلية في المشروع مالهاش نسخة
+            // `armeabi-v7a` مش هنا، مكتبات ONNX/sherpa الأصلية في المشروع مالهاش نسخة
             // ٣٢-بت في الحزمة (المدقّق في `ABI_LIST` بيعرض الاتنين دول بس).
             // ٢٨ ديسمبر ٢٠٢٦ — `ndk.abiFilters` و`splits.abi` مابيشتغلوش مع بعض؛
             // لما التقسيم يتفتح، كل ملف بياخد معمارية واحدة والفلتر بيتشال.
@@ -108,7 +108,7 @@ android {
             if (System.getenv("DAFTARI_STORE_FILE") && System.getenv("DAFTARI_STORE_PASSWORD") && System.getenv("DAFTARI_KEY_PASSWORD")) {
                 signingConfig signingConfigs.release
             } else {
-                // **مش بنرمي هنا**: الرمي وقت الإعداد بيكسر أي بناء (حتى debug) لأن جرادل
+                // **مش بنرمي هنا**، الرمي وقت الإعداد بيكسر أي بناء (حتى debug) لأن جرادل
                 // بيهيّئ كل الأنواع. الفشل بيتأجّل لحد ما حد يطلب مهمة release فعلًا.
                 logger.lifecycle("SIGNING=absent — بناء release محتاج المفتاح من البيئة (مش في الريبو).")
             }
@@ -116,8 +116,8 @@ android {
         // ٢٠ ديسمبر ٢٠٢٦ — **فصل الـdebug عن الـrelease.** كان النهاردة
         // `debug { signingConfig signingConfigs.release }`، وده كان بيخلي أي بناء debug
         // محتاج باسورد المفتاح، وهو اللي دفع لتخزين المفتاح في الريبو من الأصل.
-        // رجعنا لقرار ١٤ ديسمبر: الـdebug بمفتاح الـdebug الافتراضي.
-        // النتيجة المعروفة: نسخة debug مش بتركب فوق نسخة موقّعة بالمفتاح الرسمي.
+        // رجعنا لقرار ١٤ ديسمبر، الـdebug بمفتاح الـdebug الافتراضي.
+        // النتيجة المعروفة، نسخة debug مش بتركب فوق نسخة موقّعة بالمفتاح الرسمي.
         debug {
             // ٢١ ديسمبر ٢٠٢٦ — مجس ONNX على الإيموليتور. الإيموليتور في CI
             // x86_64، و`abiFilters` في defaultConfig بيسيب arm64 بس — يعني
@@ -132,27 +132,27 @@ android {
     lintOptions { checkReleaseBuilds false; abortOnError false }
     // ملفات قواعد البيانات لازم تفضل غير مضغوطة. كل القارئين في الشجرة
     // (QuranDb · SearchAll · S149Assets · PageMap) بيفتحوها بـAssetManager.openFd،
-    // وopenFd بيرفض الملف المضغوط: FileNotFoundException «probably compressed».
+    // وopenFd بيرفض الملف المضغوط، FileNotFoundException «probably compressed».
     // الضغط كان بيوفر ~1.9 ميجا من 165 ميجا، ومقابلها خريطة الصفحات والأجزاء
     // كانت ميتة في صمت (PageMap.open بيرجع null فstarts() فاضية).
     androidResources {
         noCompress += ['sqlite3', 'db']
     }
     // ٢٦ ديسمبر ٢٠٢٦ — **`extractNativeLibs=true` بعد ما النسخة رجعت «الحزمة تبدو غير
-    // صالحة» على تليفون المستخدم.** الافتراضي في AGP الجديد هو `false`: النظام بيعمل
+    // صالحة» على تليفون المستخدم.** الافتراضي في AGP الجديد هو `false`، النظام بيعمل
     // mmap للمكتبات من جوّه الـAPK بدل ما يستخرجها. الملف عندنا ٢٦٢-٣٦١ ميجا وفيه ٤-٨
     // مكتبات native، وده أكبر فرق بينه وبين أي تطبيق عادي — والفرضية إن الـmmap ده
-    // هو اللي بيفشل. التكلفة: ~٣٥ ميجا مساحة تسطيب زيادة. المقابل: المكتبات بتتستخرج
+    // هو اللي بيفشل. التكلفة، ~٣٥ ميجا مساحة تسطيب زيادة. المقابل، المكتبات بتتستخرج
     // زي أي تطبيق تاني، والفرضية بتتشال من أصلها.
     packagingOptions {
         jniLibs {
             useLegacyPackaging = true
-            // ٢٦ ديسمبر ٢٠٢٦ — **نسخة `mini` للتجربة السريعة على الجهاز: بلا أي مكتبة
+            // ٢٦ ديسمبر ٢٠٢٦ — **نسخة `mini` للتجربة السريعة على الجهاز، بلا أي مكتبة
             // أصلية.** الأربعة اللي في الحزمة كلها من sherpa/onnx (٣٥٫١ ميجا غير
-            // مضغوطة، ومخزّنة بلا ضغط فبتتحسب بالكامل): `libonnxruntime.so` ٢٥٫٨،
+            // مضغوطة، ومخزّنة بلا ضغط فبتتحسب بالكامل)، `libonnxruntime.so` ٢٥٫٨،
             // `libsherpa-onnx-jni.so` ٤٫٦، `-c-api.so` ٤٫٣، `-cxx-api.so` ٠٫٤.
             // شيلهم هو الفرق بين ~٥٧ ميجا و~٢٢ ميجا.
-            // **الكود بيحمي نفسه:** `TasmeeEngine.recognize` بيلفّ إنشاء المحرك في
+            // **الكود بيحمي نفسه،** `TasmeeEngine.recognize` بيلفّ إنشاء المحرك في
             // try/catch ويرجّع `null` مع `TASMEE_ENGINE ok=false` في اللوج، و`ready()`
             // بيرجّع false لأن الموديل مش مركّب في نسخة بلا محتوى.
             if (System.getenv("DAFTARI_NO_NATIVE") == "1") {
@@ -223,7 +223,7 @@ tasks.withType(Test).configureEach {
     if (rbDeps) {
         systemProperty 'robolectric.offline', 'true'
         systemProperty 'robolectric.dependency.dir', rbDeps
-        // الذاكرة هنا ٢ جيجا للحاوية كلها: نضبط هيب عملية الاختبار عشان ما تتقتلش (exit 137).
+        // الذاكرة هنا ٢ جيجا للحاوية كلها، نضبط هيب عملية الاختبار عشان ما تتقتلش (exit 137).
         maxHeapSize = System.getenv('TEST_HEAP') ?: '512m'
     }
 }
@@ -233,7 +233,7 @@ tasks.withType(Test).configureEach {
 //
 // بيقرا القواعد من `src/main/assets/arabic-guard-rules.json` ويمشي على نصوص
 // الواجهة في `.kt` (السلاسل بس، التعليقات مستثناة) و`.xml`.
-// أي إصابة = **فشل البناء**، حتى لو القاعدة WARN: تحذير محدش بيبص له مش حماية.
+// أي إصابة = **فشل البناء**، حتى لو القاعدة WARN، تحذير محدش بيبص له مش حماية.
 //
 // نفس القواعد اللي بيقراها `com.daftari.app.text.ArabicGuard` وقت التشغيل،
 // فالفحص هنا والفحص هناك متطابقين ومصدرهم ملف واحد.
@@ -241,7 +241,7 @@ tasks.withType(Test).configureEach {
 
 def guardCountNewlines = { String s -> s.count('\n') }
 
-// نصوص Kotlin: نقرا السلاسل ونسيب التعليقات (نفس منطق ArabicGuard.scanKotlin).
+// نصوص Kotlin، نقرا السلاسل ونسيب التعليقات (نفس منطق ArabicGuard.scanKotlin).
 // كل إصابة بتتسجل كخريطة (مسار/سطر/قاعدة/مقتطف) مش كنص، عشان الاستثناءات المعلنة تتطابق عليها.
 def guardScanKotlin = { String src, String path, List<Map> ruleSpecs, List<Map> out ->
     int i = 0, line = 1
@@ -281,7 +281,7 @@ def guardScanKotlin = { String src, String path, List<Map> ruleSpecs, List<Map> 
     }
 }
 
-// قواعد الكود: على الكود نفسه بعد شيل التعليقات (نفس منطق ArabicGuard.scanCodeRules).
+// قواعد الكود، على الكود نفسه بعد شيل التعليقات (نفس منطق ArabicGuard.scanCodeRules).
 def guardScanCode = { String src, String path, List<Map> codeSpecs, List<Map> out ->
     if (!codeSpecs) return
     boolean inBlock = false
@@ -316,7 +316,7 @@ tasks.register('checkArabicGuard') {
         def cfg = new groovy.json.JsonSlurper().parse(rulesFile, 'UTF-8')
         List<String> exclude = (cfg.exclude ?: []).collect { it.toString() }
 
-        // القاعدة التالفة ما توقفش الفحص كله برسالة غامضة: بنسمّي القاعدة الغلط.
+        // القاعدة التالفة ما توقفش الفحص كله برسالة غامضة، بنسمّي القاعدة الغلط.
         List<Map> textSpecs = []
         (cfg.rules ?: []).each { r ->
             def pat = null
@@ -339,7 +339,7 @@ tasks.register('checkArabicGuard') {
             codeSpecs.add([id: (r.id ?: '?').toString(), label: (r.label ?: '').toString(), pattern: Pattern.compile(r.pattern.toString())])
         }
 
-        // سبب مكتوب لكل استثناء بالمسار: الاستثناء اللي بيعدّي في صمت هو بوابة بتتخطى الفحص.
+        // سبب مكتوب لكل استثناء بالمسار، الاستثناء اللي بيعدّي في صمت هو بوابة بتتخطى الفحص.
         Map excludeReasons = [:]
         (cfg.exclude_reasons ?: [:]).each { k, v -> excludeReasons[k.toString()] = v.toString() }
 
@@ -354,7 +354,7 @@ tasks.register('checkArabicGuard') {
         if (resDir.exists()) targets.addAll(fileTree(resDir).matching { include '**/*.xml' }.files)
         targets = targets.sort { it.absolutePath }
 
-        // المسارات في التقرير نسبية لجذر المشروع: التقرير بيتحفظ في أرشيف وبيتقري بره الجهاز.
+        // المسارات في التقرير نسبية لجذر المشروع، التقرير بيتحفظ في أرشيف وبيتقري بره الجهاز.
         String rootPath = rootProject.projectDir.absolutePath.replace('\\', '/')
         def relPath = { File f ->
             String abs = f.absolutePath.replace('\\', '/')
@@ -388,7 +388,7 @@ tasks.register('checkArabicGuard') {
             }
         }
 
-        // الاستثناءات المعلنة: بتطابق بالمسار والسطر (والقاعدة لو اتحددت)، وبتظهر في التقرير.
+        // الاستثناءات المعلنة، بتطابق بالمسار والسطر (والقاعدة لو اتحددت)، وبتظهر في التقرير.
         List<Map> applied = []
         List<Map> active = []
         raw.each { Map f ->
@@ -399,7 +399,7 @@ tasks.register('checkArabicGuard') {
         }
 
         // التقرير العربي على الكونسول بيتبع ترميز لوكال الجهاز، وعلى لوكال POSIX بيطلع «؟؟؟».
-        // فبنكتب نسخة UTF-8 على القرص دائمًا: أي بيئة CI تقراها صح، والكونسول يفضل زي ما هو.
+        // فبنكتب نسخة UTF-8 على القرص دائمًا، أي بيئة CI تقراها صح، والكونسول يفضل زي ما هو.
         File reportDir = file("${buildDir}/reports")
         reportDir.mkdirs()
         File reportFile = new File(reportDir, 'arabic-guard.txt')
@@ -440,11 +440,11 @@ tasks.register('checkArabicGuard') {
 }
 
 // أي `check` أو `build` بيشغّله تلقائيًا.
-// ٢٠ ديسمبر ٢٠٢٦ — checkArabicGuard مش ممكن يتشغّل: ملف قواعده assets/arabic-guard-rules.json
+// ٢٠ ديسمبر ٢٠٢٦ — checkArabicGuard مش ممكن يتشغّل، ملف قواعده assets/arabic-guard-rules.json
 // مش موجود لا في الريبو ولا في ريبو المحتوى، والمهمة بتفشل فورًا على غياب الملف.
-// ربطها بـassembleDebug وقّف كل بناء (إثبات: run 50637609334). فرجعت لـcheck لحد ما القواعد تتكتب.
+// ربطها بـassembleDebug وقّف كل بناء (إثبات، run 50637609334). فرجعت لـcheck لحد ما القواعد تتكتب.
 // ٢٠ ديسمبر ٢٠٢٦ — القواعد وصلت (٣٨ قاعدة)، فالحارس رجع مربوط بـassembleDebug.
-// قبل كده كان بيفشل على غياب assets/arabic-guard-rules.json (إثبات: 50637609334)،
+// قبل كده كان بيفشل على غياب assets/arabic-guard-rules.json (إثبات، 50637609334)،
 // والملف بقى بيوصل بجسر الأصول من `tools/content-pending/arabic-guard-rules.json`
 // ← `app/src/main/assets/arabic-guard-rules.json` (جسر `apply_asset_bridge.py` بيحافظ على المسار النسبي).
 // ٢٠ ديسمبر ٢٠٢٦ — التعليق القديم كان بيقول `tools/content-pending/assets/` وهو مسار غلط، وخلّى
@@ -452,28 +452,28 @@ tasks.register('checkArabicGuard') {
 // ما يشغّل الجسر هيفشل **بصراحة** برسالة «مفيش ملف قواعد» — وده مقصود.
 tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'checkArabicGuard' }
 
-// حارس لون التمييز على النص (ITM-1186): يمنع رسم نص بلون accent من غير تسجيل.
-// ١٨ ديسمبر ٢٠٢٦: الملف بقى موجود في الشجرة، فاتفعّل.
+// حارس لون التمييز على النص (ITM-1186)، يمنع رسم نص بلون accent من غير تسجيل.
+// ١٨ ديسمبر ٢٠٢٦، الملف بقى موجود في الشجرة، فاتفعّل.
 apply from: 'accent-text-guard.gradle'
 
-// حارس المسارات ↔ شبكة الأبواب (ITM-1190): شاشة ليها مسار ومش في الشبكة = مش بتوصل.
-// ١٨ ديسمبر ٢٠٢٦: الملف بقى موجود في الشجرة، فاتفعّل. باقي الحراس التلاتة
+// حارس المسارات ↔ شبكة الأبواب (ITM-1190)، شاشة ليها مسار ومش في الشبكة = مش بتوصل.
+// ١٨ ديسمبر ٢٠٢٦، الملف بقى موجود في الشجرة، فاتفعّل. باقي الحراس التلاتة
 // (accent-text · digits · sync-classification) لسه مش في المستودع — ملفاتهم
 // مش موجودة خالص، مش معطّلة بس. التعليق القديم كان بيقول «مش في الأرشيف المصدر».
 apply from: 'routes-placement-guard.gradle'
 
-// حارس الأرقام: رقم هندي (٠-٩) في سطر عرض = فشل. الرقم اللاتيني المش ملفوف = تحذير NOWRAP.
-// 18 ديسمبر 2026: اتوجّه للقاعدة الجديدة (1234 مش ٠١٢٣) — البيسلاين صفر.
+// حارس الأرقام، رقم هندي (٠-٩) في سطر عرض = فشل. الرقم اللاتيني المش ملفوف = تحذير NOWRAP.
+// 18 ديسمبر 2026، اتوجّه للقاعدة الجديدة (1234 مش ٠١٢٣) — البيسلاين صفر.
 apply from: 'digits-guard.gradle'
 // ٢١ ديسمبر ٢٠٢٦ — «رقمين جنب بعض = كلمة بينهم» (قرار صاحب التطبيق).
 apply from: 'adjacent-counts-guard.gradle'
-// ٢١ ديسمبر ٢٠٢٦ — التفاسير الستة في الحزمة: ١١٤ سورة · ٦٢٣٦ آية · صفر فاضي، وإلا البناء يقف.
+// ٢١ ديسمبر ٢٠٢٦ — التفاسير الستة في الحزمة، ١١٤ سورة · ٦٢٣٦ آية · صفر فاضي، وإلا البناء يقف.
 apply from: 'tafsir-packs-guard.gradle'
 
 // ٢٠ ديسمبر ٢٠٢٦ — حارس «مفتاح بيتكتب ومفيش حد بيقراه».
 // الأداة من Stream A (`tools/verify/write_only_audit.py`)، و`--selftest` بيشتغل **جوه كل بناء**
 // عشان الحارس اللي ما بيتحققش من نفسه بيموت بصمت (زي checkArabicGuard).
-// الأرقام على الشجرة: ١٨٦ مفتاح بيتكتب · ٣٤٠ بيتقري · ٠ بلا قارئ · ٠ ثابت مش محلول.
+// الأرقام على الشجرة، ١٨٦ مفتاح بيتكتب · ٣٤٠ بيتقري · ٠ بلا قارئ · ٠ ثابت مش محلول.
 tasks.register('verifyWriteOnly') {
     group = 'verification'
     description = 'مفتاح بيتكتب ومفيش حد بيقراه = فشل. والـselftest جوه البناء.'
@@ -500,10 +500,10 @@ tasks.register('verifyWriteOnly') {
 
 tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'verifyWriteOnly' }
 
-// ٢٢ ديسمبر ٢٠٢٦ — حارس اللوحة: الأربعة وبس (كحلي · كريمي · ذهبي · زمردي).
+// ٢٢ ديسمبر ٢٠٢٦ — حارس اللوحة، الأربعة وبس (كحلي · كريمي · ذهبي · زمردي).
 // وضع قياس دلوقتي (PALETTE_FILES_CLEAN=1/10 · OFFENDERS_TARGET=71)، والبوابة -PpaletteEnforce.
 apply from: 'palette-guard.gradle'
-// ٢٢ ديسمبر ٢٠٢٦ — حارس الأصول: `assets/` مستثنى من git، فمكانش في أي مراجعة تلقائية.
+// ٢٢ ديسمبر ٢٠٢٦ — حارس الأصول، `assets/` مستثنى من git، فمكانش في أي مراجعة تلقائية.
 apply from: 'asset-guard.gradle'
 apply from: 'text-token-guard.gradle'
 apply from: 'library-catalog-guard.gradle'
@@ -524,9 +524,9 @@ tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || i
 
 // ٢٠ ديسمبر ٢٠٢٦ — حارس «محتوى بلا قارئ» على **كل** شجرة الحزمة.
 // `content_guard.py` بيسأل السؤال ده جوه `library2` بس؛ ده بيسأله على أول مستويين تحت
-// `assets/`. السبب: ١٢٦ ملف صوت في `sounds/adhkar/` وصلوا الحزمة ومفيش سطر في الكود
+// `assets/`. السبب، ١٢٦ ملف صوت في `sounds/adhkar/` وصلوا الحزمة ومفيش سطر في الكود
 // بيفتحهم. الاستثناءات في `content_readers_known.json` بسبب مكتوب لكل واحد، والعدد
-// بيتطبع في كل بناء و**ما يزيدش**. الـselftest جوه البناء: الحارس اللي ما بيتحققش من
+// بيتطبع في كل بناء و**ما يزيدش**. الـselftest جوه البناء، الحارس اللي ما بيتحققش من
 // نفسه بيموت بصمت.
 tasks.register('verifyContentReaderGuard') {
     group = 'verification'
@@ -549,7 +549,7 @@ tasks.register('verifyContentReaderGuard') {
         def res = run([])
         println "حارس محتوى بلا قارئ:\n${res.text.trim()}"
         if (res.code == 2) {
-            // شجرة الأصول مش موجودة (نسخة محلية من غير محتوى). في CI ده فشل: البناء
+            // شجرة الأصول مش موجودة (نسخة محلية من غير محتوى). في CI ده فشل، البناء
             // بيسحب المحتوى قبل assembleDebug، فغيابه معناه إن السحب ما اشتغلش.
             if (System.getenv('CI')) throw new GradleException('حارس محتوى بلا قارئ: شجرة الأصول مش موجودة في CI — سحب المحتوى ما اشتغلش.')
             println "حارس محتوى بلا قارئ: مفيش شجرة أصول محليًا — الحارس هيحكم في CI."
@@ -561,10 +561,10 @@ tasks.register('verifyContentReaderGuard') {
 
 tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'verifyContentReaderGuard' }
 
-// حارس تصنيف التخزين: أي ملف تفضيلات (`getSharedPreferences`) مش مسجّل في `SyncPolicy` = فشل.
+// حارس تصنيف التخزين، أي ملف تفضيلات (`getSharedPreferences`) مش مسجّل في `SyncPolicy` = فشل.
 apply from: 'sync-classification-guard.gradle'
 
-// بوابات التحقق (١٩ ديسمبر ٢٠٢٦): التلات سكربتات في tools/verify/ كانت مكتوبة ومحدش بيندهم.
+// بوابات التحقق (١٩ ديسمبر ٢٠٢٦)، التلات سكربتات في tools/verify/ كانت مكتوبة ومحدش بيندهم.
 // دلوقتي بتتنفّذ في آخر assembleDebug/assembleRelease وبتوقّف البناء لو العدد > ٠.
 // المجهول (مفيش APK · مفيش dexdump · مفيش نواتج) بيوقّف البناء كمان — مش صفر.
 apply from: "$rootDir/tools/verify/verify.gradle"
@@ -581,9 +581,9 @@ tasks.withType(Test).configureEach {
 }
 
 // ٢٥ ديسمبر ٢٠٢٦ — **الحارس اللي كان أداة يدوية.** `tools/verify/check_assets_present.py`
-// كان بيتشغّل بالإيد ومحدش فتحه: ملف محتوى ناقص بيعدّي وينتج APK ناقص بصمت — وده
+// كان بيتشغّل بالإيد ومحدش فتحه، ملف محتوى ناقص بيعدّي وينتج APK ناقص بصمت — وده
 // بالظبط اللي حصل لما `tajweed/makharij_letters.jsonl` اتحفظ في مسار مستثنى في
-// `.gitignore`. القاعدة اللي وعدنا بها المستخدم: «الحارس يوقف البناء لو أصل اختفى».
+// `.gitignore`. القاعدة اللي وعدنا بها المستخدم، «الحارس يوقف البناء لو أصل اختفى».
 tasks.register('verifyContentAssetsPresent') {
     group = 'verification'
     description = 'كل أصل وكل ملف محتوى بيقراه الكود موجود في الحزمة، وإلا البناء يفشل.'
