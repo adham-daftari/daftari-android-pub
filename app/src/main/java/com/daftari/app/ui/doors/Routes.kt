@@ -76,8 +76,6 @@ object Routes {
         "PodcastsFragment" to "البودكاست",
         "PlaceholderFragment" to "شاشة قيد الإنشاء",
         "ToolsHub" to "أدواتي",
-        // ٢٨ ديسمبر ٢٠٢٦ — مسار قياس لشاشة الأبواب (Main ٤:١١): محتاجة لقطة من الجهاز.
-        "DoorsGridFragment" to "كل الأبواب والأدوات",
         "Lib:hub" to "المكتبة",
         "Lib:hd_secs" to "أقسام الحديث",
         "Lib:hd_sec" to "قسم حديث",
@@ -715,7 +713,6 @@ object Routes {
             "PodcastsFragment" -> com.daftari.app.podcast.PodcastsFragment()
             "PlaceholderFragment" -> com.daftari.app.ui.misc.PlaceholderFragment()
             "ToolsHub" -> com.daftari.app.tools.ToolsHub()
-            "DoorsGridFragment" -> com.daftari.app.ui.doors.DoorsGridFragment()
             "Sys28" -> com.daftari.app.build.sys.Sys28()
             "Sys54" -> com.daftari.app.build.sys.Sys54()
             "Sys103" -> com.daftari.app.build.sys.Sys103()
