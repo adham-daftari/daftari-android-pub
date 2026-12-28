@@ -457,7 +457,11 @@ class ToolsHub : ToolScreen() {
                     })
                     addView(View(ctx), LinearLayout.LayoutParams(0, 1, 1f))
                     addView(TextView(ctx).apply {
-                        text = com.daftari.app.U.digits(n.toString()) + " " + (if (n == 1) "أداة" else "أدوات")
+                        // ٢٨ ديسمبر ٢٠٢٦ — **صيغة العدد العربية، مش «١ أداة / ٢ أدوات».**
+                        // كان ٢٢ بيطلع «22 أدوات» وبيتقص على الحد الشمال. القاعدة:
+                        // ١ «أداة واحدة» · ٢ «أداتان» · ٣–١٠ «أدوات» · ١١+ «أداة».
+                        text = com.daftari.app.U.digits(n.toString()) + " " +
+                            when { n == 1 -> "أداة واحدة"; n == 2 -> "أداتان"; n in 3..10 -> "أدوات"; else -> "أداة" }
                         textSize = 12f; setTextColor(K.CREAM_65)
                     })
                 })

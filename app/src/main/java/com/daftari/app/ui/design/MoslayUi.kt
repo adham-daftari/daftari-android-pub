@@ -174,7 +174,10 @@ object MoslayUi {
                          build: (LinearLayout, ScrollView) -> Unit): View {
         val outer = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         val header = FrameLayout(ctx).apply {
-            setBackgroundResource(R.drawable.bg_home_sky)
+            // ٢٨ ديسمبر ٢٠٢٦ — **الهيدر لون مسطّح `#131D34`، مش متدرّج.** المقيس على
+            // المرجع: (19,29,52) في الأربع نقط. التطبيق كان بيعمل تدرّج من (5,9,18)
+            // لـ(17,35,57) — أغمق من المرجع في الأول ومتدرّج في الآخر.
+            setBackgroundColor(0xFF131D34.toInt())
             // ٢٧ ديسمبر ٢٠٢٦ — **الهيدر بقى مضغوط وفيه السطر التوضيحي والتاريخ.**
             // المراجعة البصرية: كان ١٥٠dp والتاريخ مش موجود خالص، فطلع بلوك كحلي فاضي
             // فوق أول كارت. التصميم المعتمد فيه: العنوان + سطر توضيحي + سطر تاريخ.
