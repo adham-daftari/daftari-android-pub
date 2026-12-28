@@ -454,6 +454,11 @@ class ToolsHub : ToolScreen() {
                         // ٢٧ ديسمبر ٢٠٢٦ — العنوان على الكحلي مش على الورق، فبقى كريمي.
                         text = secTitle; textSize = 15f; setTextColor(K.CREAM)
                         typeface = resources.getFont(R.font.cairo_bold)
+                        // ٢٨ ديسمبر ٢٠٢٦ — **العنوان ميتقطّعش.** «العبادة» كانت بتطلع
+                        // «العباد» + «ة» في سطر تحته (لقطة 52292428403) لأن النص بيلتف.
+                        isSingleLine = true
+                        ellipsize = android.text.TextUtils.TruncateAt.END
+                        maxLines = 1
                     })
                     addView(View(ctx), LinearLayout.LayoutParams(0, 1, 1f))
                     addView(TextView(ctx).apply {
