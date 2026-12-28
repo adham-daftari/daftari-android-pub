@@ -131,6 +131,27 @@ abstract class ToolScreen : Fragment() {
     private var unlocked = false
 
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
+        // ٢٨ ديسمبر ٢٠٢٦ — **القوقعة بقت من `MoslayUi` للشاشات اللي `moslayShell = true`.**
+        // ده الـfamily patch: ٣٥ شاشة ورّاثة `ToolScreen` بتاخد هيدر كحلي مسطّح + كروت
+        // كريمي بدل صفحة `Ui.page`. الستة المستثنيين (القبلة · الصيام …) بيعملوا
+        // `override val moslayShell = false` فبيفضلوا على مسارهم القديم بتصميمهم.
+        if (moslayShell) {
+            var holder: LinearLayout? = null
+            val outer = com.daftari.app.ui.design.MoslayUi.screen(requireContext(), screenTitle, null) { cc -> holder = cc }
+            col = holder ?: LinearLayout(requireContext())
+            if (needsLock() && !unlocked) {
+                // العنوان جاي من القالب، فمش بنضيف `Ui.title` تاني هنا.
+                val km = requireContext().getSystemService(KeyguardManager::class.java)
+                if (km != null && km.isDeviceSecure) {
+                    col.addView(Ui.muted(requireContext(), "هذه الشاشة خاصة. تحقق بقفل جهازك (بصمة أو نمط أو رقم)."))
+                    col.addView(Ui.button(requireContext(), "فتح") { unlock() })
+                    outer.post { unlock() }
+                } else {
+                    unlocked = true; draw()
+                }
+            } else draw()
+            return outer
+        }
         val (sv, c2) = Ui.page(requireContext()); col = c2
         if (needsLock() && !unlocked) {
             col.addView(Ui.title(requireContext(), screenTitle))
@@ -155,10 +176,11 @@ abstract class ToolScreen : Fragment() {
     protected fun draw() {
         val ctx = requireContext()
         col.removeAllViews()
-        col.addView(Ui.title(ctx, screenTitle))
+        // ٢٨ ديسمبر ٢٠٢٦ — في مسار القالب العنوان جوّه الهيدر، فمفيش عنوان تاني هنا.
+        if (!moslayShell) col.addView(Ui.title(ctx, screenTitle))
         // نجمة ذهبية صغيرة تحت العنوان (١٧ ديسمبر ٢٠٢٦): ده اللي في المرجع اللي بعته صاحب
         // التطبيق — عنوان، نجمة، سطر وصفي. `OrnamentView` (خطّان ونجمة) فاضلة للفواصل بين الأقسام.
-        col.addView(Ui.star(ctx))
+        if (!moslayShell) col.addView(Ui.star(ctx))
         // العنوان فوق، والمحتوى في حاوية لوحده. قبل كده كان `render` بياخد `col` نفسه،
         // فأي شاشة بتبدأ بـ`col.removeAllViews()` كانت بتمسح العنوان (LocationScreen ·
         // KhatmaScreen · CoverageScreen · ReviewersScreen · SuraIndexScreen).
