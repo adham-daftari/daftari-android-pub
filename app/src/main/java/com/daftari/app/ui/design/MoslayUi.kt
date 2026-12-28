@@ -163,7 +163,15 @@ object MoslayUi {
     fun screen(ctx: Context, title: String, subtitle: String?, build: (LinearLayout) -> Unit): View =
         screen(ctx, title, subtitle, null, build)
 
-    fun screen(ctx: Context, title: String, subtitle: String?, section: String?, build: (LinearLayout) -> Unit): View {
+    /**
+     * ٢٨ ديسمبر ٢٠٢٦ — **نفس القالب، بس بيسلّم الـScrollView كمان.** شاشة المكتبة
+     * محتاجة الـScrollView نفسها لـ`FocusTouch` (القرص بيغيّر حجم النص)، والقالب
+     * كان بيبني الـScrollView جوّه ومش بيرجّعه، فالشاشة كانت مضطرة تبني قوقعتها
+     * بنفسها وتطلع بلغة تصميم تانية (كريمي + نقش + إطار ذهبي) بدل كحلي + كروت.
+     * القالب واحد: `screen(...)` بقت بتنده الدالة دي.
+     */
+    fun screenWithScroll(ctx: Context, title: String, subtitle: String?, section: String? = null,
+                         build: (LinearLayout, ScrollView) -> Unit): View {
         val outer = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         val header = FrameLayout(ctx).apply {
             setBackgroundResource(R.drawable.bg_home_sky)
@@ -251,10 +259,31 @@ object MoslayUi {
         // مرة في الهيدر ومرة تانية أول المحتوى — لأن الهيدر بياخده من `titleBar` والسطر ده
         // بيضيفه تاني. التكرار ده في **كل** شاشة بتستخدم القالب، مش في أدواتي بس.
         // اتشال من الجسم: مكانه الهيدر، والمحتوى يبدأ بأول عنصر حقيقي.
-        build(col)
+        build(col, sv)
         sv.addView(col)
         outer.addView(sv)
         return outer
+    }
+
+    /** نفس `screenWithScroll` للمكالمات اللي مش محتاجة الـScrollView. */
+    fun screen(ctx: Context, title: String, subtitle: String?, section: String?, build: (LinearLayout) -> Unit): View =
+        screenWithScroll(ctx, title, subtitle, section) { col, _ -> build(col) }
+
+    /**
+     * ٢٨ ديسمبر ٢٠٢٦ — **كارت لوحة ٧٤: كريمي `#FAF7F1` مسطّح، بلا ظل.**
+     * `card()` القديم بيستخدم `bg_word_card` + elevation ٩dp (ظل تقيل). المرجع
+     * المعتمد بيقول كروت مسطّحة على كحلي، فالفرق في النوع مش في الرقم.
+     */
+    fun cardFlat(ctx: Context, padDp: Int = 14): LinearLayout = LinearLayout(ctx).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(ctx, padDp), dp(ctx, padDp), dp(ctx, padDp), dp(ctx, padDp))
+        background = GradientDrawable().apply {
+            cornerRadius = dp(ctx, 12).toFloat()
+            setColor(com.daftari.app.ui.design.DesignTokens.CARD74)
+        }
+        layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { setMargins(dp(ctx, 12), dp(ctx, 6), dp(ctx, 12), dp(ctx, 6)) }
     }
 
     fun shade(c: Int, f: Float): Int {

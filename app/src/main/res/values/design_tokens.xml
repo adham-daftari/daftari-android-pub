@@ -23,6 +23,12 @@
     <color name="c_card74">#FAF7F1</color>
     <color name="c_sub74">#74777B</color>
     <color name="c_sub_on_cream">#707276</color>
+    <!-- ٢٨ ديسمبر ٢٠٢٦ — **ورق المصحف، لون مقصود مش قديم.** كان `AstrolabePrayerPanel.PAPER`
+         وقيمة حرفية في تعليقات تانية، ومحدش يعرف إذا كان قرار ولا بقايا. سؤال Main
+         ٧:٥٧: «هي لون مقصود للصفحة ولا لون قديم؟» — مقصود: صفحة المصحف ورق دافي
+         `#F0E8D4` وثابت في الوضع الليلي كمان (`OnPaper`: «ورق ثابت»). اتسجّل هنا
+         عشان يبقى قرار مكتوب، مش صدفة. -->
+    <color name="c_page_mushaf">#F0E8D4</color>
     <color name="c_tab_idle">#A9B0C4</color>
     <color name="c_cream">#FAF7F1</color>
     <color name="c_cream2">#EFE3C9</color>

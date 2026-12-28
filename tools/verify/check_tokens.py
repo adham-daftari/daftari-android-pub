@@ -34,6 +34,7 @@ PAIRS = {
     'c_sub74': ('SUB74', None),
     'c_tab_idle': ('TAB_IDLE', None),
     'c_sub_on_cream': ('SUB_ON_CREAM', None),
+    'c_page_mushaf': ('PAGE_MUSHAF', None),
 }
 
 

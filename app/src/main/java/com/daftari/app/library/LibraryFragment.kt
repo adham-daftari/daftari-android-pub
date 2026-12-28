@@ -40,10 +40,20 @@ class LibraryFragment : Fragment() {
     }
     private var headTitle: android.widget.TextView? = null
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
-    private fun card() = com.daftari.app.ui.design.Ui.card(requireContext())
-    override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
-        val (sv, col0) = com.daftari.app.ui.design.Ui.page(requireContext())
-        root = col0
+    private fun card() = com.daftari.app.ui.design.MoslayUi.cardFlat(requireContext())
+    /**
+     * ٢٨ ديسمبر ٢٠٢٦ — **المكتبة دخلت نظام أدواتي.** كانت `Ui.page`: ورق كريمي +
+     * نقش مشربية + إطار ذهبي محفور + كروت بظل — لغة تصميم تانية خالص عن أدواتي
+     * (كحلي + كروت كريمي مسطّحة + هيدر عنوان/سطر/تاريخ). المستخدم رفض ده بالحرف:
+     * «شكل واحد لكل الشاشات». المحتوى زي ما هو، القوقعة بس اللي اتغيّرت.
+     * `screenWithScroll` بيسلّم الـScrollView لأن `FocusTouch` (القرص) محتاجه.
+     */
+    override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View =
+        com.daftari.app.ui.design.MoslayUi.screenWithScroll(
+            requireContext(), "المكتبة الإسلامية", "كتبك وتصنيفاتك في مكان واحد", null
+        ) { col, sv -> root = col; buildBody(sv) }
+
+    private fun buildBody(sv: android.widget.ScrollView): View {
         try { itemSize = com.daftari.app.quran.FocusMode.clampSize(com.daftari.app.data.Prefs(requireContext()).readerSize) } catch (e: Throwable) { CrashGuard.log(e) }
         val arbaeen = try { Arbaeen.load(requireContext()) } catch (e: Throwable) { CrashGuard.log(e); null }
         when (arbaeen) {
@@ -59,12 +69,12 @@ class LibraryFragment : Fragment() {
             }
             null -> Unit
         }
-        val titleView = com.daftari.app.ui.design.Ui.title(requireContext(), "المكتبة الإسلامية")
-        root.addView(titleView)
+        // العنوان والسطر والتاريخ بقوا في هيدر `MoslayUi` — مفيش عنوان تاني في الجسم.
+        val titleView: View? = null
         // مدخل «تصنيفات المكتبة»: الشاشة اللي بتعرض التصنيفات والكتب (تصميم المكتبة v4/v5).
         // السهم آخر عنصر على الشمال (قاعدة RTL)، والصف نفسه هو اللي بيتداس.
         run {
-            val card = com.daftari.app.ui.design.Ui.card(requireContext()).apply {
+            val card = com.daftari.app.ui.design.MoslayUi.cardFlat(requireContext()).apply {
                 isClickable = true
                 contentDescription = "تصنيفات المكتبة"
                 setOnClickListener {
@@ -100,7 +110,7 @@ class LibraryFragment : Fragment() {
         val head = LibraryAttribution.card(requireContext(), booksCount = 0, openTitle = b.title, openAuthor = b.author, openSource = b.source)
         headTitle = (head as? android.view.ViewGroup)?.getChildAt(0) as? android.widget.TextView
         root.addView(head)
-        val searchCard = com.daftari.app.ui.design.Ui.card(requireContext())
+        val searchCard = com.daftari.app.ui.design.MoslayUi.cardFlat(requireContext())
         val et = EditText(requireContext()).apply { hint = "ابحث في الأحاديث"; imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH; setOnEditorActionListener { v, _, _ -> Kb.hide(v); true }; textSize = 14f; minHeight = 48; setTextColor(resources.getColor(R.color.ink, null)); setHintTextColor(resources.getColor(R.color.muted, null)); setBackgroundResource(R.drawable.bg_field); setPadding(36, 0, 36, 0); minHeight = 120 }
         // نفس الكلاس المختبر في SearchDebounceTest — مش منطق مكرر في الشاشة.
         val debounce = SearchDebounce()
@@ -125,7 +135,7 @@ class LibraryFragment : Fragment() {
         box = LinearLayout(requireContext()).apply { orientation = LinearLayout.VERTICAL }
         root.addView(box); render()
         // وضع التركيز (ضياء، البند ٩): ضغطة تُخفي العنوان وبطاقة التعريف والبحث، والقرص يغيّر حجم النص
-        val chrome = com.daftari.app.ui.design.FocusTouch.Chrome(listOf(titleView, head, searchCard))
+        val chrome = com.daftari.app.ui.design.FocusTouch.Chrome(listOfNotNull(titleView, head, searchCard))
         com.daftari.app.ui.design.FocusTouch.attach(
             sv, chrome,
             onPinch = { scale ->
@@ -178,7 +188,7 @@ class LibraryFragment : Fragment() {
             val byId = cat.books.associateBy { it.id }
             for (c in cat.categories) {
                 val present = c.bookIds.count { id -> byId[id]?.present == true }
-                val card = com.daftari.app.ui.design.Ui.card(requireContext()).apply {
+                val card = com.daftari.app.ui.design.MoslayUi.cardFlat(requireContext()).apply {
                     isClickable = true
                     contentDescription = c.name
                     setOnClickListener {

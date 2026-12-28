@@ -28,6 +28,10 @@ object DesignTokens {
      * لأي نص ثانوي على كريمي؛ `SUB74` فضل قيمة اللوحة الخام للمرجع والقياس.
      */
     @ColorInt val SUB_ON_CREAM = 0xFF707276.toInt()
+    /** ٢٨ ديسمبر ٢٠٢٦ — **ورق المصحف: لون مقصود، مش بقايا.** دافي وثابت في الوضع
+     *  الليلي كمان (`OnPaper` بيسمّيه «ورق ثابت»). كان `AstrolabePrayerPanel.PAPER`
+     *  بلا تسجيل، فأي حد يشوفه ما يعرفش ده قرار ولا لون قديم. */
+    @ColorInt val PAGE_MUSHAF = 0xFFF0E8D4.toInt()
     @ColorInt val TAB_IDLE = 0xFFA9B0C4.toInt()
     @ColorInt val CARD = 0xFFFAF7F1.toInt()
     @ColorInt val CREAM = 0xFFFAF7F1.toInt()

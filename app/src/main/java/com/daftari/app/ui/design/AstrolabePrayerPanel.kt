@@ -42,7 +42,8 @@ class AstrolabePrayerPanel : Fragment() {
     companion object {
         fun open(prayer: Boolean) = AstrolabePrayerPanel().apply { arguments = Bundle().apply { putBoolean("prayer",prayer) } }
         const val NAVY = 0xFF0A1224.toInt()
-        const val PAPER = 0xFFF0E8D4.toInt()
+        // ٢٨ ديسمبر ٢٠٢٦ — بقى بيشاور على التوكن المسجّل `c_page_mushaf` بدل قيمة حرفية.
+        val PAPER = DesignTokens.PAGE_MUSHAF
         const val INK = 0xFF173B34.toInt()
         const val GOLD = 0xFFC9A328.toInt()
     }
