@@ -582,6 +582,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun tabForLegacy(f: Fragment): Int = when (f) {
+        // ٢٨ ديسمبر ٢٠٢٦ — **المكتبة تحت «المزيد»** زي أدواتي: كانت بترجع الرئيسية
+        // (تاب ٠) وهي مش من التابات الخمسة، فالتاب النشط كان بيكدب.
+        is com.daftari.app.library.LibraryFragment -> 4
+        is com.daftari.app.library.LibraryCatsScreen -> 4
         is com.daftari.app.ui.home.MoslayHomeFragment -> 0
         is com.daftari.app.ui.design.AstrolabePrayerPanel -> 0
         is com.daftari.app.ui.doors.DoorFragment -> when (f.arguments?.getString("door")) {

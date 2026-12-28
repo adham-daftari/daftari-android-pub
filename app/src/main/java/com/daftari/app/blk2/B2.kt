@@ -130,7 +130,12 @@ object B2 {
         // (`tools-bed96ee2` و`22-adhkar`) مكتوب فيه «الأحد 4 رجب 1448 هـ · القاهرة»:
         // «أم القرى» تقويم (ومحسوب فعلاً بـISLAMIC_UMALQURA)، والمكان اللي بعد النقطة
         // هو المدينة اللي المستخدم شغّال عليها. كان اتغيّر لأم القرى بغلطة مني — اترجع.
-        val city = try { com.daftari.app.prayer.PrayerEngine.cityLabel(com.daftari.app.data.Prefs(ctx)) } catch (e: Throwable) { "" }
+        // ٢٨ ديسمبر ٢٠٢٦ — **(افتراضي) بتاعة الإعدادات، مش الهيدر.** `cityLabel` بترجّع
+        // «القاهرة (افتراضي)» لما المستخدم ما اختارش؛ الهيدر بيعرض اسم المدينة بس.
+        val city = try {
+            com.daftari.app.prayer.PrayerEngine.cityLabel(com.daftari.app.data.Prefs(ctx))
+                .substringBefore(" (").substringBefore("(").trim()
+        } catch (e: Throwable) { "" }
         (U.weekday(today) + " " + U.hijri(today, false) + " · " + city).trim()
     } catch (e: Throwable) { CrashGuard.log(e); "" }
 
