@@ -36,7 +36,10 @@ class LibraryFragment : Fragment() {
     /** حجم نص المادة — يتغيّر بالقرص في وضع التركيز (البند ٩). */
     private var itemSize = 18f
     private fun txt(t: String, size: Float = 14f, color: Int = R.color.ink, bold: Boolean = false) = TextView(requireContext()).apply {
-        text = t; textSize = size; setTextColor(resources.getColor(color, null)); if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD); setPadding(0, 6, 0, 6); setLineSpacing(0f, 1.3f)
+        text = t; textSize = size; setTextColor(resources.getColor(color, null)); if (bold) setTypeface(typeface, android.graphics.Typeface.BOLD); setPadding(dp(13), 6, dp(13), 6); setLineSpacing(0f
+        // ٢٨ ديسمبر ٢٠٢٦ — **بادينج ١٣px.** سطر «25 تصنيفًا · 57 كتابًا في الكتالوج»
+        // كان بيبدأ عند x=١٣ ويخرج تحت الإطار الذهبي، وكلمة «الكتالوج» مقطوعة.
+        isSingleLine = false; maxLines = 3, 1.3f)
     }
     private var headTitle: android.widget.TextView? = null
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
