@@ -42,7 +42,10 @@ if [ -n "${AAPT:-}" ] && [ -n "$APK" ]; then
   LAUNCH=$("$AAPT" dump badging "$APK" 2>/dev/null | sed -n "s/^launchable-activity: name='\([^']*\)'.*/\1/p" | head -1)
 fi
 ACT="${ACT:-${LAUNCH:-$PKG/.MainActivity}}"
-echo "GATE_ACT=$ACT (من الـAPK: ${LAUNCH:-غير معروف})"
+# ٢٨ ديسمبر ٢٠٢٦ — **`am start -n` عايز `<حزمة>/<كلاس>`.** بعد ما الـActivity بقت
+# بتتقرا من badging، بقت كلاس لوحده (`com.daftari.app.MainActivity`) فالأمر رجع
+# `IllegalArgumentException: Bad component name` في رن 52201932899. فبنركّب الاسم.
+echo "GATE_ACT=$PKG/$ACT (من الـAPK: ${LAUNCH:-غير معروف})"
 echo "GATE_PKG=$PKG (من الـAPK: ${APK_PKG:-غير معروف})"
 
 # ٢٨ ديسمبر ٢٠٢٦ — **مفيش `adb root` هنا.** رن 52188728928 وقع بـ
@@ -70,7 +73,7 @@ done
 
 open_route() {
   local name="$1" route="$2"
-  adb shell am start -n "$ACT" --es route "$route" --ez no_tick true > "$OUT/am-$name.txt" 2>&1
+  adb shell am start -n "$PKG/$ACT" --es route "$route" --ez no_tick true > "$OUT/am-$name.txt" 2>&1
   if grep -qiE "Error|does not exist" "$OUT/am-$name.txt"; then cat "$OUT/am-$name.txt"; fi
   sleep 6
   adb exec-out screencap -p > "$OUT/$name.png" 2>/dev/null || true
