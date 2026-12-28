@@ -32,7 +32,17 @@ if [ -n "${AAPT:-}" ] && [ -n "$APK" ]; then
 fi
 PKG="${PKG:-$APK_PKG}"
 [ -n "${PKG:-}" ] || PKG="com.daftari.app"
-ACT="${ACT:-$PKG/.MainActivity}"
+# ٢٨ ديسمبر ٢٠٢٦ — **الـActivity بتيجي من badging كمان، مش `$PKG/.MainActivity`.**
+# العيب التاني في نفس البوابة: applicationId بقى com.daftari.app27 والكلاس لسه
+# com.daftari.app.MainActivity. فـ`com.daftari.app27/.MainActivity` بتتفسّر
+# com.daftari.app27.MainActivity — مفيش الكلاس ده، فالتطبيق ما بيفتحش خالص
+# (GATE_FOREGROUND pid=none fg=0) من غير أي كراش.
+LAUNCH=""
+if [ -n "${AAPT:-}" ] && [ -n "$APK" ]; then
+  LAUNCH=$("$AAPT" dump badging "$APK" 2>/dev/null | sed -n "s/^launchable-activity: name='\([^']*\)'.*/\1/p" | head -1)
+fi
+ACT="${ACT:-${LAUNCH:-$PKG/.MainActivity}}"
+echo "GATE_ACT=$ACT (من الـAPK: ${LAUNCH:-غير معروف})"
 echo "GATE_PKG=$PKG (من الـAPK: ${APK_PKG:-غير معروف})"
 
 # ٢٨ ديسمبر ٢٠٢٦ — **مفيش `adb root` هنا.** رن 52188728928 وقع بـ
@@ -60,7 +70,8 @@ done
 
 open_route() {
   local name="$1" route="$2"
-  adb shell am start -n "$PKG/.MainActivity" --es route "$route" --ez no_tick true >/dev/null 2>&1
+  adb shell am start -n "$ACT" --es route "$route" --ez no_tick true > "$OUT/am-$name.txt" 2>&1
+  if grep -qiE "Error|does not exist" "$OUT/am-$name.txt"; then cat "$OUT/am-$name.txt"; fi
   sleep 6
   adb exec-out screencap -p > "$OUT/$name.png" 2>/dev/null || true
   adb shell uiautomator dump "/sdcard/$name.xml" >/dev/null 2>&1
