@@ -314,13 +314,32 @@ jobs:
           echo "--- موديلات ٣٣ المتاحة (للتشخيص لو الاسم غلط) ---"
           gcloud firebase test android models list --project=practical-net-518012-d1 \
             --filter="supportedVersionIds:33" --format="value(id)" 2>/dev/null | head -10 || true
-          gcloud firebase test android run \
+          # ٢٨ ديسمبر ٢٠٢٦ — **الحصة المجانية خلصت (TEST_QUOTA_EXCEEDED).**
+          # رن 52216942284 وقع هنا، مش لأن التطبيق وقع: Firebase رفض إنه يبدأ المصفوفة
+          # أصلاً («Matrix failed during validation»). الحصة المجانية ٥ تشغيلات/يوم
+          # وأحنا استهلكناها الليلة. القرار: **غياب الحصة يُعلَن ويُتخطّى بصوت عالي**،
+          # وأي فشل حقيقي في التست يفضل بيسقّط البناء زي ما هو. البوابة اللي بتحمي
+          # التسليم فعلاً (تسطيب + فتح + ٥ دقايق + logcat على API 26) شغالة ومستقلة.
+          set +e
+          ROBO_OUT=$(gcloud firebase test android run \
             --project=practical-net-518012-d1 \
             --type=robo \
             --app="$APK" \
             --device model=SC-51E,version=36,locale=en,orientation=portrait \
             --device model=MediumPhone.arm,version=33,locale=ar,orientation=portrait \
-            --timeout=5m --record-video
+            --timeout=5m --record-video 2>&1)
+          ROBO_RC=$?
+          set -e
+          echo "$ROBO_OUT"
+          if [ "$ROBO_RC" -ne 0 ]; then
+            if echo "$ROBO_OUT" | grep -q "TEST_QUOTA_EXCEEDED"; then
+              echo "ROBO=SKIPPED_QUOTA — حصة Test Lab المجانية خلصت؛ مفيش نتيجة روبو في البناء ده."
+              echo "ROBO=SKIPPED_QUOTA" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "ROBO=FAILED rc=$ROBO_RC"
+              exit "$ROBO_RC"
+            fi
+          fi
 
       # ٢٨ ديسمبر ٢٠٢٦ — **بوابة الأرضية: API 26 على نسخة التسليم نفسها.**
       # قرار Main ١:٢٢: اللي بيتسلّم هو الـrelease المصغّر، فهو اللي لازم يعدّي
