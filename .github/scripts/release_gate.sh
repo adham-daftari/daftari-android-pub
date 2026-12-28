@@ -71,21 +71,60 @@ for perm in android.permission.ACCESS_FINE_LOCATION android.permission.POST_NOTI
   adb shell pm grant "$PKG" "$perm" >/dev/null 2>&1 || true
 done
 
+# ٢٨ ديسمبر ٢٠٢٦ — **كل مسار من عملية جديدة.** قبل كده الأربع مسارات كانوا
+# بيدخلوا على تطبيق شغّال، و`am start` كان بيطبع «Activity not started, its current
+# task has been brought to the front» ويجمّد الشاشة زي ما هي — فأربع لقطات طلعت
+# نفس الشاشة ومحدش عرف (رن 52225101168). دلوقتي: force-stop قبل كل مسار، فكل
+# لقطة إقلاع بارد لشاشة واحدة بعينها، وسطر DAFTARI_ROUTE في اللوج بيقول إيه اللي فتح.
 open_route() {
   local name="$1" route="$2"
+  adb shell am force-stop "$PKG" >/dev/null 2>&1 || true
+  sleep 1
   adb shell am start -n "$PKG/$ACT" --es route "$route" --ez no_tick true > "$OUT/am-$name.txt" 2>&1
   if grep -qiE "Error|does not exist" "$OUT/am-$name.txt"; then cat "$OUT/am-$name.txt"; fi
   sleep 6
   adb exec-out screencap -p > "$OUT/$name.png" 2>/dev/null || true
   adb shell uiautomator dump "/sdcard/$name.xml" >/dev/null 2>&1
   adb pull "/sdcard/$name.xml" "$OUT/$name.xml" >/dev/null 2>&1 || true
+  adb logcat -d -s DAFTARI_ROUTE:V > "$OUT/route-$name.txt" 2>&1 || true
   echo "GATE_OPEN $name route=$route"
+  grep -h "DAFTARI_ROUTE" "$OUT/route-$name.txt" 2>/dev/null | tail -2 | sed "s/^/GATE_ROUTE $name: /" || true
 }
 
 open_route tools-hub ToolsHub
 open_route library LibraryFragment
 open_route mushaf MushafFragment
 open_route tasmee-voice TasmeeVoiceScreen
+
+# ٢٨ ديسمبر ٢٠٢٦ — **أربع مسارات لازم يطلعوا أربع شاشات.** اللي كان بيحصل: اللقطات
+# كلها متطابقة بايت-بايت ومحدش لاحظ. المقارنة على نص الـuiautomator، مش على حجم الملف.
+DISTINCT=$(python3 - "$OUT" <<'PYX'
+import sys, re, os, pathlib
+out = pathlib.Path(sys.argv[1])
+def texts(n):
+    p = out / (n + '.xml')
+    if not p.exists(): return None
+    s = p.read_text('utf-8', errors='ignore')
+    t = [x for x in re.findall(r'text="([^"]+)"', s) if x.strip()]
+    return tuple(t[:12])
+base = texts('tools-hub')
+if base is None:
+    print('NO_BASE'); raise SystemExit
+diff = 0
+for n in ('library', 'mushaf', 'tasmee-voice'):
+    t = texts(n)
+    if t is not None and t != base: diff += 1
+print(diff)
+PYX
+)
+echo "GATE_ROUTE_DISTINCT=${DISTINCT:-0}/3" | tee -a "$OUT/VERDICT.txt"
+if [ "${DISTINCT:-0}" -lt 3 ]; then
+  echo "GATE_ROUTE_FIX=FAIL — مسارات مختلفة طلعت نفس الشاشة" | tee -a "$OUT/VERDICT.txt"
+  ROUTE_FAIL=1
+else
+  echo "GATE_ROUTE_FIX=OK — كل مسار فتح شاشة مختلفة" | tee -a "$OUT/VERDICT.txt"
+  ROUTE_FAIL=0
+fi
 
 # ٠) التطبيق لازم يكون اتفتح فعلًا: العملية موجودة والشاشة في المقدمة.
 PID_START=$(adb shell pidof "$PKG" | tr -d '\r')
@@ -172,6 +211,10 @@ echo "GATE_REFLECTION_ERRORS=$REFLECT"
 
 if [ "$CRASHED" = "yes" ] || [ "$FATAL" -gt 0 ] || [ "$REFLECT" -gt 0 ]; then
   echo "GATE_VERDICT=FAIL" | tee -a "$OUT/VERDICT.txt"
+  exit 1
+fi
+if [ "${ROUTE_FAIL:-0}" = "1" ]; then
+  echo "GATE_VERDICT=FAIL_ROUTES — المسارات مش بتفتح شاشات مختلفة" | tee -a "$OUT/VERDICT.txt"
   exit 1
 fi
 echo "GATE_VERDICT=PASS" | tee -a "$OUT/VERDICT.txt"

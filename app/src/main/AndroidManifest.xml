@@ -39,7 +39,12 @@
         android:label="دفتري"
         android:supportsRtl="true"
         android:theme="@style/Theme.Daftari">
-        <activity android:name=".MainActivity" android:exported="true"
+        <!-- ٢٨ ديسمبر ٢٠٢٦ — **`singleTop` مقصود.** `adb shell am start -n pkg/act --es route X`
+             على تطبيق شغّال كان بيطبع «Activity not started, its current task has been
+             brought to the front» ويسيب الشاشة زي ما هي (رن 52225101168: أربع مسارات
+             وأربع لقطات لنفس الشاشة، وصفر سطر DAFTARI_CRASH يعني `onNewIntent` عمره ما
+             اتنادى). مع singleTop الـintent بيوصل للنسخة الموجودة عن طريق onNewIntent. -->
+        <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTop"
             android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden">
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
             <intent-filter>

@@ -21,6 +21,13 @@ object DesignTokens {
     // ٢٨ ديسمبر ٢٠٢٦ — لوحة ٧٤ المعتمدة (كارت · نص ثانوي · أيقونة تاب خاملة).
     @ColorInt val CARD74 = 0xFFFAF7F1.toInt()
     @ColorInt val SUB74 = 0xFF74777B.toInt()
+    /**
+     * ٢٨ ديسمبر ٢٠٢٦ — **نص ثانوي على الكريمي، والمقروئية هي الحكم.**
+     * `#74777B` (لوحة ٧٤) على `#FAF7F1` = **٤٫٢١:١** — تحت AA (٤٫٥). و`#707276` =
+     * **٤٫٥١:١**، وΔE76 = ١٫٩٥ عن لون اللوحة (يعني مش باين للعين). ده الدور المسجّل
+     * لأي نص ثانوي على كريمي؛ `SUB74` فضل قيمة اللوحة الخام للمرجع والقياس.
+     */
+    @ColorInt val SUB_ON_CREAM = 0xFF707276.toInt()
     @ColorInt val TAB_IDLE = 0xFFA9B0C4.toInt()
     @ColorInt val CARD = 0xFFFAF7F1.toInt()
     @ColorInt val CREAM = 0xFFFAF7F1.toInt()

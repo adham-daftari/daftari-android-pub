@@ -135,7 +135,13 @@ class MainActivity : AppCompatActivity() {
         }
         handleShortcut(intent)
     }
-    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); handleShortcut(intent) }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        // ٢٨ ديسمبر ٢٠٢٦ — setIntent عشان أي كود بيقرا `intent` بعد كده يشوف الجديد مش القديم.
+        try { setIntent(intent) } catch (e: Throwable) { CrashGuard.log(e) }
+        try { android.util.Log.i("DAFTARI_ROUTE", "onNewIntent") } catch (e: Throwable) {}
+        handleShortcut(intent)
+    }
     private fun handleShortcut(i: Intent?) {
         // خطاف فحص آلي (١٨ ديسمبر ٢٠٢٦): `adb shell am start -n com.daftari.app/.MainActivity --es route <id>`
         // يفتح أي مسار مسجّل في `Routes` بالاسم. موجود عشان أداة `tools/verify/smoke-routes.sh`
@@ -143,8 +149,17 @@ class MainActivity : AppCompatActivity() {
         // اسمه route، الكود بيمشي زي ما هو بالظبط.
         try {
             val routeId = i?.getStringExtra("route")
+            // ٢٨ ديسمبر ٢٠٢٦ — **سطر واحد لكل طلب مسار.** البوابة كانت بتصوّر أربع مسارات
+            // وتطلع أربع لقطات لنفس الشاشة ومحدش يعرف ليه، لأن كل الرمي كان بيتبلع في
+            // CrashGuard. السطر ده بيطلع في logcat بالاسم، والسكربت بيجمعه لكل مسار.
+            try { android.util.Log.i("DAFTARI_ROUTE", "route=" + (routeId ?: "null")) } catch (e: Throwable) {}
             if (!routeId.isNullOrBlank()) {
                 val f = com.daftari.app.ui.doors.Routes.open(routeId)
+                try {
+                    android.util.Log.i("DAFTARI_ROUTE", "open=" + routeId +
+                        " found=" + (f != null) +
+                        " screen=" + (f?.javaClass?.simpleName ?: "-"))
+                } catch (e: Throwable) {}
                 if (f != null) { openUnit(f); syncTabAfterOpen(); return }
                 // ٢٠ ديسمبر ٢٠٢٦: مسار مش معروف كان بيعدّي من هنا ويسكت، فيقف التطبيق
                 // على الشاشة اللي قبله (أو صفحة فاضية) من غير ما يقول حاجة.
@@ -652,6 +667,9 @@ class MainActivity : AppCompatActivity() {
                 .replace(R.id.container, f)
                 .addToBackStack("unit")
                 .commitAllowingStateLoss()
+            // ٢٨ ديسمبر ٢٠٢٦ — تنفيذ فوري: اللقطة بتتاخد بعد ٦ ثواني، بس المعاملة اللي
+            // بتتنفّذ في الـmain loop بعد ما الـintent يرجع مش مضمونة لو الـActivity اتغطّت.
+            try { supportFragmentManager.executePendingTransactions() } catch (e: Throwable) { CrashGuard.log(e) }
             com.daftari.app.ui.design.ScrollKeeper.bind(f)
             // الشاشة اللي اتفتحت من بلاطة لازم تتحفظ كمان، عشان «يرجع لنفس الشاشة» يشتغل
             com.daftari.app.ui.design.NavMemo.remember(this, f)

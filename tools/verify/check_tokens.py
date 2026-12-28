@@ -33,6 +33,7 @@ PAIRS = {
     'c_card74': ('CARD74', None),
     'c_sub74': ('SUB74', None),
     'c_tab_idle': ('TAB_IDLE', None),
+    'c_sub_on_cream': ('SUB_ON_CREAM', None),
 }
 
 

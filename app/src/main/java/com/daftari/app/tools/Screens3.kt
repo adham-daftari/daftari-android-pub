@@ -426,7 +426,7 @@ class ToolsHub : ToolScreen() {
                     maxLines = 1
                 })
                 if (sub.isNotBlank()) addView(TextView(ctx).apply {
-                    text = sub; textSize = 8f; setTextColor(K.SUB74)
+                    text = sub; textSize = 8f; setTextColor(K.SUB_ON_CREAM)
                     gravity = Gravity.END
                     maxLines = 1
                 })
