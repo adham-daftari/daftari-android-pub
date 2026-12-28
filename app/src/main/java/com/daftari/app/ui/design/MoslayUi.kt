@@ -281,9 +281,11 @@ object MoslayUi {
      */
     fun cardBg(ctx: Context, radiusDp: Int): GradientDrawable = GradientDrawable(
         GradientDrawable.Orientation.TOP_BOTTOM,
-        intArrayOf(DesignTokens.CREAM, DesignTokens.CREAM, DesignTokens.CARD_SHADE)
+        intArrayOf(DesignTokens.CREAM, DesignTokens.CARD_SHADE)
     ).apply {
-        setPositions(floatArrayOf(0f, 0.8f, 1f))
+        // ٢٨ ديسمبر ٢٠٢٦ — **تدرّج خطّي بسيط، بلا `setPositions`.** الطريقة الأولى
+        // استخدمت `setPositions` (API 24) والبناء وقع: `Unresolved reference: setPositions`
+        // (رن 52238572035). توقّفين كفاية: كريمي فوق، الدرجة المقيسة تحت.
         cornerRadius = dp(ctx, radiusDp).toFloat()
     }
 
