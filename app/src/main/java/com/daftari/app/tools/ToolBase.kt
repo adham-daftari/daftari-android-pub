@@ -118,6 +118,13 @@ abstract class ToolScreen : Fragment() {
      * بتتبع الشاشة فعلًا — قبل كده كانت بتفضل على تاب الشاشة اللي دخلت منها.
      */
     open val parentTab: Int = -1
+    /**
+     * ٢٨ ديسمبر ٢٠٢٦ — **الشاشات اللي ليها تصميمها المستقل بتخرج من القالب المشترك.**
+     * `ToolScreen` بيبني القوقعة في `onCreateView`/`draw()`، فأي تحويل للقالب بيوصل كل
+     * ورّاثه. الشاشات المستثناة (القبلة · الصيام) بتعمل `override val moslayShell = false`
+     * وتبني قوقعتها بنفسها، فتفضل بتصميمها وحركتها.
+     */
+    open val moslayShell: Boolean = true
 
     abstract fun render(ctx: Context, col: LinearLayout)
     open fun needsLock(): Boolean = false

@@ -29,6 +29,8 @@ import kotlin.math.sin
  * الشاشة دي عرض حسابي فقط؛ مفيش أي حكم شرعي.
  */
 class QiblaScreen : ToolScreen(), SensorEventListener {
+    // ٢٨ ديسمبر ٢٠٢٦ — شاشة أسترلاب بتصميمها، مستثناة من قالب MoslayUi.
+    override val moslayShell: Boolean = false
     override val screenTitle = "القبلة"
 
     private var compass: CompassView? = null
