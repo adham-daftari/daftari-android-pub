@@ -166,7 +166,16 @@ object B4 {
     }
 
     fun screen(c: Context, title: String, sub: String = "", date: String = dateLine(c)): Pair<ScrollView, LinearLayout> {
-        val (sv, col) = page(c); header(c, col, title, sub, date); return sv to col
+        // ٢٨ ديسمبر ٢٠٢٦ — **القوقعة بقت من `MoslayUi` (family patch).** ٢٦٢ شاشة بتعدّي
+        // من هنا. قبل كده كانت بتبني صفحتها + هيدر بارتفاع ومسافات محددة؛ القالب المعتمد
+        // بقى هو الهيدر الكحلي المسطّح `#131D34` والكروت الكريمي، فالسطر التوضيحي والتاريخ
+        // بيتجمّعوا في سطر واحد تحت العنوان بدل بلوك الهيدر القديم.
+        val subLine = listOfNotNull(sub.takeIf { it.isNotBlank() }, date.takeIf { it.isNotBlank() })
+            .joinToString(" · ").ifBlank { null }
+        var holder: LinearLayout? = null
+        var holderSv: ScrollView? = null
+        com.daftari.app.ui.design.MoslayUi.screenWithScroll(c, title, subLine) { cc, s -> holder = cc; holderSv = s }
+        return (holderSv ?: ScrollView(c)) to (holder ?: LinearLayout(c))
     }
 
     fun card(c: Context, col: LinearLayout, goldBorder: Boolean = false): LinearLayout {

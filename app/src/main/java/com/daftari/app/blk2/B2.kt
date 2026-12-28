@@ -148,73 +148,28 @@ object B2 {
         load(ctx)
         // السطح الافتراضي للشاشة = خلفيتها. أي حبر بيتكتب بعد كده بيتحسب عليه.
         SURFACE = BG
-        val root = FrameLayout(ctx).apply { setBackgroundColor(BG) }
-        // ضوء الصفحة والفينييت (18 ديسمبر 2026): طبقة على الجذر تحت كل العناصر.
-        Depth.pageLight(root)
-        val col = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(ctx, 8), dp(ctx, 10), dp(ctx, 8), dp(ctx, 26))
-        }
-        val sv = ScrollView(ctx).apply {
-            isVerticalScrollBarEnabled = false
-            clipToPadding = false
-            isFillViewport = true
-            addView(col, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        }
-        // 22 ديسمبر 2026 — **نفس عيب `Ui.page` و`TadabburFragment`، مرة تالتة:** الإطار
-        // الذهبي والـScrollView بيمتدوا لآخر الشاشة، فآخر كارت في شاشة الحديث بيروح
-        // تحت شريط التابات. الهامش بقى **على الحاوية** بارتفاع شريط النظام من النظام.
-        val navInset = try {
-            val id = ctx.resources.getIdentifier("navigation_bar_height", "dimen", "android")
-            if (id > 0) ctx.resources.getDimensionPixelSize(id) else 0
-        } catch (e: Throwable) { 0 }
-        // ٢٥ ديسمبر ٢٠٢٦ — **الحشوة السفلية كانت بتتحسب مرتين، والفراغ ١٣٢px = ارتفاع
-        // شريط النظام بالظبط.** المقيس في `sharh10`: جذر الشاشة بينتهي عند 2043 (فوق شريط
-        // التابات)، والـScrollView بينتهي عند 1911 — فرق ١٣٢px بالظبط، وهو `navInset`.
-        // يعني المضيف بيحجز مكان الشريط، والشاشة بتحجز نفس المساحة تاني. الشريط الفاضي ده
-        // كان بيبان في ٨ شاشات (`#12100E` و`#070E1B`). الهامش المكرر اتشال من الـScrollView
-        // بس؛ الإطار الذهبي لسه بياخده لأنه مش بيتأثر بحدود المحتوى.
-        root.addView(sv, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        // ٢٤ ديسمبر ٢٠٢٦ — **`navInset` لوحده مش كفاية.** شريط التابات بتاع التطبيق
-        // (`mh_tabbar`) بيرسم فوق الـcontainer، فآخر عنصر كان بيروح تحته ومقطوع نصّه
-        // (شاشة السبحة: زر «تصفير عدّاد اليوم»). بنحجز ارتفاعه المقيس كمان.
-        // ٢٥ ديسمبر ٢٠٢٦ — **الحجز ده هو الـ١٣٢px اللي فاضل.** المقيس في `full3` على
-        // `CoverageScreen`: المضيف بينهي المحتوى عند 2043 (أول شريط التابات)، والـScrollView
-        // بينتهي عند 1911 = 2043−**132**. و`TabInset.reserveBelow` بيحط
-        // `bottomMargin = navBarHeight + barHeight + extra` — يعني بيحجز نفس اللي المضيف
-        // حجزه. الهامش المكرر التاني اتشال قبله، وده الأول: ١٧٣ شاشة كان فيها الشريط.
-        // المضيف بقى بيحجز مكان الشريط، والشريط مش بيرسم فوق المحتوى (الحدّين متلاصقين).
-
-        // الإطار الذهبي المحفور (17 ديسمبر 2026): الإطار بيتحط بنفسه على 6dp من الحافة
-        // بزاوية 14dp، فالهوامش هنا صفر — الـdrawable هو اللي بيحدد البُعد.
-        root.addView(View(ctx).apply {
-            background = Depth.frameDrawable(ctx)
-            isClickable = false
-        }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT).apply { bottomMargin = navInset })
-
-        col.addView(t(ctx, title, 22f, TITLE, bold = true, center = true).apply {
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                topMargin = dp(ctx, 8)
-            }
-        })
-        // نجمة ثمانية صغيرة تحت العنوان — زخرفة المرجع (17 ديسمبر 2026).
-        col.addView(Depth.star(ctx).apply {
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                topMargin = dp(ctx, 6)
-                gravity = Gravity.CENTER_HORIZONTAL
-            }
-        })
-        if (!sub.isNullOrBlank()) col.addView(t(ctx, sub, 11f, SUB, center = true).apply {
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                topMargin = dp(ctx, 2)
-            }
-        })
+        // ٢٨ ديسمبر ٢٠٢٦ — **القوقعة بقت من `MoslayUi` (family patch).** الشاشة كانت
+        // بتبني صفحتها بنفسها: إطار ذهبي + ضوء صفحة + عنوان + نجمة + سطرين. القالب
+        // المعتمد بقى هو الهيدر الكحلي المسطّح `#131D34` + كروت كريمي، فالعنوان والنجمة
+        // والسطرين اتشالوا من هنا — القالب بيرسمهم. العنوان اللي الشاشة بتبعته هو
+        // عنوانها، والسطر التوضيحي والتاريخ بيتجمّعوا في سطر واحد تحت العنوان.
         val d = date ?: dateLine(ctx)
-        if (d.isNotBlank()) col.addView(t(ctx, d, 11f, SUB, center = true).apply {
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                topMargin = dp(ctx, 2)
-            }
-        })
+        val subLine = listOfNotNull(sub?.takeIf { it.isNotBlank() }, d.takeIf { it.isNotBlank() })
+            .joinToString(" · ").ifBlank { null }
+        var holder: LinearLayout? = null
+        var holderSv: ScrollView? = null
+        val body = com.daftari.app.ui.design.MoslayUi.screenWithScroll(ctx, title, subLine) { c, sv2 ->
+            holder = c; holderSv = sv2
+        }
+        val col = holder ?: LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        val sv = holderSv ?: ScrollView(ctx)
+        // الإطار الذهبي وضوء الصفحة والهوامش (navInset) كانوا هنا. القالب بيتولّى
+        // الخلفية والسكرول وحجز شريط التابات، فمفيش حاجة تتكرر.
+        val root = FrameLayout(ctx).apply {
+            setBackgroundColor(BG)
+            addView(body, FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        }
         return Screen(root, col, sv)
     }
 
