@@ -129,13 +129,13 @@ fun main() {
 
 
     // ——— ألوان العناوين: النِسب محسوبة من ColorStudio.contrastRatio نفسه ———
-    val card = 0xFFF8F1E0.toInt()      // c_card
+    val card = 0xFFFAF7F1.toInt()      // c_card (لوحة ٧٤)
     val bgDark = 0xFF0A1224.toInt()    // c_bg
     val headingDay = AppColors.c_12402f
     val accentDay = AppColors.c_c9a227
     val headingNight = 0xFF6FB894.toInt()
-    println("RATIO accent(day) #C9A227 on card #F8F1E0  = ${"%.2f".format(ColorStudio.contrastRatio(accentDay, card))}")
-    println("RATIO heading(day) #12402F on card #F8F1E0 = ${"%.2f".format(ColorStudio.contrastRatio(headingDay, card))}")
+    println("RATIO accent(day) #C9A227 on card #FAF7F1  = ${"%.2f".format(ColorStudio.contrastRatio(accentDay, card))}")
+    println("RATIO heading(day) #12402F on card #FAF7F1 = ${"%.2f".format(ColorStudio.contrastRatio(headingDay, card))}")
     println("RATIO accent(day) #C9A227 on bg   #0A1224  = ${"%.2f".format(ColorStudio.contrastRatio(accentDay, bgDark))}")
     println("RATIO heading(day) #12402F on bg  #0A1224  = ${"%.2f".format(ColorStudio.contrastRatio(headingDay, bgDark))}")
     val cardNight = 0xFF1B1815.toInt() // values-night card
