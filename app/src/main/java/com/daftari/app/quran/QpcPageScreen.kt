@@ -378,14 +378,24 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
             // ٢٧ ديسمبر ٢٠٢٦ — **إطار مزدوج** (أصل ٣٠): إطار خارجي ذهبي، وبعده إطار داخلي
             // أرفع بمسافة صغيرة. كان إطار واحد.
             val d = resources.displayMetrics.density
+            // ٢٩ ديسمبر ٢٠٢٦ — **برواز الصفحة متبروز** (شكوى المستخدم ٠:٤٢م: «ما فيش برواز
+            // على كل صورة متبروزة»). قبل كده كان خطين مسطّحين بنفس اللون. دلوقتي ٣px
+            // بتلات درجات زي الإطار العام: غامق من برّه · ذهبي في النص · فاتح من جوّه —
+            // وده اللي بيدّي إحساس البروز.
             val inset = 3f * d
-            framePaint.strokeWidth = (1.4f * d).coerceAtLeast(1f)
-            framePaint.color = 0xFFC9A227.toInt()
-            val r = 2f * d
-            canvas.drawRoundRect(inset, inset, width - inset, height - inset, r, r, framePaint)
-            val inset2 = inset + 4f * d
-            framePaint.strokeWidth = (0.8f * d).coerceAtLeast(1f)
-            canvas.drawRoundRect(inset2, inset2, width - inset2, height - inset2, r, r, framePaint)
+            val rr = 6f * d
+            framePaint.style = Paint.Style.STROKE
+            framePaint.strokeWidth = 1.2f * d
+            framePaint.color = 0xFF8A6A1C.toInt()
+            canvas.drawRoundRect(inset, inset, width - inset, height - inset, rr, rr, framePaint)
+            framePaint.strokeWidth = 1.4f * d
+            framePaint.color = 0xFFC9A328.toInt()
+            canvas.drawRoundRect(inset + 1.2f * d, inset + 1.2f * d,
+                width - inset - 1.2f * d, height - inset - 1.2f * d, rr, rr, framePaint)
+            framePaint.strokeWidth = 1.0f * d
+            framePaint.color = 0xFFF3E2AE.toInt()
+            canvas.drawRoundRect(inset + 2.6f * d, inset + 2.6f * d,
+                width - inset - 2.6f * d, height - inset - 2.6f * d, rr, rr, framePaint)
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
         if (lines.isEmpty()) return
         val inner = (width - 2 * pad).toFloat()
