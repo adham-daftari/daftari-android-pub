@@ -10,7 +10,7 @@ OUT="${OUT:-/tmp/tour}"; mkdir -p "$OUT"
 PKG=com.daftari.app
 W=720; H=1280          # 720p عمودي — كفاية وبيقلّل الحجم
 BITRATE=2000000        # ٢ ميجا/ث — مع ٦٠ ثانية يطلع ~١٥ ميجا
-DUR="${DUR:-70}"
+DUR="${DUR:-52}"
 
 say() { echo "TOUR $*"; }
 
@@ -29,6 +29,11 @@ done
 # تنظيف أي تشغيل سابق
 adb shell am force-stop "$PKG" >/dev/null 2>&1 || true
 sleep 1
+
+# ٣٠ ديسمبر ٢٠٢٦ — **شيل تنبيه «Viewing full screen — Got it»** بتاع أندرويد.
+# النسخة التانية طلّعته فوق أول ٥ ثواني من الفيديو (شاشة التطبيق داخلة immersive،
+# فأندرويد بيعرض التلميح مرة واحدة). الإعداد ده بيعتبره مقروء، فمش بيظهر تاني.
+adb shell settings put secure immersive_mode_confirmations confirmed >/dev/null 2>&1 || true
 
 # ٣٠ ديسمبر ٢٠٢٦ — **التطبيق يتفتح قبل التسجيل.** النسخة الأولى بدأت التسجيل على
 # لانشر أندرويد، فأول ٤ ثواني من الفيديو كانت أيقونات مش التطبيق. المستخدم طلب
