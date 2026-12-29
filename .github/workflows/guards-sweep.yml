@@ -248,6 +248,12 @@ jobs:
           python3 tools/verify/gold_text_guard.py
           echo "GOLD_TEXT_GATE=OK"
 
+      - name: Quran no-stretch guard (red selftest + scan)
+        run: |
+          set -e
+          python3 tools/verify/quran_no_stretch_guard.py
+          echo "QURAN_NO_STRETCH_GATE=OK"
+
       - name: Tashkeel guard (red selftest + scan)
         run: |
           set -e

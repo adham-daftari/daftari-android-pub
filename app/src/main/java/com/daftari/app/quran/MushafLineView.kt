@@ -453,7 +453,11 @@ class MushafLineView(ctx: Context) : View(ctx) {
         // **ومفيش افتراش مسافات** (قرار ٢١ ديسمبر): `gap` بيفضل `spaceW` دايمًا.
         val natBefore = naturalWidth()
         val needK = if (!isLastLine) avail - natBefore else 0f
-        var drawn: List<String> = if (needK > 1f) stretchWithKashida(words, needK) else words
+        // ٢٩ ديسمبر ٢٠٢٦ — **العلم بقى مقروء فعلًا.** `allowKashida` كان بيتحط `false`
+        // في `MushafFragment` ومحدش بيقراه، فالكشيدة كانت بتشتغل دايمًا. المستخدم شاف
+        // «ٱلنَّاس» مفرودة حروف منفصلة في صفحتي ٢ حفص و٦٠٤ شعبة: ٣٦/٣٩ و٥٦/٥٨ كلمة
+        // قابلة للكشيدة. القرار: صفر كشيدة جوه الكلمة، والسطر يبقى بأطوال مختلفة.
+        var drawn: List<String> = if (allowKashida && needK > 1f) stretchWithKashida(words, needK) else words
         var sumWords = 0f
         for (x in drawn) sumWords += wordWidth(x)
         val gap = spaceW
