@@ -173,17 +173,29 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         return if (r > 0f) r else 1.2f
     }
 
+    /**
+     * ٢٩ ديسمبر ٢٠٢٦ — **كل سطر آية يملا العرض** (قرار Main: «السطر يبدأ من حد ويملا لحد،
+     * زي المطبوع»). المقاس مش أصغر مقاس يدخّل أعرض سطر — ده اللي كان بيخلّي السطور القصيرة
+     * متوسّطة بفراغ كبير. المقاس بقى أكبر قيمة تخلّي **كل** سطر يقدر يوصل للعرض بفراغ
+     * ما يتعدّاش السقف المقيس من المطبوع (`GAP_CAP_EM`):
+     *   w_i(size) + gap·(n_i−1) = inner  و  gap ≤ cap·size
+     *   ⇒ size ≥ inner / (k_i + cap·(n_i−1))   حيث k_i = عرض السطر لكل ١em
+     */
     private fun fitSize(inner: Float): Float {
         if (lines.isEmpty() || inner <= 0f) return 0f
-        var lo = 8f; var hi = 200f
-        repeat(26) {
-            val mid = (lo + hi) / 2f
-            paint.textSize = mid
-            var m = 0f
-            for (l in lines) { val w = paint.measureText(l.joinToString("") { it.c }); if (w > m) m = w }
-            if (m < inner) lo = mid else hi = mid
+        val keep = paint.textSize
+        paint.textSize = 100f
+        var best = 0f
+        for (l in lines) {
+            if (l.isEmpty()) continue
+            val w100 = paint.measureText(l.joinToString("") { it.c })
+            if (w100 <= 0f) continue
+            val k = w100 / 100f
+            val denom = k + GAP_CAP_EM * (l.size - 1).coerceAtLeast(0)
+            if (denom > 0f) best = maxOf(best, inner / denom)
         }
-        return (lo + hi) / 2f
+        paint.textSize = keep
+        return best
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -235,7 +247,7 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                 val sid = lineSurah[i] ?: 0
                 if (sid <= 0) continue
                 val txt = String.format(java.util.Locale.US, "surah-%03d", sid)
-                var hs = stepY * 0.9f
+                var hs = lineH * 0.95f
                 headerPaint.textSize = hs
                 val w0 = headerPaint.measureText(txt)
                 if (w0 > inner && w0 > 0f) { hs *= inner / w0; headerPaint.textSize = hs }
@@ -244,7 +256,7 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                 val cy = topPad + i * stepY + stepY / 2f
                 canvas.drawText(txt, width / 2f, cy - (headerPaint.fontMetrics.ascent + headerPaint.fontMetrics.descent) / 2f, headerPaint)
             } else if (t == "basmallah") {
-                var bs = stepY * 0.62f
+                var bs = size * 0.95f
                 basmalaPaint.textSize = bs
                 val w0 = basmalaPaint.measureText(BASMALA)
                 if (w0 > inner && w0 > 0f) { bs *= inner / w0; basmalaPaint.textSize = bs }
