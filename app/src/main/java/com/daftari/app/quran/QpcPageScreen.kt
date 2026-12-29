@@ -411,18 +411,25 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         // ٢٩ ديسمبر ٢٠٢٦ — شريط الهيدر فوق النص له ارتفاعه، والنص بيبدأ تحته.
         val headerH = 22f * resources.displayMetrics.density
         val availH = (height - 2 * pad - bottomBand - headerH).toFloat()
-        // ٢٩ ديسمبر ٢٠٢٦ — **ارتفاع السطر نسبة من عرض الصفحة، مقيسة من الطبعة**:
-        // ٨٩px على عرض ١٠٨٠ = **٨٫٢٤٪**. قبل كده كنت بمدّد السطور على ارتفاع الصفحة
-        // فالسطر بقى ١٢١px (+٣٦٪) والصفحة بانت مفرودة مش متراصة.
-        // لو ١٥ سطر مش هيتسعوا في الارتفاع المتاح، بنصغّر (سطر حماية) — مش بنكبّر.
+        // ٢٩ ديسمبر ٢٠٢٦ — **مقاس الصفحة على مرحلتين** (اتصلح بعد ما صفحة ٢ انفجرت):
+        // ١) المقاس من عرض الصفحة: أعرض سطر يملا العرض.
+        // ٢) مسافة السطر = الأكبر بين «مسافة الطبعة» (٨٫٢٤٪ من العرض = ٨٩px على ١٠٨٠)
+        //    و«ارتفاع السطر اللي المقاس ده محتاجه» — عشان السطور ما تتراكبش.
+        // ٣) لو مجموع المسافات خرج عن الارتفاع المتاح، نصغّر الكل بنسبة واحدة.
+        // صفحة ٣ (١٥ سطر) بتاخد ٨٩px · صفحة ٢ (٨ سطور) بتاخد مسافة أكبر عشان الخط
+        // الكبير يبان من غير تراكب — زي الطبعة اللي بتوزّع سطورها على الصفحة.
         val stepTarget = width * 0.0824f
-        val stepY = if (n > 1) minOf(stepTarget, availH / n) else stepTarget
         val byHeight = if (availH > 0f) availH / (n * lineHeightPerEm()) else byWidth
-        // ٢٩ ديسمبر ٢٠٢٦ — **مفيش تسطير بفراغات.** القياس على ص٣ ضد الطبعة: وسيط
-        // الفراغ عندنا ٢٧px والمطبوع ١٠px (٢٫٧×) — الطبعة بتشد جوّه الكلمة (كشيدة/مدّ)
-        // والكشيدة ممنوعة بحارس `quran_no_stretch_guard`. فبدل ما نوسّع الفراغ، السطر
-        // بيتوسّط بفراغه الطبيعي والمقاس بيطلع من أعرض سطر (زي الطبعة).
-        size = minOf(byWidth, byHeight.coerceAtLeast(1f))
+        var finalSize = minOf(byWidth, byHeight.coerceAtLeast(1f))
+        paint.textSize = finalSize
+        var stepY = maxOf(stepTarget, finalSize * lineHeightPerEm())
+        if (n > 1 && n * stepY > availH) {
+            val k = availH / (n * stepY)
+            finalSize *= k
+            stepY *= k
+            paint.textSize = finalSize
+        }
+        size = finalSize
         paint.textSize = size
         val lineH = lineHeight()
         val blockH = n * stepY
