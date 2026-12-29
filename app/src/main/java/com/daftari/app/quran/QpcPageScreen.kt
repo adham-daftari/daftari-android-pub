@@ -617,7 +617,9 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
             barPaint.textAlign = Paint.Align.CENTER
             barPaint.color = inkColor
             barPaint.textSize = 13f * d
-            canvas.drawText(U.digits(page.toString()), width / 2f, height - bottomBand + 18f * d, barPaint)
+            // ٢٩ ديسمبر ٢٠٢٦ — رقم الصفحة **تحت آخر سطر** (كان بيتراكب معاه بعد ما المسافة
+            // بقت ٩٨px والـ١٥ سطر وصلوا لآخر الكادر).
+            canvas.drawText(U.digits(page.toString()), width / 2f, height - 10f * d, barPaint)
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
 
         if (!logged) {
