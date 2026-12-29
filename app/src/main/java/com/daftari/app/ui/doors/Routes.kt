@@ -599,7 +599,7 @@ object Routes {
             // نفس الصفحة على مسار النص الملوّن (للقطات وضع التلوين).
             val qp = id.removePrefix("QpcPage:").split(":")
             val pg = qp.getOrNull(0)?.toIntOrNull() ?: 3
-            if (qp.getOrNull(1) == "c") com.daftari.app.quran.MushafFragment.newColored(pg)
+            if (qp.getOrNull(1) == "c") com.daftari.app.quran.MushafFragment.newColored(pg, key = qp.getOrNull(2) == "k")
             else com.daftari.app.quran.QpcPageScreen.make(pg)
         }
         // ٢٩ ديسمبر ٢٠٢٦ — هوك صفحة لقارئ المصحف: `MushafFragment:604`.

@@ -158,7 +158,13 @@ class QpcPageScreen : Fragment() {
         }
         p0.setOnClickListener { try { com.daftari.app.data.Prefs(ctx).tajweedMode = 0 } catch (e: Throwable) {} }
         p1.setOnClickListener { openColored(1) }
-        p2.setOnClickListener { openColored(2) }
+        val openColoredKey: (Int) -> Unit = { mode ->
+            try {
+                com.daftari.app.data.Prefs(ctx).tajweedMode = mode
+                (ctx as? com.daftari.app.MainActivity)?.openUnit(MushafFragment.newColored(page, key = true))
+            } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+        }
+        p2.setOnClickListener { openColoredKey(2) }
         seg.addView(p0); seg.addView(p1); seg.addView(p2)
         tabs.addView(tabsLabel, android.widget.LinearLayout.LayoutParams(0, -2, 1f))
         tabs.addView(seg, android.widget.LinearLayout.LayoutParams(-2, -2))

@@ -81,8 +81,10 @@ class MushafFragment : Fragment() {
         /** ٢٩ ديسمبر ٢٠٢٦ — **وضع التلوين للتصوير والمسار**: `QpcPage:<n>:c` بيفتح نفس
          *  الصفحة على مسار النص الملوّن (`TajweedStore`). التصوير ما بيدوسش زرار،
          *  فالمسار لازم يضبط الوضع قبل الرسم. */
-        fun newColored(page: Int) = MushafFragment().apply {
-            arguments = Bundle().apply { putInt("page", page); putInt("tajweed", 1) }
+        fun newColored(page: Int, key: Boolean = false) = MushafFragment().apply {
+            arguments = Bundle().apply {
+                putInt("page", page); putInt("tajweed", 1); putInt("tajweedKey", if (key) 1 else 0)
+            }
         }
 
         /**
@@ -196,6 +198,15 @@ class MushafFragment : Fragment() {
         try {
             val forced = arguments?.getInt("tajweed", -1) ?: -1
             if (forced >= 0) com.daftari.app.data.Prefs(requireContext()).tajweedMode = forced
+            // ٢٩ ديسمبر ٢٠٢٦ — «ألوان التجويد» = النص الملوّن + المفتاح مفتوح.
+            if ((arguments?.getInt("tajweedKey", 0) ?: 0) == 1) {
+                val pg = arguments?.getInt("page", 0) ?: 0
+                if (pg > 0) try {
+                    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                        try { TajweedKeySheet.show(requireContext(), pg) } catch (e: Throwable) { CrashGuard.log(e) }
+                    }, 600)
+                } catch (e: Throwable) { CrashGuard.log(e) }
+            }
         } catch (e: Throwable) { CrashGuard.log(e) }
         val ctx = requireContext(); prefs = Prefs(ctx)
         applyShotTajweed()
