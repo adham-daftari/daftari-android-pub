@@ -418,13 +418,17 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         // عرض الصفحة (أعرض سطر يملا العرض). والفرق بين نسبة كادرنا (٠٫٥٩٦) ونسبة صفحة
         // الطبعة (٠٫٥٠) هو اللي بيدّي مسافة ١٠٫٨٪ بدل ٨٫٢٤٪ — نفس القاعدة على نسبة مختلفة.
         val stepTarget = width * 0.0824f
-        val byHeight = if (availH > 0f) availH / (n * lineHeightPerEm()) else byWidth
+        // ٢٩ ديسمبر ٢٠٢٦ — ميزانية الارتفاع **بحبر الحرف مش بمقاييس الخط**: خطوط QPC
+        // فيها صعود/هبوط واسع (≈١٫٢em) والحبر الفعلي ≈٠٫٧٥em. الحساب بالمقاييس كان
+        // بيحجز مساحة مش مستخدمة فالخط يفضل صغير والسطر ما يملاش العرض.
+        val inkBudget = 0.80f
+        val byHeight = if (availH > 0f) availH / (n * inkBudget) else byWidth
         val sizeCap = width * 0.105f
         var finalSize = minOf(byWidth, byHeight.coerceAtLeast(1f), sizeCap)
         paint.textSize = finalSize
         var stepY = if (n > 1) availH / n else stepTarget
         // **الحبر لازم يفضل أقصر من مسافة سطره** — لو قرب منها بيرجع التراكب.
-        val inkNeeded = finalSize * lineHeightPerEm()
+        val inkNeeded = finalSize * inkBudget
         if (inkNeeded > stepY && inkNeeded > 0f) {
             finalSize *= stepY / inkNeeded
             paint.textSize = finalSize
