@@ -93,7 +93,7 @@ class QpcPageScreen : Fragment() {
             gravity = android.view.Gravity.CENTER
         }
         val date = android.widget.TextView(ctx).apply {
-            text = com.daftari.app.build.blk4.B4Kit.dateLine(ctx)
+            text = com.daftari.app.build.blk4.B4.dateLine(ctx)
             setTextColor(0xFF8C97AE.toInt()); textSize = 11f
             gravity = android.view.Gravity.CENTER
         }
