@@ -61,12 +61,112 @@ class QpcPageScreen : Fragment() {
                     .commitAllowingStateLoss()
             }
         }
-        // ٢٠٢٦/١٢/٢٠ — الصفحة بتملا المساحة المتاحة كلها (مش العرض بس). قبل كده كانت
-        // جوه ScrollView فبتاخد ارتفاع من عدد السطور ويفضل فراغ ورق تحتها.
-        return android.widget.FrameLayout(ctx).apply {
-            addView(QpcPageView(ctx, page), android.widget.FrameLayout.LayoutParams(-1, -1))
-            setBackgroundColor(Color.rgb(253, 250, 240))
+        // ٢٩ ديسمبر ٢٠٢٦ — **كروم صفحة المصحف زي تصميم «القارئ»** (قرار المستخدم):
+        // هيدر كحلي (قارئ السورة · الجزء · التاريخ) → شريط تبويب التجويد → الصفحة →
+        // شريط سفلي (أسهم · العداد · شريط التقدم · زرار تشغيل). الشكل دلوقتي؛ التوصيل
+        // الوظيفي (التلوين والتشغيل والتنقل) في مرحلة تانية.
+        val navy = 0xFF232D48.toInt()
+        val cream = 0xFFF8F1E0.toInt()
+        val gold = 0xFFC9A227.toInt()
+        val d = resources.displayMetrics.density
+        val root = android.widget.LinearLayout(ctx).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setBackgroundColor(navy)
         }
+        // ── الهيدر ──
+        val head = android.widget.LinearLayout(ctx).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding((16 * d).toInt(), (10 * d).toInt(), (16 * d).toInt(), (6 * d).toInt())
+        }
+        val title = android.widget.TextView(ctx).apply {
+            text = "قارئ السورة"; setTextColor(cream); textSize = 21f
+            gravity = android.view.Gravity.CENTER
+            typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
+        }
+        val juzNo = try {
+            val m = org.json.JSONObject(ctx.assets.open("quran/surah-meta.json").bufferedReader().use { it.readText() })
+            m.optJSONObject("pages")?.optJSONObject(page.toString())?.optInt("juz", 0) ?: 0
+        } catch (e: Throwable) { 0 }
+        val sub = android.widget.TextView(ctx).apply {
+            text = "الجزء " + U.digits(juzNo.toString())
+            setTextColor(0xFFB9A16A.toInt()); textSize = 12f
+            gravity = android.view.Gravity.CENTER
+        }
+        val date = android.widget.TextView(ctx).apply {
+            text = com.daftari.app.build.blk4.B4Kit.dateLine(ctx)
+            setTextColor(0xFF8C97AE.toInt()); textSize = 11f
+            gravity = android.view.Gravity.CENTER
+        }
+        head.addView(title); head.addView(sub); head.addView(date)
+        root.addView(head, android.widget.LinearLayout.LayoutParams(-1, -2))
+        val rule = android.view.View(ctx).apply { setBackgroundColor(0x66C9A227) }
+        root.addView(rule, android.widget.LinearLayout.LayoutParams(-1, (1 * d).toInt()))
+        // ── شريط تبويب التجويد ──
+        val tabs = android.widget.LinearLayout(ctx).apply {
+            orientation = android.widget.LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding((12 * d).toInt(), (8 * d).toInt(), (12 * d).toInt(), (8 * d).toInt())
+        }
+        fun pill(label: String, selected: Boolean): android.widget.TextView =
+            android.widget.TextView(ctx).apply {
+                text = label; textSize = 12f
+                gravity = android.view.Gravity.CENTER
+                setTextColor(if (selected) navy else 0xFFB9C2D4.toInt())
+                setBackgroundColor(if (selected) cream else Color.TRANSPARENT)
+                setPadding((12 * d).toInt(), (5 * d).toInt(), (12 * d).toInt(), (5 * d).toInt())
+            }
+        val tabsLabel = android.widget.TextView(ctx).apply {
+            text = "تلوين أحكام التجويد"; setTextColor(0xFF8C97AE.toInt()); textSize = 11f
+        }
+        val seg = android.widget.LinearLayout(ctx).apply { orientation = android.widget.LinearLayout.HORIZONTAL }
+        seg.addView(pill("عادي", false)); seg.addView(pill("ملوّن", true))
+        seg.addView(pill("ألوان التجويد", false))
+        tabs.addView(tabsLabel, android.widget.LinearLayout.LayoutParams(0, -2, 1f))
+        tabs.addView(seg, android.widget.LinearLayout.LayoutParams(-2, -2))
+        root.addView(tabs, android.widget.LinearLayout.LayoutParams(-1, -2))
+        // ── الصفحة ──
+        val pageBox = android.widget.FrameLayout(ctx).apply { setBackgroundColor(cream) }
+        pageBox.addView(QpcPageView(ctx, page), android.widget.FrameLayout.LayoutParams(-1, -1))
+        root.addView(pageBox, android.widget.LinearLayout.LayoutParams(-1, 0, 1f))
+        // ── الشريط السفلي ──
+        val bottom = android.widget.LinearLayout(ctx).apply {
+            orientation = android.widget.LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            setPadding((12 * d).toInt(), (8 * d).toInt(), (12 * d).toInt(), (8 * d).toInt())
+            setBackgroundColor(navy)
+        }
+        fun arrow(t: String): android.widget.TextView = android.widget.TextView(ctx).apply {
+            text = t; setTextColor(cream); textSize = 18f
+            setPadding((10 * d).toInt(), 0, (10 * d).toInt(), 0)
+        }
+        val counter = android.widget.TextView(ctx).apply {
+            text = U.digits(page.toString()) + " من " + U.digits("604")
+            setTextColor(cream); textSize = 12f
+        }
+        val track = object : android.view.View(ctx) {
+            override fun onDraw(c: android.graphics.Canvas) {
+                val y = height / 2f
+                val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
+                p.color = 0x33C9A227; c.drawRect(0f, y - 1.5f * d, width.toFloat(), y + 1.5f * d, p)
+                p.color = gold; c.drawRect(0f, y - 1.5f * d, width * (page / 604f), y + 1.5f * d, p)
+            }
+        }
+        val play = android.widget.TextView(ctx).apply {
+            text = "▶"; setTextColor(navy); textSize = 16f
+            gravity = android.view.Gravity.CENTER
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(cream)
+            }
+            layoutParams = android.widget.LinearLayout.LayoutParams((34 * d).toInt(), (34 * d).toInt())
+        }
+        bottom.addView(arrow("›")); bottom.addView(arrow("‹"))
+        bottom.addView(counter)
+        bottom.addView(track, android.widget.LinearLayout.LayoutParams(0, -1, 1f).apply {
+            leftMargin = (10 * d).toInt(); rightMargin = (10 * d).toInt()
+        })
+        bottom.addView(play)
+        root.addView(bottom, android.widget.LinearLayout.LayoutParams(-1, -2))
+        return root
     }
 
     /** هل صفحة QPC موجودة في الحزمة؟ (json + ttf) */
