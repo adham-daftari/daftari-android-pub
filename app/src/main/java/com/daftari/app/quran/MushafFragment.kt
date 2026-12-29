@@ -809,6 +809,62 @@ class MushafFragment : Fragment() {
      * لأن عدد الأسطر بيختلف (٩ · ١١ · ١٣ · ١٥) — وأي رقم ثابت بيبقى غلط في صفحة منهم.
      * والتكبير اليدوي (`mushafZoom`) بيتضرب في المقاس الناتج — فوقه مش بدله.
      */
+
+    /**
+     * ٢٩ ديسمبر ٢٠٢٦ — **مسطرة صفحة الخط نفسها على مسار النص الملوّن.**
+     *
+     * قبل كده الملوّن كان `setLineSpacing(0f, 1.6f)` + مقاس من مسار تاني: لا عمود
+     * ولا مسافة سطر محسوبة، فطلع مزنوق. هنا الأرقام كلها نسب من مقاس الصفحة، بنفس
+     * ثوابت `QpcPageScreen`:
+     *  - هامش أفقي ٨٫٧٣٪ من العرض، وعمود النص ٩٦٪ من العرض الداخلي (المقيس 867px).
+     *  - مسافة السطر ٥٫٩٣٣٪ من ارتفاع الصفحة = `availH / 15` (المقيس 101px).
+     *  - الحبر مسموح ٦٠٪ من مسافة السطر (زي صفحة الخط: 78px حبر على 101px سطر).
+     * العمود بيتحدد من عرض الشاشة (مش من الكارت) لأن المستخدم بيقيس الاتنين بنفس المسطرة،
+     * وبيتقصّ لو الكارت أضيق من كده عشان النص ما يتقطّعش.
+     */
+    private fun applyColoredRuler(tv: android.widget.TextView, sv: android.widget.ScrollView, body: String, retry: Int = 0) {
+        try {
+            val dm = resources.displayMetrics
+            val w = if (sv.width > 0) sv.width else dm.widthPixels
+            val h = if (sv.height > 0) sv.height else dm.heightPixels
+            if (sv.width <= 0 || sv.height <= 0) {
+                if (retry < 3) tv.post { applyColoredRuler(tv, sv, body, retry + 1) }
+                return
+            }
+            // العمود: نسبة صفحة الخط من عرض الشاشة، مقصوصة على عرض الكارت المتاح.
+            val colOnScreen = (dm.widthPixels - 2 * (dm.widthPixels * 0.0873f)) * 0.96f
+            val colW = minOf(colOnScreen, w * 0.96f)
+            val hPad = ((w - colW) / 2f).toInt().coerceAtLeast(0)
+            // مسافة السطر: نفس نسبة صفحة الخط من ارتفاع الصفحة.
+            val step = h * 0.05933f
+            tv.setPadding(hPad, 0, hPad, 0)
+            tv.includeFontPadding = false
+            val p = tv.paint
+            // المقاس: أكبر مقاس يخلّي أعرض سطر في عمود النص، والحبر ما يتعدّاش ٦٠٪ من السطر.
+            val keep = tv.textSize
+            var widest = 0f
+            for (ln in body.split("\n")) {
+                val m = p.measureText(ln)
+                if (m > widest) widest = m
+            }
+            val fm0 = p.fontMetrics
+            val inkPerEm = ((fm0.descent - fm0.ascent) / keep).coerceAtLeast(0.1f)
+            val byWidth = if (widest > 0f) keep * colW / widest else keep
+            val byStep = (step * 0.60f) / inkPerEm
+            val size = minOf(byWidth, byStep).coerceAtLeast(8f)
+            tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size)
+            val fm = tv.paint.fontMetrics
+            val inkH = fm.descent - fm.ascent
+            tv.setLineSpacing(step - inkH, 1f)
+            android.util.Log.e("DAFTARI_TAJ_RULER",
+                "pageW=" + dm.widthPixels + " svW=" + w + " svH=" + h +
+                " colW=" + String.format(java.util.Locale.ROOT, "%.1f", colW) +
+                " hPad=" + hPad + " step=" + String.format(java.util.Locale.ROOT, "%.1f", step) +
+                " ink=" + String.format(java.util.Locale.ROOT, "%.1f", inkH) +
+                " size=" + String.format(java.util.Locale.ROOT, "%.1f", size))
+        } catch (e: Throwable) { CrashGuard.log(e) }
+    }
+
     private fun renderLines(inner: LinearLayout, sv: ScrollView, lines: List<List<String>>,
                             shrink: Float = 1f, depth: Int = 0, page: Int = 0) {
         val box = inner.findViewWithTag<LinearLayout>("lines") ?: return
@@ -1918,12 +1974,17 @@ class MushafFragment : Fragment() {
                     lb?.visibility = View.GONE
                     tv.visibility = View.VISIBLE
                     val text = try { textCache.get(page) } catch (e: Throwable) { CrashGuard.log(e); "تعذّر عرض هذه الصفحة" }
-                    tv.setLineSpacing(0f, 1.6f); tv.textSize = lastSize
                     // ٢٩ ديسمبر ٢٠٢٦ — **سطر التصريح في وضع التلوين** (قرار Main):
                     // «وضع التلوين — الرسم مش نسخة الطبعة». الكلام مكتوب مش مفهوم ضمناً.
                     val notice = "وضع التلوين — الرسم مش نسخة الطبعة"
-                    tv.text = if (try { prefs.tajweedMode } catch (e: Throwable) { 0 } != 0)
-                        notice + "\n\n" + text else text
+                    val tajOn = try { prefs.tajweedMode } catch (e: Throwable) { 0 } != 0
+                    tv.text = if (tajOn) notice + "\n\n" + text else text
+                    // ٢٩ ديسمبر ٢٠٢٦ — **مسطرة واحدة للصفحتين** (قرار المستخدم ١:٢٦ص:
+                    // «مسار النص الملوّن لازم ياخد نفس مقاسات صفحة الخط بالظبط — نفس مسافة
+                    // السطر ونفس عرض العمود… قِس الملوّن بنفس المسطرة»). المقاس مش رقم
+                    // مكتوب بالإيد: نفس نسب `QpcPageScreen` (عمود ٩٦٪ من العرض الداخلي
+                    // بعد هامش ٨٫٧٣٪، ومسافة سطر ٥٫٩٣٣٪ من ارتفاع الصفحة = المتاح على ١٥ سطر).
+                    applyColoredRuler(tv, sv, text)
                     pageText = text
                 }
             }
