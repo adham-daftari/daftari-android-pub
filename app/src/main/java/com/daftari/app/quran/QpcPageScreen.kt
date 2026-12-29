@@ -448,7 +448,7 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         // المقاس = الأصغر بين «أعرض سطر يدخل في العرض» و«عدد السطور يدخل في الارتفاع».
         // ٩٤٪ من العرض: عرض الحبر الفعلي في خطوط QPC بيزيد عن `measureText`،
         // فبنسيب هامش أمان عشان النص ما يخرجش بره الكادر.
-        val byWidth = fitSize(inner * 0.94f)
+        val byWidth = fitSize(inner * 0.96f)
         // ٢٧ ديسمبر ٢٠٢٦ — شريط سفلي للصفحة: «٥٦٢ من ٦٠٤» + شريط تقدم (أصل ٣٠).
         val bottomBand = 46f * resources.displayMetrics.density
         // ٢٩ ديسمبر ٢٠٢٦ — شريط الهيدر فوق النص له ارتفاعه، والنص بيبدأ تحته.
