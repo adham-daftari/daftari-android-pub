@@ -142,8 +142,24 @@ class QpcPageScreen : Fragment() {
             text = "تلوين أحكام التجويد"; setTextColor(0xFF8C97AE.toInt()); textSize = 11f
         }
         val seg = android.widget.LinearLayout(ctx).apply { orientation = android.widget.LinearLayout.HORIZONTAL }
-        seg.addView(pill("عادي", true)); seg.addView(pill("ملوّن", false))
-        seg.addView(pill("ألوان التجويد", false))
+        // ٢٩ ديسمبر ٢٠٢٦ — **التابات بقت تعمل حاجة** (قرار Main ١١:٣١م: ابدأ التلوين).
+        // «عادي» = صفحة المصحف بالخط المطبوع (الافتراضي، ومفيش تغيير).
+        // «ملوّن» / «ألوان التجويد» = **مسار النص الملوّن** من `TajweedStore`
+        // (`quran-uthmani-tajweed.json`) — نفس المسار اللي `MushafFragment` بيستخدمه،
+        // لأن رسم الصفحة بالـPUA مالوش خريطة حروف يتلوّن عليها.
+        val p0 = pill("عادي", true)
+        val p1 = pill("ملوّن", false)
+        val p2 = pill("ألوان التجويد", false)
+        val openColored: (Int) -> Unit = { mode ->
+            try {
+                com.daftari.app.data.Prefs(ctx).tajweedMode = mode
+                (ctx as? com.daftari.app.MainActivity)?.openUnit(MushafFragment.new(page))
+            } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+        }
+        p0.setOnClickListener { try { com.daftari.app.data.Prefs(ctx).tajweedMode = 0 } catch (e: Throwable) {} }
+        p1.setOnClickListener { openColored(1) }
+        p2.setOnClickListener { openColored(2) }
+        seg.addView(p0); seg.addView(p1); seg.addView(p2)
         tabs.addView(tabsLabel, android.widget.LinearLayout.LayoutParams(0, -2, 1f))
         tabs.addView(seg, android.widget.LinearLayout.LayoutParams(-2, -2))
         root.addView(tabs, android.widget.LinearLayout.LayoutParams(-1, -2))
