@@ -246,11 +246,27 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
             if (t == "surah_name") {
                 val sid = lineSurah[i] ?: 0
                 if (sid <= 0) continue
+                // ٢٩ ديسمبر ٢٠٢٦ — **اسم السورة جوّه شريط مزخرف بعرض الصفحة** زي الطبعة.
+                // الأصل: QUL `header-surah-name` (Naveed Ahmad / Muath Ahmed Ibn-Hassan،
+                // CC BY 4.0) — الـ١١٣ SVG اتحوّلوا VectorDrawable في `res/drawable/surah_banner_NNN`.
+                try {
+                    val rid = resources.getIdentifier(
+                        String.format(java.util.Locale.US, "surah_banner_%03d", sid), "drawable", context.packageName)
+                    if (rid != 0) {
+                        val dr = context.getDrawable(rid)
+                        if (dr != null) {
+                            val bh = (stepY * 0.62f).coerceAtMost(lineH * 1.9f)
+                            val top = topPad + i * stepY + (stepY - bh) / 2f
+                            dr.setBounds(pad, Math.round(top), width - pad, Math.round(top + bh))
+                            dr.draw(canvas)
+                        }
+                    }
+                } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
                 val txt = String.format(java.util.Locale.US, "surah-%03d", sid)
-                var hs = lineH * 0.95f
+                var hs = lineH * 0.62f
                 headerPaint.textSize = hs
                 val w0 = headerPaint.measureText(txt)
-                if (w0 > inner && w0 > 0f) { hs *= inner / w0; headerPaint.textSize = hs }
+                if (w0 > inner * 0.72f && w0 > 0f) { hs *= (inner * 0.72f) / w0; headerPaint.textSize = hs }
                 headerPaint.textAlign = Paint.Align.CENTER
                 headerPaint.color = inkColor
                 val cy = topPad + i * stepY + stepY / 2f
@@ -336,21 +352,12 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                 // ٢٩ ديسمبر ٢٠٢٦ — شريط السورة النصي اتشال: اسم السورة بقى بيترسم من
                 // سطر `surah_name` نفسه بخط أسماء السور، فالنص فوقه كان هيتراكب معاه.
             }
-            // شريط الصفحة: العدد + شريط التقدم
-            val bandTop = height - bottomBand
+            // ٢٩ ديسمبر ٢٠٢٦ — **رقم الصفحة لوحده في النص تحت** زي الطبعة، وبلا شريط تقدم
+            // (قرار Main: «خليها الرقم لوحده في النص زي الطبعة، وشيل شريط التقدم»).
             barPaint.textAlign = Paint.Align.CENTER
             barPaint.color = inkColor
             barPaint.textSize = 13f * d
-            canvas.drawText(U.digits(page.toString()) + " من " + U.digits("604"),
-                width / 2f, bandTop + 18f * d, barPaint)
-            val trackY = bandTop + 30f * d
-            val trackL = pad.toFloat(); val trackR = width - pad.toFloat()
-            barPaint.color = 0x33C9A227
-            canvas.drawRoundRect(trackL, trackY, trackR, trackY + 3f * d, 2f * d, 2f * d, barPaint)
-            barPaint.color = 0xFFC9A227.toInt()
-            val frac = page.toFloat() / 604f
-            canvas.drawRoundRect(trackL, trackY, trackL + (trackR - trackL) * frac, trackY + 3f * d,
-                2f * d, 2f * d, barPaint)
+            canvas.drawText(U.digits(page.toString()), width / 2f, height - bottomBand + 18f * d, barPaint)
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
 
         if (!logged) {
