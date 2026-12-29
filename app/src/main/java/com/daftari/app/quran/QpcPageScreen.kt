@@ -405,7 +405,9 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         val n = lines.size
         if (n == 0) return
         // المقاس = الأصغر بين «أعرض سطر يدخل في العرض» و«عدد السطور يدخل في الارتفاع».
-        val byWidth = fitSize(inner)
+        // ٩٤٪ من العرض: عرض الحبر الفعلي في خطوط QPC بيزيد عن `measureText`،
+        // فبنسيب هامش أمان عشان النص ما يخرجش بره الكادر.
+        val byWidth = fitSize(inner * 0.94f)
         // ٢٧ ديسمبر ٢٠٢٦ — شريط سفلي للصفحة: «٥٦٢ من ٦٠٤» + شريط تقدم (أصل ٣٠).
         val bottomBand = 46f * resources.displayMetrics.density
         // ٢٩ ديسمبر ٢٠٢٦ — شريط الهيدر فوق النص له ارتفاعه، والنص بيبدأ تحته.
@@ -422,7 +424,7 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         val byHeight = if (availH > 0f) availH / (n * lineHeightPerEm()) else byWidth
         // ٢٩ ديسمبر ٢٠٢٦ — **سقف مقاس** من عرض الصفحة: ٩٫٥٪. من غيره الصفحة اللي
         // فيها ٨ سطور بتكبر خطها لضعف الطبيعي (أعرض سطر عندها أقصر بالمقاسات).
-        val sizeCap = width * 0.095f
+        val sizeCap = width * 0.075f
         var finalSize = minOf(byWidth, byHeight.coerceAtLeast(1f), sizeCap)
         paint.textSize = finalSize
         var stepY = maxOf(stepTarget, finalSize * lineHeightPerEm())
@@ -502,7 +504,7 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                 basmalaPaint.textSize = 100f
                 val fmB = basmalaPaint.fontMetrics
                 val perEmB = (fmB.descent - fmB.ascent) / 100f
-                basmalaPaint.textSize = if (perEmB > 0f) lineH / perEmB else size
+                basmalaPaint.textSize = if (perEmB > 0f) (size * 1.15f) / perEmB else size
                 val wB0 = basmalaPaint.measureText(BASMALA)
                 if (wB0 > inner && wB0 > 0f) basmalaPaint.textSize *= inner / wB0
                 val wB = basmalaPaint.measureText(BASMALA)
