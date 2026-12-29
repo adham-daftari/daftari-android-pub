@@ -104,14 +104,14 @@ class B4ZakatLive : Fragment() {
      * قاعدة المستخدم: الشكل من التصميم، والعدد من المحتوى. الكارت بيتبني الأول، وعدد صفوفه
      * (LinearLayout) هو رقم الشارة، وبعدها الهيدر بيتحط قبله في نفس المكان.
      */
-    private fun section(c: Context, title: String, badge: String? = null, build: (LinearLayout) -> Unit) {
+    private fun section(c: Context, title: String, tag: String? = null, build: (LinearLayout) -> Unit) {
         val card = B4.card(c, col)
         val at = col.childCount - 1
         build(card)
         val rows = (0 until card.childCount).count { card.getChildAt(it) is LinearLayout }
         val h = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 16) } }
         h.addView(B4.text(c, title, 15f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
-        h.addView(B4.text(c, badge ?: ("بند " + com.daftari.app.U.digits(rows.toString())), 10.5f, B4.muted(c)))
+        h.addView(B4.text(c, tag ?: ("بند " + com.daftari.app.U.digits(rows.toString())), 10.5f, B4.muted(c)))
         col.addView(h, at)
     }
 
