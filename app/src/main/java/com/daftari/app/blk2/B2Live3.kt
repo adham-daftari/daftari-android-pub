@@ -79,27 +79,31 @@ class S58Live : Fragment() {
             card.addView(c2)
         }
 
-        col.addView(B2.section(ctx, "التغطية الإجمالية", "بند ٢", onDark = true))
-        val total = B2.card(ctx, 12, 10, 14)
-        cardRow(total, if (measured) "محسوبة من المحتوى المحمّل" else "مش محسوبة من المحتوى المحمّل",
-            "ولو مفيش مصدر بيانات بتقول مش محسوبة", true)
-        cardRow(total, "ومفيش رقم بيتعرض من غير حساب", "اللي مش محسوب يتكتب «مش محسوب»", false)
-        col.addView(total)
+        // ٢٩ ديسمبر ٢٠٢٦ — **شارة القسم بتتحسب من عدد بنوده الفعلي، مش رقم مكتوب من التصميم.**
+        // قاعدة المستخدم: الشكل من التصميم، والعدد من المحتوى. أي بند يتضاف أو يتشال، الشارة تتبعه.
+        fun sectionWith(title: String, rows: List<Pair<String, String>>) {
+            col.addView(B2.section(ctx, title, "بند " + com.daftari.app.U.digits(rows.size.toString()), onDark = true))
+            val card = B2.card(ctx, 12, 10, 14)
+            rows.forEachIndexed { i, r -> cardRow(card, r.first, r.second, i == 0) }
+            col.addView(card)
+        }
 
-        col.addView(B2.section(ctx, "القرآن", "بند ٢", onDark = true))
-        val q = B2.card(ctx, 12, 10, 14)
-        cardRow(q, "صفحات المصحف",
-            if (pages > 0) "${com.daftari.app.U.digits(pages.toString())} من ٦٠٤ صفحة" else "من ٦٠٤ صفحة · مش محسوب", true)
-        cardRow(q, "ونسبة التغطية",
-            if (pages > 0) Ar.ratio(pages, 604) else "بالمية من المحتوى · مش محسوب", false)
-        col.addView(q)
+        sectionWith("التغطية الإجمالية", listOf(
+            (if (measured) "محسوبة من المحتوى المحمّل" else "مش محسوبة من المحتوى المحمّل") to
+                "ولو مفيش مصدر بيانات بتقول مش محسوبة",
+            "ومفيش رقم بيتعرض من غير حساب" to "اللي مش محسوب يتكتب «مش محسوب»"
+        ))
 
-        col.addView(B2.section(ctx, "الحديث والأذكار", "بند ٣", onDark = true))
-        val h = B2.card(ctx, 12, 10, 14)
-        cardRow(h, "الأحاديث", if (had > 0) com.daftari.app.U.digits(had.toString()) + " حديث" else "لا مصدر لحد ما يتربط", true)
-        cardRow(h, "والأذكار", if (adh > 0) com.daftari.app.U.digits(adh.toString()) + " ذكر" else "نفس الحكاية: «مش محسوب» بدل رقم", false)
-        cardRow(h, "ونسبة التغطية لكل باب", if (measured) "محسوبة من المحتوى المحمّل على الجهاز" else "من المحتوى المحقّل على الجهاز · مش محسوب", false)
-        col.addView(h)
+        sectionWith("القرآن", listOf(
+            "صفحات المصحف" to (if (pages > 0) "${com.daftari.app.U.digits(pages.toString())} من ٦٠٤ صفحة" else "من ٦٠٤ صفحة · مش محسوب"),
+            "ونسبة التغطية" to (if (pages > 0) Ar.ratio(pages, 604) else "بالمية من المحتوى · مش محسوب")
+        ))
+
+        sectionWith("الحديث والأذكار", listOf(
+            "الأحاديث" to (if (had > 0) com.daftari.app.U.digits(had.toString()) + " حديث" else "لا مصدر لحد ما يتربط"),
+            "والأذكار" to (if (adh > 0) com.daftari.app.U.digits(adh.toString()) + " ذكر" else "نفس الحكاية: «مش محسوب» بدل رقم"),
+            "ونسبة التغطية لكل باب" to (if (measured) "محسوبة من المحتوى المحمّل على الجهاز" else "من المحتوى المحقّل على الجهاز · مش محسوب")
+        ))
 
         col.addView(B2.note(ctx, if (measured)
             "الأرقام محسوبة من المحتوى المحمّل على الجهاز. أي بند بلا مصدر بيتكتب «مش محسوب» بدل ما ياخد رقم."
