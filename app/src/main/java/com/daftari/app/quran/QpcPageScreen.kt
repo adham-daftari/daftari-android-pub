@@ -749,8 +749,10 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
             // «فوقه ٣٢ وتحت ١١١ — عايز الفراغين متساويين»). الفراغ فوق = الفراغ تحت.
             // ٢٩ ديسمبر ٢٠٢٦ — **نهاية آخر سطر فعلي** مش `n×stepY`: `n` بيعد سطر الهيدر
             // كمان، فكان الرقم بيتزح تحت الإطار ويلزق في حد الكادر.
-            val blockEnd = topPad + (lastTextLine + 1) * stepY
-            val numCy = minOf((blockEnd + (height - pad)) / 2f, height - pad - numSize * 0.7f)
+            // ٢٩ ديسمبر ٢٠٢٦ — **الرقم في الهامش السفلي بمكان ثابت** (مش متوسّط في الفراغ):
+            // على ص٢ (٨ سطور) التوسيط كان بيرمي الرقم في نص الصفحة الفاضية. المكان الثابت
+            // جوّه الإطار، تحت آخر سطر، ونفسه على كل الصفحات — زي الطبعة.
+            val numCy = height - pad - numSize * 0.9f
             canvas.drawText(U.digits(page.toString(), true), width / 2f,
                 numCy - (barPaint.fontMetrics.ascent + barPaint.fontMetrics.descent) / 2f, barPaint)
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
