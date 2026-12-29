@@ -122,7 +122,7 @@ class QpcPageScreen : Fragment() {
             text = "تلوين أحكام التجويد"; setTextColor(0xFF8C97AE.toInt()); textSize = 11f
         }
         val seg = android.widget.LinearLayout(ctx).apply { orientation = android.widget.LinearLayout.HORIZONTAL }
-        seg.addView(pill("عادي", false)); seg.addView(pill("ملوّن", true))
+        seg.addView(pill("عادي", true)); seg.addView(pill("ملوّن", false))
         seg.addView(pill("ألوان التجويد", false))
         tabs.addView(tabsLabel, android.widget.LinearLayout.LayoutParams(0, -2, 1f))
         tabs.addView(seg, android.widget.LinearLayout.LayoutParams(-2, -2))
@@ -257,7 +257,9 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
     private var size = 0f
     /** سقف فراغ الكلمة كنسبة من مقاس الحرف — مقيس من المطبوع، مش مختار. */
     private val GAP_CAP_EM = 0.61f
-    private val pad = (24 * resources.displayMetrics.density).toInt()
+    // ٢٩ ديسمبر ٢٠٢٦ — الهامش اتقلّ من ٢٤dp لـ١٤dp بعد ما الجزء/الحزب طلعوا فوق،
+    // فالعرض اللي اتحرر بيروح لحجم الخط (قرار المستخدم: «استغل مساحة الصفحة»).
+    private val pad = (14 * resources.displayMetrics.density).toInt()
     private var logged = false
     private var lastFrameH = -1
     private var draws = 0
@@ -597,23 +599,20 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
             }
             // ٢٩ ديسمبر ٢٠٢٦ — سطر الهيدر النصي اتشال: التصميم مفيهوش، والمعلومة كلها
             // موجودة في الشريط («مكية · عدد الآيات») وعلى الهامشين (الجزء · الحزب).
-            // ٢٩ ديسمبر ٢٠٢٦ — **الجزء والحزب على الهامش** يمين وشمال (معيار قبول ٤).
-            // الرقمين من `quran/surah-meta.json`، مش مكتوبين في الكود.
+            // ٢٩ ديسمبر ٢٠٢٦ — **الجزء والحزب فوق مش على الهامش** (قرار المستخدم
+            // ١:٥٩م: «لا اطلع بيهم فوق»). الهامش الجانبي كان واخد من عرض السطر،
+            // فاتشال والعرض اللي اتحرر راح لحجم الخط.
             try {
                 val pm2 = pageMeta
                 if (pm2 != null) {
                     barPaint.color = 0xFF7A5B14.toInt()
-                    barPaint.textSize = 9f * d
-                    barPaint.textAlign = Paint.Align.CENTER
-                    val cyM = (topPad + availH / 2f)
-                    canvas.save()
-                    canvas.rotate(90f, (pad * 0.55f), cyM)
-                    canvas.drawText("الجزء " + U.digits(pm2.second.toString()), pad * 0.55f, cyM, barPaint)
-                    canvas.restore()
-                    canvas.save()
-                    canvas.rotate(-90f, width - pad * 0.55f, cyM)
-                    canvas.drawText("الحزب " + U.digits(pm2.third.toString()), width - pad * 0.55f, cyM, barPaint)
-                    canvas.restore()
+                    barPaint.textSize = 10f * resources.displayMetrics.density
+                    barPaint.textAlign = Paint.Align.RIGHT
+                    canvas.drawText("الجزء " + U.digits(pm2.second.toString()),
+                        width - pad.toFloat(), pad + 14f * resources.displayMetrics.density, barPaint)
+                    barPaint.textAlign = Paint.Align.LEFT
+                    canvas.drawText("الحزب " + U.digits(pm2.third.toString()),
+                        pad.toFloat(), pad + 14f * resources.displayMetrics.density, barPaint)
                 }
             } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
             // ٢٩ ديسمبر ٢٠٢٦ — **رقم الصفحة لوحده في النص تحت** زي الطبعة، وبلا شريط تقدم
