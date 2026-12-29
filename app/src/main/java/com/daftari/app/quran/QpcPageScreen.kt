@@ -71,6 +71,9 @@ class QpcPageScreen : Fragment() {
         val d = resources.displayMetrics.density
         val root = android.widget.LinearLayout(ctx).apply {
             orientation = android.widget.LinearLayout.VERTICAL
+            // ٢٩ ديسمبر ٢٠٢٦ — اتجاه RTL على الجذر، عشان ترتيب الشريط السفلي يطابق
+            // التصميم (الأسهم يمين · التشغيل شمال). من غيره الترتيب بيتقلب.
+            layoutDirection = android.view.View.LAYOUT_DIRECTION_RTL
             setBackgroundColor(navy)
         }
         // ── الهيدر ──
@@ -410,45 +413,52 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                 val sid = lineSurah[i] ?: 0
                 if (sid <= 0) continue
                 // ٢٩ ديسمبر ٢٠٢٦ — **اسم السورة جوّه شريط مزخرف بعرض الصفحة** زي الطبعة.
-                // الأصل: QUL `header-surah-name` (Naveed Ahmad / Muath Ahmed Ibn-Hassan،
-                // CC BY 4.0) — الـ١١٣ SVG اتحوّلوا VectorDrawable في `res/drawable/surah_banner_NNN`.
+                // الأصل QUL `header-surah-name` (CC BY 4.0) — ١١٣ SVG اتحوّلوا VectorDrawable.
+                // **بنسبة الأصل** (45.45 : 20.452 ≈ 2.22) — الشد بيبوّظ الزخرفة.
+                val aspect = 45.45f / 20.452f
+                var bw = inner
+                var bh = bw / aspect
+                val maxBh = stepY * 0.78f
+                if (bh > maxBh) { bh = maxBh; bw = bh * aspect }
+                val top = topPad + i * stepY + (stepY - bh) / 2f - bh * 0.10f
                 try {
                     val rid = resources.getIdentifier(
                         String.format(java.util.Locale.US, "surah_banner_%03d", sid), "drawable", context.packageName)
                     if (rid != 0) {
                         val dr = context.getDrawable(rid)
                         if (dr != null) {
-                            val bh = (stepY * 0.62f).coerceAtMost(lineH * 1.9f)
-                            val top = topPad + i * stepY + (stepY - bh) / 2f
-                            // ٢٩ ديسمبر ٢٠٢٦ — **الشريط متبروز بدرجتين دهبي** (قرار Main):
-                            // ظل دهبي غامق تحت بمسافة صغيرة، وبعده الذهبي الفاتح فوقه.
                             val dz = 1.2f * resources.displayMetrics.density
                             dr.setTint(0xFF8A6A1C.toInt())
-                            dr.setBounds(pad, Math.round(top + dz), width - pad, Math.round(top + bh + dz))
+                            dr.setBounds(((width - bw) / 2f).toInt(), Math.round(top + dz),
+                                         ((width + bw) / 2f).toInt(), Math.round(top + bh + dz))
                             dr.draw(canvas)
                             dr.setTint(0xFFE3C05A.toInt())
-                            dr.setBounds(pad, Math.round(top), width - pad, Math.round(top + bh))
+                            dr.setBounds(((width - bw) / 2f).toInt(), Math.round(top),
+                                         ((width + bw) / 2f).toInt(), Math.round(top + bh))
                             dr.draw(canvas)
                         }
                     }
                 } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+                // الاسم جوّه الشريط
                 val txt = String.format(java.util.Locale.US, "surah-%03d", sid)
-                var hs = lineH * 0.62f
+                var hs = bh * 0.42f
                 headerPaint.textSize = hs
                 val w0 = headerPaint.measureText(txt)
-                if (w0 > inner * 0.72f && w0 > 0f) { hs *= (inner * 0.72f) / w0; headerPaint.textSize = hs }
+                if (w0 > bw * 0.62f && w0 > 0f) { hs *= (bw * 0.62f) / w0; headerPaint.textSize = hs }
                 headerPaint.textAlign = Paint.Align.CENTER
-                headerPaint.color = inkColor
-                val cy = topPad + i * stepY + stepY / 2f
-                canvas.drawText(txt, width / 2f, cy - (headerPaint.fontMetrics.ascent + headerPaint.fontMetrics.descent) / 2f, headerPaint)
-                // ٢٩ ديسمبر ٢٠٢٦ — «مكية · عدد الآيات» تحت الشريط (معيار قبول ٢).
+                headerPaint.color = 0xFF3A2C08.toInt()
+                val cy = top + bh / 2f
+                canvas.drawText(txt, width / 2f,
+                    cy - (headerPaint.fontMetrics.ascent + headerPaint.fontMetrics.descent) / 2f, headerPaint)
+                // «مكية · عدد الآيات» تحت الشريط
                 val si2 = surahInfo
                 if (si2 != null) {
-                    val line = (if (si2.second == "Meccan") "مكية" else "مدنية") + " · " + U.digits(si2.third.toString()) + " آية"
+                    val line = (if (si2.second == "Meccan") "مكية" else "مدنية") + " · " +
+                        U.digits(si2.third.toString()) + " آية"
                     barPaint.textAlign = Paint.Align.CENTER
                     barPaint.color = 0xFF7A5B14.toInt()
                     barPaint.textSize = 10f * resources.displayMetrics.density
-                    canvas.drawText(line, width / 2f, cy + stepY * 0.30f, barPaint)
+                    canvas.drawText(line, width / 2f, top + bh + 13f * resources.displayMetrics.density, barPaint)
                 }
             } else if (t == "basmallah") {
                 // ٢٩ ديسمبر ٢٠٢٦ — **البسملة بحجم سطر الآية ومسطّرة على العرض** زي المطبوع:
@@ -541,24 +551,8 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                 // ٢٩ ديسمبر ٢٠٢٦ — شريط السورة النصي اتشال: اسم السورة بقى بيترسم من
                 // سطر `surah_name` نفسه بخط أسماء السور، فالنص فوقه كان هيتراكب معاه.
             }
-            // ٢٩ ديسمبر ٢٠٢٦ — **هيدر الصفحة** (قرار Main): «اسم السورة · مكية/مدنية ·
-            // عدد الآيات · الجزء · الحزب» على سطر واحد فوق النص. الأرقام محسوبة من
-            // `quran/surah-meta.json` مش مكتوبة في الكود.
-            try {
-                val pm = pageMeta; val si = surahInfo
-                if (pm != null && si != null) {
-                    val parts = ArrayList<String>()
-                    parts.add("سورة " + si.first)
-                    parts.add(if (si.second == "Meccan") "مكية" else "مدنية")
-                    parts.add(U.digits(si.third.toString()) + " آية")
-                    parts.add("الجزء " + U.digits(pm.second.toString()))
-                    parts.add("الحزب " + U.digits(pm.third.toString()))
-                    barPaint.textAlign = Paint.Align.CENTER
-                    barPaint.color = 0xFF7A5B14.toInt()
-                    barPaint.textSize = 11f * d
-                    canvas.drawText(parts.joinToString(" · "), width / 2f, pad + 14f * d, barPaint)
-                }
-            } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+            // ٢٩ ديسمبر ٢٠٢٦ — سطر الهيدر النصي اتشال: التصميم مفيهوش، والمعلومة كلها
+            // موجودة في الشريط («مكية · عدد الآيات») وعلى الهامشين (الجزء · الحزب).
             // ٢٩ ديسمبر ٢٠٢٦ — **الجزء والحزب على الهامش** يمين وشمال (معيار قبول ٤).
             // الرقمين من `quran/surah-meta.json`، مش مكتوبين في الكود.
             try {
@@ -569,12 +563,12 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                     barPaint.textAlign = Paint.Align.CENTER
                     val cyM = (topPad + availH / 2f)
                     canvas.save()
-                    canvas.rotate(90f, (pad / 2f), cyM)
-                    canvas.drawText("الجزء " + U.digits(pm2.second.toString()), pad / 2f, cyM, barPaint)
+                    canvas.rotate(90f, (pad * 0.55f), cyM)
+                    canvas.drawText("الجزء " + U.digits(pm2.second.toString()), pad * 0.55f, cyM, barPaint)
                     canvas.restore()
                     canvas.save()
-                    canvas.rotate(-90f, width - pad / 2f, cyM)
-                    canvas.drawText("الحزب " + U.digits(pm2.third.toString()), width - pad / 2f, cyM, barPaint)
+                    canvas.rotate(-90f, width - pad * 0.55f, cyM)
+                    canvas.drawText("الحزب " + U.digits(pm2.third.toString()), width - pad * 0.55f, cyM, barPaint)
                     canvas.restore()
                 }
             } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
