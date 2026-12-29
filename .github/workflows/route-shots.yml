@@ -86,12 +86,16 @@ jobs:
             fi
           done
 
-      - name: Build gate (green, or red and labelled)
+      # ٢٩ ديسمبر ٢٠٢٦ — **fail-closed** (قرار Main ٩:٥٧م): بوابة بتخضر على بناء
+      # أحمر أسوأ من مفيش بوابة، لأنها بتدّي طمأنينة كذابة. رن 52591911405 (928be67)
+      # طلّع لقطات والحراس كانت حمرا. دلوقتي أي حارس أحمر = مفيش لقطات خالص.
+      # للقطات التصميم فيه مدخل `gate: off` صريح، ومكتوب في اللوج إنها للتصميم.
+      - name: Build gate (fail-closed: أي حارس أحمر = مفيش لقطات)
         id: gate
         if: ${{ inputs.gate != 'off' }}
         uses: ./.github/actions/green-gate
         with:
-          allow-red: 'true'
+          allow-red: 'false'
 
       # جولة تصميم: مفيش انتظار لاختبارات. التحقق إن البناء بيتجمّع هو `Assemble debug`
       # اللي بعد كده — لو فشل، مفيش لقطة أصلًا.
