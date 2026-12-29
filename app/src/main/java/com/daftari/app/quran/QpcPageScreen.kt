@@ -468,11 +468,14 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         // «والرقم ركب فوق السطر»). الرقم بقى له نطاقه تحت آخر سطر، والبلوك الرأسي
         // بيتقفّل فوقه: مفيش بكسل مشترك بين الرقم وأي سطر.
         val numSize = width * 0.0285f
-        val bottomBand = numSize * 2.2f
+        val bottomBand = numSize * 1.5f
         // ٢٩ ديسمبر ٢٠٢٦ — الهيدر بقى برواز بارتفاع ٣٫٤٪ من الكادر (٥٦px)، والنص بيبدأ تحته.
         val headerH = height * 0.034f + 8f * resources.displayMetrics.density
-        val textTop = pad + headerH
-        val textBottom = height - pad - bottomBand
+        // ٢٩ ديسمبر ٢٠٢٦ — **الهامش الرأسي منفصل عن الأفقي**: ٥٫٥٪ من الارتفاع (نسبة الطبعة)
+        // بدل ٨٫٧٣٪ بتاع العرض. الهامش الرأسي الكبير كان بياكل من مسافة السطر.
+        val vPad = height * 0.055f
+        val textTop = vPad + headerH
+        val textBottom = height - vPad - bottomBand
         val availH = (textBottom - textTop).toFloat()
         // ٢٩ ديسمبر ٢٠٢٦ — **مقاس واحد لكل الـ٦٠٤ صفحة** (قرار Main ٤:١١م):
         // مسافة السطر = ٥٫٩٧٪ من ارتفاع الكادر (٩٨px)، ومحصورة كمان في المتاح
