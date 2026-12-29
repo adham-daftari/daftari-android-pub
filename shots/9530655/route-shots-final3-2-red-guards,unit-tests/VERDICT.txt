@@ -1,0 +1,27 @@
+TAB_READY_BLUE_PX=0
+VERDICT B4CalcLive ok TEXTS=[0 | 0 | C | ) | ( | ⌫ | 7 | 8 | 9 | ÷]
+COVERAGE routes=1 ok=1 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=1 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=1 LAYOUT_FILES=0
+READER_MARKS_UNMEASURED — قارئ الكتب ما اتفتحش في الشارد ده (مفيش عدّاد)
+TAB_ACTIVE checked=1 gold=0 lapis=0 other=0 skipped=1
+TAB_ACTIVE_UNREADABLE: 1 شاشة فيها شريط تابات ومقدرتش أحدد النشط.
+HINDI_DIGITS_CORPUS_KEYS=427391 (من corpus/keys.txt)
+HINDI_DIGITS hits=0
+TAB_IDENTITY screens=1 mapped=25 violations=0
+TAB_IDENTITY_GATE=OK
+SPEC_SCREENS hits=0 reachable=538
+SPEC_SCREENS_GATE=PASS
+UI_MARKDOWN_SHOWN hits=0
+UI_MARKDOWN_GATE=PASS
+XML_COMPLETE files=1 incomplete=0
+XML_COMPLETE_RESULT=OK
+TEXT_CONTRAST_TINY=22 — عنصر نصه حرف واحد (حركة/علامة): قياس لوني مش بكسل
+TEXT_CONTRAST_UNMEASURED_TOTAL=1
+  TEXT_CONTRAST_UNMEASURED آخر حسابات bounds=(90, 1476, 1042, 1542) why=مسار قياس مش مغطّى — السبب مش مسجّل
+TEXT_CONTRAST screens=1 measured=1 violations=1
+  TEXT_CONTRAST_LOW B4CalcLive                 بند 0                          ratio=2.61 < 4.5 bg=(7, 13, 26) ink=(74, 85, 112)
+TEXT_CONTRAST_NOINK_GATE_PASS count=0 screens=1 sha=95306557068ee38289c9f4f4c147e3900b7b9e2b
+TAB_OVERLAP screens=1 measured=1 blind=0 violations=0 flush=0
+TAB_OVERLAP_GATE=OK
+TASHKEEL screens=1 violations=0
