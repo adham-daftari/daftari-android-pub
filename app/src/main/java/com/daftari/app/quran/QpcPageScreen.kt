@@ -416,8 +416,11 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         val stepTarget = width * 0.0824f
         val stepY = if (n > 1) minOf(stepTarget, availH / n) else stepTarget
         val byHeight = if (availH > 0f) availH / (n * lineHeightPerEm()) else byWidth
-        val byLine = stepY / lineHeightPerEm()
-        size = minOf(byWidth, byHeight.coerceAtLeast(1f), byLine)
+        // ٢٩ ديسمبر ٢٠٢٦ — **مفيش تسطير بفراغات.** القياس على ص٣ ضد الطبعة: وسيط
+        // الفراغ عندنا ٢٧px والمطبوع ١٠px (٢٫٧×) — الطبعة بتشد جوّه الكلمة (كشيدة/مدّ)
+        // والكشيدة ممنوعة بحارس `quran_no_stretch_guard`. فبدل ما نوسّع الفراغ، السطر
+        // بيتوسّط بفراغه الطبيعي والمقاس بيطلع من أعرض سطر (زي الطبعة).
+        size = minOf(byWidth, byHeight.coerceAtLeast(1f))
         paint.textSize = size
         val lineH = lineHeight()
         val blockH = n * stepY
@@ -527,12 +530,13 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
             val gw = paint.measureText(lineStr)
             if (gw <= 0f) continue
             val cnt = ws.size
-            val need = if (cnt > 1) (inner - gw) / (cnt - 1) else 0f
+            // ٢٩ ديسمبر ٢٠٢٦ — فراغ طبيعي ضيّق (٠٫٠٦em) بدل التسطير على العرض.
+            val need = if (cnt > 1) 0.06f * size else 0f
             val cap = GAP_CAP_EM * size
             val isHeader = ws.all { it.t == "surah_name" || it.t == "basmala" || it.t == "header" }
             // عنوان/بسملة أو سطر محتاج فراغ فوق السقف → توسيط بلا شد (زي المطبوع).
-            val isCentered = isHeader || need > cap
-            val gap = if (isCentered) 0f else need
+            val isCentered = true
+            val gap = need
             if (!isCentered && gap > cap) deficit++
             if (!isCentered && gap / size > maxGapEm) maxGapEm = gap / size
             if (!isCentered && (gap - 0f) > 0f) over++
