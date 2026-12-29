@@ -66,14 +66,7 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 900
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: |
-            set -uo pipefail
-            APK=$(find apk -name "*.apk" | head -1)
-            echo "APK=$APK"
-            adb install -r -g "$APK" || adb install -r "$APK"
-            adb shell pm list packages | grep daftari || true
-            export OUT=/tmp/tour DUR=${{ inputs.duration }}
-            bash .github/scripts/app_tour_video.sh
+          script: bash .github/scripts/tour_entry.sh
 
       - name: Upload video
         if: always()
