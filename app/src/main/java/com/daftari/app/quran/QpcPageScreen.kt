@@ -611,7 +611,11 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                     // ٢٩ ديسمبر ٢٠٢٦ — **اسم السورة في كل صفحة** (شكوى المستخدم ٤:٠٢م:
                     // «اسم السورة مش موجود في الصفحة»). في المطبوع كل صفحة بتسمّي سورتها
                     // في الهيدر جوه الصفحة، مش بس أول صفحة من السورة.
-                    surahInfo?.let { si3 ->
+                    // ٢٩ ديسمبر ٢٠٢٦ — **بس في الصفحات اللي مفيهاش شريط السورة**:
+                    // أول صفحة من السورة فيها الشريط المزخرف بالاسم، فاسم تاني في الهيدر
+                    // معناه الاسم مرتين على نفس الصفحة. والـ«مدنية · عدد الآيات» سطر
+                    // تاني تحت الشريط، فمفيش تعارض بينهم.
+                    if (!lineType.contains("surah_name")) surahInfo?.let { si3 ->
                         barPaint.textAlign = Paint.Align.CENTER
                         canvas.drawText("سورة " + si3.first, width / 2f,
                             pad + 14f * resources.displayMetrics.density, barPaint)
