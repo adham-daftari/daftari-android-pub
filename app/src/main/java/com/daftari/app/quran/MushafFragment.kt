@@ -822,7 +822,7 @@ class MushafFragment : Fragment() {
      * العمود بيتحدد من عرض الشاشة (مش من الكارت) لأن المستخدم بيقيس الاتنين بنفس المسطرة،
      * وبيتقصّ لو الكارت أضيق من كده عشان النص ما يتقطّعش.
      */
-    private fun applyColoredRuler(tv: android.widget.TextView, sv: android.widget.ScrollView, body: String, retry: Int = 0) {
+    private fun applyColoredRuler(tv: android.widget.TextView, sv: android.widget.ScrollView, body: CharSequence, retry: Int = 0) {
         try {
             val dm = resources.displayMetrics
             val w = if (sv.width > 0) sv.width else dm.widthPixels
@@ -843,7 +843,7 @@ class MushafFragment : Fragment() {
             // المقاس: أكبر مقاس يخلّي أعرض سطر في عمود النص، والحبر ما يتعدّاش ٦٠٪ من السطر.
             val keep = tv.textSize
             var widest = 0f
-            for (ln in body.split("\n")) {
+            for (ln in body.toString().split("\n")) {
                 val m = p.measureText(ln)
                 if (m > widest) widest = m
             }

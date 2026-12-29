@@ -30,6 +30,13 @@ done
 adb shell am force-stop "$PKG" >/dev/null 2>&1 || true
 sleep 1
 
+# ٣٠ ديسمبر ٢٠٢٦ — **التطبيق يتفتح قبل التسجيل.** النسخة الأولى بدأت التسجيل على
+# لانشر أندرويد، فأول ٤ ثواني من الفيديو كانت أيقونات مش التطبيق. المستخدم طلب
+# «فيديو من جوه التطبيق»، فالتسجيل يبدأ والتطبيق مفتوح خلاص.
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
+sleep 4
+say "prelaunch=1"
+
 # التسجيل في الخلفية
 adb shell rm -f /sdcard/tour.mp4 >/dev/null 2>&1 || true
 adb shell screenrecord --size "${W}x${H}" --bit-rate "$BITRATE" --time-limit "$DUR" /sdcard/tour.mp4 &
@@ -38,15 +45,20 @@ sleep 2
 
 # ١) الرئيسية
 say "step=home"
-adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
-sleep 4
-adb shell input swipe 360 1000 360 500 400; sleep 1
+sleep 3
 
-# ٢) دايرة الأبواب — لف باللمس (سحب دائري متكرر)
+# ٢) دايرة الأبواب — **لفة دائرية حقيقية** حوالين مركز الدايرة.
+# ٣٠ ديسمبر ٢٠٢٦ — النسخة الأولى كانت بتسحب تحت الدايرة (y ٦٤٠–٩٠٠) فالصفحة كانت
+# بتتزحلق والدايرة ما بتلفّش. المركز على 720×1280 = (355,383) ونص القطر ~130،
+# فالسحب بقى أوتار على محيط الدايرة (٦٠° كل وتر) ولفّتين كاملين.
 say "step=circles"
-for i in 1 2 3 4 5; do
-  adb shell input swipe 250 800 480 640 260; sleep 0.6
-  adb shell input swipe 480 640 300 900 260; sleep 0.6
+CX=355; CY=383; R=130
+ang() { python3 -c "import math,sys;a=math.radians($1);print(int($CX+$R*math.cos(a)),int($CY+$R*math.sin(a)))" 2>/dev/null || echo "$CX $CY"; }
+for turn in 1 2; do
+  for a in 0 60 120 180 240 300; do
+    p1=$(ang $a); p2=$(ang $((a+60)))
+    adb shell input swipe $p1 $p2 240; sleep 0.25
+  done
 done
 sleep 1
 
@@ -71,9 +83,11 @@ sleep 4
 adb shell input swipe 360 1000 360 500 500; sleep 1
 adb shell input swipe 360 500 360 1000 500 400; sleep 1
 
-# ٦) الإعدادات
+# ٦) الإعدادات — **المسار `MoreFragment`** («الإعدادات والنسخ الاحتياطي»).
+# ٣٠ ديسمبر ٢٠٢٦ — النسخة الأولى كتبت `SettingsFragment` وهو مسار مش موجود،
+# فآخر ١٦ ثانية من الفيديو كانت شاشة «مش لاقيين القسم ده».
 say "step=settings"
-adb shell am start -n "$PKG/.MainActivity" --es route "SettingsFragment" --ez no_tick true >/dev/null 2>&1
+adb shell am start -n "$PKG/.MainActivity" --es route "MoreFragment" --ez no_tick true >/dev/null 2>&1
 sleep 4
 adb shell input swipe 360 1000 360 600 500; sleep 1
 adb shell input swipe 360 600 360 1000 500; sleep 2
@@ -92,5 +106,10 @@ if command -v ffmpeg >/dev/null 2>&1; then
 fi
 [ -s "$OUT/tour.mp4" ] || cp "$OUT/tour-raw.mp4" "$OUT/tour.mp4"
 say "FINAL_BYTES=$(stat -c %s "$OUT/tour.mp4")"
-say "DURATION=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT/tour.mp4" 2>/dev/null)"
-say "RES=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 "$OUT/tour.mp4" 2>/dev/null)"
+# ٣٠ ديسمبر ٢٠٢٦ — الرَنر مفيهوش ffprobe، فالأسطر دي كانت بتطبع فاضي. البديل
+# بياخد المدة والدقة من `ffmpeg -i` نفسه (موجود دايمًا على ubuntu-latest).
+say "DURATION=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$OUT/tour.mp4" 2>/dev/null || true)"
+say "RES=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 "$OUT/tour.mp4" 2>/dev/null || true)"
+if [ -z "${DURATION:-}" ]; then
+  say "PROBE=$(ffmpeg -i "$OUT/tour.mp4" 2>&1 | grep -E "Duration|Video:" | tr '\n' ' ' | cut -c1-200)"
+fi

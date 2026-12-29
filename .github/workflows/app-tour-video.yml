@@ -46,8 +46,15 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p apk
-          gh run download "${{ steps.find.outputs.run }}" -n route-apk -D apk
-          find apk -name "*.apk" | head -3
+          # ٣٠ ديسمبر ٢٠٢٦ — الرن ممكن يكون route-shots (اسم الأرتيفاكت route-apk) أو
+          # build-debug-apk (الاسم daftari-debug-apk). بنجرّب الاتنين، وبنفشل فورًا لو
+          # مفيش APK — النسخة اللي فاتت كمّلت بـ`APK=` فاضي وموتت عند adb install.
+          RID="${{ steps.find.outputs.run }}"
+          gh run download "$RID" -n route-apk -D apk 2>/dev/null \
+            || gh run download "$RID" -n daftari-debug-apk -D apk
+          APK=$(find apk -name "*.apk" | head -1)
+          echo "APK_PATH=$APK"
+          [ -n "$APK" ] || { echo "مفيش APK في الرن $RID"; ls -la apk; exit 1; }
           ls -la apk | head
 
       - name: Enable KVM
