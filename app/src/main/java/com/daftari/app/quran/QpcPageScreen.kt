@@ -107,6 +107,10 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
      *  (مصدرها Tanzil Quran Metadata v1.0، CC BY 3.0، ومكتوب في الملف نفسه). */
     private var pageMeta: Triple<Int, Int, Int>? = null   // (surah, juz, hizb)
     private var surahInfo: Triple<String, String, Int>? = null  // (name, type, ayahs)
+    /** مدى معرّفات كلمات كل سطر (`f`..`l`) — منه بنعرف سطر آية السجدة. */
+    private val lineWords = ArrayList<IntRange?>()
+    /** مواضع السجدة كمدى معرّفات كلمات — من `surah-meta.json` (١٥ موضع). */
+    private val sajdaRanges = ArrayList<IntRange>()
     private val words = ArrayList<QpcWord>()
     private var size = 0f
     /** سقف فراغ الكلمة كنسبة من مقاس الحرف — مقيس من المطبوع، مش مختار. */
@@ -126,6 +130,13 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
             val sid = pageMeta?.first ?: 0
             val sm = m.optJSONObject("surahs")?.optJSONObject(sid.toString())
             if (sm != null) surahInfo = Triple(sm.optString("name"), sm.optString("type"), sm.optInt("ayahs"))
+            // ٢٩ ديسمبر ٢٠٢٦ — مواضع السجدة كمدى معرّفات كلمات (معيار قبول ٦).
+            val sj = m.optJSONArray("sajda")
+            if (sj != null) for (k in 0 until sj.length()) {
+                val o = sj.optJSONObject(k) ?: continue
+                val f = o.optInt("f"); val l = o.optInt("l")
+                if (f > 0 && l >= f) sajdaRanges.add(f..l)
+            }
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
         try { headerPaint.typeface = Typeface.createFromAsset(ctx.assets, "fonts/surah-name-header.ttf") }
         catch (e: Throwable) { headerPaint.typeface = Typeface.DEFAULT; com.daftari.app.CrashGuard.log(e) }
@@ -155,6 +166,9 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                 }
                 out.add(l)
                 lineType.add(arr.optJSONObject(k)?.optString("type", "") ?: "")
+                val lf = arr.optJSONObject(k)?.optInt("f", 0) ?: 0
+                val ll = arr.optJSONObject(k)?.optInt("l", 0) ?: 0
+                lineWords.add(if (lf > 0 && ll >= lf) lf..ll else null)
                 arr.optJSONObject(k)?.optInt("surah", 0)?.let { sid -> if (sid > 0) lineSurah[k] = sid }
             }
             lines = out
@@ -292,6 +306,15 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                 headerPaint.color = inkColor
                 val cy = topPad + i * stepY + stepY / 2f
                 canvas.drawText(txt, width / 2f, cy - (headerPaint.fontMetrics.ascent + headerPaint.fontMetrics.descent) / 2f, headerPaint)
+                // ٢٩ ديسمبر ٢٠٢٦ — «مكية · عدد الآيات» تحت الشريط (معيار قبول ٢).
+                val si2 = surahInfo
+                if (si2 != null) {
+                    val line = (if (si2.second == "Meccan") "مكية" else "مدنية") + " · " + U.digits(si2.third.toString()) + " آية"
+                    barPaint.textAlign = Paint.Align.CENTER
+                    barPaint.color = 0xFF7A5B14.toInt()
+                    barPaint.textSize = 10f * resources.displayMetrics.density
+                    canvas.drawText(line, width / 2f, cy + stepY * 0.30f, barPaint)
+                }
             } else if (t == "basmallah") {
                 // ٢٩ ديسمبر ٢٠٢٦ — **البسملة بحجم سطر الآية ومسطّرة على العرض** زي المطبوع:
                 // في صورة الطبعة البسملة مش عنوان ضخم — حروفها بنفس مقاس الآيات ومفرودة
@@ -349,6 +372,16 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                     " word=" + (j + 1) + " x0=" + Math.round(x0) + " x1=" + Math.round(right + gap) +
                     " y0=" + Math.round(y0) + " y1=" + Math.round(y1))
             }
+            // ٢٩ ديسمبر ٢٠٢٦ — **علامة السجدة** على السطر اللي فيه آية سجدة (١٥ موضع).
+            try {
+                val r = lineWords.getOrNull(i)
+                if (r != null && sajdaRanges.any { it.first <= r.last && r.first <= it.last }) {
+                    basmalaPaint.textSize = size * 0.9f
+                    basmalaPaint.textAlign = Paint.Align.CENTER
+                    basmalaPaint.color = 0xFF7A5B14.toInt()
+                    canvas.drawText("\u06E9", (pad / 2f), baseline, basmalaPaint)
+                }
+            } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
             if (!logged) android.util.Log.e("QPC_LINE", "page=" + page + " line=" + (i + 1) +
                 " glyph_w=" + Math.round(gw) + " inner=" + inner + " gap=" + String.format("%.1f", gap) +
                 " gap_em=" + String.format("%.3f", gap / size) + (if (isCentered) " CENTERED" else "") +
@@ -389,6 +422,25 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                     barPaint.color = 0xFF7A5B14.toInt()
                     barPaint.textSize = 11f * d
                     canvas.drawText(parts.joinToString(" · "), width / 2f, pad + 14f * d, barPaint)
+                }
+            } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+            // ٢٩ ديسمبر ٢٠٢٦ — **الجزء والحزب على الهامش** يمين وشمال (معيار قبول ٤).
+            // الرقمين من `quran/surah-meta.json`، مش مكتوبين في الكود.
+            try {
+                val pm2 = pageMeta
+                if (pm2 != null) {
+                    barPaint.color = 0xFF7A5B14.toInt()
+                    barPaint.textSize = 9f * d
+                    barPaint.textAlign = Paint.Align.CENTER
+                    val cyM = (topPad + availH / 2f)
+                    canvas.save()
+                    canvas.rotate(90f, (pad / 2f), cyM)
+                    canvas.drawText("الجزء " + U.digits(pm2.second.toString()), pad / 2f, cyM, barPaint)
+                    canvas.restore()
+                    canvas.save()
+                    canvas.rotate(-90f, width - pad / 2f, cyM)
+                    canvas.drawText("الحزب " + U.digits(pm2.third.toString()), width - pad / 2f, cyM, barPaint)
+                    canvas.restore()
                 }
             } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
             // ٢٩ ديسمبر ٢٠٢٦ — **رقم الصفحة لوحده في النص تحت** زي الطبعة، وبلا شريط تقدم
