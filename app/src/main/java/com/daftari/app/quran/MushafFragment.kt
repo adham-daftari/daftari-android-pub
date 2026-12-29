@@ -1919,7 +1919,11 @@ class MushafFragment : Fragment() {
                     tv.visibility = View.VISIBLE
                     val text = try { textCache.get(page) } catch (e: Throwable) { CrashGuard.log(e); "تعذّر عرض هذه الصفحة" }
                     tv.setLineSpacing(0f, 1.6f); tv.textSize = lastSize
-                    tv.text = text
+                    // ٢٩ ديسمبر ٢٠٢٦ — **سطر التصريح في وضع التلوين** (قرار Main):
+                    // «وضع التلوين — الرسم مش نسخة الطبعة». الكلام مكتوب مش مفهوم ضمناً.
+                    val notice = "وضع التلوين — الرسم مش نسخة الطبعة"
+                    tv.text = if (try { prefs.tajweedMode } catch (e: Throwable) { 0 } != 0)
+                        notice + "\n\n" + text else text
                     pageText = text
                 }
             }

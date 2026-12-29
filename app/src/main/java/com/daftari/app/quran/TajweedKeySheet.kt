@@ -53,7 +53,7 @@ object TajweedKeySheet {
                         val a = sp.start.coerceIn(0, ay.text.length)
                         val b = sp.end.coerceIn(a, ay.text.length)
                         val frag = ay.text.substring(a, b).trim()
-                        if (frag.length in 2..40) return frag
+                        if (frag.length in 3..40) return frag
                     }
                 }
                 return null
@@ -82,6 +82,16 @@ object TajweedKeySheet {
             textSize = 12f
             setTextColor(0xFF6B5A2A.toInt())
             setPadding(0, (4 * d).toInt(), 0, (10 * d).toInt())
+            gravity = Gravity.CENTER
+        })
+
+        // ٢٩ ديسمبر ٢٠٢٦ — سطر «بتتعلّم مش بتتلّون» فوق الشيت مش تحته: تحت كان بيطلع
+        // بره الشاشة والمستخدم مايشوفهوش.
+        col.addView(TextView(ctx).apply {
+            text = "قواعد بتتعلّم مش بتتلّون: " + NO_COLOR.joinToString(" · ")
+            textSize = 12f
+            setTextColor(0xFF6B5A2A.toInt())
+            setPadding(0, 0, 0, (10 * d).toInt())
             gravity = Gravity.CENTER
         })
 
@@ -125,13 +135,6 @@ object TajweedKeySheet {
             col.addView(row)
         }
 
-        // القواعد اللي مالها لون — سطر صريح
-        col.addView(TextView(ctx).apply {
-            text = "قواعد بتتعلّم مش بتتلّون: " + NO_COLOR.joinToString(" · ")
-            textSize = 12f
-            setTextColor(0xFF6B5A2A.toInt())
-            setPadding(0, (14 * d).toInt(), 0, 0)
-        })
         col.addView(TextView(ctx).apply {
             text = "وضع التلوين — الرسم مش نسخة الطبعة"
             textSize = 11f
