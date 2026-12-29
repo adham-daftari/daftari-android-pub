@@ -1,0 +1,4 @@
+QpcPage:3
+QpcPage:3:c
+QpcPage:3:c:k
+MushafatCards
