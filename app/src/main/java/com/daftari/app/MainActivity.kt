@@ -70,6 +70,14 @@ class MainActivity : AppCompatActivity() {
                         } catch (e: Throwable) { CrashGuard.log(e); false }
                         if (folded) return
                     }
+                    // ٢٩ ديسمبر ٢٠٢٦ — **آخر رجوع يودّي للرئيسية، مش يخرج من التطبيق**
+                    // (قرار المستخدم). الـpopBackStack العادي سايب زي ما هو — خطوة خطوة.
+                    if (canPop) {
+                        try { supportFragmentManager.popBackStack() } catch (e: Throwable) { CrashGuard.log(e) }
+                        return
+                    }
+                    val isHome = cur is com.daftari.app.ui.home.MoslayHomeFragment
+                    if (!isHome) { goHomeSafely(); return }
                     isEnabled = false
                     try { onBackPressedDispatcher.onBackPressed() } catch (e: Throwable) { CrashGuard.log(e) }
                     isEnabled = true
@@ -344,7 +352,15 @@ class MainActivity : AppCompatActivity() {
         try {
             // قاعدة v8: نحفظ موضع الشاشة الحالية قبل ما نسيبها، ونرجّع موضع الجديدة
             supportFragmentManager.findFragmentById(R.id.container)?.let { com.daftari.app.ui.design.ScrollKeeper.save(it) }
-            supportFragmentManager.beginTransaction().setTransition(androidx.fragment.app.FragmentTransaction.TRANSIT_FRAGMENT_FADE).replace(R.id.container, f).commitNowAllowingStateLoss()
+            // ٢٩ ديسمبر ٢٠٢٦ — **كل انتقال بقى له مدخل في الـback stack**، إلا الرئيسية.
+            // قبل كده `replace` بلا `addToBackStack` كانت بتخلي الرجوع يتخطى الشاشة
+            // (أو يخرج من التطبيق). الرجوع دلوقتي خطوة خطوة جوه المستويات زي ما طلب المستخدم.
+            val isHome = f is com.daftari.app.ui.home.MoslayHomeFragment
+            val tx = supportFragmentManager.beginTransaction()
+                .setTransition(androidx.fragment.app.FragmentTransaction.TRANSIT_FRAGMENT_FADE)
+                .replace(R.id.container, f)
+            if (!isHome) tx.addToBackStack("nav")
+            tx.commitNowAllowingStateLoss()
             com.daftari.app.ui.design.ScrollKeeper.bind(f)
             com.daftari.app.ui.design.NavMemo.remember(this, f)
             // ٢٤ ديسمبر ٢٠٢٦ — المجهول بيطفي التاب بدل ما يسيب تاب اللي قبله.
@@ -428,6 +444,11 @@ class MainActivity : AppCompatActivity() {
     private fun buildTabBar() {
         try {
             val bar = findViewById<LinearLayout>(R.id.mh_tabbar) ?: return
+            // ٢٩ ديسمبر ٢٠٢٦ — **التاب بار اتشال من كل الشاشات** (قرار المستخدم ١:٣٧م:
+            // «يلا بقى شيلوا الشريط اللي تحت ده»). الرئيسية (دايرة الأبواب) بقت محطة
+            // التنقّل الوحيدة، والرجوع خطوة خطوة جوه المستويات وآخر رجوع يودّي للرئيسية.
+            // التغيير هنا مرة واحدة، فالـ٥٨٨ شاشة بتفقده مع بعض، والصفحة بتكسب ارتفاعه.
+            bar.visibility = android.view.View.GONE
             // **الخمس خانات المعتمدة (ITM-0576، ١٥ ديسمبر ٢٠٢٦):**
             // اليوم · العبادة · القرآن · العلم · المزيد — بنفس أسماء أبواب `placement.json`
             // (home=شاشة اليوم، worship=العبادة اليومية، quran=القرآن، knowledge=العلم،
