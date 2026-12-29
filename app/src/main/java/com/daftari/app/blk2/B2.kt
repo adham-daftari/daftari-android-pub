@@ -310,7 +310,11 @@ object B2 {
             // نظام الارتفاع ده تلقائيًا. قبل كده كان `elevation = 2dp` مسطّحة واحدة،
             // والظل المرسوم (تلات طبقات) كان بيدور بحسابه — دلوقتي المستوى هو المدخل.
             background = Depth.cardBg(ctx, light = false, strokeColor = CARD_EDGE, radiusDp = radius.toFloat(), role = role)
-            setPadding(dp(ctx, padH), dp(ctx, padV), dp(ctx, padH), dp(ctx, padV))
+            // ٢٩ ديسمبر ٢٠٢٦ — **حشو سفلي أكبر ١٠dp.** المقيس على `S58Live`: التغميق
+            // (آخر ١٨٪ من ارتفاع الكارت) كان بيبدأ عند y≈587 والنص التاني بينتهي عند ٥٨٨،
+            // فالتباين عند سطر النص = ٣٫٣٣:١ (المطلوب ٤٫٥). زيادة الحشو بتزحزح المحتوى
+            // لفوق فالتغميق يفضل تحت النص، والتدرّج يفضل بنسبته زي المرجع.
+            setPadding(dp(ctx, padH), dp(ctx, padV), dp(ctx, padH), dp(ctx, padV) + dp(ctx, 10))
             // الـelevation الحقيقي بيتصفّر: ظل المنصّة مش بيترسم في الهارنس، والمرسوم
             // بيغطي دوره — والاتنين مع بعض بيبقوا ظلين.
             elevation = 0f
