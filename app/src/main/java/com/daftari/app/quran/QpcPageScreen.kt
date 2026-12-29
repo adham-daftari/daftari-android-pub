@@ -311,7 +311,14 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
     private var draws = 0
 
     init {
-        try { paint.typeface = Typeface.createFromAsset(ctx.assets, "qpc/p" + page + ".ttf") }
+        // ٢٩ ديسمبر ٢٠٢٦ — **خط الصفحة من الحزمة المنزّلة الأول**، وبعدين المدمج في
+        // الـassets (١٠ خطوط بس)، وبعدها الخط الافتراضي.
+        try {
+            val dl = QpcFonts.fontFile(ctx, page)
+            paint.typeface = if (dl.isFile && dl.length() > 50_000)
+                Typeface.createFromFile(dl)
+            else Typeface.createFromAsset(ctx.assets, "qpc/p" + page + ".ttf")
+        }
         catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
         try {
             val m = JSONObject(ctx.assets.open("quran/surah-meta.json").bufferedReader().use { it.readText() })
