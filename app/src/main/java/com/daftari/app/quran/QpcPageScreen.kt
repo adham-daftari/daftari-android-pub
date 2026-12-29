@@ -228,10 +228,10 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
     // `FILL_AND_STROKE` بيرسم حدود الحرف فوق تعبئته، فبيسَمّن القلم من غير ما يغيّر
     // المقاس. السماكة بتتظبط نسبةً من المقاس في `onDraw`.
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.rgb(20, 30, 50)
-        style = Paint.Style.FILL_AND_STROKE
-        strokeJoin = Paint.Join.ROUND
-        strokeCap = Paint.Cap.ROUND
+        color = Color.BLACK
+        // ٢٩ ديسمبر ٢٠٢٦ — **رجعنا عن التسمين بالقلم** (شكوى المستخدم: «بعض الحروف
+        // انطمست»). القلم طبيعي FILL بلا strokeWidth — تسمين الحرف بيوّظ رسمه.
+        style = Paint.Style.FILL
     }
     /** إطار الصفحة الدهبي — نفس مواصفة `MushafFragment` (١٫٤dp · 0xFFC9A227 · استدارة ٢dp). */
     private val framePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
@@ -242,7 +242,7 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
     /** نوع كل سطر من البيانات (`surah_name`/`basmallah`/`ayah`) — الرسم بالنوع مش بالترتيب. */
     private val lineType = ArrayList<String>()
     /** حبر الصفحة على الكريمي (الورقة §16: كحلي #0D172C). */
-    private val inkColor = 0xFF0D172C.toInt()
+    private val inkColor = 0xFF000000.toInt()
     /** قلم نصوص الواجهة (شريط السورة والعدّاد) — خط التطبيق، مش خط المصحف. */
     private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
@@ -436,8 +436,6 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         paint.textSize = finalSize
         size = finalSize
         paint.textSize = size
-        // سماكة القلم: ٢٫٤٪ من المقاس (~٢px عند مقاس ٩٠) — الهدف كثافة ٩٫٥–١٠٪.
-        paint.strokeWidth = (size * 0.032f).coerceAtLeast(0.8f)
         val lineH = lineHeight()
         val blockH = n * stepY
         // ٢٩ ديسمبر ٢٠٢٦ — البلوك الرأسي: فراغ ٥٫٥٪ فوق (٨٩٫١٪ من ارتفاع الكادر للنص).
@@ -544,7 +542,7 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
             val lineW = gw + gap * (cnt - 1).coerceAtLeast(0)
             val startX = if (isCentered) (width - lineW) / 2f else (width - pad) - lineW
             if (isCentered) centered++
-            val baseline = topPad + i * stepY - paint.fontMetrics.ascent
+            val baseline = Math.round(topPad + i * stepY - paint.fontMetrics.ascent).toFloat()
             // ٢٧ ديسمبر ٢٠٢٦ — **البسملة ذهبية** (أصل ٣٠). غير كده حبر الصفحة.
             val isBasmala = ws.all { it.t == "basmala" }
             paint.color = if (isBasmala) 0xFFC9A227.toInt() else inkColor
