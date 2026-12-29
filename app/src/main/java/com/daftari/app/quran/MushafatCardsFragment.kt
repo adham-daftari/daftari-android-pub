@@ -126,9 +126,9 @@ class MushafatCardsFragment : Fragment() {
         fontsCard.addView(Ui.body(ctx,
             "كل صفحة في مصحف المدينة لها خطها. النسخة فيها " +
                 U.digits(installed.toString(), ar) + " من " + U.digits(QpcFonts.TOTAL.toString(), ar) +
-                " خط — الباقي بيرجع للمصحف النصي لحد ما تنزّل الحزمة (٢٠٨ ميجا، مرة واحدة).", 14f))
+                " خط — الباقي بيرجع للمصحف النصي لحد ما تنزّل الحزمة (" + U.digits("208", ar) + " ميجا، مرة واحدة).", 14f))
         val stateTv = Ui.muted(ctx, if (installed >= QpcFonts.TOTAL) "منزّلة · " + U.digits(installed.toString(), ar) + " خط"
-                                  else "الحجم: ٢٠٨ ميجا · الحالة: مش منزّلة")
+                                  else "الحجم: " + U.digits("208", ar) + " ميجا · الحالة: مش منزّلة")
         fontsCard.addView(stateTv)
         if (installed < QpcFonts.TOTAL) {
             val btn = TextView(ctx).apply {
