@@ -94,7 +94,7 @@ class QpcPageScreen : Fragment() {
             m.optJSONObject("pages")?.optJSONObject(page.toString())?.optInt("juz", 0) ?: 0
         } catch (e: Throwable) { 0 }
         val sub = android.widget.TextView(ctx).apply {
-            text = "الجزء " + U.digits(juzNo.toString())
+            text = "الجزء " + U.digits(juzNo.toString(), true)
             setTextColor(0xFFB9A16A.toInt()); textSize = 11f
             gravity = android.view.Gravity.CENTER
         }
@@ -164,7 +164,7 @@ class QpcPageScreen : Fragment() {
             setPadding((10 * d).toInt(), 0, (10 * d).toInt(), 0)
         }
         val counter = android.widget.TextView(ctx).apply {
-            text = U.digits(page.toString()) + " من " + U.digits("604")
+            text = U.digits(page.toString(), true) + " من " + U.digits("604", true)
             setTextColor(cream); textSize = 12f
         }
         val track = object : android.view.View(ctx) {
@@ -539,7 +539,7 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                 val si2 = surahInfo
                 if (si2 != null) {
                     val line = (if (si2.second == "Meccan") "مكية" else "مدنية") + " · " +
-                        U.digits(si2.third.toString()) + " آية"
+                        U.digits(si2.third.toString(), true) + " آية"
                     barPaint.textAlign = Paint.Align.CENTER
                     barPaint.color = 0xFF7A5B14.toInt()
                     barPaint.textSize = 10f * resources.displayMetrics.density
@@ -628,7 +628,7 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                     numPaint.color = 0xFFFFFFFF.toInt()
                     numPaint.textAlign = Paint.Align.CENTER
                     val nb = cy - (numPaint.fontMetrics.ascent + numPaint.fontMetrics.descent) / 2f
-                    canvas.drawText(U.digits(ayahNo.toString()), cx, nb, numPaint)
+                    canvas.drawText(U.digits(ayahNo.toString(), true), cx, nb, numPaint)
                 } else {
                     paint.textAlign = Paint.Align.LEFT
                     canvas.drawText(word.c, x0, baseline, paint)
@@ -705,10 +705,10 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                         (barPaint.fontMetrics.ascent + barPaint.fontMetrics.descent) / 2f
                     val hPad = hh * 0.34f
                     barPaint.textAlign = Paint.Align.RIGHT
-                    canvas.drawText("الجزء " + U.digits(ORDINALS.getOrElse(pm2.second - 1) { pm2.second.toString() }),
+                    canvas.drawText("الجزء " + ORDINALS.getOrElse(pm2.second - 1) { U.digits(pm2.second.toString(), true) },
                         hBox.right - hPad, hBase, barPaint)
                     barPaint.textAlign = Paint.Align.LEFT
-                    canvas.drawText("الحزب " + U.digits(pm2.third.toString()),
+                    canvas.drawText("الحزب " + U.digits(pm2.third.toString(), true),
                         hBox.left + hPad, hBase, barPaint)
                     // ٢٩ ديسمبر ٢٠٢٦ — **اسم السورة في كل صفحة** (شكوى المستخدم ٤:٠٢م:
                     // «اسم السورة مش موجود في الصفحة»). في المطبوع كل صفحة بتسمّي سورتها
@@ -734,9 +734,11 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
             // بقت ٩٨px والـ١٥ سطر وصلوا لآخر الكادر).
             // ٢٩ ديسمبر ٢٠٢٦ — الرقم قريب من آخر سطر (فراغ ~٦٠–٧٠px) مش معلّق في الفراغ:
             // مكانه = نهاية البلوك + هامش صغير، ومحصور جوّه شريط الرقم المحجوز.
+            // ٢٩ ديسمبر ٢٠٢٦ — **الرقم متوسّط بين آخر سطر وآخر البرواز** (قرار Main ٧:١٥م:
+            // «فوقه ٣٢ وتحت ١١١ — عايز الفراغين متساويين»). الفراغ فوق = الفراغ تحت.
             val blockEnd = topPad + n * stepY
-            val numCy = minOf(blockEnd + numSize * 0.9f, height - pad - bottomBand / 2f)
-            canvas.drawText(U.digits(page.toString()), width / 2f,
+            val numCy = (blockEnd + (height - pad)) / 2f
+            canvas.drawText(U.digits(page.toString(), true), width / 2f,
                 numCy - (barPaint.fontMetrics.ascent + barPaint.fontMetrics.descent) / 2f, barPaint)
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
 
