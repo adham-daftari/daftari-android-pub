@@ -1,0 +1,26 @@
+TAB_READY_BLUE_PX=0
+VERDICT S58Live ok TEXTS=[التغطية | المحتوى المراجع | الثلاثاء 20 رجب 1448 هـ · القاهرة | التغطية الإجمالية | مش محسوبة — مفيش مصدر بيانات متاح | القرآن | صفحات المصحف | 0 من 604 | الحديث والأذكار | الأحاديث]
+COVERAGE routes=1 ok=1 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=1 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=1 LAYOUT_FILES=0
+READER_MARKS_UNMEASURED — قارئ الكتب ما اتفتحش في الشارد ده (مفيش عدّاد)
+TAB_ACTIVE checked=1 gold=0 lapis=0 other=0 skipped=1
+TAB_ACTIVE_UNREADABLE: 1 شاشة فيها شريط تابات ومقدرتش أحدد النشط.
+HINDI_DIGITS_CORPUS_KEYS=427391 (من corpus/keys.txt)
+HINDI_DIGITS hits=0
+TAB_IDENTITY screens=1 mapped=25 violations=0
+TAB_IDENTITY_GATE=OK
+SPEC_SCREENS hits=0 reachable=538
+SPEC_SCREENS_GATE=PASS
+UI_MARKDOWN_SHOWN hits=0
+UI_MARKDOWN_GATE=PASS
+XML_COMPLETE files=1 incomplete=0
+XML_COMPLETE_RESULT=OK
+TEXT_CONTRAST_SKIPPED_TIGHT=5 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST screens=1 measured=1 violations=2
+  TEXT_CONTRAST_LOW S58Live                    مش محسوبة — مفيش مصدر بيانات متاح ratio=1.30 < 4.5 bg=(218, 211, 197) ink=(193, 186, 168)
+  TEXT_CONTRAST_LOW S58Live                    0 من 604                       ratio=4.23 < 4.5 bg=(218, 212, 197) ink=(110, 95, 58)
+TEXT_CONTRAST_NOINK_GATE_PASS count=0 screens=1 sha=c3b4d1784f2b7bbb31d743ca4c43d2566087b3ad
+TAB_OVERLAP screens=1 measured=1 blind=0 violations=0 flush=0
+TAB_OVERLAP_GATE=OK
+TASHKEEL screens=1 violations=0
