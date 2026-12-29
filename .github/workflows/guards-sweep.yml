@@ -252,6 +252,7 @@ jobs:
         run: |
           set -e
           python3 tools/verify/quran_no_stretch_guard.py
+          cat quran-no-stretch-guard.txt || true
           echo "QURAN_NO_STRETCH_GATE=OK"
 
       - name: Tashkeel guard (red selftest + scan)

@@ -55,9 +55,11 @@ def words_with_tatweel(text):
 
 
 def scan_assets():
+    """يرجّع (hits, عدد الملفات اللي اتقرت فعلًا)."""
     hits = []
+    read = 0
     if not os.path.isdir(ASSETS):
-        return hits
+        return hits, read
     for dirpath, _, files in os.walk(ASSETS):
         for f in files:
             p = os.path.join(dirpath, f)
@@ -68,16 +70,18 @@ def scan_assets():
                 txt = open(p, encoding='utf-8').read()
             except Exception:
                 continue
+            read += 1
             for w in words_with_tatweel(txt)[:50]:
                 hits.append((rel, w))
                 break
-    return hits
+    return hits, read
 
 
 def scan_code():
     hits = []
+    read = 0
     if not os.path.isdir(SRC):
-        return hits
+        return hits, read
     for dirpath, _, files in os.walk(SRC):
         for f in files:
             if not QURAN_CODE.search(f):
@@ -85,13 +89,19 @@ def scan_code():
             p = os.path.join(dirpath, f)
             rel = os.path.relpath(p, ROOT)
             lines = open(p, encoding='utf-8').read().split('\n')
+            read += 1
             for i, line in enumerate(lines, 1):
                 if nonzero_letter_spacing(line):
                     window = '\n'.join(lines[max(0, i - 2):i])
                     if ALLOW.search(window):
                         continue
                     hits.append(('%s:%d' % (rel, i), line.strip()[:80]))
-    return hits
+    return hits, read
+
+
+def blind(code_read):
+    """صفر ملفات كود مقروءة = الحارس أعمى ⇒ فشل، مش نجاح."""
+    return code_read == 0
 
 
 def selftest():
@@ -117,19 +127,51 @@ def selftest():
         ok = False
     else:
         print('SELFTEST OK good_letterSpacing')
+    if not blind(0):
+        print('SELFTEST_FAIL — صفر ملفات مااتمسكش كعمى')
+        ok = False
+    else:
+        print('SELFTEST OK blind_zero_files')
+    if blind(5):
+        print('SELFTEST_FAIL — ٥ ملفات اتحسبت عمى')
+        ok = False
+    else:
+        print('SELFTEST OK not_blind_with_files')
     return ok
 
 
 def main():
+    # ٢٩ ديسمبر ٢٠٢٦ — **صفر ملفات مقروءة = فشل، مش نجاح.**
+    # بوابة بتخضر وهي مش قادرة تقرا أسوأ من مفيش بوابة، لأنها بتشهد على حاجة مش
+    # شايفاها (نفس عيب حارس الأرقام الهندية ٢٥ ديسمبر: مجلد فاضي ⇒ hits=0 ⇒ نجاح).
     if not selftest():
         print('QURAN_NO_STRETCH_SELFTEST=FAIL')
+        print('QURAN_NO_STRETCH_GATE=FAIL')
         return 2
     print('QURAN_NO_STRETCH_SELFTEST=OK')
-    hits = scan_assets() + scan_code()
+    ah, aread = scan_assets()
+    ch, cread = scan_code()
+    hits = ah + ch
+    read = aread + cread
+    print('QURAN_NO_STRETCH_SCANNED code=%d assets=%d' % (cread, aread))
     for where, what in hits:
         print('FAIL QURAN_STRETCH %s — %s' % (where, what))
     print('QURAN_NO_STRETCH hits=%d' % len(hits))
-    print('QURAN_NO_STRETCH_RESULT=%s' % ('FAIL' if hits else 'OK'))
+    if blind(cread):
+        print('QURAN_NO_STRETCH_BLIND — مفيش ولا ملف كود اتقرا؛ الحارس مش شايف حاجة.')
+        print('QURAN_NO_STRETCH_GATE=FAIL')
+        return 2
+    if aread == 0:
+        print('QURAN_NO_STRETCH_NOTE — مفيش أصول قرآن في الشجرة (المحتوى بيتسحب وقت البناء)؛ '
+              'فحص الكود اتعمل، وفحص النص بيتنفّذ في البناء اللي معاه المحتوى.')
+    gate = 'FAIL' if hits else 'OK'
+    print('QURAN_NO_STRETCH_GATE=%s' % gate)
+    try:
+        with open('quran-no-stretch-guard.txt', 'w', encoding='utf-8') as f:
+            f.write('scanned_code=%d\nscanned_assets=%d\nhits=%d\nGATE=%s\n'
+                    % (cread, aread, len(hits), gate))
+    except Exception:
+        pass
     return 1 if hits else 0
 
 
