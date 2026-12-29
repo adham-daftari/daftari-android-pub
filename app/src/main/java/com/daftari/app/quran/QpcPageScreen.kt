@@ -224,7 +224,15 @@ data class QpcTok(val c: String, val t: String)
 data class QpcWord(val line: Int, val index: Int, val x0: Float, val x1: Float, val y0: Float, val y1: Float)
 
 class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(20, 30, 50) }
+    // ٢٩ ديسمبر ٢٠٢٦ — **وزن الحبر**: كثافة الحبر المقيسة كانت ٥٫٠٦٪ والهدف ٩٫٥–١٠٪.
+    // `STROKE_AND_FILL` بيرسم حدود الحرف فوق تعبئته، فبيسَمّن القلم من غير ما يغيّر
+    // المقاس. السماكة بتتظبط نسبةً من المقاس في `onDraw`.
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.rgb(20, 30, 50)
+        style = Paint.Style.STROKE_AND_FILL
+        strokeJoin = Paint.Join.ROUND
+        strokeCap = Paint.Cap.ROUND
+    }
     /** إطار الصفحة الدهبي — نفس مواصفة `MushafFragment` (١٫٤dp · 0xFFC9A227 · استدارة ٢dp). */
     private val framePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private var lines: List<List<QpcTok>> = emptyList()
@@ -419,11 +427,14 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         // السطور** — قبل كده ص٣ كانت ٨٩px وص٢ ١٤٧px (١٫٦٥×) وده كان غلط.
         // اللي يتغيّر بين الصفحات عدد السطور بس.
         val stepY = height * 0.0597f
-        val byHeight = if (stepY > 0f) stepY / 0.80f else byWidth
+        // الحبر مسموح يوصل ٩٠٪ من مسافة السطر (٨٨px من ٩٨) — الهدف ٨٧px.
+        val byHeight = if (stepY > 0f) stepY / 0.90f else byWidth
         var finalSize = minOf(byWidth, byHeight.coerceAtLeast(1f))
         paint.textSize = finalSize
         size = finalSize
         paint.textSize = size
+        // سماكة القلم: ٢٫٤٪ من المقاس (~٢px عند مقاس ٩٠) — الهدف كثافة ٩٫٥–١٠٪.
+        paint.strokeWidth = (size * 0.024f).coerceAtLeast(0.6f)
         val lineH = lineHeight()
         val blockH = n * stepY
         // ٢٩ ديسمبر ٢٠٢٦ — البلوك الرأسي: فراغ ٥٫٥٪ فوق (٨٩٫١٪ من ارتفاع الكادر للنص).
