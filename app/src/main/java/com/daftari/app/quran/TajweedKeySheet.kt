@@ -39,25 +39,28 @@ object TajweedKeySheet {
     } catch (e: Throwable) { CrashGuard.log(e); emptyList() }
 
     /** مثال حقيقي من آيات الصفحة لقاعدة معيّنة، أو null لو الصفحة مفيهاش مثال. */
-    private fun example(ctx: Context, page: Int, rules: Set<Char>): String? = try {
-        val ranges = pageAyahs(ctx, page)
-        outer@ for ((sura, from, to) in ranges) {
-            val ayahs = TajweedStore.sura(ctx, sura)
-            for ((idx, ay) in ayahs.withIndex()) {
-                val n = idx + 1
-                if (n < from || (to > 0 && n > to)) continue
-                for (sp in ay.spans) {
-                    if (sp.rule !in rules) continue
-                    val s = sp.start.coerceIn(0, ay.text.length)
-                    val e = sp.end.coerceIn(s, ay.text.length)
-                    val frag = ay.text.substring(s, e).trim()
-                    if (frag.length in 2..40) return frag
+    private fun example(ctx: Context, page: Int, rules: Set<Char>): String? {
+        try {
+            for ((sura, from, to) in pageAyahs(ctx, page)) {
+                val ayahs = TajweedStore.sura(ctx, sura)
+                for (i in ayahs.indices) {
+                    val n = i + 1
+                    if (n < from) continue
+                    if (to > 0 && n > to) continue
+                    val ay = ayahs[i]
+                    for (sp in ay.spans) {
+                        if (sp.rule !in rules) continue
+                        val a = sp.start.coerceIn(0, ay.text.length)
+                        val b = sp.end.coerceIn(a, ay.text.length)
+                        val frag = ay.text.substring(a, b).trim()
+                        if (frag.length in 2..40) return frag
+                    }
                 }
+                return null
             }
-            break@outer
-        }
-        null
-    } catch (e: Throwable) { CrashGuard.log(e); null }
+        } catch (e: Throwable) { CrashGuard.log(e) }
+        return null
+    }
 
     /** بيفتح الشيت على الصفحة دي. */
     fun show(ctx: Context, page: Int) {
