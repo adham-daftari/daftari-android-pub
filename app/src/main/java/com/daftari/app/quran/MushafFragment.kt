@@ -78,6 +78,13 @@ class MushafFragment : Fragment() {
     companion object {
         fun new(page: Int) = MushafFragment().apply { arguments = Bundle().apply { putInt("page", page) } }
 
+        /** ٢٩ ديسمبر ٢٠٢٦ — **وضع التلوين للتصوير والمسار**: `QpcPage:<n>:c` بيفتح نفس
+         *  الصفحة على مسار النص الملوّن (`TajweedStore`). التصوير ما بيدوسش زرار،
+         *  فالمسار لازم يضبط الوضع قبل الرسم. */
+        fun newColored(page: Int) = MushafFragment().apply {
+            arguments = Bundle().apply { putInt("page", page); putInt("tajweed", 1) }
+        }
+
         /**
          * أول صفحة في كل جزء — ٣٠ مدخلًا للـ٣٠ جزءًا، من ترقيم المصحف المدني المطبوع.
          *
@@ -185,6 +192,11 @@ class MushafFragment : Fragment() {
     }
 
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
+        // ٢٩ ديسمبر ٢٠٢٦ — وضع التلوين ممكن يجي من المسار (للقطات) قبل أي رسم.
+        try {
+            val forced = arguments?.getInt("tajweed", -1) ?: -1
+            if (forced >= 0) com.daftari.app.data.Prefs(requireContext()).tajweedMode = forced
+        } catch (e: Throwable) { CrashGuard.log(e) }
         val ctx = requireContext(); prefs = Prefs(ctx)
         applyShotTajweed()
         // ٢٦ ديسمبر ٢٠٢٦ — قنبل: رسالة صريحة بدل صفحة فاضية (شوف `riwayahUnavailable`).

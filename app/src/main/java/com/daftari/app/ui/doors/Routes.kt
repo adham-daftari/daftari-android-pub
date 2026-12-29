@@ -594,8 +594,14 @@ object Routes {
         }
         else if (id.startsWith("Sura:")) com.daftari.app.quran.SuraReaderFragment.new(
             id.removePrefix("Sura:").toIntOrNull() ?: 1, 1)
-        else if (id.startsWith("QpcPage:")) com.daftari.app.quran.QpcPageScreen.make(
-            id.removePrefix("QpcPage:").toIntOrNull() ?: 3)
+        else if (id.startsWith("QpcPage:")) {
+            // ٢٩ ديسمبر ٢٠٢٦ — `QpcPage:<n>` صفحة بالخط المطبوع · `QpcPage:<n>:c`
+            // نفس الصفحة على مسار النص الملوّن (للقطات وضع التلوين).
+            val qp = id.removePrefix("QpcPage:").split(":")
+            val pg = qp.getOrNull(0)?.toIntOrNull() ?: 3
+            if (qp.getOrNull(1) == "c") com.daftari.app.quran.MushafFragment.newColored(pg)
+            else com.daftari.app.quran.QpcPageScreen.make(pg)
+        }
         // ٢٩ ديسمبر ٢٠٢٦ — هوك صفحة لقارئ المصحف: `MushafFragment:604`.
         // ليه: هوك المسار الحالي بينده `MushafFragment.new(0)` والصفحة بتيجي من
         // `prefs.mushafPage`، فمفيش طريقة تصوّر صفحة محددة (شعبة ٦٠٤ مثالًا) من غير
