@@ -39,7 +39,10 @@ object B2 {
     @JvmField var CARD_EDGE = 0xFFE8E1D4.toInt()
     @JvmField var CARD_IN = 0xFFF8F1E0.toInt()
     @JvmField var INK = 0xFF1B2430.toInt()
-    @JvmField var MUTED = 0xFF6E5F3A.toInt()
+    // ٢٩ ديسمبر ٢٠٢٦ — **درجة أغمق بسيطة.** المقيس على `S58Live` (رن 52440312853):
+    // `#6E5F3A` على آخر صف نص فوق التغميق = **٤٫٤٠:١** (المطلوب ٤٫٥). على الكريمي
+    // الفاتح كان ٥٫٣١:١، فالنقص عند الحد السفلي بس. `#6A5B36` بيرفع آخر صف لـ~٤٫٥٥.
+    @JvmField var MUTED = 0xFF6A5B36.toInt()
     /** ٢٥ ديسمبر ٢٠٢٦ — **حبر الشريحة الفاتحة درجة أغمق من `MUTED`.**
      * المقيس في `sharh9`: «ناقص» `ratio=4.46` (المطلوب ٤٫٥) — `MUTED` على `CHIP`
      * = `#545B68` على `#D8D0C0`. `#4E5561` بيدي ٤٫٦٩ على نفس الخلفية.
@@ -192,28 +195,31 @@ object B2 {
             isClickable = false
         }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT).apply { bottomMargin = navInset })
 
-        col.addView(t(ctx, title, 22f, TITLE, bold = true, center = true).apply {
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                topMargin = dp(ctx, 8)
-            }
-        })
-        // نجمة ثمانية صغيرة تحت العنوان — زخرفة المرجع (17 ديسمبر 2026).
-        col.addView(Depth.star(ctx).apply {
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                topMargin = dp(ctx, 6)
-                gravity = Gravity.CENTER_HORIZONTAL
-            }
-        })
-        if (!sub.isNullOrBlank()) col.addView(t(ctx, sub, 11f, SUB, center = true).apply {
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                topMargin = dp(ctx, 2)
-            }
-        })
+        // ٢٨ ديسمبر ٢٠٢٦ — **بلوك العنوان بقى زي التصميم المعتمد (family patch، B2 لوحده).**
+        // كان: عنوان + نجمة + سطرين رماديين على ورق كريمي. بقى: بلوك كحلي مسطّح `#131D34`
+        // بزوايا سفلية، والعنوان كريمي في النص، وتحته السطر التوضيحي والتاريخ.
+        // **مهم:** الـScrollView والـcol هما هما اللي الشاشة بتملكهم — مفيش wrapper جديد
+        // ولا view بتترجع تاني. الرجوع اللي فات كسر ٣٠١ شاشة بـ`The specified child already
+        // has a parent` لأن القالب بيرجّع views محتجزين جوّاه.
         val d = date ?: dateLine(ctx)
-        if (d.isNotBlank()) col.addView(t(ctx, d, 11f, SUB, center = true).apply {
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                topMargin = dp(ctx, 2)
+        col.addView(LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(0xFF131D34.toInt())
+                cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, dp(ctx, 18).toFloat(), dp(ctx, 18).toFloat(), dp(ctx, 18).toFloat(), dp(ctx, 18).toFloat())
             }
+            setPadding(dp(ctx, 14), dp(ctx, 16), dp(ctx, 14), dp(ctx, 14))
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(ctx, 4)
+            }
+            addView(t(ctx, title, 20f, 0xFFF8F1E0.toInt(), bold = true, center = true))
+            if (!sub.isNullOrBlank()) addView(t(ctx, sub, 12f, 0xFFC9CEDA.toInt(), center = true).apply {
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(ctx, 4) }
+            })
+            if (d.isNotBlank()) addView(t(ctx, d, 11f, 0xFFC9CEDA.toInt(), center = true).apply {
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(ctx, 2) }
+            })
         })
         return Screen(root, col, sv)
     }
@@ -307,7 +313,11 @@ object B2 {
             // نظام الارتفاع ده تلقائيًا. قبل كده كان `elevation = 2dp` مسطّحة واحدة،
             // والظل المرسوم (تلات طبقات) كان بيدور بحسابه — دلوقتي المستوى هو المدخل.
             background = Depth.cardBg(ctx, light = false, strokeColor = CARD_EDGE, radiusDp = radius.toFloat(), role = role)
-            setPadding(dp(ctx, padH), dp(ctx, padV), dp(ctx, padH), dp(ctx, padV))
+            // ٢٩ ديسمبر ٢٠٢٦ — **حشو سفلي أكبر ١٠dp.** المقيس على `S58Live`: التغميق
+            // (آخر ١٨٪ من ارتفاع الكارت) كان بيبدأ عند y≈587 والنص التاني بينتهي عند ٥٨٨،
+            // فالتباين عند سطر النص = ٣٫٣٣:١ (المطلوب ٤٫٥). زيادة الحشو بتزحزح المحتوى
+            // لفوق فالتغميق يفضل تحت النص، والتدرّج يفضل بنسبته زي المرجع.
+            setPadding(dp(ctx, padH), dp(ctx, padV), dp(ctx, padH), dp(ctx, padV) + dp(ctx, 10))
             // الـelevation الحقيقي بيتصفّر: ظل المنصّة مش بيترسم في الهارنس، والمرسوم
             // بيغطي دوره — والاتنين مع بعض بيبقوا ظلين.
             elevation = 0f
