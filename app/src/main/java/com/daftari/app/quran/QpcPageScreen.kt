@@ -584,6 +584,7 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
             }
         }
         var maxGapEm = 0f; var centered = 0; var deficit = 0; var over = 0
+        var lastTextLine = 0
         for ((i, ws) in lines.withIndex()) {
             if (ws.isEmpty()) continue
             val lineStr = ws.joinToString("") { it.c }
@@ -609,6 +610,7 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
             paint.color = if (isBasmala) 0xFFC9A227.toInt() else inkColor
             val y0 = topPad + i * stepY
             val y1 = y0 + stepY
+            lastTextLine = i
             var right = startX + lineW
             for ((j, word) in ws.withIndex()) {
                 val ww = paint.measureText(word.c)
@@ -745,9 +747,10 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
             // مكانه = نهاية البلوك + هامش صغير، ومحصور جوّه شريط الرقم المحجوز.
             // ٢٩ ديسمبر ٢٠٢٦ — **الرقم متوسّط بين آخر سطر وآخر البرواز** (قرار Main ٧:١٥م:
             // «فوقه ٣٢ وتحت ١١١ — عايز الفراغين متساويين»). الفراغ فوق = الفراغ تحت.
-            val blockEnd = topPad + n * stepY
-            // ٢٩ ديسمبر ٢٠٢٦ — الرقم في الهامش السفلي، متوسّط بين آخر سطر وآخر الكادر.
-            val numCy = (blockEnd + (height - pad)) / 2f
+            // ٢٩ ديسمبر ٢٠٢٦ — **نهاية آخر سطر فعلي** مش `n×stepY`: `n` بيعد سطر الهيدر
+            // كمان، فكان الرقم بيتزح تحت الإطار ويلزق في حد الكادر.
+            val blockEnd = topPad + (lastTextLine + 1) * stepY
+            val numCy = minOf((blockEnd + (height - pad)) / 2f, height - pad - numSize * 0.7f)
             canvas.drawText(U.digits(page.toString(), true), width / 2f,
                 numCy - (barPaint.fontMetrics.ascent + barPaint.fontMetrics.descent) / 2f, barPaint)
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
