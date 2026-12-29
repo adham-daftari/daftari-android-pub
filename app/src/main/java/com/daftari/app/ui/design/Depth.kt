@@ -235,8 +235,14 @@ object Depth {
             c.drawRect(b, shade)
 
             // ٣) الحافة السفلية: أسود ٢٢٪ على آخر ٢٢٪ من الارتفاع.
+            // ٢٩ ديسمبر ٢٠٢٦ — **التغميق بقى شريطًا ثابتًا في آخر ٣٠px، مش ٢٢٪ من الارتفاع.**
+            // المقيس على `S58Live`: التغميق كان بيبدأ عند ~٥٠٠px والكارت بينتهي عند ٥٦٦،
+            // والنص الثانوي بينتهي عند ٥٣٣ — يعني التغميق كان **تحت النص**، والتباين نزل من
+            // ٤٫٥١:١ (على `#F8F1E0`) لـ**٣٫٢٨:١** على (216,210,195). النسبة من الارتفاع
+            // بتختلف مع كل كارت، والبكسل الثابت مضمون: حشو الكارت السفلي ١٢dp = ٣٦px،
+            // فشريط ٣٠px بيفضل تحت آخر سطر نص في كل المقاسات.
             shade.shader = LinearGradient(
-                b.left.toFloat(), b.top + h * 0.78f, b.left.toFloat(), b.bottom.toFloat(),
+                b.left.toFloat(), b.bottom - dpf(ctx, 10f), b.left.toFloat(), b.bottom.toFloat(),
                 Color.TRANSPARENT, VIGNETTE_BOTTOM, Shader.TileMode.CLAMP
             )
             c.drawRect(b, shade)
