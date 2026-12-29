@@ -465,7 +465,16 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                 // في صورة الطبعة البسملة مش عنوان ضخم — حروفها بنفس مقاس الآيات ومفرودة
                 // على عرض الصفحة. المقاس من `size` نفسه، والفراغ بين الكلمات بيوصلها للحدين.
                 val wsB = BASMALA.split(" ").filter { it.isNotEmpty() }
-                basmalaPaint.textSize = size
+                // ٢٩ ديسمبر ٢٠٢٦ — **البسملة بنفس مقاس سطر الآية بالظبط** (قرار Main):
+                // المقاس بيتظبط على **ارتفاع سطر النص** من مقاييس الخط نفسه، مش على
+                // `size` بتاع خط الصفحة — الخطين مقاييسهم مختلفة، فنفس الرقم بيدّي حجمين.
+                val bsKeep = basmalaPaint.textSize
+                basmalaPaint.textSize = 100f
+                val fmB = basmalaPaint.fontMetrics
+                val perEmB = (fmB.descent - fmB.ascent) / 100f
+                basmalaPaint.textSize = if (perEmB > 0f) lineH / perEmB else size
+                val wB0 = basmalaPaint.measureText(BASMALA)
+                if (wB0 > inner && wB0 > 0f) basmalaPaint.textSize *= inner / wB0
                 val wB = basmalaPaint.measureText(BASMALA)
                 val gapB = if (wsB.size > 1) ((inner - wB) / (wsB.size - 1)).coerceAtLeast(0f) else 0f
                 basmalaPaint.textAlign = Paint.Align.LEFT
