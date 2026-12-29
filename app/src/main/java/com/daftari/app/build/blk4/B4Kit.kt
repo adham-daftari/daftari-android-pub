@@ -116,6 +116,24 @@ object B4 {
                          catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); null }
             addView(col)
         }
+        // ٢٩ ديسمبر ٢٠٢٦ — **آخر صف كان بيروح تحت شريط التابات** (مقيس على `B4ZakatLive`:
+        // «ديون لي عند الناس» مقطوع). الحشوة كانت بتحجز شريط النظام بس. بعد ما الشريط
+        // بيتقاس، بنضيف ارتفاعه للحشوة السفلية عشان آخر صف يتسحب فوقه ويبان كامل.
+        sv.post {
+            try {
+                val bh = com.daftari.app.ui.design.TabInset.barHeight(c)
+                if (bh > 0) {
+                    val navPx = try {
+                        val id = c.resources.getIdentifier("navigation_bar_height", "dimen", "android")
+                        if (id > 0) c.resources.getDimensionPixelSize(id) else 0
+                    } catch (e: Throwable) { 0 }
+                    val want = navPx + dp(c, 24) + bh
+                    if (col.paddingBottom != want) {
+                        col.setPadding(col.paddingLeft, col.paddingTop, col.paddingRight, want)
+                    }
+                }
+            } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+        }
         return sv to col
     }
 
