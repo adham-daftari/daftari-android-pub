@@ -225,11 +225,11 @@ data class QpcWord(val line: Int, val index: Int, val x0: Float, val x1: Float, 
 
 class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
     // ٢٩ ديسمبر ٢٠٢٦ — **وزن الحبر**: كثافة الحبر المقيسة كانت ٥٫٠٦٪ والهدف ٩٫٥–١٠٪.
-    // `STROKE_AND_FILL` بيرسم حدود الحرف فوق تعبئته، فبيسَمّن القلم من غير ما يغيّر
+    // `FILL_AND_STROKE` بيرسم حدود الحرف فوق تعبئته، فبيسَمّن القلم من غير ما يغيّر
     // المقاس. السماكة بتتظبط نسبةً من المقاس في `onDraw`.
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.rgb(20, 30, 50)
-        style = Paint.Style.STROKE_AND_FILL
+        style = Paint.Style.FILL_AND_STROKE
         strokeJoin = Paint.Join.ROUND
         strokeCap = Paint.Cap.ROUND
     }
