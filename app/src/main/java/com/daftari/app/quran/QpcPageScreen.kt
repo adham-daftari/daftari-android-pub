@@ -1,3 +1,5 @@
+// digits-ok-scope: أرقام المصحف عربي-هندي بقاعدة المستخدم (١٢٣ جوّه المصحف، 123 بره)
+
 package com.daftari.app.quran
 
 import android.content.Context
@@ -95,7 +97,7 @@ class QpcPageScreen : Fragment() {
         } catch (e: Throwable) { 0 }
         // ٢٩ ديسمبر ٢٠٢٦ — النص بيتجمّع في val الأول: حارس الأرقام بيفحص سطر الـsink،
         // ولما `U.digits` تكون جوّه `text =` بيعتبرها رقم مقصود بدون تصريح.
-        val juzLabel = "الجزء " + U.digits(juzNo.toString(), true) // digits-ok: أرقام المصحف عربي-هندي بقاعدة المستخدم
+        val juzLabel = "الجزء " + U.digits(juzNo.toString(), true)
         val sub = android.widget.TextView(ctx).apply {
             text = juzLabel
             setTextColor(0xFFB9A16A.toInt()); textSize = 11f
@@ -166,7 +168,7 @@ class QpcPageScreen : Fragment() {
             text = t; setTextColor(cream); textSize = 18f
             setPadding((10 * d).toInt(), 0, (10 * d).toInt(), 0)
         }
-        val counterLabel = U.digits(page.toString(), true) + " من " + U.digits("604", true) // digits-ok: أرقام المصحف عربي-هندي بقاعدة المستخدم
+        val counterLabel = U.digits(page.toString(), true) + " من " + U.digits("604", true)
         val counter = android.widget.TextView(ctx).apply {
             text = counterLabel
             setTextColor(cream); textSize = 12f
@@ -557,7 +559,7 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                 val si2 = surahInfo
                 if (si2 != null) {
                     val line = (if (si2.second == "Meccan") "مكية" else "مدنية") + " · " +
-                        U.digits(si2.third.toString(), true) + " آية" // digits-ok: أرقام المصحف عربي-هندي بقاعدة المستخدم
+                        U.digits(si2.third.toString(), true) + " آية"
                     barPaint.textAlign = Paint.Align.CENTER
                     barPaint.color = 0xFF7A5B14.toInt()
                     barPaint.textSize = 10f * resources.displayMetrics.density
@@ -648,7 +650,7 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                     numPaint.color = 0xFF0A1224.toInt()
                     numPaint.textAlign = Paint.Align.CENTER
                     val nb = cy - (numPaint.fontMetrics.ascent + numPaint.fontMetrics.descent) / 2f
-                    canvas.drawText(U.digits(ayahNo.toString(), true), cx, nb, numPaint) // digits-ok: أرقام المصحف عربي-هندي بقاعدة المستخدم
+                    canvas.drawText(U.digits(ayahNo.toString(), true), cx, nb, numPaint)
                 } else {
                     paint.textAlign = Paint.Align.LEFT
                     canvas.drawText(word.c, x0, baseline, paint)
@@ -727,10 +729,10 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                         (barPaint.fontMetrics.ascent + barPaint.fontMetrics.descent) / 2f
                     val hPad = hh * 0.34f
                     barPaint.textAlign = Paint.Align.RIGHT
-                    canvas.drawText("الجزء " + ORDINALS.getOrElse(pm2.second - 1) { U.digits(pm2.second.toString(), true) }, // digits-ok: أرقام المصحف عربي-هندي بقاعدة المستخدم
+                    canvas.drawText("الجزء " + ORDINALS.getOrElse(pm2.second - 1) { U.digits(pm2.second.toString(), true) },
                         hBox.right - hPad, hBase, barPaint)
                     barPaint.textAlign = Paint.Align.LEFT
-                    canvas.drawText("الحزب " + U.digits(pm2.third.toString(), true), // digits-ok: أرقام المصحف عربي-هندي بقاعدة المستخدم
+                    canvas.drawText("الحزب " + U.digits(pm2.third.toString(), true),
                         hBox.left + hPad, hBase, barPaint)
                     // ٢٩ ديسمبر ٢٠٢٦ — **اسم السورة في كل صفحة** (شكوى المستخدم ٤:٠٢م:
                     // «اسم السورة مش موجود في الصفحة»). في المطبوع كل صفحة بتسمّي سورتها
@@ -771,7 +773,7 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
             // القياس على `49d670d`: فوق الرقم ٦٨px وتحته ٣١px ⇒ نرفعه ١٨px (٠٫٦×حجم الرقم)
             // عشان يبقوا ~٥٠/٤٩.
             val numCy = (textBottom + (height - 3f * d)) / 2f - numSize * 0.3f
-            canvas.drawText(U.digits(page.toString(), true), width / 2f, // digits-ok: أرقام المصحف عربي-هندي بقاعدة المستخدم
+            canvas.drawText(U.digits(page.toString(), true), width / 2f,
                 numCy - (barPaint.fontMetrics.ascent + barPaint.fontMetrics.descent) / 2f, barPaint)
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
 

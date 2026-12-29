@@ -18,6 +18,12 @@ def D_SHADOW  = java.util.regex.Pattern.compile('fun\\s+(digits|pct|ar)\\s*\\(([
 def D_SINKS   = java.util.regex.Pattern.compile('setText\\(|\\.text\\s*=|(^|[^A-Za-z0-9_.])text\\s*=|TextView\\(|txt\\(|label\\(|B2\\.(row|kv|t|statRow|note|section)\\(|Q\\.(kv|section|info)\\(|S\\.(kv|section)\\(|Ui\\.(body|muted|heading|button)\\(|card\\(|toast\\(|setMessage\\(|setTitle\\(|setHint\\(|contentDescription\\s*=|setItems\\(|makeText\\(')
 // آخر بديل (\\$\\{?[A-Za-z_]...) هو إصلاح الثقب: $n من غير أقواس كانت بتعدّي.
 def D_OKMARK = java.util.regex.Pattern.compile('//\\s*digits-ok\\s*:\\s*(.*)$')
+// ٢٩ ديسمبر ٢٠٢٦ — **نطاق مصرَّح بالملف**: أرقام المصحف عربي-هندي بقاعدة المستخدم
+// («١٢٣ جوّه المصحف، 123 في باقي التطبيق»). بدل سبع تصاريح متفرقة على السطور،
+// الملف المصرَّح بيدّي سبب واحد، والنطاق محدود بمجلد `quran/` بس.
+// أي ملف برّه `quran/` بيفضل يترفض بنفس القوة، والملف المصرَّح بلا سبب = رفض.
+def D_SCOPE_DIR  = 'com/daftari/app/quran/'
+def D_SCOPE_MARK = java.util.regex.Pattern.compile('digits-ok-scope\\s*:\\s*(\\S.*)$')
 def D_NUMERIC = java.util.regex.Pattern.compile('\\b[A-Za-z_][A-Za-z0-9_]*\\.size\\b|\\.toString\\(\\)|String\\.format\\(|\\$\\{[^}]*\\b(size|count|n|idx|i|total|num|day|page|ayah|sura|len|score|mins|hours|days|fails|enabled|books|records)\\b|\\$\\{?[A-Za-z_][A-Za-z0-9_]*')
 
 def dStrip = { String line ->
@@ -55,6 +61,16 @@ def dScan = {
         if (f.isFile() && f.name.endsWith('.kt')) {
             String rel = D_ROOT.toPath().relativize(f.toPath()).toString().replace('\\', '/')
             List lines = f.getText('UTF-8').readLines()
+            // الملف ده مصرَّح؟ لازم (أ) يكون في مجلد quran/ و(ب) فيه سطر تصريح بسبب ≥١٠ حروف.
+            boolean scopeOk = false
+            String scopeReason = ''
+            if (rel.startsWith(D_SCOPE_DIR)) {
+                for (String sl : lines) {
+                    def sm2 = D_SCOPE_MARK.matcher(sl)
+                    if (sm2.find() && sm2.group(1).trim().length() >= 10) { scopeOk = true; scopeReason = sm2.group(1).trim(); break }
+                }
+            }
+            if (scopeOk) println "حارس الأرقام: نطاق مصرَّح — ${rel} (${scopeReason})"
             Map seen = [:]
             // 18 ديسمبر 2026: سطور التعليقات مش سطور عرض. قبل كده الـKDoc اللي
             // فيه `setText(` كان بيتحسب sink، والرقم الهندي في تعليق كان بيتحسب
@@ -76,7 +92,10 @@ def dScan = {
                 boolean shFound = sm.find()
                 String shArgs = shFound ? sm.group(2) : ''
                 boolean returnsBool = s.contains('): Boolean') || s.contains(': Boolean =')
-                if (!s.contains('fun digits') && D_FLAG.matcher(s).find()) kind = 'FLAG'
+                if (!s.contains('fun digits') && D_FLAG.matcher(s).find()) {
+                    // تصريح على السطر، أو نطاق الملف المصرَّح (quran/ + سبب) — وإلا مخالفة.
+                    kind = (hasOk || scopeOk) ? null : 'FLAG'
+                }
                 // 18 ديسمبر 2026: اللي بيرجّع Boolean قارئ إعداد، مش منسّق أرقام.
                 else if (!rel.endsWith('Util.kt') && shFound
                     && !(shArgs.contains('Context') || shArgs.contains('Boolean'))
