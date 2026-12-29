@@ -259,7 +259,8 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
     private val GAP_CAP_EM = 0.61f
     // ٢٩ ديسمبر ٢٠٢٦ — الهامش اتقلّ من ٢٤dp لـ١٤dp بعد ما الجزء/الحزب طلعوا فوق،
     // فالعرض اللي اتحرر بيروح لحجم الخط (قرار المستخدم: «استغل مساحة الصفحة»).
-    private val pad = (14 * resources.displayMetrics.density).toInt()
+    // ٢٩ ديسمبر ٢٠٢٦ — عمود النص = ٨٢٫٥٪ من عرض الكادر (٨٧٠px من ١٠٥٤) زي المطبوع.
+    private val pad = (resources.displayMetrics.widthPixels * 0.0873f).toInt()
     private var logged = false
     private var lastFrameH = -1
     private var draws = 0
@@ -413,31 +414,20 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         // ٢٩ ديسمبر ٢٠٢٦ — شريط الهيدر فوق النص له ارتفاعه، والنص بيبدأ تحته.
         val headerH = 22f * resources.displayMetrics.density
         val availH = (height - 2 * pad - bottomBand - headerH).toFloat()
-        // ٢٩ ديسمبر ٢٠٢٦ — **قرار Main (ب): السطر يملا العرض والـ١٥ سطر يملوا الكادر.**
-        // مسافة السطر = الارتفاع المتاح ÷ عدد السطور (١٧٥٨ ÷ ١٥ = ١١٧px)، والمقاس من
-        // عرض الصفحة (أعرض سطر يملا العرض). والفرق بين نسبة كادرنا (٠٫٥٩٦) ونسبة صفحة
-        // الطبعة (٠٫٥٠) هو اللي بيدّي مسافة ١٠٫٨٪ بدل ٨٫٢٤٪ — نفس القاعدة على نسبة مختلفة.
-        val stepTarget = width * 0.0824f
-        // ٢٩ ديسمبر ٢٠٢٦ — ميزانية الارتفاع **بحبر الحرف مش بمقاييس الخط**: خطوط QPC
-        // فيها صعود/هبوط واسع (≈١٫٢em) والحبر الفعلي ≈٠٫٧٥em. الحساب بالمقاييس كان
-        // بيحجز مساحة مش مستخدمة فالخط يفضل صغير والسطر ما يملاش العرض.
-        val inkBudget = 0.80f
-        val byHeight = if (availH > 0f) availH / (n * inkBudget) else byWidth
-        val sizeCap = width * 0.105f
-        var finalSize = minOf(byWidth, byHeight.coerceAtLeast(1f), sizeCap)
+        // ٢٩ ديسمبر ٢٠٢٦ — **مقاس واحد لكل الـ٦٠٤ صفحة** (قرار Main ٤:١١م).
+        // مسافة السطر بقت نسبة من ارتفاع الكادر (٥٫٩٧٪ = ٩٨px) **مش المتاح ÷ عدد
+        // السطور** — قبل كده ص٣ كانت ٨٩px وص٢ ١٤٧px (١٫٦٥×) وده كان غلط.
+        // اللي يتغيّر بين الصفحات عدد السطور بس.
+        val stepY = height * 0.0597f
+        val byHeight = if (stepY > 0f) stepY / 0.80f else byWidth
+        var finalSize = minOf(byWidth, byHeight.coerceAtLeast(1f))
         paint.textSize = finalSize
-        var stepY = if (n > 1) availH / n else stepTarget
-        // **الحبر لازم يفضل أقصر من مسافة سطره** — لو قرب منها بيرجع التراكب.
-        val inkNeeded = finalSize * inkBudget
-        if (inkNeeded > stepY && inkNeeded > 0f) {
-            finalSize *= stepY / inkNeeded
-            paint.textSize = finalSize
-        }
         size = finalSize
         paint.textSize = size
         val lineH = lineHeight()
         val blockH = n * stepY
-        val topPad = pad + headerH + ((availH - blockH) / 2f).coerceAtLeast(0f)
+        // ٢٩ ديسمبر ٢٠٢٦ — البلوك الرأسي: فراغ ٥٫٥٪ فوق (٨٩٫١٪ من ارتفاع الكادر للنص).
+        val topPad = pad + height * 0.055f
         words.clear()
         // ٢٩ ديسمبر ٢٠٢٦ — **الرسم بالنوع**: `surah_name` ⇒ اسم السورة بخط أسماء السور،
         // `basmallah` ⇒ نص البسملة بالتشكيل، `ayah` ⇒ كلماتها. مفيش ربط بالترتيب.
