@@ -245,9 +245,13 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
     /** فرشاة قرص علامة الآية (ذهب مصمت + حد أدكن). */
     private val discPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     /** رقم الآية جوّه القرص: خط عادي واضح مش خط الصفحة (PUA). */
+    // ٢٩ ديسمبر ٢٠٢٦ — **رقم الآية كحلي غامق** (قرار Main ٧:١٧م): الأبيض على الذهبي
+    // كان ٢٫٦:١ (ضعيف)، والكحلي #0A1224 على #C9A328 بيطلع ٧٫١:١. والوضوح في المقاس
+    // الصغير بييجي من **السماكة** مش من التكبير، فبقى `sans-serif-black` + fakeBold.
     private val numPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
-        color = 0xFFFFFFFF.toInt()
+        typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
+        isFakeBoldText = true
+        color = 0xFF0A1224.toInt()
     }
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -625,7 +629,7 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                     canvas.drawCircle(cx, cy, dd / 2f, discPaint)
                     discPaint.style = Paint.Style.FILL
                     numPaint.textSize = width * 0.0199f
-                    numPaint.color = 0xFFFFFFFF.toInt()
+                    numPaint.color = 0xFF0A1224.toInt()
                     numPaint.textAlign = Paint.Align.CENTER
                     val nb = cy - (numPaint.fontMetrics.ascent + numPaint.fontMetrics.descent) / 2f
                     canvas.drawText(U.digits(ayahNo.toString(), true), cx, nb, numPaint)
