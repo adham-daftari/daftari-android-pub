@@ -136,6 +136,10 @@ class QpcPageScreen : Fragment() {
         // ── الشريط السفلي ──
         val bottom = android.widget.LinearLayout(ctx).apply {
             orientation = android.widget.LinearLayout.HORIZONTAL
+            // ٢٩ ديسمبر ٢٠٢٦ — الشريط السفلي **LTR**: التصميم بيحط الأسهم يمين والعداد
+            // بعده وشريط التقدم ثم زرار التشغيل في أقصى الشمال. مع RTL على الجذر الترتيب
+            // بيتقلب (التشغيل يروح يمين)، فبنثبّت اتجاه الشريط نفسه.
+            layoutDirection = android.view.View.LAYOUT_DIRECTION_LTR
             gravity = android.view.Gravity.CENTER_VERTICAL
             setPadding((12 * d).toInt(), (8 * d).toInt(), (12 * d).toInt(), (8 * d).toInt())
             setBackgroundColor(navy)
