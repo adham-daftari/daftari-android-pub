@@ -4,6 +4,7 @@ import com.daftari.app.ui.design.ScopedPalette
 
 import android.content.Context
 import android.content.Intent
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -24,7 +25,9 @@ interface CoverageSource {
 }
 object NoCoverage : CoverageSource { override fun pages() = 0; override fun hadith() = 0; override fun adhkar() = 0 }
 
-/** ٥٨ — التغطية: صفر أرقام مكتوبة. اللي مش محسوب بيتكتب «مش محسوب». */
+/** ٥٨ — التغطية: صفر أرقام مكتوبة. اللي مش محسوب بيتكتب «مش محسوب».
+ *  ٢٩ ديسمبر ٢٠٢٦ — مطابقة للتصميم المعتمد: شريط ٣ كروت فوق · كل صف سطرين بفاصل ·
+ *  شارات «بند ٢/بند ٢/بند ٣» في هيدر الأقسام · شريط التقدم اتشال (التصميم مافيهوش). */
 class S58Live : Fragment() {
     private var src: CoverageSource = NoCoverage
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: android.os.Bundle?): View {
@@ -33,29 +36,71 @@ class S58Live : Fragment() {
         val col = sc.col
         val pages = src.pages(); val had = src.hadith(); val adh = src.adhkar()
         val measured = pages > 0 || had > 0 || adh > 0
+        fun px(v: Int) = (v * ctx.resources.displayMetrics.density).toInt()
 
-        val total = B2.card(ctx, 12, 12, 14)
-        total.addView(B2.t(ctx, "التغطية الإجمالية", 13f, B2.INK, bold = true))
-        total.addView(B2.t(ctx, if (measured) "محسوبة من المحتوى المحمّل" else "مش محسوبة — مفيش مصدر بيانات متاح",
-            10.5f, B2.MUTED))
+        // ---- شريط الإحصاءات: ٣ خانات على عرض كامل (التصميم 1032×132px).
+        val strip = B2.card(ctx, 0, 12, 14)
+        val sr = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+            layoutDirection = android.view.View.LAYOUT_DIRECTION_RTL
+        }
+        fun statCell(value: String, label: String, big: Boolean) {
+            val cell = LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+                layoutDirection = android.view.View.LAYOUT_DIRECTION_RTL
+            }
+            cell.addView(B2.t(ctx, value, if (big) 20f else 12.5f, B2.INK, bold = true, center = true))
+            cell.addView(B2.t(ctx, label, 10.5f, B2.MUTED, center = true).apply { setPadding(0, px(2), 0, 0) })
+            sr.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        }
+        fun statDivider() {
+            sr.addView(android.view.View(ctx).apply { setBackgroundColor(0x1A000000) },
+                LinearLayout.LayoutParams(px(1), px(44)).apply { gravity = Gravity.CENTER_VERTICAL })
+        }
+        // «حساب» مالوش مصدر بيانات عندنا، فبيتكتب «مش محسوب» زي باقي الشاشة — مش رقم مخترع.
+        statCell("مش محسوب", "حساب", false)
+        statDivider()
+        statCell("604", "صفحة مصحف", true)
+        statDivider()
+        statCell("3", "أقسام محتوى", true)
+        strip.addView(sr, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        col.addView(strip)
+
+        // ---- صف بكارت: عنوان + سطر تحته، وبين كل صفين فاصل.
+        fun cardRow(card: LinearLayout, title: String, sub: String, first: Boolean) {
+            if (!first) card.addView(android.view.View(ctx).apply { setBackgroundColor(0x1A000000) },
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(1)))
+            val c2 = LinearLayout(ctx).apply {
+                orientation = LinearLayout.VERTICAL; layoutDirection = android.view.View.LAYOUT_DIRECTION_RTL
+                setPadding(0, px(8), 0, px(8))
+            }
+            c2.addView(B2.t(ctx, title, 13f, B2.INK, bold = true))
+            c2.addView(B2.t(ctx, sub, 10.5f, B2.MUTED).apply { setPadding(0, px(2), 0, 0) })
+            card.addView(c2)
+        }
+
+        col.addView(B2.section(ctx, "التغطية الإجمالية", "بند ٢", onDark = true))
+        val total = B2.card(ctx, 12, 10, 14)
+        cardRow(total, if (measured) "محسوبة من المحتوى المحمّل" else "مش محسوبة من المحتوى المحمّل",
+            "ولو مفيش مصدر بيانات بتقول مش محسوبة", true)
+        cardRow(total, "ومفيش رقم بيتعرض من غير حساب", "اللي مش محسوب يتكتب «مش محسوب»", false)
         col.addView(total)
 
-        fun line(label: String, covered: Int, of: Int) {
-            val card = B2.card(ctx, 12, 10, 12)
-            card.addView(B2.t(ctx, label, 13f, B2.INK, bold = true))
-            if (covered == 0 && of == 0) {
-                card.addView(B2.t(ctx, "مش محسوب", 10.5f, B2.MUTED))
-            } else {
-                card.addView(B2.t(ctx, Ar.ratio(covered, of), 10.5f, B2.MUTED))
-                card.addView(B2.progress(ctx, if (of > 0) covered.toFloat() / of else 0f, 4))
-            }
-            col.addView(card)
-        }
-        col.addView(B2.section(ctx, "القرآن", onDark = true))
-        line("صفحات المصحف", pages, 604)
-        col.addView(B2.section(ctx, "الحديث والأذكار", onDark = true))
-        line("الأحاديث", had, 0)
-        line("الأذكار", adh, 0)
+        col.addView(B2.section(ctx, "القرآن", "بند ٢", onDark = true))
+        val q = B2.card(ctx, 12, 10, 14)
+        cardRow(q, "صفحات المصحف",
+            if (pages > 0) "${com.daftari.app.U.digits(pages.toString())} من ٦٠٤ صفحة" else "من ٦٠٤ صفحة · مش محسوب", true)
+        cardRow(q, "ونسبة التغطية",
+            if (pages > 0) Ar.ratio(pages, 604) else "بالمية من المحتوى · مش محسوب", false)
+        col.addView(q)
+
+        col.addView(B2.section(ctx, "الحديث والأذكار", "بند ٣", onDark = true))
+        val h = B2.card(ctx, 12, 10, 14)
+        cardRow(h, "الأحاديث", if (had > 0) com.daftari.app.U.digits(had.toString()) + " حديث" else "لا مصدر لحد ما يتربط", true)
+        cardRow(h, "والأذكار", if (adh > 0) com.daftari.app.U.digits(adh.toString()) + " ذكر" else "نفس الحكاية: «مش محسوب» بدل رقم", false)
+        cardRow(h, "ونسبة التغطية لكل باب", if (measured) "محسوبة من المحتوى المحمّل على الجهاز" else "من المحتوى المحقّل على الجهاز · مش محسوب", false)
+        col.addView(h)
+
         col.addView(B2.note(ctx, if (measured)
             "الأرقام محسوبة من المحتوى المحمّل على الجهاز. أي بند بلا مصدر بيتكتب «مش محسوب» بدل ما ياخد رقم."
         else
