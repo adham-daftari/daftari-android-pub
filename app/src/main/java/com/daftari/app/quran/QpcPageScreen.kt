@@ -268,6 +268,14 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
     // ٢٩ ديسمبر ٢٠٢٦ — الهامش اتقلّ من ٢٤dp لـ١٤dp بعد ما الجزء/الحزب طلعوا فوق،
     // فالعرض اللي اتحرر بيروح لحجم الخط (قرار المستخدم: «استغل مساحة الصفحة»).
     // ٢٩ ديسمبر ٢٠٢٦ — عمود النص = ٨٢٫٥٪ من عرض الكادر (٨٧٠px من ١٠٥٤) زي المطبوع.
+    /** أسماء أجزاء المصحف بالحروف (٣٠ جزءًا) — «الجزء الأول» زي المطبوع، مش رقم. */
+    private val ORDINALS = arrayOf(
+        "الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن","التاسع","العاشر",
+        "الحادي عشر","الثاني عشر","الثالث عشر","الرابع عشر","الخامس عشر","السادس عشر","السابع عشر",
+        "الثامن عشر","التاسع عشر","العشرون","الحادي والعشرون","الثاني والعشرون","الثالث والعشرون",
+        "الرابع والعشرون","الخامس والعشرون","السادس والعشرون","السابع والعشرون","الثامن والعشرون",
+        "التاسع والعشرون","الثلاثون")
+
     private val pad = (resources.displayMetrics.widthPixels * 0.0873f).toInt()
     private var logged = false
     private var lastFrameH = -1
@@ -423,7 +431,8 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         // ٢٧ ديسمبر ٢٠٢٦ — شريط سفلي للصفحة: «٥٦٢ من ٦٠٤» + شريط تقدم (أصل ٣٠).
         val bottomBand = 46f * resources.displayMetrics.density
         // ٢٩ ديسمبر ٢٠٢٦ — شريط الهيدر فوق النص له ارتفاعه، والنص بيبدأ تحته.
-        val headerH = 22f * resources.displayMetrics.density
+        // ٢٩ ديسمبر ٢٠٢٦ — الهيدر بقى برواز بارتفاع ٣٫٤٪ من الكادر (٥٦px)، والنص بيبدأ تحته.
+        val headerH = height * 0.034f + 8f * resources.displayMetrics.density
         val availH = (height - 2 * pad - bottomBand - headerH).toFloat()
         // ٢٩ ديسمبر ٢٠٢٦ — **مقاس واحد لكل الـ٦٠٤ صفحة** (قرار Main ٤:١١م).
         // مسافة السطر بقت نسبة من ارتفاع الكادر (٥٫٩٧٪ = ٩٨px) **مش المتاح ÷ عدد
@@ -602,14 +611,36 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
             try {
                 val pm2 = pageMeta
                 if (pm2 != null) {
-                    barPaint.color = 0xFF7A5B14.toInt()
-                    barPaint.textSize = 10f * resources.displayMetrics.density
+                    // ٢٩ ديسمبر ٢٠٢٦ — **سطر الهيدر جوّه برواز متبروز** (قرار Main ٦:١٥م:
+                    // «مش يبقوا كلام سايب كده — تحطهم في برواز، تبروزهم»). نفس لغة شريط
+                    // اسم السورة: تعبئة كريمي + ٣ درجات (#8A6A1C → #C9A328 → #F3E2AE).
+                    // الجزء يمين · اسم السورة نص · الحزب شمال، والفراغ حواليهم اتقفل.
+                    val hh = height * 0.034f
+                    val hBox = android.graphics.RectF(pad.toFloat(), pad.toFloat(),
+                        width - pad.toFloat(), pad + hh)
+                    val hrr = hh * 0.42f
+                    val hFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFF7E2.toInt() }
+                    canvas.drawRoundRect(hBox, hrr, hrr, hFill)
+                    val hb = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+                    hb.color = 0xFF8A6A1C.toInt(); hb.strokeWidth = 1.6f * d
+                    canvas.drawRoundRect(hBox, hrr, hrr, hb)
+                    hb.color = 0xFFC9A328.toInt(); hb.strokeWidth = 1.4f * d
+                    canvas.drawRoundRect(android.graphics.RectF(hBox.left + 1.4f * d, hBox.top + 1.4f * d,
+                        hBox.right - 1.4f * d, hBox.bottom - 1.4f * d), hrr, hrr, hb)
+                    hb.color = 0xFFF3E2AE.toInt(); hb.strokeWidth = 1.0f * d
+                    canvas.drawRoundRect(android.graphics.RectF(hBox.left + 2.8f * d, hBox.top + 2.8f * d,
+                        hBox.right - 2.8f * d, hBox.bottom - 2.8f * d), hrr, hrr, hb)
+                    barPaint.color = 0xFF3A2C08.toInt()
+                    barPaint.textSize = hh * 0.50f
+                    val hBase = hBox.top + hh / 2f -
+                        (barPaint.fontMetrics.ascent + barPaint.fontMetrics.descent) / 2f
+                    val hPad = hh * 0.34f
                     barPaint.textAlign = Paint.Align.RIGHT
-                    canvas.drawText("الجزء " + U.digits(pm2.second.toString()),
-                        width - pad.toFloat(), pad + 14f * resources.displayMetrics.density, barPaint)
+                    canvas.drawText("الجزء " + U.digits(ORDINALS.getOrElse(pm2.second - 1) { pm2.second.toString() }),
+                        hBox.right - hPad, hBase, barPaint)
                     barPaint.textAlign = Paint.Align.LEFT
                     canvas.drawText("الحزب " + U.digits(pm2.third.toString()),
-                        pad.toFloat(), pad + 14f * resources.displayMetrics.density, barPaint)
+                        hBox.left + hPad, hBase, barPaint)
                     // ٢٩ ديسمبر ٢٠٢٦ — **اسم السورة في كل صفحة** (شكوى المستخدم ٤:٠٢م:
                     // «اسم السورة مش موجود في الصفحة»). في المطبوع كل صفحة بتسمّي سورتها
                     // في الهيدر جوه الصفحة، مش بس أول صفحة من السورة.
@@ -619,8 +650,7 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                     // تاني تحت الشريط، فمفيش تعارض بينهم.
                     if (!lineType.contains("surah_name")) surahInfo?.let { si3 ->
                         barPaint.textAlign = Paint.Align.CENTER
-                        canvas.drawText("سورة " + si3.first, width / 2f,
-                            pad + 14f * resources.displayMetrics.density, barPaint)
+                        canvas.drawText("سورة " + si3.first, width / 2f, hBase, barPaint)
                     }
                 }
             } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
