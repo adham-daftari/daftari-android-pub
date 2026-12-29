@@ -71,6 +71,46 @@ class MushafatCardsFragment : Fragment() {
             return sv
         }
 
+        // ٢٩ ديسمبر ٢٠٢٦ — **كارت خطوط صفحات المصحف**: ٦٠٤ خط، ~٢٠٨ ميجا، والحجم
+        // والحالة **من الملفات الفعلية على الجهاز** مش من رقم مكتوب. من غير الحزمة
+        // ٥٩٤ صفحة من ٦٠٤ بتطلع حروفها مقطّعة وبترجع للمصحف النصي.
+        val installed = QpcFonts.installed(ctx)
+        val fontsCard = Ui.card(ctx)
+        fontsCard.addView(Ui.heading(ctx, "خطوط صفحات المصحف"))
+        fontsCard.addView(Ui.body(ctx,
+            "كل صفحة في مصحف المدينة لها خطها. النسخة فيها " +
+                U.digits(installed.toString(), ar) + " من " + U.digits(QpcFonts.TOTAL.toString(), ar) +
+                " خط — الباقي بيرجع للمصحف النصي لحد ما تنزّل الحزمة (" + U.digits("208", ar) + " ميجا، مرة واحدة).", 14f))
+        val stateTv = Ui.muted(ctx, if (installed >= QpcFonts.TOTAL) "منزّلة · " + U.digits(installed.toString(), ar) + " خط"
+                                  else "الحجم: " + U.digits("208", ar) + " ميجا · الحالة: مش منزّلة")
+        fontsCard.addView(stateTv)
+        if (installed < QpcFonts.TOTAL) {
+            val btn = TextView(ctx).apply {
+                text = "تنزيل الخطوط"
+                textSize = 15f
+                setTextColor(ScopedPalette.NAVY)
+                setBackgroundColor(ScopedPalette.GOLD)
+                setPadding(dp(14), dp(10), dp(14), dp(10))
+                gravity = android.view.Gravity.CENTER
+            }
+            btn.setOnClickListener {
+                btn.isEnabled = false
+                btn.text = "بيتنزّل…"
+                QpcFonts.download(ctx,
+                    onProgress = { pct, msg -> activity?.runOnUiThread { btn.text = msg } },
+                    onDone = { ok, msg -> activity?.runOnUiThread {
+                        btn.isEnabled = true
+                        btn.text = if (ok) "اتنزّلت" else "جرّب تاني"
+                        val n = QpcFonts.installed(ctx)
+                        stateTv.text = if (n >= QpcFonts.TOTAL) "منزّلة · " + U.digits(n.toString(), ar) + " خط"
+                                       else msg + " · " + U.digits(n.toString(), ar) + " من " + U.digits(QpcFonts.TOTAL.toString(), ar)
+                    } }
+                )
+            }
+            fontsCard.addView(btn)
+        }
+        col.addView(fontsCard)
+
         for (o in list) {
             val key = o.optString("key")
             val name = o.optString("name_ar").ifBlank { key }
@@ -117,45 +157,6 @@ class MushafatCardsFragment : Fragment() {
             }
             col.addView(card)
         }
-        // ٢٩ ديسمبر ٢٠٢٦ — **كارت خطوط صفحات المصحف**: ٦٠٤ خط، ~٢٠٨ ميجا، والحجم
-        // والحالة **من الملفات الفعلية على الجهاز** مش من رقم مكتوب. من غير الحزمة
-        // ٥٩٤ صفحة من ٦٠٤ بتطلع حروفها مقطّعة وبترجع للمصحف النصي.
-        val installed = QpcFonts.installed(ctx)
-        val fontsCard = Ui.card(ctx)
-        fontsCard.addView(Ui.heading(ctx, "خطوط صفحات المصحف"))
-        fontsCard.addView(Ui.body(ctx,
-            "كل صفحة في مصحف المدينة لها خطها. النسخة فيها " +
-                U.digits(installed.toString(), ar) + " من " + U.digits(QpcFonts.TOTAL.toString(), ar) +
-                " خط — الباقي بيرجع للمصحف النصي لحد ما تنزّل الحزمة (" + U.digits("208", ar) + " ميجا، مرة واحدة).", 14f))
-        val stateTv = Ui.muted(ctx, if (installed >= QpcFonts.TOTAL) "منزّلة · " + U.digits(installed.toString(), ar) + " خط"
-                                  else "الحجم: " + U.digits("208", ar) + " ميجا · الحالة: مش منزّلة")
-        fontsCard.addView(stateTv)
-        if (installed < QpcFonts.TOTAL) {
-            val btn = TextView(ctx).apply {
-                text = "تنزيل الخطوط"
-                textSize = 15f
-                setTextColor(ScopedPalette.NAVY)
-                setBackgroundColor(ScopedPalette.GOLD)
-                setPadding(dp(14), dp(10), dp(14), dp(10))
-                gravity = android.view.Gravity.CENTER
-            }
-            btn.setOnClickListener {
-                btn.isEnabled = false
-                btn.text = "بيتنزّل…"
-                QpcFonts.download(ctx,
-                    onProgress = { pct, msg -> activity?.runOnUiThread { btn.text = msg } },
-                    onDone = { ok, msg -> activity?.runOnUiThread {
-                        btn.isEnabled = true
-                        btn.text = if (ok) "اتنزّلت" else "جرّب تاني"
-                        val n = QpcFonts.installed(ctx)
-                        stateTv.text = if (n >= QpcFonts.TOTAL) "منزّلة · " + U.digits(n.toString(), ar) + " خط"
-                                       else msg + " · " + U.digits(n.toString(), ar) + " من " + U.digits(QpcFonts.TOTAL.toString(), ar)
-                    } }
-                )
-            }
-            fontsCard.addView(btn)
-        }
-        col.addView(fontsCard)
 
         return sv
     }
