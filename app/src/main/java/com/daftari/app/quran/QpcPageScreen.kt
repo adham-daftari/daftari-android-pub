@@ -227,6 +227,14 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
     // ٢٩ ديسمبر ٢٠٢٦ — **وزن الحبر**: كثافة الحبر المقيسة كانت ٥٫٠٦٪ والهدف ٩٫٥–١٠٪.
     // `FILL_AND_STROKE` بيرسم حدود الحرف فوق تعبئته، فبيسَمّن القلم من غير ما يغيّر
     // المقاس. السماكة بتتظبط نسبةً من المقاس في `onDraw`.
+    /** فرشاة قرص علامة الآية (ذهب مصمت + حد أدكن). */
+    private val discPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    /** رقم الآية جوّه القرص: خط عادي واضح مش خط الصفحة (PUA). */
+    private val numPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+        color = 0xFFFFFFFF.toInt()
+    }
+
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.BLACK
         // ٢٩ ديسمبر ٢٠٢٦ — **رجعنا عن التسمين بالقلم** (شكوى المستخدم: «بعض الحروف
@@ -256,7 +264,9 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
     /** بيانات الصفحة: الجزء · الحزب · السورة · مكية/مدنية · عدد الآيات — من `quran/surah-meta.json`
      *  (مصدرها Tanzil Quran Metadata v1.0، CC BY 3.0، ومكتوب في الملف نفسه). */
     private var pageMeta: Triple<Int, Int, Int>? = null   // (surah, juz, hizb)
-    private var surahInfo: Triple<String, String, Int>? = null  // (name, type, ayahs)
+    private var surahInfo: Triple<String, String, Int>? = null
+    /** (رقم السطر × ١٠٠٠٠ + رقم الكلمة) → رقم الآية، لمواضع علامة نهاية الآية. */
+    private val ayahEnds = HashMap<Int, Int>()  // (name, type, ayahs)
     /** مدى معرّفات كلمات كل سطر (`f`..`l`) — منه بنعرف سطر آية السجدة. */
     private val lineWords = ArrayList<IntRange?>()
     /** مواضع السجدة كمدى معرّفات كلمات — من `surah-meta.json` (١٥ موضع). */
@@ -303,6 +313,17 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         catch (e: Throwable) { headerPaint.typeface = Typeface.DEFAULT; com.daftari.app.CrashGuard.log(e) }
         try { basmalaPaint.typeface = Typeface.createFromAsset(ctx.assets, "riwayat/fonts/UthmanicHafs-v-3.0.ttf") }
         catch (e: Throwable) { basmalaPaint.typeface = Typeface.DEFAULT; com.daftari.app.CrashGuard.log(e) }
+        // ٢٩ ديسمبر ٢٠٢٦ — **مواضع علامة نهاية الآية** (٦٢٣٦ آية) من `quran/ayah-ends.json`:
+        // (سطر، كلمة، رقم الآية). الوردة+الرقم كلمة لوحدها في بيانات الصفحة، وبنستبدلها
+        // بقرص ممتلئ مرسوم (قرار Main ٦:١٩م: «الأولوية إن الرقم يبان مقروء»).
+        try {
+            val m = JSONObject(ctx.assets.open("quran/ayah-ends.json").bufferedReader().use { it.readText() })
+            val arr = m.optJSONArray(page.toString())
+            if (arr != null) for (k in 0 until arr.length()) {
+                val t = arr.optJSONArray(k) ?: continue
+                ayahEnds[t.optInt(0) * 10000 + t.optInt(1)] = t.optInt(2)
+            }
+        } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
         try {
             val o = JSONObject(ctx.assets.open("qpc/p" + page + ".json").bufferedReader().use { it.readText() })
             // ٢٧ ديسمبر ٢٠٢٦ — بيانات شريط السورة (الاسم · مكية/مدنية · عدد الآيات) من نفس
@@ -461,7 +482,9 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                 // الزخرفة على العرض كله والاسم فوقها فاتقاطعوا (شكوى المستخدم ١:٢٨م).
                 val aspect = 45.45f / 20.452f
                 val bh = (lineH * 1.15f).coerceAtMost(stepY * 0.55f)
-                val bw = inner
+                // ٢٩ ديسمبر ٢٠٢٦ — **شريط السورة ثلث العرض** (قرار Main ٦:١٩م) والاسم
+                // بيملا معظمه — مش شريط بعرض الصفحة كلها.
+                val bw = width / 3f
                 val top = topPad + i * stepY + (stepY - bh) / 2f - bh * 0.18f
                 val box = android.graphics.RectF((width - bw) / 2f, top, (width + bw) / 2f, top + bh)
                 val gp = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
@@ -484,7 +507,7 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                 var hs = bh * 0.52f
                 headerPaint.textSize = hs
                 val w0 = headerPaint.measureText(txt)
-                if (w0 > bw * 0.52f && w0 > 0f) { hs *= (bw * 0.52f) / w0; headerPaint.textSize = hs }
+                if (w0 > bw * 0.88f && w0 > 0f) { hs *= (bw * 0.88f) / w0; headerPaint.textSize = hs }
                 headerPaint.textAlign = Paint.Align.CENTER
                 headerPaint.color = 0xFF3A2C08.toInt()
                 val cy = top + bh / 2f
@@ -562,8 +585,32 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                 val ww = paint.measureText(word.c)
                 val x0 = right - ww
                 words.add(QpcWord(i, j, x0, right, y0, y1))
-                paint.textAlign = Paint.Align.LEFT
-                canvas.drawText(word.c, x0, baseline, paint)
+                val ayahNo = ayahEnds[i * 10000 + j]
+                if (ayahNo != null && ayahNo > 0) {
+                    // ٢٩ ديسمبر ٢٠٢٦ — **قرص علامة الآية**: قرص ممتلئ ذهبي بحد أدكن
+                    // والرقم أبيض جوّاه بأرقام عربية. القطر المستهدف ٤٣px والرقم ٢١px
+                    // (٤٫١٪ و٢٪ من عرض الكادر)، ومحصور في عرض خانة العلامة عشان ما
+                    // يتراكبش مع الكلمة اللي جنبه.
+                    val ddT = width * 0.0408f
+                    val dd = minOf(ddT, ww * 1.15f)
+                    val cx = (x0 + right) / 2f
+                    val cy = y0 + stepY / 2f
+                    discPaint.color = 0xFFC9A328.toInt()
+                    canvas.drawCircle(cx, cy, dd / 2f, discPaint)
+                    discPaint.style = Paint.Style.STROKE
+                    discPaint.strokeWidth = 1.6f * d
+                    discPaint.color = 0xFF8A6A1C.toInt()
+                    canvas.drawCircle(cx, cy, dd / 2f, discPaint)
+                    discPaint.style = Paint.Style.FILL
+                    numPaint.textSize = width * 0.0199f
+                    numPaint.color = 0xFFFFFFFF.toInt()
+                    numPaint.textAlign = Paint.Align.CENTER
+                    val nb = cy - (numPaint.fontMetrics.ascent + numPaint.fontMetrics.descent) / 2f
+                    canvas.drawText(U.digits(ayahNo.toString()), cx, nb, numPaint)
+                } else {
+                    paint.textAlign = Paint.Align.LEFT
+                    canvas.drawText(word.c, x0, baseline, paint)
+                }
                 right -= ww + gap
                 if (!logged) android.util.Log.e("QPC_WORD", "page=" + page + " line=" + (i + 1) +
                     " word=" + (j + 1) + " x0=" + Math.round(x0) + " x1=" + Math.round(right + gap) +
@@ -658,10 +705,11 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
             // (قرار Main: «خليها الرقم لوحده في النص زي الطبعة، وشيل شريط التقدم»).
             barPaint.textAlign = Paint.Align.CENTER
             barPaint.color = inkColor
-            barPaint.textSize = 13f * d
+            // ٢٩ ديسمبر ٢٠٢٦ — رقم الصفحة ٣٠px (١٫٨٪ من عرض الكادر) بأرقام عربية تحت الإطار.
+            barPaint.textSize = width * 0.0285f
             // ٢٩ ديسمبر ٢٠٢٦ — رقم الصفحة **تحت آخر سطر** (كان بيتراكب معاه بعد ما المسافة
             // بقت ٩٨px والـ١٥ سطر وصلوا لآخر الكادر).
-            canvas.drawText(U.digits(page.toString()), width / 2f, height - 10f * d, barPaint)
+            canvas.drawText(U.digits(page.toString()), width / 2f, height - pad * 0.30f, barPaint)
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
 
         if (!logged) {
