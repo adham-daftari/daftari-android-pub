@@ -119,10 +119,12 @@ object B4 {
         // ٢٩ ديسمبر ٢٠٢٦ — **آخر صف كان بيروح تحت شريط التابات** (مقيس على `B4ZakatLive`:
         // «ديون لي عند الناس» مقطوع). الحشوة كانت بتحجز شريط النظام بس. بعد ما الشريط
         // بيتقاس، بنضيف ارتفاعه للحشوة السفلية عشان آخر صف يتسحب فوقه ويبان كامل.
-        sv.post {
-            try {
-                val bh = com.daftari.app.ui.design.TabInset.barHeight(c)
-                if (bh > 0) {
+        // ٢٩ ديسمبر ٢٠٢٦ — الحجز كان بيتحسب قبل ما الشريط يتقاس (height=0)، فآخر صف فضل
+        // مقطوع (مقيس: ٧٣px من ١١٥ ظاهر، وسطر القيمة ٠٪). بقى: محاولة فورية + متأخرة،
+        // وبديل 56dp لو الشريط لسه مالوش ارتفاع — الرقم من مقاس شريط التابات في التصميم.
+        fun reserveBottom() = try {
+                val bh = com.daftari.app.ui.design.TabInset.barHeight(c).let { if (it > 0) it else dp(c, 56) }
+                run {
                     val navPx = try {
                         val id = c.resources.getIdentifier("navigation_bar_height", "dimen", "android")
                         if (id > 0) c.resources.getDimensionPixelSize(id) else 0
@@ -132,8 +134,9 @@ object B4 {
                         col.setPadding(col.paddingLeft, col.paddingTop, col.paddingRight, want)
                     }
                 }
-            } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
-        }
+        } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+        sv.post { reserveBottom() }
+        sv.postDelayed({ reserveBottom() }, 400)
         return sv to col
     }
 

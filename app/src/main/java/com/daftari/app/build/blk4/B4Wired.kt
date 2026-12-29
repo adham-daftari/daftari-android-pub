@@ -110,10 +110,10 @@ class B4ZakatLive : Fragment() {
         build(card)
         val rows = (0 until card.childCount).count { card.getChildAt(it) is LinearLayout }
         val h = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 16) } }
-        // ٢٩ ديسمبر ٢٠٢٦ — **عنوان القسم على كحلي، فما ينفعش `ink` (غامق على غامق).**
-        // الدهبي المعتمد للنص على الكحلي هو `GOLD_ON_DARK` (#C9A328) — مش الذهبي الخام.
-        h.addView(B4.text(c, title, 15f, B4.goldOnDark(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
-        h.addView(B4.text(c, tag ?: ("بند " + com.daftari.app.U.digits(rows.toString())), 10.5f, B4.goldOnDark(c)))
+        // ٢٩ ديسمبر ٢٠٢٦ — **ألوان التصميم المقيسة:** العنوان #F8F1E0 (كريمي، ١٥٫٢:١ على الكحلي)
+        // والشارة #EDE3CB (١٣٫٤:١). الذهبي في التصميم للفواصل والإطار بس، مش للعناوين.
+        h.addView(B4.text(c, title, 15f, B4.cream(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+        h.addView(B4.text(c, tag ?: ("بند " + com.daftari.app.U.digits(rows.toString())), 10.5f, 0xFFEDE3CB.toInt()))
         col.addView(h, at)
     }
 
