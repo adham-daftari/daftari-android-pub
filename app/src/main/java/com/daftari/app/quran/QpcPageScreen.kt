@@ -89,12 +89,20 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
     /** سورة → (الاسم · مكية/مدنية · عدد الآيات) — من ملف الصفحة. */
     private val surahMeta = HashMap<Int, Triple<String, String, Int>>()
     private val lineSurah = HashMap<Int, Int>()
+    /** نوع كل سطر من البيانات (`surah_name`/`basmallah`/`ayah`) — الرسم بالنوع مش بالترتيب. */
+    private val lineType = ArrayList<String>()
     /** حبر الصفحة على الكريمي (الورقة §16: كحلي #0D172C). */
     private val inkColor = 0xFF0D172C.toInt()
     /** قلم نصوص الواجهة (شريط السورة والعدّاد) — خط التطبيق، مش خط المصحف. */
     private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
     }
+    /** خط أسماء السور — الرسم بنص `surah-NNN` (رباطة في الخط نفسه). */
+    private val headerPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    /** خط عربي عادي لسطر البسملة (أكواد QPC لكل صفحة مش متاحة — النص الصح أهم من تطابق الخط). */
+    private val basmalaPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    /** نص البسملة الكامل بالتشكيل — ثابت، ومطابقته شرط في حارس المحتوى. */
+    private val BASMALA = "\u0628\u0650\u0633\u0652\u0645\u0650 \u0671\u0644\u0644\u064e\u0651\u0647\u0650 \u0671\u0644\u0631\u064e\u0651\u062d\u0652\u0645\u064e\u0670\u0646\u0650 \u0671\u0644\u0631\u064e\u0651\u062d\u0650\u064a\u0645\u0650"
     private val words = ArrayList<QpcWord>()
     private var size = 0f
     /** سقف فراغ الكلمة كنسبة من مقاس الحرف — مقيس من المطبوع، مش مختار. */
@@ -107,6 +115,10 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
     init {
         try { paint.typeface = Typeface.createFromAsset(ctx.assets, "qpc/p" + page + ".ttf") }
         catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+        try { headerPaint.typeface = Typeface.createFromAsset(ctx.assets, "fonts/surah-name-header.ttf") }
+        catch (e: Throwable) { headerPaint.typeface = Typeface.DEFAULT; com.daftari.app.CrashGuard.log(e) }
+        try { basmalaPaint.typeface = Typeface.createFromAsset(ctx.assets, "riwayat/fonts/UthmanicHafs-v-3.0.ttf") }
+        catch (e: Throwable) { basmalaPaint.typeface = Typeface.DEFAULT; com.daftari.app.CrashGuard.log(e) }
         try {
             val o = JSONObject(ctx.assets.open("qpc/p" + page + ".json").bufferedReader().use { it.readText() })
             // ٢٧ ديسمبر ٢٠٢٦ — بيانات شريط السورة (الاسم · مكية/مدنية · عدد الآيات) من نفس
@@ -130,6 +142,7 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                     if (tok.c.isNotEmpty()) l.add(tok)
                 }
                 out.add(l)
+                lineType.add(arr.optJSONObject(k)?.optString("type", "") ?: "")
                 arr.optJSONObject(k)?.optInt("surah", 0)?.let { sid -> if (sid > 0) lineSurah[k] = sid }
             }
             lines = out
@@ -208,10 +221,39 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         size = if (byHeight in 1f..byWidth) byHeight else byWidth
         paint.textSize = size
         val lineH = lineHeight()
-        // توسيط رأسى للبلوك في المساحة المتاحة (لو قيد العرض هو الأصغر).
-        val blockH = n * lineH
+        // ٢٩ ديسمبر ٢٠٢٦ — **السطور تتوزّع على طول الصفحة زي المطبوع.** لو عدد سطور
+        // الصفحة أقل من ١٥ (سطور ناقصة في التخطيط)، مسافة السطر بتكبر عشان البلوك
+        // ياخد الارتفاع كله بدل ما يفضل فراغ ورق تحت.
+        val stepY = if (n > 1) maxOf(lineH, availH / n) else lineH
+        val blockH = n * stepY
         val topPad = pad + ((availH - blockH) / 2f).coerceAtLeast(0f)
         words.clear()
+        // ٢٩ ديسمبر ٢٠٢٦ — **الرسم بالنوع**: `surah_name` ⇒ اسم السورة بخط أسماء السور،
+        // `basmallah` ⇒ نص البسملة بالتشكيل، `ayah` ⇒ كلماتها. مفيش ربط بالترتيب.
+        for ((i, t) in lineType.withIndex()) {
+            if (t == "surah_name") {
+                val sid = lineSurah[i] ?: 0
+                if (sid <= 0) continue
+                val txt = String.format(java.util.Locale.US, "surah-%03d", sid)
+                var hs = stepY * 0.9f
+                headerPaint.textSize = hs
+                val w0 = headerPaint.measureText(txt)
+                if (w0 > inner && w0 > 0f) { hs *= inner / w0; headerPaint.textSize = hs }
+                headerPaint.textAlign = Paint.Align.CENTER
+                headerPaint.color = inkColor
+                val cy = topPad + i * stepY + stepY / 2f
+                canvas.drawText(txt, width / 2f, cy - (headerPaint.fontMetrics.ascent + headerPaint.fontMetrics.descent) / 2f, headerPaint)
+            } else if (t == "basmallah") {
+                var bs = stepY * 0.62f
+                basmalaPaint.textSize = bs
+                val w0 = basmalaPaint.measureText(BASMALA)
+                if (w0 > inner && w0 > 0f) { bs *= inner / w0; basmalaPaint.textSize = bs }
+                basmalaPaint.textAlign = Paint.Align.CENTER
+                basmalaPaint.color = 0xFFC9A227.toInt()
+                val cy = topPad + i * stepY + stepY / 2f
+                canvas.drawText(BASMALA, width / 2f, cy - (basmalaPaint.fontMetrics.ascent + basmalaPaint.fontMetrics.descent) / 2f, basmalaPaint)
+            }
+        }
         var maxGapEm = 0f; var centered = 0; var deficit = 0; var over = 0
         for ((i, ws) in lines.withIndex()) {
             if (ws.isEmpty()) continue
@@ -231,12 +273,12 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
             val lineW = gw + gap * (cnt - 1).coerceAtLeast(0)
             val startX = if (isCentered) (width - lineW) / 2f else (width - pad) - lineW
             if (isCentered) centered++
-            val baseline = topPad + i * lineH - paint.fontMetrics.ascent
+            val baseline = topPad + i * stepY - paint.fontMetrics.ascent
             // ٢٧ ديسمبر ٢٠٢٦ — **البسملة ذهبية** (أصل ٣٠). غير كده حبر الصفحة.
             val isBasmala = ws.all { it.t == "basmala" }
             paint.color = if (isBasmala) 0xFFC9A227.toInt() else inkColor
-            val y0 = topPad + i * lineH
-            val y1 = y0 + lineH
+            val y0 = topPad + i * stepY
+            val y1 = y0 + stepY
             var right = startX + lineW
             for ((j, word) in ws.withIndex()) {
                 val ww = paint.measureText(word.c)
@@ -260,28 +302,18 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
             lastFrameH = height
             draws++
             android.util.Log.e("QPC_FRAME", "page=" + page + " w=" + width + " h=" + height + " pad=" + pad +
-                " lines=" + n + " line_h=" + Math.round(lineH) + " last_y1=" + Math.round(topPad + n * lineH) +
-                " fits=" + ((topPad + n * lineH) <= (height - pad)) + " draw=" + draws)
+                " lines=" + n + " line_h=" + Math.round(lineH) + " last_y1=" + Math.round(topPad + n * stepY) +
+                " fits=" + ((topPad + n * stepY) <= (height - pad)) + " draw=" + draws)
         }
         // ٢٧ ديسمبر ٢٠٢٦ — **شريط السورة بسطرين** فوق أول سطر: الاسم + «مكية · ٣٠ آية».
         try {
             val d = resources.displayMetrics.density
-            val firstHeader = lines.indexOfFirst { ws -> ws.any { it.t == "surah_name" } }
+            val firstHeader = lineType.indexOfFirst { t -> t == "surah_name" }
             if (firstHeader >= 0) {
                 val sid = lineSurah[firstHeader] ?: 0
                 val meta = surahMeta[sid]
-                if (meta != null) {
-                    barPaint.textAlign = Paint.Align.CENTER
-                    barPaint.color = 0xFF0D172C.toInt()
-                    barPaint.textSize = size * 0.55f
-                    val cy = topPad + firstHeader * lineH + lineH / 2f
-                    val name = "سُورَةُ " + meta.first
-                    canvas.drawText(name, width / 2f, cy + barPaint.textSize * 0.15f, barPaint)
-                    barPaint.textSize = size * 0.32f
-                    val place = if (meta.second == "makkah") "مكية" else "مدنية"
-                    canvas.drawText(place + " · " + meta.third + " آية", width / 2f,
-                        cy + barPaint.textSize * 1.5f, barPaint)
-                }
+                // ٢٩ ديسمبر ٢٠٢٦ — شريط السورة النصي اتشال: اسم السورة بقى بيترسم من
+                // سطر `surah_name` نفسه بخط أسماء السور، فالنص فوقه كان هيتراكب معاه.
             }
             // شريط الصفحة: العدد + شريط التقدم
             val bandTop = height - bottomBand

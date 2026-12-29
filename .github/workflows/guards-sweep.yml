@@ -255,6 +255,15 @@ jobs:
           cat quran-no-stretch-guard.txt || true
           echo "QURAN_NO_STRETCH_GATE=OK"
 
+      - name: Quran content guard (basmala · surah name · word count · no repeat)
+        run: |
+          set -e
+          python3 tools/verify/quran_content_guard.py --selftest
+          DAFTARI_DATA=app/src/main/assets python3 tools/verify/quran_content_guard.py
+          cat quran-content-guard.txt || true
+          grep -q '^verdict=PASS' quran-content-guard.txt
+          echo "QURAN_CONTENT_GATE=OK"
+
       - name: Tashkeel guard (red selftest + scan)
         run: |
           set -e
