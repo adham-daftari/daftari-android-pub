@@ -478,8 +478,11 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         // ٢٩ ديسمبر ٢٠٢٦ — **الهامش الرأسي منفصل عن الأفقي**: ٥٫٥٪ من الارتفاع (نسبة الطبعة)
         // بدل ٨٫٧٣٪ بتاع العرض. الهامش الرأسي الكبير كان بياكل من مسافة السطر.
         val vPad = height * 0.055f
-        val textTop = vPad + headerH
-        val textBottom = height - vPad - bottomBand
+        // ٢٩ ديسمبر ٢٠٢٦ — **الهيدر ورقم الصفحة جوّه الهوامش مش جوّه منطقة النص**
+        // (زي الطبعة بالظبط: عنوانها فوق الإطار ورقمها تحت الإطار). قبل كده كانوا
+        // بياكلوا ١٢٣px من ارتفاع النص، فمسافة السطر كانت بتتحصر في ٩٥px بدل ١٠٣.
+        val textTop = vPad
+        val textBottom = height - vPad
         val availH = (textBottom - textTop).toFloat()
         // ٢٩ ديسمبر ٢٠٢٦ — **مقاس واحد لكل الـ٦٠٤ صفحة** (قرار Main ٤:١١م):
         // مسافة السطر = ٥٫٩٧٪ من ارتفاع الكادر (٩٨px)، ومحصورة كمان في المتاح
@@ -688,9 +691,11 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                     // «مش يبقوا كلام سايب كده — تحطهم في برواز، تبروزهم»). نفس لغة شريط
                     // اسم السورة: تعبئة كريمي + ٣ درجات (#8A6A1C → #C9A328 → #F3E2AE).
                     // الجزء يمين · اسم السورة نص · الحزب شمال، والفراغ حواليهم اتقفل.
-                    val hh = height * 0.034f
-                    val hBox = android.graphics.RectF(pad.toFloat(), pad.toFloat(),
-                        width - pad.toFloat(), pad + hh)
+                    val hh = height * 0.032f
+                    // البرواز في الهامش العلوي (فوق أول سطر، مش واخد من مساحته)
+                    val hTop = (vPad - hh) / 2f
+                    val hBox = android.graphics.RectF(pad.toFloat(), hTop,
+                        width - pad.toFloat(), hTop + hh)
                     val hrr = hh * 0.42f
                     val hFill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFF7E2.toInt() }
                     canvas.drawRoundRect(hBox, hrr, hrr, hFill)
@@ -741,6 +746,7 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
             // ٢٩ ديسمبر ٢٠٢٦ — **الرقم متوسّط بين آخر سطر وآخر البرواز** (قرار Main ٧:١٥م:
             // «فوقه ٣٢ وتحت ١١١ — عايز الفراغين متساويين»). الفراغ فوق = الفراغ تحت.
             val blockEnd = topPad + n * stepY
+            // ٢٩ ديسمبر ٢٠٢٦ — الرقم في الهامش السفلي، متوسّط بين آخر سطر وآخر الكادر.
             val numCy = (blockEnd + (height - pad)) / 2f
             canvas.drawText(U.digits(page.toString(), true), width / 2f,
                 numCy - (barPaint.fontMetrics.ascent + barPaint.fontMetrics.descent) / 2f, barPaint)
