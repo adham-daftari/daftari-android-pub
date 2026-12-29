@@ -399,14 +399,17 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         // ٢٩ ديسمبر ٢٠٢٦ — شريط الهيدر فوق النص له ارتفاعه، والنص بيبدأ تحته.
         val headerH = 22f * resources.displayMetrics.density
         val availH = (height - 2 * pad - bottomBand - headerH).toFloat()
+        // ٢٩ ديسمبر ٢٠٢٦ — **ارتفاع السطر نسبة من عرض الصفحة، مقيسة من الطبعة**:
+        // ٨٩px على عرض ١٠٨٠ = **٨٫٢٤٪**. قبل كده كنت بمدّد السطور على ارتفاع الصفحة
+        // فالسطر بقى ١٢١px (+٣٦٪) والصفحة بانت مفرودة مش متراصة.
+        // لو ١٥ سطر مش هيتسعوا في الارتفاع المتاح، بنصغّر (سطر حماية) — مش بنكبّر.
+        val stepTarget = width * 0.0824f
+        val stepY = if (n > 1) minOf(stepTarget, availH / n) else stepTarget
         val byHeight = if (availH > 0f) availH / (n * lineHeightPerEm()) else byWidth
-        size = if (byHeight in 1f..byWidth) byHeight else byWidth
+        val byLine = stepY / lineHeightPerEm()
+        size = minOf(byWidth, byHeight.coerceAtLeast(1f), byLine)
         paint.textSize = size
         val lineH = lineHeight()
-        // ٢٩ ديسمبر ٢٠٢٦ — **السطور تتوزّع على طول الصفحة زي المطبوع.** لو عدد سطور
-        // الصفحة أقل من ١٥ (سطور ناقصة في التخطيط)، مسافة السطر بتكبر عشان البلوك
-        // ياخد الارتفاع كله بدل ما يفضل فراغ ورق تحت.
-        val stepY = if (n > 1) maxOf(lineH, availH / n) else lineH
         val blockH = n * stepY
         val topPad = pad + headerH + ((availH - blockH) / 2f).coerceAtLeast(0f)
         words.clear()
