@@ -103,6 +103,10 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
     private val basmalaPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     /** نص البسملة الكامل بالتشكيل — ثابت، ومطابقته شرط في حارس المحتوى. */
     private val BASMALA = "\u0628\u0650\u0633\u0652\u0645\u0650 \u0671\u0644\u0644\u064e\u0651\u0647\u0650 \u0671\u0644\u0631\u064e\u0651\u062d\u0652\u0645\u064e\u0670\u0646\u0650 \u0671\u0644\u0631\u064e\u0651\u062d\u0650\u064a\u0645\u0650"
+    /** بيانات الصفحة: الجزء · الحزب · السورة · مكية/مدنية · عدد الآيات — من `quran/surah-meta.json`
+     *  (مصدرها Tanzil Quran Metadata v1.0، CC BY 3.0، ومكتوب في الملف نفسه). */
+    private var pageMeta: Triple<Int, Int, Int>? = null   // (surah, juz, hizb)
+    private var surahInfo: Triple<String, String, Int>? = null  // (name, type, ayahs)
     private val words = ArrayList<QpcWord>()
     private var size = 0f
     /** سقف فراغ الكلمة كنسبة من مقاس الحرف — مقيس من المطبوع، مش مختار. */
@@ -115,6 +119,14 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
     init {
         try { paint.typeface = Typeface.createFromAsset(ctx.assets, "qpc/p" + page + ".ttf") }
         catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+        try {
+            val m = JSONObject(ctx.assets.open("quran/surah-meta.json").bufferedReader().use { it.readText() })
+            val pg = m.optJSONObject("pages")?.optJSONObject(page.toString())
+            if (pg != null) pageMeta = Triple(pg.optInt("surah"), pg.optInt("juz"), pg.optInt("hizb"))
+            val sid = pageMeta?.first ?: 0
+            val sm = m.optJSONObject("surahs")?.optJSONObject(sid.toString())
+            if (sm != null) surahInfo = Triple(sm.optString("name"), sm.optString("type"), sm.optInt("ayahs"))
+        } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
         try { headerPaint.typeface = Typeface.createFromAsset(ctx.assets, "fonts/surah-name-header.ttf") }
         catch (e: Throwable) { headerPaint.typeface = Typeface.DEFAULT; com.daftari.app.CrashGuard.log(e) }
         try { basmalaPaint.typeface = Typeface.createFromAsset(ctx.assets, "riwayat/fonts/UthmanicHafs-v-3.0.ttf") }
@@ -228,7 +240,9 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         val byWidth = fitSize(inner)
         // ٢٧ ديسمبر ٢٠٢٦ — شريط سفلي للصفحة: «٥٦٢ من ٦٠٤» + شريط تقدم (أصل ٣٠).
         val bottomBand = 46f * resources.displayMetrics.density
-        val availH = (height - 2 * pad - bottomBand).toFloat()
+        // ٢٩ ديسمبر ٢٠٢٦ — شريط الهيدر فوق النص له ارتفاعه، والنص بيبدأ تحته.
+        val headerH = 22f * resources.displayMetrics.density
+        val availH = (height - 2 * pad - bottomBand - headerH).toFloat()
         val byHeight = if (availH > 0f) availH / (n * lineHeightPerEm()) else byWidth
         size = if (byHeight in 1f..byWidth) byHeight else byWidth
         paint.textSize = size
@@ -238,7 +252,7 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         // ياخد الارتفاع كله بدل ما يفضل فراغ ورق تحت.
         val stepY = if (n > 1) maxOf(lineH, availH / n) else lineH
         val blockH = n * stepY
-        val topPad = pad + ((availH - blockH) / 2f).coerceAtLeast(0f)
+        val topPad = pad + headerH + ((availH - blockH) / 2f).coerceAtLeast(0f)
         words.clear()
         // ٢٩ ديسمبر ٢٠٢٦ — **الرسم بالنوع**: `surah_name` ⇒ اسم السورة بخط أسماء السور،
         // `basmallah` ⇒ نص البسملة بالتشكيل، `ayah` ⇒ كلماتها. مفيش ربط بالترتيب.
@@ -257,6 +271,13 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                         if (dr != null) {
                             val bh = (stepY * 0.62f).coerceAtMost(lineH * 1.9f)
                             val top = topPad + i * stepY + (stepY - bh) / 2f
+                            // ٢٩ ديسمبر ٢٠٢٦ — **الشريط متبروز بدرجتين دهبي** (قرار Main):
+                            // ظل دهبي غامق تحت بمسافة صغيرة، وبعده الذهبي الفاتح فوقه.
+                            val dz = 1.2f * resources.displayMetrics.density
+                            dr.setTint(0xFF8A6A1C.toInt())
+                            dr.setBounds(pad, Math.round(top + dz), width - pad, Math.round(top + bh + dz))
+                            dr.draw(canvas)
+                            dr.setTint(0xFFE3C05A.toInt())
                             dr.setBounds(pad, Math.round(top), width - pad, Math.round(top + bh))
                             dr.draw(canvas)
                         }
@@ -352,6 +373,24 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                 // ٢٩ ديسمبر ٢٠٢٦ — شريط السورة النصي اتشال: اسم السورة بقى بيترسم من
                 // سطر `surah_name` نفسه بخط أسماء السور، فالنص فوقه كان هيتراكب معاه.
             }
+            // ٢٩ ديسمبر ٢٠٢٦ — **هيدر الصفحة** (قرار Main): «اسم السورة · مكية/مدنية ·
+            // عدد الآيات · الجزء · الحزب» على سطر واحد فوق النص. الأرقام محسوبة من
+            // `quran/surah-meta.json` مش مكتوبة في الكود.
+            try {
+                val pm = pageMeta; val si = surahInfo
+                if (pm != null && si != null) {
+                    val parts = ArrayList<String>()
+                    parts.add("سورة " + si.first)
+                    parts.add(if (si.second == "Meccan") "مكية" else "مدنية")
+                    parts.add(U.digits(si.third.toString()) + " آية")
+                    parts.add("الجزء " + U.digits(pm.second.toString()))
+                    parts.add("الحزب " + U.digits(pm.third.toString()))
+                    barPaint.textAlign = Paint.Align.CENTER
+                    barPaint.color = 0xFF7A5B14.toInt()
+                    barPaint.textSize = 11f * d
+                    canvas.drawText(parts.joinToString(" · "), width / 2f, pad + 14f * d, barPaint)
+                }
+            } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
             // ٢٩ ديسمبر ٢٠٢٦ — **رقم الصفحة لوحده في النص تحت** زي الطبعة، وبلا شريط تقدم
             // (قرار Main: «خليها الرقم لوحده في النص زي الطبعة، وشيل شريط التقدم»).
             barPaint.textAlign = Paint.Align.CENTER
