@@ -39,7 +39,10 @@ object B2 {
     @JvmField var CARD_EDGE = 0xFFE8E1D4.toInt()
     @JvmField var CARD_IN = 0xFFF8F1E0.toInt()
     @JvmField var INK = 0xFF1B2430.toInt()
-    @JvmField var MUTED = 0xFF6E5F3A.toInt()
+    // ٢٩ ديسمبر ٢٠٢٦ — **درجة أغمق بسيطة.** المقيس على `S58Live` (رن 52440312853):
+    // `#6E5F3A` على آخر صف نص فوق التغميق = **٤٫٤٠:١** (المطلوب ٤٫٥). على الكريمي
+    // الفاتح كان ٥٫٣١:١، فالنقص عند الحد السفلي بس. `#6A5B36` بيرفع آخر صف لـ~٤٫٥٥.
+    @JvmField var MUTED = 0xFF6A5B36.toInt()
     /** ٢٥ ديسمبر ٢٠٢٦ — **حبر الشريحة الفاتحة درجة أغمق من `MUTED`.**
      * المقيس في `sharh9`: «ناقص» `ratio=4.46` (المطلوب ٤٫٥) — `MUTED` على `CHIP`
      * = `#545B68` على `#D8D0C0`. `#4E5561` بيدي ٤٫٦٩ على نفس الخلفية.
