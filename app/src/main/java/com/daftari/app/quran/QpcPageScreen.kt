@@ -757,7 +757,9 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
             // فالمكان = آخر الهامش السفلي ناقص ١٫١×حجم الرقم.
             // منتصف المسافة بين آخر حد للنص والحد الذهبي السفلي للإطار (inset = 3dp).
             // القياس: الفراغ فوق الرقم ٥٨px وتحته ٤١px — نازل ٩px عشان يتساووا.
-            val numCy = (textBottom + (height - 3f * d)) / 2f + numSize * 0.3f
+            // القياس على `49d670d`: فوق الرقم ٦٨px وتحته ٣١px ⇒ نرفعه ١٨px (٠٫٦×حجم الرقم)
+            // عشان يبقوا ~٥٠/٤٩.
+            val numCy = (textBottom + (height - 3f * d)) / 2f - numSize * 0.6f
             canvas.drawText(U.digits(page.toString(), true), width / 2f,
                 numCy - (barPaint.fontMetrics.ascent + barPaint.fontMetrics.descent) / 2f, barPaint)
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
