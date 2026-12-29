@@ -109,12 +109,7 @@ object B2 {
             setTextColor(color)
             typeface = cairo(ctx, bold)
             if (center) gravity = Gravity.CENTER else gravity = Gravity.RIGHT
-            // ٢٩ ديسمبر ٢٠٢٦ — **`includeFontPadding = false` كان بيقص السطر التاني في كل كارت.**
-            // المقيس على لقطة `S58Live` (1080×2340): الكارت ١٠٦px والسطرين محتاجين ~١٤٢px،
-            // فالنص بينزل تحت حد الكارت ومتقصوص. السبب إن إلغاء حشو الخط بيشيل مساحة
-            // النزول (descender) من الارتفاع المحسوب، والحروف العربية بتنزل تحته فبترسم برّه.
-            // رجّعناه للافتراضي (true) فالكارت بيقيس نفسه على النص الحقيقي.
-            includeFontPadding = true
+            includeFontPadding = false
             setLineSpacing(0f, 1.25f)
         }
 
