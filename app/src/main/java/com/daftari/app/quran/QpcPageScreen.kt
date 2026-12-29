@@ -602,7 +602,7 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                     discPaint.color = 0xFFC9A328.toInt()
                     canvas.drawCircle(cx, cy, dd / 2f, discPaint)
                     discPaint.style = Paint.Style.STROKE
-                    discPaint.strokeWidth = 1.6f * d
+                    discPaint.strokeWidth = 1.6f * resources.displayMetrics.density
                     discPaint.color = 0xFF8A6A1C.toInt()
                     canvas.drawCircle(cx, cy, dd / 2f, discPaint)
                     discPaint.style = Paint.Style.FILL
