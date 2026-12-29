@@ -752,7 +752,10 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
             // ٢٩ ديسمبر ٢٠٢٦ — **الرقم في الهامش السفلي بمكان ثابت** (مش متوسّط في الفراغ):
             // على ص٢ (٨ سطور) التوسيط كان بيرمي الرقم في نص الصفحة الفاضية. المكان الثابت
             // جوّه الإطار، تحت آخر سطر، ونفسه على كل الصفحات — زي الطبعة.
-            val numCy = height - pad - numSize * 0.9f
+            // القياس على اللقطة: كان نازل لـ٢٠٧١–٢١٠٥ (تحت الإطار الذهبي اللي بينتهي
+            // عند ٢٠٥٨). الهدف منتصف المسافة بين آخر سطر (١٩٥١) والإطار (٢٠٥٨) ≈ ١٩٧٦،
+            // فالمكان = آخر الهامش السفلي ناقص ١٫١×حجم الرقم.
+            val numCy = height - vPad - numSize * 1.1f
             canvas.drawText(U.digits(page.toString(), true), width / 2f,
                 numCy - (barPaint.fontMetrics.ascent + barPaint.fontMetrics.descent) / 2f, barPaint)
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
