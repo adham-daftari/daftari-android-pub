@@ -128,9 +128,18 @@ class B4ZakatLive : Fragment() {
         // عروض التجارة مش ليها صف في التصميم، بس قيمتها لو متسجّلة بتفضل محسوبة في الوعاء
         // (مش بنرمي رقم المستخدم). مذكورة في سطر المعادلة تحت.
         val pool = cash + gold + stock + shares + lent - debt
-        val gram = W.num(W.get(c, "z_silver", "0"))
-        val nisab = 595.0 * gram
-        val reached = gram > 0 && pool >= nisab
+        // ٢٩ ديسمبر ٢٠٢٦ — **النصاب بالأساسين، مش أساس واحد مخفي.** الشاشة بتعرض نصاب
+        // الفضة (٥٩٥ جم) ونصاب الذهب (٨٥ جم) كل واحد بجنيه، والأساس المختار هو اللي
+        // الوعاء والزكاة بيتحسبوا عليه. الافتراضي الفضة — الأشمل للمال السائل في الفتاوى
+        // المعاصرة — **ومكتوب «الأساس المختار» مش «الصح»**. الرقمين محتاجين مصدر (بند محتوى).
+        val silverGram = W.num(W.get(c, "z_silver", "0"))
+        val goldGram = W.num(W.get(c, "z_gold_price", "0"))
+        val base = W.get(c, "z_nisab_base", "silver")
+        val nisabSilver = 595.0 * silverGram
+        val nisabGold = 85.0 * goldGram
+        val nisab = if (base == "gold") nisabGold else nisabSilver
+        val nisabKnown = if (base == "gold") goldGram > 0 else silverGram > 0
+        val reached = nisabKnown && pool >= nisab
         val hawlSet = W.get(c, "z_hawl", "")
         val hawl = hawlSet == "1"
         val zakat = if (reached && hawl) pool * 0.025 else 0.0
@@ -138,7 +147,7 @@ class B4ZakatLive : Fragment() {
         val fitrN = (W.get(c, "z_fitr_n", "1").toIntOrNull() ?: 1).coerceAtLeast(1)
 
         // ---- ملخص الحول (٣ بنود)
-        section(c, "ملخص الحول", "بند 3")
+        section(c, "ملخص الحول", "بند 4")
         val s1 = B4.card(c, col)
         rowC(c, s1, "⏱", "حال عليه الحول",
             if (hawlSet.isBlank()) "حدّد" else if (hawl) "نعم — عدّى عليه حول قمري" else "لأ — لسه ما كملش") {
@@ -148,23 +157,31 @@ class B4ZakatLive : Fragment() {
         rowC(c, s1, "▤", "المال الخاضع للزكاة", W.money(c, pool) + " ج.م")
         B4.hr(c, s1, 4, 4)
         rowC(c, s1, "✓", "النصاب",
-            if (gram <= 0) "حدّد سعر جرام الفضة" else W.money(c, nisab) + " ج.م · ٥٩٥ جرام فضة") {
-            W.ask(requireContext(), "سعر جرام الفضة", listOf("السعر" to gram.toString()), setOf(0)) { x ->
-                W.put(requireContext(), "z_silver", x[0]); reload()
+            "فضة ٥٩٥ جم = " + (if (silverGram > 0) W.money(c, nisabSilver) + " ج.م" else "حدّد السعر") +
+            " · ذهب ٨٥ جم = " + (if (goldGram > 0) W.money(c, nisabGold) + " ج.م" else "حدّد السعر")) {
+            W.ask(requireContext(), "أسعار جرام الذهب والفضة",
+                listOf("جرام الذهب" to goldGram.toString(), "جرام الفضة" to silverGram.toString()), setOf(0, 1)) { x ->
+                W.put(requireContext(), "z_gold_price", x[0]); W.put(requireContext(), "z_silver", x[1]); reload()
             }
+        }
+        B4.hr(c, s1, 4, 4)
+        rowC(c, s1, "⇄", "الأساس المختار",
+            (if (base == "gold") "الذهب (٨٥ جم)" else "الفضة (٥٩٥ جم)") + " · الوعاء والزكاة عليهما · اضغط للتغيير") {
+            W.put(requireContext(), "z_nisab_base", if (base == "gold") "silver" else "gold"); reload()
         }
 
         // ---- الحساب (٥ بنود)
-        section(c, "الحساب", "بند 5")
+        section(c, "الحساب", "بند 6")
         val s2 = B4.card(c, col)
         val money = { k: String, v: Double -> rowC(c, s2, "○", k, W.money(c, v) + " ج.م") {
             W.ask(requireContext(), k, listOf("المبلغ" to v.toString()), setOf(0)) { x ->
-                val key = when (k) { "النقود والحسابات" -> "z_cash"; "الذهب" -> "z_gold"; "الأسهم والصناديق" -> "z_shares"; "ديون لي عند الناس" -> "z_lent"; else -> "z_debt" }
+                val key = when (k) { "النقود والحسابات" -> "z_cash"; "الذهب" -> "z_gold"; "عروض تجارة" -> "z_stock"; "الأسهم والصناديق" -> "z_shares"; "ديون لي عند الناس" -> "z_lent"; else -> "z_debt" }
                 W.put(requireContext(), key, x[0]); reload()
             }
         } }
         money("النقود والحسابات", cash)
         B4.hr(c, s2, 4, 4); money("الذهب", gold)
+        B4.hr(c, s2, 4, 4); money("عروض تجارة", stock)
         B4.hr(c, s2, 4, 4); money("الأسهم والصناديق", shares)
         B4.hr(c, s2, 4, 4); money("ديون لي عند الناس", lent)
         B4.hr(c, s2, 4, 4)
@@ -178,6 +195,7 @@ class B4ZakatLive : Fragment() {
         section(c, "المقدار الواجب", "2.5%")
         val s3 = B4.card(c, col)
         rowC(c, s3, "☆", "الزكاة المستحقة", when {
+            !nisabKnown -> "— · حدّد سعر جرام " + (if (base == "gold") "الذهب" else "الفضة")
             !reached -> "— · المال لسه ما بلغش النصاب"
             !hawl -> "لسه ما وجبتش — الحول ما كملش"
             else -> W.money(c, zakat) + " ج.م · 2.5% من " + W.money(c, pool)
@@ -191,7 +209,7 @@ class B4ZakatLive : Fragment() {
                 W.put(requireContext(), "z_fitr", x[0]); W.put(requireContext(), "z_fitr_n", x[1]); reload()
             }
         }
-        B4.footer(c, col, "المال الخاضع = النقود + الذهب" + (if (stock > 0) " + عروض تجارة" else "") + " + الأسهم + ديون لي − ديون عليّ = " + W.money(c, pool) + " ج.م · الزكاة 2.5% منه بعد الحول")
+        B4.footer(c, col, "المال الخاضع = النقود + الذهب + عروض تجارة + الأسهم + ديون لي − ديون عليّ = " + W.money(c, pool) + " ج.م · الزكاة 2.5% منه بعد الحول · النصاب على أساس " + (if (base == "gold") "الذهب (٨٥ جم)" else "الفضة (٥٩٥ جم)"))
     }
 
     override fun onCreateView(i: LayoutInflater, p: ViewGroup?, s: android.os.Bundle?): View {
