@@ -2,6 +2,10 @@ name: App tour video
 # ٢٩ ديسمبر ٢٠٢٦ — فيديو حقيقي من جوه التطبيق (طلب المستخدم): تسجيل شاشة الإيمولاتور
 # بـ`screenrecord` ولف/سكرول حقيقي، مش تركيب لقطات. 720p · ٤٥–٩٠ث · أقل من ٢٥ ميجا.
 on:
+  # workflow_dispatch مش متاح قبل ما الملف يوصل الفرع الافتراضي، فبنشغّله بتغيير الملف.
+  push:
+    paths:
+      - '.github/workflows/app-tour-video.yml'
   workflow_dispatch:
     inputs:
       run_id:
