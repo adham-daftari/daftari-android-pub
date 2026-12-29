@@ -420,7 +420,10 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         // الكبير يبان من غير تراكب — زي الطبعة اللي بتوزّع سطورها على الصفحة.
         val stepTarget = width * 0.0824f
         val byHeight = if (availH > 0f) availH / (n * lineHeightPerEm()) else byWidth
-        var finalSize = minOf(byWidth, byHeight.coerceAtLeast(1f))
+        // ٢٩ ديسمبر ٢٠٢٦ — **سقف مقاس** من عرض الصفحة: ٩٫٥٪. من غيره الصفحة اللي
+        // فيها ٨ سطور بتكبر خطها لضعف الطبيعي (أعرض سطر عندها أقصر بالمقاسات).
+        val sizeCap = width * 0.095f
+        var finalSize = minOf(byWidth, byHeight.coerceAtLeast(1f), sizeCap)
         paint.textSize = finalSize
         var stepY = maxOf(stepTarget, finalSize * lineHeightPerEm())
         if (n > 1 && n * stepY > availH) {
@@ -461,25 +464,9 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                     canvas.drawRoundRect(android.graphics.RectF(box.left + in2, box.top + in2,
                         box.right - in2, box.bottom - in2), rr, rr, gp)
                 } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
-                // الزخرفة في الطرفين بس
-                try {
-                    val rid = resources.getIdentifier(
-                        String.format(java.util.Locale.US, "surah_banner_%03d", sid), "drawable", context.packageName)
-                    if (rid != 0) {
-                        val dr = context.getDrawable(rid)
-                        if (dr != null) {
-                            val ow = bh * 1.35f; val oh = ow / aspect
-                            val oy = (top + (bh - oh) / 2f).toInt()
-                            dr.setTint(0xFFC9A227.toInt())
-                            dr.setBounds((box.left + bh * 0.15f).toInt(), oy,
-                                         (box.left + bh * 0.15f + ow).toInt(), (oy + oh).toInt())
-                            dr.draw(canvas)
-                            dr.setBounds((box.right - bh * 0.15f - ow).toInt(), oy,
-                                         (box.right - bh * 0.15f).toInt(), (oy + oh).toInt())
-                            dr.draw(canvas)
-                        }
-                    }
-                } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+                // ٢٩ ديسمبر ٢٠٢٦ — **الزخرفة في الطرفين اتشالت**: خط `surah-name-header`
+                // بيرسم الاسم **مزخرفًا** بنفسه (الرباطة `surah-002` طلعت لوحة مزخرفة)،
+                // فرسم الزخرفة تحته كان بيعمل ٣ زخارف متراكبة.
                 // الاسم في نص الشريط
                 val txt = String.format(java.util.Locale.US, "surah-%03d", sid)
                 var hs = bh * 0.52f
