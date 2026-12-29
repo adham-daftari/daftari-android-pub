@@ -413,25 +413,20 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         // ٢٩ ديسمبر ٢٠٢٦ — شريط الهيدر فوق النص له ارتفاعه، والنص بيبدأ تحته.
         val headerH = 22f * resources.displayMetrics.density
         val availH = (height - 2 * pad - bottomBand - headerH).toFloat()
-        // ٢٩ ديسمبر ٢٠٢٦ — **مقاس الصفحة على مرحلتين** (اتصلح بعد ما صفحة ٢ انفجرت):
-        // ١) المقاس من عرض الصفحة: أعرض سطر يملا العرض.
-        // ٢) مسافة السطر = الأكبر بين «مسافة الطبعة» (٨٫٢٤٪ من العرض = ٨٩px على ١٠٨٠)
-        //    و«ارتفاع السطر اللي المقاس ده محتاجه» — عشان السطور ما تتراكبش.
-        // ٣) لو مجموع المسافات خرج عن الارتفاع المتاح، نصغّر الكل بنسبة واحدة.
-        // صفحة ٣ (١٥ سطر) بتاخد ٨٩px · صفحة ٢ (٨ سطور) بتاخد مسافة أكبر عشان الخط
-        // الكبير يبان من غير تراكب — زي الطبعة اللي بتوزّع سطورها على الصفحة.
+        // ٢٩ ديسمبر ٢٠٢٦ — **قرار Main (ب): السطر يملا العرض والـ١٥ سطر يملوا الكادر.**
+        // مسافة السطر = الارتفاع المتاح ÷ عدد السطور (١٧٥٨ ÷ ١٥ = ١١٧px)، والمقاس من
+        // عرض الصفحة (أعرض سطر يملا العرض). والفرق بين نسبة كادرنا (٠٫٥٩٦) ونسبة صفحة
+        // الطبعة (٠٫٥٠) هو اللي بيدّي مسافة ١٠٫٨٪ بدل ٨٫٢٤٪ — نفس القاعدة على نسبة مختلفة.
         val stepTarget = width * 0.0824f
         val byHeight = if (availH > 0f) availH / (n * lineHeightPerEm()) else byWidth
-        // ٢٩ ديسمبر ٢٠٢٦ — **سقف مقاس** من عرض الصفحة: ٩٫٥٪. من غيره الصفحة اللي
-        // فيها ٨ سطور بتكبر خطها لضعف الطبيعي (أعرض سطر عندها أقصر بالمقاسات).
         val sizeCap = width * 0.105f
         var finalSize = minOf(byWidth, byHeight.coerceAtLeast(1f), sizeCap)
         paint.textSize = finalSize
-        var stepY = maxOf(stepTarget, finalSize * lineHeightPerEm())
-        if (n > 1 && n * stepY > availH) {
-            val k = availH / (n * stepY)
-            finalSize *= k
-            stepY *= k
+        var stepY = if (n > 1) availH / n else stepTarget
+        // **الحبر لازم يفضل أقصر من مسافة سطره** — لو قرب منها بيرجع التراكب.
+        val inkNeeded = finalSize * lineHeightPerEm()
+        if (inkNeeded > stepY && inkNeeded > 0f) {
+            finalSize *= stepY / inkNeeded
             paint.textSize = finalSize
         }
         size = finalSize
