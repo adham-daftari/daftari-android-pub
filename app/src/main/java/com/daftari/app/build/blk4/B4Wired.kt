@@ -93,70 +93,109 @@ object W {
     fun say(c: Context, title: String, msg: String) { AlertDialog.Builder(c).setTitle(title).setMessage(msg).setPositiveButton("تمام", null).show() }
 }
 
-/** ٨٤ — حاسبة الزكاة (حساب فعلي) */
+/** ٨٤ — حاسبة الزكاة (حساب فعلي) — ٢٩ ديسمبر ٢٠٢٦: ٣ أقسام + ١٠ دواير كحلي زي التصميم المعتمد */
 class B4ZakatLive : Fragment() {
     private lateinit var col: LinearLayout
-    private val fields = listOf("cash" to "نقد وأرصدة", "gold" to "ذهب للادخار", "silver" to "فضة",
-        "stock" to "عروض تجارة", "shares" to "أسهم وصناديق", "lent" to "ديون لك", "debt" to "ديون عليك")
+    // قيم التصميم بالقياس البكسلي: دواير الصفوف #1F3B6F مقاس 76×74px (=38dp).
+    private val NAVY_CIRCLE = 0xFF1F3B6F.toInt()
+
+    private fun section(c: Context, title: String, badge: String) {
+        val h = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 16) } }
+        h.addView(B4.text(c, title, 15f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+        h.addView(B4.text(c, badge, 10.5f, B4.muted(c)))
+        col.addView(h)
+    }
+
+    private fun rowC(c: Context, card: LinearLayout, glyph: String, title: String, sub: String, tap: (() -> Unit)? = null) {
+        val r = B4.hrow(c).apply { setPadding(0, B4.dp(c, 7), 0, B4.dp(c, 7)) }
+        r.addView(B4.circle(c, glyph, 38, NAVY_CIRCLE, B4.cream(c)))
+        val tc = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; layoutDirection = android.view.View.LAYOUT_DIRECTION_RTL }
+        tc.addView(B4.text(c, title, 14f, B4.ink(c), bold = true))
+        tc.addView(B4.text(c, sub, 11.5f, B4.muted(c)).apply { setPadding(0, B4.dp(c, 2), 0, 0) })
+        r.addView(tc, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = B4.dp(c, 10) })
+        if (tap != null) { r.isClickable = true; r.setOnClickListener { tap() } }
+        card.addView(r)
+    }
+
     private fun reload() {
         val c = requireContext(); col.removeAllViews()
-        val card = B4.card(c, col); B4.cardHead(c, card, "أموالك", "اضغط أى بند لتعديل قيمته", "◉")
-        var pool = 0.0
-        fields.forEach { (key, label) ->
-            val v = W.num(W.get(c, "z_$key", "0"))
-            pool += if (key == "debt") -v else v
-            B4.hr(c, card, 4, 4)
-            B4.row(c, card, label, "", B4.text(c, W.money(c, v) + " ج.م", 13f, B4.ink(c), bold = true)).also {
-                card.getChildAt(card.childCount - 1).setOnClickListener {
-                    W.ask(requireContext(), label, listOf("المبلغ" to v.toString()), setOf(0)) { x ->
-                        W.put(requireContext(), "z_$key", x[0]); reload()
-                    }
-                }
-            }
-        }
-        B4.hr(c, card, 8, 6)
-        B4.row(c, card, "الوعاء الزكوي", "", B4.text(c, W.money(c, pool) + " ج.م", 15f, B4.ink(c), bold = true))
-
-        val s = B4.card(c, col); B4.cardHead(c, s, "النصاب", "بسعر الفضة اللي تحدده", "⚖")
+        val cash = W.num(W.get(c, "z_cash", "0"))
+        val gold = W.num(W.get(c, "z_gold", "0"))
+        val stock = W.num(W.get(c, "z_stock", "0"))
+        val shares = W.num(W.get(c, "z_shares", "0"))
+        val lent = W.num(W.get(c, "z_lent", "0"))
+        val debt = W.num(W.get(c, "z_debt", "0"))
+        // عروض التجارة مش ليها صف في التصميم، بس قيمتها لو متسجّلة بتفضل محسوبة في الوعاء
+        // (مش بنرمي رقم المستخدم). مذكورة في سطر المعادلة تحت.
+        val pool = cash + gold + stock + shares + lent - debt
         val gram = W.num(W.get(c, "z_silver", "0"))
         val nisab = 595.0 * gram
-        // «٠ ج.م» مش سعر — الخانة كانت بتدّي رقم بدل ما تقول إنها محتاجة إدخال.
-        B4.row(c, s, "سعر جرام الفضة", "", B4.text(c, if (gram <= 0) "حدّد السعر" else W.money(c, gram) + " ج.م", 13f, B4.ink(c), bold = true)).also {
-            s.getChildAt(s.childCount - 1).setOnClickListener {
-                W.ask(requireContext(), "سعر جرام الفضة", listOf("السعر" to gram.toString()), setOf(0)) { x ->
-                    W.put(requireContext(), "z_silver", x[0]); reload()
-                }
-            }
-        }
-        B4.hr(c, s, 4, 4)
-        B4.row(c, s, "النصاب (595 جم)", "", B4.text(c, W.money(c, nisab), 13f, B4.ink(c), bold = true))
         val reached = gram > 0 && pool >= nisab
-        B4.row(c, s, "بلغ النصاب؟", "", B4.text(c, if (gram <= 0) "حدّد السعر" else if (reached) "نعم" else "لأ",
-            14f, if (reached) B4.ok(c) else B4.muted(c), bold = true))
-        // بلوغ النصاب لوحده مش سبب وجوب: الزكاة بتلزم بعد حول قمري كامل. الشاشة كانت بتطلع
-        // الرقم بمجرد بلوغ النصاب، والتحذير في آخر الكارت بخط صغير — والمستخدم بياخد الرقم
-        // كأنه واجب عليه دلوقتي. بقى الرقم مش بيظهر غير لما الحول يتأكد.
         val hawlSet = W.get(c, "z_hawl", "")
         val hawl = hawlSet == "1"
-        B4.row(c, s, "المال عدّى عليه حول قمري؟", "", B4.text(c,
-            if (hawlSet.isBlank()) "حدّد" else if (hawl) "نعم" else "لأ",
-            14f, if (hawl) B4.ok(c) else B4.muted(c), bold = true)).also {
-            s.getChildAt(s.childCount - 1).setOnClickListener {
-                W.put(requireContext(), "z_hawl", if (hawl) "0" else "1"); reload()
+        val zakat = if (reached && hawl) pool * 0.025 else 0.0
+        val fitrPrice = W.num(W.get(c, "z_fitr", "0"))
+        val fitrN = (W.get(c, "z_fitr_n", "1").toIntOrNull() ?: 1).coerceAtLeast(1)
+
+        // ---- ملخص الحول (٣ بنود)
+        section(c, "ملخص الحول", "بند 3")
+        val s1 = B4.card(c, col)
+        rowC(c, s1, "⏱", "حال عليه الحول",
+            if (hawlSet.isBlank()) "حدّد" else if (hawl) "نعم — عدّى عليه حول قمري" else "لأ — لسه ما كملش") {
+            W.put(requireContext(), "z_hawl", if (hawl) "0" else "1"); reload()
+        }
+        B4.hr(c, s1, 4, 4)
+        rowC(c, s1, "▤", "المال الخاضع للزكاة", W.money(c, pool) + " ج.م")
+        B4.hr(c, s1, 4, 4)
+        rowC(c, s1, "✓", "النصاب",
+            if (gram <= 0) "حدّد سعر جرام الفضة" else W.money(c, nisab) + " ج.م · ٥٩٥ جرام فضة") {
+            W.ask(requireContext(), "سعر جرام الفضة", listOf("السعر" to gram.toString()), setOf(0)) { x ->
+                W.put(requireContext(), "z_silver", x[0]); reload()
             }
         }
-        val zakat = if (reached && hawl) pool * 0.025 else 0.0
-        B4.hr(c, s, 4, 4)
-        B4.row(c, s, "الزكاة (2.5%)", "", B4.text(c, when {
-            !reached -> "—"
+
+        // ---- الحساب (٥ بنود)
+        section(c, "الحساب", "بند 5")
+        val s2 = B4.card(c, col)
+        val money = { k: String, v: Double -> rowC(c, s2, "○", k, W.money(c, v) + " ج.م") {
+            W.ask(requireContext(), k, listOf("المبلغ" to v.toString()), setOf(0)) { x ->
+                val key = when (k) { "النقود والحسابات" -> "z_cash"; "الذهب" -> "z_gold"; "الأسهم والصناديق" -> "z_shares"; "ديون لي عند الناس" -> "z_lent"; else -> "z_debt" }
+                W.put(requireContext(), key, x[0]); reload()
+            }
+        } }
+        money("النقود والحسابات", cash)
+        B4.hr(c, s2, 4, 4); money("الذهب", gold)
+        B4.hr(c, s2, 4, 4); money("الأسهم والصناديق", shares)
+        B4.hr(c, s2, 4, 4); money("ديون لي عند الناس", lent)
+        B4.hr(c, s2, 4, 4)
+        rowC(c, s2, "○", "الديون اللي عليّ", W.money(c, debt) + " ج.م · تُخصم") {
+            W.ask(requireContext(), "الديون اللي عليّ", listOf("المبلغ" to debt.toString()), setOf(0)) { x ->
+                W.put(requireContext(), "z_debt", x[0]); reload()
+            }
+        }
+
+        // ---- المقدار الواجب (٢ بنود)
+        section(c, "المقدار الواجب", "2.5%")
+        val s3 = B4.card(c, col)
+        rowC(c, s3, "☆", "الزكاة المستحقة", when {
+            !reached -> "— · المال لسه ما بلغش النصاب"
             !hawl -> "لسه ما وجبتش — الحول ما كملش"
-            else -> W.money(c, zakat) + " ج.م"
-        }, 16f, if (reached && hawl) B4.accentInk(c) else B4.muted(c), bold = true))
-        s.addView(B4.text(c, "الحساب: (نقد + ذهب + فضة + عروض + أسهم + ديون لك − ديون عليك). والزكاة 2.5% بتظهر بعد شرطين مع بعض: الوعاء يبلغ 595 جم فضة × السعر، ويكون المال عدّى عليه حول قمري.", 10.5f, B4.muted(c)).apply { setPadding(0, B4.dp(c, 8), 0, 0) })
-        B4.footer(c, col, "حساب فعلي محفوظ على الجهاز — مش فتوى")
+            else -> W.money(c, zakat) + " ج.م · 2.5% من " + W.money(c, pool)
+        })
+        B4.hr(c, s3, 4, 4)
+        rowC(c, s3, "☆", "زكاة الفطر", when {
+            fitrPrice <= 0 -> "حدّد سعر الفطر للفرد"
+            else -> W.money(c, fitrPrice * fitrN) + " ج.م · " + W.money(c, fitrPrice) + " للفرد × " + com.daftari.app.U.digits(fitrN.toString())
+        }) {
+            W.ask(requireContext(), "زكاة الفطر", listOf("سعر الفرد" to fitrPrice.toString(), "عدد الأفراد" to fitrN.toString()), setOf(0, 1)) { x ->
+                W.put(requireContext(), "z_fitr", x[0]); W.put(requireContext(), "z_fitr_n", x[1]); reload()
+            }
+        }
+        B4.footer(c, col, "المال الخاضع = النقود + الذهب" + (if (stock > 0) " + عروض تجارة" else "") + " + الأسهم + ديون لي − ديون عليّ = " + W.money(c, pool) + " ج.م · الزكاة 2.5% منه بعد الحول")
     }
+
     override fun onCreateView(i: LayoutInflater, p: ViewGroup?, s: android.os.Bundle?): View {
-        val c = requireContext(); val (sv, c0) = B4.screen(c, "حاسبة الزكاة", "84 · حساب فعلي")
+        val c = requireContext(); val (sv, c0) = B4.screen(c, "الزكاة", "حساب الزكاة والنصاب")
         col = c0; reload(); return sv
     }
 }
