@@ -256,14 +256,23 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                 val cy = topPad + i * stepY + stepY / 2f
                 canvas.drawText(txt, width / 2f, cy - (headerPaint.fontMetrics.ascent + headerPaint.fontMetrics.descent) / 2f, headerPaint)
             } else if (t == "basmallah") {
-                var bs = size * 0.95f
-                basmalaPaint.textSize = bs
-                val w0 = basmalaPaint.measureText(BASMALA)
-                if (w0 > inner && w0 > 0f) { bs *= inner / w0; basmalaPaint.textSize = bs }
-                basmalaPaint.textAlign = Paint.Align.CENTER
+                // ٢٩ ديسمبر ٢٠٢٦ — **البسملة بحجم سطر الآية ومسطّرة على العرض** زي المطبوع:
+                // في صورة الطبعة البسملة مش عنوان ضخم — حروفها بنفس مقاس الآيات ومفرودة
+                // على عرض الصفحة. المقاس من `size` نفسه، والفراغ بين الكلمات بيوصلها للحدين.
+                val wsB = BASMALA.split(" ").filter { it.isNotEmpty() }
+                basmalaPaint.textSize = size
+                val wB = basmalaPaint.measureText(BASMALA)
+                val gapB = if (wsB.size > 1) ((inner - wB) / (wsB.size - 1)).coerceAtLeast(0f) else 0f
+                basmalaPaint.textAlign = Paint.Align.LEFT
                 basmalaPaint.color = 0xFFC9A227.toInt()
                 val cy = topPad + i * stepY + stepY / 2f
-                canvas.drawText(BASMALA, width / 2f, cy - (basmalaPaint.fontMetrics.ascent + basmalaPaint.fontMetrics.descent) / 2f, basmalaPaint)
+                val baseline = cy - (basmalaPaint.fontMetrics.ascent + basmalaPaint.fontMetrics.descent) / 2f
+                var right = width - pad.toFloat()
+                for (wb in wsB) {
+                    val ww = basmalaPaint.measureText(wb)
+                    canvas.drawText(wb, right - ww, baseline, basmalaPaint)
+                    right -= ww + gapB
+                }
             }
         }
         var maxGapEm = 0f; var centered = 0; var deficit = 0; var over = 0
