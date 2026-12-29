@@ -416,39 +416,51 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
             if (t == "surah_name") {
                 val sid = lineSurah[i] ?: 0
                 if (sid <= 0) continue
-                // ٢٩ ديسمبر ٢٠٢٦ — **اسم السورة جوّه شريط مزخرف بعرض الصفحة** زي الطبعة.
-                // الأصل QUL `header-surah-name` (CC BY 4.0) — ١١٣ SVG اتحوّلوا VectorDrawable.
-                // **بنسبة الأصل** (45.45 : 20.452 ≈ 2.22) — الشد بيبوّظ الزخرفة.
+                // ٢٩ ديسمبر ٢٠٢٦ — **شريط اسم السورة زي المطبوع**: مستطيل بحد دهبي،
+                // الاسم في نصّه، والزخرفة في الطرفين **مش تحت النص**. قبل كده كنت برسم
+                // الزخرفة على العرض كله والاسم فوقها فاتقاطعوا (شكوى المستخدم ١:٢٨م).
                 val aspect = 45.45f / 20.452f
-                var bw = inner
-                var bh = bw / aspect
-                val maxBh = stepY * 0.78f
-                if (bh > maxBh) { bh = maxBh; bw = bh * aspect }
-                val top = topPad + i * stepY + (stepY - bh) / 2f - bh * 0.10f
+                val bh = (lineH * 1.15f).coerceAtMost(stepY * 0.55f)
+                val bw = inner
+                val top = topPad + i * stepY + (stepY - bh) / 2f - bh * 0.18f
+                val box = android.graphics.RectF((width - bw) / 2f, top, (width + bw) / 2f, top + bh)
+                val gp = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+                try {
+                    val rr = bh * 0.30f
+                    val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFF7E2.toInt() }
+                    canvas.drawRoundRect(box, rr, rr, fill)
+                    gp.color = 0xFFC9A227.toInt(); gp.strokeWidth = 2f * resources.displayMetrics.density
+                    canvas.drawRoundRect(box, rr, rr, gp)
+                    gp.strokeWidth = 1f * resources.displayMetrics.density
+                    val in2 = 3f * resources.displayMetrics.density
+                    canvas.drawRoundRect(android.graphics.RectF(box.left + in2, box.top + in2,
+                        box.right - in2, box.bottom - in2), rr, rr, gp)
+                } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+                // الزخرفة في الطرفين بس
                 try {
                     val rid = resources.getIdentifier(
                         String.format(java.util.Locale.US, "surah_banner_%03d", sid), "drawable", context.packageName)
                     if (rid != 0) {
                         val dr = context.getDrawable(rid)
                         if (dr != null) {
-                            val dz = 1.2f * resources.displayMetrics.density
-                            dr.setTint(0xFF8A6A1C.toInt())
-                            dr.setBounds(((width - bw) / 2f).toInt(), Math.round(top + dz),
-                                         ((width + bw) / 2f).toInt(), Math.round(top + bh + dz))
+                            val ow = bh * 1.35f; val oh = ow / aspect
+                            val oy = (top + (bh - oh) / 2f).toInt()
+                            dr.setTint(0xFFC9A227.toInt())
+                            dr.setBounds((box.left + bh * 0.15f).toInt(), oy,
+                                         (box.left + bh * 0.15f + ow).toInt(), (oy + oh).toInt())
                             dr.draw(canvas)
-                            dr.setTint(0xFFE3C05A.toInt())
-                            dr.setBounds(((width - bw) / 2f).toInt(), Math.round(top),
-                                         ((width + bw) / 2f).toInt(), Math.round(top + bh))
+                            dr.setBounds((box.right - bh * 0.15f - ow).toInt(), oy,
+                                         (box.right - bh * 0.15f).toInt(), (oy + oh).toInt())
                             dr.draw(canvas)
                         }
                     }
                 } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
-                // الاسم جوّه الشريط
+                // الاسم في نص الشريط
                 val txt = String.format(java.util.Locale.US, "surah-%03d", sid)
-                var hs = bh * 0.42f
+                var hs = bh * 0.52f
                 headerPaint.textSize = hs
                 val w0 = headerPaint.measureText(txt)
-                if (w0 > bw * 0.62f && w0 > 0f) { hs *= (bw * 0.62f) / w0; headerPaint.textSize = hs }
+                if (w0 > bw * 0.52f && w0 > 0f) { hs *= (bw * 0.52f) / w0; headerPaint.textSize = hs }
                 headerPaint.textAlign = Paint.Align.CENTER
                 headerPaint.color = 0xFF3A2C08.toInt()
                 val cy = top + bh / 2f
@@ -468,6 +480,8 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                 // ٢٩ ديسمبر ٢٠٢٦ — **البسملة بحجم سطر الآية ومسطّرة على العرض** زي المطبوع:
                 // في صورة الطبعة البسملة مش عنوان ضخم — حروفها بنفس مقاس الآيات ومفرودة
                 // على عرض الصفحة. المقاس من `size` نفسه، والفراغ بين الكلمات بيوصلها للحدين.
+                // ٢٩ ديسمبر ٢٠٢٦ — **ملمومة في نص الصفحة، بلا تسطير** (قرار Main):
+                // الطبعة بتحط البسملة سطر واحد في الوسط بنفس ارتفاع سطر آية.
                 val wsB = BASMALA.split(" ").filter { it.isNotEmpty() }
                 // ٢٩ ديسمبر ٢٠٢٦ — **البسملة بنفس مقاس سطر الآية بالظبط** (قرار Main):
                 // المقاس بيتظبط على **ارتفاع سطر النص** من مقاييس الخط نفسه، مش على
@@ -480,12 +494,12 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                 val wB0 = basmalaPaint.measureText(BASMALA)
                 if (wB0 > inner && wB0 > 0f) basmalaPaint.textSize *= inner / wB0
                 val wB = basmalaPaint.measureText(BASMALA)
-                val gapB = if (wsB.size > 1) ((inner - wB) / (wsB.size - 1)).coerceAtLeast(0f) else 0f
+                val gapB = basmalaPaint.textSize * 0.12f
                 basmalaPaint.textAlign = Paint.Align.LEFT
                 basmalaPaint.color = 0xFFC9A227.toInt()
                 val cy = topPad + i * stepY + stepY / 2f
                 val baseline = cy - (basmalaPaint.fontMetrics.ascent + basmalaPaint.fontMetrics.descent) / 2f
-                var right = width - pad.toFloat()
+                var right = width / 2f + wB / 2f
                 for (wb in wsB) {
                     val ww = basmalaPaint.measureText(wb)
                     canvas.drawText(wb, right - ww, baseline, basmalaPaint)
