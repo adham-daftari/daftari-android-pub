@@ -79,10 +79,13 @@ class QpcPageScreen : Fragment() {
         // ── الهيدر ──
         val head = android.widget.LinearLayout(ctx).apply {
             orientation = android.widget.LinearLayout.VERTICAL
-            setPadding((16 * d).toInt(), (10 * d).toInt(), (16 * d).toInt(), (6 * d).toInt())
+            // ٢٩ ديسمبر ٢٠٢٦ — **هيدر أقصر** (قرار Main ٦:٥٦م): ٤٠٧px → ~٣٣٥px عشان الكادر
+            // يطول لنسبة الطبعة (٠٫٦٠٨) ومسافة السطر ترجع ~١٠٤px. التغيير **مشروط بملف
+            // صفحة المصحف نفسه** — الكروم المشترك للتطبيق (٥٣٨ شاشة) ما اتلمسش.
+            setPadding((16 * d).toInt(), (4 * d).toInt(), (16 * d).toInt(), (2 * d).toInt())
         }
         val title = android.widget.TextView(ctx).apply {
-            text = "قارئ السورة"; setTextColor(cream); textSize = 21f
+            text = "قارئ السورة"; setTextColor(cream); textSize = 18f
             gravity = android.view.Gravity.CENTER
             typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
         }
@@ -92,12 +95,12 @@ class QpcPageScreen : Fragment() {
         } catch (e: Throwable) { 0 }
         val sub = android.widget.TextView(ctx).apply {
             text = "الجزء " + U.digits(juzNo.toString())
-            setTextColor(0xFFB9A16A.toInt()); textSize = 12f
+            setTextColor(0xFFB9A16A.toInt()); textSize = 11f
             gravity = android.view.Gravity.CENTER
         }
         val date = android.widget.TextView(ctx).apply {
             text = com.daftari.app.build.blk4.B4.dateLine(ctx)
-            setTextColor(0xFF8C97AE.toInt()); textSize = 11f
+            setTextColor(0xFF8C97AE.toInt()); textSize = 10f
             gravity = android.view.Gravity.CENTER
         }
         head.addView(title); head.addView(sub); head.addView(date)
@@ -108,15 +111,27 @@ class QpcPageScreen : Fragment() {
         val tabs = android.widget.LinearLayout(ctx).apply {
             orientation = android.widget.LinearLayout.HORIZONTAL
             gravity = android.view.Gravity.CENTER_VERTICAL
-            setPadding((12 * d).toInt(), (8 * d).toInt(), (12 * d).toInt(), (8 * d).toInt())
+            setPadding((12 * d).toInt(), (3 * d).toInt(), (12 * d).toInt(), (3 * d).toInt())
         }
+        // ٢٩ ديسمبر ٢٠٢٦ — **تحديد «عادي» بحواف مدوّرة** (شكوى Main ٦:٥٦م: «مستطيل أبيض
+        // حاد على الكحلي، مش من لغة التطبيق»). التحديد بقى زي باقي التطبيق: خلفية ذهبية
+        // مدوّرة + نص كحلي، والغير محدَّد شفاف بحد رفيع ذهبي باهت.
         fun pill(label: String, selected: Boolean): android.widget.TextView =
             android.widget.TextView(ctx).apply {
                 text = label; textSize = 12f
                 gravity = android.view.Gravity.CENTER
                 setTextColor(if (selected) navy else 0xFFB9C2D4.toInt())
-                setBackgroundColor(if (selected) cream else Color.TRANSPARENT)
-                setPadding((12 * d).toInt(), (5 * d).toInt(), (12 * d).toInt(), (5 * d).toInt())
+                val bg = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = 11f * d
+                    if (selected) {
+                        setColor(0xFFC9A227.toInt())
+                    } else {
+                        setColor(Color.TRANSPARENT)
+                        setStroke((1 * d).toInt().coerceAtLeast(1), 0x55C9A227)
+                    }
+                }
+                background = bg
+                setPadding((12 * d).toInt(), (4 * d).toInt(), (12 * d).toInt(), (4 * d).toInt())
             }
         val tabsLabel = android.widget.TextView(ctx).apply {
             text = "تلوين أحكام التجويد"; setTextColor(0xFF8C97AE.toInt()); textSize = 11f
@@ -714,7 +729,10 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
             barPaint.textSize = numSize
             // ٢٩ ديسمبر ٢٠٢٦ — رقم الصفحة **تحت آخر سطر** (كان بيتراكب معاه بعد ما المسافة
             // بقت ٩٨px والـ١٥ سطر وصلوا لآخر الكادر).
-            val numCy = height - pad - bottomBand / 2f
+            // ٢٩ ديسمبر ٢٠٢٦ — الرقم قريب من آخر سطر (فراغ ~٦٠–٧٠px) مش معلّق في الفراغ:
+            // مكانه = نهاية البلوك + هامش صغير، ومحصور جوّه شريط الرقم المحجوز.
+            val blockEnd = topPad + n * stepY
+            val numCy = minOf(blockEnd + numSize * 0.9f, height - pad - bottomBand / 2f)
             canvas.drawText(U.digits(page.toString()), width / 2f,
                 numCy - (barPaint.fontMetrics.ascent + barPaint.fontMetrics.descent) / 2f, barPaint)
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
