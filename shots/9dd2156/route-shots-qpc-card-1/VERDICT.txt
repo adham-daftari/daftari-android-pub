@@ -1,0 +1,29 @@
+TAB_ABSENT — الشاشة مالهاش شريط تابات
+VERDICT MushafatCards ok TEXTS=[المصاحف | كل رواية بنصها وعدّها. اضغط على الكارت تفتح المصحف عليها. | النسخ المدمجة في التطبيق: 8 — 7 بنص كامل، و1 أسطرها بالملاءمة (معلَّمة على كارتِها). مفيش تنزيل مطلوب. | خطوط صفحات المصحف | كل صفحة في مصحف المدينة لها خطها. النسخة فيها 0 من 604 خط — الباقي بيرجع للمصحف النصي لحد ما تنزّل الحزمة (208 ميجا، مرة واحدة). | الحجم: 208 ميجا · الحالة: مش منزّلة | تنزيل الخطوط | حفص | القارئ: عاصم الكوفي | نظام العد: الكوفي]
+TAB_ABSENT — الشاشة مالهاش شريط تابات
+VERDICT QpcPage:3 ok TEXTS=[قارئ السورة | الجزء ١ | الثلاثاء 20 رجب 1448 هـ · القاهرة | تلوين أحكام التجويد | عادي | ملوّن | ألوان التجويد | › | ‹ | ٣ من ٦٠٤]
+COVERAGE routes=1 ok=1 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=2 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=2 LAYOUT_FILES=0
+READER_MARKS_UNMEASURED — قارئ الكتب ما اتفتحش في الشارد ده (مفيش عدّاد)
+TAB_ACTIVE checked=2 gold=0 lapis=0 other=0 skipped=2
+TAB_ACTIVE_UNREADABLE: 2 شاشة فيها شريط تابات ومقدرتش أحدد النشط.
+HINDI_DIGITS_CORPUS_KEYS=427391 (من corpus/keys.txt)
+HINDI_DIGITS hits=0
+TAB_IDENTITY screens=2 mapped=25 violations=0
+TAB_IDENTITY_GATE=OK
+SPEC_SCREENS hits=0 reachable=538
+SPEC_SCREENS_GATE=PASS
+UI_MARKDOWN_SHOWN hits=0
+UI_MARKDOWN_GATE=PASS
+XML_COMPLETE files=2 incomplete=0
+XML_COMPLETE_RESULT=OK
+TEXT_CONTRAST_TINY=3 — عنصر نصه حرف واحد (حركة/علامة): قياس لوني مش بكسل
+TEXT_CONTRAST screens=2 measured=2 violations=2
+  TEXT_CONTRAST_LOW MushafatCards              مدمج · 3.0 م.ب                 ratio=1.21 < 3.0 bg=(211, 202, 178) ink=(195, 184, 158)
+  TEXT_CONTRAST_LOW MushafatCards              مدمج · 1.9 م.ب                 ratio=1.21 < 3.0 bg=(211, 202, 178) ink=(195, 184, 158)
+TEXT_CONTRAST_NOINK_GATE_PASS count=0 screens=2 sha=9dd2156fbd0109c90f6cde10d5576bf45200cb1e
+TAB_OVERLAP screens=2 measured=0 blind=2 violations=0 flush=0
+  TAB_OVERLAP_BLIND: 2 شاشة بلا شجرة (مفيش دليل): MushafatCards QpcPage-3
+TAB_OVERLAP_GATE=OK
+TASHKEEL screens=2 violations=0
