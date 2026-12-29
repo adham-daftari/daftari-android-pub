@@ -126,7 +126,9 @@ class QpcPageScreen : Fragment() {
         root.addView(tabs, android.widget.LinearLayout.LayoutParams(-1, -2))
         // ── الصفحة ──
         val pageBox = android.widget.FrameLayout(ctx).apply { setBackgroundColor(cream) }
-        pageBox.addView(QpcPageView(ctx, page), android.widget.FrameLayout.LayoutParams(-1, -1))
+        val pv = QpcPageView(ctx, page)
+        pv.onWordTap = { w -> showAyahMenu(ctx, pv, w, navy, cream) }
+        pageBox.addView(pv, android.widget.FrameLayout.LayoutParams(-1, -1))
         root.addView(pageBox, android.widget.LinearLayout.LayoutParams(-1, 0, 1f))
         // ── الشريط السفلي ──
         val bottom = android.widget.LinearLayout(ctx).apply {
@@ -167,6 +169,39 @@ class QpcPageScreen : Fragment() {
         bottom.addView(play)
         root.addView(bottom, android.widget.LinearLayout.LayoutParams(-1, -2))
         return root
+    }
+
+    /**
+     * ٢٩ ديسمبر ٢٠٢٦ — خيارات الآية عند الدوس (معيار قبول ١٣): تفسير · استماع · نسخ · علامة.
+     * الشكل والتسمية من قائمة التصميم؛ التوصيل الفعلي لكل خيار بيتم في مرحلته.
+     */
+    private fun showAyahMenu(ctx: android.content.Context, anchor: android.view.View,
+                             w: QpcWord, navy: Int, cream: Int) {
+        try {
+            val d = resources.displayMetrics.density
+            val box = android.widget.LinearLayout(ctx).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = 12f * d; setColor(cream)
+                    setStroke((1 * d).toInt().coerceAtLeast(1), 0xFFC9A227.toInt())
+                }
+                setPadding((6 * d).toInt(), (6 * d).toInt(), (6 * d).toInt(), (6 * d).toInt())
+            }
+            for (label in listOf("تفسير الآية", "استماع", "نسخ", "علامة")) {
+                box.addView(android.widget.TextView(ctx).apply {
+                    text = label; textSize = 14f; setTextColor(navy)
+                    setPadding((18 * d).toInt(), (10 * d).toInt(), (18 * d).toInt(), (10 * d).toInt())
+                })
+            }
+            val pop = android.widget.PopupWindow(box,
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, true)
+            pop.isOutsideTouchable = true
+            pop.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(0x00000000))
+            val lx = w.x0.toInt().coerceIn(0, anchor.width - 1)
+            val ly = w.y1.toInt().coerceIn(0, anchor.height - 1)
+            pop.showAtLocation(anchor, android.view.Gravity.NO_GRAVITY, lx, ly)
+        } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
     }
 
     /** هل صفحة QPC موجودة في الحزمة؟ (json + ttf) */
@@ -560,6 +595,28 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                 " words=" + words.size)
             tapTest()
         }
+    }
+
+    /** ٢٩ ديسمبر ٢٠٢٦ — **الدوس على الآية** (معيار قبول ١٣): الكلمة اللي تحت الإصبع
+     *  بترفع خيارات الآية. البنية (wordAt + جدول الحدود) كانت موجودة ومتحقّقة؛ ده الوصل. */
+    var onWordTap: ((QpcWord) -> Unit)? = null
+    private var downX = 0f
+    private var downY = 0f
+
+    override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
+        when (e.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> { downX = e.x; downY = e.y; return true }
+            android.view.MotionEvent.ACTION_UP -> {
+                // مسافة صغيرة = دوسة، مش سحب.
+                val slop = 24f * resources.displayMetrics.density
+                if (Math.abs(e.x - downX) < slop && Math.abs(e.y - downY) < slop) {
+                    val w = wordAt(e.x, e.y)
+                    if (w != null) { onWordTap?.invoke(w); return true }
+                }
+                return true
+            }
+        }
+        return super.onTouchEvent(e)
     }
 
     /** الكلمة اللي تحت نقطة، أو null. */
