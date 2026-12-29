@@ -428,13 +428,13 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         // اللي يتغيّر بين الصفحات عدد السطور بس.
         val stepY = height * 0.0597f
         // الحبر مسموح يوصل ٩٠٪ من مسافة السطر (٨٨px من ٩٨) — الهدف ٨٧px.
-        val byHeight = if (stepY > 0f) stepY / 0.90f else byWidth
+        val byHeight = if (stepY > 0f) stepY / 0.60f else byWidth
         var finalSize = minOf(byWidth, byHeight.coerceAtLeast(1f))
         paint.textSize = finalSize
         size = finalSize
         paint.textSize = size
         // سماكة القلم: ٢٫٤٪ من المقاس (~٢px عند مقاس ٩٠) — الهدف كثافة ٩٫٥–١٠٪.
-        paint.strokeWidth = (size * 0.024f).coerceAtLeast(0.6f)
+        paint.strokeWidth = (size * 0.032f).coerceAtLeast(0.8f)
         val lineH = lineHeight()
         val blockH = n * stepY
         // ٢٩ ديسمبر ٢٠٢٦ — البلوك الرأسي: فراغ ٥٫٥٪ فوق (٨٩٫١٪ من ارتفاع الكادر للنص).
