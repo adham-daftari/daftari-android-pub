@@ -424,7 +424,7 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         val byHeight = if (availH > 0f) availH / (n * lineHeightPerEm()) else byWidth
         // ٢٩ ديسمبر ٢٠٢٦ — **سقف مقاس** من عرض الصفحة: ٩٫٥٪. من غيره الصفحة اللي
         // فيها ٨ سطور بتكبر خطها لضعف الطبيعي (أعرض سطر عندها أقصر بالمقاسات).
-        val sizeCap = width * 0.075f
+        val sizeCap = width * 0.105f
         var finalSize = minOf(byWidth, byHeight.coerceAtLeast(1f), sizeCap)
         paint.textSize = finalSize
         var stepY = maxOf(stepTarget, finalSize * lineHeightPerEm())
