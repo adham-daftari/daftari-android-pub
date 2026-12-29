@@ -95,7 +95,7 @@ class S58Live : Fragment() {
         ))
 
         sectionWith("القرآن", listOf(
-            "صفحات المصحف" to (if (pages > 0) "${com.daftari.app.U.digits(pages.toString())} من ٦٠٤ صفحة" else "من ٦٠٤ صفحة · مش محسوب"),
+            "صفحات المصحف" to (if (pages > 0) "${com.daftari.app.U.digits(pages.toString())} من " + com.daftari.app.U.digits("604") + " صفحة" else "من " + com.daftari.app.U.digits("604") + " صفحة · مش محسوب"),
             "ونسبة التغطية" to (if (pages > 0) Ar.ratio(pages, 604) else "بالمية من المحتوى · مش محسوب")
         ))
 

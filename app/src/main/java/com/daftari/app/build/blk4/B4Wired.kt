@@ -165,8 +165,8 @@ class B4ZakatLive : Fragment() {
             rowC(c, s1, "▤", "المال الخاضع للزكاة", W.money(c, pool) + " ج.م")
             B4.hr(c, s1, 4, 4)
             rowC(c, s1, "✓", "النصاب",
-                "فضة ٥٩٥ جم = " + (if (silverGram > 0) W.money(c, nisabSilver) + " ج.م" else "حدّد السعر") +
-                " · ذهب ٨٥ جم = " + (if (goldGram > 0) W.money(c, nisabGold) + " ج.م" else "حدّد السعر")) {
+                "فضة " + com.daftari.app.U.digits("595") + " جم = " + (if (silverGram > 0) W.money(c, nisabSilver) + " ج.م" else "حدّد السعر") +
+                " · ذهب " + com.daftari.app.U.digits("85") + " جم = " + (if (goldGram > 0) W.money(c, nisabGold) + " ج.م" else "حدّد السعر")) {
                 W.ask(requireContext(), "أسعار جرام الذهب والفضة",
                     listOf("جرام الذهب" to goldGram.toString(), "جرام الفضة" to silverGram.toString()), setOf(0, 1)) { x ->
                     W.put(requireContext(), "z_gold_price", x[0]); W.put(requireContext(), "z_silver", x[1]); reload()
@@ -174,7 +174,7 @@ class B4ZakatLive : Fragment() {
             }
             B4.hr(c, s1, 4, 4)
             rowC(c, s1, "⇄", "الأساس المختار",
-                (if (base == "gold") "الذهب (٨٥ جم)" else "الفضة (٥٩٥ جم)") + " · الوعاء والزكاة عليهما · اضغط للتغيير") {
+                (if (base == "gold") "الذهب (" + com.daftari.app.U.digits("85") + " جم)" else "الفضة (" + com.daftari.app.U.digits("595") + " جم)") + " · الوعاء والزكاة عليهما · اضغط للتغيير") {
                 W.put(requireContext(), "z_nisab_base", if (base == "gold") "silver" else "gold"); reload()
             }
         }
@@ -221,7 +221,7 @@ class B4ZakatLive : Fragment() {
                 }
             }
         }
-        B4.footer(c, col, "المال الخاضع = النقود + الذهب + عروض تجارة + الأسهم + ديون لي − ديون عليّ = " + W.money(c, pool) + " ج.م · الزكاة 2.5% منه بعد الحول · النصاب على أساس " + (if (base == "gold") "الذهب (٨٥ جم)" else "الفضة (٥٩٥ جم)"))
+        B4.footer(c, col, "المال الخاضع = النقود + الذهب + عروض تجارة + الأسهم + ديون لي − ديون عليّ = " + W.money(c, pool) + " ج.م · الزكاة 2.5% منه بعد الحول · النصاب على أساس " + (if (base == "gold") "الذهب (" + com.daftari.app.U.digits("85") + " جم)" else "الفضة (" + com.daftari.app.U.digits("595") + " جم)"))
     }
 
     override fun onCreateView(i: LayoutInflater, p: ViewGroup?, s: android.os.Bundle?): View {
@@ -311,7 +311,7 @@ class B4CalcLive : Fragment() {
         if (hist.isEmpty()) {
             val hh0 = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 14) } }
             hh0.addView(B4.text(c, "آخر حسابات", 15f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
-            hh0.addView(B4.text(c, "بند ٠", 10.5f, B4.muted(c)))
+            hh0.addView(B4.text(c, "بند " + com.daftari.app.U.digits("0"), 10.5f, B4.muted(c)))
             col.addView(hh0)
             val ec = B4.card(c, col)
             ec.addView(B4.text(c, "مفيش حسابات محفوظة لسه — أول «=» هيتسجل هنا", 12f, B4.muted(c)).apply {
