@@ -608,6 +608,14 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                     barPaint.textAlign = Paint.Align.LEFT
                     canvas.drawText("الحزب " + U.digits(pm2.third.toString()),
                         pad.toFloat(), pad + 14f * resources.displayMetrics.density, barPaint)
+                    // ٢٩ ديسمبر ٢٠٢٦ — **اسم السورة في كل صفحة** (شكوى المستخدم ٤:٠٢م:
+                    // «اسم السورة مش موجود في الصفحة»). في المطبوع كل صفحة بتسمّي سورتها
+                    // في الهيدر جوه الصفحة، مش بس أول صفحة من السورة.
+                    surahInfo?.let { si3 ->
+                        barPaint.textAlign = Paint.Align.CENTER
+                        canvas.drawText("سورة " + si3.first, width / 2f,
+                            pad + 14f * resources.displayMetrics.density, barPaint)
+                    }
                 }
             } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
             // ٢٩ ديسمبر ٢٠٢٦ — **رقم الصفحة لوحده في النص تحت** زي الطبعة، وبلا شريط تقدم
