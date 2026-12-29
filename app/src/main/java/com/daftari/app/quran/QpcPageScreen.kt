@@ -756,7 +756,8 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
             // عند ٢٠٥٨). الهدف منتصف المسافة بين آخر سطر (١٩٥١) والإطار (٢٠٥٨) ≈ ١٩٧٦،
             // فالمكان = آخر الهامش السفلي ناقص ١٫١×حجم الرقم.
             // منتصف المسافة بين آخر حد للنص والحد الذهبي السفلي للإطار (inset = 3dp).
-            val numCy = (textBottom + (height - 3f * d)) / 2f
+            // القياس: الفراغ فوق الرقم ٥٨px وتحته ٤١px — نازل ٩px عشان يتساووا.
+            val numCy = (textBottom + (height - 3f * d)) / 2f + numSize * 0.3f
             canvas.drawText(U.digits(page.toString(), true), width / 2f,
                 numCy - (barPaint.fontMetrics.ascent + barPaint.fontMetrics.descent) / 2f, barPaint)
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
