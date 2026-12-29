@@ -364,17 +364,20 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         if (lines.isEmpty() || inner <= 0f) return 0f
         val keep = paint.textSize
         paint.textSize = 100f
-        var best = 0f
+        // ٢٩ ديسمبر ٢٠٢٦ — **المقاس من أعرض سطر، مش من أطول سطر.** قبل كده كنت باخد
+        // أكبر قيمة عبر السطور، والسطر القصير بيسمح بمقاس ضخم ⇒ النتيجة محسوبة من
+        // سطر عشوائي والعمود يفضل ٦٧٨px. الصح: أصغر قيمة = المقاس اللي أعرض سطر
+        // عنده بيملا العرض بالظبط.
+        var best = Float.MAX_VALUE
         for (l in lines) {
             if (l.isEmpty()) continue
             val w100 = paint.measureText(l.joinToString("") { it.c })
             if (w100 <= 0f) continue
             val k = w100 / 100f
-            val denom = k + GAP_CAP_EM * (l.size - 1).coerceAtLeast(0)
-            if (denom > 0f) best = maxOf(best, inner / denom)
+            if (k > 0f) best = minOf(best, inner / k)
         }
         paint.textSize = keep
-        return best
+        return if (best == Float.MAX_VALUE) 0f else best
     }
 
     override fun onDraw(canvas: Canvas) {
