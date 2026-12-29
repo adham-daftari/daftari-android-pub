@@ -596,6 +596,13 @@ object Routes {
             id.removePrefix("Sura:").toIntOrNull() ?: 1, 1)
         else if (id.startsWith("QpcPage:")) com.daftari.app.quran.QpcPageScreen.make(
             id.removePrefix("QpcPage:").toIntOrNull() ?: 3)
+        // ٢٩ ديسمبر ٢٠٢٦ — هوك صفحة لقارئ المصحف: `MushafFragment:604`.
+        // ليه: هوك المسار الحالي بينده `MushafFragment.new(0)` والصفحة بتيجي من
+        // `prefs.mushafPage`، فمفيش طريقة تصوّر صفحة محددة (شعبة ٦٠٤ مثالًا) من غير
+        // دوس أعمى. الرواية بتوصل أصلًا كـextra (`--es riwayah`)، فالاتنين بيشتغلوا مع بعض:
+        // `MushafFragment:604` + `--es riwayah shubah`.
+        else if (id.startsWith("MushafFragment:")) com.daftari.app.quran.MushafFragment.new(
+            id.removePrefix("MushafFragment:").toIntOrNull() ?: 1)
         else if (id.startsWith("BooksN:")) com.daftari.app.library.BooksListScreen.makeByNumber(
             id.removePrefix("BooksN:").toIntOrNull() ?: 0)
         else if (id.startsWith("LibBook:")) {
