@@ -1,0 +1,29 @@
+TAB_READY_BLUE_PX=0
+VERDICT B4ZakatLive ok TEXTS=[ملخص الحول | بند 3 | ⏱ | حال عليه الحول | حدّد | ▤ | المال الخاضع للزكاة | ⁦0⁩ ج.م | ✓ | النصاب]
+COVERAGE routes=1 ok=1 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=1 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=1 LAYOUT_FILES=0
+READER_MARKS_UNMEASURED — قارئ الكتب ما اتفتحش في الشارد ده (مفيش عدّاد)
+TAB_ACTIVE checked=1 gold=0 lapis=0 other=0 skipped=1
+TAB_ACTIVE_UNREADABLE: 1 شاشة فيها شريط تابات ومقدرتش أحدد النشط.
+HINDI_DIGITS_CORPUS_KEYS=427391 (من corpus/keys.txt)
+HINDI_DIGITS hits=0
+TAB_IDENTITY screens=1 mapped=25 violations=0
+TAB_IDENTITY_GATE=OK
+SPEC_SCREENS hits=0 reachable=538
+SPEC_SCREENS_GATE=PASS
+UI_MARKDOWN_SHOWN hits=0
+UI_MARKDOWN_GATE=PASS
+XML_COMPLETE files=1 incomplete=0
+XML_COMPLETE_RESULT=OK
+TEXT_CONTRAST_TINY=8 — عنصر نصه حرف واحد (حركة/علامة): قياس لوني مش بكسل
+TEXT_CONTRAST_SKIPPED_TIGHT=7 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST_UNMEASURED_TOTAL=1
+  TEXT_CONTRAST_UNMEASURED الحساب bounds=(90, 874, 1042, 940) why=مسار قياس مش مغطّى — السبب مش مسجّل
+TEXT_CONTRAST_NO_INK_TOTAL=1 — نص في الشجرة ومش مرسوم في لقطته
+  TEXT_CONTRAST_NO_INK ملخص الحول bounds=(90, 148, 1042, 214)
+TEXT_CONTRAST screens=1 measured=1 violations=1
+  TEXT_CONTRAST_LOW B4ZakatLive                ملخص الحول                     ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+TEXT_CONTRAST_NOINK_GATE_FAIL count=1 sha=535e7c5e4a78973c534efc1659397af2458d3f66
+  NO_INK screen=B4ZakatLive text='ملخص الحول' bounds=(90, 148, 1042, 214) sha=535e7c5e4a78973c534efc1659397af2458d3f66
+TEXT_CONTRAST_NOINK_FAIL: 1 نص في الشجرة ومش مرسوم في لقطته.
