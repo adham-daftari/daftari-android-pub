@@ -77,20 +77,29 @@ class MushafatCardsFragment : Fragment() {
         val installed = QpcFonts.installed(ctx)
         val fontsCard = Ui.card(ctx)
         fontsCard.addView(Ui.heading(ctx, "خطوط صفحات المصحف"))
-        fontsCard.addView(Ui.body(ctx,
-            "كل صفحة في مصحف المدينة لها خطها. النسخة فيها " +
-                U.digits(installed.toString(), ar) + " من " + U.digits(QpcFonts.TOTAL.toString(), ar) +
-                " خط — الباقي بيرجع للمصحف النصي لحد ما تنزّل الحزمة (" + U.digits("208", ar) + " ميجا، مرة واحدة).", 14f))
+        // ٢٩ ديسمبر ٢٠٢٦ — (١) الحجم مرة واحدة في سطر الحالة مش في النص كمان.
+        // (٢) مسافات غير فاصلة (NBSP) حوالين الأرقام: «٠ من ٦٠٤» كانت بتتكسر
+        //      بين سطرين و«(٢٠٨ ميجا، مرة واحدة)» القوس بيتقسم — الجملة بقت وحدة.
+        val nbsp = "\u00A0"
+        val bodyText = "كل صفحة في مصحف المدينة لها خطها. النسخة فيها " +
+            U.digits(installed.toString(), ar) + nbsp + "من" + nbsp + U.digits(QpcFonts.TOTAL.toString(), ar) +
+            nbsp + "خط — الباقي بيرجع للمصحف النصي لحد ما تنزّل الحزمة، مرة واحدة."
+        fontsCard.addView(Ui.body(ctx, bodyText, 14f))
         val stateTv = Ui.muted(ctx, if (installed >= QpcFonts.TOTAL) "منزّلة · " + U.digits(installed.toString(), ar) + " خط"
-                                  else "الحجم: " + U.digits("208", ar) + " ميجا · الحالة: مش منزّلة")
+                                  else "الحجم: " + U.digits("208", ar) + nbsp + "ميجا · الحالة: مش منزّلة")
         fontsCard.addView(stateTv)
         if (installed < QpcFonts.TOTAL) {
+            // ٢٩ ديسمبر ٢٠٢٦ — الزرار كان بلوك ذهبي حاد واخد عرض الكارت كله وبيكسر
+            // الحواف المدوّرة (شكوى Main ١١:٣١م). بقى مدوّر وبمسافة من الجناب.
             val btn = TextView(ctx).apply {
                 text = "تنزيل الخطوط"
                 textSize = 15f
                 setTextColor(ScopedPalette.NAVY)
-                setBackgroundColor(ScopedPalette.GOLD)
-                setPadding(dp(14), dp(10), dp(14), dp(10))
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    cornerRadius = 12f * resources.displayMetrics.density
+                    setColor(ScopedPalette.GOLD)
+                }
+                setPadding(dp(18), dp(11), dp(18), dp(11))
                 gravity = android.view.Gravity.CENTER
             }
             btn.setOnClickListener {
@@ -107,7 +116,11 @@ class MushafatCardsFragment : Fragment() {
                     } }
                 )
             }
-            fontsCard.addView(btn)
+            val btnRow = android.widget.FrameLayout(ctx).apply {
+                setPadding(dp(4), dp(6), dp(4), 0)
+            }
+            btnRow.addView(btn, android.widget.FrameLayout.LayoutParams(-1, -2))
+            fontsCard.addView(btnRow)
         }
         col.addView(fontsCard)
 
