@@ -1,0 +1,1 @@
+12-29 08:25:20.130  2527  2527 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=shubah
