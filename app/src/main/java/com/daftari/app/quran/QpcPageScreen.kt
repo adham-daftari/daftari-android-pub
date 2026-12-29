@@ -449,17 +449,21 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         // ٩٤٪ من العرض: عرض الحبر الفعلي في خطوط QPC بيزيد عن `measureText`،
         // فبنسيب هامش أمان عشان النص ما يخرجش بره الكادر.
         val byWidth = fitSize(inner * 0.96f)
-        // ٢٧ ديسمبر ٢٠٢٦ — شريط سفلي للصفحة: «٥٦٢ من ٦٠٤» + شريط تقدم (أصل ٣٠).
-        val bottomBand = 46f * resources.displayMetrics.density
-        // ٢٩ ديسمبر ٢٠٢٦ — شريط الهيدر فوق النص له ارتفاعه، والنص بيبدأ تحته.
+        // ٢٩ ديسمبر ٢٠٢٦ — **شريط سفلي محجوز لرقم الصفحة** (شكوى المستخدم ٦:٣٩م:
+        // «والرقم ركب فوق السطر»). الرقم بقى له نطاقه تحت آخر سطر، والبلوك الرأسي
+        // بيتقفّل فوقه: مفيش بكسل مشترك بين الرقم وأي سطر.
+        val numSize = width * 0.0285f
+        val bottomBand = numSize * 2.2f
         // ٢٩ ديسمبر ٢٠٢٦ — الهيدر بقى برواز بارتفاع ٣٫٤٪ من الكادر (٥٦px)، والنص بيبدأ تحته.
         val headerH = height * 0.034f + 8f * resources.displayMetrics.density
-        val availH = (height - 2 * pad - bottomBand - headerH).toFloat()
-        // ٢٩ ديسمبر ٢٠٢٦ — **مقاس واحد لكل الـ٦٠٤ صفحة** (قرار Main ٤:١١م).
-        // مسافة السطر بقت نسبة من ارتفاع الكادر (٥٫٩٧٪ = ٩٨px) **مش المتاح ÷ عدد
-        // السطور** — قبل كده ص٣ كانت ٨٩px وص٢ ١٤٧px (١٫٦٥×) وده كان غلط.
-        // اللي يتغيّر بين الصفحات عدد السطور بس.
-        val stepY = height * 0.0597f
+        val textTop = pad + headerH
+        val textBottom = height - pad - bottomBand
+        val availH = (textBottom - textTop).toFloat()
+        // ٢٩ ديسمبر ٢٠٢٦ — **مقاس واحد لكل الـ٦٠٤ صفحة** (قرار Main ٤:١١م):
+        // مسافة السطر = ٥٫٩٧٪ من ارتفاع الكادر (٩٨px)، ومحصورة كمان في المتاح
+        // على ١٥ سطر (أطول صفحة) عشان ١٥ سطر يدخلوا فوق شريط الرقم.
+        // الحساب على ١٥ ثابت مش على عدد سطور الصفحة، فالخط واحد على ٦٠٤ صفحة.
+        val stepY = minOf(height * 0.0597f, if (availH > 0f) availH / 15f else height * 0.0597f)
         // الحبر مسموح يوصل ٩٠٪ من مسافة السطر (٨٨px من ٩٨) — الهدف ٨٧px.
         val byHeight = if (stepY > 0f) stepY / 0.60f else byWidth
         var finalSize = minOf(byWidth, byHeight.coerceAtLeast(1f))
@@ -469,7 +473,7 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
         val lineH = lineHeight()
         val blockH = n * stepY
         // ٢٩ ديسمبر ٢٠٢٦ — البلوك الرأسي: فراغ ٥٫٥٪ فوق (٨٩٫١٪ من ارتفاع الكادر للنص).
-        val topPad = pad + height * 0.055f
+        val topPad = textTop
         words.clear()
         // ٢٩ ديسمبر ٢٠٢٦ — **الرسم بالنوع**: `surah_name` ⇒ اسم السورة بخط أسماء السور،
         // `basmallah` ⇒ نص البسملة بالتشكيل، `ayah` ⇒ كلماتها. مفيش ربط بالترتيب.
@@ -705,11 +709,14 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
             // (قرار Main: «خليها الرقم لوحده في النص زي الطبعة، وشيل شريط التقدم»).
             barPaint.textAlign = Paint.Align.CENTER
             barPaint.color = inkColor
-            // ٢٩ ديسمبر ٢٠٢٦ — رقم الصفحة ٣٠px (١٫٨٪ من عرض الكادر) بأرقام عربية تحت الإطار.
-            barPaint.textSize = width * 0.0285f
+            // ٢٩ ديسمبر ٢٠٢٦ — رقم الصفحة ٣٠px (١٫٨٪ من عرض الكادر) بأرقام عربية،
+            // متوسّط في الشريط المحجوز تحت آخر سطر — مش فوقه.
+            barPaint.textSize = numSize
             // ٢٩ ديسمبر ٢٠٢٦ — رقم الصفحة **تحت آخر سطر** (كان بيتراكب معاه بعد ما المسافة
             // بقت ٩٨px والـ١٥ سطر وصلوا لآخر الكادر).
-            canvas.drawText(U.digits(page.toString()), width / 2f, height - pad * 0.30f, barPaint)
+            val numCy = height - pad - bottomBand / 2f
+            canvas.drawText(U.digits(page.toString()), width / 2f,
+                numCy - (barPaint.fontMetrics.ascent + barPaint.fontMetrics.descent) / 2f, barPaint)
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
 
         if (!logged) {
