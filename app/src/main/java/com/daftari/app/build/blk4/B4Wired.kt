@@ -173,24 +173,32 @@ class B4CalcLive : Fragment() {
         val d = B4.card(ScopedPalette.b4(c), col)
         val res = CalcMath.eval(expr.toString())
         d.addView(B4.text(ScopedPalette.b4(c), com.daftari.app.U.digits(expr.toString()).ifBlank { "0" }, 15f, B4.muted(ScopedPalette.b4(c))).apply { gravity = Gravity.START })
-        d.addView(B4.text(ScopedPalette.b4(c), if (res == null) "—" else W.money(c, res), 34f, B4.ink(ScopedPalette.b4(c)), bold = true).apply {
+        d.addView(B4.text(ScopedPalette.b4(c), if (res == null) "0" else W.money(c, res), 34f, B4.ink(ScopedPalette.b4(c)), bold = true).apply {
             gravity = Gravity.START; setPadding(0, B4.dp(c, 6), 0, 0)
         })
         val k = B4.card(ScopedPalette.b4(c), col)
+        // ٢٩ ديسمبر ٢٠٢٦ — ألوان التصميم المعتمد بالقياس البكسلي (مش توكنات):
+        // أزرار العمليات كحلي #1F3B6F · «=» أخضر غامق #0F3D2E · أزرار الأرقام #EDE3CB.
+        val NAVY_BTN = 0xFF1F3B6F.toInt()
+        val GREEN_EQ = 0xFF0F3D2E.toInt()
+        val NUM_BTN = 0xFFEDE3CB.toInt()
         val rows = listOf(
-            listOf("C", "⌫", "(", ")"),
+            listOf("C", ")", "(", "⌫"),
             listOf("7", "8", "9", "÷"),
             listOf("4", "5", "6", "×"),
             listOf("1", "2", "3", "-"),
             listOf("0", ".", "=", "+")
         )
+        val opKeys = setOf("÷", "×", "-", "+", "C", "⌫", "(", ")")
         rows.forEach { r ->
             val row = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 6) } }
             r.forEach { key ->
-                val op = key in listOf("÷", "×", "-", "+", "=")
-                row.addView(B4.text(ScopedPalette.b4(c), key, 17f, if (op) B4.fgOn(ScopedPalette.b4(c), B4.navy(ScopedPalette.b4(c)), B4.cream(ScopedPalette.b4(c))) else B4.ink(ScopedPalette.b4(c)), bold = true).apply {
+                val isEq = key == "="
+                val isOp = key in opKeys
+                val fill = when { isEq -> GREEN_EQ; isOp -> NAVY_BTN; else -> NUM_BTN }
+                row.addView(B4.text(ScopedPalette.b4(c), key, 17f, if (isEq || isOp) B4.fgOn(c, fill, B4.cream(c)) else B4.ink(c), bold = true).apply {
                     gravity = Gravity.CENTER
-                    background = if (op) B4.rounded(c, B4.blue(ScopedPalette.b4(c)), 14) else B4.rounded(c, B4.cream(ScopedPalette.b4(c)), 14)
+                    background = B4.rounded(c, fill, 14)
                     setPadding(0, B4.dp(c, 16), 0, B4.dp(c, 16)); isClickable = true
                     setOnClickListener {
                         when (key) {
@@ -199,7 +207,14 @@ class B4CalcLive : Fragment() {
                             "=" -> {
                                 val r = CalcMath.eval(expr.toString())
                                 if (r != null) {
-                                    W.put(requireContext(), "calc_last", expr.toString() + " = " + W.money(c, r))
+                                    val e0 = expr.toString()
+                                    W.put(requireContext(), "calc_last", e0 + " = " + W.money(c, r))
+                                    try {
+                                        val hl = W.store(requireContext(), "calc_hist").list()
+                                        hl.add(JSONObject().put("e", e0).put("r", W.money(c, r)).put("t", System.currentTimeMillis()))
+                                        while (hl.size > 20) hl.removeAt(0)
+                                        W.store(requireContext(), "calc_hist").save(hl)
+                                    } catch (t: Throwable) { }
                                     expr.clear()
                                     // `W.money` بيحط فاصلة آلاف وبيحوّل لأرقام عربية، و`CalcMath.eval`
                                     // مابيفهمش لا الفاصلة ولا الأرقام العربية — فأي متابعة بعد «=»
@@ -219,8 +234,32 @@ class B4CalcLive : Fragment() {
             }
             k.addView(row)
         }
-        val last = W.get(c, "calc_last", "")
-        if (last.isNotBlank()) k.addView(B4.text(ScopedPalette.b4(c), "آخر عملية: $last", 10.5f, B4.muted(ScopedPalette.b4(c))).apply { setPadding(0, B4.dp(c, 8), 0, 0) })
+        // ٢٩ ديسمبر ٢٠٢٦ — «آخر حسابات» بقت قسم بكارت صفين زي التصميم (كان سطر «آخر عملية» واحد).
+        // التوقيت بيتحسب وقت العرض من `t`، مش نص محفوظ: «الآن»/«أمس»/تاريخ.
+        val hist = W.store(c, "calc_hist").list().reversed().take(2)
+        if (hist.isNotEmpty()) {
+            val hh = B4.hrow(c).apply { layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 14) } }
+            hh.addView(B4.text(c, "آخر حسابات", 15f, B4.ink(c), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            hh.addView(B4.text(c, "بند ${hist.size}", 10.5f, B4.muted(c)))
+            col.addView(hh)
+            val hc = B4.card(c, col)
+            hist.forEachIndexed { i, o ->
+                if (i > 0) B4.hr(c, hc, 4, 4)
+                val age = System.currentTimeMillis() - o.optLong("t", 0L)
+                val whenTxt = when {
+                    age < 12L * 60 * 60 * 1000 -> "الآن"
+                    age < 48L * 60 * 60 * 1000 -> "أمس"
+                    else -> try { java.text.SimpleDateFormat("d/M", java.util.Locale("ar")).format(java.util.Date(o.optLong("t", 0L))) } catch (e: Throwable) { "" }
+                }
+                val r2 = B4.hrow(c).apply { setPadding(0, B4.dp(c, 8), 0, B4.dp(c, 8)) }
+                r2.addView(B4.circle(c, "▤", 38, NAVY_BTN, B4.cream(c)))
+                val tc = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; layoutDirection = android.view.View.LAYOUT_DIRECTION_RTL }
+                tc.addView(B4.text(c, com.daftari.app.U.digits(o.optString("e")), 13f, B4.ink(c), bold = true))
+                tc.addView(B4.text(c, whenTxt + " · " + o.optString("r"), 11f, B4.muted(c)).apply { setPadding(0, B4.dp(c, 2), 0, 0) })
+                r2.addView(tc, LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = B4.dp(c, 10) })
+                hc.addView(r2)
+            }
+        }
         B4.footer(ScopedPalette.b4(c), col, "محرك حساب فعلي بأسبقية العمليات والأقواس")
     }
     override fun onCreateView(i: LayoutInflater, p: ViewGroup?, s: android.os.Bundle?): View {
