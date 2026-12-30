@@ -12,6 +12,7 @@ import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
 import android.widget.Scroller
+import com.daftari.app.U
 import com.daftari.app.ui.design.GoldGlyphDrawable
 import com.daftari.app.ui.doors.Placement
 import kotlin.math.abs
@@ -70,8 +71,47 @@ class DoorDialView @JvmOverloads constructor(
     )
 
     var nodes: List<Node> = emptyList()
-        set(v) { field = v; slotAngle = if (v.isEmpty()) 360f else 360f / v.size; invalidate() }
+        set(v) { field = v; slotAngle = if (v.isEmpty()) 360f else 360f / v.size; invalidate(); updateA11y() }
     var onPick: ((Node) -> Unit)? = null
+
+    // ٣٠ ديسمبر ٢٠٢٦ — **الوصول مش اختياري.** الدولاب كان بياخد اللمس جوه `onTouchEvent`
+    // وما كانش بيطلّع أي عنصر في شجرة الـaccessibility، يعني قارئ الشاشة كان بيشوف
+    // شاشة الرئيسية فاضية: ٢١ بابًا مش موجودين لمستخدم كفيف. دلوقتي الـView نفسه عنصر
+    // قابل للضغط، ووصفه بيتغيّر مع الباب اللي واقف فوق.
+    init {
+        isClickable = true
+        isFocusable = true
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
+        updateA11y()
+    }
+
+    /** فهرس الباب الواقف فوق (أقرب باب لزاوية ١٢ظ). */
+    private fun topDoorIndex(): Int {
+        if (nodes.isEmpty()) return -1
+        var best = 0
+        var bestD = Float.MAX_VALUE
+        for (i in nodes.indices) {
+            val rel = normalize(rotationDeg + i * slotAngle)
+            val d = minOf(rel, 360f - rel)
+            if (d < bestD) { bestD = d; best = i }
+        }
+        return best
+    }
+
+    /** وصف قارئ الشاشة: الباب الحالي + عدد الأبواب + إزاي يتنقّل. */
+    private fun updateA11y() {
+        val i = topDoorIndex()
+        contentDescription = if (i < 0 || i >= nodes.size) "دايرة أبواب التطبيق"
+        else "دايرة الأبواب — الباب الحالي: " + nodes[i].label + ". حواليه " +
+            U.digits(nodes.size.toString()) + " بابًا. اسحب يمين أو شمال للتنقل، ودوس مرتين للفتح."
+    }
+
+    /** دوسة قارئ الشاشة (أو Enter) = فتح الباب اللي واقف فوق. */
+    override fun performClick(): Boolean {
+        val i = topDoorIndex()
+        if (i >= 0 && i < nodes.size) onPick?.invoke(nodes[i])
+        return super.performClick()
+    }
 
     private val scroller = Scroller(ctx)
     private val density = resources.displayMetrics.density
@@ -552,6 +592,7 @@ class DoorDialView @JvmOverloads constructor(
             postDelayed({
                 rotationDeg = normalize(start + delta * (i / steps.toFloat()))
                 invalidate()
+                if (i == steps) updateA11y()
             }, (i * 16L))
         }
     }
