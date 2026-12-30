@@ -85,13 +85,13 @@ object ZakatPrices {
     private fun money(v: Double): String {
         val n = if (v == Math.floor(v)) v.toLong().toString()
                 else String.format(java.util.Locale.ROOT, "%.2f", v)
-        return com.daftari.app.U.digits(n, true) + " ج.م"
+        return com.daftari.app.U.digits(n) + " ج.م"
     }
 
-    private fun hijriYearText(y: Int): String = com.daftari.app.U.digits(y.toString(), true) + "هـ"
+    private fun hijriYearText(y: Int): String = com.daftari.app.U.digits(y.toString()) + "هـ"
 
     private fun years(p: FitrPrice): String =
-        com.daftari.app.U.digits(p.yearLabel(), true)
+        com.daftari.app.U.digits(p.yearLabel())
 
     /**
      * سطور كارت «زكاة الفطر — سعر الفرد» للسنة الهجرية [hijriYear].

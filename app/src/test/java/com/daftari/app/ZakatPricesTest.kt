@@ -69,11 +69,13 @@ class ZakatPricesTest {
         val list = ZakatPrices.parse(json)
         val lines = ZakatPrices.fitrLines(ZakatPrices.latestOf(list), 1448)
         val all = lines.joinToString(" | ") { it.title + " ⇒ " + it.sub }
-        assertTrue("المفروض الرقم بسنته: $all",
-            all.contains("٣٥ ج.م · ١٤٤٧هـ / ٢٠٢٦م"))
+        // الأرقام بتيجي من `U.digits` بنفس وضع التطبيق، فالاختبار بيبني المتوقع بنفس الدالة
+        val expect = U.digits("35") + " ج.م · " + U.digits("1447هـ / 2026م")
+        assertTrue("المفروض الرقم بسنته: $all", all.contains(expect))
         assertTrue(all.contains("ويُستحب الزيادة"))
-        assertTrue(all.contains("دار الإفتاء المصرية · ١٤٤٧هـ / ٢٠٢٦م"))
-        assertTrue("لازم يقول إن ١٤٤٨ لسه ما اتعنتش: $all", all.contains("سنة ١٤٤٨هـ لسه ما اتعنتش"))
+        assertTrue(all.contains("دار الإفتاء المصرية · " + U.digits("1447هـ / 2026م")))
+        assertTrue("لازم يقول إن ١٤٤٨ لسه ما اتعنتش: $all",
+            all.contains("سنة " + U.digits("1448") + "هـ لسه ما اتعنتش"))
         assertTrue("ممنوع أي سطر فدية: $all", !all.contains("فدية"))
         assertTrue("ممنوع ١٢٠: $all", !all.contains("١٢٠"))
     }
