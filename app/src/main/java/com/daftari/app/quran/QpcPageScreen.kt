@@ -177,18 +177,35 @@ class QpcPageScreen : Fragment() {
         val pageBox = android.widget.FrameLayout(ctx).apply { setBackgroundColor(cream) }
         val pv = QpcPageView(ctx, page, colored)
         pv.onWordTap = { w -> showAyahMenu(ctx, pv, w, navy, cream) }
+        // ٣٠ ديسمبر ٢٠٢٦ — **سطر بيقول بأي خط الصفحة بتتعرض** (قرار Main): المستخدم
+        // لازم يعرف إنه في وضع «ملوّن» الخط اتغيّر، مش يكتشفها لوحده.
+        val modeNote = android.widget.TextView(ctx).apply {
+            textSize = 11f
+            setTextColor(0xFF8C97AE.toInt())
+            gravity = android.view.Gravity.CENTER
+            setPadding(0, (4 * d).toInt(), 0, (4 * d).toInt())
+            text = if (colored) "ملوّن — خط الحروف، الرسم مش نسخة الطبعة"
+                   else "عادي — خط الطبعة (نفس صفحة المصحف)"
+        }
         // ٣٠ ديسمبر ٢٠٢٦ — التابات بتشتغل على الصفحة نفسها (بعد ما الصفحة موجودة).
         p0.setOnClickListener {
-            try { pv.colored = false; selectSeg(0) } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+            try {
+                pv.colored = false; selectSeg(0)
+                modeNote.text = "عادي — خط الطبعة (نفس صفحة المصحف)"
+            } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
         }
         p1.setOnClickListener {
-            try { pv.colored = true; selectSeg(1) } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+            try {
+                pv.colored = true; selectSeg(1)
+                modeNote.text = "ملوّن — خط الحروف، الرسم مش نسخة الطبعة"
+            } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
         }
         p2.setOnClickListener {
             try { selectSeg(2); TajweedKeySheet.show(ctx, page) } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
         }
         pageBox.addView(pv, android.widget.FrameLayout.LayoutParams(-1, -1))
         root.addView(pageBox, android.widget.LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(modeNote, android.widget.LinearLayout.LayoutParams(-1, -2))
         // ── الشريط السفلي ──
         val bottom = android.widget.LinearLayout(ctx).apply {
             orientation = android.widget.LinearLayout.HORIZONTAL
@@ -320,6 +337,11 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false)
     private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
     }
+    /** ٣٠ ديسمبر ٢٠٢٦ — **خط الحروف لوضع «ملوّن»**: خط الصفحة بيرسم الكلمة كلها
+     *  رمز واحد (٩٤٫٤٪ من الكلمات)، فمفيش حرف يتلوّن. وضع «ملوّن» بيرسم بخط الحروف
+     *  بنفس التخطيط، وكل حرف بياخد حكمه. وضع «عادي» ما بيتغيّرش. */
+    private val letterPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private var letterFace: android.graphics.Typeface? = null
     /** خط أسماء السور — الرسم بنص `surah-NNN` (رباطة في الخط نفسه). */
     private val headerPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     /** خط عربي عادي لسطر البسملة (أكواد QPC لكل صفحة مش متاحة — النص الصح أهم من تطابق الخط). */
@@ -385,6 +407,8 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false)
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
         try { headerPaint.typeface = Typeface.createFromAsset(ctx.assets, "fonts/surah-name-header.ttf") }
         catch (e: Throwable) { headerPaint.typeface = Typeface.DEFAULT; com.daftari.app.CrashGuard.log(e) }
+        try { letterFace = Typeface.createFromAsset(ctx.assets, "riwayat/fonts/UthmanicHafs-v-3.0.ttf") }
+        catch (e: Throwable) { letterFace = null; com.daftari.app.CrashGuard.log(e) }
         try { basmalaPaint.typeface = Typeface.createFromAsset(ctx.assets, "riwayat/fonts/UthmanicHafs-v-3.0.ttf") }
         catch (e: Throwable) { basmalaPaint.typeface = Typeface.DEFAULT; com.daftari.app.CrashGuard.log(e) }
         // ٢٩ ديسمبر ٢٠٢٦ — **مواضع علامة نهاية الآية** (٦٢٣٦ آية) من `quran/ayah-ends.json`:
@@ -700,13 +724,52 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false)
                     canvas.drawText(U.digits(ayahNo.toString(), true), cx, nb, numPaint)
                 } else {
                     paint.textAlign = Paint.Align.LEFT
-                    if (colored && firstId > 0) {
-                        val wid = firstId + j
-                        val c = if (wid <= (lineWords.getOrNull(i)?.last ?: 0))
-                            com.daftari.app.quran.QpcTajweed.colorOf(context, wid) else null
-                        if (c != null) { paint.color = c; coloredWords++ } else paint.color = inkColor
+                    // ٣٠ ديسمبر ٢٠٢٦ — **حرف حرف**: الكلمة بتترسم بخط الحروف في خانتها
+                    // من الطبعة (نفس x0..x1)، وكل مقطع لونه بيتلوّن بقصّ المستطيل —
+                    // القصّ مش بيقسّم الرسم، فالتشكيل والوصل بيفضلوا سليمين.
+                    val wid = firstId + j
+                    val lastId = lineWords.getOrNull(i)?.last ?: 0
+                    val runs = if (colored && firstId > 0 && wid <= lastId)
+                        com.daftari.app.quran.QpcWordText.runs(context, wid) else null
+                    val face = letterFace
+                    if (runs != null && face != null) {
+                        val full = runs.joinToString("") { it.text }
+                        if (full.isNotEmpty()) {
+                            letterPaint.typeface = face
+                            letterPaint.textAlign = Paint.Align.LEFT
+                            letterPaint.textSize = size
+                            val w0 = letterPaint.measureText(full)
+                            val box = right - x0
+                            if (w0 > 0f && box > 0f) letterPaint.textSize = size * (box / w0)
+                            val adv = FloatArray(full.length)
+                            letterPaint.getTextWidths(full, adv)
+                            letterPaint.color = inkColor
+                            canvas.drawText(full, x0, baseline, letterPaint)
+                            var k = 0
+                            for (r in runs) {
+                                var startX = x0
+                                for (t in 0 until k) startX += adv[t]
+                                var rw = 0f
+                                for (t in k until k + r.text.length) rw += adv[t]
+                                val col = r.color
+                                if (col != null && rw > 0f) {
+                                    val save = canvas.save()
+                                    canvas.clipRect(startX, y0, startX + rw + 1f, y1)
+                                    letterPaint.color = col
+                                    canvas.drawText(full, x0, baseline, letterPaint)
+                                    canvas.restoreToCount(save)
+                                    coloredWords++
+                                }
+                                k += r.text.length
+                            }
+                        } else canvas.drawText(word.c, x0, baseline, paint)
+                    } else {
+                        if (colored && firstId > 0 && wid <= lastId) {
+                            val c = com.daftari.app.quran.QpcTajweed.colorOf(context, wid)
+                            if (c != null) { paint.color = c; coloredWords++ } else paint.color = inkColor
+                        }
+                        canvas.drawText(word.c, x0, baseline, paint)
                     }
-                    canvas.drawText(word.c, x0, baseline, paint)
                 }
                 right -= ww + gap
                 if (!logged) android.util.Log.e("QPC_WORD", "page=" + page + " line=" + (i + 1) +
