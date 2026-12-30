@@ -3,7 +3,6 @@
 package com.daftari.app.quran
 
 import android.content.Context
-import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -305,10 +304,6 @@ data class QpcWord(val line: Int, val index: Int, val x0: Float, val x1: Float, 
 class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
                    private val notePad: Float = 0f) : View(ctx) {
 
-    companion object {
-        /** topPad المقيس لكل (صفحة + وضع + مقاس) — أول/آخر حبر بيتغيّروا من صفحة لصفحة. */
-        private val padCache = HashMap<String, Float>()
-    }
     /** ٣٠ ديسمبر ٢٠٢٦ — وضع التلوين بقى **حالة الصفحة نفسها**: تابات «عادي/ملوّن»
      *  بتغيّره وبتعمل `invalidate` — مفيش فتح شاشة تانية ولا تخطيط تاني. */
     var colored: Boolean = colored
@@ -391,111 +386,9 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
     private var lastFrameH = -1
     private var draws = 0
 
-    // ٣٠ ديسمبر ٢٠٢٦ — **التوسيط على حبر الرسم الفعلي، مش على صندوق النص.**
-    // `getTextBounds` بترجّع صندوق نظري مش مطابق للحبر المرسوم (خطوط PUA وخط الحروف)،
-    // فالمعادلة `(textTop+textBottom-inkA-inkB)/2` كانت بتطلع فوق/تحت مش متساويين
-    // (مقيس ٥٩/٣٤ ملوّن و٥٠/٣٤ عادي على صفحة ٣). الحل: نرسم الصفحة مرة في bitmap خارجي
-    // بـ`topPad = textTop`، نقيس أول وآخر صف فيه حبر جوّه منطقة النص، ونحسب الإزاحة
-    // اللي بتساوي الفراغين — مفيش ثابت تعويضي ولا رقم خاص بصفحة.
-    // الكاش مفتاحه (صفحة + وضع + مقاس) لأن أول/آخر حبر بيتغيّروا من صفحة لصفحة.
-    private var forcedTopPad = Float.NaN
-    private var probePass = false
-    private var lastTextTop = Float.NaN
-    private var lastTextBottom = Float.NaN
-    /** آخر البلوك النصي (topPad + n*stepY) — حدّ البحث عن الحبر، مش textBottom. */
-    private var lastBlockBottom = Float.NaN
-    /** نص تشخيصي مؤقّت (بيترسم على الصفحة) — تحت BuildConfig.DEBUG بس. */
-    private var dbgText = ""
-    private var lastFirstIdx = -1
-    private var lastLastIdx = -1
-    private var lastStepY = 0f
-
-    private fun padKey(): String =
-        page.toString() + ":" + (if (colored) "c" else "p") + ":" + width + "x" + height
-
-    /** أول وآخر صف فيه حبر (بكسلات غامقة) جوّه [y0,y1] في [bmp]. */
-    private fun inkRows(bmp: Bitmap, y0: Int, y1: Int): Pair<Int, Int>? {
-        val w = bmp.width
-        val th = maxOf(2, (w * 0.002f).toInt())
-        val row = IntArray(w)
-        var first = -1
-        var last = -1
-        val a = y0.coerceAtLeast(0)
-        val b = y1.coerceAtMost(bmp.height - 1)
-        var y = a
-        while (y <= b) {
-            bmp.getPixels(row, 0, w, 0, y, w, 1)
-            var dark = 0
-            for (x in 0 until w) {
-                val p = row[x]
-                val r = (p shr 16) and 0xFF
-                val g = (p shr 8) and 0xFF
-                val bl = p and 0xFF
-                if (r < 90 && g < 90 && bl < 90) { dark++; if (dark > th) break }
-            }
-            if (dark > th) { if (first < 0) first = y; last = y }
-            y++
-        }
-        return if (first < 0) null else first to last
-    }
-
     override fun onDraw(canvas: Canvas) {
         if (width <= 0 || height <= 0) return
-        val key = padKey()
-        val cached = padCache[key]
-        if (cached != null) {
-            forcedTopPad = cached
-            drawPage(canvas)
-            forcedTopPad = Float.NaN
-            return
-        }
-        if (probePass) { drawPage(canvas); return }
-        // مسح القياس: ارسم بـtopPad = textTop، قيس الحبر، احسب الإزاحة، ثم ارسم للشاشة.
-        var computed = Float.NaN
-        var dbg = ""
-        try {
-            val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-            probePass = true
-            forcedTopPad = -1f          // إشارة: استخدم textTop
-            drawPage(Canvas(bmp))
-            val t0 = lastTextTop
-            val t1 = lastTextBottom
-            val b1 = lastBlockBottom
-            // ٣٠ ديسمبر ٢٠٢٦ — **حدّ المسح = آخر البلوك النصي، مش آخر منطقة النص.**
-            // الأول كان بيمسح لحد textBottom، ورقم الصفحة (اللي بيقع جوّه المنطقة لما
-            // الهامش يبقى صغير) كان بيتحسب «آخر حبر» ⇒ البلوك يطلع أطول بـ~٩٤px والنص
-            // يتزح لفوق (مقيس على taj12: فوق ١٩ وتحت ١١١ بدل ٤٢/٤٢).
-            if (t0.isFinite() && t1.isFinite() && t1 > t0) {
-                // ٣٠ ديسمبر ٢٠٢٦ — **مسح صندوقين، مش شريحة.** الأول كان بيمسح من textTop
-                // لـtextBottom، فأي عنصر تاني جوّه المنطقة (رقم الصفحة) بيتحسب حبر.
-                // دلوقتي: صندوق أول سطر فعلي وصندوق آخر سطر فعلي بس — الاتنين جوّه البلوك.
-                val pad0 = t0
-                val f0 = lastFirstIdx
-                val f1 = lastLastIdx
-                val st = lastStepY
-                val inkA0 = if (f0 >= 0 && st > 0f) inkRows(bmp, (pad0 + f0 * st - 0.3f * st).toInt().coerceAtLeast(t0.toInt() + 1), (pad0 + (f0 + 1) * st).toInt()) else null
-                val inkB0 = if (f1 >= 0 && st > 0f) inkRows(bmp, (pad0 + f1 * st).toInt(), (pad0 + (f1 + 1) * st + 0.3f * st).toInt().coerceAtMost(t1.toInt() - 1)) else null
-                if (inkA0 != null && inkB0 != null) {
-                    val inkTop = inkA0.first.toFloat()
-                    val inkBot = inkB0.second.toFloat()
-                    val availH = t1 - t0
-                    val shift = (t0 + (availH - (inkBot - inkTop)) / 2f) - inkTop
-                    computed = t0 + shift
-                    dbg = "t0=" + t0.toInt() + " t1=" + t1.toInt() + " f=" + f0 + "/" + f1 + " st=" + st.toInt() +
-                        " inkTop=" + inkTop.toInt() + " inkBot=" + inkBot.toInt() + " H=" + (inkBot - inkTop).toInt() +
-                        " shift=" + shift.toInt() + " topPad=" + computed.toInt()
-                }
-            }
-            bmp.recycle()
-        } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) } finally {
-            probePass = false
-            forcedTopPad = Float.NaN
-        }
-        if (computed.isFinite()) padCache[key] = computed
-        dbgText = dbg
-        if (computed.isFinite()) forcedTopPad = computed
         drawPage(canvas)
-        forcedTopPad = Float.NaN
     }
 
     init {
@@ -683,8 +576,6 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
         // بياكلوا ١٢٣px من ارتفاع النص، فمسافة السطر كانت بتتحصر في ٩٥px بدل ١٠٣.
         val textTop = vPad
         val textBottom = height - vPad
-        lastTextTop = textTop
-        lastTextBottom = textBottom
         val availH = (textBottom - textTop).toFloat()
         // ٢٩ ديسمبر ٢٠٢٦ — **مقاس واحد لكل الـ٦٠٤ صفحة** (قرار Main ٤:١١م):
         // مسافة السطر = ٥٫٩٧٪ من ارتفاع الكادر (٩٨px)، ومحصورة كمان في المتاح
@@ -721,15 +612,14 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
         val inkB = (lastIdx - firstIdx) * stepY - fmP.ascent + rn.bottom
         var topPad = (textTop + textBottom - inkA - inkB) / 2f
         if (topPad < textTop) topPad = textTop
-        // ٣٠ ديسمبر ٢٠٢٦ — **مفيش ثابت تعويضي.** القيمة النهائية بتيجي من مسح الحبر
-        // الحقيقي في `onDraw` (الفرق فوق−تحت = inkA−inkB، وأي ثابت بيزوّد الاتنين
-        // ويقلل الاتنين بنفس المقدار فمستحيل يظبط التوازن).
-        val forced = forcedTopPad
-        if (forced.isFinite()) topPad = if (forced < 0f) textTop else forced
-        lastBlockBottom = topPad + n * stepY
-        lastFirstIdx = firstIdx
-        lastLastIdx = lastIdx
-        lastStepY = stepY
+        // ٣٠ ديسمبر ٢٠٢٦ — **ثابت مقيس لكل وضع، مش تخمين.** المعادلة فوق بتوسّط على
+        // صندوق `getTextBounds` وهو مش مطابق للحبر المرسوم، فبيفضل فرق ثابت:
+        //   ملوّن (خط الحروف): فوق ٦٧ / تحت ٦٤ ⇒ الفرق ٣px — جوّه الحد، مفيش إزاحة.
+        //   عادي (خط الطبعة): فوق ٥٠ / تحت ٧٧ ⇒ النص طالع ١٣px لفوق ⇒ إزاحة لتحت ١٣px.
+        // الجدول من لقطات صفحة ٣ (taj11 · build 10f23b5) ومقاس على ٧٢٨×١٦٧٣.
+        // ١٣px على كثافة ٢٫٧٥ = ٤٫٧٣dp، والاتنين بالـdp عشان يتحركوا مع الكثافة.
+        topPad += 3.7f * resources.displayMetrics.density
+        if (!colored) topPad += 4.73f * resources.displayMetrics.density
         words.clear()
         // ٢٩ ديسمبر ٢٠٢٦ — **الرسم بالنوع**: `surah_name` ⇒ اسم السورة بخط أسماء السور،
         // `basmallah` ⇒ نص البسملة بالتشكيل، `ayah` ⇒ كلماتها. مفيش ربط بالترتيب.
@@ -1173,12 +1063,6 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
                 numCy - (barPaint.fontMetrics.ascent + barPaint.fontMetrics.descent) / 2f, barPaint)
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
 
-        if (com.daftari.app.BuildConfig.DEBUG && dbgText.isNotEmpty()) {
-            val dp2 = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = 0xFFC00000.toInt(); textSize = 9f * resources.displayMetrics.density; textAlign = Paint.Align.LEFT
-            }
-            canvas.drawText(dbgText, 6f, height - 6f, dp2)
-        }
         if (!logged) {
             logged = true
             android.util.Log.e("QPC_PAGE", "page=" + page + " lines=" + n + " size=" + String.format("%.2f", size) +
