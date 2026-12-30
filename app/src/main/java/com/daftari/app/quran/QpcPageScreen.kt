@@ -368,6 +368,12 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
     private val sajdaRanges = ArrayList<IntRange>()
     private val words = ArrayList<QpcWord>()
     private var size = 0f
+
+    // ٣٠ ديسمبر ٢٠٢٦ — **قياس تشخيصي مؤقّت** (يتشال بعد قراءة الرقم): بيجمع فروق
+    // الكلمات الحقيقية من مواضعها وقت الرسم، وبيطلّعها في contentDescription عشان
+    // تظهر في شجرة الـXML — اللوج مش بيوصل في آرتيفاكتس الرن.
+    private val gapProbe = ArrayList<Float>()
+    private var gapProbeNamed = -1f
     /** سقف فراغ الكلمة كنسبة من مقاس الحرف — مقيس من المطبوع، مش مختار. */
     private val GAP_CAP_EM = 0.61f
     // ٢٩ ديسمبر ٢٠٢٦ — الهامش اتقلّ من ٢٤dp لـ١٤dp بعد ما الجزء/الحزب طلعوا فوق،
@@ -789,7 +795,9 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
                 var right = (width + tot) / 2f
                 val bl = Math.round(topPad + i * stepY - letterPaint.fontMetrics.ascent).toFloat()
                 // ٣٠ ديسمبر ٢٠٢٦ — قياس مسمّى: الفراغ بين «قُلُوبِهِمْ» والكلمة اللي بعدها.
+                if (ws.size > 1) for (k in 1 until ws.size) gapProbe.add(gapL)
                 if (ws.any { it.c.contains("قُلُوبِهِمْ") }) {
+                    gapProbeNamed = gapL
                     android.util.Log.e("QPC_WORDGAP", "page=" + page + " mode=colored line=" + (i + 1) +
                         " gap_px=" + String.format("%.1f", gapL) + " letter_size=" + String.format("%.1f", letterSize))
                 }
@@ -859,9 +867,11 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
                 val ww = paint.measureText(word.c)
                 val x0 = right - ww
                 if (prevWord.contains("قُلُوبِهِمْ") && prevX0.isFinite()) {
+                    gapProbeNamed = prevX0 - right
                     android.util.Log.e("QPC_WORDGAP", "page=" + page + " mode=print line=" + (i + 1) +
                         " gap_px=" + String.format("%.1f", prevX0 - right) + " size=" + String.format("%.1f", size))
                 }
+                if (prevWord.isNotEmpty() && prevX0.isFinite()) gapProbe.add(prevX0 - right)
                 prevX0 = x0; prevWord = word.c
                 words.add(QpcWord(i, j, x0, right, y0, y1))
                 val ayahNo = ayahEnds[i * 10000 + j]
@@ -1063,6 +1073,18 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
                 numCy - (barPaint.fontMetrics.ascent + barPaint.fontMetrics.descent) / 2f, barPaint)
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
 
+        try {
+            if (gapProbe.isNotEmpty()) {
+                val sorted = gapProbe.sorted()
+                val med = sorted[sorted.size / 2]
+                val p90 = sorted[(sorted.size * 9 / 10).coerceAtMost(sorted.size - 1)]
+                contentDescription = "QPCSTATS p=" + page + " m=" + (if (colored) "c" else "p") +
+                    " n=" + sorted.size + " med=" + String.format("%.1f", med) +
+                    " p90=" + String.format("%.1f", p90) + " max=" + String.format("%.1f", sorted.last()) +
+                    " named=" + String.format("%.1f", gapProbeNamed)
+                gapProbe.clear()
+            }
+        } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
         if (!logged) {
             logged = true
             android.util.Log.e("QPC_PAGE", "page=" + page + " lines=" + n + " size=" + String.format("%.2f", size) +
