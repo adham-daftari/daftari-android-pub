@@ -1,0 +1,85 @@
+name: App tour screens
+# ٢٩ ديسمبر ٢٠٢٦ — فيديو حقيقي من جوه التطبيق (طلب المستخدم): تسجيل شاشة الإيمولاتور
+# بـ`screenrecord` ولف/سكرول حقيقي، مش تركيب لقطات. 720p · ٤٥–٩٠ث · أقل من ٢٥ ميجا.
+on:
+  # workflow_dispatch مش متاح قبل ما الملف يوصل الفرع الافتراضي، فبنشغّله بتغيير الملف.
+  push:
+    paths:
+      - '.github/workflows/app-tour-video.yml'
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: 'رقم الرن اللي فيه route-apk (يفضى = آخر رن ناجح)'
+        required: false
+        default: ''
+      duration:
+        description: 'مدة التسجيل بالثواني'
+        required: false
+        default: '70'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Find APK artifact
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          RID="${{ inputs.run_id }}"
+          if [ -z "$RID" ]; then
+            RID=$(gh run list --workflow=route-shots.yml --status success --limit 1 --json databaseId -q '.[0].databaseId')
+          fi
+          echo "run=$RID" >> "$GITHUB_OUTPUT"
+          echo "PICKED_RUN=$RID"
+
+      - name: Download APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p apk
+          # ٣٠ ديسمبر ٢٠٢٦ — الرن ممكن يكون route-shots (اسم الأرتيفاكت route-apk) أو
+          # build-debug-apk (الاسم daftari-debug-apk). بنجرّب الاتنين، وبنفشل فورًا لو
+          # مفيش APK — النسخة اللي فاتت كمّلت بـ`APK=` فاضي وموتت عند adb install.
+          RID="${{ steps.find.outputs.run }}"
+          gh run download "$RID" -n route-apk -D apk 2>/dev/null \
+            || gh run download "$RID" -n daftari-debug-apk -D apk
+          APK=$(find apk -name "*.apk" | head -1)
+          echo "APK_PATH=$APK"
+          [ -n "$APK" ] || { echo "مفيش APK في الرن $RID"; ls -la apk; exit 1; }
+          ls -la apk | head
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Record tour
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash .github/scripts/app_tour_screens.sh
+
+      - name: Upload video
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-tour-screens
+          path: /tmp/tour/tour.mp4
+          if-no-files-found: warn
+          retention-days: 14
