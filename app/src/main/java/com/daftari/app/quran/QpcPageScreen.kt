@@ -358,6 +358,8 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
      *  (مصدرها Tanzil Quran Metadata v1.0، CC BY 3.0، ومكتوب في الملف نفسه). */
     private var pageMeta: Triple<Int, Int, Int>? = null   // (surah, juz, hizb)
     private var surahInfo: Triple<String, String, Int>? = null
+    /** بيانات كل سورة على حدة (١١٤) من `surah-meta.json` — عشان شريط السورة يستخدم سورته. */
+    private val surahMetaAll = HashMap<Int, Triple<String, String, Int>>()
     /** (رقم السطر × ١٠٠٠٠ + رقم الكلمة) → رقم الآية، لمواضع علامة نهاية الآية. */
     private val ayahEnds = HashMap<Int, Int>()  // (name, type, ayahs)
     /** أول معرّف كلمة في كل سطر (`f`) — منه بنعرف حكم التجويد بتاع كل كلمة. */
@@ -414,6 +416,17 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
             val sid = pageMeta?.first ?: 0
             val sm = m.optJSONObject("surahs")?.optJSONObject(sid.toString())
             if (sm != null) surahInfo = Triple(sm.optString("name"), sm.optString("type"), sm.optInt("ayahs"))
+            // ٣٠ ديسمبر ٢٠٢٦ — **كل السور مش سورة الصفحة الأولى.** كان الشريط بياخد
+            // `surahInfo` (سورة أول الصفحة) فصفحة ٦٠٤ (الإخلاص/الفلق/الناس) كتبت
+            // «٤ آية» تحت التلاتة. البيانات نفسها سليمة: الـ١١٤ سورة اتطابقوا رقم
+            // رقم على الجدول المعروف، ٠ فرق، والمجموع ٦٢٣٦.
+            m.optJSONObject("surahs")?.let { ss ->
+                for (k in ss.keys()) {
+                    val o = ss.optJSONObject(k) ?: continue
+                    surahMetaAll[k.toIntOrNull() ?: continue] =
+                        Triple(o.optString("name"), o.optString("type"), o.optInt("ayahs"))
+                }
+            }
             // ٢٩ ديسمبر ٢٠٢٦ — مواضع السجدة كمدى معرّفات كلمات (معيار قبول ٦).
             val sj = m.optJSONArray("sajda")
             if (sj != null) for (k in 0 until sj.length()) {
@@ -690,7 +703,7 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
                 canvas.drawText(txt, width / 2f,
                     cy - (headerPaint.fontMetrics.ascent + headerPaint.fontMetrics.descent) / 2f, headerPaint)
                 // «مكية · عدد الآيات» تحت الشريط
-                val si2 = surahInfo
+                val si2 = surahMetaAll[sid] ?: surahInfo
                 if (si2 != null) {
                     val line = (if (si2.second == "Meccan") "مكية" else "مدنية") + " · " +
                         U.digits(si2.third.toString(), true) + " آية"
@@ -1048,7 +1061,12 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
                     canvas.drawText("الجزء " + ORDINALS.getOrElse(pm2.second - 1) { U.digits(pm2.second.toString(), true) },
                         hBox.right - hPad, hBase, barPaint)
                     barPaint.textAlign = Paint.Align.LEFT
-                    canvas.drawText("الحزب " + U.digits(pm2.third.toString(), true),
+                    // ٣٠ ديسمبر ٢٠٢٦ — حقل `hizb` في surah-meta.json مرقّم **١..٢٤٠ (أرباع)**
+                    // مش ١..٦٠، فكان بيكتب «الحزب ٢٤٠» على ص٦٠٤ و«الحزب ١» على ص٣.
+                    // التحويل لترقيم الحزب (١..٦٠) بيتأكد من الجزء: ص٣ ربع ١ ⇒ حزب ١ (جزء ١)،
+                    // ص١٠٠ ربع ٤٠ ⇒ حزب ١٠ (جزء ٥)، ص٦٠٤ ربع ٢٤٠ ⇒ حزب ٦٠ (جزء ٣٠).
+                    val hizbNo = (pm2.third + 3) / 4
+                    canvas.drawText("الحزب " + U.digits(hizbNo.toString(), true),
                         hBox.left + hPad, hBase, barPaint)
                     // ٢٩ ديسمبر ٢٠٢٦ — **اسم السورة في كل صفحة** (شكوى المستخدم ٤:٠٢م:
                     // «اسم السورة مش موجود في الصفحة»). في المطبوع كل صفحة بتسمّي سورتها
