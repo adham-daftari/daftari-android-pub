@@ -605,12 +605,13 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
         val inkA = -fmP.ascent + r1.top
         val inkB = (lastIdx - firstIdx) * stepY - fmP.ascent + rn.bottom
         var topPad = (textTop + textBottom - inkA - inkB) / 2f
-        // ٣٠ ديسمبر ٢٠٢٦ — **تصحيح مقيس**: صندوق `getTextBounds` مش مطابق لحبر الرسم
-        // الفعلي (رموز PUA وخط الحروف)، فالتوسيط الحسابي طلّع فوق ١px وتحت ٢٣px على
-        // صفحة ٣ في الوضعين. الفرق المقيس ٢٢px ⇒ إزاحة لأسفل ١١px (٣٫٧dp). التصحيح
-        // بيتقاس بعد كل رن؛ لو طلع بره ±٣px يتظبط بالرقم الجديد مش بالتخمين.
-        topPad += 3.7f * resources.displayMetrics.density
         if (topPad < textTop) topPad = textTop
+        // ٣٠ ديسمبر ٢٠٢٦ — **تصحيح مقيس**: صندوق `getTextBounds` مش مطابق لحبر الرسم
+        // الفعلي، والتوسيط الحسابي بيطلع أقل من حدّ النص العلوي فبيتقصّ على `textTop`
+        // ⇒ الفراغ فوق بيبقى ١px وتحت ٢٣px (مقيس على صفحة ٣ في الوضعين). الإزاحة
+        // ١١px لأسفل (٣٫٧dp) **بعد** القصّ، وبتتقاس بعد كل رن — لو طلعت بره ±٣px
+        // تتظبط بالفرق الجديد مش بالتخمين.
+        topPad += 3.7f * resources.displayMetrics.density
         words.clear()
         // ٢٩ ديسمبر ٢٠٢٦ — **الرسم بالنوع**: `surah_name` ⇒ اسم السورة بخط أسماء السور،
         // `basmallah` ⇒ نص البسملة بالتشكيل، `ayah` ⇒ كلماتها. مفيش ربط بالترتيب.
