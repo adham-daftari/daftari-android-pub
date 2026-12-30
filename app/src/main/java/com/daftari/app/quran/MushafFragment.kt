@@ -863,30 +863,23 @@ class MushafFragment : Fragment() {
             // بيملا الارتفاع. بناخد الأصغر بين الاتنين **وبنقصّ عليه** لو عدد السطور
             // أقل من ١٥ — الخطوة الجاية بعد القياس.
             var size = minOf(byWidth, byStep).coerceAtLeast(8f)
-            // ٣٠ ديسمبر ٢٠٢٦ — **١٥ سطر بالتخطيط الحقيقي، مش بتقدير.** المحاولة الأولى
-            // استخدمت `StaticLayout` على نص منفصل فطلع ١٣ سطر في اللقطة (رن 52695198665)
-            // لأن عرض العمود اللي قِيس عليه مش عرض الـTextView الفعلي. هنا بنقرا
-            // `tv.layout.lineCount` بعد ما النص يترسم فعلًا، ونعدّل المقاس بنسبة
-            // (١٥/العدد) لحد ٣ محاولات — الرقم من الشاشة نفسها.
+            // ٣٠ ديسمبر ٢٠٢٦ — **١٥ سطر** (عدد أسطر صفحة المصحف المدني). المقاس من العرض
+            // أو من مسافة السطر لوحده مايضمنش العدد: ص٣ طلعت ١١ سطر. هنا بنلف على المقاس
+            // لحد ما `StaticLayout` يقول ١٥ سطر في نفس العمود — القياس على النص نفسه،
+            // مش على رقم مخمّن.
             try {
-                var tries = 0
-                val fix = object : Runnable {
-                    override fun run() {
-                        val lay = tv.layout ?: return
-                        val n = lay.lineCount
-                        android.util.Log.e("DAFTARI_TAJ_RULER",
-                            "lines=" + n + " size=" + String.format(java.util.Locale.ROOT, "%.1f", tv.textSize) +
-                            " try=" + tries + " target=15")
-                        if (n in 14..16 || tries >= 3) return
-                        val k = 15f / n.toFloat()
-                        val next = (tv.textSize * k.coerceIn(0.75f, 1.33f))
-                        if (next < 8f || next > 200f) return
-                        tries++
-                        tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, next)
-                        tv.post(this)
-                    }
+                var guard = 0
+                fun linesAt(px: Float): Int {
+                    tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px)
+                    return android.text.StaticLayout.Builder
+                        .obtain(body, 0, body.length, tv.paint, colW.toInt())
+                        .setIncludePad(false).build().lineCount
                 }
-                tv.post(fix)
+                var n = linesAt(size)
+                while (n > 15 && size > 8f && guard++ < 14) { size *= 0.95f; n = linesAt(size) }
+                while (n < 15 && size < 160f && guard++ < 28) { size *= 1.03f; n = linesAt(size) }
+                android.util.Log.e("DAFTARI_TAJ_RULER", "lines=" + n + " size=" +
+                    String.format(java.util.Locale.ROOT, "%.1f", size) + " target=15")
             } catch (e: Throwable) { CrashGuard.log(e) }
             tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size)
             val fm = tv.paint.fontMetrics
