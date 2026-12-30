@@ -858,7 +858,29 @@ class MushafFragment : Fragment() {
             val inkPerEm = ((fm0.descent - fm0.ascent) / keep).coerceAtLeast(0.1f)
             val byWidth = if (widest > 0f) keep * colW / widest else keep
             val byStep = (step * 0.60f) / inkPerEm
-            val size = minOf(byWidth, byStep).coerceAtLeast(8f)
+            // ٣٠ ديسمبر ٢٠٢٦ — **مسافة السطر هي الحاكم** عشان الصفحة توصل ١٥ سطر زي
+            // المطبوع. `byWidth` بيخلّي السطور قليلة وعريضة (١١ سطر على ص٣)، و`byStep`
+            // بيملا الارتفاع. بناخد الأصغر بين الاتنين **وبنقصّ عليه** لو عدد السطور
+            // أقل من ١٥ — الخطوة الجاية بعد القياس.
+            var size = minOf(byWidth, byStep).coerceAtLeast(8f)
+            // ٣٠ ديسمبر ٢٠٢٦ — **١٥ سطر** (عدد أسطر صفحة المصحف المدني). المقاس من العرض
+            // أو من مسافة السطر لوحده مايضمنش العدد: ص٣ طلعت ١١ سطر. هنا بنلف على المقاس
+            // لحد ما `StaticLayout` يقول ١٥ سطر في نفس العمود — القياس على النص نفسه،
+            // مش على رقم مخمّن.
+            try {
+                var guard = 0
+                fun linesAt(px: Float): Int {
+                    tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, px)
+                    return android.text.StaticLayout.Builder
+                        .obtain(body, 0, body.length, tv.paint, colW.toInt())
+                        .setIncludePad(false).build().lineCount
+                }
+                var n = linesAt(size)
+                while (n > 15 && size > 8f && guard++ < 14) { size *= 0.95f; n = linesAt(size) }
+                while (n < 15 && size < 160f && guard++ < 28) { size *= 1.03f; n = linesAt(size) }
+                android.util.Log.e("DAFTARI_TAJ_RULER", "lines=" + n + " size=" +
+                    String.format(java.util.Locale.ROOT, "%.1f", size) + " target=15")
+            } catch (e: Throwable) { CrashGuard.log(e) }
             tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size)
             val fm = tv.paint.fontMetrics
             val inkH = fm.descent - fm.ascent
@@ -1985,7 +2007,13 @@ class MushafFragment : Fragment() {
                     // «وضع التلوين — الرسم مش نسخة الطبعة». الكلام مكتوب مش مفهوم ضمناً.
                     val notice = "وضع التلوين — الرسم مش نسخة الطبعة"
                     val tajOn = try { prefs.tajweedMode } catch (e: Throwable) { 0 } != 0
-                    tv.text = if (tajOn) notice + "\n\n" + text else text
+                    // ٣٠ ديسمبر ٢٠٢٦ — **اللون كان بيضيع هنا.** `notice + "\n\n" + text`
+                    // على CharSequence بتنادي toString() فبتحوّل الـSpannable لنص عادي،
+                    // وكل `ForegroundColorSpan` بيتشال. عشان كده «ملوّن» طلع نص أسود:
+                    // الشجرة والملف سليمين، والسبان اتلغى في سطر الجمع ده.
+                    tv.text = if (tajOn)
+                        android.text.SpannableStringBuilder(notice).append("\n\n").append(text)
+                    else text
                     // ٢٩ ديسمبر ٢٠٢٦ — **مسطرة واحدة للصفحتين** (قرار المستخدم ١:٢٦ص:
                     // «مسار النص الملوّن لازم ياخد نفس مقاسات صفحة الخط بالظبط — نفس مسافة
                     // السطر ونفس عرض العمود… قِس الملوّن بنفس المسطرة»). المقاس مش رقم
