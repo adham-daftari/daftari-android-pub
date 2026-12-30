@@ -225,6 +225,11 @@ class MoslayHomeFragment : HomeFragment() {
             // دايرة أبواب (`DoorDialView`)، والوحدات بتتوصل من الفهرس والشريط.
             // الكود فضل هنا (buildGrid) عشان الاختبارات والرجوع، بس مش بيترسم.
             // buildGrid(grid)
+            // ٣٠ ديسمبر ٢٠٢٦ — **الشبكة القديمة كانت لسه بتترسم** رغم تعطيل buildGrid:
+            // `mh_grid` في الـXML فيه ٥ خانات، واللقطة ورّت ٥ قباب رمادية مقطوعة تحت
+            // الشاشة (الشجرة: mh_grid [2153→2208] وجواه ٥ LinearLayout + View).
+            // المستخدم شافها وقال «خمس فجوات رمادية». بتتشال من الشجرة خلاص.
+            grid.visibility = View.GONE
             try {
                 installDoorDial(root)
                 installMosqueBackdrop(root)
