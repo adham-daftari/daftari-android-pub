@@ -97,6 +97,11 @@ sleep 4
 adb shell input swipe 360 1000 360 600 500; sleep 1
 adb shell input swipe 360 600 360 1000 500; sleep 2
 
+# ٣٠ ديسمبر ٢٠٢٦ — **التسجيل يقف لما الجولة تخلص** بدل ما يستنى حد المدة.
+# الفيديو اللي قبله كان ٨٧ ثانية منها ~٥٠ ثانية فريم ثابت على الإعدادات.
+# `screenrecord` بيقفل الملف بنظافة على SIGINT، فمفيش قص ولا فقد.
+adb shell pkill -INT screenrecord >/dev/null 2>&1 || true
+sleep 2
 wait $REC 2>/dev/null || true
 sleep 1
 adb pull /sdcard/tour.mp4 "$OUT/tour-raw.mp4" >/dev/null 2>&1
