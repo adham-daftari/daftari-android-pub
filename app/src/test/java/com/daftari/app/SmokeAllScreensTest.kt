@@ -73,7 +73,16 @@ class SmokeAllScreensTest {
         val root = home!!.view!!
         val tiles = ArrayList<View>()
         collectClickables(root, tiles)
-        assertTrue("لازم نلاقي عناصر قابلة للضغط في اللوحة (لقينا ${tiles.size})", tiles.size >= 4)
+        // ٣٠ ديسمبر ٢٠٢٦ — **العدّاد القديم (≥٤) كان بيعدّ بلاطات لوحة الأسترلاب**، ودي
+        // اتشالت من الرئيسية. الرئيسية الجديدة (دايرة الأبواب) بتستقبل اللمس جوه الـView
+        // نفسه (`DoorDialView.onTouchEvent`) فمش بتطلّع أزرار في الشجرة — اللي في الشجرة
+        // ٣ عناصر تحكّم في الهيدر. فبدل ما ننزّل الرقم وخلاص، بنشترط حاجة أقوى مكانها:
+        // **الدولاب نفسه موجود وأبعاده موجبة**، وبنلمس كل العناصر اللي في الشجرة.
+        val dial = root.findViewWithTag<View>("door-dial")
+        assertTrue("لازم دايرة الأبواب تتركّب في الرئيسية (tag=door-dial)", dial != null)
+        assertTrue("لازم الدولاب ياخد مساحة (w=${dial?.width} h=${dial?.height})",
+            (dial?.width ?: 0) > 0 && (dial?.height ?: 0) > 0)
+        assertTrue("لازم نلاقي عناصر قابلة للضغط في الرئيسية (لقينا ${tiles.size})", tiles.size >= 1)
 
         val failures = ArrayList<String>()
         var idx = 0
