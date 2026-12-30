@@ -563,8 +563,6 @@ for pr in $LIST; do
   # جولة `homewait` و`combined1` رجّعوا `DUMP_FAIL` على شاشة كانت بتتسحب عادي.
   # فالحل: صوّر وسحب زي الأول (محاولة واحدة)، ولو الشجرة قالت «بتحمّل» بس، نعيد
   # التصوير والسحب — الإعادة بتحصل للحالة اللي محتاجاها بس.
-  CUT=$(cut_of "$OUT/$NAME.xml" 2>/dev/null || echo NA)
-  echo "BOTTOM_CUT route=$route cut=$CUT scroll=$SCROLL_N"
   if [ "$SCROLL_N" -gt 0 ]; then
     for _s in $(seq 1 "$SCROLL_N"); do
       adb shell input swipe 540 1700 540 700 320 >/dev/null 2>&1
@@ -584,6 +582,20 @@ for pr in $LIST; do
       *) break;;
     esac
   done
+  # ٣٠ ديسمبر ٢٠٢٦ — **حارس الهامش السفلي بعد اللقطة والـdump** (كان بيتقاس قبل
+  # الـdump فبيرجع NA). لو الشجرة لسه مش موجودة، محاولة تانية؛ ولو برضه NA يبقى
+  # الحارس مش مقيس وبيقولها بالحرف بدل ما يعدّي.
+  CUT=$(cut_of "$OUT/$NAME.xml" 2>/dev/null || echo NA)
+  case "$CUT" in
+    NA) dump_ui "$OUT/$NAME.xml" || true; CUT=$(cut_of "$OUT/$NAME.xml" 2>/dev/null || echo NA) ;;
+  esac
+  echo "BOTTOM_CUT route=$route cut=$CUT scroll=$SCROLL_N"
+  if [ "$SCROLL_N" -gt 0 ]; then
+    case "$CUT" in
+      NA|0/0) ;;
+      *) echo "BOTTOM_CUT_GATE=FAILED route=$route cut=$CUT" ;;
+    esac
+  fi
   # ٢٧ ديسمبر ٢٠٢٦ — **الالتقاط بيستنى حالة، مش ثانية.** لقطة `Lib:hub` طلعت بخمس خلايا
   # متطابقة ومفيها ولا تاب نشط، والباقي كله «صح». الشرط: لو الشجرة فيها أسماء التابات
   # الخمسة يبقى الشاشة ليها شريط، ولازم تعبئة `#1F3B6F` تبان في آخر ٢٢٠ بكسل.

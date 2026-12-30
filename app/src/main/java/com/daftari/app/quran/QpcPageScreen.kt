@@ -585,7 +585,27 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
         val lineH = lineHeight()
         val blockH = n * stepY
         // ٢٩ ديسمبر ٢٠٢٦ — البلوك الرأسي: فراغ ٥٫٥٪ فوق (٨٩٫١٪ من ارتفاع الكادر للنص).
-        val topPad = textTop
+        // ٣٠ ديسمبر ٢٠٢٦ (قياس Main: فراغ فوق السطر الأول ١٤px مقابل ٣٩px تحت آخر سطر) —
+        // **الكتلة الرأسية بتتوسّط بحبر السطر الأول وحبر السطر الأخير**، مش بحدود الصندوق:
+        // الفراغ فوق = الفراغ تحت (±٣px). الحبر الفعلي بيبدأ تحت خط الصعود وبيخلص فوق
+        // خط الهبوط، فالتوسيط على الصندوق بيدّي فرق. القياس على خط الصفحة في الوضعين.
+        val fmP = paint.fontMetrics
+        val firstIdx = lines.indexOfFirst { it.isNotEmpty() }
+        val lastIdx = lines.indexOfLast { it.isNotEmpty() }
+        val r1 = android.graphics.Rect()
+        val rn = android.graphics.Rect()
+        if (firstIdx >= 0) {
+            val t1 = lines[firstIdx].joinToString("") { it.c }
+            paint.getTextBounds(t1, 0, t1.length, r1)
+        }
+        if (lastIdx >= 0) {
+            val tn = lines[lastIdx].joinToString("") { it.c }
+            paint.getTextBounds(tn, 0, tn.length, rn)
+        }
+        val inkA = -fmP.ascent + r1.top
+        val inkB = (lastIdx - firstIdx) * stepY - fmP.ascent + rn.bottom
+        var topPad = (textTop + textBottom - inkA - inkB) / 2f
+        if (topPad < textTop) topPad = textTop
         words.clear()
         // ٢٩ ديسمبر ٢٠٢٦ — **الرسم بالنوع**: `surah_name` ⇒ اسم السورة بخط أسماء السور،
         // `basmallah` ⇒ نص البسملة بالتشكيل، `ayah` ⇒ كلماتها. مفيش ربط بالترتيب.
