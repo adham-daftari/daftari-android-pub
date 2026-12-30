@@ -1,0 +1,34 @@
+TAB_ABSENT — الشاشة مالهاش شريط تابات
+VERDICT QpcPage:3:c ok TEXTS=[قارئ السورة | الجزء ١ | الأربعاء 21 رجب 1448 هـ · القاهرة | تلوين أحكام التجويد | عادي | ملوّن | ألوان التجويد | ملوّن — خط الحروف، الرسم مش نسخة الطبعة | › | ‹]
+TAB_ABSENT — الشاشة مالهاش شريط تابات
+VERDICT QpcPage:3 ok TEXTS=[قارئ السورة | الجزء ١ | الأربعاء 21 رجب 1448 هـ · القاهرة | تلوين أحكام التجويد | عادي | ملوّن | ألوان التجويد | عادي — خط الطبعة (نفس صفحة المصحف) | › | ‹]
+TAB_ABSENT — الشاشة مالهاش شريط تابات
+VERDICT QpcPage:604:c ok TEXTS=[قارئ السورة | الجزء ٣٠ | الأربعاء 21 رجب 1448 هـ · القاهرة | تلوين أحكام التجويد | عادي | ملوّن | ألوان التجويد | ملوّن — خط الحروف، الرسم مش نسخة الطبعة | › | ‹]
+TAB_ABSENT — الشاشة مالهاش شريط تابات
+VERDICT QpcPage:604 ok TEXTS=[قارئ السورة | الجزء ٣٠ | الأربعاء 21 رجب 1448 هـ · القاهرة | تلوين أحكام التجويد | عادي | ملوّن | ألوان التجويد | عادي — خط الطبعة (نفس صفحة المصحف) | › | ‹]
+COVERAGE routes=0 ok=0 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=4 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=4 LAYOUT_FILES=0
+READER_MARKS_UNMEASURED — قارئ الكتب ما اتفتحش في الشارد ده (مفيش عدّاد)
+TAB_ACTIVE checked=4 gold=0 lapis=0 other=0 skipped=4
+TAB_ACTIVE_UNREADABLE: 4 شاشة فيها شريط تابات ومقدرتش أحدد النشط.
+HINDI_DIGITS_CORPUS_KEYS=427391 (من corpus/keys.txt)
+HINDI_DIGITS hits=0
+TAB_IDENTITY screens=4 mapped=25 violations=0
+TAB_IDENTITY_GATE=OK
+SPEC_SCREENS hits=0 reachable=538
+SPEC_SCREENS_GATE=PASS
+UI_MARKDOWN_SHOWN hits=0
+UI_MARKDOWN_GATE=PASS
+XML_COMPLETE files=4 incomplete=0
+XML_COMPLETE_RESULT=OK
+TEXT_CONTRAST_TINY=3 — عنصر نصه حرف واحد (حركة/علامة): قياس لوني مش بكسل
+TEXT_CONTRAST_TINY=3 — عنصر نصه حرف واحد (حركة/علامة): قياس لوني مش بكسل
+TEXT_CONTRAST_TINY=3 — عنصر نصه حرف واحد (حركة/علامة): قياس لوني مش بكسل
+TEXT_CONTRAST_TINY=3 — عنصر نصه حرف واحد (حركة/علامة): قياس لوني مش بكسل
+TEXT_CONTRAST screens=4 measured=4 violations=0
+TEXT_CONTRAST_NOINK_GATE_PASS count=0 screens=4 sha=99204dab79d333178b90e7c0f324ad958cb6a63b
+TAB_OVERLAP screens=4 measured=0 blind=4 violations=0 flush=0
+  TAB_OVERLAP_BLIND: 4 شاشة بلا شجرة (مفيش دليل): QpcPage-3-c QpcPage-3 QpcPage-604-c QpcPage-604
+TAB_OVERLAP_GATE=OK
+TASHKEEL screens=4 violations=0
