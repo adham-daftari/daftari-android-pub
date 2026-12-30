@@ -175,12 +175,16 @@ class QpcPageScreen : Fragment() {
         root.addView(tabs, android.widget.LinearLayout.LayoutParams(-1, -2))
         // ── الصفحة ──
         val pageBox = android.widget.FrameLayout(ctx).apply { setBackgroundColor(cream) }
-        val pv = QpcPageView(ctx, page, colored)
+        // ٣٠ ديسمبر ٢٠٢٦ — السطر اللي تحت الصفحة بياخد ارتفاعه من هوامش الصفحة
+        // (نص المسافة/٢ فوق وتحت) عشان **مسافة السطر وعدد السطور ما يتغيّروش**.
+        val notePadPx = 24f * d
+        val pv = QpcPageView(ctx, page, colored, notePadPx)
         pv.onWordTap = { w -> showAyahMenu(ctx, pv, w, navy, cream) }
         // ٣٠ ديسمبر ٢٠٢٦ — **سطر بيقول بأي خط الصفحة بتتعرض** (قرار Main): المستخدم
         // لازم يعرف إنه في وضع «ملوّن» الخط اتغيّر، مش يكتشفها لوحده.
         val modeNote = android.widget.TextView(ctx).apply {
             textSize = 11f
+            layoutParams = android.widget.LinearLayout.LayoutParams(-1, notePadPx.toInt())
             setTextColor(0xFF8C97AE.toInt())
             gravity = android.view.Gravity.CENTER
             setPadding(0, (4 * d).toInt(), 0, (4 * d).toInt())
@@ -297,7 +301,8 @@ data class QpcTok(val c: String, val t: String)
 /** كلمة على الصفحة: سطرها وترتيبها وحدودها بعد الشد. */
 data class QpcWord(val line: Int, val index: Int, val x0: Float, val x1: Float, val y0: Float, val y1: Float)
 
-class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false) : View(ctx) {
+class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
+                   private val notePad: Float = 0f) : View(ctx) {
     /** ٣٠ ديسمبر ٢٠٢٦ — وضع التلوين بقى **حالة الصفحة نفسها**: تابات «عادي/ملوّن»
      *  بتغيّره وبتعمل `invalidate` — مفيش فتح شاشة تانية ولا تخطيط تاني. */
     var colored: Boolean = colored
@@ -557,7 +562,9 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false)
         val headerH = height * 0.034f + 8f * resources.displayMetrics.density
         // ٢٩ ديسمبر ٢٠٢٦ — **الهامش الرأسي منفصل عن الأفقي**: ٥٫٥٪ من الارتفاع (نسبة الطبعة)
         // بدل ٨٫٧٣٪ بتاع العرض. الهامش الرأسي الكبير كان بياكل من مسافة السطر.
-        val vPad = height * 0.055f
+        // ٣٠ ديسمبر ٢٠٢٦ — السطر اللي تحت الصفحة (اسم الخط) بياخد مساحته من الهوامش
+        // مش من منطقة النص: vPad بيتقل بنص ارتفاعه فوق وتحت، فالمتاح للنص بيفضل زي ما هو.
+        val vPad = height * 0.055f - notePad / 2f
         // ٢٩ ديسمبر ٢٠٢٦ — **الهيدر ورقم الصفحة جوّه الهوامش مش جوّه منطقة النص**
         // (زي الطبعة بالظبط: عنوانها فوق الإطار ورقمها تحت الإطار). قبل كده كانوا
         // بياكلوا ١٢٣px من ارتفاع النص، فمسافة السطر كانت بتتحصر في ٩٥px بدل ١٠٣.
@@ -741,6 +748,10 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false)
                             val w0 = letterPaint.measureText(full)
                             val box = right - x0
                             if (w0 > 0f && box > 0f) letterPaint.textSize = size * (box / w0)
+                            // ٣٠ ديسمبر ٢٠٢٦ — **سقف الارتفاع**: خط الحروف أطول من رمز
+                            // الطبعة، فمن غير سقف الحركات بتدخل في السطر اللي بعده.
+                            val capH = stepY * 0.62f
+                            if (letterPaint.textSize > capH) letterPaint.textSize = capH
                             val adv = FloatArray(full.length)
                             letterPaint.getTextWidths(full, adv)
                             letterPaint.color = inkColor
