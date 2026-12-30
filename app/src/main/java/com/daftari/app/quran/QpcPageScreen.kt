@@ -402,6 +402,8 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
     private var probePass = false
     private var lastTextTop = Float.NaN
     private var lastTextBottom = Float.NaN
+    /** آخر البلوك النصي (topPad + n*stepY) — حدّ البحث عن الحبر، مش textBottom. */
+    private var lastBlockBottom = Float.NaN
 
     private fun padKey(): String =
         page.toString() + ":" + (if (colored) "c" else "p") + ":" + width + "x" + height
@@ -452,8 +454,14 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
             drawPage(Canvas(bmp))
             val t0 = lastTextTop
             val t1 = lastTextBottom
+            val b1 = lastBlockBottom
+            // ٣٠ ديسمبر ٢٠٢٦ — **حدّ المسح = آخر البلوك النصي، مش آخر منطقة النص.**
+            // الأول كان بيمسح لحد textBottom، ورقم الصفحة (اللي بيقع جوّه المنطقة لما
+            // الهامش يبقى صغير) كان بيتحسب «آخر حبر» ⇒ البلوك يطلع أطول بـ~٩٤px والنص
+            // يتزح لفوق (مقيس على taj12: فوق ١٩ وتحت ١١١ بدل ٤٢/٤٢).
             if (t0.isFinite() && t1.isFinite() && t1 > t0) {
-                val ink = inkRows(bmp, t0.toInt() + 1, t1.toInt() - 1)
+                val scanEnd = if (b1.isFinite()) b1.toInt() - 1 else t1.toInt() - 1
+                val ink = inkRows(bmp, t0.toInt() + 1, scanEnd)
                 if (ink != null) {
                     val inkTop = ink.first.toFloat()
                     val inkBot = ink.second.toFloat()
@@ -701,6 +709,7 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
         // ويقلل الاتنين بنفس المقدار فمستحيل يظبط التوازن).
         val forced = forcedTopPad
         if (forced.isFinite()) topPad = if (forced < 0f) textTop else forced
+        lastBlockBottom = topPad + n * stepY
         words.clear()
         // ٢٩ ديسمبر ٢٠٢٦ — **الرسم بالنوع**: `surah_name` ⇒ اسم السورة بخط أسماء السور،
         // `basmallah` ⇒ نص البسملة بالتشكيل، `ayah` ⇒ كلماتها. مفيش ربط بالترتيب.
