@@ -869,6 +869,11 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
                 tot += gapL * (ws.size - 1).coerceAtLeast(0)
                 var right = (width + tot) / 2f
                 val bl = Math.round(topPad + i * stepY - letterPaint.fontMetrics.ascent).toFloat()
+                // ٣٠ ديسمبر ٢٠٢٦ — قياس مسمّى: الفراغ بين «قُلُوبِهِمْ» والكلمة اللي بعدها.
+                if (ws.any { it.c.contains("قُلُوبِهِمْ") }) {
+                    android.util.Log.e("QPC_WORDGAP", "page=" + page + " mode=colored line=" + (i + 1) +
+                        " gap_px=" + String.format("%.1f", gapL) + " letter_size=" + String.format("%.1f", letterSize))
+                }
                 for (j in ws.indices) {
                     val wid = firstId + j
                     val ayahNo = ayahEnds[i * 10000 + j]
@@ -929,9 +934,16 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
             val y1 = y0 + stepY
             lastTextLine = i
             var right = startX + lineW
+            var prevX0 = Float.NaN
+            var prevWord = ""
             for ((j, word) in ws.withIndex()) {
                 val ww = paint.measureText(word.c)
                 val x0 = right - ww
+                if (prevWord.contains("قُلُوبِهِمْ") && prevX0.isFinite()) {
+                    android.util.Log.e("QPC_WORDGAP", "page=" + page + " mode=print line=" + (i + 1) +
+                        " gap_px=" + String.format("%.1f", prevX0 - right) + " size=" + String.format("%.1f", size))
+                }
+                prevX0 = x0; prevWord = word.c
                 words.add(QpcWord(i, j, x0, right, y0, y1))
                 val ayahNo = ayahEnds[i * 10000 + j]
                 if (ayahNo != null && ayahNo > 0) {
