@@ -670,6 +670,41 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
                 }
             }
         }
+        // ٣٠ ديسمبر ٢٠٢٦ (شكوى المستخدم: «الكلمات فتحت عن بعضها») — **مقاس واحد لخط
+        // الحروف لكل الصفحة، والكلمات ورا بعض بفراغ وضع «عادي» نفسه (0.06em)**.
+        // قبل كده كل كلمة كانت بتتمدّد لخانتها من الطبعة؛ الكلمة اللي بتوصل سقف
+        // الارتفاع كانت بتفضل أضيق من خانتها فالفراغ حوالينها بيتفتح (مقيس: أوسع
+        // فراغ ٦٠px مقابل ٢١px في «عادي»). الشد على الفراغ بقى ممنوع.
+        var letterSize = 0f
+        val runCache = HashMap<Int, List<com.daftari.app.quran.QpcWordText.Run>?>()
+        fun runsOf(id: Int): List<com.daftari.app.quran.QpcWordText.Run>? =
+            if (id <= 0) null else runCache.getOrPut(id) { com.daftari.app.quran.QpcWordText.runs(context, id) }
+        val lf = letterFace
+        if (colored && lf != null) {
+            letterPaint.typeface = lf
+            letterPaint.textSize = 100f
+            var widest = 0f
+            for ((li, ws) in lines.withIndex()) {
+                if (ws.isEmpty()) continue
+                val f0 = lineFirstId.getOrNull(li) ?: 0
+                if (f0 <= 0) continue
+                var tot = 0f; var n = 0
+                for (j in ws.indices) {
+                    val r = runsOf(f0 + j) ?: continue
+                    val full = r.joinToString("") { it.text }
+                    if (full.isEmpty()) continue
+                    tot += letterPaint.measureText(full); n++
+                }
+                if (n == 0) continue
+                tot += 0.06f * 100f * (n - 1)
+                if (tot > widest) widest = tot
+            }
+            if (widest > 0f) {
+                letterSize = (inner * 0.96f) / (widest / 100f)
+                val capH = stepY * 0.62f
+                if (letterSize > capH) letterSize = capH
+            }
+        }
         var maxGapEm = 0f; var centered = 0; var deficit = 0; var over = 0
         var lastTextLine = 0
         for ((i, ws) in lines.withIndex()) {
@@ -699,6 +734,82 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
             // الرسم نفسه ما اتغيّرش ولا بكسل: نفس الموضع ونفس المقاس، القلم بس بيتغيّر.
             val firstId = lineFirstId.getOrNull(i) ?: 0
             var coloredWords = 0
+            // ٣٠ ديسمبر ٢٠٢٦ — **وضع ملوّن: السطر كله بخط الحروف** بمقاس واحد، كلمات
+            // ورا بعض بفراغ 0.06em زي «عادي»، والسطر متوسّط. مفيش تمديد لخانة الطبعة.
+            if (colored && lf != null && letterSize > 0f && firstId > 0 && !isBasmala) {
+                letterPaint.typeface = lf
+                letterPaint.textAlign = Paint.Align.LEFT
+                letterPaint.textSize = letterSize
+                val yTop = topPad + i * stepY
+                val yBot = yTop + stepY
+                val widths = FloatArray(ws.size)
+                var tot = 0f
+                for (j in ws.indices) {
+                    val r = runsOf(firstId + j)
+                    val full = r?.joinToString("") { it.text } ?: ""
+                    widths[j] = if (full.isEmpty()) paint.measureText(ws[j].c) else letterPaint.measureText(full)
+                    tot += widths[j]
+                }
+                val gapL = 0.06f * letterSize
+                tot += gapL * (ws.size - 1).coerceAtLeast(0)
+                var right = (width + tot) / 2f
+                val bl = Math.round(topPad + i * stepY - letterPaint.fontMetrics.ascent).toFloat()
+                for (j in ws.indices) {
+                    val wid = firstId + j
+                    val ayahNo = ayahEnds[i * 10000 + j]
+                    val x0 = right - widths[j]
+                    if (ayahNo != null && ayahNo > 0) {
+                        val dd = minOf(width * 0.0408f, widths[j] * 1.15f)
+                        val cx = (x0 + right) / 2f
+                        val cy = yTop + stepY / 2f
+                        discPaint.color = 0xFFC9A328.toInt()
+                        canvas.drawCircle(cx, cy, dd / 2f, discPaint)
+                        discPaint.style = Paint.Style.STROKE
+                        discPaint.strokeWidth = 1.6f * resources.displayMetrics.density
+                        discPaint.color = 0xFF8A6A1C.toInt()
+                        canvas.drawCircle(cx, cy, dd / 2f, discPaint)
+                        discPaint.style = Paint.Style.FILL
+                        numPaint.textSize = width * 0.0199f
+                        numPaint.color = 0xFF0A1224.toInt()
+                        numPaint.textAlign = Paint.Align.CENTER
+                        val nb = cy - (numPaint.fontMetrics.ascent + numPaint.fontMetrics.descent) / 2f
+                        canvas.drawText(U.digits(ayahNo.toString(), true), cx, nb, numPaint)
+                    } else {
+                        val r = runsOf(wid)
+                        if (r == null) {
+                            paint.color = inkColor
+                            canvas.drawText(ws[j].c, x0, baseline, paint)
+                        } else {
+                            val full = r.joinToString("") { it.text }
+                            letterPaint.color = inkColor
+                            canvas.drawText(full, x0, bl, letterPaint)
+                            val adv = FloatArray(full.length)
+                            letterPaint.getTextWidths(full, adv)
+                            var k = 0
+                            for (rr in r) {
+                                var sx = x0
+                                for (t in 0 until k) sx += adv[t]
+                                var rw = 0f
+                                for (t in k until k + rr.text.length) rw += adv[t]
+                                val col = rr.color
+                                if (col != null && rw > 0f) {
+                                    val save = canvas.save()
+                                    canvas.clipRect(sx, yTop, sx + rw + 1f, yBot)
+                                    letterPaint.color = col
+                                    canvas.drawText(full, x0, bl, letterPaint)
+                                    canvas.restoreToCount(save)
+                                    coloredWords++
+                                }
+                                k += rr.text.length
+                            }
+                        }
+                    }
+                    right -= widths[j] + gapL
+                }
+                if (colored) android.util.Log.e("DAFTARI_TAJ_COLOR", "page=" + page + " line=" + (i + 1) +
+                    " colored_runs=" + coloredWords + " of=" + ws.size)
+                continue
+            }
             val y0 = topPad + i * stepY
             val y1 = y0 + stepY
             lastTextLine = i
