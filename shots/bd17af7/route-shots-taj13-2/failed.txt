@@ -1,0 +1,4 @@
+QpcPage-3-c  error — FOREIGN_WINDOW — الشجرة بتاعة com.android.launcher3 مش التطبيق (المسار ما اتفتحش)
+QpcPage-3  error — FOREIGN_WINDOW — الشجرة بتاعة com.android.launcher3 مش التطبيق (المسار ما اتفتحش)
+QpcPage-604-c  error — FOREIGN_WINDOW — الشجرة بتاعة com.android.launcher3 مش التطبيق (المسار ما اتفتحش)
+QpcPage-604  error — FOREIGN_WINDOW — الشجرة بتاعة com.android.launcher3 مش التطبيق (المسار ما اتفتحش)

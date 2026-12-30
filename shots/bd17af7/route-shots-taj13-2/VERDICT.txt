@@ -1,0 +1,28 @@
+TAB_ABSENT — الشاشة مالهاش شريط تابات
+VERDICT QpcPage:3:c error FOREIGN_WINDOW — الشجرة بتاعة com.android.launcher3 مش التطبيق (المسار ما اتفتحش)
+TAB_ABSENT — الشاشة مالهاش شريط تابات
+VERDICT QpcPage:3 error FOREIGN_WINDOW — الشجرة بتاعة com.android.launcher3 مش التطبيق (المسار ما اتفتحش)
+TAB_ABSENT — الشاشة مالهاش شريط تابات
+VERDICT QpcPage:604:c error FOREIGN_WINDOW — الشجرة بتاعة com.android.launcher3 مش التطبيق (المسار ما اتفتحش)
+TAB_ABSENT — الشاشة مالهاش شريط تابات
+VERDICT QpcPage:604 error FOREIGN_WINDOW — الشجرة بتاعة com.android.launcher3 مش التطبيق (المسار ما اتفتحش)
+COVERAGE routes=0 ok=0 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=4 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=4 LAYOUT_FILES=0
+READER_MARKS_UNMEASURED — قارئ الكتب ما اتفتحش في الشارد ده (مفيش عدّاد)
+TAB_ACTIVE checked=4 gold=0 lapis=0 other=0 skipped=4
+TAB_ACTIVE_UNREADABLE: 4 شاشة فيها شريط تابات ومقدرتش أحدد النشط.
+HINDI_DIGITS_CORPUS_KEYS=427391 (من corpus/keys.txt)
+HINDI_DIGITS hits=0
+TAB_IDENTITY screens=4 mapped=25 violations=0
+TAB_IDENTITY_GATE=OK
+SPEC_SCREENS hits=0 reachable=538
+SPEC_SCREENS_GATE=PASS
+UI_MARKDOWN_SHOWN hits=0
+UI_MARKDOWN_GATE=PASS
+FAIL XML_INCOMPLETE QpcPage-3-c — مفيش عنصر واحد package=com.daftari.app
+FAIL XML_INCOMPLETE QpcPage-3 — مفيش عنصر واحد package=com.daftari.app
+FAIL XML_INCOMPLETE QpcPage-604-c — مفيش عنصر واحد package=com.daftari.app
+FAIL XML_INCOMPLETE QpcPage-604 — مفيش عنصر واحد package=com.daftari.app
+XML_COMPLETE files=4 incomplete=4
+XML_COMPLETE_RESULT=FAIL
