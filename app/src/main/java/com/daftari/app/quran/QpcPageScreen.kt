@@ -833,7 +833,11 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
             val lineW = gw + gap * (cnt - 1).coerceAtLeast(0)
             val startX = if (isCentered) (width - lineW) / 2f else (width - pad) - lineW
             if (isCentered) centered++
-            val baseline = Math.round(topPad + i * stepY - paint.fontMetrics.ascent).toFloat()
+            // ٣١ ديسمبر ٢٠٢٦ (قرار Main) — **خط الأساس بمقاييس خط الرسم**: كان
+            // `paint.fontMetrics` (خط الطبعة) حتى في ملوّن اللي بيـرسم بخط الحروف،
+            // فالسطر بيتحط واطي ~٧px (taj20: ٦٠٤ ملوّن ٧٣/٥٩ · ٣ ملوّن ٥٨/٦٥).
+            val baseFm = if (colored) inkPaint.fontMetrics else paint.fontMetrics
+            val baseline = Math.round(topPad + i * stepY - baseFm.ascent).toFloat()
             // ٢٧ ديسمبر ٢٠٢٦ — **البسملة ذهبية** (أصل ٣٠). غير كده حبر الصفحة.
             val isBasmala = ws.all { it.t == "basmala" }
             paint.color = if (isBasmala) 0xFFC9A227.toInt() else inkColor
