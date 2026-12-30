@@ -74,7 +74,12 @@ object BookCovers {
      */
     private val LIBRARY = mapOf(
         "12991" to "covers/cover-08.jpg",   // الأدب المفرد — محفور باسمه
-        "940" to "covers/cover-09.jpg"      // الأربعون النووية — محفور باسمه (كان مربوط بالأذكار بالغلط)
+        "940" to "covers/cover-09.jpg",     // الأربعون النووية — محفور باسمه (كان مربوط بالأذكار بالغلط)
+        // ٣٠ ديسمبر ٢٠٢٦ — التلاتة دول محفور عليهم اسم الكتاب نفسه، والكتاب موجود في
+        // `library2/catalog.json` (1956_adhkar · 23708_bidaya-wa-nihaya بجزئين).
+        "1956" to "covers/cover-15.jpg",        // الأذكار للنووي — محفور باسمه
+        "23708.001" to "covers/cover-16.jpg",   // البداية والنهاية ج١ — محفور باسمه
+        "23708.002" to "covers/cover-17.jpg"    // البداية والنهاية ج٢ — محفور باسمه
     )
 
     /** غلاف كتاب حديث من مفتاح الفهرس. */
@@ -92,7 +97,7 @@ object BookCovers {
         val key = bookId.substringBefore('.')
         if (key.isEmpty()) return null
         val num = key.takeWhile { it.isDigit() }
-        val part = Regex("""\.(\d{3})$""").find(srcFile)?.groupValues?.get(1)
+        val part = Regex("""\.(\d{3})(?:\.[A-Za-z0-9]+)?$""").find(srcFile)?.groupValues?.get(1)
         if (part != null) {
             if (num.isNotEmpty()) LIBRARY["$num.$part"]?.let { return it }
             LIBRARY["$key.$part"]?.let { return it }
