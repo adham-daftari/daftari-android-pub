@@ -1,0 +1,13 @@
+TAB_ABSENT — الشاشة مالهاش شريط تابات
+VERDICT MoslayHomeFragment ok TEXTS=[القاهرة | الأربعاء  ·  21 رجب 1448 هـ  ·  30 ديسمبر 2026 م | 05:18 | الفجر | 06:50 | الشروق | 11:59 | الظهر | 14:46 | العصر]
+COVERAGE routes=1 ok=1 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=1 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=1 LAYOUT_FILES=0
+READER_MARKS_UNMEASURED — قارئ الكتب ما اتفتحش في الشارد ده (مفيش عدّاد)
+TAB_ACTIVE checked=1 gold=0 lapis=0 other=0 skipped=1
+TAB_ACTIVE_UNREADABLE: 1 شاشة فيها شريط تابات ومقدرتش أحدد النشط.
+HINDI_DIGITS_CORPUS_KEYS=427391 (من corpus/keys.txt)
+HINDI_DIGITS hits=0
+TAB_IDENTITY screens=1 mapped=25 violations=1
+  TAB_IDENTITY_WRONG MoslayHomeFragment         expected=الرئيسية       shown=(مفيش)
+TAB_IDENTITY_GATE=FAILED
