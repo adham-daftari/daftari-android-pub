@@ -322,6 +322,28 @@ dump_ui() {
   return 1
 }
 
+# ٣٠ ديسمبر ٢٠٢٦ — **حارس الهامش السفلي** (قرار Main): «آخر عنصر مرئي لازم يكون على
+# مسافة > ٠ من حدّ المحتوى». حدّ المحتوى = حدود نافذة التطبيق من الـdump نفسه (جذر
+# الشجرة)، مش رقم مكتوب بالإيد. بيطبع «عدد المقطوع/أكبر تجاوز».
+cut_of() { python3 - "$1" <<'PYX'
+import re,sys
+try:
+    s=open(sys.argv[1],encoding='utf-8',errors='replace').read()
+except OSError:
+    print('NA'); raise SystemExit
+m=re.search(r'package="com\.daftari\.app"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',s)
+if not m:
+    print('NA'); raise SystemExit
+root_bottom=int(m.group(4))
+cut=0; worst=0
+for b in re.findall(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',s):
+    bot=int(b[3])
+    if bot>root_bottom+2:
+        cut+=1; worst=max(worst,bot-root_bottom)
+print('%d/%d' % (cut,worst))
+PYX
+}
+
 texts_of() { python3 - "$1" <<'PY'
 import re,sys
 s=open(sys.argv[1],encoding='utf-8',errors='replace').read()
@@ -477,13 +499,20 @@ for pr in $LIST; do
     *"|"*) route_id="${route%%|*}"; extra="${route#*|}" ;;
   esac
   EXTRA_ARGS=""
+  # ٣٠ ديسمبر ٢٠٢٦ — **`scroll=N` = اسحب N مرة قبل اللقطة** (قرار Main: عايز لقطة
+  # لكارت تحت الطية، مش لقطة مزوّرة). مش extra للشاشة — إجراء في الهارنس.
+  SCROLL_N=0
   if [ -n "$extra" ]; then
     _oldifs="$IFS"; IFS=';'
     for kv in $extra; do
-      [ -n "$kv" ] && EXTRA_ARGS="$EXTRA_ARGS --es ${kv%%=*} ${kv#*=}"
+      case "$kv" in
+        scroll=*) SCROLL_N="${kv#scroll=}" ;;
+        *) [ -n "$kv" ] && EXTRA_ARGS="$EXTRA_ARGS --es ${kv%%=*} ${kv#*=}" ;;
+      esac
     done
     IFS="$_oldifs"
   fi
+  case "$SCROLL_N" in ''|*[!0-9]*) SCROLL_N=0 ;; esac
   case "$route_id" in
     Class:*)
       adb shell am start -n com.daftari.app/.MainActivity --es screen_debug "${route_id#Class:}" $EXTRA_ARGS --ez no_tick true >/dev/null 2>&1 ;;
@@ -534,6 +563,15 @@ for pr in $LIST; do
   # جولة `homewait` و`combined1` رجّعوا `DUMP_FAIL` على شاشة كانت بتتسحب عادي.
   # فالحل: صوّر وسحب زي الأول (محاولة واحدة)، ولو الشجرة قالت «بتحمّل» بس، نعيد
   # التصوير والسحب — الإعادة بتحصل للحالة اللي محتاجاها بس.
+  CUT=$(cut_of "$OUT/$NAME.xml" 2>/dev/null || echo NA)
+  echo "BOTTOM_CUT route=$route cut=$CUT scroll=$SCROLL_N"
+  if [ "$SCROLL_N" -gt 0 ]; then
+    for _s in $(seq 1 "$SCROLL_N"); do
+      adb shell input swipe 540 1700 540 700 320 >/dev/null 2>&1
+      sleep 2
+    done
+    echo "SCROLLED route=$route n=$SCROLL_N"
+  fi
   adb exec-out screencap -p > "$OUT/$NAME.png"
   dump_ui "$OUT/$NAME.xml" || true
   for k in 1 2; do
