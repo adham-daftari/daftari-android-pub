@@ -37,14 +37,17 @@ import kotlin.random.Random
  */
 class QpcPageScreen : Fragment() {
     companion object {
-        fun make(page: Int) = QpcPageScreen().apply {
-            arguments = Bundle().apply { putInt("page", page) }
+        /** ٣٠ ديسمبر ٢٠٢٦ — `colored = true` يفتح نفس الصفحة **ملوّنة بالتجويد** بنفس
+         *  الرسم بالظبط (نفس الخط ونفس ١٥ سطر ونفس المسافات). مفيش تخطيط تاني. */
+        fun make(page: Int, colored: Boolean = false) = QpcPageScreen().apply {
+            arguments = Bundle().apply { putInt("page", page); putInt("colored", if (colored) 1 else 0) }
         }
     }
 
     override fun onCreateView(i: android.view.LayoutInflater, c: android.view.ViewGroup?, s: Bundle?): View {
         val ctx = requireContext()
         val page = arguments?.getInt("page") ?: 3
+        val colored = (arguments?.getInt("colored") ?: 0) == 1
         // ٢٢ ديسمبر ٢٠٢٦ — **صفر صفحة بيضا.** قرار صاحب المشروع (٥:٣٠م):
         // «العيب الحقيقي مش نقص الملفات — العيب إن الصفحة الناقصة بتترسم فاضية.
         //  لما ملف الصفحة مش موجود، يرجع للمصحف النصي… المستخدم عمره ما يشوف صفحة فاضية.»
@@ -171,7 +174,7 @@ class QpcPageScreen : Fragment() {
         root.addView(tabs, android.widget.LinearLayout.LayoutParams(-1, -2))
         // ── الصفحة ──
         val pageBox = android.widget.FrameLayout(ctx).apply { setBackgroundColor(cream) }
-        val pv = QpcPageView(ctx, page)
+        val pv = QpcPageView(ctx, page, colored)
         pv.onWordTap = { w -> showAyahMenu(ctx, pv, w, navy, cream) }
         pageBox.addView(pv, android.widget.FrameLayout.LayoutParams(-1, -1))
         root.addView(pageBox, android.widget.LinearLayout.LayoutParams(-1, 0, 1f))
@@ -266,7 +269,7 @@ data class QpcTok(val c: String, val t: String)
 /** كلمة على الصفحة: سطرها وترتيبها وحدودها بعد الشد. */
 data class QpcWord(val line: Int, val index: Int, val x0: Float, val x1: Float, val y0: Float, val y1: Float)
 
-class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
+class QpcPageView(ctx: Context, private val page: Int, private val colored: Boolean = false) : View(ctx) {
     // ٢٩ ديسمبر ٢٠٢٦ — **وزن الحبر**: كثافة الحبر المقيسة كانت ٥٫٠٦٪ والهدف ٩٫٥–١٠٪.
     // `FILL_AND_STROKE` بيرسم حدود الحرف فوق تعبئته، فبيسَمّن القلم من غير ما يغيّر
     // المقاس. السماكة بتتظبط نسبةً من المقاس في `onDraw`.
@@ -314,6 +317,8 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
     private var surahInfo: Triple<String, String, Int>? = null
     /** (رقم السطر × ١٠٠٠٠ + رقم الكلمة) → رقم الآية، لمواضع علامة نهاية الآية. */
     private val ayahEnds = HashMap<Int, Int>()  // (name, type, ayahs)
+    /** أول معرّف كلمة في كل سطر (`f`) — منه بنعرف حكم التجويد بتاع كل كلمة. */
+    private val lineFirstId = ArrayList<Int>()
     /** مدى معرّفات كلمات كل سطر (`f`..`l`) — منه بنعرف سطر آية السجدة. */
     private val lineWords = ArrayList<IntRange?>()
     /** مواضع السجدة كمدى معرّفات كلمات — من `surah-meta.json` (١٥ موضع). */
@@ -405,6 +410,7 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                 val lf = arr.optJSONObject(k)?.optInt("f", 0) ?: 0
                 val ll = arr.optJSONObject(k)?.optInt("l", 0) ?: 0
                 lineWords.add(if (lf > 0 && ll >= lf) lf..ll else null)
+                lineFirstId.add(lf)
                 arr.optJSONObject(k)?.optInt("surah", 0)?.let { sid -> if (sid > 0) lineSurah[k] = sid }
             }
             lines = out
@@ -643,6 +649,10 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
             // ٢٧ ديسمبر ٢٠٢٦ — **البسملة ذهبية** (أصل ٣٠). غير كده حبر الصفحة.
             val isBasmala = ws.all { it.t == "basmala" }
             paint.color = if (isBasmala) 0xFFC9A227.toInt() else inkColor
+            // ٣٠ ديسمبر ٢٠٢٦ — **لون التجويد على مستوى الكلمة** (وضع `colored` بس).
+            // الرسم نفسه ما اتغيّرش ولا بكسل: نفس الموضع ونفس المقاس، القلم بس بيتغيّر.
+            val firstId = lineFirstId.getOrNull(i) ?: 0
+            var coloredWords = 0
             val y0 = topPad + i * stepY
             val y1 = y0 + stepY
             lastTextLine = i
@@ -675,6 +685,12 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                     canvas.drawText(U.digits(ayahNo.toString(), true), cx, nb, numPaint)
                 } else {
                     paint.textAlign = Paint.Align.LEFT
+                    if (colored && firstId > 0) {
+                        val wid = firstId + j
+                        val c = if (wid <= (lineWords.getOrNull(i)?.last ?: 0))
+                            com.daftari.app.quran.QpcTajweed.colorOf(context, wid) else null
+                        if (c != null) { paint.color = c; coloredWords++ } else paint.color = inkColor
+                    }
                     canvas.drawText(word.c, x0, baseline, paint)
                 }
                 right -= ww + gap
@@ -692,6 +708,8 @@ class QpcPageView(ctx: Context, private val page: Int) : View(ctx) {
                     canvas.drawText("\u06E9", (pad / 2f), baseline, basmalaPaint)
                 }
             } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+            if (colored) android.util.Log.e("DAFTARI_TAJ_COLOR", "page=" + page + " line=" + (i + 1) +
+                " colored_words=" + coloredWords + " of=" + ws.size)
             if (!logged) android.util.Log.e("QPC_LINE", "page=" + page + " line=" + (i + 1) +
                 " glyph_w=" + Math.round(gw) + " inner=" + inner + " gap=" + String.format("%.1f", gap) +
                 " gap_em=" + String.format("%.3f", gap / size) + (if (isCentered) " CENTERED" else "") +

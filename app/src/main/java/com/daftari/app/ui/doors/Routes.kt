@@ -596,11 +596,13 @@ object Routes {
             id.removePrefix("Sura:").toIntOrNull() ?: 1, 1)
         else if (id.startsWith("QpcPage:")) {
             // ٢٩ ديسمبر ٢٠٢٦ — `QpcPage:<n>` صفحة بالخط المطبوع · `QpcPage:<n>:c`
-            // نفس الصفحة على مسار النص الملوّن (للقطات وضع التلوين).
+            // ٣٠ ديسمبر ٢٠٢٦ — **`:c` بقى نفس صفحة الخط ملوّنة**، مش مسار نص تاني.
+            // قرار Main: «خد المصحف اللي شغال وحطّ فيه اللون» — التخطيط مقبول (١٥ سطر)
+            // واللي كان ناقص اللون بس. مسار النص الملوّن فضل متاح من جوّه الصفحة
+            // (`MushafFragment.newColored`) لكنه مش هو اللي بيتصوّر.
             val qp = id.removePrefix("QpcPage:").split(":")
             val pg = qp.getOrNull(0)?.toIntOrNull() ?: 3
-            if (qp.getOrNull(1) == "c") com.daftari.app.quran.MushafFragment.newColored(pg, key = qp.getOrNull(2) == "k")
-            else com.daftari.app.quran.QpcPageScreen.make(pg)
+            com.daftari.app.quran.QpcPageScreen.make(pg, colored = qp.getOrNull(1) == "c")
         }
         // ٢٩ ديسمبر ٢٠٢٦ — هوك صفحة لقارئ المصحف: `MushafFragment:604`.
         // ليه: هوك المسار الحالي بينده `MushafFragment.new(0)` والصفحة بتيجي من
