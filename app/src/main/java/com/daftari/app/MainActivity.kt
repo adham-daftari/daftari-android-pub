@@ -124,12 +124,16 @@ class MainActivity : AppCompatActivity() {
                 // قبل كده كانت الشاشة بترجع لوحدها بلا رجوع، فأي شاشة داخلية (زي معرض المكوّنات)
                 // كانت بتحبس المستخدم: مفيش رجوع للرئيسية وزرار الرجوع بيقفل التطبيق.
                 back != null -> {
-                    show(com.daftari.app.ui.design.AstrolabePrayerPanel.open(false))
+                    show(com.daftari.app.ui.home.MoslayHomeFragment())
                     openUnit(back)
                 }
                 // الجولة اتشالت بقرار المستخدم (١٠ ديسمبر ٢٠٢٦): مفيش «شكل قديم» ولا معرض مكوّنات
                 false -> {}
-                else -> show(com.daftari.app.ui.design.AstrolabePrayerPanel.open(false))
+                // ٣٠ ديسمبر ٢٠٢٦ — **الرئيسية اللي بتفتح مع التطبيق بقت دايرة الأبواب.**
+                // كانت `AstrolabePrayerPanel` (القرص الفلكي + كارت المواقيت) — ودي اللي
+                // المستخدم شافها وقال «الشاشة الرئيسية ما اتغيرتش» في الفيديو. الدولاب
+                // كان موجود بس مش هو شاشة الإقلاع.
+                else -> show(com.daftari.app.ui.home.MoslayHomeFragment())
             }
         }
         // بند ٣٧٧: الشغل اللي مش لازم يسبق أول رسمة بيتأجّل لبعدها، فالإقلاع يبان فوري
@@ -662,7 +666,7 @@ class MainActivity : AppCompatActivity() {
     private fun selectTab(i: Int) {
         paintTabs(i)
         val f: Fragment = when (i) {
-            0 -> com.daftari.app.ui.design.AstrolabePrayerPanel.open(false)   // الرئيسية
+            0 -> com.daftari.app.ui.home.MoslayHomeFragment()                  // الرئيسية: دايرة الأبواب
             1 -> com.daftari.app.quran.MushafatCardsFragment()               // المصحف: كروت الروايات
             2 -> com.daftari.app.ui.adhkar.AdhkarFragment()                    // الأذكار
             3 -> com.daftari.app.ui.misc.SabhaFragment()                       // السبحة
@@ -679,7 +683,7 @@ class MainActivity : AppCompatActivity() {
             supportFragmentManager.beginTransaction().replace(R.id.container, com.daftari.app.ui.home.MoslayHomeFragment()).commitAllowingStateLoss()
         } catch (e: Throwable) { CrashGuard.log(e) }
     }
-    fun openDayTab() { show(com.daftari.app.ui.design.AstrolabePrayerPanel.open(false)) }
+    fun openDayTab() { show(com.daftari.app.ui.home.MoslayHomeFragment()) }
     /** يفتح شاشة من اختصارات الرئيسية */
     fun openFragment(f: Fragment) { show(f) }
 
