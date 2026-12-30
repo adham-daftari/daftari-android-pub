@@ -525,7 +525,7 @@ class MoslayHomeFragment : HomeFragment() {
                             text = "تعذّر عرض كارت الأذكار"
                             textSize = 12f
                             gravity = android.view.Gravity.CENTER
-                            setTextColor(0xFFA9B0C4.toInt())
+                            setTextColor(0xFFA8B0C4.toInt())
                             setPadding(0, dp(8), 0, dp(8))
                         }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
                     }
