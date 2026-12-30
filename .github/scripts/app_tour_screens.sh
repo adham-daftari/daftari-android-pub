@@ -43,6 +43,11 @@ sleep 1
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
 sleep 3
 
+# ٣٠ ديسمبر ٢٠٢٦ — **اقفل حوارات أول تشغيل** («لكي يصل الأذان في وقته» ظهر فوق كل
+# شاشة في رن 52647634017 وغطّى المحتوى). بنسحب شجرة الـuiautomator وندوس زرار الإغلاق.
+python3 .github/scripts/dismiss_dialog.py || true
+sleep 1
+
 adb shell rm -f /sdcard/tour.mp4 >/dev/null 2>&1 || true
 adb shell screenrecord --size "${W}x${H}" --bit-rate "$BITRATE" --time-limit "$MAXDUR" /sdcard/tour.mp4 &
 REC=$!
