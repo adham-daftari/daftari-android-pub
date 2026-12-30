@@ -63,9 +63,13 @@ class SmokeAllScreensTest {
         val a = Robolectric.buildActivity(MainActivity::class.java).setup().get()
         idle(20)
         val home = a.supportFragmentManager.findFragmentById(R.id.container)
+        // ٣٠ ديسمبر ٢٠٢٦ — **قرار المستخدم اتغيّر، والتست بيمشي وراه.**
+        // الرئيسية بقت **دايرة الأبواب** (`MoslayHomeFragment`) — التصميم المعتمد اللي
+        // المستخدم بعته بنفسه، و`AstrolabePrayerPanel` فضلت للـdeep link `prayer` بس.
+        // التست كان بيثبّت القرار القديم (١٣ ديسمبر)، فبقى بيفشل على الصح.
         assertTrue(
-            "الرئيسية لازم تكون لوحة الأسترلاب (كانت ${home?.javaClass?.simpleName})",
-            home is com.daftari.app.ui.design.AstrolabePrayerPanel)
+            "الرئيسية لازم تكون دايرة الأبواب (كانت ${home?.javaClass?.simpleName})",
+            home is com.daftari.app.ui.home.MoslayHomeFragment)
         val root = home!!.view!!
         val tiles = ArrayList<View>()
         collectClickables(root, tiles)
