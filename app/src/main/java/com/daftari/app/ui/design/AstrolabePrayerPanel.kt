@@ -45,7 +45,7 @@ class AstrolabePrayerPanel : Fragment() {
         // ٢٨ ديسمبر ٢٠٢٦ — بقى بيشاور على التوكن المسجّل `c_page_mushaf` بدل قيمة حرفية.
         val PAPER = DesignTokens.PAGE_MUSHAF
         const val INK = 0xFF173B34.toInt()
-        const val GOLD = 0xFFC9A227.toInt()
+        const val GOLD = 0xFFC9A328.toInt()
     }
     val isPrayer get() = arguments?.getBoolean("prayer") == true
     private var updateView: (() -> Unit)? = null

@@ -111,7 +111,7 @@ class PathsScreen : Fragment() {
             when (h.state) {
                 "weak" -> { fill = 0xFF6E5F3A.toInt(); stroke = 0xFF6E5F3A.toInt(); fg = 0xFFFFF1EA.toInt() }
                 "mixed" -> { fill = 0x00000000; stroke = 0xFFB08A3E.toInt(); fg = 0xFF8A6A2A.toInt() }
-                "danger" -> { fill = 0xFF0A1224.toInt(); stroke = 0xFF6E5F3A.toInt(); fg = 0xFFFFE9E4.toInt() }
+                "danger" -> { fill = 0xFF0D172C.toInt(); stroke = 0xFF6E5F3A.toInt(); fg = 0xFFFFE9E4.toInt() }
                 "unknown" -> { fill = 0x00000000; stroke = 0xFF9AA4AC.toInt(); fg = 0xFF6E5F3A.toInt() }
                 else -> { fill = 0x00000000; stroke = 0xFF1F3B6F.toInt(); fg = 0xFF1F3B6F.toInt() }
             }

@@ -489,7 +489,7 @@ object Sys {
                     .apply { if (i > 0) marginStart = dp(ctx, 3) }
                 background = GradientDrawable().apply {
                     cornerRadius = dpf(ctx, 3f)
-                    if (i < done) setColors(intArrayOf(0xFFC9A227.toInt(), GOLD2))
+                    if (i < done) setColors(intArrayOf(0xFFC9A328.toInt(), GOLD2))
                     else setColor(goldA(41))
                 }
             }
@@ -507,7 +507,7 @@ object Sys {
             ).apply { topMargin = dp(ctx, 8) }
             background = GradientDrawable().apply { cornerRadius = dpf(ctx, 2f); setColor(goldA(51)) }
             addView(View(ctx).apply {
-                background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(0xFFC9A227.toInt(), GOLD2)).apply {
+                background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(0xFFC9A328.toInt(), GOLD2)).apply {
                     cornerRadius = dpf(ctx, 2f)
                 }
                 layoutParams = FrameLayout.LayoutParams(

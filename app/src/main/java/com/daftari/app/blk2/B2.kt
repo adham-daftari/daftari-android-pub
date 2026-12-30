@@ -62,9 +62,9 @@ object B2 {
     @JvmField var GOLD_ON_DARK = com.daftari.app.ui.design.DesignTokens.GOLD_ON_DARK
     // ٢٧ ديسمبر ٢٠٢٦ — **`NAVY` كان `#0F3D2E` زمردي.** كل خلفية «كحلية» في شاشات blk2
     // (شيبس مختار · سيجمنت · دايرة · خلفية بطاقة) كانت بتطلع أخضر غامق، والنص اللي
-    // بيعتمد عليه كان أخضر على كريمي. بقى الكحلي المعتمد `#0A1224` — والاسم بقى صادق.
+    // بيعتمد عليه كان أخضر على كريمي. بقى الكحلي المعتمد `#0D172C` — والاسم بقى صادق.
     // اللي محتاج زمردي فعلًا ياخد `DesignTokens.EMERALD` صريح.
-    @JvmField var NAVY = 0xFF0A1224.toInt()
+    @JvmField var NAVY = 0xFF0D172C.toInt()
     @JvmField var TRACK = 0xFFE8E1D4.toInt()
     @JvmField var TRACK_OFF = 0xFFF8F1E0.toInt()
     @JvmField var DIV = 0xFFE8E1D4.toInt()

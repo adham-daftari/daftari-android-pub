@@ -320,7 +320,7 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
     private val discPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     /** رقم الآية جوّه القرص: خط عادي واضح مش خط الصفحة (PUA). */
     // ٢٩ ديسمبر ٢٠٢٦ — **رقم الآية كحلي غامق** (قرار Main ٧:١٧م): الأبيض على الذهبي
-    // كان ٢٫٦:١ (ضعيف)، والكحلي #0A1224 على #C9A227 بيطلع ٧٫١:١. والوضوح في المقاس
+    // كان ٢٫٦:١ (ضعيف)، والكحلي #0A1224 على #C9A328 بيطلع ٧٫١:١. والوضوح في المقاس
     // الصغير بييجي من **السماكة** مش من التكبير، فبقى `sans-serif-black` + fakeBold.
     private val numPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = Typeface.create("sans-serif-black", Typeface.BOLD)
@@ -342,7 +342,7 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
     private val lineSurah = HashMap<Int, Int>()
     /** نوع كل سطر من البيانات (`surah_name`/`basmallah`/`ayah`) — الرسم بالنوع مش بالترتيب. */
     private val lineType = ArrayList<String>()
-    /** حبر الصفحة على الكريمي (الورقة §16: كحلي #0A1224). */
+    /** حبر الصفحة على الكريمي (الورقة §16: كحلي #0D172C). */
     private val inkColor = 0xFF000000.toInt()
     /** قلم نصوص الواجهة (شريط السورة والعدّاد) — خط التطبيق، مش خط المصحف. */
     private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -624,7 +624,7 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
             framePaint.color = 0xFF8A6A1C.toInt()
             canvas.drawRoundRect(inset, inset, width - inset, height - inset, rr, rr, framePaint)
             framePaint.strokeWidth = 1.4f * d
-            framePaint.color = 0xFFC9A227.toInt()
+            framePaint.color = 0xFFC9A328.toInt()
             canvas.drawRoundRect(inset + 1.2f * d, inset + 1.2f * d,
                 width - inset - 1.2f * d, height - inset - 1.2f * d, rr, rr, framePaint)
             framePaint.strokeWidth = 1.0f * d
@@ -882,7 +882,7 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
                         val dd = minOf(width * 0.0408f, widths[j] * 1.15f)
                         val cx = (x0 + right) / 2f
                         val cy = yTop + stepY / 2f
-                        discPaint.color = 0xFFC9A227.toInt()
+                        discPaint.color = 0xFFC9A328.toInt()
                         canvas.drawCircle(cx, cy, dd / 2f, discPaint)
                         discPaint.style = Paint.Style.STROKE
                         discPaint.strokeWidth = 1.6f * resources.displayMetrics.density
@@ -955,7 +955,7 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
                     val dd = minOf(ddT, ww * 1.15f)
                     val cx = (x0 + right) / 2f
                     val cy = y0 + stepY / 2f
-                    discPaint.color = 0xFFC9A227.toInt()
+                    discPaint.color = 0xFFC9A328.toInt()
                     canvas.drawCircle(cx, cy, dd / 2f, discPaint)
                     discPaint.style = Paint.Style.STROKE
                     discPaint.strokeWidth = 1.6f * resources.displayMetrics.density
@@ -1071,7 +1071,7 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
                 if (pm2 != null) {
                     // ٢٩ ديسمبر ٢٠٢٦ — **سطر الهيدر جوّه برواز متبروز** (قرار Main ٦:١٥م:
                     // «مش يبقوا كلام سايب كده — تحطهم في برواز، تبروزهم»). نفس لغة شريط
-                    // اسم السورة: تعبئة كريمي + ٣ درجات (#8A6A1C → #C9A227 → #F3E2AE).
+                    // اسم السورة: تعبئة كريمي + ٣ درجات (#8A6A1C → #C9A328 → #F3E2AE).
                     // الجزء يمين · اسم السورة نص · الحزب شمال، والفراغ حواليهم اتقفل.
                     val hh = height * 0.032f
                     // البرواز في الهامش العلوي (فوق أول سطر، مش واخد من مساحته)
@@ -1084,7 +1084,7 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
                     val hb = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
                     hb.color = 0xFF8A6A1C.toInt(); hb.strokeWidth = 1.6f * d
                     canvas.drawRoundRect(hBox, hrr, hrr, hb)
-                    hb.color = 0xFFC9A227.toInt(); hb.strokeWidth = 1.4f * d
+                    hb.color = 0xFFC9A328.toInt(); hb.strokeWidth = 1.4f * d
                     canvas.drawRoundRect(android.graphics.RectF(hBox.left + 1.4f * d, hBox.top + 1.4f * d,
                         hBox.right - 1.4f * d, hBox.bottom - 1.4f * d), hrr, hrr, hb)
                     hb.color = 0xFFF3E2AE.toInt(); hb.strokeWidth = 1.0f * d

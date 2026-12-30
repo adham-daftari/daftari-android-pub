@@ -272,7 +272,7 @@ class Adhkar2Screen : Fragment() {
             addView(View(ctx).apply {
                 background = android.graphics.drawable.GradientDrawable(
                     android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
-                    intArrayOf(0xFFC9A227.toInt(), Sys.GOLD2)
+                    intArrayOf(0xFFC9A328.toInt(), Sys.GOLD2)
                 ).apply { cornerRadius = Sys.dpf(ctx, 2f) }
                 layoutParams = android.widget.FrameLayout.LayoutParams(0, -1).apply {
                     gravity = Gravity.END

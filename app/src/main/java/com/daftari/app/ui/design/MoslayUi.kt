@@ -248,7 +248,7 @@ object MoslayUi {
             // ٢٧ ديسمبر ٢٠٢٦ — **خلفية المحتوى كحلية، مش كريمي** (المرجع الجديد):
             // الكروت كريمي بتطفو على كحلي، وعناوين الأقسام على الكحلي. كانت كريمي
             // فالعناوين اتلوّنت غامق والكروت ماكانش ليها ظل.
-            setBackgroundColor(0xFF0A1224.toInt())
+            setBackgroundColor(0xFF0D172C.toInt())
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
         }
         val col = LinearLayout(ctx).apply {

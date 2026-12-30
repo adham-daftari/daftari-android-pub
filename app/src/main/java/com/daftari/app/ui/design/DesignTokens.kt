@@ -17,7 +17,7 @@ import com.daftari.app.R
  * EMERALD 9.9:1 · GOLD_DIM 4.4:1. يعني EMERALD وGOLD_DIM ألوان كروت مش نصوص على الكحلي.
  */
 object DesignTokens {
-    @ColorInt val BG = 0xFF0A1224.toInt()
+    @ColorInt val BG = 0xFF0D172C.toInt()
     @ColorInt val SUB74 = 0xFF74777B.toInt()
     /**
      * ٢٨ ديسمبر ٢٠٢٦ — **نص ثانوي على الكريمي، والمقروئية هي الحكم.**
@@ -41,8 +41,8 @@ object DesignTokens {
     @ColorInt val CARD = 0xFFF8F1E0.toInt()
     @ColorInt val CREAM = 0xFFF8F1E0.toInt()
     @ColorInt val CREAM2 = 0xFFEFE3C9.toInt()
-    @ColorInt val GOLD = 0xFFC9A227.toInt()
-    @ColorInt val GOLD2 = 0xFFC9A227.toInt()
+    @ColorInt val GOLD = 0xFFC9A328.toInt()
+    @ColorInt val GOLD2 = 0xFFC9A328.toInt()
     @ColorInt val GOLD_DIM = 0xFF6E5F3A.toInt()
     /** 24 ديسمبر 2026 — **ذهبي-نص على الورق.** الذهبي نفسه على الكريمي 2٫15:1، وGOLD_DIM
      *  4٫43 (تحت 4٫5). ده 6٫35 على الكريمي · 7٫03 على CARD · 4٫71 على الشريحة. */
@@ -53,7 +53,7 @@ object DesignTokens {
      * الذهبي #C9A328 على نفس الخلفية = **7٫7:1**، فهو الصح هنا.
      * القاعدة: `GOLD_INK` على الورق · `GOLD_ON_DARK` على الكحلي. والحكم النهائي للقطة.
      */
-    @ColorInt val GOLD_ON_DARK = 0xFFC9A227.toInt()
+    @ColorInt val GOLD_ON_DARK = 0xFFC9A328.toInt()
     @ColorInt val INK = 0xFF1B2436.toInt()
     // ٢٧ ديسمبر ٢٠٢٦ — **`INK2` رجع `#4A5570` زي مصدر اللوحة.** كان اتغيّر لكحلي
     // `#1F3B6F` في الكود والمصدر (`values/design_tokens.xml`) فضل `#4A5570`، فحارس
