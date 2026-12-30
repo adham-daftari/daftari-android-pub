@@ -602,8 +602,21 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
         // الفراغ فوق = الفراغ تحت (±٣px). الحبر الفعلي بيبدأ تحت خط الصعود وبيخلص فوق
         // خط الهبوط، فالتوسيط على الصندوق بيدّي فرق. القياس على خط الصفحة في الوضعين.
         val fmP = paint.fontMetrics
-        val firstIdx = lines.indexOfFirst { it.isNotEmpty() }
-        val lastIdx = lines.indexOfLast { it.isNotEmpty() }
+        // ٣٠ ديسمبر ٢٠٢٦ — **حبر صف السورة والبسملة داخل التوسيط.** قبل كده
+        // `isNotEmpty()` كان بيستثنيهم (مفيش فيهم كلمات) فصفحة ٦٠٤ اتوسّطت على سطور
+        // الآيات بس (٢..١٥) والبلوك كله نزل ~٨٠px ⇒ فوق ١٧٠ وتحت ٥٨. الصفوف في
+        // البيانات ١٥ سطر زي الطبعة بالظبط، فالعيب كان في التوسيط مش في الموديل.
+        fun isInk(i: Int): Boolean {
+            if (i !in lines.indices) return false
+            val tt = lineType.getOrNull(i) ?: ""
+            return lines[i].isNotEmpty() || tt == "surah_name" || tt == "basmallah"
+        }
+        val firstIdx = lines.indices.firstOrNull { isInk(it) } ?: -1
+        val lastIdx = lines.indices.lastOrNull { isInk(it) } ?: -1
+        // حبر شريط السورة = المستطيل + سطر «مكية · عدد الآيات» تحته (نفس أرقام الرسم تحت).
+        val barH = (lineH * 1.15f).coerceAtMost(stepY * 0.55f)
+        val barOff = (stepY - barH) / 2f - barH * 0.18f
+        val barInkBot = barOff + barH + 23f * resources.displayMetrics.density
         val r1 = android.graphics.Rect()
         val rn = android.graphics.Rect()
         if (firstIdx >= 0) {
@@ -614,8 +627,11 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
             val tn = lines[lastIdx].joinToString("") { it.c }
             paint.getTextBounds(tn, 0, tn.length, rn)
         }
-        val inkA = -fmP.ascent + r1.top
-        val inkB = (lastIdx - firstIdx) * stepY - fmP.ascent + rn.bottom
+        val firstIsBar = firstIdx >= 0 && lineType.getOrNull(firstIdx) == "surah_name"
+        val lastIsBar = lastIdx >= 0 && lineType.getOrNull(lastIdx) == "surah_name"
+        val inkA = if (firstIsBar) barOff else -fmP.ascent + r1.top
+        val inkB = if (lastIsBar) (lastIdx - firstIdx) * stepY + barInkBot
+                   else (lastIdx - firstIdx) * stepY - fmP.ascent + rn.bottom
         var topPad = (textTop + textBottom - inkA - inkB) / 2f
         if (topPad < textTop) topPad = textTop
         // ٣٠ ديسمبر ٢٠٢٦ — **ثابت مقيس لكل وضع، مش تخمين.** المعادلة فوق بتوسّط على
@@ -625,7 +641,11 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
         // الجدول من لقطات صفحة ٣ (taj11 · build 10f23b5) ومقاس على ٧٢٨×١٦٧٣.
         // ١٣px على كثافة ٢٫٧٥ = ٤٫٧٣dp، والاتنين بالـdp عشان يتحركوا مع الكثافة.
         topPad += 3.7f * resources.displayMetrics.density
-        if (!colored) topPad += 4.73f * resources.displayMetrics.density
+        // ٣٠ ديسمبر ٢٠٢٦ — بعد تصحيح قاعدة القياس (أي بكسل مختلف عن لون الصف، مش
+        // «حبر غامق» اللي كان بيفوّت الحروف الملوّنة): ملوّن مقيس ٥٨/٦٥ ⇒ محتاج
+        // ٣٫٥px **لتحت** (١٫٢٧dp) عشان يتوازن؛ عادي مقيس ٦٣/٦٤ ⇒ زي ما هو.
+        if (colored) topPad += 1.27f * resources.displayMetrics.density
+        else topPad += 4.73f * resources.displayMetrics.density
         words.clear()
         // ٢٩ ديسمبر ٢٠٢٦ — **الرسم بالنوع**: `surah_name` ⇒ اسم السورة بخط أسماء السور،
         // `basmallah` ⇒ نص البسملة بالتشكيل، `ayah` ⇒ كلماتها. مفيش ربط بالترتيب.
@@ -1074,16 +1094,7 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
 
         try {
-            if (gapProbe.isNotEmpty()) {
-                val sorted = gapProbe.sorted()
-                val med = sorted[sorted.size / 2]
-                val p90 = sorted[(sorted.size * 9 / 10).coerceAtMost(sorted.size - 1)]
-                contentDescription = "QPCSTATS p=" + page + " m=" + (if (colored) "c" else "p") +
-                    " n=" + sorted.size + " med=" + String.format("%.1f", med) +
-                    " p90=" + String.format("%.1f", p90) + " max=" + String.format("%.1f", sorted.last()) +
-                    " named=" + String.format("%.1f", gapProbeNamed)
-                gapProbe.clear()
-            }
+            gapProbe.clear()
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
         if (!logged) {
             logged = true
