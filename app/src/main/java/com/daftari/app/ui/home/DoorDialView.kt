@@ -466,14 +466,19 @@ class DoorDialView @JvmOverloads constructor(
         // وده اتصلّح (٢٫٢٪ من العرض)، فبرّه بقى ممكن. عرض الـView كامل، فنصف قطر الاسم
         // = dialR + rr + maxHalf + 2dp ≈ ١٩٦dp من ٢٠٥dp المتاحة.
         val lxRaw = x + cosA * gap
-        val lyRaw = y + sinA * gap
+        // ٣٠ ديسمبر ٢٠٢٦ — **اسم الباب المختار فوق قمة القوس، مش عليها** (زي الموك أب).
+        // كان على القمة فبيغطيها. الرفع للعنصر النشط بس، والقصّ بيسمح بالخروج فوق
+        // حدّ الـView (الصندوق الأب `clipChildren=false`)، فمش محتاجين نطوّل الصندوق
+        // ونكسر «آخر كارت يبان كامل».
+        val lift = if (focus > 0.5f) labelPaint.textSize + dp(12f) else 0f
+        val lyRaw = y + sinA * gap - lift
         val fm = labelPaint.fontMetrics
         // **مفيش اسم مقطوع:** النص بيتزحزح جوّه حدود الـView بدل ما نصف القطر يقل
         val halfTxt = labelPaint.measureText(label) / 2f + dp(3f)
         val lx = lxRaw.coerceIn(halfTxt, (width.toFloat() - halfTxt).coerceAtLeast(halfTxt))
-        val ly = lyRaw.coerceIn(dp(4f) + (fm.descent - fm.ascent) / 2f,
-            (height.toFloat() - dp(4f) - (fm.descent - fm.ascent) / 2f)
-                .coerceAtLeast(dp(4f) + (fm.descent - fm.ascent) / 2f))
+        val half = (fm.descent - fm.ascent) / 2f
+        val ly = if (focus > 0.5f) lyRaw
+        else lyRaw.coerceIn(dp(4f) + half, (height.toFloat() - dp(4f) - half).coerceAtLeast(dp(4f) + half))
         val baseline = ly - (fm.ascent + fm.descent) / 2f
         val tw = labelPaint.measureText(label)
         val padX = dp(4f); val pillH = labelPaint.textSize + dp(6f)

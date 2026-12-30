@@ -911,9 +911,14 @@ class MoslayHomeFragment : HomeFragment() {
     private fun installDoorDial(root: View) {
         val ctx = context ?: return
         val body = root.findViewById<LinearLayout>(R.id.mh_body) ?: return
+        body.clipChildren = false
+        body.clipToPadding = false
         if (root.findViewWithTag<View>("door-dial") != null) return
         val box = android.widget.FrameLayout(ctx).apply {
             tag = "door-dial"
+            // ٣٠ ديسمبر ٢٠٢٦ — عشان بيل الباب المختار يرسم فوق قمة القوس (خارج حدود
+            // الـView) من غير ما يتقص.
+            clipChildren = false
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = dp(6) }
