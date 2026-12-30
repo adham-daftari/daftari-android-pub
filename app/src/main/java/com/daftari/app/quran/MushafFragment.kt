@@ -862,32 +862,18 @@ class MushafFragment : Fragment() {
             // المطبوع. `byWidth` بيخلّي السطور قليلة وعريضة (١١ سطر على ص٣)، و`byStep`
             // بيملا الارتفاع. بناخد الأصغر بين الاتنين **وبنقصّ عليه** لو عدد السطور
             // أقل من ١٥ — الخطوة الجاية بعد القياس.
-            var size = minOf(byWidth, byStep).coerceAtLeast(8f)
-            // ٣٠ ديسمبر ٢٠٢٦ — **١٥ سطر بالتخطيط الحقيقي، مش بتقدير.** المحاولة الأولى
-            // استخدمت `StaticLayout` على نص منفصل فطلع ١٣ سطر في اللقطة (رن 52695198665)
-            // لأن عرض العمود اللي قِيس عليه مش عرض الـTextView الفعلي. هنا بنقرا
-            // `tv.layout.lineCount` بعد ما النص يترسم فعلًا، ونعدّل المقاس بنسبة
-            // (١٥/العدد) لحد ٣ محاولات — الرقم من الشاشة نفسها.
-            try {
-                var tries = 0
-                val fix = object : Runnable {
-                    override fun run() {
-                        val lay = tv.layout ?: return
-                        val n = lay.lineCount
-                        android.util.Log.e("DAFTARI_TAJ_RULER",
-                            "lines=" + n + " size=" + String.format(java.util.Locale.ROOT, "%.1f", tv.textSize) +
-                            " try=" + tries + " target=15")
-                        if (n in 14..16 || tries >= 3) return
-                        val k = 15f / n.toFloat()
-                        val next = (tv.textSize * k.coerceIn(0.75f, 1.33f))
-                        if (next < 8f || next > 200f) return
-                        tries++
-                        tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, next)
-                        tv.post(this)
-                    }
-                }
-                tv.post(fix)
-            } catch (e: Throwable) { CrashGuard.log(e) }
+            // ٣٠ ديسمبر ٢٠٢٦ — **١٥ سطر بحسبة مباشرة، مش بحلقة على الشاشة.**
+            // المحاولتين اللي فاتوا فشلوا: `StaticLayout` على نص منفصل طلّع ١٣ سطر،
+            // وحلقة `tv.post` على `tv.layout` طلّعت ١٢ (غيّرت المقاس بعد ما مسافة
+            // السطر اتظبطت). الحسبة المباشرة: عرض النص كله بوحدة المقاس (W1) ÷ عرض
+            // العمود = عدد السطور عند مقاس ١، فعشان ١٥ سطر: size = 15×colW/W1.
+            val w1 = if (keep > 0f) p.measureText(body, 0, body.length) / keep else 0f
+            val sizeFor15 = if (w1 > 0f) 15f * colW / w1 else minOf(byWidth, byStep)
+            val size = sizeFor15.coerceIn(8f, 200f)
+            android.util.Log.e("DAFTARI_TAJ_RULER", "lines_target=15 size=" +
+                String.format(java.util.Locale.ROOT, "%.1f", size) + " colW=" +
+                String.format(java.util.Locale.ROOT, "%.1f", colW) + " w1=" +
+                String.format(java.util.Locale.ROOT, "%.1f", w1))
             tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, size)
             val fm = tv.paint.fontMetrics
             val inkH = fm.descent - fm.ascent
