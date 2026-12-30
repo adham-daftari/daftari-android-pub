@@ -832,11 +832,14 @@ class MushafFragment : Fragment() {
                 return
             }
             // العمود: نسبة صفحة الخط من عرض الشاشة، مقصوصة على عرض الكارت المتاح.
-            val colOnScreen = (dm.widthPixels - 2 * (dm.widthPixels * 0.0873f)) * 0.96f
+            // ٣٠ ديسمبر ٢٠٢٦ — **ضبط بالبكسل بعد القياس** (رن 52683655333): العمود طلع
+            // ٨٤٤px والحبر في صفحة الخط ٨٦٧px، فالمعامل ٠٫٩٦ × (867/844) = ٠٫٩٨٦.
+            val colOnScreen = (dm.widthPixels - 2 * (dm.widthPixels * 0.0873f)) * 0.986f
             val colW = minOf(colOnScreen, w * 0.96f)
             val hPad = ((w - colW) / 2f).toInt().coerceAtLeast(0)
             // مسافة السطر: نفس نسبة صفحة الخط من ارتفاع الصفحة.
-            val step = h * 0.05933f
+            // مسافة السطر المقيسة ١٠٣px والمطلوبة ١٠١px ⇒ ×٠٫٩٨.
+            val step = h * 0.05933f * 0.98f
             tv.setPadding(hPad, 0, hPad, 0)
             tv.includeFontPadding = false
             val p = tv.paint
