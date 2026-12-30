@@ -233,15 +233,28 @@ class B4ZakatLive : Fragment() {
         val fitrNow = if (hYear > 0) com.daftari.app.zakat.ZakatPrices.forYear(c, hYear) else null
         val fitrLast = com.daftari.app.zakat.ZakatPrices.latest(c)
         val fitrShown = fitrNow ?: fitrLast
-        val fitrYearTxt = if (hYear > 0) "سنة " + com.daftari.app.U.digits(hYear.toString()) + "هـ" else null
-        section(c, "زكاة الفطر — سعر الفرد", fitrYearTxt) { s4 ->
+        // ٣٠ ديسمبر ٢٠٢٦ (قرار Main) — **عنوان القسم = سنة السعر نفسه**، مش السنة الحالية.
+        // قبل كده كان «سنة ١٤٤٨هـ» والرقم تحته ١٤٤٧ — اللي بيقرا سريع ياخد ٣٥ على إنها
+        // سعر ١٤٤٨. دلوقتي: «آخر سعر معلن: ١٤٤٧هـ»، وسطر «لسه ما اتعنتش» جوه الكارت.
+        val fitrTag = com.daftari.app.zakat.ZakatPrices.fitrTag(fitrShown, fitrNow != null)
+        section(c, "زكاة الفطر — سعر الفرد", fitrTag) { s4 ->
             // النصوص جاهزة من `ZakatPrices.fitrLines` — الشاشة بترسمها، والاختبار
             // بيتأكد من نفس النصوص بالحرف من غير أندرويد.
+            // ٣٠ ديسمبر ٢٠٢٦ — **أيقونات من نفس مجموعة الشاشة** (✓ · ⇄ · ▤ · ⏱) بدل
+            // الرموز المؤقتة ☆/◇ اللي كانت باينة كأنها placeholders.
+            val glyphs = arrayOf("✓", "⇄", "▤", "⏱")
             for ((k, ln) in com.daftari.app.zakat.ZakatPrices.fitrLines(fitrShown, hYear).withIndex()) {
-                rowC(c, s4, if (k == 0) "☆" else "◇", ln.title, ln.sub)
+                rowC(c, s4, glyphs.getOrElse(k) { "▤" }, ln.title, ln.sub)
             }
         }
-        B4.footer(c, col, "المال الخاضع = النقود + الذهب + عروض تجارة + الأسهم + ديون لي − ديون عليّ = " + W.money(c, pool) + " ج.م · الزكاة 2.5% منه بعد الحول · النصاب على أساس " + (if (base == "gold") "الذهب (" + com.daftari.app.U.digits("85") + " جم)" else "الفضة (" + com.daftari.app.U.digits("595") + " جم)"))
+        // ٣٠ ديسمبر ٢٠٢٦ (قرار Main) — **سطر الشرح اتقسّم تلات سطور** بدل سطر واحد تقيل
+        // بلا فواصل بصرية: الوعاء · الزكاة والحول · النصاب.
+        B4.footer(c, col, "المال الخاضع = النقود + الذهب + عروض تجارة + الأسهم + ديون لي − ديون عليّ = " +
+            W.money(c, pool) + " ج.م")
+        B4.footer(c, col, "الزكاة 2.5% من الوعاء بعد الحول")
+        B4.footer(c, col, "النصاب على أساس " + (if (base == "gold")
+            "الذهب (" + com.daftari.app.U.digits("85") + " جم)" else
+            "الفضة (" + com.daftari.app.U.digits("595") + " جم)"))
     }
 
     override fun onCreateView(i: LayoutInflater, p: ViewGroup?, s: android.os.Bundle?): View {

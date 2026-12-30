@@ -92,4 +92,14 @@ class ZakatPricesTest {
         assertEquals(1, lines.size)
         assertTrue(lines.first().sub.contains("يُحدَّد حسب الجهة"))
     }
+
+    @Test fun `وسم القسم بسنة السعر نفسه - ١٤٤٨ ما بيبقاش عنوان ٣٥`() {
+        val list = ZakatPrices.parse(json)
+        val last = ZakatPrices.latestOf(list)
+        // السنة الحالية ١٤٤٨ ومفيش سعر ليها ⇒ الوسم يقول «آخر سعر معلن: ١٤٤٧هـ»
+        assertEquals("آخر سعر معلن: " + U.digits("1447") + "هـ", ZakatPrices.fitrTag(last, false))
+        // لو السعر بتاع السنة نفسها ⇒ «سعر ١٤٤٧هـ»
+        assertEquals("سعر " + U.digits("1447") + "هـ", ZakatPrices.fitrTag(last, true))
+        assertNull(ZakatPrices.fitrTag(null, false))
+    }
 }

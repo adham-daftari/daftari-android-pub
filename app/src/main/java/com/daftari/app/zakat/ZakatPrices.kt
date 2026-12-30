@@ -94,6 +94,16 @@ object ZakatPrices {
         com.daftari.app.U.digits(p.yearLabel())
 
     /**
+     * وسم القسم: **سنة السعر نفسه** — «سعر ١٤٤٧هـ» لو السعر بتاع السنة الحالية،
+     * و«آخر سعر معلن: ١٤٤٧هـ» لو السعر لسنة أقدم. ممنوع رقم سنة يتحط تحت عنوان سنة تانية.
+     */
+    fun fitrTag(price: FitrPrice?, isCurrentYear: Boolean): String? {
+        if (price == null) return null
+        val y = com.daftari.app.U.digits(price.hijri.toString()) + "هـ"
+        return (if (isCurrentYear) "سعر " else "آخر سعر معلن: ") + y
+    }
+
+    /**
      * سطور كارت «زكاة الفطر — سعر الفرد» للسنة الهجرية [hijriYear].
      * - سنة ليها سعر معلن: الرقم + سنته الهجرية/الميلادية + «ويُستحب الزيادة» + المصدر.
      * - سنة ما اتعنتش: آخر سعر معلن **بسنته** + سطر «لسه ما اتعنتش — يُحدَّد حسب الجهة».
