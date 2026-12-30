@@ -683,7 +683,10 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
                 val bh = (lineH * 1.15f).coerceAtMost(stepY * 0.55f)
                 // ٢٩ ديسمبر ٢٠٢٦ — **شريط السورة ثلث العرض** (قرار Main ٦:١٩م) والاسم
                 // بيملا معظمه — مش شريط بعرض الصفحة كلها.
-                val bw = width / 3f
+                // ٣١ ديسمبر ٢٠٢٦ (قرار Main من صورة الطبعة) — **الشريط بعرض الصفحة**:
+                // وظيفته إنه يفصل بين السور، وبعرض الثلث الفصل مش باين والسور بتبان
+                // مدموجة. العرض من الطبعة، والزخرفة تفضل لغتنا (مدوّر + إطارين ذهبيين).
+                val bw = inner
                 val top = topPad + i * stepY + (stepY - bh) / 2f - bh * 0.18f
                 val box = android.graphics.RectF((width - bw) / 2f, top, (width + bw) / 2f, top + bh)
                 val gp = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
