@@ -53,7 +53,9 @@ while IFS= read -r R; do
   [ -n "$R" ] || continue
   n=$((n+1))
   say "screen=$n route=$R t=$(date +%s.%N | cut -c1-14)"
-  adb shell am start -n "$PKG/.MainActivity" --es route "$R" --ez no_tick true >/dev/null 2>&1
+  # `< /dev/null` إجباري: `adb shell` بياكل stdin الـwhile، فاللوب كان بيقف بعد أول شاشة
+  # (رن 52647008325: SCREENS=60 بس screens_shown=1 وفيديو ٢٫٢ ثانية).
+  adb shell am start -n "$PKG/.MainActivity" --es route "$R" --ez no_tick true >/dev/null 2>&1 < /dev/null
   sleep "$PER"
 done < "$LIST"
 say "screens_shown=$n"
