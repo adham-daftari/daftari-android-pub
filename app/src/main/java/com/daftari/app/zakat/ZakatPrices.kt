@@ -14,13 +14,15 @@ import org.json.JSONObject
  * القاعدة: **مفيش رقم ثابت في الكود.** الأسعار في `assets/zakat/prices.json` بتاريخها
  * ومصدرها. ولو مفيش سعر للسنة الهجرية الحالية، الشاشة تقول «يُحدَّد حسب الجهة» بدل ما
  * تعرض رقم سنة فاتت كإنه الحالي. (١٤٤٨هـ لسه ما اتعنش — رمضان ١٤٤٨ ≈ فبراير ٢٠٢٧.)
+ *
+ * ٣٠ ديسمبر ٢٠٢٦ — **الفدية اتشالت من الشاشة والملف خالص** (قرار Main): بيان دار الإفتاء
+ * لسنة ١٤٤٧ (11042) بيذكر زكاة الفطر بس، ومفيش فيه فدية. رقم ٣٠ جنيه اللي بيتنقل في
+ * مواقع إخبارية مش من دار الإفتاء، فمش بيتعرض ولا بيتشحن. هيرجع يوم ما يبقى فيه نص رسمي.
  */
 data class FitrPrice(
     val hijri: Int,
     val gregorian: Int,
     val minPerPerson: Double,
-    val fidya: Double?,
-    val fidyaVerified: Boolean,
     val authority: String,
     val authorityNote: String,
     val announced: String,
@@ -50,8 +52,6 @@ object ZakatPrices {
                     hijri = hijri,
                     gregorian = o.optInt("gregorian", 0),
                     minPerPerson = min,
-                    fidya = if (o.has("fidya")) o.optDouble("fidya", 0.0) else null,
-                    fidyaVerified = o.optBoolean("fidya_verified", false),
                     authority = o.optString("authority", ""),
                     authorityNote = o.optString("authority_note", ""),
                     announced = o.optString("announced", ""),

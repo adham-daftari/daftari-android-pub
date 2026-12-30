@@ -249,11 +249,6 @@ class B4ZakatLive : Fragment() {
                     rowC(c, s4, "◇", "سنة " + hYearTxt + " لسه ما اتعنتش",
                         "الرقم النهائي يُحدَّد حسب الجهة")
                 }
-                val fid = fitrShown.fidya
-                if (fid != null && fitrShown.fidyaVerified) {
-                    rowC(c, s4, "◇", "فدية الصيام للي مش قادر يصوم",
-                        egp(fid) + " · " + fitrShown.yearLabel())
-                }
             } else {
                 rowC(c, s4, "☆", "سعر الفرد", "يُحدَّد حسب الجهة — مفيش سعر معلن للسنة دي")
             }

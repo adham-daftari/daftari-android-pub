@@ -18,7 +18,7 @@ import org.junit.Test
 class ZakatPricesTest {
     private val json = """
         {"currency":"EGP","fitr":[
-          {"hijri":1447,"gregorian":2026,"min_per_person":35,"fidya":30,"fidya_verified":false,
+          {"hijri":1447,"gregorian":2026,"min_per_person":35,
            "authority":"دار الإفتاء المصرية","announced":"2026-02-18",
            "url":"https://www.dar-alifta.org/ar/articles/details/11042"}
         ]}
@@ -44,10 +44,13 @@ class ZakatPricesTest {
         assertEquals(2026, last.gregorian)
     }
 
-    @Test fun `فدية السنة دي موجودة بس مش معلّمة كمتأكدة`() {
-        val p = ZakatPrices.pick(ZakatPrices.parse(json), 1447)!!
-        assertEquals(30.0, p.fidya!!, 0.001)
-        assertTrue(!p.fidyaVerified)
+    @Test fun `مفيش أي رقم فدية - لا في الملف ولا في الشاشة`() {
+        // ٣٠ ديسمبر ٢٠٢٦ (قرار Main): بيان دار الإفتاء ١٤٤٧ بيذكر زكاة الفطر بس،
+        // ومفيش نص رسمي بفدية الصيام. فالفدية اتشالت من الملف ومن الشاشة خالص،
+        // ومش «مخفي ورا فلاج». الاختبار بيفشل لو رجع أي رقم فدية للملف.
+        assertTrue(!json.contains("fidya"))
+        assertTrue(!json.contains("30.0"))
+        assertTrue(!json.contains("\"fidya\""))
     }
 
     @Test fun `مفيش ١٢٠ في الملف - الرقم القديم بتاع التصميم اتمسح`() {
