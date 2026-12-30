@@ -330,8 +330,13 @@ class DoorDialView @JvmOverloads constructor(
         // يطلع الشكل ده (الجولة nav34 قاست ٢٢px لكل ٢٠ صف = خط).
         // القوس بينزل لتحت الحلقة كمان: أقل نقطة عند up=٠٫١٤٢١ = ١٥٣px تحت المركز،
         // فهو بيأطّر الحلقة كلها مش «طاقية» فوقها.
+        // ٣٠ ديسمبر ٢٠٢٦ — **القوس بيتقاس بعرض الشاشة، مش بعرض الـView.** جدول النقاط
+        // (up/hw) اتقاس من الموك أب كنسبة **من عرض الشاشة**. الـView أضيق من الشاشة
+        // (هوامش)، فالقوس كان بيطلع أقصر: القياس على لقطة home6 = up/W ٠٫٤١٦ بدل
+        // ٠٫٤٦١٨ (أقصر ١٠٪). دلوقتي المرجع هو عرض الشاشة زي الجدول بالظبط.
         val w = width.toFloat()
-        val apexY = cy - 0.4618f * w
+        val wRef = resources.displayMetrics.widthPixels.toFloat().coerceAtLeast(w)
+        val apexY = cy - 0.4618f * wRef
         val footY = cy + r * 0.34f
         // (dy من الرأس، نصف العرض) ÷ العرض
         val ARCH = floatArrayOf(
@@ -352,8 +357,8 @@ class DoorDialView @JvmOverloads constructor(
         fun pt(i: Int, sign: Float, scale: Float, dy: Float, dx: Float): FloatArray {
             val k = i.coerceIn(0, n - 1) * 2
             return floatArrayOf(
-                cx + sign * (ARCH[k + 1] + dx) * w * scale,
-                apexY + (ARCH[k] + dy) * w
+                cx + sign * (ARCH[k + 1] + dx) * wRef * scale,
+                apexY + (ARCH[k] + dy) * wRef
             )
         }
 
@@ -478,11 +483,15 @@ class DoorDialView @JvmOverloads constructor(
                 lx + tw / 2f + padX, baseline + fm.descent + dp(3f))
             // ٢٧ ديسمبر ٢٠٢٦ — **البيل النشط كحلي #19253E بحد ذهبي رفيع والنص كريمي**
             // (الورقة §15/§16). كان ذهب مليان بنص كحلي.
-            // ٢٧ ديسمبر ٢٠٢٦ — الورقة §17: **كل حالة مختارة = أزرق #1F3B6F مليان.**
+            // ٢٧ ديسمبر ٢٠٢٦ — الورقة §17: **كل حالة مختارة = بيل مليان.**
+            // (الورقة قالت أزرق #1F3B6F؛ قرار Main ٣٠ ديسمبر ألغاه: زمردي #0F3D2E.)
             // الذهبي ما بيتعبّاش أبدًا (حد رفيع · أيقونة · نص عنوان بس).
-            pill.color = 0xFF1F3B6F.toInt()
+            // ٣٠ ديسمبر ٢٠٢٦ — **الزمردي مش الأزرق** (قرار Main بعد ما المستخدم عدّ الألوان):
+            // البيل كان `#1F3B6F` — أزرق مش من ألوان التطبيق. الألوان المعتمدة أربعة بس:
+            // كحلي #0A1224 · كريمي #FAF7F1 · ذهبي #C9A227 · زمردي #0F3D2E.
+            pill.color = 0xFF0F3D2E.toInt()
             c.drawRoundRect(pr, pillH / 2f, pillH / 2f, pill)
-            pillStroke.color = 0xFF1F3B6F.toInt()
+            pillStroke.color = 0x660F3D2E.toInt()
             c.drawRoundRect(pr, pillH / 2f, pillH / 2f, pillStroke)
             labelPaint.color = 0xFFF8F1E0.toInt()
         } else {
