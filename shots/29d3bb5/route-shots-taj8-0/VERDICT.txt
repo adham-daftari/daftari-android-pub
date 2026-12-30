@@ -1,0 +1,23 @@
+TAB_ABSENT — الشاشة مالهاش شريط تابات
+VERDICT QpcPage:3:c ok TEXTS=[قارئ السورة | الجزء ١ | الأربعاء 21 رجب 1448 هـ · القاهرة | تلوين أحكام التجويد | عادي | ملوّن | ألوان التجويد | ملوّن — خط الحروف، الرسم مش نسخة الطبعة | › | ‹]
+TAB_ABSENT — الشاشة مالهاش شريط تابات
+VERDICT QpcPage:3 ok TEXTS=[قارئ السورة | الجزء ١ | الأربعاء 21 رجب 1448 هـ · القاهرة | تلوين أحكام التجويد | عادي | ملوّن | ألوان التجويد | عادي — خط الطبعة (نفس صفحة المصحف) | › | ‹]
+TAB_ABSENT — الشاشة مالهاش شريط تابات
+VERDICT B4ZakatLive|scroll=3 ok TEXTS=[○ | الديون اللي عليّ | ⁦0⁩ ج.م · تُخصم | المقدار الواجب | 2.5% | ☆ | الزكاة المستحقة | — · حدّد سعر جرام الفضة | ☆ | زكاة الفطر]
+COVERAGE routes=0 ok=0 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=3 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=3 LAYOUT_FILES=0
+READER_MARKS_UNMEASURED — قارئ الكتب ما اتفتحش في الشارد ده (مفيش عدّاد)
+TAB_ACTIVE checked=3 gold=0 lapis=0 other=0 skipped=3
+TAB_ACTIVE_UNREADABLE: 3 شاشة فيها شريط تابات ومقدرتش أحدد النشط.
+HINDI_DIGITS_CORPUS_KEYS=427391 (من corpus/keys.txt)
+HINDI_DIGITS hits=0
+TAB_IDENTITY screens=3 mapped=25 violations=0
+TAB_IDENTITY_GATE=OK
+SPEC_SCREENS hits=0 reachable=538
+SPEC_SCREENS_GATE=PASS
+UI_MARKDOWN_SHOWN hits=0
+UI_MARKDOWN_GATE=PASS
+FAIL XML_INCOMPLETE B4ZakatLive-scroll=3 — آخر حد y=1610 (<2000) — الشجرة وقفت قبل آخر الشاشة
+XML_COMPLETE files=3 incomplete=1
+XML_COMPLETE_RESULT=FAIL
