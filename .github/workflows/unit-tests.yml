@@ -161,7 +161,7 @@ jobs:
             ok=0
             for M in $MIRRORS; do
               for i in 1 2 3; do
-                if curl -fsSL --retry 2 --retry-delay 3 -o "$F.part" "$M/$P.$EXT"; then
+                if curl -fsSL --connect-timeout 20 --max-time 180 --retry 2 --retry-delay 3 -o "$F.part" "$M/$P.$EXT"; then
                   mv "$F.part" "$F"; echo "ROBOLECTRIC=$EXT fetched mirror=$M try=$i"; ok=1; break 2
                 fi
                 echo "ROBOLECTRIC=$EXT retry mirror=$M try=$i"; sleep $((i*8))
@@ -335,7 +335,7 @@ jobs:
           if [ -s "$J" ]; then echo "ROBOLECTRIC_JAR=cached $(wc -c <"$J")"; exit 0; fi
           for M in $MIRRORS; do
             for i in 1 2 3; do
-              if curl -fsSL --retry 2 --retry-delay 3 -o "$J.part" "$M/$P"; then
+              if curl -fsSL --connect-timeout 20 --max-time 180 --retry 2 --retry-delay 3 -o "$J.part" "$M/$P"; then
                 mv "$J.part" "$J"
                 echo "ROBOLECTRIC_JAR=fetched mirror=$M try=$i bytes=$(wc -c <"$J")"
                 exit 0
