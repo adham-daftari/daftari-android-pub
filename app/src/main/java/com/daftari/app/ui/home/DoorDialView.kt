@@ -133,7 +133,7 @@ class DoorDialView @JvmOverloads constructor(
 
     private val discBody = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val discRim = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE; strokeWidth = dp(1.6f); color = 0x88F2D98A.toInt()
+        style = Paint.Style.STROKE; strokeWidth = dp(1.6f); color = 0x88C9A227.toInt()
     }
     private val discStar = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
@@ -163,7 +163,7 @@ class DoorDialView @JvmOverloads constructor(
         style = Paint.Style.STROKE; strokeWidth = dp(2f); color = 0x66C9A227
     }
     private val thinRing = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE; strokeWidth = dp(1f); color = 0x33F2D98A
+        style = Paint.Style.STROKE; strokeWidth = dp(1f); color = 0x33C9A227
     }
     private val arcInner = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -172,7 +172,7 @@ class DoorDialView @JvmOverloads constructor(
         style = Paint.Style.STROKE
     }
     private val dotRing = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.FILL; color = 0x55F2D98A
+        style = Paint.Style.FILL; color = 0x55C9A227
     }
     private val nodeBody = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val nodeRing = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -420,7 +420,7 @@ class DoorDialView @JvmOverloads constructor(
     /** الحلقة الداخلية: مسار رفيع بتقعد عليه الأسماء، فالمحيط يبقى حلقة مش حقل نص سايب. */
     private fun drawInnerRing(c: Canvas, cx: Float, cy: Float, r: Float) {
         innerRing.strokeWidth = dp(1f)
-        innerRing.color = 0x22F2D98A
+        innerRing.color = 0x22C9A227
         c.drawCircle(cx, cy, r - dp(20f), innerRing)
     }
 
