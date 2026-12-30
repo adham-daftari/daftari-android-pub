@@ -5,7 +5,7 @@ on:
   # workflow_dispatch مش متاح قبل ما الملف يوصل الفرع الافتراضي، فبنشغّله بتغيير الملف.
   push:
     paths:
-      - '.github/workflows/app-tour-video.yml'
+      - '.github/workflows/app-tour-screens.yml'
   workflow_dispatch:
     inputs:
       run_id:
@@ -35,7 +35,9 @@ jobs:
           set -euo pipefail
           RID="${{ inputs.run_id }}"
           if [ -z "$RID" ]; then
-            RID=$(gh run list --workflow=route-shots.yml --status success --limit 1 --json databaseId -q '.[0].databaseId')
+            # ٣٠ ديسمبر ٢٠٢٦ — المصدر بقى `build-debug-apk` (البناء المتحقق 82194c8) مش
+            # آخر route-shots، عشان الفيديو يبقى من نفس البناء اللي حوارسه واختباراته خضرا.
+            RID=$(gh run list --workflow=build-debug-apk.yml --status success --limit 1 --json databaseId -q '.[0].databaseId')
           fi
           echo "run=$RID" >> "$GITHUB_OUTPUT"
           echo "PICKED_RUN=$RID"
