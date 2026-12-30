@@ -669,14 +669,32 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
         val barH = (lineH * 1.15f).coerceAtMost(stepY * 0.55f)
         val barOff = (stepY - barH) / 2f - barH * 0.18f
         val barInkBot = barOff + barH + 23f * resources.displayMetrics.density
+        // ٣١ ديسمبر ٢٠٢٦ — **النص المقيس هو النص المرسوم.** في وضع ملوّن الرسم بيمشي
+        // على `runsOf(id)` (نص الحروف) مش على `it.c`، فقياس حدود `it.c` بيقيس نص
+        // تاني ⇒ إزاحة ثابتة (~٧px لتحت). القياس بقى على نفس النص اللي بيتـرسم.
+        fun drawnLineText(i: Int): String {
+            if (i < 0) return ""
+            if (colored) {
+                val f0 = lineFirstId.getOrNull(i) ?: 0
+                if (f0 > 0) {
+                    val sb = StringBuilder()
+                    for (j in lines[i].indices) {
+                        val r = runsOf(f0 + j) ?: continue
+                        for (run in r) sb.append(run.text)
+                    }
+                    if (sb.isNotEmpty()) return sb.toString()
+                }
+            }
+            return lines[i].joinToString("") { it.c }
+        }
         val r1 = android.graphics.Rect()
         val rn = android.graphics.Rect()
         if (firstIdx >= 0) {
-            val t1 = lines[firstIdx].joinToString("") { it.c }
+            val t1 = drawnLineText(firstIdx)
             inkPaint.getTextBounds(t1, 0, t1.length, r1)
         }
         if (lastIdx >= 0) {
-            val tn = lines[lastIdx].joinToString("") { it.c }
+            val tn = drawnLineText(lastIdx)
             inkPaint.getTextBounds(tn, 0, tn.length, rn)
         }
         val firstIsBar = firstIdx >= 0 && lineType.getOrNull(firstIdx) == "surah_name"
