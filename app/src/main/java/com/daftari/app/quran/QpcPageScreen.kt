@@ -404,6 +404,8 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
     private var lastTextBottom = Float.NaN
     /** آخر البلوك النصي (topPad + n*stepY) — حدّ البحث عن الحبر، مش textBottom. */
     private var lastBlockBottom = Float.NaN
+    /** نص تشخيصي مؤقّت (بيترسم على الصفحة) — يتشال بعد ما القياس يتقفل. */
+    private var dbgText = ""
 
     private fun padKey(): String =
         page.toString() + ":" + (if (colored) "c" else "p") + ":" + width + "x" + height
@@ -447,6 +449,7 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
         if (probePass) { drawPage(canvas); return }
         // مسح القياس: ارسم بـtopPad = textTop، قيس الحبر، احسب الإزاحة، ثم ارسم للشاشة.
         var computed = Float.NaN
+        var dbg = ""
         try {
             val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
             probePass = true
@@ -468,6 +471,9 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
                     val availH = t1 - t0
                     val shift = (t0 + (availH - (inkBot - inkTop)) / 2f) - inkTop
                     computed = t0 + shift
+                    dbg = "t0=" + t0.toInt() + " t1=" + t1.toInt() + " b1=" + (if (b1.isFinite()) b1.toInt() else -1) +
+                        " inkTop=" + inkTop.toInt() + " inkBot=" + inkBot.toInt() + " H=" + (inkBot - inkTop).toInt() +
+                        " shift=" + shift.toInt() + " topPad=" + computed.toInt()
                 }
             }
             bmp.recycle()
@@ -476,6 +482,7 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
             forcedTopPad = Float.NaN
         }
         if (computed.isFinite()) padCache[key] = computed
+        dbgText = dbg
         if (computed.isFinite()) forcedTopPad = computed
         drawPage(canvas)
         forcedTopPad = Float.NaN
@@ -1153,6 +1160,12 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
                 numCy - (barPaint.fontMetrics.ascent + barPaint.fontMetrics.descent) / 2f, barPaint)
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
 
+        if (dbgText.isNotEmpty()) {
+            val dp2 = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = 0xFFC00000.toInt(); textSize = 9f * resources.displayMetrics.density; textAlign = Paint.Align.LEFT
+            }
+            canvas.drawText(dbgText, 6f, height - 6f, dp2)
+        }
         if (!logged) {
             logged = true
             android.util.Log.e("QPC_PAGE", "page=" + page + " lines=" + n + " size=" + String.format("%.2f", size) +
