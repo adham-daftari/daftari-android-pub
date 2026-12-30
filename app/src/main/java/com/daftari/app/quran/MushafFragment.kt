@@ -842,9 +842,13 @@ class MushafFragment : Fragment() {
             val p = tv.paint
             // المقاس: أكبر مقاس يخلّي أعرض سطر في عمود النص، والحبر ما يتعدّاش ٦٠٪ من السطر.
             val keep = tv.textSize
+            // ٣٠ ديسمبر ٢٠٢٦ — **أوسع كلمة، مش أوسع سطر.** نص صفحة quran.db سطر واحد
+            // طويل (الـTextView هو اللي بيلفّه)، فقياس «أعرض سطر» كان بيطلع عرض الصفحة
+            // كلها والمقاس بينهار لـ٦px (لقطة QpcPage-3-c بعد أول محاولة).
+            // الكلمة هي أصغر وحدة ما ينفعش تتقطع، فهي القيد الحقيقي على العمود.
             var widest = 0f
-            for (ln in body.toString().split("\n")) {
-                val m = p.measureText(ln)
+            for (wd in body.toString().split(Regex("\\s+"))) {
+                val m = p.measureText(wd)
                 if (m > widest) widest = m
             }
             val fm0 = p.fontMetrics
