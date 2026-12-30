@@ -223,6 +223,41 @@ class B4ZakatLive : Fragment() {
                 }
             }
         }
+        // ---- زكاة الفطر: السعر بمصدره وبسنته (٣٠ ديسمبر ٢٠٢٦)
+        // الرقم اللي كان في التصميم (١٢٠ جنيه) مصدره التصميم مش جهة شرعية. المعتمد:
+        // **٣٥ جنيهًا حد أدنى للفرد — دار الإفتاء المصرية ١٤٤٧هـ/٢٠٢٦م**. والرقم
+        // بيتقرا من `assets/zakat/prices.json` مش من الكود؛ ولو السنة الحالية ما اتعنتش
+        // الشاشة تقول «يُحدَّد حسب الجهة» بدل ما تعرض رقم سنة فاتت كإنه الحالي.
+        val hYear = try { com.daftari.app.U.hijriFields(java.time.LocalDate.now()).first }
+                    catch (e: Throwable) { 0 }
+        val fitrNow = if (hYear > 0) com.daftari.app.zakat.ZakatPrices.forYear(c, hYear) else null
+        val fitrLast = com.daftari.app.zakat.ZakatPrices.latest(c)
+        val fitrShown = fitrNow ?: fitrLast
+        fun egp(v: Double): String {
+            val n = if (v == Math.floor(v)) v.toLong().toString()
+                    else String.format(java.util.Locale.ROOT, "%.2f", v)
+            return com.daftari.app.U.digits(n) + " ج.م"
+        }
+        val hYearTxt = com.daftari.app.U.digits(hYear.toString()) + "هـ"
+        section(c, "زكاة الفطر — سعر الفرد", if (hYear > 0) "سنة " + hYearTxt else null) { s4 ->
+            if (fitrShown != null) {
+                rowC(c, s4, "☆", "الحد الأدنى للفرد",
+                    egp(fitrShown.minPerPerson) + " · " + fitrShown.yearLabel())
+                rowC(c, s4, "◇", "ويُستحب الزيادة", "الحد الأدنى مش سعر ثابت")
+                rowC(c, s4, "◇", "المصدر", fitrShown.authority + " · " + fitrShown.yearLabel())
+                if (fitrNow == null && hYear > 0) {
+                    rowC(c, s4, "◇", "سنة " + hYearTxt + " لسه ما اتعنتش",
+                        "الرقم النهائي يُحدَّد حسب الجهة")
+                }
+                val fid = fitrShown.fidya
+                if (fid != null && fitrShown.fidyaVerified) {
+                    rowC(c, s4, "◇", "فدية الصيام للي مش قادر يصوم",
+                        egp(fid) + " · " + fitrShown.yearLabel())
+                }
+            } else {
+                rowC(c, s4, "☆", "سعر الفرد", "يُحدَّد حسب الجهة — مفيش سعر معلن للسنة دي")
+            }
+        }
         B4.footer(c, col, "المال الخاضع = النقود + الذهب + عروض تجارة + الأسهم + ديون لي − ديون عليّ = " + W.money(c, pool) + " ج.م · الزكاة 2.5% منه بعد الحول · النصاب على أساس " + (if (base == "gold") "الذهب (" + com.daftari.app.U.digits("85") + " جم)" else "الفضة (" + com.daftari.app.U.digits("595") + " جم)"))
     }
 
