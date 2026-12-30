@@ -24,11 +24,13 @@ class ZakatPricesTest {
         ]}
     """.trimIndent()
 
+    // الوسم في الموديل بأرقام لاتينية مقصود: التحويل لأرقام عربية بيحصل في الشاشة
+    // بـ`U.digits` (نفس باقي الشاشة)، عشان الموديل يفضل قابل للاختبار على الـJVM.
     @Test fun `السعر المعلن لسنة ١٤٤٧هـ هو ٣٥`() {
         val list = ZakatPrices.parse(json)
         val p = ZakatPrices.pick(list, 1447)
         assertEquals(35.0, p!!.minPerPerson, 0.001)
-        assertEquals("١٤٤٧هـ / ٢٠٢٦م", p.yearLabel())
+        assertEquals("1447هـ / 2026م", p.yearLabel())
         assertEquals("دار الإفتاء المصرية", p.authority)
     }
 

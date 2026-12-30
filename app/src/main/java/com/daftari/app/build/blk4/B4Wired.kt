@@ -242,9 +242,9 @@ class B4ZakatLive : Fragment() {
         section(c, "زكاة الفطر — سعر الفرد", if (hYear > 0) "سنة " + hYearTxt else null) { s4 ->
             if (fitrShown != null) {
                 rowC(c, s4, "☆", "الحد الأدنى للفرد",
-                    egp(fitrShown.minPerPerson) + " · " + fitrShown.yearLabel())
+                    egp(fitrShown.minPerPerson) + " · " + com.daftari.app.U.digits(fitrShown.yearLabel()))
                 rowC(c, s4, "◇", "ويُستحب الزيادة", "الحد الأدنى مش سعر ثابت")
-                rowC(c, s4, "◇", "المصدر", fitrShown.authority + " · " + fitrShown.yearLabel())
+                rowC(c, s4, "◇", "المصدر", fitrShown.authority + " · " + com.daftari.app.U.digits(fitrShown.yearLabel()))
                 if (fitrNow == null && hYear > 0) {
                     rowC(c, s4, "◇", "سنة " + hYearTxt + " لسه ما اتعنتش",
                         "الرقم النهائي يُحدَّد حسب الجهة")
