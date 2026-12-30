@@ -233,24 +233,12 @@ class B4ZakatLive : Fragment() {
         val fitrNow = if (hYear > 0) com.daftari.app.zakat.ZakatPrices.forYear(c, hYear) else null
         val fitrLast = com.daftari.app.zakat.ZakatPrices.latest(c)
         val fitrShown = fitrNow ?: fitrLast
-        fun egp(v: Double): String {
-            val n = if (v == Math.floor(v)) v.toLong().toString()
-                    else String.format(java.util.Locale.ROOT, "%.2f", v)
-            return com.daftari.app.U.digits(n) + " ج.م"
-        }
-        val hYearTxt = com.daftari.app.U.digits(hYear.toString()) + "هـ"
-        section(c, "زكاة الفطر — سعر الفرد", if (hYear > 0) "سنة " + hYearTxt else null) { s4 ->
-            if (fitrShown != null) {
-                rowC(c, s4, "☆", "الحد الأدنى للفرد",
-                    egp(fitrShown.minPerPerson) + " · " + com.daftari.app.U.digits(fitrShown.yearLabel()))
-                rowC(c, s4, "◇", "ويُستحب الزيادة", "الحد الأدنى مش سعر ثابت")
-                rowC(c, s4, "◇", "المصدر", fitrShown.authority + " · " + com.daftari.app.U.digits(fitrShown.yearLabel()))
-                if (fitrNow == null && hYear > 0) {
-                    rowC(c, s4, "◇", "سنة " + hYearTxt + " لسه ما اتعنتش",
-                        "الرقم النهائي يُحدَّد حسب الجهة")
-                }
-            } else {
-                rowC(c, s4, "☆", "سعر الفرد", "يُحدَّد حسب الجهة — مفيش سعر معلن للسنة دي")
+        val fitrYearTxt = if (hYear > 0) "سنة " + com.daftari.app.U.digits(hYear.toString()) + "هـ" else null
+        section(c, "زكاة الفطر — سعر الفرد", fitrYearTxt) { s4 ->
+            // النصوص جاهزة من `ZakatPrices.fitrLines` — الشاشة بترسمها، والاختبار
+            // بيتأكد من نفس النصوص بالحرف من غير أندرويد.
+            for ((k, ln) in com.daftari.app.zakat.ZakatPrices.fitrLines(fitrShown, hYear).withIndex()) {
+                rowC(c, s4, if (k == 0) "☆" else "◇", ln.title, ln.sub)
             }
         }
         B4.footer(c, col, "المال الخاضع = النقود + الذهب + عروض تجارة + الأسهم + ديون لي − ديون عليّ = " + W.money(c, pool) + " ج.م · الزكاة 2.5% منه بعد الحول · النصاب على أساس " + (if (base == "gold") "الذهب (" + com.daftari.app.U.digits("85") + " جم)" else "الفضة (" + com.daftari.app.U.digits("595") + " جم)"))

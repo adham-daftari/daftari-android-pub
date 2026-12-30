@@ -78,6 +78,40 @@ object ZakatPrices {
         }).also { cache = it }
     }
 
+
+    /** سطر جاهز للعرض: عنوان + تفصيل. الشاشة بترسمه زي ما هو، فالنص بيتّختبر من غير أندرويد. */
+    data class Line(val title: String, val sub: String)
+
+    private fun money(v: Double): String {
+        val n = if (v == Math.floor(v)) v.toLong().toString()
+                else String.format(java.util.Locale.ROOT, "%.2f", v)
+        return com.daftari.app.U.digits(n, true) + " ج.م"
+    }
+
+    private fun hijriYearText(y: Int): String = com.daftari.app.U.digits(y.toString(), true) + "هـ"
+
+    private fun years(p: FitrPrice): String =
+        com.daftari.app.U.digits(p.yearLabel(), true)
+
+    /**
+     * سطور كارت «زكاة الفطر — سعر الفرد» للسنة الهجرية [hijriYear].
+     * - سنة ليها سعر معلن: الرقم + سنته الهجرية/الميلادية + «ويُستحب الزيادة» + المصدر.
+     * - سنة ما اتعنتش: آخر سعر معلن **بسنته** + سطر «لسه ما اتعنتش — يُحدَّد حسب الجهة».
+     * - مفيش أي سعر: «يُحدَّد حسب الجهة» بس، ومفيش رقم.
+     * **مفيش سطر فدية**: مفيش نص رسمي من دار الإفتاء بفدية الصيام لسنة ١٤٤٧.
+     */
+    fun fitrLines(price: FitrPrice?, hijriYear: Int): List<Line> {
+        if (price == null) return listOf(Line("سعر الفرد", "يُحدَّد حسب الجهة — مفيش سعر معلن للسنة دي"))
+        val out = ArrayList<Line>()
+        out.add(Line("الحد الأدنى للفرد", money(price.minPerPerson) + " · " + years(price)))
+        out.add(Line("ويُستحب الزيادة", "الحد الأدنى مش سعر ثابت"))
+        out.add(Line("المصدر", price.authority + " · " + years(price)))
+        if (hijriYear > 0 && hijriYear != price.hijri) {
+            out.add(Line("سنة " + hijriYearText(hijriYear) + " لسه ما اتعنتش", "الرقم النهائي يُحدَّد حسب الجهة"))
+        }
+        return out
+    }
+
     fun forYear(ctx: Context, hijri: Int): FitrPrice? = pick(all(ctx), hijri)
 
     fun latest(ctx: Context): FitrPrice? = latestOf(all(ctx))

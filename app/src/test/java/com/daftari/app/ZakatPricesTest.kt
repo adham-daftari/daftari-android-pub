@@ -64,4 +64,30 @@ class ZakatPricesTest {
         val bad = """{"fitr":[{"hijri":0,"min_per_person":35},{"hijri":1447,"min_per_person":0}]}"""
         assertTrue(ZakatPrices.parse(bad).isEmpty())
     }
+
+    @Test fun `كارت الشاشة لسنة ١٤٤٨ بيوري ٣٥ بسنته ومصدره ومفيش فدية`() {
+        val list = ZakatPrices.parse(json)
+        val lines = ZakatPrices.fitrLines(ZakatPrices.latestOf(list), 1448)
+        val all = lines.joinToString(" | ") { it.title + " ⇒ " + it.sub }
+        assertTrue("المفروض الرقم بسنته: $all",
+            all.contains("٣٥ ج.م · ١٤٤٧هـ / ٢٠٢٦م"))
+        assertTrue(all.contains("ويُستحب الزيادة"))
+        assertTrue(all.contains("دار الإفتاء المصرية · ١٤٤٧هـ / ٢٠٢٦م"))
+        assertTrue("لازم يقول إن ١٤٤٨ لسه ما اتعنتش: $all", all.contains("سنة ١٤٤٨هـ لسه ما اتعنتش"))
+        assertTrue("ممنوع أي سطر فدية: $all", !all.contains("فدية"))
+        assertTrue("ممنوع ١٢٠: $all", !all.contains("١٢٠"))
+    }
+
+    @Test fun `سنة ليها سعر معلن ما بتقولش لسه ما اتعنتش`() {
+        val list = ZakatPrices.parse(json)
+        val lines = ZakatPrices.fitrLines(ZakatPrices.pick(list, 1447), 1447)
+        assertTrue(lines.none { it.title.contains("ما اتعنتش") })
+        assertEquals("الحد الأدنى للفرد", lines.first().title)
+    }
+
+    @Test fun `مفيش أي سعر خالص - الشاشة تقول يُحدَّد حسب الجهة`() {
+        val lines = ZakatPrices.fitrLines(null, 1448)
+        assertEquals(1, lines.size)
+        assertTrue(lines.first().sub.contains("يُحدَّد حسب الجهة"))
+    }
 }
