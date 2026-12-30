@@ -659,6 +659,11 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
         // ٣٫٥px **لتحت** (١٫٢٧dp) عشان يتوازن؛ عادي مقيس ٦٣/٦٤ ⇒ زي ما هو.
         if (colored) topPad += 1.27f * resources.displayMetrics.density
         else topPad += 4.73f * resources.displayMetrics.density
+        // ٣٠ ديسمبر ٢٠٢٦ — **معامل الشريط**: الثوابت فوق اتظبطت على صفحة أول صفّها
+        // سطر آية. الصفحة اللي أول صفّها شريط سورة (`barH` بيتحسب من `lineH` بتاع خط
+        // الوضع، فمقاسه مختلف بين ملوّن وعادي) بتحتاج إزاحة زيادة مقيسة:
+        //   صفحة ٦٠٤ عادي ٦٥/٧١ ⇒ +٣px (١٫٠٩dp) · ملوّن ٥٥/٦٧ ⇒ +٦px (٢٫١٨dp).
+        if (firstIsBar) topPad += (if (colored) 2.18f else 1.09f) * resources.displayMetrics.density
         words.clear()
         // ٢٩ ديسمبر ٢٠٢٦ — **الرسم بالنوع**: `surah_name` ⇒ اسم السورة بخط أسماء السور،
         // `basmallah` ⇒ نص البسملة بالتشكيل، `ayah` ⇒ كلماتها. مفيش ربط بالترتيب.
