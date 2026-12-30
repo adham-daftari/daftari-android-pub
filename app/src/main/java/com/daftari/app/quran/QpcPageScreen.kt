@@ -150,24 +150,25 @@ class QpcPageScreen : Fragment() {
         // «ملوّن» / «ألوان التجويد» = **مسار النص الملوّن** من `TajweedStore`
         // (`quran-uthmani-tajweed.json`) — نفس المسار اللي `MushafFragment` بيستخدمه،
         // لأن رسم الصفحة بالـPUA مالوش خريطة حروف يتلوّن عليها.
-        val p0 = pill("عادي", true)
-        val p1 = pill("ملوّن", false)
+        // ٣٠ ديسمبر ٢٠٢٦ — **التابات بتغيّر الصفحة نفسها**: «عادي» بترجّع الحبر،
+        // «ملوّن» بتلوّن الكلمات، «ألوان التجويد» بتفتح المفتاح. قبل كده كانوا بيفتحوا
+        // شاشة تانية، والتحديد كان دايمًا على «عادي» حتى لو الصفحة مفتوحة ملوّنة.
+        val p0 = pill("عادي", !colored)
+        val p1 = pill("ملوّن", colored)
         val p2 = pill("ألوان التجويد", false)
-        val openColored: (Int) -> Unit = { mode ->
-            try {
-                com.daftari.app.data.Prefs(ctx).tajweedMode = mode
-                (ctx as? com.daftari.app.MainActivity)?.openUnit(MushafFragment.new(page))
-            } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+        val paintPill: (android.widget.TextView, Boolean) -> Unit = { tv, sel ->
+            tv.setTextColor(if (sel) navy else 0xFFB9C2D4.toInt())
+            tv.background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = 11f * d
+                if (sel) setColor(0xFFC9A227.toInt()) else {
+                    setColor(Color.TRANSPARENT)
+                    setStroke((1 * d).toInt().coerceAtLeast(1), 0x55C9A227)
+                }
+            }
         }
-        p0.setOnClickListener { try { com.daftari.app.data.Prefs(ctx).tajweedMode = 0 } catch (e: Throwable) {} }
-        p1.setOnClickListener { openColored(1) }
-        val openColoredKey: (Int) -> Unit = { mode ->
-            try {
-                com.daftari.app.data.Prefs(ctx).tajweedMode = mode
-                (ctx as? com.daftari.app.MainActivity)?.openUnit(MushafFragment.newColored(page, key = true))
-            } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+        val selectSeg: (Int) -> Unit = { idx ->
+            paintPill(p0, idx == 0); paintPill(p1, idx == 1); paintPill(p2, idx == 2)
         }
-        p2.setOnClickListener { openColoredKey(2) }
         seg.addView(p0); seg.addView(p1); seg.addView(p2)
         tabs.addView(tabsLabel, android.widget.LinearLayout.LayoutParams(0, -2, 1f))
         tabs.addView(seg, android.widget.LinearLayout.LayoutParams(-2, -2))
@@ -176,6 +177,16 @@ class QpcPageScreen : Fragment() {
         val pageBox = android.widget.FrameLayout(ctx).apply { setBackgroundColor(cream) }
         val pv = QpcPageView(ctx, page, colored)
         pv.onWordTap = { w -> showAyahMenu(ctx, pv, w, navy, cream) }
+        // ٣٠ ديسمبر ٢٠٢٦ — التابات بتشتغل على الصفحة نفسها (بعد ما الصفحة موجودة).
+        p0.setOnClickListener {
+            try { pv.colored = false; selectSeg(0) } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+        }
+        p1.setOnClickListener {
+            try { pv.colored = true; selectSeg(1) } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+        }
+        p2.setOnClickListener {
+            try { selectSeg(2); TajweedKeySheet.show(ctx, page) } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+        }
         pageBox.addView(pv, android.widget.FrameLayout.LayoutParams(-1, -1))
         root.addView(pageBox, android.widget.LinearLayout.LayoutParams(-1, 0, 1f))
         // ── الشريط السفلي ──
@@ -269,7 +280,11 @@ data class QpcTok(val c: String, val t: String)
 /** كلمة على الصفحة: سطرها وترتيبها وحدودها بعد الشد. */
 data class QpcWord(val line: Int, val index: Int, val x0: Float, val x1: Float, val y0: Float, val y1: Float)
 
-class QpcPageView(ctx: Context, private val page: Int, private val colored: Boolean = false) : View(ctx) {
+class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false) : View(ctx) {
+    /** ٣٠ ديسمبر ٢٠٢٦ — وضع التلوين بقى **حالة الصفحة نفسها**: تابات «عادي/ملوّن»
+     *  بتغيّره وبتعمل `invalidate` — مفيش فتح شاشة تانية ولا تخطيط تاني. */
+    var colored: Boolean = colored
+        set(value) { if (field != value) { field = value; invalidate() } }
     // ٢٩ ديسمبر ٢٠٢٦ — **وزن الحبر**: كثافة الحبر المقيسة كانت ٥٫٠٦٪ والهدف ٩٫٥–١٠٪.
     // `FILL_AND_STROKE` بيرسم حدود الحرف فوق تعبئته، فبيسَمّن القلم من غير ما يغيّر
     // المقاس. السماكة بتتظبط نسبةً من المقاس في `onDraw`.
