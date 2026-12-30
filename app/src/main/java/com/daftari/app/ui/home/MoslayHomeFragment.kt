@@ -877,15 +877,34 @@ class MoslayHomeFragment : HomeFragment() {
         } catch (e: Throwable) { CrashGuard.log(e) }
     }
 
+    /**
+     * ٣٠ ديسمبر ٢٠٢٦ — **هامش سفلي بقيمة شريط النظام، مش رقم ثابت.**
+     *
+     * الشكوى: آخر كارت («طول النهار · منتصف الليل · الثلث الأخير») كان مقطوع تحت
+     * شريط تنقّل أندرويد. السبب إن الدالة دي كانت بتاخد **ارتفاع التاب بار**، والتاب
+     * بار مخفي (GONE) بارتفاع ٠، فمفيش هامش خالص. وأي رقم ثابت كان هيبقى غلط على جهاز
+     * بشريط تنقّل تاني أو بوضع gesture.
+     *
+     * الحل: `WindowInsets` — بنقرا inset شريط النظام السفلي الفعلي على الجهاز ونحطه
+     * هامش للعمود كله، + ١٠dp هوا. بيتحدّث لوحده لما الـinsets تتغيّر (تدوير · إيمرسف).
+     * ولو التاب بار رجع ظاهر في يوم، بناخد الأكبر من الاتنين.
+     */
     private fun padScrollForTabBar(root: View) {
         try {
             val scroll = root.findViewById<View>(R.id.mh_scroll) ?: return
-            val bar = activity?.findViewById<View>(R.id.mh_tabbar) ?: return
-            bar.post {
-                val h = bar.height
-                if (h > 0) scroll.setPadding(scroll.paddingLeft, scroll.paddingTop,
-                    scroll.paddingRight, h + dp(6))
+            val base = scroll.paddingBottom
+            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(scroll) { v, insets ->
+                val sys = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()).bottom
+                val barH = activity?.findViewById<View>(R.id.mh_tabbar)
+                    ?.takeIf { it.visibility == View.VISIBLE }?.height ?: 0
+                v.setPadding(v.paddingLeft, v.paddingTop, v.paddingRight,
+                    maxOf(sys, barH) + dp(10))
+                insets
             }
+            androidx.core.view.ViewCompat.requestApplyInsets(scroll)
+            // لو الـinsets ما وصلتش (بيئة اختبار)، نسيب هامش احتياطي معقول بدل صفر.
+            scroll.post { if (scroll.paddingBottom <= base) scroll.setPadding(
+                scroll.paddingLeft, scroll.paddingTop, scroll.paddingRight, dp(34)) }
         } catch (e: Throwable) { CrashGuard.log(e) }
     }
 
