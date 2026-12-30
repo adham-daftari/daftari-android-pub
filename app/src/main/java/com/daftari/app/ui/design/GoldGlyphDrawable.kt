@@ -63,7 +63,7 @@ class GoldGlyphDrawable(
         // (١) جسم الذهب المتدرّج
         body.shader = LinearGradient(
             0f, cy - r, 0f, cy + r,
-            intArrayOf(0xFFF8F1E0.toInt(), 0xFFC9A328.toInt(), 0xFFC9A227.toInt(), 0xFF8A6E1F.toInt()),
+            intArrayOf(0xFFF8F1E0.toInt(), 0xFFC9A227.toInt(), 0xFFC9A227.toInt(), 0xFF8A6E1F.toInt()),
             floatArrayOf(0f, 0.28f, 0.68f, 1f),
             Shader.TileMode.CLAMP
         )

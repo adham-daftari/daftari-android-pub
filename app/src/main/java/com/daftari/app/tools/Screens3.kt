@@ -360,7 +360,7 @@ class ToolsHub : ToolScreen() {
         var secTitle: String? = null
 
         fun divider(): View = View(ctx).apply {
-            setBackgroundColor(0x33C9A328)
+            setBackgroundColor(0x33C9A227)
             layoutParams = LinearLayout.LayoutParams(-1, 1).apply { marginStart = dp(24f) }
         }
         fun rowView(glyph: Int, label: String, sub: String, f: () -> androidx.fragment.app.Fragment): View {

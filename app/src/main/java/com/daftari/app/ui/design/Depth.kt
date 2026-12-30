@@ -455,8 +455,8 @@ object Depth {
             // خط مرافق** — والاختلاف بين حواف الموك أب (يمينه أغمق) عيب رندر في الصورة
             // المرجعية، مش تصميم، فبنرسم لون واحد.
             gold.shader = null
-            // ٢٧ ديسمبر ٢٠٢٦ — الورقة §11: الإطار ذهبي صريح `#C9A328` ٢px، مش #403924.
-            gold.color = 0xFFC9A328.toInt()
+            // ٢٧ ديسمبر ٢٠٢٦ — الورقة §11: الإطار ذهبي صريح `#C9A227` ٢px، مش #403924.
+            gold.color = 0xFFC9A227.toInt()
             c.drawRoundRect(r, radius, radius, gold)
         }
 
@@ -477,8 +477,8 @@ object Depth {
         light: Boolean = false,
         top: Int = if (light) CARD_LIGHT_TOP else CARD_TOP,
         bottom: Int = if (light) CARD_LIGHT_BOTTOM else CARD_BOTTOM,
-        // ٢٦ ديسمبر ٢٠٢٦ — درجة العمق المعتمدة: حد ذهبي #C9A328 عرض 2dp.
-        strokeColor: Int = 0xFFC9A328.toInt(),
+        // ٢٦ ديسمبر ٢٠٢٦ — درجة العمق المعتمدة: حد ذهبي #C9A227 عرض 2dp.
+        strokeColor: Int = 0xFFC9A227.toInt(),
         strokeDp: Float = 0.7f,   // ٢px ≈ ٠٫٧dp (المرجع v8)
         radiusDp: Float = 10f,    // ٢٨px ≈ ١٠dp (المرجع v8)
         shadow: Boolean = true,
@@ -752,7 +752,7 @@ object Depth {
             // #F0D07A فوق → #8A6E1F تحت (المرجع v9).
             stroke.shader = LinearGradient(
                 inner.left, inner.top, inner.left, inner.bottom,
-                0xFFC9A328.toInt(), 0xFF8A6E1F.toInt(), Shader.TileMode.CLAMP
+                0xFFC9A227.toInt(), 0xFF8A6E1F.toInt(), Shader.TileMode.CLAMP
             )
             c.drawRoundRect(inner, radius, radius, stroke)
             val lit = RectF(inner.left, inner.top, inner.right, inner.top + 1f)
