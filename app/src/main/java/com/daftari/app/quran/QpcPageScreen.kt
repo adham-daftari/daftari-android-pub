@@ -609,12 +609,51 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
         paint.textSize = size
         val lineH = lineHeight()
         val blockH = n * stepY
+        // ٣١ ديسمبر ٢٠٢٦ (قرار Main) — **حساب مقاس خط الحروف قبل التوسيط**: التوسيط
+        // لازم يقيس حدود الحبر **بخط الرسم نفسه**، وفي وضع ملوّن الرسم بخط الحروف
+        // (letterFace/letterSize) مش خط الطبعة. كان بيقيس بخط الطبعة فالموديل
+        // بيقيس حاجة والراسم بيرسم حاجة تانية (صفحة ٦٠٢ ملوّن: ٣٧/٨٨).
+        var letterSize = 0f
+        val runCache = HashMap<Int, List<com.daftari.app.quran.QpcWordText.Run>?>()
+        fun runsOf(id: Int): List<com.daftari.app.quran.QpcWordText.Run>? =
+            if (id <= 0) null else runCache.getOrPut(id) { com.daftari.app.quran.QpcWordText.runs(context, id) }
+        val lf = letterFace
+        if (colored && lf != null) {
+            letterPaint.typeface = lf
+            letterPaint.textSize = 100f
+            var widest = 0f
+            for ((li, ws) in lines.withIndex()) {
+                if (ws.isEmpty()) continue
+                val f0 = lineFirstId.getOrNull(li) ?: 0
+                if (f0 <= 0) continue
+                var tot = 0f; var n = 0
+                for (j in ws.indices) {
+                    val r = runsOf(f0 + j) ?: continue
+                    val full = r.joinToString("") { it.text }
+                    if (full.isEmpty()) continue
+                    tot += letterPaint.measureText(full); n++
+                }
+                if (n == 0) continue
+                tot += 0.06f * 100f * (n - 1)
+                if (tot > widest) widest = tot
+            }
+            if (widest > 0f) {
+                letterSize = (inner * 0.96f) / (widest / 100f)
+                val capH = stepY * 0.62f
+                if (letterSize > capH) letterSize = capH
+            }
+        }
         // ٢٩ ديسمبر ٢٠٢٦ — البلوك الرأسي: فراغ ٥٫٥٪ فوق (٨٩٫١٪ من ارتفاع الكادر للنص).
         // ٣٠ ديسمبر ٢٠٢٦ (قياس Main: فراغ فوق السطر الأول ١٤px مقابل ٣٩px تحت آخر سطر) —
         // **الكتلة الرأسية بتتوسّط بحبر السطر الأول وحبر السطر الأخير**، مش بحدود الصندوق:
         // الفراغ فوق = الفراغ تحت (±٣px). الحبر الفعلي بيبدأ تحت خط الصعود وبيخلص فوق
         // خط الهبوط، فالتوسيط على الصندوق بيدّي فرق. القياس على خط الصفحة في الوضعين.
-        val fmP = paint.fontMetrics
+        val inkPaint = Paint(paint)
+        if (colored && lf != null && letterSize > 0f) {
+            inkPaint.typeface = lf
+            inkPaint.textSize = letterSize
+        }
+        val fmP = inkPaint.fontMetrics
         // ٣٠ ديسمبر ٢٠٢٦ — **حبر صف السورة والبسملة داخل التوسيط.** قبل كده
         // `isNotEmpty()` كان بيستثنيهم (مفيش فيهم كلمات) فصفحة ٦٠٤ اتوسّطت على سطور
         // الآيات بس (٢..١٥) والبلوك كله نزل ~٨٠px ⇒ فوق ١٧٠ وتحت ٥٨. الصفوف في
@@ -634,11 +673,11 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
         val rn = android.graphics.Rect()
         if (firstIdx >= 0) {
             val t1 = lines[firstIdx].joinToString("") { it.c }
-            paint.getTextBounds(t1, 0, t1.length, r1)
+            inkPaint.getTextBounds(t1, 0, t1.length, r1)
         }
         if (lastIdx >= 0) {
             val tn = lines[lastIdx].joinToString("") { it.c }
-            paint.getTextBounds(tn, 0, tn.length, rn)
+            inkPaint.getTextBounds(tn, 0, tn.length, rn)
         }
         val firstIsBar = firstIdx >= 0 && lineType.getOrNull(firstIdx) == "surah_name"
         val lastIsBar = lastIdx >= 0 && lineType.getOrNull(lastIdx) == "surah_name"
@@ -653,17 +692,11 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
         //   عادي (خط الطبعة): فوق ٥٠ / تحت ٧٧ ⇒ النص طالع ١٣px لفوق ⇒ إزاحة لتحت ١٣px.
         // الجدول من لقطات صفحة ٣ (taj11 · build 10f23b5) ومقاس على ٧٢٨×١٦٧٣.
         // ١٣px على كثافة ٢٫٧٥ = ٤٫٧٣dp، والاتنين بالـdp عشان يتحركوا مع الكثافة.
-        topPad += 3.7f * resources.displayMetrics.density
-        // ٣٠ ديسمبر ٢٠٢٦ — بعد تصحيح قاعدة القياس (أي بكسل مختلف عن لون الصف، مش
-        // «حبر غامق» اللي كان بيفوّت الحروف الملوّنة): ملوّن مقيس ٥٨/٦٥ ⇒ محتاج
-        // ٣٫٥px **لتحت** (١٫٢٧dp) عشان يتوازن؛ عادي مقيس ٦٣/٦٤ ⇒ زي ما هو.
-        if (colored) topPad += 1.27f * resources.displayMetrics.density
-        else topPad += 4.73f * resources.displayMetrics.density
-        // ٣٠ ديسمبر ٢٠٢٦ — **معامل الشريط**: الثوابت فوق اتظبطت على صفحة أول صفّها
-        // سطر آية. الصفحة اللي أول صفّها شريط سورة (`barH` بيتحسب من `lineH` بتاع خط
-        // الوضع، فمقاسه مختلف بين ملوّن وعادي) بتحتاج إزاحة زيادة مقيسة:
-        //   صفحة ٦٠٤ عادي ٦٥/٧١ ⇒ +٣px (١٫٠٩dp) · ملوّن ٥٥/٦٧ ⇒ +٦px (٢٫١٨dp).
-        if (firstIsBar) topPad += (if (colored) 2.18f else 1.09f) * resources.displayMetrics.density
+        // ٣١ ديسمبر ٢٠٢٦ (قرار Main: «مفيش معاملات ثابتة بدل إصلاح») — **ثابت واحد
+        // لكل الأوضاع، مفيش معامل لكل وضع ولا معامل للشريط.** المعادلة فوق بقت تقيس
+        // حدود الحبر بخط الرسم نفسه، فالفرق الباقي بين صندوق النص والحبر المرسوم
+        // واحد في الوضعين: ٨٫٤٣dp (٣٫٧ + ٤٫٧٣ اللي كانوا متقاسين على الوضعين).
+        topPad += 8.43f * resources.displayMetrics.density
         // ٣١ ديسمبر ٢٠٢٦ (قرار Main من صورة الطبعة) — **الصفحات القصيرة تبدأ من فوق**:
         // في طبعة المدينة صفحة ٢ (البقرة) شريط السورة عند حدّ الإطار العلوي والفراغ
         // تحت، مش متوسّطة. فلو صفوف الصفحة أقل من ١٥ نبدأ من `textTop` بدل التوسيط.
@@ -761,36 +794,6 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
         // قبل كده كل كلمة كانت بتتمدّد لخانتها من الطبعة؛ الكلمة اللي بتوصل سقف
         // الارتفاع كانت بتفضل أضيق من خانتها فالفراغ حوالينها بيتفتح (مقيس: أوسع
         // فراغ ٦٠px مقابل ٢١px في «عادي»). الشد على الفراغ بقى ممنوع.
-        var letterSize = 0f
-        val runCache = HashMap<Int, List<com.daftari.app.quran.QpcWordText.Run>?>()
-        fun runsOf(id: Int): List<com.daftari.app.quran.QpcWordText.Run>? =
-            if (id <= 0) null else runCache.getOrPut(id) { com.daftari.app.quran.QpcWordText.runs(context, id) }
-        val lf = letterFace
-        if (colored && lf != null) {
-            letterPaint.typeface = lf
-            letterPaint.textSize = 100f
-            var widest = 0f
-            for ((li, ws) in lines.withIndex()) {
-                if (ws.isEmpty()) continue
-                val f0 = lineFirstId.getOrNull(li) ?: 0
-                if (f0 <= 0) continue
-                var tot = 0f; var n = 0
-                for (j in ws.indices) {
-                    val r = runsOf(f0 + j) ?: continue
-                    val full = r.joinToString("") { it.text }
-                    if (full.isEmpty()) continue
-                    tot += letterPaint.measureText(full); n++
-                }
-                if (n == 0) continue
-                tot += 0.06f * 100f * (n - 1)
-                if (tot > widest) widest = tot
-            }
-            if (widest > 0f) {
-                letterSize = (inner * 0.96f) / (widest / 100f)
-                val capH = stepY * 0.62f
-                if (letterSize > capH) letterSize = capH
-            }
-        }
         var maxGapEm = 0f; var centered = 0; var deficit = 0; var over = 0
         var lastTextLine = 0
         for ((i, ws) in lines.withIndex()) {
