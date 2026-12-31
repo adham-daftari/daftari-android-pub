@@ -122,7 +122,10 @@ def check(xml_path, png_path):
         return 'other', 'gold=%d lapis=%d other=%d of %d' % (gold, lapis, other, seen)
     # ٢٣ ديسمبر ٢٠٢٦ — السطر ده كان جوه الحلقة (بعد `return`)، فشاشة **مالهاش شريط تابات**
     # كانت بترجّع `None`، والجولة وقعت بـ`TypeError` وطبع `TAB_ACTIVE_GATE=FAIL` كدب.
-    return 'skip', 'no tab bar'
+    # ٣١ ديسمبر ٢٠٢٦ (قرار Main) — **`absent` حالة رابعة مستقلة، مش `skip`.**
+    # شاشة مالهاش شريط تابات أصلًا مش عيب: الحارس وظيفته يمسك شريط **موجود ومش مقروء**.
+    # اللي بيمنع الفتحة دي إن البيسلاين بيسجّل مين كان فيه تابات (تحت).
+    return 'absent', 'no tab bar'
 
 
 def _make(path, rgb):
@@ -178,8 +181,9 @@ def main(argv):
         print('usage: tab_active_color.py DIR [--enforce]')
         return 2
     xmls = sorted(glob.glob(os.path.join(args[0], '**', '*.xml'), recursive=True))
-    seen = gold = lapis = other = skip = 0
+    seen = gold = lapis = other = skip = absent = 0
     bad = []
+    absent_names = []
     for x in xmls:
         png = x[:-4] + '.png'
         if not os.path.exists(png):
@@ -194,9 +198,16 @@ def main(argv):
         elif v == 'other':
             other += 1
             bad.append((os.path.basename(x)[:-4], 'OTHER', detail))
+        elif v == 'absent':
+            absent += 1
+            absent_names.append(os.path.basename(x)[:-4])
         else:
             skip += 1
-    print('TAB_ACTIVE checked=%d gold=%d lapis=%d other=%d skipped=%d' % (seen, gold, lapis, other, skip))
+            bad.append((os.path.basename(x)[:-4], 'SKIP', detail))
+    print('TAB_ACTIVE checked=%d gold=%d lapis=%d other=%d absent=%d skipped=%d'
+          % (seen, gold, lapis, other, absent, skip))
+    # ٣١ ديسمبر ٢٠٢٦ — العدد بصوت عالي في الأرتيفاكت مش على stdout بس (شرط Main).
+    print('TAB_ABSENT count=%d %s' % (absent, ' '.join(absent_names)))
     for name, kind, detail in bad:
         print('  TAB_ACTIVE_%s %-30s %s' % (kind, name, detail))
     if '--enforce' in argv:
@@ -208,6 +219,24 @@ def main(argv):
         if seen == 0:
             print('TAB_ACTIVE_BLIND: مفيش لقطة اتقرت — الحارس مش قادر يحكم.')
             return 1
+        # ٣١ ديسمبر ٢٠٢٦ (شرط Main رقم ٤) — **الشاشة اللي بتفقد شريطها هي العيب اللي
+        # `absent` ممكن تخبّيه.** البيسلاين بيسجّل كل مسار اتشاف فيه شريط تابات مرة؛
+        # لو مسار منه رجع `absent` ⇒ فشل.
+        base = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tab-active-baseline.txt')
+        if os.path.isfile(base):
+            had = set()
+            for line in open(base, encoding='utf-8'):
+                line = line.strip()
+                if line and not line.startswith('#'):
+                    had.add(line)
+            lost = sorted(n for n in absent_names if n in had)
+            if lost:
+                print('TAB_ACTIVE_LOST_TABBAR: %d مسار كان فيه تابات ومابقاش — %s'
+                      % (len(lost), ' '.join(lost)))
+                return 1
+            print('TAB_ACTIVE_BASELINE ok=%d' % len(had))
+        else:
+            print('TAB_ACTIVE_BASELINE_MISSING — مفيش %s، فمفيش حماية من فقدان الشريط.' % base)
         # ٢٧ ديسمبر ٢٠٢٦ — **الأزرق مقبول.** §١٧: كل حالة مختارة أزرق `#1F3B6F` مليان،
         # والذهبي ما بيتعبّاش أبدًا. الأصل ٣٦ تابّه النشط أزرق، فالبوابة كانت بترفض
         # الصح. اللي بيفضل مرفوض: أي لون تالت.
