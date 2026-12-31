@@ -563,6 +563,17 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
         return res
     }
 
+    companion object {
+        /**
+         * ٣١ ديسمبر ٢٠٢٦ — **معادلة تصحيح خط الأساس كدالة نقية** عشان تتختبر بدون
+         * شاشة. `boxTop` = مسافة أعلى صندوق `getTextBounds` من أعلى الصف،
+         * `inkTop` = مسافة أعلى الحبر الحقيقي من أعلى الصف (سالب = الحبر بيطلع فوق).
+         * التصحيح = نص الفرق (التوسيط بيقسم الفرق على الطرفين).
+         * الحارس في `BaselineFixTest` بيمنع أي تصحيح > ٥px.
+         */
+        fun baselineFix(boxTop: Float, inkTop: Float): Float = (boxTop - inkTop) / 2f
+    }
+
     /** هل الخط فيه جليفات كل حروف الصفحة؟ (فحص مباشر بدل تخمين حجم الملف). */
     private fun hasAllGlyphs(tf: Typeface): Boolean {
         return try {
