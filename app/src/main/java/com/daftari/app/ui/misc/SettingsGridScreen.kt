@@ -72,7 +72,7 @@ class SettingsGridScreen : ToolScreen() {
         LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, dp(ctx, 3f), 0, dp(ctx, 3f))
+            setPadding(0, dp(ctx, 2f), 0, dp(ctx, 2f))
             addView(TextView(ctx).apply {
                 text = it.label
                 textSize = 10.5f
@@ -136,7 +136,7 @@ class SettingsGridScreen : ToolScreen() {
         addView(head)
         addView(android.view.View(ctx).apply {
             setBackgroundColor(if (idx == selected) gold else cardLine)
-            layoutParams = LinearLayout.LayoutParams(-1, dp(ctx, 1f)).apply { topMargin = dp(ctx, 7f); bottomMargin = dp(ctx, 3f) }
+            layoutParams = LinearLayout.LayoutParams(-1, dp(ctx, 1f)).apply { topMargin = dp(ctx, 5f); bottomMargin = dp(ctx, 2f) }
         })
         for (i in c.items.indices) {
             addView(rowView(ctx, c.items[i], idx == selected && i == 0))
@@ -187,7 +187,7 @@ class SettingsGridScreen : ToolScreen() {
             textSize = 11.5f
             setTextColor(muted)
             gravity = Gravity.CENTER
-            setPadding(0, dp(ctx, 1f), 0, dp(ctx, 8f))
+            setPadding(0, dp(ctx, 1f), 0, dp(ctx, 4f))
         })
         fixHeader()
 
@@ -255,7 +255,7 @@ class SettingsGridScreen : ToolScreen() {
         while (i < cards.size) {
             val row = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
-                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(ctx, 9f) }
+                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(ctx, 6f) }
             }
             val a = cardView(ctx, i, cards[i])
             row.addView(a)

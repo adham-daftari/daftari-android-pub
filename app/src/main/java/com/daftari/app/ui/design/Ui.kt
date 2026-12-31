@@ -74,7 +74,7 @@ object Ui {
         // عنوان الصفحة بـgold_text، مش بـgold. الذهبي الفاتح تعبئة وزينة، وكنص بيفشل حد
         // WCAG AA (قرار 2026-12-13). الأرقام مش مكتوبة هنا بقصد: `ContrastTest` بيقيسها من
         // الألوان نفسها، وهو المرجع. نفس الحجم والوزن والموضع لكل الشاشات — نظام عنوان واحد.
-        text = num(t); textSize = 22f; setTextColor(ctx.resources.getColor(R.color.accent_ink, null)); gravity = Gravity.CENTER; setPadding(0, dp(ctx, 4), 0, dp(ctx, 4))
+        text = num(t); textSize = 32f; setTextColor(ctx.resources.getColor(R.color.accent_ink, null)); gravity = Gravity.CENTER; setPadding(0, dp(ctx, 4), 0, dp(ctx, 4))
         // ٣١ ديسمبر ٢٠٢٦ — **خط التصميم.** عنوان الموكاب المعتمد (٢٨ ديسمبر) هندسي بسماكة واحدة
         // = Cairo Bold، مش Amiri (نسخ متفتّح بميل). `amiri_bold` هنا كان انحراف عن التصميم،
         // وهو اللي كان بيكسر «الإعدادات» (همزة تحت مفصولة) في settings3.
@@ -91,7 +91,9 @@ object Ui {
      * `gold` **7.72:1** · `c_muted` **٨٫٦٠:١** · `cream` **١٦٫٥٨:١**.
      */
     fun titleOnDark(ctx: Context, t: String) = TextView(ctx).apply {
-        text = num(t); textSize = 22f; gravity = Gravity.CENTER
+        // ٣١ ديسمبر ٢٠٢٦ — 32sp مقاس الموكاب: حبر العنوان في الموكاب ٧٦px مقابل ٥١px على 22sp
+        // (نفس طريقة القياس) ⇒ ×١٫٤٩ ≈ ٣٣sp. خدنا 32 عشان العناوين الطويلة (فهرس الأبواب) تفضل في البار.
+        text = num(t); textSize = 32f; gravity = Gravity.CENTER
         setTextColor(ctx.resources.getColor(R.color.cream, null))
         setPadding(0, dp(ctx, 4), 0, dp(ctx, 4))
         // نفس قرار `title`: خط التصميم Cairo Bold، واللون cream (١٦٫٥٨:١ على الكحلي).
