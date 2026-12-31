@@ -6,6 +6,11 @@
     <color name="gold">#C9A227</color>
     <color name="cream">#12100E</color>
     <color name="ink">#F8F1E0</color>
+
+    <!-- ٣١ ديسمبر ٢٠٢٦ — **حبر الكارت.** الكارت في `Depth` فاتح (#F8F1E0) في الوضعين،
+         فالنص جواه لازم يبقى غامق في الوضعين. `ink` في الليلي #F8F1E0 (لأنه للورق الغامق)
+         فكان بيطلع كريمي على كريمي. #0D172C على #F8F1E0 = ١٥٫٤:١. -->
+    <color name="ink_card">#0D172C</color>
     <color name="muted">#A8B0C4</color>
     <color name="card">#1B1815</color>
     <color name="line">#3A342B</color>

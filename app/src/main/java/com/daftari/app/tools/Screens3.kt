@@ -200,12 +200,44 @@ internal fun shareBmp(ctx: android.content.Context, bmp: android.graphics.Bitmap
     } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); T.toast(ctx, "تعذّرت المشاركة") }
 }
 
+/**
+ * ٣١ ديسمبر ٢٠٢٦ — **«حفظ كصورة» ما بيفتحش منتقي ملفات النظام.**
+ *
+ * لقطة الجهاز (`run3_6`): الزرار كان بيفتح شيت «Downloads» بتاع أندرويد والمستخدم بيطلع
+ * بره التطبيق ومش مضمون يرجع. بقى بيكتب في **التنزيلات** عن طريق `MediaStore`
+ * (API 29+، مفيش صلاحية مطلوبة) و**يفضل على نفس الشاشة** ويقول اسم الملف.
+ */
+private fun savePng(ctx: Context, bmp: Bitmap?, base: String): String? {
+    if (bmp == null) return null
+    val name = base + ".png"
+    return try {
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            val r = ctx.contentResolver
+            val col = android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI
+            val cv = android.content.ContentValues().apply {
+                put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name)
+                put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "image/png")
+                put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS)
+                put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1)
+            }
+            val uri = r.insert(col, cv) ?: return null
+            val wrote = try {
+                r.openOutputStream(uri)?.use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) } != null
+            } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); false }
+            cv.clear(); cv.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0); r.update(uri, cv, null, null)
+            if (wrote) name else null
+        } else {
+            val dir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS)
+            dir?.mkdirs()
+            java.io.File(dir, name).outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            name
+        }
+    } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); null }
+}
+
 class WeeklyScreen : ToolScreen() {
     override val screenTitle = "تقرير أسبوعي"
     private var bmp: Bitmap? = null
-    private val saver = registerForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
-        if (uri != null) try { requireContext().contentResolver.openOutputStream(uri)?.use { bmp?.compress(Bitmap.CompressFormat.PNG, 100, it) }; T.toast(requireContext(), "تم الحفظ") } catch (e: Throwable) { T.toast(requireContext(), "تعذّر الحفظ") }
-    }
     data class Row(val label: String, val now: Int, val prev: Int, val of: String = "")
     override fun render(ctx: Context, col: LinearLayout) {
         col.addView(Ui.muted(ctx, "ملخص آخر 7 أيام مقارنًا بالسبعة قبلها، مما سجّلته في التطبيق فقط (علامات الصلوات، أزرار الإشعارات، الصيام والصدقات المسجّلة). الصدقة الخفية لا تدخل هنا."))
@@ -237,7 +269,7 @@ class WeeklyScreen : ToolScreen() {
             // مضمون يرجع). المشاركة بتكتب في `cache/shares/` (اللي الـFileProvider بيفتحه)
             // وبتفتح شيت المشاركة — مفيش خروج من التطبيق. المنتقي فضل اختياري تحته.
             col.addView(ScopedPalette.uiButton(ctx, "شارك الصورة") { shareBmp(ctx, bmp, "daftari-week-") })
-            col.addView(Ui.buttonSecondary(ctx, "حفظ كصورة في مكان تختاره") { saver.launch("daftari-week-" + today + ".png") })
+            col.addView(Ui.buttonSecondary(ctx, "حفظ كصورة") { val f = savePng(ctx, bmp, "daftari-week-" + today); T.toast(ctx, if (f != null) "اتحفظت في التنزيلات: " + f else "تعذّر الحفظ") })
         }
     }
 }
@@ -248,16 +280,13 @@ class GreetScreen : ToolScreen() {
     // سبعة. الافتراضي بقى محسوب من اليوم: الجمعة غير، وأي يوم تاني «أسبوع مبارك».
     private var phrase = if (java.time.LocalDate.now().dayOfWeek == java.time.DayOfWeek.FRIDAY) "جمعة مباركة" else "أسبوع مبارك"
     private var sub = ""; private var bmp: Bitmap? = null
-    private val saver = registerForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
-        if (uri != null) try { requireContext().contentResolver.openOutputStream(uri)?.use { bmp?.compress(Bitmap.CompressFormat.PNG, 100, it) }; T.toast(requireContext(), "تم الحفظ، شاركها من المعرض") } catch (e: Throwable) { T.toast(requireContext(), "تعذّر الحفظ") }
-    }
     override fun render(ctx: Context, col: LinearLayout) {
         col.addView(Ui.muted(ctx, "بطاقة بزخرفة هندسية بلا صور ذوات أرواح. اختر عبارة أو اكتب عبارتك، ثم احفظها كصورة وشاركها."))
         col.addView(Ui.button(ctx, "اختر عبارة: $phrase") { val l = arrayOf("جمعة مباركة", "عيد مبارك", "كل عام وأنتم بخير", "رمضان كريم", "تقبّل الله طاعاتكم", "أسبوع مبارك"); com.daftari.app.ui.design.Dlg.build(ctx).setItems(l) { _, w -> phrase = l[w]; draw() }.show() })
         col.addView(Ui.button(ctx, "اكتب عبارتك أو اسمك") { form("العبارة", listOf("العبارة", "سطر صغير (اختياري)"), listOf(phrase, sub)) { v -> if (v[0].isNotBlank()) phrase = v[0]; sub = v[1]; draw() } })
         val img = ReportImage.card(ctx, phrase, sub); bmp = img
         col.addView(ImageView(ctx).apply { setImageBitmap(img); adjustViewBounds = true; contentDescription = "معاينة الصورة" }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = T.dp(ctx, 10) })
-        col.addView(Ui.button(ctx, "حفظ كصورة") { saver.launch("daftari-card.png") })
+        col.addView(Ui.button(ctx, "حفظ كصورة") { val f = savePng(ctx, bmp, "daftari-card"); T.toast(ctx, if (f != null) "اتحفظت في التنزيلات: " + f else "تعذّر الحفظ") })
     }
 }
 

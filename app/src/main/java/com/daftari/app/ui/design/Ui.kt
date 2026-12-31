@@ -17,6 +17,41 @@ fun navBarPx(ctx: android.content.Context): Int = try {
     if (id > 0) ctx.resources.getDimensionPixelSize(id) else 0
 } catch (e: Throwable) { 0 }
 
+/**
+ * ٣١ ديسمبر ٢٠٢٦ — **الكارت فاتح في الوضعين، فلازم نصه يبقى غامق في الوضعين.**
+ *
+ * لقطة من جهاز حقيقي (`run3_5`): كارت التقرير الأسبوعي كان **نص كريمي على كارت كريمي** —
+ * «صلوات سجلتها 0 من 35» و«أذكار من أزرار الإشعارات 0» مش بيتقروا خالص.
+ *
+ * السبب: `Ui.card` بيرسم بـ`Depth.cardBg(light = true)` = #F8F1E0 **دايمًا**، بينما
+ * `R.color.ink` في الوضع الليلي = #F8F1E0 كمان (لأنه متظبّط للورق الغامق). فالوضع
+ * النهاري كان سليم والليلي ميت.
+ *
+ * `CardBox` بيصلّح الجذر بدل كل شاشة لوحدها: أي `TextView` بيتضاف جوه الكارت ولونه
+ * فاتح (إضاءة > ٠٫٥٥) بيتحوّل لـ`ink_card` (#0D172C) بنفس الشفافية — تباين ١٥٫٤:١
+ * على #F8F1E0. في الوضع النهاري مفيش أي تغيير (الحبر أصلًا غامق).
+ */
+class CardBox(c: Context) : LinearLayout(c) {
+    override fun onViewAdded(child: View?) {
+        super.onViewAdded(child)
+        child?.let { fixLightText(it) }
+    }
+    private fun fixLightText(v: View) {
+        if (v is TextView) {
+            val col = v.currentTextColor
+            val lum = (0.2126 * android.graphics.Color.red(col) +
+                0.7152 * android.graphics.Color.green(col) +
+                0.0722 * android.graphics.Color.blue(col)) / 255.0
+            if (lum > 0.55) {
+                val ink = context.resources.getColor(R.color.ink_card, null)
+                v.setTextColor(androidx.core.graphics.ColorUtils.setAlphaComponent(ink, android.graphics.Color.alpha(col)))
+            }
+        } else if (v is android.view.ViewGroup) {
+            for (i in 0 until v.childCount) fixLightText(v.getChildAt(i))
+        }
+    }
+}
+
 object Ui {
     private fun dp(ctx: Context, v: Int) = (v * ctx.resources.displayMetrics.density).toInt()
     fun page(ctx: Context): Pair<ScrollView, LinearLayout> {
@@ -131,7 +166,7 @@ object Ui {
         setOnClickListener { try { f() } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) } }
     }
 
-    fun card(ctx: Context, gold: Boolean = false, strokeColor: Int? = null): LinearLayout = LinearLayout(ctx).apply {
+    fun card(ctx: Context, gold: Boolean = false, strokeColor: Int? = null): LinearLayout = CardBox(ctx).apply {
         orientation = LinearLayout.VERTICAL
         // عمق (١٧ ديسمبر ٢٠٢٦): الكارت بيطلع درجة عن الورق (تدرّج أبيض ← كريمي) وظل ناعم تحته
         // وحدّ ذهبي رفيع. الورق فاتح فـ`light = true`. الـ`gold` القديم معناه حدّ أبرز → سماكة ٢.
