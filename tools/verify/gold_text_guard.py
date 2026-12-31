@@ -18,7 +18,7 @@
 سطر سليم — الذهبي فيه خلفية مش نص. الحارس الأول اللي بيبص على السطر كله بيفشل عليه،
 وحارس بيفشل على كود سليم بيتشال بعد أسبوع.
 
-**الاستثناء بيتكتب على السطر نفسه:** `// gold-on-dark: <السبب>` — يعني النص ده على
+**الاستثناء بيتكتب على السطر نفسه:** `// gold-ok: <السبب>` — يعني النص ده على
 كحلي (٧٫٧٢:١) مش على ورق. الاستثناء لازم يكون **مكتوب ومقروء**، مش صمت.
 
 الاستخدام: python3 tools/verify/gold_text_guard.py [--selftest]
@@ -188,7 +188,7 @@ def main():
     hits = check()
     print('GOLD_TEXT hits=%d known=%d' % (len(hits), len(KNOWN)))
     for h in hits:
-        print('FAIL GOLD_TEXT %s — ذهبي كنص: ٢٫١٥:١ على الورق (٨D6A18: ٤٫٤٣، تحت ٤٫٥). استخدم GOLD_INK أو اكتب // gold-on-dark: السبب' % h)
+        print('FAIL GOLD_TEXT %s — ذهبي كنص: ٢٫١٥:١ على الورق (٨D6A18: ٤٫٤٣، تحت ٤٫٥). استخدم GOLD_INK أو اكتب // gold-ok: السبب' % h)
     print('GOLD_TEXT_RESULT=%s' % ('FAIL' if hits else 'OK'))
     return 2 if hits else 0
 
