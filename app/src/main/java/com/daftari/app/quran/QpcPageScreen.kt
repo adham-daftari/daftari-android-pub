@@ -909,42 +909,10 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
                 val cy = topPad + i * stepY + stepY / 2f
                 val baseline = cy - (basmalaPaint.fontMetrics.ascent + basmalaPaint.fontMetrics.descent) / 2f
                 var right = width / 2f + wB / 2f
-                // ٣١ ديسمبر ٢٠٢٦ — **تلوين البسملة في وضع ملوّن** (طلب Main: الطبعة
-                // بتلوّنها زي الآيات، والذهبي للشريط بس). النطاقات من سطر البسملة في
-                // `tajweed_hafs.txt` بعد شيل التطويل (الفرق حرف واحد، ونصنا ٣٨ حرف
-                // زي النص بعد الشيل، والفرق الوحيد ترتيب شدة/فتحة في «اللَّهِ»).
-                // h/l = همزة وصل ولام شمسية ⇒ لون «ساكن»، n/p = مد ⇒ لون المد.
-                val bSegs = arrayOf(
-                    intArrayOf(7, 8, 'h'.code), intArrayOf(15, 16, 'h'.code),
-                    intArrayOf(16, 17, 'l'.code), intArrayOf(24, 25, 'n'.code),
-                    intArrayOf(28, 29, 'h'.code), intArrayOf(29, 30, 'l'.code),
-                    intArrayOf(34, 36, 'p'.code))
-                var off = 0
                 for (wb in wsB) {
                     val ww = basmalaPaint.measureText(wb)
-                    val wl = right - ww
-                    basmalaPaint.color = 0xFFC9A227.toInt()
-                    canvas.drawText(wb, wl, baseline, basmalaPaint)
-                    if (colored) {
-                        val wStart = off
-                        val wEnd = off + wb.length - 1
-                        for (sg in bSegs) {
-                            val a0 = maxOf(sg[0], wStart)
-                            val a1 = minOf(sg[1], wEnd)
-                            if (a1 < a0) continue
-                            val col = com.daftari.app.quran.TajweedStore.RULES[sg[2].toChar()]?.second ?: continue
-                            val x0 = wl + basmalaPaint.measureText(wb, 0, a0 - wStart)
-                            val x1 = wl + basmalaPaint.measureText(wb, 0, a1 - wStart + 1)
-                            canvas.save()
-                            canvas.clipRect(x0, 0f, x1, height.toFloat())
-                            basmalaPaint.color = col
-                            canvas.drawText(wb, wl, baseline, basmalaPaint)
-                            canvas.restore()
-                        }
-                        basmalaPaint.color = 0xFFC9A227.toInt()
-                    }
+                    canvas.drawText(wb, right - ww, baseline, basmalaPaint)
                     right -= ww + gapB
-                    off += wb.length + 1
                 }
             }
         }
