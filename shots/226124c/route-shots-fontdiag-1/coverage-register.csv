@@ -1,0 +1,3 @@
+route,file,status,shot,note,built_on_red_guard
+FontDiag22,app/src/main/java/com/daftari/app/ui/misc/FontDiagScreen.kt,ok,ok,TEXTS=[تشخيص الخطوط · 22.0sp | الإعدادات | لاتينية | Noto Sans Arabic | لاتينية | لاتينية | لاتينية | الإعدادات | الإعدادات | الإعدادات],
+FontDiagSmall,app/src/main/java/com/daftari/app/ui/misc/FontDiagScreen.kt,ok,ok,TEXTS=[تشخيص الخطوط · 10.5sp | الإعدادات | لاتينية | Noto Sans Arabic | لاتينية | لاتينية | لاتينية | الإعدادات | الإعدادات | الإعدادات],
