@@ -541,7 +541,7 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
         inkCache[key]?.let { return it }
         if (text.isEmpty()) return null
         val res = try {
-            val wpx = Math.ceil(p.measureText(text)).toInt().coerceAtLeast(8) + 8
+            val wpx = Math.ceil(p.measureText(text).toDouble()).toInt().coerceAtLeast(8) + 8
             val base = 120
             val h = 260
             val bmp = android.graphics.Bitmap.createBitmap(wpx, h, android.graphics.Bitmap.Config.ALPHA_8)
