@@ -404,9 +404,29 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
         // الـassets (١٠ خطوط بس)، وبعدها الخط الافتراضي.
         try {
             val dl = QpcFonts.fontFile(ctx, page)
-            paint.typeface = if (dl.isFile && dl.length() > 50_000)
-                Typeface.createFromFile(dl)
-            else Typeface.createFromAsset(ctx.assets, "qpc/p" + page + ".ttf")
+            if (dl.isFile && dl.length() > 50_000) {
+                paint.typeface = Typeface.createFromFile(dl)
+            } else {
+                // ٣١ ديسمبر ٢٠٢٦ — **خط الصفحة المدمج مش كله صالح.** الحزمة فيها ١٠
+                // خطوط بس، والخطوط الصغيرة (p603 ‏189KB · p604 ‏163KB) مش بتشكّل
+                // العربي (بتطلع حروف منفصلة) — شوف لقطة ٦٠٤ «عادي». والخطوط الكبيرة
+                // (p3 ‏885KB · p4 ‏603KB · p300 ‏346KB) بتشكّل صح.
+                // الحل: الخط المدمج يتستخدم بس لو حجمه يدل إنه خط كامل، وإلا نرجع
+                // لخط عثماني حفص المشترك اللي بيشكّل العربي صح — بدل الخط الافتراضي
+                // اللي بيدّي حروف منفصلة (لقطة ٦٠٢ «عادي»).
+                var tf: Typeface? = null
+                try {
+                    val af = ctx.assets.openFd("qpc/p" + page + ".ttf")
+                    val len = af.length
+                    af.close()
+                    if (len > 250_000L) tf = Typeface.createFromAsset(ctx.assets, "qpc/p" + page + ".ttf")
+                } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+                if (tf == null) {
+                    tf = try { Typeface.createFromAsset(ctx.assets, "riwayat/fonts/UthmanicHafs-v-3.0.ttf") }
+                         catch (e: Throwable) { null }
+                }
+                if (tf != null) paint.typeface = tf
+            }
         }
         catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
         try {
