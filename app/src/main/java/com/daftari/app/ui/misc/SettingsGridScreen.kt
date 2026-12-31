@@ -86,8 +86,9 @@ class SettingsGridScreen : ToolScreen() {
                 // وقياس الصندوق (٦٥px مقابل ٧٣px لـ«العربية») بيقول العيب في التشكيل مش القص.
                 // بنجرّب Amiri على نفس الحجم: لو الألف رجعت يبقى Cairo عند 10.5sp.
                 try { typeface = androidx.core.content.res.ResourcesCompat.getFont(ctx, com.daftari.app.R.font.amiri) } catch (e: Throwable) { }
-                // gold-on-dark: خلفية الكارت #101B31 والذهبي عليها ٧٫٧٢:١ (Ui.titleOnDark) — مش على الورق.
-                setTextColor(if (isSelected) gold else cream)
+                // ٣١ ديسمبر ٢٠٢٦ — الذهبي هنا **مش ذهبي على ورق**: خلفية الكارت #101B31 والذهبي
+                // عليها ٧٫٧٢:١ (نفس مقاس Ui.titleOnDark). بنقراه من توكن المورد مش من رقم مكتوب.
+                setTextColor(if (isSelected) gold else cream) // gold-ok: خلفية الكارت #101B31 والذهبي عليها ٧٫٧٢:١ — الحارس بيحسب على الورق
                 if (isSelected) setTypeface(typeface, Typeface.BOLD)
                 gravity = Gravity.START
             })
