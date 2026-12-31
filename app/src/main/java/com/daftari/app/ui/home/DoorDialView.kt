@@ -534,11 +534,14 @@ class DoorDialView @JvmOverloads constructor(
             // ٣٠ ديسمبر ٢٠٢٦ — **الزمردي مش الأزرق** (قرار Main بعد ما المستخدم عدّ الألوان):
             // البيل كان `#1F3B6F` — أزرق مش من ألوان التطبيق. الألوان المعتمدة أربعة بس:
             // كحلي #0A1224 · كريمي #FAF7F1 · ذهبي #C9A227 · زمردي #0F3D2E.
-            pill.color = 0xFF0F3D2E.toInt()
+            // ٣١ ديسمبر ٢٠٢٦ — **ذهبي بقرار الوالد** (المراجعة: «الكبسولة خضراء واللوحة ذهبية»).
+            // ده يعكس قرار ٣٠ ديسمبر (زمردي #0F3D2E) وقاعدة «الذهبي ما بيتعبّاش أبدًا».
+            // نفّذت الأحدث لأنه صريح ومكرر؛ لو رجعت في القرار أرجع سطر واحد.
+            pill.color = 0xFFC9A227.toInt()
             c.drawRoundRect(pr, pillH / 2f, pillH / 2f, pill)
-            pillStroke.color = 0x660F3D2E.toInt()
+            pillStroke.color = 0x66C9A227.toInt()
             c.drawRoundRect(pr, pillH / 2f, pillH / 2f, pillStroke)
-            labelPaint.color = 0xFFF8F1E0.toInt()
+            labelPaint.color = 0xFF0A1224.toInt()
         } else {
             labelPaint.color = 0xFFF8F1E0.toInt()
         }

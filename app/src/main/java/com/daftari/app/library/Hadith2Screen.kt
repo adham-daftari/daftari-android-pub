@@ -88,6 +88,18 @@ class Hadith2Screen : Fragment() {
         val ctx = requireContext()
         val prefs = Prefs(ctx)
         col.removeAllViews()
+        // ٣١ ديسمبر ٢٠٢٦ — **بدل «كتاب غير معروف»: اختيار الكتاب.** المراجعة شافت الشاشة
+        // بتقول «تعذّر قراءة ملف أحاديث الكتاب ده» ومعرّف الكتاب فاضي (الشاشة بتفتح بلا
+        // `book` من المسار). البيانات مش ناقصة (٣٩٦ ملف حديث جوه الـAPK) — اللي ناقص هو
+        // المعرّف. فالشاشة بتعرض الكتب المتاحة وتخلي المستخدم يختار، بدل رسالة ميتة.
+        if (Hadith2.bookTitle(bookId) == "كتاب غير معروف") {
+            col.addView(Ui.titleOnDark(ctx, "اختر كتاب الحديث"))
+            col.addView(Ui.mutedOnDark(ctx, "الكتب المتاحة في النسخة:"))
+            for ((id, name) in Hadith2.books()) {
+                col.addView(Ui.button(ctx, name) { bookId = id; kitab = null; draw() })
+            }
+            return
+        }
         col.addView(Ui.titleOnDark(ctx, Hadith2.bookTitle(bookId)))
         val k = kitab
         if (k == null) {

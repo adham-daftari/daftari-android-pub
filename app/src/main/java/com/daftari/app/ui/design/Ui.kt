@@ -77,7 +77,7 @@ object Ui {
         // ٣١ ديسمبر ٢٠٢٦ — 32sp مقاس الموكاب (حبر ٧٦px مقابل ٥١px عند 22sp ⇒ ×١٫٤٩ ≈ ٣٣sp،
         // و32 أأمن للعناوين الطويلة). الحجم في مكانه الطبيعي جوه السطر: حارس التمييز بقى
         // بيسجّل بالملف + تعبير اللون + العنصر، مش بنص السطر.
-        text = num(t); textSize = 32f; setTextColor(ctx.resources.getColor(R.color.accent_ink, null)); gravity = Gravity.CENTER; setPadding(0, dp(ctx, 4), 0, dp(ctx, 4))
+        text = num(t); textSize = 28f; setTextColor(ctx.resources.getColor(R.color.accent_ink, null)); gravity = Gravity.CENTER; setPadding(0, dp(ctx, 4), 0, dp(ctx, 4))
         // ٣١ ديسمبر ٢٠٢٦ — **خط التصميم.** عنوان الموكاب المعتمد (٢٨ ديسمبر) هندسي بسماكة واحدة
         // = Cairo Bold، مش Amiri (نسخ متفتّح بميل). `amiri_bold` هنا كان انحراف عن التصميم،
         // وهو اللي كان بيكسر «الإعدادات» (همزة تحت مفصولة) في settings3.
@@ -96,7 +96,7 @@ object Ui {
     fun titleOnDark(ctx: Context, t: String) = TextView(ctx).apply {
         // ٣١ ديسمبر ٢٠٢٦ — 32sp مقاس الموكاب: حبر العنوان في الموكاب ٧٦px مقابل ٥١px على 22sp
         // (نفس طريقة القياس) ⇒ ×١٫٤٩ ≈ ٣٣sp. خدنا 32 عشان العناوين الطويلة (فهرس الأبواب) تفضل في البار.
-        text = num(t); textSize = 32f; gravity = Gravity.CENTER
+        text = num(t); textSize = 28f; gravity = Gravity.CENTER
         setTextColor(ctx.resources.getColor(R.color.cream, null))
         setPadding(0, dp(ctx, 4), 0, dp(ctx, 4))
         // نفس قرار `title`: خط التصميم Cairo Bold، واللون cream (١٦٫٥٨:١ على الكحلي).

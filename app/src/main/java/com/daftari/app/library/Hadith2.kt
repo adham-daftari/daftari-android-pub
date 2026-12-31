@@ -48,6 +48,10 @@ object Hadith2 {
     // الاختبارات كانت أصلًا بتبني `Rec("bukhari", …)` بالمعرّف، فالكود هو اللي كان شاذ.
     fun bookTitle(id: String): String = TITLES[id] ?: "كتاب غير معروف"
 
+    /** ٣١ ديسمبر ٢٠٢٦ — **«كتاب غير معروف» مش رد مقبول.** القايمة دي بتخلي الشاشة
+     *  تعرض الكتب المتاحة للاختيار بدل ما تقول للمستخدم إن حاجة مش معروفة. */
+    fun books(): List<Pair<String, String>> = TITLES.entries.map { it.key to it.value }
+
     /**
      * ١٩ ديسمبر ٢٠٢٦ — حالة اكتمال الكتاب من `library2/flags.json` → `book_status`.
      * النص المعروض هو `notice` نفسه، فبيتغيّر من البيانات من غير كود.

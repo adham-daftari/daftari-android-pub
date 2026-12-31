@@ -352,7 +352,8 @@ class LibScreenFragment : Fragment() {
                 // ٢٧ ديسمبر ٢٠٢٦ — الفقرة الطويلة اللي كانت في وش المكتبة اتشالت (قرار الوالد):
                 // اللي بيفتح المكتبة عايز يقرا، مش يقرا سياسة التحرير قبل الكتب. سطر واحد
                 // + لينك لشاشة المصادر، والتفاصيل الكاملة هناك.
-                val rows = mutableListOf(LibRow(1, "كتب أهل السنة والجماعة، من مصادر مفتوحة موثقة."))
+                // ٣١ ديسمبر ٢٠٢٦ — **السطر اتشال بقرار الوالد** (المراجعة البصرية: مش في اللوحة).
+                val rows = mutableListOf<LibRow>()
                 rows.add(LibRow(2, "المصادر والتراخيص", "من أين جاء كل نص، وبرخصة إيه") { open(com.daftari.app.blk2.S55Sources()) })
                 val last = prefs.libLast.split("|")
                 if (last.size >= 4) rows.add(LibRow(2, "تابع القراءة", last[3]) { open(make(last[0], last[1].toIntOrNull() ?: 0, last[2])) })
@@ -1368,14 +1369,17 @@ class LibScreenFragment : Fragment() {
                 val on = i == 0
                 chipRow.addView(TextView(ctx).apply {
                     text = label
-                    textSize = 11f
+                    // ٣١ ديسمبر ٢٠٢٦ — 11f → 10f: «إعجاز القرآن» كانت بتتقص عند حرف الشاشة
+                    // (المراجعة: النص كامل من غير سحب). مع تقليل الحشو من 8dp لـ6dp الخمسة
+                    // بيدخلوا في 1080px.
+                    textSize = 10f
                     isSingleLine = true
                     maxLines = 1
                     gravity = android.view.Gravity.CENTER
                     setTextColor(if (on) K.CREAM else K.CREAM_65)
                     if (on) typeface = android.graphics.Typeface.DEFAULT_BOLD
                     background = if (on) K.pill(ctx, K.BLUE, K.GOLD) else null
-                    setPadding(dp(8f), dp(9f), dp(8f), dp(9f))
+                    setPadding(dp(6f), dp(8f), dp(6f), dp(8f))
                     layoutParams = LinearLayout.LayoutParams(-2, -2).apply {
                         leftMargin = dp(3f); rightMargin = dp(3f)
                     }
@@ -1442,7 +1446,7 @@ class LibScreenFragment : Fragment() {
                 gravity = android.view.Gravity.RIGHT
             })
             addView(TextView(ctx).apply {
-                text = when (count) { 0 -> ""; 1 -> "كتاب واحد"; 2 -> "كتابان"; else -> U.digits("$count") + " كتب" }
+                text = when (count) { 0 -> ""; 1 -> "كتاب واحد"; 2 -> "كتابان"; else -> com.daftari.app.ArCount.count(count.toLong(), "كتاب", "كتابان", "كتب", "كتابًا", false) }
                 textSize = 12f
                 setTextColor(K.CREAM_65)
             })
