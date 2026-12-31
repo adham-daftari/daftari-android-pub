@@ -84,6 +84,17 @@ class QiblaScreen : ToolScreen(), SensorEventListener {
         col.addView(times)
 
         // ٤) الحساب
+        // ٣١ ديسمبر ٢٠٢٦ — **«—» للأبد كانت فشل صامت.** لقطة `bc63f94` ورّت الشاشة بتقول
+        // «—» مكان الدرجة، والسبب إن البلوك ده كله جوّه `try` ورميه بيتكتب في `CrashGuard`
+        // بس — فالمستخدم يشوف شرطة ومش عارف ليه. القاعدة: الشاشة تقول السبب.
+        // (أ) الإحداثيات مش متاحة ⇒ سطر صريح يدلّه على المكان اللي يحدد فيه مدينته.
+        // (ب) الحساب رمى ⇒ سطر خطأ ظاهر.
+        // (ج) الحساب نجح ⇒ الدرجة زي ما هي.
+        if (!prefs.locationSet) {
+            angleTv?.text = "حدد مدينتك الأول — القبلة بتتحسب من موقعك"
+            coordsTv?.text = "مفيش إحداثيات محفوظة"
+            distTv?.visibility = android.view.View.GONE
+        }
         try {
             val brg = QiblaMath.bearing(prefs.lat, prefs.lon)
             bearing = brg
@@ -95,7 +106,12 @@ class QiblaScreen : ToolScreen(), SensorEventListener {
                 " · " + PrayerEngine.cityLabel(prefs)
             val km = QiblaMath.distanceKm(prefs.lat, prefs.lon)
             distTv?.text = "المسافة إلى الكعبة: " + iso(String.format(java.util.Locale.ROOT, "%,.0f", km)) + " كم"
-        } catch (e: Throwable) { CrashGuard.log(e) }
+        } catch (e: Throwable) {
+            CrashGuard.log(e)
+            // ٣١ ديسمبر ٢٠٢٦ — الخطأ يبان على الشاشة، مش في اللوج بس.
+            angleTv?.text = "تعذّر حساب القبلة الآن"
+            coordsTv?.text = e.message ?: e.javaClass.simpleName
+        }
         updateDeclination(ctx)
 
         sm = ctx.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
