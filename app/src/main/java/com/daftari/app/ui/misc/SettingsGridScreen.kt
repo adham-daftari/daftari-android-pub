@@ -204,7 +204,7 @@ class SettingsGridScreen : ToolScreen() {
                 Item("آخر مزامنة", "لسه"),
                 Item("السحابة", "لسه")
             ), null),
-            Card("الصلاة والأذان", "المواقيت والتنبيهات", com.daftari.app.R.drawable.door_bell, listOf(
+            Card("الصلاة والأذان", "المواقيت والتنبيهات", com.daftari.app.R.drawable.door_mosque, listOf(
                 Item("الإشعارات", if (notifOn) "مفعّلة" else "موقوفة"),
                 Item("المنبّهات الدقيقة", exactAlarm(ctx)),
                 Item("الطاقة", if (p.powerSaving) "موفّرة" else "عادية")
@@ -219,22 +219,22 @@ class SettingsGridScreen : ToolScreen() {
                 Item("التحميلات", "لسه"),
                 Item("التلاوة المستمرة", "لسه")
             ), { it.openT(SettingsScreen()) }),
-            Card("التسميع", "التسجيل والمراجعة", com.daftari.app.R.drawable.door_highlighter, listOf(
-                Item("التسجيل", if (tasmeeCount > 0) com.daftari.app.U.digits(tasmeeCount.toString()) + " تسجيل" else "مفيش تسجيل"),
+            Card("التسميع", "التسجيل والمراجعة", com.daftari.app.R.drawable.icon_community_mic, listOf(
+                Item("التسجيل", if (tasmeeCount > 0) com.daftari.app.U.digits(tasmeeCount.toString()) + " تسجيل" else "متوقف"),
                 Item("الحساسية", "٨٠٪"),
                 Item("المراجعة", "لسه")
             ), { it.openT(com.daftari.app.tasmee.TasmeeScreen()) }),
-            Card("اللغة", "الواجهة والأرقام", com.daftari.app.R.drawable.door_graduation_cap, listOf(
+            Card("اللغة", "الواجهة والأرقام", com.daftari.app.R.drawable.globe, listOf(
                 Item("لغة الواجهة", "العربية"),
                 Item("الترجمة", "لسه"),
                 Item("الأرقام", "لاتينية")
             ), { it.openT(SettingsScreen()) }),
-            Card("عن التطبيق والمصادر", "الإصدار والحقوق", com.daftari.app.R.drawable.door_comment_dots, listOf(
+            Card("عن التطبيق والمصادر", "الإصدار والحقوق", com.daftari.app.R.drawable.door_book_open, listOf(
                 Item("الإصدار", BuildConfig.VERSION_NAME),
                 Item("المصادر", "موثّقة"),
                 Item("الحقوق", "محفوظة")
             ), { it.openT(com.daftari.app.blk2.S54About()) }),
-            Card("النسخ الاحتياطي", "الحفظ والاستعادة", com.daftari.app.R.drawable.door_sitemap, listOf(
+            Card("النسخ الاحتياطي", "الحفظ والاستعادة", com.daftari.app.R.drawable.onboarding_animated_cloud, listOf(
                 Item("آخر نسخة", lastBackup(ctx)),
                 Item("التكرار", "يدوي"),
                 Item("مكان الحفظ", "الجهاز")
