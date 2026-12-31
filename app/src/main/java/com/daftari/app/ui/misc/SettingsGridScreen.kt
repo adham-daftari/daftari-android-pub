@@ -53,8 +53,11 @@ class SettingsGridScreen : ToolScreen() {
      * ورّتهم إيموجي ملوّنين (وش ضاحك · جرس ملوّن) جوه الدايرة الذهبية — الموكاب فيه
      * أيقونات خطّية غامقة. بقت `ImageView` من `door_*` بتلوين كحلي غامق.
      */
-    private fun circle(ctx: Context, icon: Int): android.widget.ImageView = android.widget.ImageView(ctx).apply {
+    private fun circle(ctx: Context, icon: Int, desc: String): android.widget.ImageView = android.widget.ImageView(ctx).apply {
         setImageResource(icon)
+        // ٣١ ديسمبر ٢٠٢٦ — A11yIconTest رفض SettingsGridScreen.kt:56: أيقونة بلا وصف.
+        // الوصف هو عنوان الكارت نفسه، مش نص زيادة على القارئ.
+        contentDescription = desc
         setColorFilter(0xFF14203A.toInt())
         setPadding(dp(ctx, 9f), dp(ctx, 9f), dp(ctx, 9f), dp(ctx, 9f))
         background = GradientDrawable().apply {
@@ -83,6 +86,7 @@ class SettingsGridScreen : ToolScreen() {
                 // وقياس الصندوق (٦٥px مقابل ٧٣px لـ«العربية») بيقول العيب في التشكيل مش القص.
                 // بنجرّب Amiri على نفس الحجم: لو الألف رجعت يبقى Cairo عند 10.5sp.
                 try { typeface = androidx.core.content.res.ResourcesCompat.getFont(ctx, com.daftari.app.R.font.amiri) } catch (e: Throwable) { }
+                // gold-on-dark: خلفية الكارت #101B31 والذهبي عليها ٧٫٧٢:١ (Ui.titleOnDark) — مش على الورق.
                 setTextColor(if (isSelected) gold else cream)
                 if (isSelected) setTypeface(typeface, Typeface.BOLD)
                 gravity = Gravity.START
@@ -127,7 +131,7 @@ class SettingsGridScreen : ToolScreen() {
             })
         }
         head.addView(titles)
-        head.addView(circle(ctx, c.icon))
+        head.addView(circle(ctx, c.icon, c.title))
         addView(head)
         addView(android.view.View(ctx).apply {
             setBackgroundColor(if (idx == selected) gold else cardLine)
