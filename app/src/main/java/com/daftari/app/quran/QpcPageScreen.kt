@@ -818,7 +818,14 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
         val inkB = if (lastIsBar) (lastIdx - firstIdx) * stepY + barInkBot
                    else (lastIdx - firstIdx) * stepY +
                         (if (offB != null) -fmP.ascent + offB[1] else -fmP.ascent + rn.bottom)
-        var topPad = (textTop + textBottom - inkA - inkB) / 2f
+        // ٣١ ديسمبر ٢٠٢٦ — **الإصلاح من مصدره، مش بثابت.** القياس على لقطة صفحة ٣
+        // (taj28a · 7deb088) طلّع إن حدّ الصفحة المرسوم هو **الإطار الدهبي** (view y
+        // ٨..١٦٦٥)، وإن `textBottom` (١٦١٤) بيقف فوقه بـ٤٦px لأن نطاق رقم الصفحة
+        // محجوز تحته. فالتوسيط كان جوه صندوق أقصر من الإطار بـ٤٦px، والثابت `7.7dp`
+        // (٢١px على كثافة ٢٫٧٥ = نص الـ٤٦) كان بيعوّض الفرق. دلوقتي التوسيط جوه
+        // **الإطار المرسوم نفسه**، والثابت اتشال.
+        val frameBottomY = height - 4.4f * resources.displayMetrics.density
+        var topPad = (textTop + frameBottomY - inkA - inkB) / 2f
         if (topPad < textTop) topPad = textTop
         // ٣٠ ديسمبر ٢٠٢٦ — **ثابت مقيس لكل وضع، مش تخمين.** المعادلة فوق بتوسّط على
         // صندوق `getTextBounds` وهو مش مطابق للحبر المرسوم، فبيفضل فرق ثابت:
@@ -834,7 +841,6 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
         // **لفوق** في كل الصفحات: المطلوب إزاحة (تحت-فوق)/٢ = ‎-٣٫٥ · -٣ · -٢٫٥ · -٢
         // · -١ · -٠٫٥px. المتوسط ≈ ٢px لفوق ⇒ الثابت ٨٫٤٣dp ناقص ٠٫٧٣dp = ٧٫٧dp.
         // مقاس: ١ ملوّن ٤٢١/٤١٤ · ٦٠٢ ملوّن ٧٠/٦٤ · ٦٠٤ ملوّن ٦٨/٦٣ · ٦٠٤ عادي ٧٥/٧١.
-        topPad += 7.7f * resources.displayMetrics.density
         // ٣١ ديسمبر ٢٠٢٦ (قرار Main من صورة الطبعة) — **الصفحات القصيرة تبدأ من فوق**:
         // في طبعة المدينة صفحة ٢ (البقرة) شريط السورة عند حدّ الإطار العلوي والفراغ
         // تحت، مش متوسّطة. فلو صفوف الصفحة أقل من ١٥ نبدأ من `textTop` بدل التوسيط.
@@ -845,10 +851,11 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
         // ومسافة آخر حبر من الحد التاني = textBottom - (topPad + inkB). الهدف متساويين.
         android.util.Log.e("QPC_INK", "page=" + page + " mode=" + (if (colored) "c" else "p") +
             " text_top=" + Math.round(textTop) + " text_bottom=" + Math.round(textBottom) +
+            " frame_bottom=" + Math.round(frameBottomY) +
             " ink_a=" + String.format("%.1f", inkA) + " ink_b=" + String.format("%.1f", inkB) +
             " top_pad=" + String.format("%.1f", topPad) +
             " top_gap=" + String.format("%.1f", (topPad + inkA) - textTop) +
-            " bot_gap=" + String.format("%.1f", textBottom - (topPad + inkB)) +
+            " bot_gap=" + String.format("%.1f", frameBottomY - (topPad + inkB)) +
             " box_a=" + r1.top + " box_b=" + rn.bottom +
             " off_a=" + (offA?.let { String.format("%.1f", it[0]) } ?: "none") +
             " off_b=" + (offB?.let { String.format("%.1f", it[1]) } ?: "none") +
