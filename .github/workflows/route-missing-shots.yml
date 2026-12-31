@@ -66,7 +66,13 @@ jobs:
       - name: Exclude docs from package (keep sbom.json)
         run: |
           if [ -d app/src/main/assets/docs ]; then
-            find app/src/main/assets/docs -type f ! -name 'sbom.json' -delete 2>/dev/null || true
+            # ١ يناير ٢٠٢٧ — **حذف كل حاجة ما عدا sbom.json كسر الاختبارات.** ٣ اختبارات
+            # بتقرا من `src/main/assets/docs/`: `BudgetTest` → `budgets.json`،
+            # `QuranSourceTest` → `quran_source.json` (+ توثيق المصدر). يعني `docs/`
+            # فيه **ملفات بيانات** بيقراها الكود والاختبارات، مش توثيق بس.
+            # القاعدة الصح: **نشيل النثر والتقارير، ونسيب البيانات** — `.md` و`.csv` بره،
+            # و`.json` و`.txt` جوّه (كله كيلوبايتات).
+            find app/src/main/assets/docs -type f \( -name '*.md' -o -name '*.csv' \) -delete 2>/dev/null || true
             if [ -f app/src/main/assets/docs/sbom.json ]; then
               echo "ASSET_EXCLUDED docs=YES (sbom.json محفوظ — الكود بيقراه)"
             else
