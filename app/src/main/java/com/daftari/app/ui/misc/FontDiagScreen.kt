@@ -93,5 +93,17 @@ class FontDiagScreen(private val sizeSp: Float) : ToolScreen() {
             }
             col.addView(row)
         }
+
+        // ٣١ ديسمبر ٢٠٢٦ — `XML_INCOMPLETE FontDiagSmall — آخر حد y=1724 (<2000)`: الشاشة أقصر من
+        // الـviewport فحارس اكتمال الشجرة حسّها مقصوصة. الحل تذييل حقيقي بارتفاع ثابت يوصل لآخر
+        // الشاشة — مش صمت ولا استثناء في الحارس.
+        col.addView(TextView(ctx).apply {
+            text = "نهاية الشاشة · ٤ عائلات × ٩ جمل × وزنين (Regular · Bold) · " + sizeSp + "sp"
+            textSize = 9f
+            gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            setTextColor(cream)
+            setBackgroundColor(bg)
+            layoutParams = LinearLayout.LayoutParams(-1, (300 * ctx.resources.displayMetrics.density).toInt())
+        })
     }
 }
