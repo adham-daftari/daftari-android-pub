@@ -529,6 +529,40 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
     }
 
+    /**
+     * ٣١ ديسمبر ٢٠٢٦ (قرار Main) — **قياس الحبر الفعلي** لأول/آخر سطر: نرسم السطر
+     * على bitmap صغير مرة واحدة ونقيس أعلى/أوطى بكسل حبر بالنسبة لخط الأساس.
+     * `getTextBounds` بيقصّر عن الحركات والنقط، والفرق كان بيعمل ميل ٤–٧px في ملوّن.
+     * النتيجة متخزّنة لكل (صفحة، وضع، مقاس خط) — مش كل رسمة.
+     */
+    private val inkCache = HashMap<String, FloatArray>()
+
+    private fun inkOffsets(text: String, p: Paint, key: String): FloatArray? {
+        inkCache[key]?.let { return it }
+        if (text.isEmpty()) return null
+        val res = try {
+            val wpx = Math.ceil(p.measureText(text)).toInt().coerceAtLeast(8) + 8
+            val base = 120
+            val h = 260
+            val bmp = android.graphics.Bitmap.createBitmap(wpx, h, android.graphics.Bitmap.Config.ALPHA_8)
+            val c = Canvas(bmp)
+            c.drawText(text, 4f, base.toFloat(), p)
+            val px = IntArray(wpx * h)
+            bmp.getPixels(px, 0, wpx, 0, 0, wpx, h)
+            var top = -1; var bot = -1
+            for (y in 0 until h) {
+                var any = false
+                val row = y * wpx
+                for (x in 0 until wpx) if (px[row + x] != 0) { any = true; break }
+                if (any) { if (top < 0) top = y; bot = y }
+            }
+            bmp.recycle()
+            if (top < 0) null else floatArrayOf((base - top).toFloat(), (bot - base).toFloat())
+        } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); null }
+        if (res != null) inkCache[key] = res
+        return res
+    }
+
     /** هل الخط فيه جليفات كل حروف الصفحة؟ (فحص مباشر بدل تخمين حجم الملف). */
     private fun hasAllGlyphs(tf: Typeface): Boolean {
         return try {
@@ -763,9 +797,16 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
         }
         val firstIsBar = firstIdx >= 0 && lineType.getOrNull(firstIdx) == "surah_name"
         val lastIsBar = lastIdx >= 0 && lineType.getOrNull(lastIdx) == "surah_name"
-        val inkA = if (firstIsBar) barOff else -fmP.ascent + r1.top
+        // قياس الحبر الفعلي (مع الكاش) بدل صندوق النص.
+        val inkKey = page.toString() + (if (colored) "c" else "p") + Math.round(inkPaint.textSize)
+        val offA = if (firstIsBar) null else inkOffsets(drawnLineText(firstIdx), inkPaint, inkKey + "-f")
+        val offB = if (lastIsBar) null else inkOffsets(drawnLineText(lastIdx), inkPaint, inkKey + "-l")
+        val inkA = if (firstIsBar) barOff
+                   else if (offA != null) -fmP.ascent - offA[0]
+                   else -fmP.ascent + r1.top
         val inkB = if (lastIsBar) (lastIdx - firstIdx) * stepY + barInkBot
-                   else (lastIdx - firstIdx) * stepY - fmP.ascent + rn.bottom
+                   else (lastIdx - firstIdx) * stepY +
+                        (if (offB != null) -fmP.ascent + offB[1] else -fmP.ascent + rn.bottom)
         var topPad = (textTop + textBottom - inkA - inkB) / 2f
         if (topPad < textTop) topPad = textTop
         // ٣٠ ديسمبر ٢٠٢٦ — **ثابت مقيس لكل وضع، مش تخمين.** المعادلة فوق بتوسّط على
