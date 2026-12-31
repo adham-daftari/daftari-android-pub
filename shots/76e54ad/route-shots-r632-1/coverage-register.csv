@@ -1,0 +1,3 @@
+route,file,status,shot,note,built_on_red_guard
+MoslayHomeFragment,app/src/main/java/com/daftari/app/ui/home/MoslayHomeFragment.kt,ok,ok,TEXTS=[القاهرة | الخميس  ·  22 رجب 1448 هـ  ·  31 ديسمبر 2026 م | 05:18 | الفجر | 06:51 | الشروق | 11:59 | الظهر | 14:47 | العصر],
+K17Fatwa,app/src/main/java/com/daftari/app/blk2/know/K17Fatwa.kt,ok,ok,TEXTS=[مكتبة الفتاوى | الخميس 22 رجب 1448 هـ · القاهرة | لسه فاضي | فتوى مسجّلة | البنود | مفيش بنود. المحتوى بيجي من المراجع — الوحدة بتستقبله وبتعرضه. | ضيف بند | السؤال | الجواب | الجهة/المفتي],
