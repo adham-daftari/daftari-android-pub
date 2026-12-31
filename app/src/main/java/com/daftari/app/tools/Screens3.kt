@@ -181,6 +181,25 @@ object ReportImage {
     }
 }
 
+/**
+ * ٣١ ديسمبر ٢٠٢٦ — مشاركة صورة من غير منتقي ملفات: الملف بيتكتب في `cache/shares/`
+ * (اللي `res/xml/file_paths.xml` بيفتحه) وبيتفتح شيت المشاركة. نفس مسار `QrScreen`.
+ */
+internal fun shareBmp(ctx: android.content.Context, bmp: android.graphics.Bitmap?, prefix: String) {
+    if (bmp == null) { T.toast(ctx, "مفيش صورة لسه"); return }
+    try {
+        val dir = java.io.File(ctx.cacheDir, "shares").apply { mkdirs() }
+        val out = java.io.File(dir, prefix + System.currentTimeMillis() + ".png")
+        out.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        val uri = androidx.core.content.FileProvider.getUriForFile(ctx, ctx.packageName + ".fileprovider", out)
+        val i = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+            type = "image/png"; putExtra(android.content.Intent.EXTRA_STREAM, uri)
+            addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        ctx.startActivity(android.content.Intent.createChooser(i, "شارك"))
+    } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); T.toast(ctx, "تعذّرت المشاركة") }
+}
+
 class WeeklyScreen : ToolScreen() {
     override val screenTitle = "تقرير أسبوعي"
     private var bmp: Bitmap? = null
@@ -213,7 +232,12 @@ class WeeklyScreen : ToolScreen() {
             val img = ReportImage.report(ctx, "أسبوعي الإيماني", U.gregorian(LocalDate.parse(w0.last()), U.arabicMode) + "  إلى  " + U.gregorian(LocalDate.parse(w0.first()), U.arabicMode), rows.map { Triple(it.label, U.digits("${it.now}") + it.of, (if (it.now - it.prev > 0) "▲ +" else if (it.now - it.prev < 0) "▼ " else "= ") + (if (it.now != it.prev) U.digits("${it.now - it.prev}") else "")) }, scoped = true)
             bmp = img
             col.addView(ImageView(ctx).apply { setImageBitmap(img); adjustViewBounds = true; contentDescription = "معاينة الصورة" }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = T.dp(ctx, 10) })
-            col.addView(ScopedPalette.uiButton(ctx, "حفظ كصورة") { saver.launch("daftari-week-" + today + ".png") })
+            // ٣١ ديسمبر ٢٠٢٦ — **المشاركة المباشرة الأول** (قرار الوالد بعد لوج الجهاز:
+            // زر التصدير كان بيفتح منتقي ملفات النظام، والمستخدم بيطلع من التطبيق ومش
+            // مضمون يرجع). المشاركة بتكتب في `cache/shares/` (اللي الـFileProvider بيفتحه)
+            // وبتفتح شيت المشاركة — مفيش خروج من التطبيق. المنتقي فضل اختياري تحته.
+            col.addView(ScopedPalette.uiButton(ctx, "شارك الصورة") { shareBmp(ctx, bmp, "daftari-week-") })
+            col.addView(Ui.buttonSecondary(ctx, "حفظ كصورة في مكان تختاره") { saver.launch("daftari-week-" + today + ".png") })
         }
     }
 }
