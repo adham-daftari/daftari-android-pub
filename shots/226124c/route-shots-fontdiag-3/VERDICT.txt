@@ -1,0 +1,321 @@
+TAB_ABSENT — الشاشة مالهاش شريط تابات
+VERDICT FontDiag22 ok TEXTS=[تشخيص الخطوط · 22.0sp | الإعدادات | لاتينية | Noto Sans Arabic | لاتينية | لاتينية | لاتينية | الإعدادات | الإعدادات | الإعدادات]
+TAB_ABSENT — الشاشة مالهاش شريط تابات
+VERDICT FontDiagSmall ok TEXTS=[تشخيص الخطوط · 10.5sp | الإعدادات | لاتينية | Noto Sans Arabic | لاتينية | لاتينية | لاتينية | الإعدادات | الإعدادات | الإعدادات]
+COVERAGE routes=2 ok=2 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=2 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=2 LAYOUT_FILES=0
+READER_MARKS_UNMEASURED — قارئ الكتب ما اتفتحش في الشارد ده (مفيش عدّاد)
+TAB_ACTIVE checked=2 gold=0 lapis=0 other=0 absent=2 skipped=0
+TAB_ABSENT count=2 FontDiag22 FontDiagSmall
+TAB_ACTIVE_BASELINE ok=0
+HINDI_DIGITS_CORPUS_KEYS=427391 (من corpus/keys.txt)
+HINDI_DIGITS hits=0
+TAB_IDENTITY screens=2 mapped=25 violations=0
+TAB_IDENTITY_GATE=OK
+SPEC_SCREENS hits=0 reachable=541
+SPEC_SCREENS_GATE=PASS
+UI_MARKDOWN_SHOWN hits=0
+UI_MARKDOWN_GATE=PASS
+XML_COMPLETE files=2 incomplete=0
+XML_COMPLETE_RESULT=OK
+TEXT_CONTRAST_SKIPPED_TIGHT=3 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST_NO_INK_TOTAL=28 — نص في الشجرة ومش مرسوم في لقطته
+  TEXT_CONTRAST_NO_INK الإعدادات bounds=(38, 333, 1042, 499)
+  TEXT_CONTRAST_NO_INK لاتينية bounds=(708, 650, 1042, 771)
+  TEXT_CONTRAST_NO_INK لاتينية bounds=(373, 649, 708, 772)
+  TEXT_CONTRAST_NO_INK لاتينية bounds=(38, 646, 373, 775)
+  TEXT_CONTRAST_NO_INK الإعدادات bounds=(708, 779, 1042, 900)
+  TEXT_CONTRAST_NO_INK الإعدادات bounds=(373, 778, 708, 901)
+  TEXT_CONTRAST_NO_INK الإعدادات bounds=(38, 775, 373, 904)
+  TEXT_CONTRAST_NO_INK زرّان bounds=(708, 908, 1042, 1029)
+  TEXT_CONTRAST_NO_INK زرّان bounds=(373, 907, 708, 1030)
+  TEXT_CONTRAST_NO_INK زرّان bounds=(38, 904, 373, 1033)
+  TEXT_CONTRAST_NO_INK القرآن bounds=(708, 1037, 1042, 1158)
+  TEXT_CONTRAST_NO_INK القرآن bounds=(373, 1036, 708, 1159)
+  TEXT_CONTRAST_NO_INK القرآن bounds=(38, 1033, 373, 1162)
+  TEXT_CONTRAST_NO_INK مسؤول bounds=(708, 1166, 1042, 1287)
+  TEXT_CONTRAST_NO_INK مسؤول bounds=(373, 1165, 708, 1288)
+  TEXT_CONTRAST_NO_INK مسؤول bounds=(38, 1162, 373, 1291)
+  TEXT_CONTRAST_NO_INK أولئك bounds=(708, 1295, 1042, 1416)
+  TEXT_CONTRAST_NO_INK أولئك bounds=(373, 1294, 708, 1417)
+  TEXT_CONTRAST_NO_INK أولئك bounds=(38, 1291, 373, 1420)
+  TEXT_CONTRAST_NO_INK لإ bounds=(708, 1424, 1042, 1545)
+  TEXT_CONTRAST_NO_INK لإ bounds=(373, 1423, 708, 1546)
+  TEXT_CONTRAST_NO_INK لإ bounds=(38, 1420, 373, 1549)
+  TEXT_CONTRAST_NO_INK يُؤْمِنُونَ bounds=(708, 1553, 1042, 1674)
+  TEXT_CONTRAST_NO_INK يُؤْمِنُونَ bounds=(373, 1552, 708, 1675)
+  TEXT_CONTRAST_NO_INK يُؤْمِنُونَ bounds=(38, 1549, 373, 1678)
+  TEXT_CONTRAST_NO_INK ٱلضَّآلِّينَ bounds=(708, 1682, 1042, 1803)
+  TEXT_CONTRAST_NO_INK ٱلضَّآلِّينَ bounds=(373, 1681, 708, 1804)
+  TEXT_CONTRAST_NO_INK ٱلضَّآلِّينَ bounds=(38, 1678, 373, 1807)
+TEXT_CONTRAST_SKIPPED_TIGHT=3 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST_UNMEASURED_TOTAL=3
+  TEXT_CONTRAST_UNMEASURED الإعدادات bounds=(708, 1856, 1042, 1905) why=سطح مشغول: أعلى لون 50% وفيه 2 درجة ≥٥٪
+  TEXT_CONTRAST_UNMEASURED الإعدادات bounds=(373, 1856, 708, 1905) why=سطح مشغول: أعلى لون 50% وفيه 2 درجة ≥٥٪
+  TEXT_CONTRAST_UNMEASURED الإعدادات bounds=(38, 1855, 373, 1906) why=سطح مشغول: أعلى لون 50% وفيه 2 درجة ≥٥٪
+TEXT_CONTRAST_NO_INK_TOTAL=58 — نص في الشجرة ومش مرسوم في لقطته
+  TEXT_CONTRAST_NO_INK الإعدادات bounds=(38, 333, 1042, 499)
+  TEXT_CONTRAST_NO_INK لاتينية bounds=(708, 647, 1042, 705)
+  TEXT_CONTRAST_NO_INK لاتينية bounds=(373, 647, 708, 706)
+  TEXT_CONTRAST_NO_INK لاتينية bounds=(38, 646, 373, 707)
+  TEXT_CONTRAST_NO_INK الإعدادات bounds=(708, 708, 1042, 766)
+  TEXT_CONTRAST_NO_INK الإعدادات bounds=(373, 708, 708, 767)
+  TEXT_CONTRAST_NO_INK الإعدادات bounds=(38, 707, 373, 768)
+  TEXT_CONTRAST_NO_INK زرّان bounds=(708, 769, 1042, 827)
+  TEXT_CONTRAST_NO_INK زرّان bounds=(373, 769, 708, 828)
+  TEXT_CONTRAST_NO_INK زرّان bounds=(38, 768, 373, 829)
+  TEXT_CONTRAST_NO_INK القرآن bounds=(708, 830, 1042, 888)
+  TEXT_CONTRAST_NO_INK القرآن bounds=(373, 830, 708, 889)
+  TEXT_CONTRAST_NO_INK القرآن bounds=(38, 829, 373, 890)
+  TEXT_CONTRAST_NO_INK مسؤول bounds=(708, 891, 1042, 949)
+  TEXT_CONTRAST_NO_INK مسؤول bounds=(373, 891, 708, 950)
+  TEXT_CONTRAST_NO_INK مسؤول bounds=(38, 890, 373, 951)
+  TEXT_CONTRAST_NO_INK أولئك bounds=(708, 952, 1042, 1010)
+  TEXT_CONTRAST_NO_INK أولئك bounds=(373, 952, 708, 1011)
+  TEXT_CONTRAST_NO_INK أولئك bounds=(38, 951, 373, 1012)
+  TEXT_CONTRAST_NO_INK لإ bounds=(708, 1013, 1042, 1071)
+  TEXT_CONTRAST_NO_INK لإ bounds=(373, 1013, 708, 1072)
+  TEXT_CONTRAST_NO_INK لإ bounds=(38, 1012, 373, 1073)
+  TEXT_CONTRAST_NO_INK يُؤْمِنُونَ bounds=(708, 1074, 1042, 1132)
+  TEXT_CONTRAST_NO_INK يُؤْمِنُونَ bounds=(373, 1074, 708, 1133)
+  TEXT_CONTRAST_NO_INK يُؤْمِنُونَ bounds=(38, 1073, 373, 1134)
+  TEXT_CONTRAST_NO_INK ٱلضَّآلِّينَ bounds=(708, 1135, 1042, 1193)
+  TEXT_CONTRAST_NO_INK ٱلضَّآلِّينَ bounds=(373, 1135, 708, 1194)
+  TEXT_CONTRAST_NO_INK ٱلضَّآلِّينَ bounds=(38, 1134, 373, 1195)
+  TEXT_CONTRAST_NO_INK لاتينية bounds=(708, 1297, 1042, 1341)
+  TEXT_CONTRAST_NO_INK لاتينية bounds=(373, 1297, 708, 1341)
+  TEXT_CONTRAST_NO_INK لاتينية bounds=(38, 1297, 373, 1342)
+  TEXT_CONTRAST_NO_INK الإعدادات bounds=(708, 1342, 1042, 1386)
+  TEXT_CONTRAST_NO_INK الإعدادات bounds=(373, 1342, 708, 1386)
+  TEXT_CONTRAST_NO_INK الإعدادات bounds=(38, 1342, 373, 1387)
+  TEXT_CONTRAST_NO_INK زرّان bounds=(708, 1387, 1042, 1431)
+  TEXT_CONTRAST_NO_INK زرّان bounds=(373, 1387, 708, 1431)
+  TEXT_CONTRAST_NO_INK زرّان bounds=(38, 1387, 373, 1432)
+  TEXT_CONTRAST_NO_INK القرآن bounds=(708, 1432, 1042, 1476)
+  TEXT_CONTRAST_NO_INK القرآن bounds=(373, 1432, 708, 1476)
+  TEXT_CONTRAST_NO_INK القرآن bounds=(38, 1432, 373, 1477)
+  TEXT_CONTRAST_NO_INK مسؤول bounds=(708, 1477, 1042, 1521)
+  TEXT_CONTRAST_NO_INK مسؤول bounds=(373, 1477, 708, 1521)
+  TEXT_CONTRAST_NO_INK مسؤول bounds=(38, 1477, 373, 1522)
+  TEXT_CONTRAST_NO_INK أولئك bounds=(708, 1522, 1042, 1566)
+  TEXT_CONTRAST_NO_INK أولئك bounds=(373, 1522, 708, 1566)
+  TEXT_CONTRAST_NO_INK أولئك bounds=(38, 1522, 373, 1567)
+  TEXT_CONTRAST_NO_INK لإ bounds=(708, 1567, 1042, 1611)
+  TEXT_CONTRAST_NO_INK لإ bounds=(373, 1567, 708, 1611)
+  TEXT_CONTRAST_NO_INK لإ bounds=(38, 1567, 373, 1612)
+  TEXT_CONTRAST_NO_INK يُؤْمِنُونَ bounds=(708, 1612, 1042, 1656)
+  TEXT_CONTRAST_NO_INK يُؤْمِنُونَ bounds=(373, 1612, 708, 1656)
+  TEXT_CONTRAST_NO_INK يُؤْمِنُونَ bounds=(38, 1612, 373, 1657)
+  TEXT_CONTRAST_NO_INK ٱلضَّآلِّينَ bounds=(708, 1657, 1042, 1701)
+  TEXT_CONTRAST_NO_INK ٱلضَّآلِّينَ bounds=(373, 1657, 708, 1701)
+  TEXT_CONTRAST_NO_INK ٱلضَّآلِّينَ bounds=(38, 1657, 373, 1702)
+  TEXT_CONTRAST_NO_INK لاتينية bounds=(708, 1805, 1042, 1854)
+  TEXT_CONTRAST_NO_INK لاتينية bounds=(373, 1805, 708, 1854)
+  TEXT_CONTRAST_NO_INK لاتينية bounds=(38, 1804, 373, 1855)
+TEXT_CONTRAST screens=2 measured=2 violations=117
+  TEXT_CONTRAST_LOW FontDiag22                 الإعدادات                      ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiag22                 لاتينية                        ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiag22                 لاتينية                        ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiag22                 لاتينية                        ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiag22                 الإعدادات                      ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiag22                 الإعدادات                      ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiag22                 الإعدادات                      ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiag22                 زرّان                          ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiag22                 زرّان                          ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiag22                 زرّان                          ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiag22                 القرآن                         ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiag22                 القرآن                         ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiag22                 القرآن                         ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiag22                 مسؤول                          ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiag22                 مسؤول                          ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiag22                 مسؤول                          ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiag22                 أولئك                          ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiag22                 أولئك                          ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiag22                 أولئك                          ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiag22                 لإ                             ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiag22                 لإ                             ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiag22                 لإ                             ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiag22                 يُؤْمِنُونَ                    ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiag22                 يُؤْمِنُونَ                    ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiag22                 يُؤْمِنُونَ                    ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiag22                 ٱلضَّآلِّينَ                   ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiag22                 ٱلضَّآلِّينَ                   ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiag22                 ٱلضَّآلِّينَ                   ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              الإعدادات                      ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              لاتينية                        ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              لاتينية                        ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              لاتينية                        ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              الإعدادات                      ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              الإعدادات                      ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              الإعدادات                      ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              زرّان                          ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              زرّان                          ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              زرّان                          ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              القرآن                         ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              القرآن                         ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              القرآن                         ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              مسؤول                          ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              مسؤول                          ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              مسؤول                          ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              أولئك                          ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              أولئك                          ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              أولئك                          ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              لإ                             ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              لإ                             ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              لإ                             ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              يُؤْمِنُونَ                    ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              يُؤْمِنُونَ                    ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              يُؤْمِنُونَ                    ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              ٱلضَّآلِّينَ                   ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              ٱلضَّآلِّينَ                   ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              ٱلضَّآلِّينَ                   ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              لاتينية                        ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              لاتينية                        ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              لاتينية                        ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              الإعدادات                      ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              الإعدادات                      ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              الإعدادات                      ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              زرّان                          ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              زرّان                          ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              زرّان                          ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              القرآن                         ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              القرآن                         ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              القرآن                         ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              مسؤول                          ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              مسؤول                          ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              مسؤول                          ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              أولئك                          ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              أولئك                          ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              أولئك                          ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              لإ                             ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              لإ                             ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              لإ                             ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              يُؤْمِنُونَ                    ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              يُؤْمِنُونَ                    ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              يُؤْمِنُونَ                    ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              ٱلضَّآلِّينَ                   ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              ٱلضَّآلِّينَ                   ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              ٱلضَّآلِّينَ                   ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              لاتينية                        ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              لاتينية                        ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              لاتينية                        ratio=0.00 < 4.5 bg=('—', '—', '—') ink=('—', '—', '—')
+  TEXT_CONTRAST_LOW FontDiagSmall              زرّان                          ratio=1.26 < 4.5 bg=(222, 216, 201) ink=(248, 241, 224)
+  TEXT_CONTRAST_LOW FontDiag22                 لاتينية                        ratio=1.31 < 3.0 bg=(218, 212, 197) ink=(248, 241, 224)
+  TEXT_CONTRAST_LOW FontDiagSmall              زرّان                          ratio=1.31 < 4.5 bg=(218, 212, 197) ink=(248, 241, 224)
+  TEXT_CONTRAST_LOW FontDiagSmall              زرّان                          ratio=1.31 < 4.5 bg=(218, 212, 197) ink=(248, 241, 224)
+  TEXT_CONTRAST_LOW FontDiag22                 لاتينية                        ratio=1.32 < 3.0 bg=(218, 211, 196) ink=(248, 241, 224)
+  TEXT_CONTRAST_LOW FontDiag22                 لاتينية                        ratio=1.32 < 3.0 bg=(218, 211, 196) ink=(248, 241, 224)
+  TEXT_CONTRAST_LOW FontDiagSmall              القرآن                         ratio=1.37 < 4.5 bg=(214, 208, 193) ink=(248, 241, 224)
+  TEXT_CONTRAST_LOW FontDiagSmall              القرآن                         ratio=1.44 < 4.5 bg=(209, 203, 189) ink=(248, 241, 224)
+  TEXT_CONTRAST_LOW FontDiagSmall              القرآن                         ratio=1.44 < 4.5 bg=(209, 203, 189) ink=(248, 241, 224)
+  TEXT_CONTRAST_LOW FontDiag22                 الإعدادات                      ratio=1.48 < 3.0 bg=(206, 200, 186) ink=(248, 241, 224)
+  TEXT_CONTRAST_LOW FontDiagSmall              مسؤول                          ratio=1.49 < 4.5 bg=(205, 200, 185) ink=(248, 241, 224)
+  TEXT_CONTRAST_LOW FontDiagSmall              مسؤول                          ratio=1.51 < 4.5 bg=(204, 198, 184) ink=(248, 241, 224)
+  TEXT_CONTRAST_LOW FontDiagSmall              مسؤول                          ratio=1.51 < 4.5 bg=(204, 198, 184) ink=(248, 241, 224)
+  TEXT_CONTRAST_LOW FontDiag22                 الإعدادات                      ratio=1.56 < 3.0 bg=(201, 195, 181) ink=(248, 241, 224)
+  TEXT_CONTRAST_LOW FontDiag22                 الإعدادات                      ratio=1.56 < 3.0 bg=(201, 195, 181) ink=(248, 241, 224)
+  TEXT_CONTRAST_LOW FontDiag22                 لاتينية                        ratio=1.62 < 4.5 bg=(248, 240, 224) ink=(182, 192, 210)
+  TEXT_CONTRAST_LOW FontDiagSmall              لاتينية                        ratio=1.62 < 4.5 bg=(248, 240, 224) ink=(182, 192, 210)
+  TEXT_CONTRAST_LOW FontDiagSmall              أولئك                          ratio=1.65 < 4.5 bg=(195, 190, 176) ink=(248, 241, 224)
+  TEXT_CONTRAST_LOW FontDiagSmall              أولئك                          ratio=1.66 < 4.5 bg=(195, 189, 176) ink=(248, 241, 224)
+  TEXT_CONTRAST_LOW FontDiagSmall              أولئك                          ratio=1.66 < 4.5 bg=(195, 189, 176) ink=(248, 241, 224)
+  TEXT_CONTRAST_LOW FontDiag22                 زرّان                          ratio=1.75 < 3.0 bg=(190, 184, 171) ink=(248, 241, 224)
+  TEXT_CONTRAST_LOW FontDiag22                 Almarai                        ratio=1.76 < 3.0 bg=(227, 220, 204) ink=(201, 163, 40)
+  TEXT_CONTRAST_LOW FontDiag22                 زرّان                          ratio=1.81 < 3.0 bg=(187, 181, 169) ink=(248, 241, 224)
+  TEXT_CONTRAST_LOW FontDiag22                 زرّان                          ratio=1.81 < 3.0 bg=(187, 181, 169) ink=(248, 241, 224)
+  TEXT_CONTRAST_LOW FontDiagSmall              لإ                             ratio=1.81 < 4.5 bg=(187, 181, 168) ink=(248, 241, 224)
+  TEXT_CONTRAST_LOW FontDiagSmall              لإ                             ratio=1.82 < 4.5 bg=(186, 181, 168) ink=(248, 241, 224)
+  TEXT_CONTRAST_LOW FontDiagSmall              لإ                             ratio=1.82 < 4.5 bg=(186, 181, 168) ink=(248, 241, 224)
+  TEXT_CONTRAST_LOW FontDiagSmall              IBM Plex Sans Arabic           ratio=2.00 < 3.0 bg=(241, 234, 218) ink=(201, 163, 40)
+  TEXT_CONTRAST_LOW FontDiag22                 Noto Sans Arabic               ratio=2.12 < 3.0 bg=(248, 240, 224) ink=(201, 163, 40)
+  TEXT_CONTRAST_LOW FontDiagSmall              Noto Sans Arabic               ratio=2.12 < 3.0 bg=(248, 240, 224) ink=(201, 163, 40)
+  TEXT_CONTRAST_LOW FontDiagSmall              Almarai                        ratio=2.13 < 3.0 bg=(248, 241, 224) ink=(201, 163, 40)
+TEXT_CONTRAST_NOINK_GATE_FAIL count=86 sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiag22 text='الإعدادات' bounds=(38, 333, 1042, 499) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiag22 text='لاتينية' bounds=(708, 650, 1042, 771) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiag22 text='لاتينية' bounds=(373, 649, 708, 772) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiag22 text='لاتينية' bounds=(38, 646, 373, 775) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiag22 text='الإعدادات' bounds=(708, 779, 1042, 900) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiag22 text='الإعدادات' bounds=(373, 778, 708, 901) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiag22 text='الإعدادات' bounds=(38, 775, 373, 904) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiag22 text='زرّان' bounds=(708, 908, 1042, 1029) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiag22 text='زرّان' bounds=(373, 907, 708, 1030) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiag22 text='زرّان' bounds=(38, 904, 373, 1033) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiag22 text='القرآن' bounds=(708, 1037, 1042, 1158) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiag22 text='القرآن' bounds=(373, 1036, 708, 1159) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiag22 text='القرآن' bounds=(38, 1033, 373, 1162) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiag22 text='مسؤول' bounds=(708, 1166, 1042, 1287) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiag22 text='مسؤول' bounds=(373, 1165, 708, 1288) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiag22 text='مسؤول' bounds=(38, 1162, 373, 1291) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiag22 text='أولئك' bounds=(708, 1295, 1042, 1416) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiag22 text='أولئك' bounds=(373, 1294, 708, 1417) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiag22 text='أولئك' bounds=(38, 1291, 373, 1420) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiag22 text='لإ' bounds=(708, 1424, 1042, 1545) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiag22 text='لإ' bounds=(373, 1423, 708, 1546) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiag22 text='لإ' bounds=(38, 1420, 373, 1549) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiag22 text='يُؤْمِنُونَ' bounds=(708, 1553, 1042, 1674) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiag22 text='يُؤْمِنُونَ' bounds=(373, 1552, 708, 1675) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiag22 text='يُؤْمِنُونَ' bounds=(38, 1549, 373, 1678) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiag22 text='ٱلضَّآلِّينَ' bounds=(708, 1682, 1042, 1803) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiag22 text='ٱلضَّآلِّينَ' bounds=(373, 1681, 708, 1804) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiag22 text='ٱلضَّآلِّينَ' bounds=(38, 1678, 373, 1807) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='الإعدادات' bounds=(38, 333, 1042, 499) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='لاتينية' bounds=(708, 647, 1042, 705) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='لاتينية' bounds=(373, 647, 708, 706) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='لاتينية' bounds=(38, 646, 373, 707) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='الإعدادات' bounds=(708, 708, 1042, 766) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='الإعدادات' bounds=(373, 708, 708, 767) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='الإعدادات' bounds=(38, 707, 373, 768) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='زرّان' bounds=(708, 769, 1042, 827) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='زرّان' bounds=(373, 769, 708, 828) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='زرّان' bounds=(38, 768, 373, 829) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='القرآن' bounds=(708, 830, 1042, 888) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='القرآن' bounds=(373, 830, 708, 889) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='القرآن' bounds=(38, 829, 373, 890) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='مسؤول' bounds=(708, 891, 1042, 949) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='مسؤول' bounds=(373, 891, 708, 950) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='مسؤول' bounds=(38, 890, 373, 951) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='أولئك' bounds=(708, 952, 1042, 1010) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='أولئك' bounds=(373, 952, 708, 1011) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='أولئك' bounds=(38, 951, 373, 1012) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='لإ' bounds=(708, 1013, 1042, 1071) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='لإ' bounds=(373, 1013, 708, 1072) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='لإ' bounds=(38, 1012, 373, 1073) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='يُؤْمِنُونَ' bounds=(708, 1074, 1042, 1132) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='يُؤْمِنُونَ' bounds=(373, 1074, 708, 1133) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='يُؤْمِنُونَ' bounds=(38, 1073, 373, 1134) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='ٱلضَّآلِّينَ' bounds=(708, 1135, 1042, 1193) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='ٱلضَّآلِّينَ' bounds=(373, 1135, 708, 1194) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='ٱلضَّآلِّينَ' bounds=(38, 1134, 373, 1195) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='لاتينية' bounds=(708, 1297, 1042, 1341) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='لاتينية' bounds=(373, 1297, 708, 1341) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='لاتينية' bounds=(38, 1297, 373, 1342) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='الإعدادات' bounds=(708, 1342, 1042, 1386) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='الإعدادات' bounds=(373, 1342, 708, 1386) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='الإعدادات' bounds=(38, 1342, 373, 1387) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='زرّان' bounds=(708, 1387, 1042, 1431) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='زرّان' bounds=(373, 1387, 708, 1431) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='زرّان' bounds=(38, 1387, 373, 1432) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='القرآن' bounds=(708, 1432, 1042, 1476) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='القرآن' bounds=(373, 1432, 708, 1476) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='القرآن' bounds=(38, 1432, 373, 1477) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='مسؤول' bounds=(708, 1477, 1042, 1521) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='مسؤول' bounds=(373, 1477, 708, 1521) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='مسؤول' bounds=(38, 1477, 373, 1522) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='أولئك' bounds=(708, 1522, 1042, 1566) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='أولئك' bounds=(373, 1522, 708, 1566) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='أولئك' bounds=(38, 1522, 373, 1567) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='لإ' bounds=(708, 1567, 1042, 1611) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='لإ' bounds=(373, 1567, 708, 1611) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='لإ' bounds=(38, 1567, 373, 1612) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='يُؤْمِنُونَ' bounds=(708, 1612, 1042, 1656) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='يُؤْمِنُونَ' bounds=(373, 1612, 708, 1656) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='يُؤْمِنُونَ' bounds=(38, 1612, 373, 1657) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='ٱلضَّآلِّينَ' bounds=(708, 1657, 1042, 1701) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='ٱلضَّآلِّينَ' bounds=(373, 1657, 708, 1701) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='ٱلضَّآلِّينَ' bounds=(38, 1657, 373, 1702) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='لاتينية' bounds=(708, 1805, 1042, 1854) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='لاتينية' bounds=(373, 1805, 708, 1854) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+  NO_INK screen=FontDiagSmall text='لاتينية' bounds=(38, 1804, 373, 1855) sha=226124c4063905f08fc316643e9aa9bbb85847bc
+TEXT_CONTRAST_NOINK_FAIL: 86 نص في الشجرة ومش مرسوم في لقطته.
