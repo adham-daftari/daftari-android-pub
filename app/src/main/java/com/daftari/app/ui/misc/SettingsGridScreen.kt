@@ -152,6 +152,23 @@ class SettingsGridScreen : ToolScreen() {
         paintDark(view)
     }
 
+    /**
+     * ٣١ ديسمبر ٢٠٢٦ — **استثناء الشاشة من القالب، مش تعديل القالب** (قرار Main).
+     * الموكاب: العنوان كريمي عريض، والسطر التاني **فوق** النجمة. `ToolScreen.draw()` بيرسم
+     * العنوان بلون التمييز وبعده النجمة، فبعد الرسم بنلوّن العنوان كريمي وبنرفع السطر
+     * التاني فوق النجمة.
+     */
+    private fun fixHeader() {
+        try {
+            val c = col
+            (c.getChildAt(0) as? android.widget.TextView)?.setTextColor(0xFFF8F1E0.toInt())
+            val sub = c.getChildAt(c.childCount - 1) as? android.widget.TextView ?: return
+            if (sub.text?.toString()?.startsWith("كل ما يخص") != true) return
+            c.removeView(sub)
+            c.addView(sub, 1)
+        } catch (e: Throwable) { CrashGuard.log(e) }
+    }
+
     override fun render(ctx: Context, col: LinearLayout) {
         val p = Prefs(ctx)
         val st = ThemeStore(ctx)
@@ -163,6 +180,7 @@ class SettingsGridScreen : ToolScreen() {
             gravity = Gravity.CENTER
             setPadding(0, dp(ctx, 1f), 0, dp(ctx, 8f))
         })
+        fixHeader()
 
         // ---- القيم: كل واحدة من مصدرها ----
         val notifOn = p.dhikrOn || p.iqamaOn || p.jumuahOn || p.fastOn
@@ -237,24 +255,7 @@ class SettingsGridScreen : ToolScreen() {
             col.addView(row)
             i += 2
         }
-        // سطر التذييل: مصدر كل رقم — عشان مفيش رقم في الشاشة من غير مصدر
-        col.addView(TextView(ctx).apply {
-            text = "الثيم: " + themeName + " · الأرقام والتواريخ من إعدادات الجهاز"
-            textSize = 10.5f
-            setTextColor(muted)
-            gravity = Gravity.CENTER
-            setPadding(0, dp(ctx, 4f), 0, dp(ctx, 12f))
-        })
     }
-
-    /** ٣١ ديسمبر ٢٠٢٦ — «من الإعدادات» كانت إشارة مش قيمة. القيمة الحقيقية: هل النظام
-     *  سامح بالمنبّهات الدقيقة؟ (نفس الفحص اللي في `SettingsScreen.backgroundStatus`). */
-    private fun exactAlarm(ctx: Context): String = try {
-        if (android.os.Build.VERSION.SDK_INT >= 31) {
-            val am = ctx.getSystemService(android.app.AlarmManager::class.java)
-            if (am?.canScheduleExactAlarms() == true) "مسموحة" else "محتاجة إذن"
-        } else "مسموحة"
-    } catch (e: Throwable) { "لسه" }
 
     private fun lastBackup(ctx: Context): String = try {
         val t = Prefs(ctx).lastBackupAt
