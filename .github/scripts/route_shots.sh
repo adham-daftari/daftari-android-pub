@@ -219,6 +219,13 @@ adb shell wm size 1080x2340 >/dev/null 2>&1
 # فالعيب (خط الإطار قاطع آخر كارت) **مش بيظهر خالص** في أي جولة. على تليفون
 # المستخدم بأزرار بيظهر. عشان الجولة تقيس نفس شرط الجهاز الحقيقي: NAV3=1 بيشغّل
 # شريط الأزرار قبل اللقطات، واللوج بيطبع الارتفاع المقاس.
+# ٣١ ديسمبر ٢٠٢٦ — **الوضع الليلي شرط جهاز المستخدم.** `Prefs.themeMode` افتراضيه ٠ =
+# «حسب النظام»، وجهازه ليلي. فالبوابة البصرية لازم تصوّر الليلي كمان، مش النهاري بس.
+if [ "${NIGHT:-0}" = "1" ]; then
+  adb shell cmd uimode night yes >/dev/null 2>&1
+  echo "NIGHT=1 uimode=$(adb shell cmd uimode night </dev/null 2>/dev/null | tr -d '\r')"
+fi
+
 if [ "${NAV3:-0}" = "1" ]; then
   adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton >/dev/null 2>&1
   sleep 3

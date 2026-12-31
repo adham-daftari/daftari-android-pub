@@ -53,6 +53,14 @@ on:
         description: 'green = استنى Guards + Unit tests · off = جولة تصميم بسرعة'
         required: false
         default: 'green'
+      # ٣١ ديسمبر ٢٠٢٦ — **جولة ليلية.** جهاز صاحب التطبيق على الوضع الليلي و`themeMode`
+      # الافتراضي `0` = يتبع النظام، وعيب «نص كريمي على كارت كريمي» **ما ظهرش في ولا
+      # جولة نهاري**. `night=1` بيحوّل الإيموليتور للوضع الليلي قبل اللقطات، فالبوابة
+      # البصرية تقيس نفس شرط جهاز المستخدم بدل ما تفوّته.
+      night:
+        description: '1 = وضع ليلي على الإيموليتور قبل اللقطات'
+        required: false
+        default: '0'
 
 
 jobs:
@@ -368,6 +376,7 @@ jobs:
           DEVICE: ${{ inputs.device }}
           SHARD: ${{ matrix.shard }}
           SHARDS: ${{ inputs.shards }}
+          NIGHT: ${{ inputs.night }}
           CORPUS_FILE: corpus/keys.txt
           PLACEMENT_FILE: corpus/placement.json
         with:
