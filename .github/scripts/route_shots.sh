@@ -224,11 +224,13 @@ if [ "${SKIP_QPC_FONTS:-0}" != "1" ] && [ -d "$QPC_DIR" ] && [ "$(ls "$QPC_DIR" 
     rm -rf /tmp/qpcf; mkdir -p /tmp/qpcf
     for pg in $PAGES; do cp "$QPC_DIR/p$pg.ttf" /tmp/qpcf/ 2>/dev/null; done
     echo "QPC_FONTS pages=$(echo $PAGES | tr '\n' ' ') local=$(ls /tmp/qpcf | wc -l)"
-    tar czf /tmp/qpcf.tgz -C /tmp/qpcf . 2>&1 | tail -2
+    # ٣١ ديسمبر ٢٠٢٦ — بدون sh -c (علامات التنصيص المتداخلة كانت بتكسر الأمر:
+    # pushed=3 في 52887484529 مع إن الدفع نفسه نجح).
+    ( cd /tmp/qpcf && tar czf /tmp/qpcf.tgz p*.ttf ) 2>&1 | tail -2
     adb push /tmp/qpcf.tgz /data/local/tmp/qpcf.tgz 2>&1 | tail -1
     adb shell run-as com.daftari.app mkdir -p files/qpc-fonts 2>&1 | tail -1
-    adb shell "run-as com.daftari.app sh -c 'cd files/qpc-fonts && tar xzf /data/local/tmp/qpcf.tgz'" 2>&1 | tail -3
-    PUSHED=$(adb shell run-as com.daftari.app sh -c 'ls files/qpc-fonts | wc -l' 2>/dev/null | tr -d '\r')
+    adb shell "run-as com.daftari.app tar xzf /data/local/tmp/qpcf.tgz -C files/qpc-fonts" 2>&1 | tail -3
+    PUSHED=$(adb shell "run-as com.daftari.app ls files/qpc-fonts" 2>/dev/null | grep -c 'p[0-9]*\.ttf')
     echo "QPC_FONTS pushed=$PUSHED"
   fi
 fi
