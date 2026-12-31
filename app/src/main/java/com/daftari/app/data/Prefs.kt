@@ -91,7 +91,7 @@ class Prefs(ctx: Context) {
 
     var hijriOffset: Int
         get() = sp.getInt("hijriOffset", 0).coerceIn(-2, 2)
-
+        set(v) = sp.edit().putInt("hijriOffset", v.coerceIn(-2, 2)).apply()
 
     /**
      * ٣١ ديسمبر ٢٠٢٦ — وقت آخر نسخة احتياطية ناجحة (ملي ثانية)، ٠ = مفيش.
@@ -101,7 +101,6 @@ class Prefs(ctx: Context) {
     var lastBackupAt: Long
         get() = sp.getLong("backup.lastAt", 0L)
         set(v) { sp.edit().putLong("backup.lastAt", v).apply() }
-        set(v) = sp.edit().putInt("hijriOffset", v.coerceIn(-2, 2)).apply()
     /** 0 = حسب النظام، 1 = نهاري، 2 = ليلي */
     var themeMode: Int
         get() = sp.getInt("themeMode", 0)
