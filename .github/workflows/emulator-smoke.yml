@@ -8,10 +8,16 @@ name: Emulator smoke
 # الحقيقة المطلوبة هنا — **التسطيب والفتح** — وده بالظبط اللي فشل أربع مرات قبل كده.
 # مش بديل عن جهاز حقيقي، ومش بنقول إنه بديل.
 #
-# **ليه APK الـx86_64 مش الـarm64:** إيموليتور GitHub بيشتغل على x86_64، وAPK
-# الـarm64 مش بيتسطب عليه (`INSTALL_FAILED_NO_MATCHING_ABIS`). الاتنين من **نفس بناء
-# الـrelease** (نفس الكود ونفس الأصول، بس مكتبات أصلية لمعمارية تانية)، فالتسطيب والفتح
-# بيتقاسوا على الملف اللي الإيموليتور يقدر يشيله فعلًا.
+# **jobين:**
+#  - `smoke` على ubuntu/x86_64 — فحص سريع، بيسطّب `app-x86_64-release.apk`.
+#  - `smoke-arm64` على `macos-14` (ARM64) — بيسطّب **`app-arm64-v8a-release.apk` نفسه**
+#    اللي المستخدم بياخده بالحرف. دقايق macOS بتتحسب ×١٠، فالمسار ده **يدوي** —
+#    مش على كل push (قرار Main).
+#
+# ٣١ ديسمبر ٢٠٢٦ — **اسم الباكيدج بيتقرا من الجهاز مش مكتوب بالإيد:** بناء الـrelease
+# بيمرّر `DAFTARI_APP_ID=com.daftari.app27`، فـ`am start -n com.daftari.app/.MainActivity`
+# طلع `Error type 3` («Activity class does not exist») والـmonkey قال
+# «No activities found» — والـAPK كان **متسطّب بنجاح**. العيب كان في السكربت.
 
 on:
   workflow_dispatch:
@@ -28,13 +34,8 @@ permissions:
   contents: read
   actions: read
 
-# ٣١ ديسمبر ٢٠٢٦ (قرار Main) — **مسار arm64 على macos-14.** الـx86_64 على ubuntu
-# فحص سريع بس، والملف اللي المستخدم بياخده هو `app-arm64-v8a-release.apk`. رَنة
-# macOS بتتحسب ×١٠ من الدقايق، فالمسار ده **يدوي** — مش على كل رن.
-
 jobs:
   smoke-arm64:
-    # بيشتغل يدوي بس (أو قبل أي نسخة تتبعت) — مش على كل push.
     runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
@@ -69,17 +70,20 @@ jobs:
             adb install -r "$APK"
             echo "INSTALL_OK"
             adb logcat -c || true
-            adb shell am start -W -n com.daftari.app/.MainActivity ||               adb shell monkey -p com.daftari.app -c android.intent.category.LAUNCHER 1
+            PKG=$(adb shell pm list packages | tr -d '\r' | sed 's/^package://' | grep -i daftari | head -1)
+            echo "PKG=$PKG"
+            [ -n "$PKG" ] || { echo "NO_PACKAGE_INSTALLED"; exit 1; }
+            adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
             sleep 15
             adb exec-out screencap -p > emulator-shot-arm64.png || true
             adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" || true
             adb logcat -d > emulator-logcat-arm64.txt || true
             echo "--- FATAL/AndroidRuntime ---"
-            if grep -nE "FATAL EXCEPTION|AndroidRuntime|ANR in com\.daftari" emulator-logcat-arm64.txt; then
+            if grep -nE "FATAL EXCEPTION|AndroidRuntime|ANR in " emulator-logcat-arm64.txt; then
               echo "SMOKE=CRASH"
               exit 1
             fi
-            echo "SMOKE=OK arm64 api=${{ inputs.api }}"
+            echo "SMOKE=OK arm64 api=${{ inputs.api }} pkg=$PKG"
 
       - name: Upload evidence
         if: always()
@@ -135,18 +139,20 @@ jobs:
             adb install -r "$APK"
             echo "INSTALL_OK"
             adb logcat -c || true
-            adb shell am start -W -n com.daftari.app/.MainActivity || \
-              adb shell monkey -p com.daftari.app -c android.intent.category.LAUNCHER 1
+            PKG=$(adb shell pm list packages | tr -d '\r' | sed 's/^package://' | grep -i daftari | head -1)
+            echo "PKG=$PKG"
+            [ -n "$PKG" ] || { echo "NO_PACKAGE_INSTALLED"; exit 1; }
+            adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
             sleep 15
             adb exec-out screencap -p > emulator-shot.png || true
             adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" || true
             adb logcat -d > emulator-logcat.txt || true
             echo "--- FATAL/AndroidRuntime ---"
-            if grep -nE "FATAL EXCEPTION|AndroidRuntime|ANR in com\.daftari" emulator-logcat.txt; then
+            if grep -nE "FATAL EXCEPTION|AndroidRuntime|ANR in " emulator-logcat.txt; then
               echo "SMOKE=CRASH"
               exit 1
             fi
-            echo "SMOKE=OK api=${{ inputs.api }}"
+            echo "SMOKE=OK api=${{ inputs.api }} pkg=$PKG"
 
       - name: Upload evidence
         if: always()
