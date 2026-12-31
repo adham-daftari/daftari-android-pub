@@ -1,0 +1,97 @@
+name: Emulator smoke
+
+# ٣١ ديسمبر ٢٠٢٦ (قرار Main) — **أقل حد قبل أي نسخة تتبعت:** النسخة الحقيقية
+# (release) لازم **تتسطب وتفتح** على طرفي المدى اللي المستخدم طلبه — أندرويد ٨ (API 26)
+# وأندرويد ١٤ (API 34) — من غير أي حساب سحابي ولا تسجيل.
+#
+# ليه الإيموليتور مش جهاز فيزيقي: مفيش عندنا جهاز ولا خدمة أجهزة. الإيموليتور بيثبت
+# الحقيقة المطلوبة هنا — **التسطيب والفتح** — وده بالظبط اللي فشل أربع مرات قبل كده.
+# مش بديل عن جهاز حقيقي، ومش بنقول إنه بديل.
+#
+# **ليه APK الـx86_64 مش الـarm64:** إيموليتور GitHub بيشتغل على x86_64، وAPK
+# الـarm64 مش بيتسطب عليه (`INSTALL_FAILED_NO_MATCHING_ABIS`). الاتنين من **نفس بناء
+# الـrelease** (نفس الكود ونفس الأصول، بس مكتبات أصلية لمعمارية تانية)، فالتسطيب والفتح
+# بيتقاسوا على الملف اللي الإيموليتور يقدر يشيله فعلًا.
+
+on:
+  workflow_dispatch:
+    inputs:
+      api:
+        description: 'مستوى API للإيموليتور (٢٦ = أندرويد ٨ · ٣٤ = أندرويد ١٤)'
+        required: false
+        default: '26'
+      apk_run:
+        description: 'رقم رن "Build release APK" اللي فيه الأرتيفاكت daftari-release-apk'
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download release APK
+        uses: actions/download-artifact@v4
+        with:
+          name: daftari-release-apk
+          run-id: ${{ inputs.apk_run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: /tmp/apk
+
+      - name: Pick the APK the emulator can actually install
+        run: |
+          set -euo pipefail
+          ls -la /tmp/apk
+          APK=$(ls /tmp/apk/*x86_64*.apk 2>/dev/null | head -1)
+          [ -n "$APK" ] || { echo "NO_X86_64_APK — مفيش ملف x86_64 في الأرتيفاكت"; exit 1; }
+          echo "APK=$APK" >> "$GITHUB_ENV"
+          ls -la "$APK"
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Install, open, and prove it did not crash
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ inputs.api }}
+          target: default
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: |
+            set -euo pipefail
+            echo "INSTALL_BEGIN"
+            adb install -r "$APK"
+            echo "INSTALL_OK"
+            adb logcat -c || true
+            adb shell am start -W -n com.daftari.app/.MainActivity || \
+              adb shell monkey -p com.daftari.app -c android.intent.category.LAUNCHER 1
+            sleep 15
+            adb exec-out screencap -p > emulator-shot.png || true
+            adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" || true
+            adb logcat -d > emulator-logcat.txt || true
+            echo "--- FATAL/AndroidRuntime ---"
+            if grep -nE "FATAL EXCEPTION|AndroidRuntime|ANR in com\.daftari" emulator-logcat.txt; then
+              echo "SMOKE=CRASH"
+              exit 1
+            fi
+            echo "SMOKE=OK api=${{ inputs.api }}"
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-smoke-api${{ inputs.api }}
+          path: |
+            emulator-shot.png
+            emulator-logcat.txt
+          if-no-files-found: warn
