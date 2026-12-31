@@ -1,0 +1,5 @@
+route,file,status,shot,note,built_on_red_guard
+SettingsGridScreen,app/src/main/java/com/daftari/app/ui/misc/SettingsGridScreen.kt,ok,ok,TEXTS=[الإعدادات | كل ما يخص التطبيق في مكان واحد | الحساب والمزامنة | بياناتك محفوظة ومتزامنة | المزامنة التلقائية | لسه | آخر مزامنة | لسه | السحابة | لسه],
+HadithIndexScreen,app/src/main/java/com/daftari/app/library/HadithIndexScreen.kt,ok,ok,TEXTS=[فهرس الأبواب والموضوعات | الفهرس مبني على بيانات الأحاديث المعروضة نفسها: الكتاب ثم الكتاب البابي ثم الباب. | صحيح البخاري  (7580 · ناقص) | صحيح مسلم  (7507) | سنن أبي داود  (5272) | جامع الترم,
+AdhkarFragment,app/src/main/java/com/daftari/app/library/Adhkar2Screen.kt,ok,ok,TEXTS=[الأذكار | أذكار اليوم والليلة | الخميس 22 رجب 1448 هـ · القاهرة | ورد اليوم | 0 من 8 | أذكار الصباح والمساء | ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ ۚ لَا تَأْخُذُهُۥ سِنَةٌ وَلَ,
+JournalScreen,,ok,ok,TEXTS=[مفكرة الدعاء | جهازك بلا قفل شاشة، فخصوصية هذه الشاشة تعتمد على أن جهازك بيدك. فعّل قفلًا من إعدادات الهاتف لحمايتها. | اكتب دعواتك وتاريخها، وعلّم ما تحقق منها لتحمد الله عليه. تبقى على جهازك ,
