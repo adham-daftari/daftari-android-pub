@@ -391,6 +391,8 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
 
     private val pad = (resources.displayMetrics.widthPixels * 0.0873f).toInt()
     private var logged = false
+    /** صفحة اتخد لها خط بديل (خطها المدمج مش صالح). */
+    private var pageFontFallback = false
     private var lastFrameH = -1
     private var draws = 0
 
@@ -414,16 +416,17 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
                 // الحل: الخط المدمج يتستخدم بس لو حجمه يدل إنه خط كامل، وإلا نرجع
                 // لخط عثماني حفص المشترك اللي بيشكّل العربي صح — بدل الخط الافتراضي
                 // اللي بيدّي حروف منفصلة (لقطة ٦٠٢ «عادي»).
+                // ٣١ ديسمبر ٢٠٢٦ (قرار Main) — **فحص الجليفات مش حجم البايت**:
+                // نختار خط الصفحة المدمج لو موجود، وبعد ما نص الصفحة يتحمّل بنفحصه
+                // بـ`hasGlyph` على حروفها (verifyFont) — أي حرف ناقص ⇒ عثماني حفص.
                 var tf: Typeface? = null
-                try {
-                    val af = ctx.assets.openFd("qpc/p" + page + ".ttf")
-                    val len = af.length
-                    af.close()
-                    if (len > 250_000L) tf = Typeface.createFromAsset(ctx.assets, "qpc/p" + page + ".ttf")
-                } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+                try { tf = Typeface.createFromAsset(ctx.assets, "qpc/p" + page + ".ttf") }
+                catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
                 if (tf == null) {
                     tf = try { Typeface.createFromAsset(ctx.assets, "riwayat/fonts/UthmanicHafs-v-3.0.ttf") }
                          catch (e: Throwable) { null }
+                    pageFontFallback = true
+                    android.util.Log.e("QPC_PAGE", "font_fallback page=" + page + " (no page font)")
                 }
                 if (tf != null) paint.typeface = tf
             }
@@ -503,10 +506,41 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
                 arr.optJSONObject(k)?.optInt("surah", 0)?.let { sid -> if (sid > 0) lineSurah[k] = sid }
             }
             lines = out
+            verifyFont()
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
     }
 
-    /** ارتفاع السطر من مقاييس الخط نفسه — مفيش رقم مكتوب بالإيد. */    private fun lineHeight(): Float {
+    /** ارتفاع السطر من مقاييس الخط نفسه — مفيش رقم مكتوب بالإيد. */    /**
+     * ٣١ ديسمبر ٢٠٢٦ — **الفحص بعد تحميل نص الصفحة**: لو خط الصفحة المدمج ناقص
+     * جليفات أي حرف من حروفها ⇒ نرجع لعثماني حفص المشترك ونسجّل الصفحة.
+     * (خط p604 المدمج ١٦٣KB وبينتج حروف منفصلة — لقطة ٦٠٤ «عادي».)
+     */
+    private fun verifyFont() {
+        val tf = paint.typeface ?: return
+        if (hasAllGlyphs(tf)) return
+        try {
+            paint.typeface = Typeface.createFromAsset(ctx.assets, "riwayat/fonts/UthmanicHafs-v-3.0.ttf")
+            pageFontFallback = true
+            android.util.Log.e("QPC_PAGE", "font_fallback page=" + page + " (missing glyphs)")
+        } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+    }
+
+    /** هل الخط فيه جليفات كل حروف الصفحة؟ (فحص مباشر بدل تخمين حجم الملف). */
+    private fun hasAllGlyphs(tf: Typeface): Boolean = try {
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        p.typeface = tf
+        val probe = StringBuilder()
+        for (ws in lines) for (w in ws) probe.append(w.c)
+        if (probe.isEmpty()) return true
+        for (i in 0 until probe.length) {
+            val ch = probe[i]
+            if (ch == ' ' || ch == '\n') continue
+            if (!p.hasGlyph(ch.toString())) return false
+        }
+        true
+    } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); true }
+
+    private fun lineHeight(): Float {
         val fm = paint.fontMetrics
         return fm.descent - fm.ascent
     }
