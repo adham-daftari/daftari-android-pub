@@ -664,7 +664,7 @@ for pr in $LIST; do
   # `DhikrNightMushaf`، فالصفحة اللي الشاشة فتحتها ماكانتش بتتسجّل أصلًا.
   # ٢٣ ديسمبر ٢٠٢٦ — **`TasmeeVoiceScreen-log.txt` طلع صفر بايت** لأن فلتر اللوج ما كانش
   # فيه `DAFTARI_TASMEE` ولا `POSITION`. ملف فاضي مش «مفيش مشاكل» — دي أداة مش بتسمع.
-  adb logcat -d 2>/dev/null | grep -E 'READER_STATE|READER_ID|READER_TITLE|READER_FIRST|READER_WINDOW|READER_EMPTY_WINDOW|READER_DIRECT|BODY_NAMES|LIBRARY_BOOT|DAFTARI_SOUND|DAFTARI_MUSHAF|DAFTARI_MUSHAF_TAJWEED|DAFTARI_TASMEE|TASMEE_|POSITION|MH_ADHKAR|PRAYER_LOG' | tail -20 > "$OUT/$NAME-log.txt"
+  adb logcat -d 2>/dev/null | grep -E 'READER_STATE|READER_ID|READER_TITLE|READER_FIRST|READER_WINDOW|READER_EMPTY_WINDOW|READER_DIRECT|BODY_NAMES|LIBRARY_BOOT|DAFTARI_SOUND|DAFTARI_MUSHAF|DAFTARI_MUSHAF_TAJWEED|DAFTARI_TASMEE|TASMEE_|POSITION|MH_ADHKAR|PRAYER_LOG|QPC_INK|QPC_PAGE|QPC_FRAME' | tail -20 > "$OUT/$NAME-log.txt"
   # ٢٣ ديسمبر ٢٠٢٦ — **الحكم من دليلين، مش من غياب ملف.** غياب الـxml أو لوج ٠ سطر
   # = `error` مش `empty` (`tools/verify/route_verdict.py`). اللقطة بتفضل في المخرجات
   # عشان «مفيش صورة من غير سطر»، والـCSV هو اللي بيقول الحالة الحقيقية.

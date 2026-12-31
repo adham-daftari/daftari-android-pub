@@ -840,6 +840,19 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
         // تحت، مش متوسّطة. فلو صفوف الصفحة أقل من ١٥ نبدأ من `textTop` بدل التوسيط.
         // صفحة ١ (الفاتحة) مستثناة — صفحة مزخرفة ليها معالجتها.
         if (n < 15 && page != 1) topPad = textTop
+        // ٣١ ديسمبر ٢٠٢٦ — **أرقام التوسيط الداخلية في اللوج** عشان تتقارن بالبكسل
+        // في نفس اللقطة: مسافة أول حبر من حد الإطار = (topPad + inkA) - textTop،
+        // ومسافة آخر حبر من الحد التاني = textBottom - (topPad + inkB). الهدف متساويين.
+        android.util.Log.e("QPC_INK", "page=" + page + " mode=" + (if (colored) "c" else "p") +
+            " text_top=" + Math.round(textTop) + " text_bottom=" + Math.round(textBottom) +
+            " ink_a=" + String.format("%.1f", inkA) + " ink_b=" + String.format("%.1f", inkB) +
+            " top_pad=" + String.format("%.1f", topPad) +
+            " top_gap=" + String.format("%.1f", (topPad + inkA) - textTop) +
+            " bot_gap=" + String.format("%.1f", textBottom - (topPad + inkB)) +
+            " box_a=" + r1.top + " box_b=" + rn.bottom +
+            " off_a=" + (offA?.let { String.format("%.1f", it[0]) } ?: "none") +
+            " off_b=" + (offB?.let { String.format("%.1f", it[1]) } ?: "none") +
+            " n=" + n + " step=" + String.format("%.2f", stepY))
         words.clear()
         // ٢٩ ديسمبر ٢٠٢٦ — **الرسم بالنوع**: `surah_name` ⇒ اسم السورة بخط أسماء السور،
         // `basmallah` ⇒ نص البسملة بالتشكيل، `ayah` ⇒ كلماتها. مفيش ربط بالترتيب.
