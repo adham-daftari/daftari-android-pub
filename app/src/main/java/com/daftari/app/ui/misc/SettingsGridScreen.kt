@@ -243,7 +243,7 @@ class SettingsGridScreen : ToolScreen() {
                 Item("المصادر", "موثّقة"),
                 Item("الحقوق", "محفوظة")
             ), { it.openT(com.daftari.app.blk2.S54About()) }),
-            Card("النسخ الاحتياطي", "الحفظ والاستعادة", com.daftari.app.R.drawable.onboarding_animated_cloud, listOf(
+            Card("النسخ الاحتياطي", "الحفظ والاستعادة", com.daftari.app.R.drawable.ic_cloud_line, listOf(
                 Item("آخر نسخة", lastBackup(ctx)),
                 Item("التكرار", "يدوي"),
                 Item("مكان الحفظ", "الجهاز")
