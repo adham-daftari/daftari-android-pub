@@ -25,14 +25,8 @@ if [ "${SKIP_QPC_FONTS:-0}" != "1" ]; then
   fi
   N=$(ls "$QPC_DIR" 2>/dev/null | wc -l)
   echo "QPC_FONTS files=$N"
-  if [ "$N" -ge 600 ]; then
-    tar czf /tmp/qpcfonts.tgz -C "$QPC_DIR" .
-    adb push /tmp/qpcfonts.tgz /data/local/tmp/qpcfonts.tgz >/dev/null 2>&1
-    adb shell run-as com.daftari.app mkdir -p files/qpc-fonts >/dev/null 2>&1
-    adb shell run-as com.daftari.app tar xzf /data/local/tmp/qpcfonts.tgz -C files/qpc-fonts >/dev/null 2>&1
-    PUSHED=$(adb shell run-as com.daftari.app sh -c 'ls files/qpc-fonts | wc -l' 2>/dev/null | tr -d '\r')
-    echo "QPC_FONTS pushed=$PUSHED"
-  fi
+  # ٣١ ديسمبر ٢٠٢٦ — **الدفع بعد تثبيت الـAPK**: `run-as` بيفشل قبل التثبيت
+  # (رن 52874126342: files=604 وpushed=0 عشان البلوك كان قبل `adb install`).
 fi
 
 # ٢٣ ديسمبر ٢٠٢٦ — **كل الشاشات بالطلب.** `ROUTES=ALL` بيقرا كل معرّف في `Routes.open`
@@ -220,6 +214,16 @@ adb shell settings put global animator_duration_scale 0 >/dev/null 2>&1
 # اللي كانت بتتحسب «برّه اللوحة» كانت الديالوج نفسه. الإذن بيتوهب قبل أول تشغيل،
 # والـ`-g` بيدي كل الأذونات وقت التثبيت (موقع · إشعارات · تخزين).
 adb install -r -g apk/app-debug.apk 2>&1 | tail -2
+
+# ٣١ ديسمبر ٢٠٢٦ — دفع حزمة خطوط المصحف **بعد** التثبيت (run-as محتاج الباكدج متسطّب).
+if [ "${SKIP_QPC_FONTS:-0}" != "1" ] && [ -d "$QPC_DIR" ] && [ "$(ls "$QPC_DIR" 2>/dev/null | wc -l)" -ge 600 ]; then
+  tar czf /tmp/qpcfonts.tgz -C "$QPC_DIR" . 2>&1 | tail -2
+  adb push /tmp/qpcfonts.tgz /data/local/tmp/qpcfonts.tgz 2>&1 | tail -2
+  adb shell run-as com.daftari.app mkdir -p files/qpc-fonts 2>&1 | tail -2
+  adb shell run-as com.daftari.app tar xzf /data/local/tmp/qpcfonts.tgz -C files/qpc-fonts 2>&1 | tail -3
+  PUSHED=$(adb shell run-as com.daftari.app sh -c 'ls files/qpc-fonts | wc -l' 2>/dev/null | tr -d '\r')
+  echo "QPC_FONTS pushed=$PUSHED"
+fi
 for perm in android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARSE_LOCATION \
             android.permission.POST_NOTIFICATIONS android.permission.READ_EXTERNAL_STORAGE \
             android.permission.READ_MEDIA_AUDIO android.permission.RECORD_AUDIO; do
