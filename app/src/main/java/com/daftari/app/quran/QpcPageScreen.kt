@@ -536,21 +536,6 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
      * النتيجة متخزّنة لكل (صفحة، وضع، مقاس خط) — مش كل رسمة.
      */
     private val inkCache = HashMap<String, FloatArray>()
-    private val baselineFixCache = HashMap<String, Float>()
-
-    /**
-     * ٣١ ديسمبر ٢٠٢٦ — **تصحيح خط الأساس من الخط نفسه**: بنقيس أعلى حبر السطر
-     * المرجعي على bitmap مرة واحدة لكل (خط · مقاس)، ونقارنه باللي `getTextBounds`
-     * بيقوله؛ الفرق هو التصحيح. متخزّن، فمفيش رسم متكرر.
-     */
-    private fun fontBaselineFix(p: Paint, ref: String, key: String, boxTop: Float): Float {
-        baselineFixCache[key]?.let { return it }
-        if (ref.isEmpty()) return 0f
-        val off = inkOffsets(ref, p, key)
-        val fix = if (off != null) (boxTop - (-p.fontMetrics.ascent - off[0])) * 0.5f else 0f
-        baselineFixCache[key] = fix
-        return fix
-    }
 
     private fun inkOffsets(text: String, p: Paint, key: String): FloatArray? {
         inkCache[key]?.let { return it }
@@ -812,9 +797,16 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
         }
         val firstIsBar = firstIdx >= 0 && lineType.getOrNull(firstIdx) == "surah_name"
         val lastIsBar = lastIdx >= 0 && lineType.getOrNull(lastIdx) == "surah_name"
-        val inkA = if (firstIsBar) barOff else -fmP.ascent + r1.top
+        // قياس الحبر الفعلي (مع الكاش) بدل صندوق النص.
+        val inkKey = page.toString() + (if (colored) "c" else "p") + Math.round(inkPaint.textSize)
+        val offA = if (firstIsBar) null else inkOffsets(drawnLineText(firstIdx), inkPaint, inkKey + "-f")
+        val offB = if (lastIsBar) null else inkOffsets(drawnLineText(lastIdx), inkPaint, inkKey + "-l")
+        val inkA = if (firstIsBar) barOff
+                   else if (offA != null) -fmP.ascent - offA[0]
+                   else -fmP.ascent + r1.top
         val inkB = if (lastIsBar) (lastIdx - firstIdx) * stepY + barInkBot
-                   else (lastIdx - firstIdx) * stepY - fmP.ascent + rn.bottom
+                   else (lastIdx - firstIdx) * stepY +
+                        (if (offB != null) -fmP.ascent + offB[1] else -fmP.ascent + rn.bottom)
         var topPad = (textTop + textBottom - inkA - inkB) / 2f
         if (topPad < textTop) topPad = textTop
         // ٣٠ ديسمبر ٢٠٢٦ — **ثابت مقيس لكل وضع، مش تخمين.** المعادلة فوق بتوسّط على
@@ -831,14 +823,7 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
         // **لفوق** في كل الصفحات: المطلوب إزاحة (تحت-فوق)/٢ = ‎-٣٫٥ · -٣ · -٢٫٥ · -٢
         // · -١ · -٠٫٥px. المتوسط ≈ ٢px لفوق ⇒ الثابت ٨٫٤٣dp ناقص ٠٫٧٣dp = ٧٫٧dp.
         // مقاس: ١ ملوّن ٤٢١/٤١٤ · ٦٠٢ ملوّن ٧٠/٦٤ · ٦٠٤ ملوّن ٦٨/٦٣ · ٦٠٤ عادي ٧٥/٧١.
-        // ٣١ ديسمبر ٢٠٢٦ (قرار Main) — **تصحيح خط الأساس لكل خط صفحة على حدة**:
-        // نقيس صندوق حبر سطر مرجعي من نفس الخط (bitmap مرة واحدة، متخزّنة بمفتاح
-        // الخط+المقاس) ونشتق منه الفرق بين صندوق `getTextBounds` والحبر الحقيقي.
-        // كل صفحة ليها خطها فكل صفحة ليها تصحيحها — مش متوسط عام.
-        val fixKey = (if (colored) "c" else "p") + "_" + page + "_" + Math.round(inkPaint.textSize)
-        val refText = if (firstIdx >= 0) drawnLineText(firstIdx) else ""
-        val bfix = fontBaselineFix(inkPaint, refText, fixKey, -fmP.ascent + r1.top)
-        topPad += bfix
+        topPad += 7.7f * resources.displayMetrics.density
         // ٣١ ديسمبر ٢٠٢٦ (قرار Main من صورة الطبعة) — **الصفحات القصيرة تبدأ من فوق**:
         // في طبعة المدينة صفحة ٢ (البقرة) شريط السورة عند حدّ الإطار العلوي والفراغ
         // تحت، مش متوسّطة. فلو صفوف الصفحة أقل من ١٥ نبدأ من `textTop` بدل التوسيط.
