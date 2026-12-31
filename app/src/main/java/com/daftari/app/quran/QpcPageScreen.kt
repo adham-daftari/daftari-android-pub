@@ -519,7 +519,7 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
         val tf = paint.typeface ?: return
         if (hasAllGlyphs(tf) && shapesArabic(tf)) return
         try {
-            paint.typeface = Typeface.createFromAsset(ctx.assets, "riwayat/fonts/UthmanicHafs-v-3.0.ttf")
+            paint.typeface = Typeface.createFromAsset(context.assets, "riwayat/fonts/UthmanicHafs-v-3.0.ttf")
             pageFontFallback = true
             android.util.Log.e("QPC_PAGE", "font_fallback page=" + page + " (missing glyphs)")
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
@@ -531,30 +531,38 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
      * حروف منفصلة. فحص عملي: عرض «لا» (لام-ألف موصولة) لازم يكون **أقل** من
      * مجموع عرض «ل» + «ا» — لو الاتنين متساويين يبقى مفيش تشكيل.
      */
-    private fun shapesArabic(tf: Typeface): Boolean = try {
-        val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        p.typeface = tf
-        p.textSize = 100f
-        val lam = p.measureText("\u0644")
-        val alef = p.measureText("\u0627")
-        val lig = p.measureText("\u0644\u0627")
-        lam > 0f && alef > 0f && lig > 0f && lig < (lam + alef) * 0.92f
-    } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); true }
+    private fun shapesArabic(tf: Typeface): Boolean {
+        return try {
+            val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            p.typeface = tf
+            p.textSize = 100f
+            val lam = p.measureText("\u0644")
+            val alef = p.measureText("\u0627")
+            val lig = p.measureText("\u0644\u0627")
+            lam > 0f && alef > 0f && lig > 0f && lig < (lam + alef) * 0.92f
+        } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); true }
+    }
 
     /** هل الخط فيه جليفات كل حروف الصفحة؟ (فحص مباشر بدل تخمين حجم الملف). */
-    private fun hasAllGlyphs(tf: Typeface): Boolean = try {
-        val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        p.typeface = tf
-        val probe = StringBuilder()
-        for (ws in lines) for (w in ws) probe.append(w.c)
-        if (probe.isEmpty()) return true
-        for (i in 0 until probe.length) {
-            val ch = probe[i]
-            if (ch == ' ' || ch == '\n') continue
-            if (!p.hasGlyph(ch.toString())) return false
-        }
-        true
-    } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); true }
+    private fun hasAllGlyphs(tf: Typeface): Boolean {
+        return try {
+            val p = Paint(Paint.ANTI_ALIAS_FLAG)
+            p.typeface = tf
+            val probe = StringBuilder()
+            for (ws in lines) for (w in ws) probe.append(w.c)
+            if (probe.isEmpty()) true
+            else {
+                var ok = true
+                var i = 0
+                while (i < probe.length && ok) {
+                    val ch = probe[i]
+                    if (ch != ' ' && ch != '\n' && !p.hasGlyph(ch.toString())) ok = false
+                    i++
+                }
+                ok
+            }
+        } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); true }
+    }
 
     private fun lineHeight(): Float {
         val fm = paint.fontMetrics
