@@ -18,6 +18,10 @@ name: Emulator smoke
 # بيمرّر `DAFTARI_APP_ID=com.daftari.app27`، فـ`am start -n com.daftari.app/.MainActivity`
 # طلع `Error type 3` («Activity class does not exist») والـmonkey قال
 # «No activities found» — والـAPK كان **متسطّب بنجاح**. العيب كان في السكربت.
+#
+# ٣١ ديسمبر ٢٠٢٦ (تاني) — **الرنر بينفّذ كل سطر سكربت في shell لوحده**، فمتغيّر
+# `PKG=$(...)` مش بيعيش للسطر اللي بعده (`PKG=` طلع فاضي). كل منطق الباكيدج واللانش
+# والفحص بقى في **سطر واحد**.
 
 on:
   workflow_dispatch:
@@ -70,19 +74,13 @@ jobs:
             adb install -r "$APK"
             echo "INSTALL_OK"
             adb logcat -c || true
-            PKG=$(adb shell pm list packages | tr -d '\r' | sed 's/^package://' | grep -i daftari | head -1)
-            echo "PKG=$PKG"
-            [ -n "$PKG" ] || { echo "NO_PACKAGE_INSTALLED"; exit 1; }
-            adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
+            PKG=$(adb shell pm list packages | tr -d '\r' | sed 's/^package://' | grep -i daftari | head -1); echo "PKG=$PKG"; test -n "$PKG" || { echo NO_PACKAGE_INSTALLED; exit 1; }; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
             sleep 15
             adb exec-out screencap -p > emulator-shot-arm64.png || true
             adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" || true
             adb logcat -d > emulator-logcat-arm64.txt || true
             echo "--- FATAL/AndroidRuntime ---"
-            if grep -nE "FATAL EXCEPTION|AndroidRuntime|ANR in " emulator-logcat-arm64.txt; then
-              echo "SMOKE=CRASH"
-              exit 1
-            fi
+            if grep -nE "FATAL EXCEPTION|AndroidRuntime|ANR in " emulator-logcat-arm64.txt; then echo SMOKE=CRASH; exit 1; fi
             echo "SMOKE=OK arm64 api=${{ inputs.api }} pkg=$PKG"
 
       - name: Upload evidence
@@ -139,19 +137,13 @@ jobs:
             adb install -r "$APK"
             echo "INSTALL_OK"
             adb logcat -c || true
-            PKG=$(adb shell pm list packages | tr -d '\r' | sed 's/^package://' | grep -i daftari | head -1)
-            echo "PKG=$PKG"
-            [ -n "$PKG" ] || { echo "NO_PACKAGE_INSTALLED"; exit 1; }
-            adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
+            PKG=$(adb shell pm list packages | tr -d '\r' | sed 's/^package://' | grep -i daftari | head -1); echo "PKG=$PKG"; test -n "$PKG" || { echo NO_PACKAGE_INSTALLED; exit 1; }; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
             sleep 15
             adb exec-out screencap -p > emulator-shot.png || true
             adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" || true
             adb logcat -d > emulator-logcat.txt || true
             echo "--- FATAL/AndroidRuntime ---"
-            if grep -nE "FATAL EXCEPTION|AndroidRuntime|ANR in " emulator-logcat.txt; then
-              echo "SMOKE=CRASH"
-              exit 1
-            fi
+            if grep -nE "FATAL EXCEPTION|AndroidRuntime|ANR in " emulator-logcat.txt; then echo SMOKE=CRASH; exit 1; fi
             echo "SMOKE=OK api=${{ inputs.api }} pkg=$PKG"
 
       - name: Upload evidence
