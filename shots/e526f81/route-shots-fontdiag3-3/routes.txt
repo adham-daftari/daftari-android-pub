@@ -1,0 +1,2 @@
+FontDiag22
+FontDiagSmall
