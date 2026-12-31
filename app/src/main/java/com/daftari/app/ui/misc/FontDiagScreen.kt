@@ -85,7 +85,7 @@ class FontDiagScreen(private val sizeSp: Float) : ToolScreen() {
             col.addView(TextView(ctx).apply {
                 text = fam.name
                 textSize = 12f
-                setPadding(0, dp(ctx, 14), 0, dp(ctx, 4))
+                setPadding(0, dp(ctx, 14f), 0, dp(ctx, 4f))
                 setTextColor(0xFFC9A328.toInt())
                 typeface = face(ctx, com.daftari.app.R.font.cairo_bold)
             })

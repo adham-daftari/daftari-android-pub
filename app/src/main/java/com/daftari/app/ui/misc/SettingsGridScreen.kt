@@ -266,7 +266,7 @@ class SettingsGridScreen : ToolScreen() {
                 text = "تشخيص الخطوط ← 22sp"
                 textSize = 11f
                 gravity = Gravity.CENTER
-                setPadding(0, dp(ctx, 6), 0, dp(ctx, 2))
+                setPadding(0, dp(ctx, 6f), 0, dp(ctx, 2f))
                 setTextColor(0xFFB6C0D2.toInt())
                 setOnClickListener { openT(FontDiagScreen(22f)) }
             })
@@ -274,7 +274,7 @@ class SettingsGridScreen : ToolScreen() {
                 text = "تشخيص الخطوط ← 10.5sp"
                 textSize = 11f
                 gravity = Gravity.CENTER
-                setPadding(0, dp(ctx, 2), 0, dp(ctx, 6))
+                setPadding(0, dp(ctx, 2f), 0, dp(ctx, 6f))
                 setTextColor(0xFFB6C0D2.toInt())
                 setOnClickListener { openT(FontDiagScreen(10.5f)) }
             })
