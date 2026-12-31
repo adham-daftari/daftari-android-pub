@@ -212,6 +212,19 @@ class QpcPageScreen : Fragment() {
         root.addView(pageBox, android.widget.LinearLayout.LayoutParams(-1, 0, 1f))
         root.addView(modeNote, android.widget.LinearLayout.LayoutParams(-1, -2))
         // ── الشريط السفلي ──
+        // ٣١ ديسمبر ٢٠٢٦ — **سطر الحقوق كان غايب، وده التزام ترخيص مش تنسيق** (مراجعة
+        // الوالد): نص المصحف من تنزيل (CC BY 3.0) · خط أميري (SIL OFL) · التجويد من
+        // GlobalQuran (Apache 2.0). الترخيص بيلزمنا نذكرهم في الشاشة نفسها.
+        val rights = android.widget.TextView(ctx).apply {
+            text = "النص: تنزيل CC BY 3.0 · الخط: أميري OFL · التجويد: GlobalQuran Apache 2.0"
+            textSize = 8.5f
+            setTextColor(cream)
+            alpha = 0.55f
+            gravity = android.view.Gravity.CENTER
+            setPadding(0, (4 * d).toInt(), 0, (2 * d).toInt())
+        }
+        root.addView(rights, android.widget.LinearLayout.LayoutParams(-1, -2))
+
         val bottom = android.widget.LinearLayout(ctx).apply {
             orientation = android.widget.LinearLayout.HORIZONTAL
             // ٢٩ ديسمبر ٢٠٢٦ — الشريط السفلي **LTR**: التصميم بيحط الأسهم يمين والعداد
