@@ -95,4 +95,57 @@ object ScreenState {
         }
         return col
     }
+
+    /**
+     * ٣١ ديسمبر ٢٠٢٦ — **حالة فراغ مقروءة** (قرار الوالد بعد مسح ١٠٩ مسار):
+     * «كارت أبيض فاضي ممنوع — يا محتوى، يا رسالة، يا هيكل تحميل».
+     * أي شاشة مصدرها فاضي (شرعي أو لسه بلا محتوى) تعرض ده بدل مستطيل أبيض.
+     * [kind] بيغيّر الصياغة: "شرعي" = مخزن المستخدم فاضي · "محتوى" = المحتوى لسه ماوصلش.
+     */
+    fun empty(
+        ctx: Context,
+        title: String,
+        hint: String? = null,
+        actionLabel: String? = null,
+        onAction: (() -> Unit)? = null
+    ): View {
+        val d = ctx.resources.displayMetrics.density
+        fun dp(v: Float) = (v * d).toInt()
+        val col = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            gravity = Gravity.CENTER
+            setPadding(dp(18f), dp(28f), dp(18f), dp(28f))
+            layoutParams = LinearLayout.LayoutParams(-1, -2)
+        }
+        col.addView(TextView(ctx).apply {
+            text = title
+            textSize = 14f
+            setTextColor(DesignTokens.CREAM)
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            gravity = Gravity.CENTER
+        })
+        if (!hint.isNullOrBlank()) {
+            col.addView(TextView(ctx).apply {
+                text = hint
+                textSize = 12f
+                setTextColor(DesignTokens.MUTED)
+                gravity = Gravity.CENTER
+                setPadding(0, dp(6f), 0, 0)
+            })
+        }
+        if (onAction != null && actionLabel != null) {
+            col.addView(TextView(ctx).apply {
+                text = actionLabel
+                textSize = 12.5f
+                setTextColor(DesignTokens.GOLD_ON_DARK)
+                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                gravity = Gravity.CENTER
+                setPadding(dp(12f), dp(10f), dp(12f), dp(6f))
+                isClickable = true
+                setOnClickListener { onAction() }
+            })
+        }
+        return col
+    }
 }
