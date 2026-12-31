@@ -75,18 +75,36 @@ class ZakatFragment : Fragment() {
         }
         col.addView(review)
 
+        // ٣١ ديسمبر ٢٠٢٦ — **صف المصدر إلزامي** (قاعدة الوالد: أي شاشة بتحسب حكم شرعي
+        // تقول بمصدره). المقدار ربع العُشر، والنصاب ٥٩٥ جم فضة / ٨٥ جم ذهب — والرقمين
+        // مكتوبين بمصدرهم مش سايبين في الشاشة. بيظهر مع أول حساب.
+        val source = TextView(ctx).apply {
+            textSize = 11.5f
+            setPadding(0, 18, 0, 0)
+            visibility = View.GONE
+        }
+        col.addView(source, col.indexOfChild(b.btnZakatCalc) + 4)
+
         b.btnZakatCalc.setOnClickListener {
             val wealth = b.etZakatAmount.text.toString().toDoubleOrNull() ?: 0.0
             val d = debts.text.toString().toDoubleOrNull() ?: 0.0
             val n = nisab.text.toString().toDoubleOrNull() ?: 0.0
             val r = Zakat.compute(wealth, d, n, hawl.isChecked)
+            // ٣١ ديسمبر ٢٠٢٦ — **المبلغ يظهر دايمًا لما يكون في مال** — «مفيش زكاة» لوحدها
+            // كانت بتسيب المستخدم من غير رقم. الشرط بيتكتب جنب الرقم مش مكانه.
+            val preview = String.format(Locale.ROOT, "%.2f", (wealth - d).coerceAtLeast(0.0) * 0.025)
             b.tvZakatResult.text = when (r.status) {
-                Zakat.Status.DUE -> "الزكاة المستحقة: " + U.digits(
+                Zakat.Status.DUE -> "الزكاة المستحقة (2.5%): " + U.digits(
                     String.format(Locale.ROOT, "%.2f", r.due)) + " جنيه"
-                Zakat.Status.BELOW_NISAB -> "المال بعد الديون أقل من النصاب — مفيش زكاة"
-                Zakat.Status.NO_HAWL -> "بلغ النصاب، والحول لسه ما مرّش — مفيش زكاة دلوقتي"
+                Zakat.Status.BELOW_NISAB -> "المال بعد الديون أقل من النصاب — مفيش زكاة · لو بلغ النصاب: " +
+                    U.digits(preview) + " جنيه (2.5%)"
+                Zakat.Status.NO_HAWL -> "بلغ النصاب، والحول لسه ما مرّش — مفيش زكاة دلوقتي · لو مرّ الحول: " +
+                    U.digits(preview) + " جنيه (2.5%)"
                 Zakat.Status.NO_WEALTH -> "مفيش مال صافي بعد الديون — مفيش زكاة"
             }
+            source.text = "المصدر: المقدار ربع العُشر 2.5% (إجماع الفقهاء) · النصاب 595 جم فضة أو 85 جم ذهب · " +
+                "والنصاب اللي حسبت عليه: " + U.digits(String.format(Locale.ROOT, "%.0f", n)) + " جنيه"
+            source.visibility = View.VISIBLE
         }
     }
 

@@ -859,7 +859,8 @@ object Routes {
             "B4TimersLive" -> com.daftari.app.build.blk4.B4TimersLive()
             "B4ToolsHubLive" -> com.daftari.app.build.blk4.B4ToolsHubLive()
             "B4ToolsSettingsLive" -> com.daftari.app.build.blk4.B4ToolsSettingsLive()
-            "B4ZakatLive" -> com.daftari.app.build.blk4.B4ZakatLive()
+            // ٣١ ديسمبر ٢٠٢٦ — **شاشة زكاة واحدة** (قرار الوالد): المسار القديم بيودّي على `ZakatFragment`
+            "B4ZakatLive" -> com.daftari.app.ui.misc.ZakatFragment()
             "F28Kinship" -> com.daftari.app.blk2.family.F28Kinship()
             "CardsQuizScreen" -> com.daftari.app.library.CardsQuizScreen()
             "DownloadsCenter" -> com.daftari.app.build.blk6.DownloadsCenter()
