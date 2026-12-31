@@ -64,6 +64,7 @@ object Routes {
         "S70Week" to "أسبوعي الإيماني",
         "S77Zenith" to "الاستواء",
         "MoreFragment" to "الإعدادات والنسخ الاحتياطي",
+        "SettingsGridScreen" to "الإعدادات",
         "ToolsSettingsScreen" to "إعدادات الأدوات",
         "LicencesScreen" to "تراخيص المصادر",
         "ReviewersScreen" to "سجل المراجعين",
@@ -715,6 +716,7 @@ object Routes {
             "DayFragment" -> com.daftari.app.ui.day.DayFragment()
             "WeeklyScreen" -> com.daftari.app.tools.WeeklyScreen()
             "MoreFragment" -> com.daftari.app.ui.misc.MoreFragment()
+            "SettingsGridScreen" -> com.daftari.app.ui.misc.SettingsGridScreen()
             "ProfileScreen" -> com.daftari.app.ui.misc.ProfileScreen()
             "ToolsSettingsScreen" -> com.daftari.app.tools.ToolsSettingsScreen()
             "LicencesScreen" -> com.daftari.app.tools.LicencesScreen()
