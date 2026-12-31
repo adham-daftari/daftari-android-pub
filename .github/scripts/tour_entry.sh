@@ -11,5 +11,5 @@ adb wait-for-device
 adb install -r -g "$APK" || adb install -r "$APK"
 echo "TOUR_INSTALLED=$(adb shell pm list packages | grep -c daftari)"
 export OUT=/tmp/tour
-export DUR="${DUR:-70}"
+export DUR="${DUR:-75}"
 bash .github/scripts/app_tour_video.sh

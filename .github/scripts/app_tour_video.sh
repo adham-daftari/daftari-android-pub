@@ -10,7 +10,7 @@ OUT="${OUT:-/tmp/tour}"; mkdir -p "$OUT"
 PKG=com.daftari.app
 W=720; H=1280          # 720p عمودي — كفاية وبيقلّل الحجم
 BITRATE=2000000        # ٢ ميجا/ث — مع ٦٠ ثانية يطلع ~١٥ ميجا
-DUR="${DUR:-52}"
+DUR="${DUR:-75}"
 
 say() { echo "TOUR $*"; }
 
@@ -50,7 +50,7 @@ sleep 2
 
 # ١) الرئيسية
 say "step=home"
-sleep 3
+sleep 6
 
 # ٢) دايرة الأبواب — **لفة دائرية حقيقية** حوالين مركز الدايرة.
 # ٣٠ ديسمبر ٢٠٢٦ — النسخة الأولى كانت بتسحب تحت الدايرة (y ٦٤٠–٩٠٠) فالصفحة كانت
@@ -70,32 +70,32 @@ sleep 1
 # ٣) المصحف (صفحة بخط الصفحة)
 say "step=mushaf"
 adb shell am start -n "$PKG/.MainActivity" --es route "QpcPage:3" --ez no_tick true >/dev/null 2>&1
-sleep 5
+sleep 10
 adb shell input swipe 360 900 360 600 500; sleep 1
 adb shell input swipe 360 600 360 900 500; sleep 1
 
-# ٤) الأذكار
-say "step=adhkar"
-adb shell am start -n "$PKG/.MainActivity" --es route "AdhkarSections" --ez no_tick true >/dev/null 2>&1
-sleep 4
-adb shell input swipe 360 1000 360 500 500; sleep 1
-adb shell input swipe 360 500 360 1000 500; sleep 1
-
-# ٥) المكتبة
+# ٤) المكتبة
 say "step=library"
 adb shell am start -n "$PKG/.MainActivity" --es route "LibraryFragment" --ez no_tick true >/dev/null 2>&1
-sleep 4
+sleep 9
 adb shell input swipe 360 1000 360 500 500; sleep 1
 adb shell input swipe 360 500 360 1000 500 400; sleep 1
 
-# ٦) الإعدادات — **المسار `MoreFragment`** («الإعدادات والنسخ الاحتياطي»).
+# ٥) الإعدادات — **المسار `MoreFragment`** («الإعدادات والنسخ الاحتياطي»).
 # ٣٠ ديسمبر ٢٠٢٦ — النسخة الأولى كتبت `SettingsFragment` وهو مسار مش موجود،
 # فآخر ١٦ ثانية من الفيديو كانت شاشة «مش لاقيين القسم ده».
 say "step=settings"
 adb shell am start -n "$PKG/.MainActivity" --es route "MoreFragment" --ez no_tick true >/dev/null 2>&1
-sleep 4
+sleep 9
 adb shell input swipe 360 1000 360 600 500; sleep 1
-adb shell input swipe 360 600 360 1000 500; sleep 2
+adb shell input swipe 360 600 360 1000 500; sleep 5
+
+# ٦) الأذكار
+say "step=adhkar"
+adb shell am start -n "$PKG/.MainActivity" --es route "AdhkarSections" --ez no_tick true >/dev/null 2>&1
+sleep 10
+adb shell input swipe 360 1000 360 500 500; sleep 1
+adb shell input swipe 360 500 360 1000 500; sleep 1
 
 # ٣٠ ديسمبر ٢٠٢٦ — **التسجيل يقف لما الجولة تخلص** بدل ما يستنى حد المدة.
 # الفيديو اللي قبله كان ٨٧ ثانية منها ~٥٠ ثانية فريم ثابت على الإعدادات.
