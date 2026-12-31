@@ -257,6 +257,16 @@ class SettingsGridScreen : ToolScreen() {
         }
     }
 
+    /** ٣١ ديسمبر ٢٠٢٦ — «من الإعدادات» كانت إشارة مش قيمة. القيمة الحقيقية: هل النظام
+     *  سامح بالمنبّهات الدقيقة؟ (نفس فحص `SettingsScreen.backgroundStatus`).
+     *  (الدالة دي اتشالت بالغلط في كوميت شيل التذييل، والكومپايل 52970716175 لقطها.) */
+    private fun exactAlarm(ctx: Context): String = try {
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            val am = ctx.getSystemService(android.app.AlarmManager::class.java)
+            if (am?.canScheduleExactAlarms() == true) "مسموحة" else "محتاجة إذن"
+        } else "مسموحة"
+    } catch (e: Throwable) { "لسه" }
+
     private fun lastBackup(ctx: Context): String = try {
         val t = Prefs(ctx).lastBackupAt
         if (t <= 0L) "لسه" else android.text.format.DateFormat.format("d MMM · HH:mm", t).toString()
