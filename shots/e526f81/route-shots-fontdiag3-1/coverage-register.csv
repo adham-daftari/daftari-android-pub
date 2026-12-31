@@ -1,0 +1,3 @@
+route,file,status,shot,note,built_on_red_guard
+FontDiag22,app/src/main/java/com/daftari/app/ui/misc/FontDiagScreen.kt,ok,ok,TEXTS=[تشخيص الخطوط · 22.0sp | Cairo (الحالي) | Noto Sans Arabic | Almarai | Amiri الرسمي | لاتينية | لاتينية | لاتينية | لاتينية | لاتينية],
+FontDiagSmall,app/src/main/java/com/daftari/app/ui/misc/FontDiagScreen.kt,ok,ok,TEXTS=[تشخيص الخطوط · 10.5sp | Cairo (الحالي) | Noto Sans Arabic | Almarai | Amiri الرسمي | لاتينية | لاتينية | لاتينية | لاتينية | لاتينية],
