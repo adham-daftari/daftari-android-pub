@@ -25,10 +25,12 @@ class FontDiagScreen(private val sizeSp: Float) : ToolScreen() {
     private class Family(val name: String, val regular: Int, val bold: Int)
 
     private val families = listOf(
+        Family("Cairo (الحالي)", com.daftari.app.R.font.cairo, com.daftari.app.R.font.cairo_bold),
         Family("Noto Sans Arabic", com.daftari.app.R.font.noto_arabic, com.daftari.app.R.font.noto_arabic_bold),
         Family("Almarai", com.daftari.app.R.font.almarai, com.daftari.app.R.font.almarai_bold),
-        Family("IBM Plex Arabic", com.daftari.app.R.font.plex_arabic, com.daftari.app.R.font.plex_arabic_bold),
-        Family("Amiri (مرجع)", com.daftari.app.R.font.amiri, com.daftari.app.R.font.amiri_bold)
+        // ٣١ ديسمبر ٢٠٢٦ — الملف بقى الرسمي من Google Fonts (٦٧١٠ حرف بدل ٥٩٧٦): اللي كان عندنا
+        // نسخة مقصوصة، ودي اللي كانت بتكسر «لا».
+        Family("Amiri الرسمي", com.daftari.app.R.font.amiri, com.daftari.app.R.font.amiri_bold)
     )
 
     private val strings = listOf(
@@ -98,7 +100,7 @@ class FontDiagScreen(private val sizeSp: Float) : ToolScreen() {
         // الـviewport فحارس اكتمال الشجرة حسّها مقصوصة. الحل تذييل حقيقي بارتفاع ثابت يوصل لآخر
         // الشاشة — مش صمت ولا استثناء في الحارس.
         col.addView(TextView(ctx).apply {
-            text = "نهاية الشاشة · ٤ عائلات × ٩ جمل × وزنين (Regular · Bold) · " + sizeSp + "sp"
+            text = "نهاية الشاشة · 4 عائلات × 9 جمل × وزنين (Regular · Bold) · " + sizeSp + "sp"
             textSize = 9f
             gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
             setTextColor(cream)
