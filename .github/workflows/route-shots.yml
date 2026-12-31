@@ -311,6 +311,14 @@ jobs:
           python3 -m pip install --quiet pillow
           python3 -c "from PIL import Image; print('PIL_OK', Image.__name__)"
 
+      # ٣١ ديسمبر ٢٠٢٦ (قرار Main) — **حزمة خطوط المصحف تتخزّن بين الرنات**: ٢٠٨ ميجا
+      # مرة واحدة، وبعد كده الكاش بيرجّعها. من غيرها ٥٩٨ صفحة بتطلع حروف منفصلة.
+      - name: Cache QPC page fonts
+        uses: actions/cache@v4
+        with:
+          path: qpcfonts
+          key: qpc-fonts-v1
+
       - name: Emulator
         uses: reactivecircus/android-emulator-runner@v2
         env:

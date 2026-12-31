@@ -12,6 +12,29 @@ LIST="${ROUTES:?ROUTES فاضي — ابعت أسماء المسارات مفص�
 # SHARD من ٠، وSHARDS عدد الأجزاء. الترتيب محفوظ فالتجميع بعد كده بسيط.
 SHARD="${SHARD:-0}"; SHARDS="${SHARDS:-1}"
 
+# ٣١ ديسمبر ٢٠٢٦ (قرار Main) — **حزمة خطوط صفحات المصحف قبل التصوير**: الـAPK فيه
+# ١٠ خطوط بس، ومنها ٤ بلا سكريبت عربي في GSUB، فـ٥٩٨ صفحة من ٦٠٤ بتطلع حروف منفصلة.
+# أي لقطة مصحف من غير الحزمة = صورة إعداد مفيش مستخدم بيشوفها. بننزّلها مرة
+# (actions/cache في الوركفلو) وبنفكها في files/qpc-fonts بتاع التطبيق عبر run-as.
+QPC_URL="https://github.com/adham-daftari/daftari-android-pub/releases/download/qpc-fonts-v1/qpc-fonts-604.zip"
+QPC_DIR="$W/qpcfonts"
+if [ "${SKIP_QPC_FONTS:-0}" != "1" ]; then
+  if [ ! -d "$QPC_DIR" ] || [ "$(ls "$QPC_DIR" 2>/dev/null | wc -l)" -lt 600 ]; then
+    echo "QPC_FONTS fetch"
+    curl -sSL --max-time 900 -o /tmp/qpc.zip "$QPC_URL" && mkdir -p "$QPC_DIR" && unzip -qo /tmp/qpc.zip -d "$QPC_DIR"
+  fi
+  N=$(ls "$QPC_DIR" 2>/dev/null | wc -l)
+  echo "QPC_FONTS files=$N"
+  if [ "$N" -ge 600 ]; then
+    tar czf /tmp/qpcfonts.tgz -C "$QPC_DIR" .
+    adb push /tmp/qpcfonts.tgz /data/local/tmp/qpcfonts.tgz >/dev/null 2>&1
+    adb shell run-as com.daftari.app mkdir -p files/qpc-fonts >/dev/null 2>&1
+    adb shell run-as com.daftari.app tar xzf /data/local/tmp/qpcfonts.tgz -C files/qpc-fonts >/dev/null 2>&1
+    PUSHED=$(adb shell run-as com.daftari.app sh -c 'ls files/qpc-fonts | wc -l' 2>/dev/null | tr -d '\r')
+    echo "QPC_FONTS pushed=$PUSHED"
+  fi
+fi
+
 # ٢٣ ديسمبر ٢٠٢٦ — **كل الشاشات بالطلب.** `ROUTES=ALL` بيقرا كل معرّف في `Routes.open`
 # من الشجرة نفسها (مش قايمة مكتوبة بالإيد)، وبيترقّم قبل التقسيم عشان الرقم يبقى واحد
 # مهما اتقسمت على إيموليتورز.
