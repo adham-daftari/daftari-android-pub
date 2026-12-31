@@ -81,11 +81,11 @@ sleep 9
 adb shell input swipe 360 1000 360 500 500; sleep 1
 adb shell input swipe 360 500 360 1000 500 400; sleep 1
 
-# ٥) الإعدادات — **المسار `MoreFragment`** («الإعدادات والنسخ الاحتياطي»).
+# ٥) الإعدادات — **`SettingsGridScreen`** (شبكة ٢×٤، الشاشة اللي بنصلّح فيها). مش `MoreFragment` («المزيد»).
 # ٣٠ ديسمبر ٢٠٢٦ — النسخة الأولى كتبت `SettingsFragment` وهو مسار مش موجود،
 # فآخر ١٦ ثانية من الفيديو كانت شاشة «مش لاقيين القسم ده».
 say "step=settings"
-adb shell am start -n "$PKG/.MainActivity" --es route "MoreFragment" --ez no_tick true >/dev/null 2>&1
+adb shell am start -n "$PKG/.MainActivity" --es route "SettingsGridScreen" --ez no_tick true >/dev/null 2>&1
 sleep 9
 adb shell input swipe 360 1000 360 600 500; sleep 1
 adb shell input swipe 360 600 360 1000 500; sleep 5
