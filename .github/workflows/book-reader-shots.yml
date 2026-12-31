@@ -68,6 +68,9 @@ jobs:
             git clone --depth 1 --quiet git@github.com:adham-daftari/daftari-data.git /tmp/daftari-data
           mkdir -p app/src/main/assets
           cp -a /tmp/daftari-data/. app/src/main/assets/
+          # ٣١ ديسمبر ٢٠٢٦ — **docs/ مستثنى من الحزمة** (قرار الوالد): كل ملف في daftari-data
+          # بيتشحن جوه الـAPK، والتوثيق (تقارير/سجلات/حالة) ملهوش لازمة على التليفون.
+          rm -rf app/src/main/assets/docs
           rm -rf app/src/main/assets/reference app/src/main/assets/covers/source
           rm -rf app/src/main/assets/.git
           N=$(find app/src/main/assets -type f | wc -l)

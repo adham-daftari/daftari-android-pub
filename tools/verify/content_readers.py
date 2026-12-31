@@ -167,6 +167,10 @@ def report(res, quiet=False):
         print('  سطر زايد في %s لمدخل مش موجود: %s' % (KNOWN, e))
     if res.get('skipped'):
         print('  مستثنى (توثيق/نقطة): ' + ' · '.join(res['skipped']))
+    # ٣١ ديسمبر ٢٠٢٦ — **القاعدة اللي الكل لازم يعرفها** (قرار الوالد): كل ملف في
+    # `daftari-data` بيتشحن جوه الـAPK، واللي بيتشحن لازم يكون ليه قارئ — والتوثيق
+    # مكانه `docs/` (مستثنى). السطر ده بيطبع في كل تشغيل عشان اللي بعده ما يغلطش.
+    print('قاعدة: كل ملف في daftari-data بيتشحن جوه الـAPK — التوثيق مكانه docs/ (مستثنى).')
     print('مداخل: %d · مقروء: %d · مدخل بناء: %d · مؤجّل بمصدر: %d · بلا قارئ: %d'
           % (len(res['entries']), len(res['read']), len(res['build']),
              len(res['deferred']), len(res['missing'])))
