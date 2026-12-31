@@ -65,6 +65,9 @@ object Routes {
         "S77Zenith" to "الاستواء",
         "MoreFragment" to "الإعدادات والنسخ الاحتياطي",
         "SettingsGridScreen" to "الإعدادات",
+        // ٣١ ديسمبر ٢٠٢٦ — تشخيص خطوط، debug فقط: الحكم على الخط لازم يكون من الجهاز.
+        "FontDiag22" to "تشخيص الخطوط 22sp",
+        "FontDiagSmall" to "تشخيص الخطوط 10.5sp",
         "ToolsSettingsScreen" to "إعدادات الأدوات",
         "LicencesScreen" to "تراخيص المصادر",
         "ReviewersScreen" to "سجل المراجعين",
@@ -717,6 +720,8 @@ object Routes {
             "WeeklyScreen" -> com.daftari.app.tools.WeeklyScreen()
             "MoreFragment" -> com.daftari.app.ui.misc.MoreFragment()
             "SettingsGridScreen" -> com.daftari.app.ui.misc.SettingsGridScreen()
+            "FontDiag22" -> com.daftari.app.ui.misc.FontDiagScreen(22f)
+            "FontDiagSmall" -> com.daftari.app.ui.misc.FontDiagScreen(10.5f)
             "ProfileScreen" -> com.daftari.app.ui.misc.ProfileScreen()
             "ToolsSettingsScreen" -> com.daftari.app.tools.ToolsSettingsScreen()
             "LicencesScreen" -> com.daftari.app.tools.LicencesScreen()

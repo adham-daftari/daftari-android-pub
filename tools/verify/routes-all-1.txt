@@ -198,3 +198,5 @@ Quran074
 Quran078
 Quran082
 Quran442
+FontDiag22
+FontDiagSmall

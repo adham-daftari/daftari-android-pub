@@ -259,6 +259,26 @@ class SettingsGridScreen : ToolScreen() {
             col.addView(row)
             i += 2
         }
+        // ٣١ ديسمبر ٢٠٢٦ — باب تشخيص الخطوط، **`DEBUG` بس**: الحكم على الخط من الجهاز.
+        // مش في مسار المستخدم، ومش بيظهر في نسخة الإصدار.
+        if (BuildConfig.DEBUG) {
+            col.addView(TextView(ctx).apply {
+                text = "تشخيص الخطوط ← 22sp"
+                textSize = 11f
+                gravity = Gravity.CENTER
+                setPadding(0, dp(ctx, 6), 0, dp(ctx, 2))
+                setTextColor(0xFFB6C0D2.toInt())
+                setOnClickListener { openT(FontDiagScreen(22f)) }
+            })
+            col.addView(TextView(ctx).apply {
+                text = "تشخيص الخطوط ← 10.5sp"
+                textSize = 11f
+                gravity = Gravity.CENTER
+                setPadding(0, dp(ctx, 2), 0, dp(ctx, 6))
+                setTextColor(0xFFB6C0D2.toInt())
+                setOnClickListener { openT(FontDiagScreen(10.5f)) }
+            })
+        }
     }
 
     /** ٣١ ديسمبر ٢٠٢٦ — «من الإعدادات» كانت إشارة مش قيمة. القيمة الحقيقية: هل النظام
