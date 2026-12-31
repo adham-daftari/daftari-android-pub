@@ -38,7 +38,7 @@ class FontDiagScreen(private val sizeSp: Float) : ToolScreen() {
 
     private val bg = 0xFF0B1220.toInt()
     private val cream = 0xFFF8F1E0.toInt()
-    private val gold = 0xFFC9A328.toInt() // gold-ok: عنوان عمود على خلفية #0B1220 — الحارس بيحسب على الورق
+    private val gold = 0xFFC9A328.toInt()
 
     private fun face(ctx: Context, res: Int): Typeface? = try {
         ctx.resources.getFont(res)
@@ -57,7 +57,7 @@ class FontDiagScreen(private val sizeSp: Float) : ToolScreen() {
                 textSize = 9f
                 maxLines = 1
                 gravity = Gravity.CENTER
-                setTextColor(gold)
+                setTextColor(gold) // gold-ok: عنوان عمود على خلفية #0B1220 — الحارس بيحسب على الورق
                 setBackgroundColor(bg)
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                 typeface = face(ctx, com.daftari.app.R.font.cairo_bold)
