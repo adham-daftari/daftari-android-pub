@@ -19,6 +19,10 @@ name: Emulator smoke
 # طلع `Error type 3` («Activity class does not exist») والـmonkey قال
 # «No activities found» — والـAPK كان **متسطّب بنجاح**. العيب كان في السكربت.
 #
+# ٣١ ديسمبر ٢٠٢٦ (تالت) — **`AndroidRuntime` لوحده كان بيطلع false positive:** monkey
+# نفسه بيكتب `D AndroidRuntime: Calling main entry ...` (debug، مش كراش) فالرن كان
+# بيفشل والتطبيق فاتح. الفحص بقى `E AndroidRuntime` (خطأ) بس + `FATAL EXCEPTION`.
+#
 # ٣١ ديسمبر ٢٠٢٦ (تاني) — **الرنر بينفّذ كل سطر سكربت في shell لوحده**، فمتغيّر
 # `PKG=$(...)` مش بيعيش للسطر اللي بعده (`PKG=` طلع فاضي). كل منطق الباكيدج واللانش
 # والفحص بقى في **سطر واحد**.
@@ -80,7 +84,7 @@ jobs:
             adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" || true
             adb logcat -d > emulator-logcat-arm64.txt || true
             echo "--- FATAL/AndroidRuntime ---"
-            if grep -nE "FATAL EXCEPTION|AndroidRuntime|ANR in " emulator-logcat-arm64.txt; then echo SMOKE=CRASH; exit 1; fi
+            if grep -nE "FATAL EXCEPTION|E AndroidRuntime|ANR in " emulator-logcat-arm64.txt; then echo SMOKE=CRASH; exit 1; fi
             echo "SMOKE=OK arm64 api=${{ inputs.api }} pkg=$PKG"
 
       - name: Upload evidence
@@ -143,7 +147,7 @@ jobs:
             adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" || true
             adb logcat -d > emulator-logcat.txt || true
             echo "--- FATAL/AndroidRuntime ---"
-            if grep -nE "FATAL EXCEPTION|AndroidRuntime|ANR in " emulator-logcat.txt; then echo SMOKE=CRASH; exit 1; fi
+            if grep -nE "FATAL EXCEPTION|E AndroidRuntime|ANR in " emulator-logcat.txt; then echo SMOKE=CRASH; exit 1; fi
             echo "SMOKE=OK api=${{ inputs.api }} pkg=$PKG"
 
       - name: Upload evidence
