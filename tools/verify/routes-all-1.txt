@@ -66,6 +66,7 @@ TasksFragment
 DayFragment
 WeeklyScreen
 MoreFragment
+SettingsGridScreen
 ProfileScreen
 ToolsSettingsScreen
 LicencesScreen
