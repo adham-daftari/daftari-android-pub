@@ -1,0 +1,4 @@
+route,file,status,shot,note,built_on_red_guard
+SettingsGridScreen,app/src/main/java/com/daftari/app/ui/misc/SettingsGridScreen.kt,ok,ok,TEXTS=[الإعدادات | كل ما يخص التطبيق في مكان واحد | الحساب والمزامنة | بياناتك محفوظة ومتزامنة | المزامنة التلقائية | لسه | آخر مزامنة | لسه | السحابة | لسه],
+MoslayHomeFragment,app/src/main/java/com/daftari/app/ui/home/MoslayHomeFragment.kt,ok,ok,TEXTS=[القاهرة | الخميس  ·  22 رجب 1448 هـ  ·  31 ديسمبر 2026 م | 05:18 | الفجر | 06:51 | الشروق | 11:59 | الظهر | 14:47 | العصر],
+MoreFragment,app/src/main/java/com/daftari/app/ui/misc/MoreFragment.kt,ok,ok,TEXTS=[الإعدادات والنسخ الاحتياطي | الخميس 22 رجب 1448 هـ · القاهرة | الموقع | القاهرة | التوقيت +2 · المواقيت والقبلة محسوبة من هنا | ‹ | مسارات «أنا مسلم» | الأذكار | الأبواب والأذكار كلها في تاب ال,
