@@ -40,7 +40,7 @@ object SysBDoorDesign {
         Door("money", "المال", Color.parseColor("#4A5A6A"), "lattice", "◫", "رمادي مزرق — أرقام بارزة"),
         Door("family", "الأسرة", Color.parseColor("#8C3B4A"), "muqarnas", "❥", "نبيتي — دواير وقرابة"),
         Door("life", "الحياة", Color.parseColor("#6B7A3A"), "star", "✦", "زيتوني — قوائم طويلة"),
-        Door("system", "النظام", Color.parseColor("#55606B"), "lattice", "⚙", "رمادي — إعدادات، أقل زخرفة")
+        Door("system", "النظام", Color.parseColor("#55606B"), "lattice", "⚙", "رمادي — نسخ واحتياطي، أقل زخرفة")
     )
 
     fun of(id: String): Door? = map.firstOrNull { it.id == id }

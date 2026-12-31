@@ -46,6 +46,9 @@ class MoreFragment : Fragment() {
                 val n = requireContext().contentResolver.openOutputStream(uri)?.use { out ->
                     withContext(Dispatchers.IO) { BackupZip.write(requireContext(), json, out) }
                 } ?: throw BackupZip.ZipFailed("مفيش مكان للحفظ اتحدد.")
+                // ٣١ ديسمبر ٢٠٢٦ — «آخر نسخة» في شاشة الإعدادات بيقرا من هنا. الكتابة
+                // بعد نجاح الكتابة فعلًا، عشان الرقم ما يبقاش كذبة لو التصدير فشل.
+                try { prefs.lastBackupAt = System.currentTimeMillis() } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
                 toast("تم تصدير النسخة الاحتياطية (" + com.daftari.app.U.digits("$n") + " ملف)")
             } catch (e: BackupZip.ZipFailed) { toast(e.message ?: "فشل التصدير") }
             catch (e: Exception) { toast("فشل التصدير: " + (e.message ?: "خطأ غير معروف")) }
@@ -130,7 +133,7 @@ class MoreFragment : Fragment() {
                 openT(com.daftari.app.ui.misc.ProfileScreen())
             },
             Sys.row(ctx, R.drawable.mh_glyph_gear, "الإعدادات", "المظهر، حجم النص، التنبيهات") {
-                openT(com.daftari.app.ui.misc.SettingsScreen())
+                openT(com.daftari.app.ui.misc.SettingsGridScreen())
             },
             Sys.row(ctx, R.drawable.mh_glyph_home, "بداية يومي", U.digits("${prefs.startHour}", ar) + ":00") {
                 val np = NumberPicker(ctx).apply { minValue = 0; maxValue = 23; value = prefs.startHour }

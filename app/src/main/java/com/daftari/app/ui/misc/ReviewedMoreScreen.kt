@@ -219,7 +219,7 @@ class ReviewedMoreScreen : Fragment() {
         row("القبلة", "اتجاه القبلة من موقعك", R.drawable.mh_glyph_qibla) { open(QiblaScreen()) }
 
         section("التطبيق")
-        row("الإعدادات", "الإشعارات والمظهر", R.drawable.mh_glyph_gear) { open(SettingsScreen()) }
+        row("الإعدادات", "الإشعارات والمظهر", R.drawable.mh_glyph_gear) { open(SettingsGridScreen()) }
         row("عن دفتري", "الإصدار والمصادر", R.drawable.mh_glyph_more) { open(LicensesScreen()) }
         row("جولة في التطبيق", "أين تجد كل شيء، خطوة خطوة", R.drawable.mh_glyph_more) { open(com.daftari.app.ui.onboarding.TourFragment()) }
         // ٢٥ ديسمبر ٢٠٢٦ — المدخل اتشال من الواجهة. مزامنة جوجل محتاجة تسجيل SHA-1 على
