@@ -129,6 +129,13 @@ jobs:
       # المقيس: 648cf66 و188bb92 وقعوا بـ duplicate class على فئات مالمسهاش.
       - name: Clean kapt stubs
         run: rm -rf app/build/tmp/kapt3 app/build/generated/source/kapt
+      # ٣١ ديسمبر ٢٠٢٦ — **الاختبارات نفسها جزء من الكومپايل.** حارس `BaselineFixTest`
+      # عدّى من البوابة دي وهو ما بيكومپايلش (Float range مش مسموح + نداء على
+      # `QpcPageScreen` بدل `QpcPageView`)، والغلط مابانش غير في رن Unit tests.
+      # حارس ما بيتكومپايلش = حارس مش موجود. البوابة بقت بتكومپايل سورس الاختبارات كمان.
+      - name: Compile test sources
+        run: gradle --no-daemon --stacktrace :app:compileDebugUnitTestKotlin
+
       - name: Assemble debug
         run: gradle --no-daemon --stacktrace :app:assembleDebug
 
