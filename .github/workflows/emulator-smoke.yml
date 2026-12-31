@@ -97,69 +97,13 @@ jobs:
             emulator-logcat-arm64.txt
           if-no-files-found: warn
 
-  # ٣١ ديسمبر ٢٠٢٦ (قرار Main) — **محاولة واحدة لـarm64 على Linux.**
-  # GitHub Free مابيديش macOS لريبو خاص، فـ`smoke-arm64` (macos-14) مش بيشتغل.
-  # الإيموليتور arm64 على ubuntu بيشتغل بمحاكاة كاملة (بطيء جدًا) — مهلة سخية.
-  # **محاولة واحدة بس:** نجحت ⇒ عندنا تغطية arm64. فشلت أو خدت وقت خرافي ⇒ يتشال
-  # ويتكتب في الوركفلو إن arm64 مش مغطّى في CI، وأول تسطيب arm64 حقيقي = تليفون المستخدم.
-  smoke-arm64-linux:
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Download release APK
-        uses: actions/download-artifact@v4
-        with:
-          name: daftari-release-apk
-          run-id: ${{ inputs.apk_run }}
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: /tmp/apk
-
-      - name: Pick the arm64 APK
-        run: |
-          set -euo pipefail
-          ls -la /tmp/apk
-          APK=$(ls /tmp/apk/*arm64-v8a*.apk 2>/dev/null | head -1)
-          [ -n "$APK" ] || { echo "NO_ARM64_APK"; exit 1; }
-          echo "APK=$APK" >> "$GITHUB_ENV"
-
-      - name: Enable KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
-            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-
-      - name: Install, open, and prove it did not crash (arm64 on Linux)
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: ${{ inputs.api }}
-          target: default
-          arch: arm64-v8a
-          profile: pixel_5
-          disable-animations: true
-          emulator-boot-timeout: 2400
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: |
-            adb install -r "$APK" || exit 1
-            PKG=$(adb shell pm list packages | tr -d '\r' | sed 's/^package://' | grep -i daftari | head -1); echo "PKG=$PKG"; test -n "$PKG" || { echo NO_PACKAGE_INSTALLED; exit 1; }; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1
-            sleep 15
-            adb exec-out screencap -p > emulator-shot-arm64linux.png || true
-            adb logcat -d > emulator-logcat-arm64linux.txt || true
-            if grep -nE "FATAL EXCEPTION|E AndroidRuntime|ANR in " emulator-logcat-arm64linux.txt; then echo SMOKE=CRASH; exit 1; fi
-            echo "SMOKE=OK arm64-linux api=${{ inputs.api }} pkg=$PKG"
-
-      - name: Upload evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: emulator-smoke-arm64-linux-api${{ inputs.api }}
-          path: |
-            emulator-shot-arm64linux.png
-            emulator-logcat-arm64linux.txt
-          if-no-files-found: warn
-
+  # ٣١ ديسمبر ٢٠٢٦ — **arm64 مش مغطّى في CI، والسبب مقيس.**
+  # محاولة واحدة اتاخدت (رن `52948837173` على `567bcb3`، جوب `smoke-arm64-linux`):
+  # الإيموليتور arm64 على ubuntu (محاكاة كاملة) فشل بـ«Timeout waiting for emulator to boot»
+  # بعد ٤٢ دقيقة، و`adb` مكانش شايف أي جهاز (`device 'emulator-5554' not found`).
+  # `smoke-arm64` على macos-14 مش متاح لريبو خاص على GitHub Free (الجوب بيتلغى فورًا).
+  # **يعني: أول تسطيب arm64 حقيقي = تليفون المستخدم.** x86_64 مغطّى في `smoke` فقط،
+  # والفرق بين الاتنين مش بيتهوّن في أي تقرير.
   smoke:
     runs-on: ubuntu-latest
     steps:
