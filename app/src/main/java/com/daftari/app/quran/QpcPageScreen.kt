@@ -517,30 +517,16 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
      */
     private fun verifyFont() {
         val tf = paint.typeface ?: return
-        if (hasAllGlyphs(tf) && shapesArabic(tf)) return
+        // ٣١ ديسمبر ٢٠٢٦ (تصحيح Main) — **الفحص الوحيد: تغطية الـcmap**. بيانات
+        // الصفحات بأكواد أشكال تقديمية (U+FC41…) مش يونيكود عادي، والخط بيرسمها من
+        // الـcmap مباشرة — فاختبار التشكيل (شكل «لا») كان بيرفض خطوط صح.
+        // مقيس: p604.json محتاج ٧٣ كود، وp604.ttf فيه كل الـ٧٣ (ناقص ٠).
+        if (hasAllGlyphs(tf)) return
         try {
             paint.typeface = Typeface.createFromAsset(context.assets, "riwayat/fonts/UthmanicHafs-v-3.0.ttf")
             pageFontFallback = true
             android.util.Log.e("QPC_PAGE", "font_fallback page=" + page + " (missing glyphs)")
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
-    }
-
-    /**
-     * ٣١ ديسمبر ٢٠٢٦ — **هل الخط بيشكّل العربي؟** أربع خطوط مدمجة (p300 · p301 ·
-     * p603 · p604) فيها الجليفات لكن **مفيش جدول GSUB للسكريبت العربي**، فبتطلع
-     * حروف منفصلة. فحص عملي: عرض «لا» (لام-ألف موصولة) لازم يكون **أقل** من
-     * مجموع عرض «ل» + «ا» — لو الاتنين متساويين يبقى مفيش تشكيل.
-     */
-    private fun shapesArabic(tf: Typeface): Boolean {
-        return try {
-            val p = Paint(Paint.ANTI_ALIAS_FLAG)
-            p.typeface = tf
-            p.textSize = 100f
-            val lam = p.measureText("\u0644")
-            val alef = p.measureText("\u0627")
-            val lig = p.measureText("\u0644\u0627")
-            lam > 0f && alef > 0f && lig > 0f && lig < (lam + alef) * 0.92f
-        } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); true }
     }
 
     /** هل الخط فيه جليفات كل حروف الصفحة؟ (فحص مباشر بدل تخمين حجم الملف). */
