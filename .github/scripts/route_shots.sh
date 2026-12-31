@@ -217,12 +217,20 @@ adb install -r -g apk/app-debug.apk 2>&1 | tail -2
 
 # ٣١ ديسمبر ٢٠٢٦ — دفع حزمة خطوط المصحف **بعد** التثبيت (run-as محتاج الباكدج متسطّب).
 if [ "${SKIP_QPC_FONTS:-0}" != "1" ] && [ -d "$QPC_DIR" ] && [ "$(ls "$QPC_DIR" 2>/dev/null | wc -l)" -ge 600 ]; then
-  tar czf /tmp/qpcfonts.tgz -C "$QPC_DIR" . 2>&1 | tail -2
-  adb push /tmp/qpcfonts.tgz /data/local/tmp/qpcfonts.tgz 2>&1 | tail -2
-  adb shell run-as com.daftari.app mkdir -p files/qpc-fonts 2>&1 | tail -2
-  adb shell run-as com.daftari.app tar xzf /data/local/tmp/qpcfonts.tgz -C files/qpc-fonts 2>&1 | tail -3
-  PUSHED=$(adb shell run-as com.daftari.app sh -c 'ls files/qpc-fonts | wc -l' 2>/dev/null | tr -d '\r')
-  echo "QPC_FONTS pushed=$PUSHED"
+  # ٣١ ديسمبر ٢٠٢٦ — **صفحات الرن بس**: دفع ٢٠٨ ميجا كان بيفشل (pushed=3 في
+  # 52881800343). بنبعت خطوط الصفحات المطلوبة بس (~٣٥٠KB للصفحة).
+  PAGES=$(printf '%s\n' "$LIST" | grep -o 'QpcPage:[0-9]*' | cut -d: -f2 | sort -u)
+  if [ -n "$PAGES" ]; then
+    rm -rf /tmp/qpcf; mkdir -p /tmp/qpcf
+    for pg in $PAGES; do cp "$QPC_DIR/p$pg.ttf" /tmp/qpcf/ 2>/dev/null; done
+    echo "QPC_FONTS pages=$(echo $PAGES | tr '\n' ' ') local=$(ls /tmp/qpcf | wc -l)"
+    tar czf /tmp/qpcf.tgz -C /tmp/qpcf . 2>&1 | tail -2
+    adb push /tmp/qpcf.tgz /data/local/tmp/qpcf.tgz 2>&1 | tail -1
+    adb shell run-as com.daftari.app mkdir -p files/qpc-fonts 2>&1 | tail -1
+    adb shell "run-as com.daftari.app sh -c 'cd files/qpc-fonts && tar xzf /data/local/tmp/qpcf.tgz'" 2>&1 | tail -3
+    PUSHED=$(adb shell run-as com.daftari.app sh -c 'ls files/qpc-fonts | wc -l' 2>/dev/null | tr -d '\r')
+    echo "QPC_FONTS pushed=$PUSHED"
+  fi
 fi
 for perm in android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARSE_LOCATION \
             android.permission.POST_NOTIFICATIONS android.permission.READ_EXTERNAL_STORAGE \
