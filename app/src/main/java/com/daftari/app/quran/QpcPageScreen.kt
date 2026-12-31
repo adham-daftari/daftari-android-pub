@@ -829,7 +829,11 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
         // `textTop` (٥٩) هو تحت شريط اسم السورة؛ الصفحة اللي مالهاش شريط سورة صندوقها
         // لازم يبدأ من حد الإطار (٤٫٤dp ≈ ٨) — نفس غلط الصندوق اللي كان تحت.
         val frameTopY = 4.4f * resources.displayMetrics.density
-        val hasSurahHeader = lineType.contains("surah_name")
+        // ٣١ ديسمبر ٢٠٢٦ — **الشرط الصح: هل شريط الهيدر بيترسم؟** الشريط (الجزء ·
+        // السورة · الحزب) بيترسم لما `pageMeta != null`، مش لما فيه سطر `surah_name`.
+        // القياس على taj28: صفحة ٣ كان `header=false` وهي فيها الشريط، فاتوسّطت جوه
+        // [١٢..١٦٦١] بدل [٥٩..١٦٦١] ⇒ طلعت ٤٢px عالية (top 44 / bot 86).
+        val hasSurahHeader = pageMeta != null
         val centerTop = if (hasSurahHeader) textTop else frameTopY
         var topPad = (centerTop + frameBottomY - inkA - inkB) / 2f
         if (topPad < centerTop) topPad = centerTop
