@@ -409,11 +409,12 @@ class MoslayHomeFragment : HomeFragment() {
             col.setBackgroundResource(R.drawable.bg_times_cell_now)
             col.setPadding(dp(2), dp(2), dp(2), dp(2))
         }
-        // أيقونة الشمس/القمر (المرجع): الفجر سحابة+قمر · الشروق شمس · الظهر/العصر شمس ·
-        // المغرب سحابة+شمس · العشاء قمر.
+        // ٣١ ديسمبر ٢٠٢٦ — **الأيقونات كانت مقلوبة عن اللوحة المعتمدة** (مراجعة بصرية):
+        // الفجر كان سحابة+هلال واللوحة شمس · المغرب كان سحابة+شمس واللوحة هلال.
+        // المطلوب: الفجر شمس · الشروق شمس · الظهر/العصر شمس · المغرب هلال · العشاء هلال.
         val icon = when (name) {
-            "الفجر" -> R.drawable.ic_pray_cloud_moon
-            "المغرب" -> R.drawable.ic_pray_cloud_sun
+            "الفجر" -> R.drawable.ic_pray_sun
+            "المغرب" -> R.drawable.ic_pray_moon
             "العشاء" -> R.drawable.ic_pray_moon
             else -> R.drawable.ic_pray_sun
         }

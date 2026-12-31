@@ -1351,14 +1351,17 @@ class LibScreenFragment : Fragment() {
 
         // ٢٧ ديسمبر ٢٠٢٦ — **الشيبس في سطر واحد جوه كونتينر بحدود مدوّرة، والمفتوح
         // كحلي #1F3B6F بحد ذهبي** (تصميم ٣٦). الباقي نص عادي بلا خلفية.
+        // ٣١ ديسمبر ٢٠٢٦ — **الشيبس كانت مقطوعة عند حرف الشاشة** (المراجعة البصرية):
+        // كل شيبس كان `LayoutParams(0, -2, 1f)` أي خُمس العرض بالظبط، و«الأحاديث
+        // القدسية» و«قصص الأنبياء» و«إعجاز القرآن» أطول من خُمس ١٠٨٠ ⇒ القصّ عند الحرف.
+        // الحل: الشيبس بعرض المحتوى جوه HorizontalScrollView — النص كامل دايمًا،
+        // والسطر بيتزحلق لو مش داخل. مفيش تصغير خط (الطلب: النص كامل).
         val chipRow = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             background = K.pill(ctx, K.NAVY_FIELD, K.NAVY_LINE)
             setPadding(dp(4f), dp(4f), dp(4f), dp(4f))
-            layoutParams = LinearLayout.LayoutParams(-1, -2).apply {
-                topMargin = dp(12f); leftMargin = dp(14f); rightMargin = dp(14f)
-            }
+            layoutParams = LinearLayout.LayoutParams(-2, -2)
         }
         listOf("الكل", "الأحاديث القدسية", "قصص الأنبياء", "الطب النبوي", "إعجاز القرآن")
             .forEachIndexed { i, label ->
@@ -1373,10 +1376,19 @@ class LibScreenFragment : Fragment() {
                     if (on) typeface = android.graphics.Typeface.DEFAULT_BOLD
                     background = if (on) K.pill(ctx, K.BLUE, K.GOLD) else null
                     setPadding(dp(8f), dp(9f), dp(8f), dp(9f))
-                    layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+                    layoutParams = LinearLayout.LayoutParams(-2, -2).apply {
+                        leftMargin = dp(3f); rightMargin = dp(3f)
+                    }
                 })
             }
-        frame.addView(chipRow)
+        frame.addView(android.widget.HorizontalScrollView(ctx).apply {
+            isHorizontalScrollBarEnabled = false
+            isFillViewport = false
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply {
+                topMargin = dp(12f); leftMargin = dp(14f); rightMargin = dp(14f)
+            }
+            addView(chipRow)
+        })
 
         // خانة البحث: النص على اليمين وأيقونة البحث الذهبية على اليمين جنبه (تصميم ٣٦)
         val books = rows.count { it.kind == 2 }
