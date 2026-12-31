@@ -1,0 +1,4 @@
+SettingsGridScreen
+DeedsScreen
+DuaScreen
+HadithIndexScreen
