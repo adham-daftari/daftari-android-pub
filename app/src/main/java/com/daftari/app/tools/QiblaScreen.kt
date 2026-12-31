@@ -110,7 +110,8 @@ class QiblaScreen : ToolScreen(), SensorEventListener {
             CrashGuard.log(e)
             // ٣١ ديسمبر ٢٠٢٦ — الخطأ يبان على الشاشة، مش في اللوج بس.
             angleTv?.text = "تعذّر حساب القبلة الآن"
-            coordsTv?.text = e.message ?: e.javaClass.simpleName
+            coordsTv?.text = ""
+            try { col.addView(com.daftari.app.ui.design.ScreenState.error(ctx, "مش قادر أحسب القبلة", e) { render(ctx, col) }) } catch (_: Throwable) {}
         }
         updateDeclination(ctx)
 
