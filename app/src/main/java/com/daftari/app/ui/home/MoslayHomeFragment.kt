@@ -149,6 +149,11 @@ class MoslayHomeFragment : HomeFragment() {
         root.findViewById<TextView>(R.id.mh_sub)?.text = cityName
         // ٢٧ ديسمبر ٢٠٢٦ — **الترس اتشال من الهيدر** (قرار الوالد): الإعدادات بابها
         // المستقل في الحلقة، والكورنر الشمال للشمس بس. مفيش مدخل مكرر.
+        // ٣١ ديسمبر ٢٠٢٦ — **الشمس بقت مدخل الإعدادات.** الموكاب المعتمد (٢٨ ديسمبر) مافيهوش
+        // ترس، والترس اتشال بقرار الوالد، فالسؤال كان: الشمس بتعمل إيه؟ اتفحص الكود:
+        // `mh_sun` مالها أي `setOnClickListener` — كانت زينة بس (اللون بيتغيّر من
+        // `setIconTint` في السطر اللي تحت). فبقت بتفتح الإعدادات بدل ما تفضل زينة،
+        // من غير ترس جديد ومن غير كسر قرار أو موكاب.
 
         // ---- كارت الصلاة القادمة + قرص السماء ----
         val nextNameView = root.findViewById<TextView>(R.id.mh_next_name)
@@ -1324,6 +1329,13 @@ class MoslayHomeFragment : HomeFragment() {
         for (id in intArrayOf(R.id.mh_sun, R.id.mh_prev_day, R.id.mh_next_day)) {
             root.findViewById<ImageView>(id)?.setColorFilter(p.iconTint)
         }
+        // ٣١ ديسمبر ٢٠٢٦ — الشمس = مدخل الإعدادات (كانت بلا وظيفة).
+        try {
+            root.findViewById<View>(R.id.mh_sun)?.setOnClickListener {
+                try { com.daftari.app.tools.T.push(this@MoslayHomeFragment, com.daftari.app.ui.misc.SettingsGridScreen()) }
+                catch (e: Throwable) { CrashGuard.log(e) }
+            }
+        } catch (e: Throwable) { CrashGuard.log(e) }
         root.findViewById<View>(R.id.mh_strip)?.background = HomePalette.stripBackground(p, dp(1))
         tv(R.id.mh_daylen, p.ink)
         tv(R.id.mh_midnight, p.ink)

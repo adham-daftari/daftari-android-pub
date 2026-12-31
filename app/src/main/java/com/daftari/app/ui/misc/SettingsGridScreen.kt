@@ -149,7 +149,7 @@ class SettingsGridScreen : ToolScreen() {
             else -> "كبير"
         }
         val tasmeeCount = try {
-            com.daftari.app.tasmee.TasmeeStore.recordingsDir(ctx).listFiles()?.size ?: 0
+            com.daftari.app.tasmee.TasmeeStore(ctx).recordingsDir(ctx).listFiles()?.size ?: 0
         } catch (e: Throwable) { 0 }
         val themeName = try {
             com.daftari.app.ui.design.Packs.load(ctx)
