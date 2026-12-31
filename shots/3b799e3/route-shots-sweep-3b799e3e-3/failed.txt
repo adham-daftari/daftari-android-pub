@@ -1,0 +1,2 @@
+PlaceholderFragment  empty — EMPTY — الشجرة موجودة وصفر عُقد نص · log_lines=2
+Lib-user_entry  empty — EMPTY_SCREEN single_color=91.4% texts=2 من إضافتي | لم يعد هذا العنصر موجودًا.

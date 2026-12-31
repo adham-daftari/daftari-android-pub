@@ -1,0 +1,312 @@
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 25.9 MB/s (19850 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 12.7 MB/s (5811 bytes in 0.000s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 17.8 MB/s (10882 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.3 MB/s (10686 bytes in 0.041s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 16.3 MB/s (12030 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.2 MB/s (6695 bytes in 0.041s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.2 MB/s (7003 bytes in 0.041s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 17.4 MB/s (9094 bytes in 0.000s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.4 MB/s (17505 bytes in 0.041s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.2 MB/s (9142 bytes in 0.041s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 32.4 MB/s (24689 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 15.0 MB/s (8003 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 33.8 MB/s (20108 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.2 MB/s (9755 bytes in 0.041s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 32.4 MB/s (19812 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 27.7 MB/s (24387 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 17.2 MB/s (11626 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 25.6 MB/s (17110 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.2 MB/s (8255 bytes in 0.041s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 17.1 MB/s (11310 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 1.1 MB/s (46162 bytes in 0.041s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 15.8 MB/s (10820 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 13.0 MB/s (6910 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.1 MB/s (3461 bytes in 0.041s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 25.9 MB/s (18825 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 30.2 MB/s (23728 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 33.7 MB/s (27019 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.4 MB/s (18406 bytes in 0.041s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 20.1 MB/s (14405 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 30.5 MB/s (26417 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 18.8 MB/s (14214 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 19.0 MB/s (14345 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.2 MB/s (7033 bytes in 0.041s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.2 MB/s (10499 bytes in 0.040s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 17.7 MB/s (10842 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 43.1 MB/s (29461 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 16.1 MB/s (10814 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 16.7 MB/s (8829 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 27.9 MB/s (22337 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 38.0 MB/s (22928 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 17.8 MB/s (14695 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 26.6 MB/s (18294 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 15.1 MB/s (11347 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.2 MB/s (10504 bytes in 0.041s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 19.7 MB/s (11180 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 30.1 MB/s (23172 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 16.8 MB/s (11369 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 34.7 MB/s (28882 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 34.0 MB/s (23618 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.2 MB/s (10152 bytes in 0.040s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 23.7 MB/s (14746 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 24.7 MB/s (10990 bytes in 0.000s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 37.4 MB/s (30076 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 19.7 MB/s (13482 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 27.5 MB/s (21530 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 9.0 MB/s (5034 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 35.7 MB/s (31367 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.3 MB/s (12700 bytes in 0.041s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 38.3 MB/s (23729 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 46.5 MB/s (33326 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 31.6 MB/s (17887 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 39.5 MB/s (29479 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 31.8 MB/s (24593 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 23.8 MB/s (14865 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 30.2 MB/s (17579 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 30.0 MB/s (21071 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 20.2 MB/s (14772 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 18.2 MB/s (12907 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 17.8 MB/s (11690 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 25.7 MB/s (20516 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.2 MB/s (8227 bytes in 0.041s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 49.2 MB/s (30097 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 32.8 MB/s (21328 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.5 MB/s (23390 bytes in 0.041s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.2 MB/s (10045 bytes in 0.041s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 33.9 MB/s (25264 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 29.7 MB/s (23310 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 22.7 MB/s (16560 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 41.0 MB/s (26604 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 38.2 MB/s (24252 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 17.8 MB/s (12927 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 46.8 MB/s (30571 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 28.6 MB/s (17374 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.5 MB/s (20470 bytes in 0.041s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 97.9 MB/s (85262 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 37.5 MB/s (26183 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 18.6 MB/s (13961 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 26.4 MB/s (21248 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 25.0 MB/s (16918 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 22.3 MB/s (15066 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 19.2 MB/s (11048 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 28.2 MB/s (22816 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 16.5 MB/s (13411 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 15.4 MB/s (12256 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 26.1 MB/s (15574 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 13.8 MB/s (8655 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 36.3 MB/s (26256 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 25.5 MB/s (18515 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 28.4 MB/s (22129 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 41.7 MB/s (31349 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 28.5 MB/s (20739 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 33.0 MB/s (22869 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 28.7 MB/s (17658 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 45.3 MB/s (36412 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 24.1 MB/s (16999 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 17.5 MB/s (9385 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 40.6 MB/s (27523 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 29.8 MB/s (20783 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 31.7 MB/s (20787 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 18.5 MB/s (11690 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 26.2 MB/s (18161 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 17.5 MB/s (12899 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 20.9 MB/s (14315 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.2 MB/s (8345 bytes in 0.041s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 17.3 MB/s (11961 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 23.8 MB/s (17716 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.2 MB/s (10111 bytes in 0.041s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 18.9 MB/s (17037 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 19.2 MB/s (15277 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 18.7 MB/s (11993 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 32.3 MB/s (27775 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 33.2 MB/s (22108 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 23.7 MB/s (16252 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 23.4 MB/s (12136 bytes in 0.000s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 21.2 MB/s (14093 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 32.7 MB/s (16792 bytes in 0.000s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 38.9 MB/s (19622 bytes in 0.000s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.1 MB/s (6346 bytes in 0.042s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.2 MB/s (7757 bytes in 0.041s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.2 MB/s (6975 bytes in 0.040s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 24.0 MB/s (13338 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.2 MB/s (8037 bytes in 0.041s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.1 MB/s (6457 bytes in 0.041s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.2 MB/s (9490 bytes in 0.041s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.1 MB/s (5819 bytes in 0.041s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.2 MB/s (10555 bytes in 0.041s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 21.0 MB/s (13614 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 14.7 MB/s (10790 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 27.6 MB/s (18893 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 16.1 MB/s (14124 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.2 MB/s (8762 bytes in 0.041s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 38.1 MB/s (27727 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 17.3 MB/s (11726 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 22.3 MB/s (12833 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 41.3 MB/s (26271 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 27.9 MB/s (21942 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 36.9 MB/s (29337 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 32.6 MB/s (30316 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 25.1 MB/s (17784 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 25.7 MB/s (20281 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 35.9 MB/s (27375 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 48.2 MB/s (24915 bytes in 0.000s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 13.3 MB/s (7467 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 0.2 MB/s (7566 bytes in 0.041s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 16.9 MB/s (11684 bytes in 0.001s)
+UI hierchary dumped to: /sdcard/ui.xml
+/sdcard/ui.xml: 1 file pulled, 0 skipped. 17.4 MB/s (11660 bytes in 0.001s)
