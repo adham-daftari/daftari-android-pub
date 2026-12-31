@@ -450,7 +450,9 @@ class Quran466 : Fragment() {
                 val tv = android.widget.TextView(c).apply {
                     text = ay
                     textSize = 15f
-                    setTextColor(B4.accentInk(c))
+                    // ٣١ ديسمبر ٢٠٢٦ — `accent_text` هو التوكن المسجّل لنص الآيات (نفس اللي
+                    // المصحف بيستخدمه). `accentInk` كان هيتسجل في البيسلاين عشان يعدّي — وده ممنوع.
+                    setTextColor(c.resources.getColor(com.daftari.app.R.color.accent_text, null))
                     setPadding(0, 2, 0, 10)
                     try { typeface = c.resources.getFont(com.daftari.app.R.font.amiri) } catch (e: Throwable) {}
                 }
