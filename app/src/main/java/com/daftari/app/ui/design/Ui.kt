@@ -75,7 +75,10 @@ object Ui {
         // WCAG AA (قرار 2026-12-13). الأرقام مش مكتوبة هنا بقصد: `ContrastTest` بيقيسها من
         // الألوان نفسها، وهو المرجع. نفس الحجم والوزن والموضع لكل الشاشات — نظام عنوان واحد.
         text = num(t); textSize = 22f; setTextColor(ctx.resources.getColor(R.color.accent_ink, null)); gravity = Gravity.CENTER; setPadding(0, dp(ctx, 4), 0, dp(ctx, 4))
-        try { typeface = ctx.resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {}
+        // ٣١ ديسمبر ٢٠٢٦ — **خط التصميم.** عنوان الموكاب المعتمد (٢٨ ديسمبر) هندسي بسماكة واحدة
+        // = Cairo Bold، مش Amiri (نسخ متفتّح بميل). `amiri_bold` هنا كان انحراف عن التصميم،
+        // وهو اللي كان بيكسر «الإعدادات» (همزة تحت مفصولة) في settings3.
+        try { typeface = ctx.resources.getFont(R.font.cairo_bold) } catch (e: Throwable) {}
     }
     /**
      * ٢٠ ديسمبر ٢٠٢٦ — **مكوّنات سطح كحلي.**
@@ -91,7 +94,8 @@ object Ui {
         text = num(t); textSize = 22f; gravity = Gravity.CENTER
         setTextColor(ctx.resources.getColor(R.color.cream, null))
         setPadding(0, dp(ctx, 4), 0, dp(ctx, 4))
-        try { typeface = ctx.resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {}
+        // نفس قرار `title`: خط التصميم Cairo Bold، واللون cream (١٦٫٥٨:١ على الكحلي).
+        try { typeface = ctx.resources.getFont(R.font.cairo_bold) } catch (e: Throwable) {}
     }
 
     /** عنوان فرعي (اسم الكتاب) على سطح كحلي — `heading` بيستخدم `R.color.heading` الغامق. */
