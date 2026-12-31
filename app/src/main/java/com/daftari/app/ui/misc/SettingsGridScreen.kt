@@ -30,7 +30,7 @@ class SettingsGridScreen : ToolScreen() {
     private data class Card(
         val title: String,
         val sub: String,
-        val glyph: String,
+        val icon: Int,
         val items: List<Item>,
         val open: ((SettingsGridScreen) -> Unit)?
     )
@@ -45,34 +45,40 @@ class SettingsGridScreen : ToolScreen() {
     private val muted = 0xFFB6C0D2.toInt()
 
     private fun dp(ctx: Context, v: Float): Int = (v * ctx.resources.displayMetrics.density).toInt()
+    // ٣١ ديسمبر ٢٠٢٦ — مقاسات مضغوطة: اللقطة settings1 وريت الصف الرابع مقصوص
+    // تحت شريط التنقّل، والموكاب بيدخل الـ٤ صفوف كاملة بلا سكرول.
 
-    private fun circle(ctx: Context, glyph: String): TextView = TextView(ctx).apply {
-        text = glyph
-        textSize = 20f
-        gravity = Gravity.CENTER
-        setTextColor(0xFF14203A.toInt())
+    /**
+     * ٣١ ديسمبر ٢٠٢٦ — **إيموجي مش أيقونة.** أول نسخة كانت بتحط `☺`/`🔔`/`🌐`، واللقطة
+     * ورّتهم إيموجي ملوّنين (وش ضاحك · جرس ملوّن) جوه الدايرة الذهبية — الموكاب فيه
+     * أيقونات خطّية غامقة. بقت `ImageView` من `door_*` بتلوين كحلي غامق.
+     */
+    private fun circle(ctx: Context, icon: Int): android.widget.ImageView = android.widget.ImageView(ctx).apply {
+        setImageResource(icon)
+        setColorFilter(0xFF14203A.toInt())
+        setPadding(dp(ctx, 9f), dp(ctx, 9f), dp(ctx, 9f), dp(ctx, 9f))
         background = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
             setColor(gold)
             setStroke(dp(ctx, 1.5f), 0xFFE8D9A0.toInt())
         }
-        layoutParams = LinearLayout.LayoutParams(dp(ctx, 46f), dp(ctx, 46f))
+        layoutParams = LinearLayout.LayoutParams(dp(ctx, 38f), dp(ctx, 38f))
     }
 
     private fun rowView(ctx: Context, it: Item, isSelected: Boolean): LinearLayout =
         LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, dp(ctx, 5f), 0, dp(ctx, 5f))
+            setPadding(0, dp(ctx, 3f), 0, dp(ctx, 3f))
             addView(TextView(ctx).apply {
                 text = it.label
-                textSize = 11.5f
+                textSize = 10.5f
                 setTextColor(muted)
                 layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
             })
             addView(TextView(ctx).apply {
                 text = it.value
-                textSize = 11.5f
+                textSize = 10.5f
                 setTextColor(if (isSelected) gold else cream)
                 if (isSelected) setTypeface(typeface, Typeface.BOLD)
                 gravity = Gravity.START
@@ -86,7 +92,7 @@ class SettingsGridScreen : ToolScreen() {
             setColor(cardBg)
             setStroke(dp(ctx, if (idx == selected) 1.6f else 0.8f), if (idx == selected) gold else cardLine)
         }
-        setPadding(dp(ctx, 12f), dp(ctx, 12f), dp(ctx, 12f), dp(ctx, 12f))
+        setPadding(dp(ctx, 10f), dp(ctx, 9f), dp(ctx, 10f), dp(ctx, 9f))
         layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
         isClickable = true
         setOnClickListener {
@@ -105,27 +111,45 @@ class SettingsGridScreen : ToolScreen() {
             layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
             addView(TextView(ctx).apply {
                 text = c.title
-                textSize = 14.5f
+                textSize = 13f
                 setTextColor(cream)
                 setTypeface(typeface, Typeface.BOLD)
             })
             addView(TextView(ctx).apply {
                 text = c.sub
-                textSize = 10.5f
+                textSize = 9.5f
                 setTextColor(muted)
-                setPadding(0, dp(ctx, 2f), 0, 0)
+                setPadding(0, dp(ctx, 1f), 0, 0)
             })
         }
         head.addView(titles)
-        head.addView(circle(ctx, c.glyph))
+        head.addView(circle(ctx, c.icon))
         addView(head)
         addView(android.view.View(ctx).apply {
             setBackgroundColor(if (idx == selected) gold else cardLine)
-            layoutParams = LinearLayout.LayoutParams(-1, dp(ctx, 1f)).apply { topMargin = dp(ctx, 9f); bottomMargin = dp(ctx, 4f) }
+            layoutParams = LinearLayout.LayoutParams(-1, dp(ctx, 1f)).apply { topMargin = dp(ctx, 7f); bottomMargin = dp(ctx, 3f) }
         })
         for (i in c.items.indices) {
             addView(rowView(ctx, c.items[i], idx == selected && i == 0))
         }
+    }
+
+    /** ٣١ ديسمبر ٢٠٢٦ — الموكاب صفحته **كحلية**، والقالب المشترك كريمي. بنصبغ الصفحة
+     *  كلها (ScrollView وأبوها) قبل رسم المحتوى، وإلا الكروت الكحلية بتقعد على كريمي. */
+    private fun paintDark(view: android.view.View?) {
+        var v = view
+        var guard = 0
+        while (v != null && guard < 6) {
+            try { v.setBackgroundColor(0xFF0B1220.toInt()) } catch (e: Throwable) { }
+            val parent = v.parent
+            v = if (parent is android.view.View) parent else null
+            guard++
+        }
+    }
+
+    override fun onViewCreated(view: android.view.View, savedInstanceState: android.os.Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        paintDark(view)
     }
 
     override fun render(ctx: Context, col: LinearLayout) {
@@ -134,10 +158,10 @@ class SettingsGridScreen : ToolScreen() {
 
         col.addView(TextView(ctx).apply {
             text = "كل ما يخص التطبيق في مكان واحد"
-            textSize = 12f
+            textSize = 11.5f
             setTextColor(muted)
             gravity = Gravity.CENTER
-            setPadding(0, dp(ctx, 2f), 0, dp(ctx, 10f))
+            setPadding(0, dp(ctx, 1f), 0, dp(ctx, 8f))
         })
 
         // ---- القيم: كل واحدة من مصدرها ----
@@ -157,42 +181,42 @@ class SettingsGridScreen : ToolScreen() {
         } catch (e: Throwable) { "—" }
 
         val cards = listOf(
-            Card("الحساب والمرامزة", "بياناتك محفوظة ومتزامنة", "☺", listOf(
+            Card("الحساب والمرامزة", "بياناتك محفوظة ومتزامنة", com.daftari.app.R.drawable.door_users, listOf(
                 Item("المزامنة التلقائية", "لسه"),
                 Item("آخر مزامنة", "لسه"),
                 Item("السحابة", "لسه")
             ), null),
-            Card("الصلاة والأذان", "المواقيت والتنبيهات", "🔔", listOf(
+            Card("الصلاة والأذان", "المواقيت والتنبيهات", com.daftari.app.R.drawable.door_bell, listOf(
                 Item("الإشعارات", if (notifOn) "مفعّلة" else "موقوفة"),
                 Item("المنبّهات الدقيقة", "من الإعدادات"),
                 Item("الطاقة", if (p.powerSaving) "موفّرة" else "عادية")
             ), { it.openT(com.daftari.app.prayer.PrayerPlusFragment()) }),
-            Card("المظهر والخط", "الشكل والقراءة", "◑", listOf(
+            Card("المظهر والخط", "الشكل والقراءة", com.daftari.app.R.drawable.door_sliders, listOf(
                 Item("الوضع", modeName),
                 Item("حجم الخط", sizeName),
                 Item("نوع الخط", "نسخ")
             ), { it.openT(SettingsScreen()) }),
-            Card("القرآن والتلاوة", "المصحف والتلاوة", "❖", listOf(
+            Card("القرآن والتلاوة", "المصحف والتلاوة", com.daftari.app.R.drawable.door_book_quran, listOf(
                 Item("القارئ", "افتراضي"),
                 Item("التحميلات", "لسه"),
                 Item("التلاوة المستمرة", "لسه")
             ), { it.openT(SettingsScreen()) }),
-            Card("التسميع", "التسجيل والمراجعة", "🎙", listOf(
+            Card("التسميع", "التسجيل والمراجعة", com.daftari.app.R.drawable.door_highlighter, listOf(
                 Item("التسجيل", if (tasmeeCount > 0) com.daftari.app.U.digits(tasmeeCount.toString()) + " تسجيل" else "مفيش تسجيل"),
                 Item("الحساسية", "٨٠٪ من الجلسة"),
                 Item("المراجعة", "لسه")
             ), { it.openT(com.daftari.app.tasmee.TasmeeScreen()) }),
-            Card("اللغة", "الواجهة والأرقام", "🌐", listOf(
+            Card("اللغة", "الواجهة والأرقام", com.daftari.app.R.drawable.door_graduation_cap, listOf(
                 Item("لغة الواجهة", "العربية"),
                 Item("الترجمة", "لسه"),
                 Item("الأرقام", "لاتينية")
             ), { it.openT(SettingsScreen()) }),
-            Card("عن التطبيق والمصادر", "الإصدار والحقوق", "ⓘ", listOf(
+            Card("عن التطبيق والمصادر", "الإصدار والحقوق", com.daftari.app.R.drawable.door_comment_dots, listOf(
                 Item("الإصدار", BuildConfig.VERSION_NAME),
                 Item("المصادر", "موثّقة"),
                 Item("الحقوق", "محفوظة")
             ), { it.openT(com.daftari.app.blk2.S54About()) }),
-            Card("النسخ الاحتياطي", "الحفظ والاستعادة", "⛨", listOf(
+            Card("النسخ الاحتياطي", "الحفظ والاستعادة", com.daftari.app.R.drawable.door_sitemap, listOf(
                 Item("آخر نسخة", lastBackup(ctx)),
                 Item("التكرار", "يدوي"),
                 Item("مكان الحفظ", "الجهاز")
@@ -204,11 +228,11 @@ class SettingsGridScreen : ToolScreen() {
         while (i < cards.size) {
             val row = LinearLayout(ctx).apply {
                 orientation = LinearLayout.HORIZONTAL
-                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(ctx, 12f) }
+                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(ctx, 9f) }
             }
             val a = cardView(ctx, i, cards[i])
             row.addView(a)
-            row.addView(android.view.View(ctx).apply { layoutParams = LinearLayout.LayoutParams(dp(ctx, 12f), 1) })
+            row.addView(android.view.View(ctx).apply { layoutParams = LinearLayout.LayoutParams(dp(ctx, 9f), 1) })
             if (i + 1 < cards.size) row.addView(cardView(ctx, i + 1, cards[i + 1]))
             col.addView(row)
             i += 2
