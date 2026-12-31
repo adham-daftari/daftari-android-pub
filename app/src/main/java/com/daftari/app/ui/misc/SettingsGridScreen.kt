@@ -79,6 +79,10 @@ class SettingsGridScreen : ToolScreen() {
             addView(TextView(ctx).apply {
                 text = it.value
                 textSize = 10.5f
+                // ٣١ ديسمبر ٢٠٢٦ — **تجربة «لا»**: «لاتينية» بتترسم «لتينية» (الألف بتختفي)
+                // وقياس الصندوق (٦٥px مقابل ٧٣px لـ«العربية») بيقول العيب في التشكيل مش القص.
+                // بنجرّب Amiri على نفس الحجم: لو الألف رجعت يبقى Cairo عند 10.5sp.
+                try { typeface = androidx.core.content.res.ResourcesCompat.getFont(ctx, com.daftari.app.R.font.amiri) } catch (e: Throwable) { }
                 setTextColor(if (isSelected) gold else cream)
                 if (isSelected) setTypeface(typeface, Typeface.BOLD)
                 gravity = Gravity.START
@@ -219,7 +223,7 @@ class SettingsGridScreen : ToolScreen() {
                 Item("التحميلات", "لسه"),
                 Item("التلاوة المستمرة", "لسه")
             ), { it.openT(SettingsScreen()) }),
-            Card("التسميع", "التسجيل والمراجعة", com.daftari.app.R.drawable.icon_community_mic, listOf(
+            Card("التسميع", "التسجيل والمراجعة", com.daftari.app.R.drawable.abc_ic_voice_search_api_material, listOf(
                 Item("التسجيل", if (tasmeeCount > 0) com.daftari.app.U.digits(tasmeeCount.toString()) + " تسجيل" else "متوقف"),
                 Item("الحساسية", "٨٠٪"),
                 Item("المراجعة", "لسه")
