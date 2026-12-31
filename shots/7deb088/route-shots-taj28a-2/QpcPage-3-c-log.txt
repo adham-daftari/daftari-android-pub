@@ -1,0 +1,6 @@
+12-31 08:46:07.295  2471  2471 E QPC_INK : page=3 mode=p text_top=59 text_bottom=1614 ink_a=0.2 ink_b=1478.5 top_pad=118.4 top_gap=59.5 bot_gap=17.2 box_a=-61 box_b=20 off_a=61.0 off_b=19.0 n=15 step=99.88
+12-31 08:46:07.301  2471  2471 E QPC_FRAME: page=3 w=1080 h=1673 pad=94 lines=15 line_h=89 last_y1=1617 fits=false draw=1
+12-31 08:46:07.301  2471  2471 E QPC_PAGE: page=3 lines=15 size=54.44 inner=892.0 gap_cap_em=0.61 max_gap_em=0.000 justified_lines=0 centered_lines=15 line_deficit=0 scale_x=1.0000 words=138
+12-31 08:46:20.709  2563  2563 E QPC_INK : page=3 mode=c text_top=59 text_bottom=1614 ink_a=7.9 ink_b=1490.2 top_pad=108.6 top_gap=57.5 bot_gap=15.2 box_a=-61 box_b=26 off_a=60.0 off_b=24.0 n=15 step=99.88
+12-31 08:46:20.715  2563  2563 E QPC_FRAME: page=3 w=1080 h=1673 pad=94 lines=15 line_h=89 last_y1=1607 fits=false draw=1
+12-31 08:46:20.716  2563  2563 E QPC_PAGE: page=3 lines=15 size=54.44 inner=892.0 gap_cap_em=0.61 max_gap_em=0.000 justified_lines=0 centered_lines=15 line_deficit=0 scale_x=1.0000 words=0
