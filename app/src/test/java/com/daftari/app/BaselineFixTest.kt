@@ -1,8 +1,9 @@
 package com.daftari.app
 
-import com.daftari.app.quran.QpcPageScreen
+import com.daftari.app.quran.QpcPageView
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.math.abs
 
 /**
  * ٣١ ديسمبر ٢٠٢٦ — **حارس على تصحيح خط الأساس** بعد ما إشارة معكوسة عدّت الترجمة
@@ -10,34 +11,34 @@ import org.junit.Test
  */
 class BaselineFixTest {
 
-    /** الحبر جوه الصندوق أو فوقه شوية — التصحيح لازم يفضل صغير. */
+    /** إزاحات حبر واقعية — التصحيح لازم يفضل صغير (≤ ٥px). */
     @Test
     fun correction_staysSmall_forRealisticInkOffsets() {
-        // أعلى الصندوق عند ٨٠px من أعلى الصف، والحبر بيبدأ من ٧٦ لـ٨٤.
-        for (inkTop in 70f..90f step 1f) {
-            val fix = QpcPageScreen.baselineFix(80f, inkTop)
-            assertTrue("fix=$fix for inkTop=$inkTop", kotlin.math.abs(fix) <= 5f)
+        for (i in 70..90) {
+            val inkTop = i.toFloat()
+            val fix = QpcPageView.baselineFix(80f, inkTop)
+            assertTrue("fix=$fix for inkTop=$inkTop", abs(fix) <= 5f)
         }
     }
 
     /** الإشارة: لو الحبر بيطلع فوق الصندوق، لازم ننزّل (تصحيح موجب). */
     @Test
     fun correction_pushesDown_whenInkStartsAboveBox() {
-        val fix = QpcPageScreen.baselineFix(boxTop = 80f, inkTop = 76f)
+        val fix = QpcPageView.baselineFix(80f, 76f)
         assertTrue("fix=$fix لازم يكون موجب", fix > 0f)
     }
 
     /** ولو الحبر بيبدأ تحت الصندوق، لازم نطلّع (تصحيح سالب). */
     @Test
     fun correction_pushesUp_whenInkStartsBelowBox() {
-        val fix = QpcPageScreen.baselineFix(boxTop = 80f, inkTop = 84f)
+        val fix = QpcPageView.baselineFix(80f, 84f)
         assertTrue("fix=$fix لازم يكون سالب", fix < 0f)
     }
 
-    /** القيمة اللي كسرت الرن (٢٣px) لازم تفشل الحارس ده. */
+    /** القيمة اللي كسرت الرن (فرق ٤٦ ⇒ ٢٣px) لازم تتفحص — الحارس بيمسكها. */
     @Test
-    fun hugeShift_isRejected() {
-        val bad = QpcPageScreen.baselineFix(boxTop = 80f, inkTop = 34f) // فرق ٤٦ ⇒ ٢٣
-        assertTrue("المفروض يتفحص: $bad", kotlin.math.abs(bad) > 5f)
+    fun hugeShift_isDetectedAsOutOfRange() {
+        val bad = QpcPageView.baselineFix(80f, 34f)
+        assertTrue("المفروض > ٥: $bad", abs(bad) > 5f)
     }
 }
