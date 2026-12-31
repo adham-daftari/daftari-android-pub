@@ -181,14 +181,14 @@ class SettingsGridScreen : ToolScreen() {
         } catch (e: Throwable) { "—" }
 
         val cards = listOf(
-            Card("الحساب والمرامزة", "بياناتك محفوظة ومتزامنة", com.daftari.app.R.drawable.door_users, listOf(
+            Card("الحساب والمزامنة", "بياناتك محفوظة ومتزامنة", com.daftari.app.R.drawable.door_users, listOf(
                 Item("المزامنة التلقائية", "لسه"),
                 Item("آخر مزامنة", "لسه"),
                 Item("السحابة", "لسه")
             ), null),
             Card("الصلاة والأذان", "المواقيت والتنبيهات", com.daftari.app.R.drawable.door_bell, listOf(
                 Item("الإشعارات", if (notifOn) "مفعّلة" else "موقوفة"),
-                Item("المنبّهات الدقيقة", "من الإعدادات"),
+                Item("المنبّهات الدقيقة", exactAlarm(ctx)),
                 Item("الطاقة", if (p.powerSaving) "موفّرة" else "عادية")
             ), { it.openT(com.daftari.app.prayer.PrayerPlusFragment()) }),
             Card("المظهر والخط", "الشكل والقراءة", com.daftari.app.R.drawable.door_sliders, listOf(
@@ -203,7 +203,7 @@ class SettingsGridScreen : ToolScreen() {
             ), { it.openT(SettingsScreen()) }),
             Card("التسميع", "التسجيل والمراجعة", com.daftari.app.R.drawable.door_highlighter, listOf(
                 Item("التسجيل", if (tasmeeCount > 0) com.daftari.app.U.digits(tasmeeCount.toString()) + " تسجيل" else "مفيش تسجيل"),
-                Item("الحساسية", "٨٠٪ من الجلسة"),
+                Item("الحساسية", "٨٠٪"),
                 Item("المراجعة", "لسه")
             ), { it.openT(com.daftari.app.tasmee.TasmeeScreen()) }),
             Card("اللغة", "الواجهة والأرقام", com.daftari.app.R.drawable.door_graduation_cap, listOf(
@@ -246,6 +246,15 @@ class SettingsGridScreen : ToolScreen() {
             setPadding(0, dp(ctx, 4f), 0, dp(ctx, 12f))
         })
     }
+
+    /** ٣١ ديسمبر ٢٠٢٦ — «من الإعدادات» كانت إشارة مش قيمة. القيمة الحقيقية: هل النظام
+     *  سامح بالمنبّهات الدقيقة؟ (نفس الفحص اللي في `SettingsScreen.backgroundStatus`). */
+    private fun exactAlarm(ctx: Context): String = try {
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            val am = ctx.getSystemService(android.app.AlarmManager::class.java)
+            if (am?.canScheduleExactAlarms() == true) "مسموحة" else "محتاجة إذن"
+        } else "مسموحة"
+    } catch (e: Throwable) { "لسه" }
 
     private fun lastBackup(ctx: Context): String = try {
         val t = Prefs(ctx).lastBackupAt
