@@ -32,6 +32,19 @@ def aIsHit = { String line ->
     return true
 }
 
+// تعبير اللون اللي بيدّي التلوين: R.color.X · B4.foo(..) · أو المتغيّر الخام (accent/gold).
+def aColour = { String line ->
+    def m = (line =~ /R\.color\.([A-Za-z_][A-Za-z0-9_]*)/)
+    if (m.find()) return 'color:' + m.group(1)
+    def m2 = (line =~ /setTextColor\(\s*([A-Za-z_][A-Za-z0-9_.]*)\s*\(/)
+    if (m2.find()) return 'call:' + m2.group(1)
+    def m3 = (line =~ /textColor\s*=\s*([A-Za-z_][A-Za-z0-9_.]*)/)
+    if (m3.find()) return 'var:' + m3.group(1)
+    def m4 = (line =~ /setTextColor\(\s*([A-Za-z_][A-Za-z0-9_.]*)\s*\)/)
+    if (m4.find()) return 'var:' + m4.group(1)
+    return 'expr:?'
+}
+
 tasks.register('verifyAccentText') {
     group = 'verification'
     description = 'حارس لون التمييز: نص بلون accent من غير تسجيل = فشل.'
@@ -60,10 +73,18 @@ tasks.register('verifyAccentText') {
             String rel = f.path.replace('\\', '/')
             int i = rel.indexOf('src/main/java/')
             if (i >= 0) rel = rel.substring(i + 'src/main/java/'.length())
+            // ٣١ ديسمبر ٢٠٢٦ — **المفتاح بقى دلالي: الملف + تعبير اللون + العنصر اللي بيتلوّن.**
+            // كان مربوط بنص السطر بالحرف، فأي تعديل رقم (22f→32f) بيلغي التسجيل ويعاقب تعديل
+            // سليم — وده دفع لسطر مكرر في الكود عشان اللف حوله. المفتاح الجديد بيمسك الجديد
+            // (لون جديد أو عنصر جديد = مدخل جديد = فشل) وبيسيب الرقم والمسافة والترتيب.
+            String elem = '-'
             f.getText('UTF-8').readLines().each { line ->
-                if (aIsHit(line)) {
-                    String snip = line.trim().replaceAll('\\s+', ' ')
-                    String k = rel + '|' + snip
+                String l = line
+                def m = (l =~ /fun\s+([A-Za-z_][A-Za-z0-9_]*)/)
+                if (m.find()) elem = m.group(1)
+                if (aIsHit(l)) {
+                    String colour = aColour(l)
+                    String k = rel + '|' + colour + '|' + elem
                     keys[k] = (keys[k] ?: 0) + 1
                 }
             }

@@ -1,46 +1,36 @@
-TEXT|com/daftari/app/library/LibraryHub.kt|3 -> { tv.textSize = bodySize + 2f; tv.setTextColor(res.getColor(R.color.accent_text, null)); try { tv.typeface = res.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
-TEXT|com/daftari/app/quran/AyahSheet.kt|text = label; textSize = 14f; setTextColor(accent); setPadding(30, 16, 30, 16); background = res.getDrawable(R.drawable.bg_chip, null)
-TEXT|com/daftari/app/quran/MushafFragment.kt|doneBtn.setTextColor(resources.getColor(if (isDone) R.color.heading else R.color.accent_text, null))
-TEXT|com/daftari/app/quran/MushafFragment.kt|val foot = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); gravity = Gravity.CENTER; setTextColor(resources.getColor(R.color.accent_text, null)); tag = "foot"; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
-TEXT|com/daftari/app/quran/MushafFragment.kt|val hJuz = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); setTextColor(resources.getColor(R.color.accent_text, null)); tag = "hj"; gravity = Gravity.RIGHT; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
-TEXT|com/daftari/app/quran/MushafFragment.kt|val hSura = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); setTextColor(resources.getColor(R.color.accent_text, null)); tag = "hs"; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
-TEXT|com/daftari/app/quran/MushafFragment.kt|val t = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_18); setTextColor(resources.getColor(R.color.accent, null)); gravity = Gravity.CENTER
-TEXT|com/daftari/app/tools/KnowledgeCardsScreen.kt|setTextColor(ctx.resources.getColor(com.daftari.app.R.color.accent, null))#1
-TEXT|com/daftari/app/tools/KnowledgeCardsScreen.kt|setTextColor(ctx.resources.getColor(com.daftari.app.R.color.accent, null))#2
-TEXT|com/daftari/app/tools/KnowledgeCardsScreen.kt|setTextColor(ctx.resources.getColor(com.daftari.app.R.color.accent, null))#3
-TEXT|com/daftari/app/tools/KnowledgeCardsScreen.kt|setTextColor(ctx.resources.getColor(com.daftari.app.R.color.accent, null))#4
-TEXT|com/daftari/app/tools/KnowledgeCardsScreen.kt|setTextColor(ctx.resources.getColor(com.daftari.app.R.color.accent, null))#5
-TEXT|com/daftari/app/tools/KnowledgeCardsScreen.kt|setTextColor(ctx.resources.getColor(com.daftari.app.R.color.accent, null))#6
-TEXT|com/daftari/app/tools/KnowledgeCardsScreen.kt|setTextColor(ctx.resources.getColor(com.daftari.app.R.color.accent, null))#7
-TEXT|com/daftari/app/tools/Screens2.kt|val n = TextView(ctx).apply { text = "\u2066" + digits(ctx, count) + " / " + digits(ctx, target) + "\u2069"; textSize = 64f; gravity = Gravity.CENTER; setTextColor(ctx.resources.getColor(R.color.accent_text, null)) }
-TEXT|com/daftari/app/ui/design/StateView.kt|setTextColor(palette?.accentText ?: Tokens.accent)
-TEXT|com/daftari/app/ui/home/HomeFragment.kt|setTextColor(ctx.resources.getColor(com.daftari.app.R.color.accent_text, null))
-TEXT|com/daftari/app/ui/home/MoslayHomeFragment.kt|setTextColor(ctx.resources.getColor(R.color.accent_text, null))
-TEXT|com/daftari/app/ui/home/MoslayHomeFragment.kt|setTextColor(if (isNext) HomePalette.cardAccent else HomePalette.cardMuted)
-TEXT|com/daftari/app/ui/misc/HijriFragment.kt|setTextColor(resources.getColor(R.color.accent, null))#1
-TEXT|com/daftari/app/ui/misc/HijriFragment.kt|setTextColor(resources.getColor(R.color.accent, null))#2
-TEXT|com/daftari/app/ui/misc/SabhaFragment.kt|setTextColor(if (n > 0) com.daftari.app.ui.design.Tokens.accent else resources.getColor(R.color.muted, null))
-# ٢٥ ديسمبر ٢٠٢٦ — ٢١ موضع كان اسم التوكن فيهم `gold_text` واتغيّر لـ`accent_ink`
-# (قرار الوالد: الاسم يوصف الدور). اللون نفسه زي ما هو — التسجيل هنا لأن اسم
-# التوكن بقى داخل عيلة `accent*` اللي الحارس بيراقبها، مش لأنه اتغيّر لون.
-TEXT|com/daftari/app/library/AdhkarBabScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#1
-TEXT|com/daftari/app/library/AdhkarBabScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#10
-TEXT|com/daftari/app/library/AdhkarBabScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#2
-TEXT|com/daftari/app/library/AdhkarBabScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#3
-TEXT|com/daftari/app/library/AdhkarBabScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#4
-TEXT|com/daftari/app/library/AdhkarBabScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#5
-TEXT|com/daftari/app/library/AdhkarBabScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#6
-TEXT|com/daftari/app/library/AdhkarBabScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#7
-TEXT|com/daftari/app/library/AdhkarBabScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#8
-TEXT|com/daftari/app/library/AdhkarBabScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#9
-TEXT|com/daftari/app/library/LibraryCatsScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#1
-TEXT|com/daftari/app/library/LibraryCatsScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#2
-TEXT|com/daftari/app/library/LibraryHub.kt|setTextColor(resources.getColor(R.color.accent_ink, null)); isClickable = true
-TEXT|com/daftari/app/library/SignsScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#1
-TEXT|com/daftari/app/library/SignsScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#2
-TEXT|com/daftari/app/library/SignsScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#3
-TEXT|com/daftari/app/library/SignsScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))#4
-TEXT|com/daftari/app/quran/MushafFragment.kt|val t = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_18); setTextColor(resources.getColor(R.color.accent_ink, null)); gravity = Gravity.CENTER
-TEXT|com/daftari/app/ui/design/Ui.kt|text = num(t); textSize = 22f; setTextColor(ctx.resources.getColor(R.color.accent_ink, null)); gravity = Gravity.CENTER; setPadding(0, dp(ctx, 4), 0, dp(ctx, 4))
-TEXT|com/daftari/app/ui/doors/RouteMissingScreen.kt|setTextColor(ctx.resources.getColor(R.color.accent_ink, null))
-TEXT|com/daftari/app/ui/misc/LicensesScreen.kt|setTextColor(ctx.resources.getColor(com.daftari.app.R.color.accent_ink, null))
+TEXT|com/daftari/app/library/AdhkarBabScreen.kt|color:accent_ink|onCreateView#1
+TEXT|com/daftari/app/library/AdhkarBabScreen.kt|color:accent_ink|onCreateView#2
+TEXT|com/daftari/app/library/AdhkarBabScreen.kt|color:accent_ink|onCreateView#3
+TEXT|com/daftari/app/library/AdhkarBabScreen.kt|color:accent_ink|onCreateView#4
+TEXT|com/daftari/app/library/AdhkarBabScreen.kt|color:accent_ink|onCreateView#5
+TEXT|com/daftari/app/library/AdhkarBabScreen.kt|color:accent_ink|onCreateView#6
+TEXT|com/daftari/app/library/AdhkarBabScreen.kt|color:accent_ink|onCreateView#7
+TEXT|com/daftari/app/library/AdhkarBabScreen.kt|color:accent_ink|onCreateView#8
+TEXT|com/daftari/app/library/AdhkarBabScreen.kt|color:accent_ink|onCreateView#9
+TEXT|com/daftari/app/library/AdhkarBabScreen.kt|color:accent_ink|playRow
+TEXT|com/daftari/app/library/LibraryCatsScreen.kt|color:accent_ink|onCreateView
+TEXT|com/daftari/app/library/LibraryCatsScreen.kt|color:accent_ink|tag
+TEXT|com/daftari/app/library/LibraryHub.kt|color:accent_ink|sizeBtnView
+TEXT|com/daftari/app/library/LibraryHub.kt|color:accent_text|onBindViewHolder
+TEXT|com/daftari/app/library/SignsScreen.kt|color:accent_ink|onCreateView#1
+TEXT|com/daftari/app/library/SignsScreen.kt|color:accent_ink|onCreateView#2
+TEXT|com/daftari/app/library/SignsScreen.kt|color:accent_ink|onCreateView#3
+TEXT|com/daftari/app/library/SignsScreen.kt|color:accent_ink|onCreateView#4
+TEXT|com/daftari/app/quran/AyahSheet.kt|var:accent|chip
+TEXT|com/daftari/app/quran/MushafFragment.kt|color:accent_ink|onCreateView
+TEXT|com/daftari/app/quran/MushafFragment.kt|color:heading|bindPage
+TEXT|com/daftari/app/tools/KnowledgeCardsScreen.kt|color:accent|draw#1
+TEXT|com/daftari/app/tools/KnowledgeCardsScreen.kt|color:accent|draw#2
+TEXT|com/daftari/app/tools/KnowledgeCardsScreen.kt|color:accent|draw#3
+TEXT|com/daftari/app/tools/KnowledgeCardsScreen.kt|color:accent|draw#4
+TEXT|com/daftari/app/tools/KnowledgeCardsScreen.kt|color:accent|draw#5
+TEXT|com/daftari/app/tools/KnowledgeCardsScreen.kt|color:accent|stepBy#1
+TEXT|com/daftari/app/tools/KnowledgeCardsScreen.kt|color:accent|stepBy#2
+TEXT|com/daftari/app/tools/Screens2.kt|color:accent_text|render
+TEXT|com/daftari/app/ui/design/StateView.kt|expr:?|card
+TEXT|com/daftari/app/ui/design/Ui.kt|color:accent_ink|title
+TEXT|com/daftari/app/ui/doors/RouteMissingScreen.kt|color:accent_ink|dp
+TEXT|com/daftari/app/ui/home/HomeFragment.kt|color:accent_text|draw
+TEXT|com/daftari/app/ui/misc/HijriFragment.kt|color:accent|renderMine#1
+TEXT|com/daftari/app/ui/misc/HijriFragment.kt|color:accent|renderMine#2
+TEXT|com/daftari/app/ui/misc/LicensesScreen.kt|color:accent_ink|heading

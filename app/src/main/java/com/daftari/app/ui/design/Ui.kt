@@ -74,10 +74,10 @@ object Ui {
         // عنوان الصفحة بـgold_text، مش بـgold. الذهبي الفاتح تعبئة وزينة، وكنص بيفشل حد
         // WCAG AA (قرار 2026-12-13). الأرقام مش مكتوبة هنا بقصد: `ContrastTest` بيقيسها من
         // الألوان نفسها، وهو المرجع. نفس الحجم والوزن والموضع لكل الشاشات — نظام عنوان واحد.
-        text = num(t); textSize = 22f; setTextColor(ctx.resources.getColor(R.color.accent_ink, null)); gravity = Gravity.CENTER; setPadding(0, dp(ctx, 4), 0, dp(ctx, 4))
-        // ٣١ ديسمبر ٢٠٢٦ — مقاس الموكاب. الحجم في سطر لوحده عن قصد: `verifyAccentText`
-        // بيسجّل السطر كامل، فتغيير رقم جواه بيلغي التسجيل — والحارس ما يتلمسش.
-        textSize = 32f
+        // ٣١ ديسمبر ٢٠٢٦ — 32sp مقاس الموكاب (حبر ٧٦px مقابل ٥١px عند 22sp ⇒ ×١٫٤٩ ≈ ٣٣sp،
+        // و32 أأمن للعناوين الطويلة). الحجم في مكانه الطبيعي جوه السطر: حارس التمييز بقى
+        // بيسجّل بالملف + تعبير اللون + العنصر، مش بنص السطر.
+        text = num(t); textSize = 32f; setTextColor(ctx.resources.getColor(R.color.accent_ink, null)); gravity = Gravity.CENTER; setPadding(0, dp(ctx, 4), 0, dp(ctx, 4))
         // ٣١ ديسمبر ٢٠٢٦ — **خط التصميم.** عنوان الموكاب المعتمد (٢٨ ديسمبر) هندسي بسماكة واحدة
         // = Cairo Bold، مش Amiri (نسخ متفتّح بميل). `amiri_bold` هنا كان انحراف عن التصميم،
         // وهو اللي كان بيكسر «الإعدادات» (همزة تحت مفصولة) في settings3.
