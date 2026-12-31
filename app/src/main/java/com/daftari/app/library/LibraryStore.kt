@@ -39,6 +39,10 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
         // `records` مكانش فيه أي قيد فكان كل باني بيحط صفوفه، والعدّاد بيقول رقم واحد بس.
         // القيد هنا بيخلّي التكرار **مستحيل** مش ممسوك، والعدّاد بعد كده بيساوي الصفوف.
         db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS idx_records_unique ON records(book_id, src_file, src_line)")
+        // ٢٤ ديسمبر ٢٠٢٦ — مطابقات الآيات جوّه نص الكتاب، محسوبة **مرة واحدة وقت
+        // الفهرسة** ومخزّنة هنا. القارئ بيسأل بالبصمة (نص السجل) مش بالنص المطبَّع،
+        // فما فيش أي مطابقة وقت فتح الصفحة.
+        ensureAyahTable(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -91,6 +95,8 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
     class BookSource(
         val id: String,
         val file: String,
+        /** حجم الملف بالبايت (‏-١ لو مش معروف) — بصمة الاستئناف في `ayahscan:<file>`. */
+        val size: Long = -1L,
         private val consume: ((Sequence<String>) -> Unit) -> Unit
     ) {
         fun forEachLine(block: (Sequence<String>) -> Unit) = consume(block)
@@ -234,6 +240,12 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
                         )
                         indexed++
                         chars += it.text.length
+                        // ٢٤ ديسمبر ٢٠٢٦ — المطابقة وقت الفهرسة نفسها، للفهرس اللي بيتبني
+                        // على الجهاز. الفهرس الجاهز بيتغطى بـ`scanAyahs`.
+                        try {
+                            val h = AyahInBook.hits(appContext, it.text)
+                            if (h.isNotEmpty()) putHits(db, AyahInBook.hash(it.text), h)
+                        } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
                     }
                   }
                   bookTitle = t; bookAuthor = a; itemsN = n
@@ -537,6 +549,110 @@ class LibraryStore(private val appContext: Context, name: String = "library.db")
         val end = (at + 140).coerceAtMost(body.length)
         val cut = SearchText.collapseSpaces(body.substring(start, end))
         return (if (start > 0) "…" else "") + cut + (if (end < body.length) "…" else "")
+    }
+
+    // ---------------------------------------------------------------- الآيات
+
+    /** الجدول موجود حتى في فهرس مبني قبل الإضافة (ما بنمسحش الفهرس عشانه). */
+    private fun ensureAyahTable(db: SQLiteDatabase) {
+        db.execSQL(
+            """CREATE TABLE IF NOT EXISTS ayah_hits(
+                 text_hash INTEGER NOT NULL, start INTEGER NOT NULL, end_at INTEGER NOT NULL,
+                 sura INTEGER NOT NULL, ayah INTEGER NOT NULL, words INTEGER NOT NULL,
+                 exact_match INTEGER NOT NULL, PRIMARY KEY(text_hash, start))"""
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS idx_ayah_hash ON ayah_hits(text_hash)")
+    }
+
+    private fun putHits(db: SQLiteDatabase, hash: Long, hits: List<AyahInBook.Hit>): Int {
+        var n = 0
+        for (h in hits) {
+            db.execSQL(
+                "INSERT OR REPLACE INTO ayah_hits(text_hash,start,end_at,sura,ayah,words,exact_match) VALUES(?,?,?,?,?,?,?)",
+                arrayOf(hash, h.start, h.end, h.sura, h.ayah, h.words, if (h.exact) 1 else 0)
+            )
+            n++
+        }
+        return n
+    }
+
+    /** مطابقات النص المخزّنة — قراءة صفوف فقط، بلا أي حساب وقت فتح الصفحة. */
+    fun ayahHits(hash: Long): List<AyahInBook.Hit> = try {
+        readableDatabase.rawQuery(
+            "SELECT sura,ayah,start,end_at,words,exact_match FROM ayah_hits WHERE text_hash=? ORDER BY start",
+            arrayOf(hash.toString())
+        ).use { c ->
+            val out = ArrayList<AyahInBook.Hit>(2)
+            while (c.moveToNext()) {
+                out.add(
+                    AyahInBook.Hit(
+                        sura = c.getInt(0), ayah = c.getInt(1), start = c.getInt(2),
+                        end = c.getInt(3), words = c.getInt(4), exact = c.getInt(5) == 1
+                    )
+                )
+            }
+            out
+        }
+    } catch (e: Throwable) { emptyList() }
+
+    /**
+     * مسح مطابقات الآيات على كتب الفهرس — مرة واحدة، كتابًا كتابًا، وقابل للاستئناف
+     * بمفتاح `ayahscan:<file>`. بيتنادى بعد ما الفهرس يبقى Ready، فالقارئ بيفتح فورًا
+     * والكتب اللي اتفحصت بتتعرض ملوّنة.
+     *
+     * ليه مش في `buildResumableRefs` بس: الفهرس الجاهز (حزمة `library.fts`) اتبنى قبل
+     * الإضافة دي، وأي جهاز عنده فهرس قديم لازم ياخد المطابقات من غير ما يعيد بناء ٦٦
+     * ألف سجل.
+     */
+    fun scanAyahs(ctx: Context, books: List<BookSource>, onProgress: (String, Int) -> Unit = { _, _ -> }) {
+        val db = writableDatabase
+        ensureAyahTable(db)
+        // الفهرس الجاهز ممكن يكون مبني قبل `meta` — الاستئناف محتاجها.
+        db.execSQL("CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+        // ٢٤ ديسمبر ٢٠٢٦ — المفتاح بيشيل **حجم الملف** مش مجرد اسمه: ملف بنفس الاسم
+        // بنص مختلف (تحديث حزمة) لازم يتفحص تاني من نفسه، من غير ما حد يفتكر يمسح `meta`.
+        val done = HashMap<String, Long>()
+        try {
+            db.rawQuery("SELECT key, value FROM meta WHERE key LIKE 'ayahscan:%'", null).use { c ->
+                while (c.moveToNext()) {
+                    val k = c.getString(0).removePrefix("ayahscan:")
+                    done[k] = c.getString(1)?.toLongOrNull() ?: -1L
+                }
+            }
+        } catch (e: Throwable) { }
+        var total = 0
+        for (b in books) {
+            if (done.contains(b.file)) continue
+            var hits = 0
+            var lines = 0
+            try {
+                db.beginTransaction()
+                b.forEachLine { seq ->
+                    for (line in seq) {
+                        lines++
+                        if (line.isBlank()) continue
+                        val o = try { org.json.JSONObject(line) } catch (e: Throwable) { null } ?: continue
+                        for (field in arrayOf("text", "sharh")) {
+                            val t = o.optString(field, "")
+                            if (t.length < 12) continue
+                            val h = try { AyahInBook.hits(ctx, t) } catch (e: Throwable) { emptyList() }
+                            if (h.isNotEmpty()) hits += putHits(db, AyahInBook.hash(t), h)
+                        }
+                    }
+                }
+                db.execSQL(
+                    "INSERT OR REPLACE INTO meta(key,value) VALUES('ayahscan:'||?, ?)",
+                    arrayOf(b.file, b.size.toString())
+                )
+                db.setTransactionSuccessful()
+            } catch (e: Throwable) {
+                com.daftari.app.CrashGuard.log(e)
+            } finally { db.endTransaction() }
+            total += hits
+            onProgress(b.file, hits)
+            android.util.Log.e("AYAH_SCAN", "file=" + b.file + " lines=" + lines + " hits=" + hits + " total=" + total)
+        }
+        android.util.Log.e("AYAH_SCAN_TOTAL", "hits=" + total)
     }
 
     data class BuildResult(val books: Int, val records: Int, val chars: Long)

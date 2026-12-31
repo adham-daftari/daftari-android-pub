@@ -50,6 +50,16 @@ class BookReaderFragment : Fragment() {
     private var busy = false
     private var prepared = false
 
+    /**
+     * ٣١ ديسمبر ٢٠٢٦ — مخزن الفهرس لقراءة مطابقات الآيات (`ayah_hits`).
+     * الباتش الأصلي كان بيفترض وجود حقل `store` في الفрагмент، والحقل مش موجود هنا.
+     * المصدر: `LibraryBoot.open` — نفس المسار المستخدم في `BooksListScreen.kt:63`،
+     * والكاش اللي جواه هو اللي بيمنع `SQLITE_BUSY` باتصالين على نفس الملف.
+     */
+    private val store by lazy {
+        try { LibraryBoot.open(requireContext()) } catch (e: Throwable) { CrashGuard.log(e); null }
+    }
+
     private var root: LinearLayout? = null
     private var titleTv: TextView? = null
     private var chapterTv: TextView? = null
@@ -438,7 +448,10 @@ class BookReaderFragment : Fragment() {
             TextKinds.Kind.HADITH -> resources.getColor(R.color.reader_hadith, null)
             else -> resources.getColor(R.color.ink, null)
         }
-        val text = try { TextKinds.marked(ctx, U.latin(t), base) } catch (e: Throwable) { CrashGuard.log(e); U.latin(t) }
+        // ٢٤ ديسمبر ٢٠٢٦ — الآية المقتبسة بتتعرض بنص المصحف وعلامات التجويد.
+        // المطابقة **مش** بتتحسب هنا: مقروءة من `ayah_hits` بالبصمة، ففتح الصفحة
+        // ما بيعملش أي مطابقة.
+        val text = try { ayahAware(t, base) } catch (e: Throwable) { CrashGuard.log(e); U.latin(t) }
         return TextView(ctx).apply {
             this.text = text
             textSize = fontSp()
@@ -493,7 +506,8 @@ class BookReaderFragment : Fragment() {
             addView(pill("الشرح", resources.getColor(R.color.gold_ink, null),
                 resources.getColor(R.color.navy, null)))
             addView(TextView(ctx).apply {
-                text = U.latin(t)
+                // ٢٤ ديسمبر ٢٠٢٦ — الآية جوّه الشرح بتتعرض آية كمان، زي المتن.
+                text = ayahAware(t, resources.getColor(R.color.muted, null))
                 textSize = fontSp() - 2f
                 setTextColor(resources.getColor(R.color.muted, null))
                 try { typeface = resources.getFont(R.font.amiri) } catch (e: Throwable) { CrashGuard.log(e) }
@@ -524,6 +538,25 @@ class BookReaderFragment : Fragment() {
      * إقلاب). التصميم بيرسم ٤. لو عرضت ٤ بس، ٣ عائلات بتلوّن النص من غير مفتاح =
      * مفتاح ناقص بيكدب. فالسبعة معروضة، والدمج لـ٤ قرار صاحب التطبيق.
      */
+    /**
+     * ٢٤ ديسمبر ٢٠٢٦ — نص السجل للعرض: لو فيه آيات مطابقة متخزّنة، بتتعرض بنص
+     * المصحف وعلامات التجويد وألوانها؛ ولو مفيش، النص زي ما هو (نفس المسار القديم).
+     *
+     * [AyahInBook.hash] بتتحسب على النص **قبل** `U.latin`، و`U.latin` بتحوّل رقم برقم
+     * (الطول ما بيتغيرش)، فمواضع المطابقة صالحة على النص المحوّل.
+     */
+    private fun ayahAware(t: String, base: Int): CharSequence {
+        val ctx = requireContext()
+        val hits = try { store?.ayahHits(AyahInBook.hash(t)) ?: emptyList() } catch (e: Throwable) { emptyList() }
+        val shown = com.daftari.app.U.latin(t)
+        if (hits.isEmpty()) return try { TextKinds.marked(ctx, shown, base) } catch (e: Throwable) { CrashGuard.log(e); shown }
+        // سطر قياس واحد لكل سجل فيه آية: العدّ من اللوج، مش من اللقطة.
+        android.util.Log.e("READER_AYAH", "bookId=" + bookId + " hits=" + hits.size +
+            " first=" + hits[0].sura + ":" + hits[0].ayah + " words=" + hits[0].words +
+            " exact=" + hits[0].exact)
+        return try { AyahInBook.render(ctx, shown, base, hits) } catch (e: Throwable) { CrashGuard.log(e); shown }
+    }
+
     private fun colorKey(): View {
         val ctx = requireContext()
         val box = LinearLayout(ctx).apply {

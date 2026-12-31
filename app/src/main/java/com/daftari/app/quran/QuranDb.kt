@@ -87,6 +87,12 @@ object QuranDb {
         else PackPrompt.DOWNLOADING
 
     fun ayahCount(ctx: Context, sura: Int): Int = SURA_AYAH_COUNTS[sura - 1]
+
+    /** نص آية واحدة كما هو في القاعدة — يستخدمه قارئ الكتب لعرض الآية المقتبسة. */
+    fun ayahText(ctx: Context, sura: Int, ayah: Int): String? =
+        get(ctx).rawQuery("SELECT text FROM ayahs WHERE sura=? AND ayah=?", arrayOf("$sura", "$ayah")).use {
+            if (it.moveToFirst()) it.getString(0) else null
+        }
     fun ayahs(ctx: Context, sura: Int): List<Pair<Int, String>> {
         val c = get(ctx).rawQuery("SELECT ayah, text FROM ayahs WHERE sura=? ORDER BY ayah", arrayOf("$sura"))
         val out = mutableListOf<Pair<Int, String>>()

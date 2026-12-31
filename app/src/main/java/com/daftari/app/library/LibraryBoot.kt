@@ -177,6 +177,20 @@ object LibraryBoot {
                 val done = state
                 val list = ArrayList(waiters); waiters.clear()
                 for (w in list) { try { w(done) } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) } }
+                // ٣١ ديسمبر ٢٠٢٦ — مطابقات الآيات جوّه الكتب: مرة واحدة، في الخلفية، بعد ما
+                // الفهرس يبقى جاهز. القارئ ما بيستناهاش.
+                // (الباتش الأصلي كان بيرفعها على `onReady(state)` — وده اتشال في ٢٦ ديسمبر
+                // واستبدل بطابور `waiters`. المكان المكافئ: هنا، بعد البلاغ، بشرط Ready.)
+                try {
+                    if (state is State.Ready) {
+                        Thread({
+                            try {
+                                val s = open(app)
+                                s.scanAyahs(app, readBookRefs(app))
+                            } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
+                        }, "ayah-scan").apply { priority = Thread.MIN_PRIORITY }.start()
+                    }
+                } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
             }
         }, "library-index").apply { priority = Thread.MIN_PRIORITY }.start()
 
@@ -253,7 +267,12 @@ object LibraryBoot {
         // معرّف الكتاب = اسم الملف قبل أول نقطة، والتاني = اسم الملف بجزئه (1673_fath-al-bari.002)
         // — مصدر كل سجل بيتخزن بيه، لأن رقم السجل داخل الكتاب مش رقم سطر في ملف واحد.
         return names.map { n ->
-            LibraryStore.BookSource(n.substringBefore('.'), n.removeSuffix(".jsonl")) { block ->
+            // حجم الملف جزء من مفتاح الاستئناف بتاع مسح الآيات (`ayahscan:<file>`).
+            val size = try {
+                if (dir != null) File(dir, n).length()
+                else context.assets.openFd("$base/$n").use { it.length }
+            } catch (e: Throwable) { -1L }
+            LibraryStore.BookSource(n.substringBefore('.'), n.removeSuffix(".jsonl"), size) { block ->
                 // ٢٠ ديسمبر ٢٠٢٦ — فتح ملف كتاب من الحزمة بلا catch = كراش. الفشل بيتسجل
                 // وبيرجع صفر أسطر، فالشاشة تقول «مش مقروء» بدل ما تقع.
                 val reader = try {

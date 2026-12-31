@@ -12,7 +12,7 @@ import android.content.Context
  */
 object TajweedStore {
     data class Span(val rule: Char, val start: Int, val end: Int)
-    data class TajAyah(val text: String, val spans: List<Span>)
+    data class TajAyah(val text: String, val spans: List<Span>, val basmala: Boolean = false)
 
     // مفتاح الألوان الرسمي
     val RULES: Map<Char, Pair<String, Int>> = mapOf(
@@ -128,6 +128,55 @@ object TajweedStore {
             out.toTypedArray()
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); emptyArray<TajAyah>() }).also { ayahs = it }
     }
+
+    /**
+     * ٢٤ ديسمبر ٢٠٢٦ — آية واحدة بعلاماتها. محتاجة لقارئ الكتب: بيعرض آية مقتبسة
+     * جوّه متن الكتاب بنفس نص المصحف وعلاماته، مش بنص محسوب من عنده.
+     * [basmala] بتقول إن نص الآية شايل البسملة في أوله، عشان القارئ ما يضيفهاش
+     * لكتاب ما كتبهاش.
+     */
+    fun ayah(ctx: Context, suraNum: Int, ayahNum: Int): TajAyah? {
+        val list = sura(ctx, suraNum)
+        if (ayahNum < 1 || ayahNum > list.size) return null
+        val a = list[ayahNum - 1]
+        if (a.text.isEmpty()) return null
+        return a.copy(basmala = startsWithBasmala(a.text))
+    }
+
+    private val BASMALA_WORDS = arrayOf("بسم", "الله", "الرحمن", "الرحيم")
+
+    private fun startsWithBasmala(text: String): Boolean {
+        var i = 0
+        var w = 0
+        val sb = StringBuilder()
+        while (i < text.length && w < 4) {
+            val ch = text[i]
+            val c = ch.code
+            val skip = (c in 0x0610..0x061A) || (c in 0x064B..0x065F) || c == 0x0670 ||
+                c == 0x0640 || (c in 0x06D6..0x06ED)
+            if (skip) { i++; continue }
+            if (ch.isWhitespace()) {
+                if (sb.isNotEmpty()) {
+                    if (!matchBasmalaWord(sb.toString(), w)) return false
+                    sb.setLength(0); w++
+                }
+                i++; continue
+            }
+            sb.append(foldChar(ch)); i++
+        }
+        if (w < 4 && sb.isNotEmpty()) { if (!matchBasmalaWord(sb.toString(), w)) return false; w++ }
+        return w >= 4
+    }
+
+    private fun foldChar(ch: Char): Char = when (ch) {
+        'أ', 'إ', 'آ', 'ٱ', 'ٲ', 'ٳ' -> 'ا'
+        'ى', 'ی' -> 'ي'
+        'ة', 'ۀ' -> 'ه'
+        else -> ch
+    }
+
+    private fun matchBasmalaWord(w: String, idx: Int): Boolean =
+        idx in BASMALA_WORDS.indices && w == BASMALA_WORDS[idx]
 
     fun sura(ctx: Context, suraNum: Int): List<TajAyah> = synchronized(this) {
         suraCache[suraNum] ?: run {
