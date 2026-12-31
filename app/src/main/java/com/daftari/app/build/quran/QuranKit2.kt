@@ -70,9 +70,21 @@ object Q2 {
     } catch (e: Throwable) { 0L }
 
     // ---------------------------------------------------------------- بيانات المصحف (بأمان)
-    /** آيات سورة، أو قايمة فاضية لو `quran.db` مش متاح — الشاشة بتقول ده للمستخدم مش بتقع. */
+    /**
+     * آيات سورة، أو قايمة فاضية لو `quran.db` مش متاح — الشاشة بتقول ده للمستخدم مش بتقع.
+     *
+     * ٣١ ديسمبر ٢٠٢٦ — **السبب مابقاش يتبلع.** `catch (e: Throwable) { emptyList() }` كان
+     * بيحوّل كل فشل (حزمة مش جاهزة · قاعدة مش بتفتح · استعلام واقع) لنفس الشكل: قايمة
+     * فاضية ⇒ الشاشة تكتب «محتاج بيانات» **بلا سبب**، ويبقى مستحيل تفرّق بين
+     * `not_wired` و`no_content`. القياس اللي كشفها: `assets/quran.db` جوّه الـAPK فيه
+     * ٦٢٣٦ آية · ١١٤ سورة، وبرضه الشاشات بتقول «النص مش متاح».
+     */
     fun ayahs(c: Context, sura: Int): List<Pair<Int, String>> =
-        try { QuranDb.ayahs(c, sura) } catch (e: Throwable) { emptyList() }
+        try { QuranDb.ayahs(c, sura) } catch (e: Throwable) {
+            android.util.Log.e("Q2DATA", "ayahs_failed sura=" + sura + " reason=" +
+                e.javaClass.simpleName + ": " + (e.message ?: ""))
+            emptyList()
+        }
 
     fun ayahCount(sura: Int): Int =
         if (sura in 1..QuranDb.SURA_AYAH_COUNTS.size) QuranDb.SURA_AYAH_COUNTS[sura - 1] else 0
