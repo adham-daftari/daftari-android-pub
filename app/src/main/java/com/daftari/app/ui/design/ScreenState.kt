@@ -68,7 +68,7 @@ object ScreenState {
         col.addView(TextView(ctx).apply {
             text = message
             textSize = 13.5f
-            setTextColor(if (isError) DesignTokens.GOLD else DesignTokens.MUTED)
+            setTextColor(if (isError) DesignTokens.GOLD_ON_DARK else DesignTokens.MUTED)
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             gravity = Gravity.CENTER
         })
@@ -85,7 +85,7 @@ object ScreenState {
             col.addView(TextView(ctx).apply {
                 text = actionLabel
                 textSize = 12.5f
-                setTextColor(DesignTokens.GOLD)
+                setTextColor(DesignTokens.GOLD_ON_DARK)
                 typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
                 gravity = Gravity.CENTER
                 setPadding(dp(10f), dp(7f), dp(10f), dp(7f))

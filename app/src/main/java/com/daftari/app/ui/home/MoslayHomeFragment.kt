@@ -499,7 +499,7 @@ class MoslayHomeFragment : HomeFragment() {
                 val warn = TextView(ctx).apply {
                     text = "مواقيت افتراضية — مش موقعك · حدد مدينتك"
                     textSize = 12.5f
-                    setTextColor(ScopedPalette.GOLD)
+                    setTextColor(com.daftari.app.ui.design.DesignTokens.GOLD_ON_DARK)
                     gravity = android.view.Gravity.CENTER
                     setPadding(dp(6), dp(10), dp(6), dp(10))
                     isClickable = true
