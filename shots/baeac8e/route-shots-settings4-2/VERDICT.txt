@@ -1,0 +1,19 @@
+TAB_ABSENT — الشاشة مالهاش شريط تابات
+VERDICT SettingsGridScreen ok TEXTS=[الإعدادات | كل ما يخص التطبيق في مكان واحد | الحساب والمزامنة | بياناتك محفوظة ومتزامنة | المزامنة التلقائية | لسه | آخر مزامنة | لسه | السحابة | لسه]
+TAB_ABSENT — الشاشة مالهاش شريط تابات
+VERDICT HadithIndexScreen ok TEXTS=[فهرس الأبواب والموضوعات | الفهرس مبني على بيانات الأحاديث المعروضة نفسها: الكتاب ثم الكتاب البابي ثم الباب. | صحيح البخاري  (7580 · ناقص) | صحيح مسلم  (7507) | سنن أبي داود  (5272) | جامع الترمذي  (3924) | سنن النسائي  (5679) | سنن ابن ماجه  (4338) | موطأ مالك  (1829)]
+TAB_ABSENT — الشاشة مالهاش شريط تابات
+VERDICT AdhkarFragment ok TEXTS=[الأذكار | أذكار اليوم والليلة | الخميس 22 رجب 1448 هـ · القاهرة | ورد اليوم | 0 من 8 | أذكار الصباح والمساء | ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ ۚ لَا تَأْخُذُهُۥ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُۥ مَا فِى ٱلسَّمَٰوَٰتِ وَمَا فِى ٱلْأَرْضِ ۗ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُۥٓ إِلَّا بِإِذْنِهِۦ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَىْءٍ مِّنْ عِلْمِهِۦٓ إِلَّا بِمَا شَآءَ ۚ وَسِعَ كُرْسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ ۖ وَلَا يَـُٔودُهُۥ حِفْظُهُمَا ۚ وَهُوَ ٱلْعَلِىُّ ٱلْعَظِيمُ | آية الكرسي · البقرة 255 | أقسام الأذكار | أَذْكَارُ الاسْتِيقَاظِ مِنَ النَّومِ]
+TAB_ABSENT — الشاشة مالهاش شريط تابات
+VERDICT JournalScreen ok TEXTS=[مفكرة الدعاء | جهازك بلا قفل شاشة، فخصوصية هذه الشاشة تعتمد على أن جهازك بيدك. فعّل قفلًا من إعدادات الهاتف لحمايتها. | اكتب دعواتك وتاريخها، وعلّم ما تحقق منها لتحمد الله عليه. تبقى على جهازك ويدخل فيها بقفل جهازك. | + إضافة | دعوات: 0   •   تحققت: 0 | لا شيء بعد.]
+COVERAGE routes=4 ok=4 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=4 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=2 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=2 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=4 LAYOUT_FILES=1
+READER_MARKS_UNMEASURED — قارئ الكتب ما اتفتحش في الشارد ده (مفيش عدّاد)
+TAB_ACTIVE checked=4 gold=0 lapis=0 other=0 absent=4 skipped=0
+TAB_ABSENT count=4 AdhkarFragment HadithIndexScreen JournalScreen SettingsGridScreen
+TAB_ACTIVE_BASELINE ok=0
+HINDI_DIGITS_CORPUS_KEYS=427391 (من corpus/keys.txt)
+HINDI_DIGITS_FILES_READ=4
+HINDI_DIGITS hits=1
+  HINDI_DIGITS_HIT SettingsGridScreen                 ٨٠٪
