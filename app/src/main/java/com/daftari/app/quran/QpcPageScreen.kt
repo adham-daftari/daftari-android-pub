@@ -825,8 +825,14 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
         // (٢١px على كثافة ٢٫٧٥ = نص الـ٤٦) كان بيعوّض الفرق. دلوقتي التوسيط جوه
         // **الإطار المرسوم نفسه**، والثابت اتشال.
         val frameBottomY = height - 4.4f * resources.displayMetrics.density
-        var topPad = (textTop + frameBottomY - inkA - inkB) / 2f
-        if (topPad < textTop) topPad = textTop
+        // ٣١ ديسمبر ٢٠٢٦ (قرار Main) — **الحد العلوي كمان من الإطار مش من صندوق النص.**
+        // `textTop` (٥٩) هو تحت شريط اسم السورة؛ الصفحة اللي مالهاش شريط سورة صندوقها
+        // لازم يبدأ من حد الإطار (٤٫٤dp ≈ ٨) — نفس غلط الصندوق اللي كان تحت.
+        val frameTopY = 4.4f * resources.displayMetrics.density
+        val hasSurahHeader = lineType.contains("surah_name")
+        val centerTop = if (hasSurahHeader) textTop else frameTopY
+        var topPad = (centerTop + frameBottomY - inkA - inkB) / 2f
+        if (topPad < centerTop) topPad = centerTop
         // ٣٠ ديسمبر ٢٠٢٦ — **ثابت مقيس لكل وضع، مش تخمين.** المعادلة فوق بتوسّط على
         // صندوق `getTextBounds` وهو مش مطابق للحبر المرسوم، فبيفضل فرق ثابت:
         //   ملوّن (خط الحروف): فوق ٦٧ / تحت ٦٤ ⇒ الفرق ٣px — جوّه الحد، مفيش إزاحة.
@@ -845,16 +851,17 @@ class QpcPageView(ctx: Context, private val page: Int, colored: Boolean = false,
         // في طبعة المدينة صفحة ٢ (البقرة) شريط السورة عند حدّ الإطار العلوي والفراغ
         // تحت، مش متوسّطة. فلو صفوف الصفحة أقل من ١٥ نبدأ من `textTop` بدل التوسيط.
         // صفحة ١ (الفاتحة) مستثناة — صفحة مزخرفة ليها معالجتها.
-        if (n < 15 && page != 1) topPad = textTop
+        if (n < 15 && page != 1) topPad = centerTop
         // ٣١ ديسمبر ٢٠٢٦ — **أرقام التوسيط الداخلية في اللوج** عشان تتقارن بالبكسل
         // في نفس اللقطة: مسافة أول حبر من حد الإطار = (topPad + inkA) - textTop،
         // ومسافة آخر حبر من الحد التاني = textBottom - (topPad + inkB). الهدف متساويين.
         android.util.Log.e("QPC_INK", "page=" + page + " mode=" + (if (colored) "c" else "p") +
             " text_top=" + Math.round(textTop) + " text_bottom=" + Math.round(textBottom) +
-            " frame_bottom=" + Math.round(frameBottomY) +
+            " frame_top=" + Math.round(centerTop) + " frame_bottom=" + Math.round(frameBottomY) +
+            " header=" + hasSurahHeader +
             " ink_a=" + String.format("%.1f", inkA) + " ink_b=" + String.format("%.1f", inkB) +
             " top_pad=" + String.format("%.1f", topPad) +
-            " top_gap=" + String.format("%.1f", (topPad + inkA) - textTop) +
+            " top_gap=" + String.format("%.1f", (topPad + inkA) - centerTop) +
             " bot_gap=" + String.format("%.1f", frameBottomY - (topPad + inkB)) +
             " box_a=" + r1.top + " box_b=" + rn.bottom +
             " off_a=" + (offA?.let { String.format("%.1f", it[0]) } ?: "none") +
