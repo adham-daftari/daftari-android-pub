@@ -281,6 +281,15 @@ def main(argv):
             # الكوربس الفاضي لازم يبان: لو الحزمة ما وصلتش، الحارس بيترصد نص منقول
             # كأنه مخالفة. الرقم ده في اللوج.
             print('HINDI_DIGITS_CORPUS_KEYS=%d' % len(corpus))
+        # ٣١ ديسمبر ٢٠٢٦ — **«صفر ملفات مقروءة» = فشل، مش نجاح.** `scan_xml` بترجع قايمة فاضية
+        # لما الدليل فاضي أو الـglob ما لقاش حاجة، والحارس كان بيقراها «صفر مخالفات» ويعدّي.
+        # الحارس الأعمى مش حارس: العدد لازم يتقال، ولو صفر الحكم `UNMEASURED`.
+        n_files = len([f for f in glob.glob(os.path.join(a.xml, '**', '*.xml'), recursive=True)
+                       if not is_quran(os.path.basename(f))])
+        print('HINDI_DIGITS_FILES_READ=%d' % n_files)
+        if n_files == 0:
+            print('HINDI_DIGITS_UNMEASURED — صفر ملف XML مقروء تحت %s؛ صفر مخالفات هنا معناه الحارس مش شايف' % a.xml)
+            return 2
         hits = scan_xml(a.xml, corpus)
     elif a.kotlin and os.path.isdir(a.kotlin):
         hits = scan_kotlin(a.kotlin)

@@ -43,6 +43,7 @@ def clean(t: str) -> str:
 
 def audit_file(path):
     recs = []
+    sharh_parts = []
     bad_json = 0
     with open(path, encoding="utf-8") as fh:
         for i, line in enumerate(fh):
@@ -56,6 +57,11 @@ def audit_file(path):
             if i == 0:
                 continue
             recs.append(o.get("text", ""))
+            # ٣١ ديسمبر ٢٠٢٦ — **`sharh` كان مش معدود.** في `fiqh-mumti-buyu` الشرح ١٨٬٨٩١
+            # حرف من ١٬٣٩١٬٣٧٣ (١٫٣٪)، وفقدُه كان بيعدّي لأن البوابة بتعدّ `text` بس.
+            _sh = o.get("sharh") or ""
+            if isinstance(_sh, str):
+                sharh_parts.append(_sh)
     empty = [t for t in recs if not t.strip()]
     short = [t for t in recs if 0 < len(t.strip()) < 10]
     dirty = [t for t in recs if (MS.search(t) or HTML.search(t) or MARK.search(t)
@@ -85,12 +91,14 @@ def audit_file(path):
                 if (t.count("(") + t.count("[") + t.count("«")) > (t.count(")") + t.count("]") + t.count("»"))
                 and len(t) <= 66)
     chars = sum(len(t) for t in recs)
+    sharh_chars = sum(len(t) for t in sharh_parts)
     repl = sum(t.count("\ufffd") for t in recs)
     hindi = sum(len(HINDI.findall(t)) for t in recs)
     return {
         "file": os.path.basename(path),
         "records": len(recs),
         "chars": chars,
+        "sharh_chars": sharh_chars,
         "trunc": trunc,
         "empty": len(empty),
         "short": len(short),
@@ -239,7 +247,13 @@ def chars_guard(d, baseline_path, tol_pct=0.1):
         floor = want * (1 - tol_pct / 100.0)
         if r["chars"] < floor:
             bad.append((f, r["chars"], want, f"نقص {want - r['chars']} حرف"))
-    print(f"CHARS_GUARD files={len(files)} baseline={len(base)} bad={len(bad)}")
+        # ٣١ ديسمبر ٢٠٢٦ — بوابة `sharh` المستقلة: لو خط الأساس فيه شرح، نقصه فشل.
+        want_s = base.get(f + "#sharh")
+        if want_s is not None and r["sharh_chars"] < want_s * (1 - tol_pct / 100.0):
+            bad.append((f + "#sharh", r["sharh_chars"], want_s,
+                        f"نقص شرح {want_s - r['sharh_chars']} حرف"))
+    sharh_total = sum(audit_file(os.path.join(d, f))["sharh_chars"] for f in files)
+    print(f"CHARS_GUARD files={len(files)} baseline={len(base)} bad={len(bad)} sharh_chars={sharh_total}")
     for f, got, want, why in bad:
         print(f"  CHARS_DROP file={f} chars={got} baseline={want} — {why}")
     if bad:
