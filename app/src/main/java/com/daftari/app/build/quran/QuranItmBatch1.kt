@@ -364,9 +364,15 @@ object Qa466 {
 
     fun words(c: Context): List<String> = Q.store(c, WORDS).list().map { it.optString("w", "") }.filter { it.isNotBlank() }
 
-    fun addWord(c: Context, w: String, source: String) {
+    fun addWord(c: Context, w: String, source: String, ayah: String = "") {
         if (w.isBlank()) return
-        Q.store(c, WORDS).add(JSONObject().put("id", "x" + System.currentTimeMillis()).put("w", w.trim()).put("src", source))
+        // ٣١ ديسمبر ٢٠٢٦ — **الكلمة في الشبكة بلا تشكيل بشرط اللغز، لكن الكلمة لوحدها
+        // منزوعة التشكيل تبدو كأنها نص قرآني محرَّف.** فالآية اللي الكلمة جاية منها
+        // بتتخزن **بتشكيلها الكامل زي ما المستخدم كتبها** وبتتعرض جنبها كمرجع.
+        Q.store(c, WORDS).add(
+            JSONObject().put("id", "x" + System.currentTimeMillis())
+                .put("w", w.trim()).put("src", source).put("ayah", ayah.trim())
+        )
     }
 
     fun grid(words: List<String>, size: Int, seed: Long): Array<Array<Char>> {
@@ -424,9 +430,9 @@ class Quran466 : Fragment() {
 
         val s = Q.section(c, col, "المفردات", "بمصدرها", "▤")
         B4.button(c, "أضف كلمة", true) {
-            Q.ask(c, "كلمة للغز", listOf("الكلمة" to "", "المصدر" to "")) { v ->
+            Q.ask(c, "كلمة للغز", listOf("الكلمة" to "", "المصدر" to "", "الآية بالتشكيل" to "")) { v ->
                 if (v.isNotEmpty() && v[0].isNotBlank()) {
-                    Qa466.addWord(c, v[0], v.getOrNull(1) ?: "")
+                    Qa466.addWord(c, v[0], v.getOrNull(1) ?: "", v.getOrNull(2) ?: "")
                     note = "اتضافت" + (if ((v.getOrNull(1) ?: "").isBlank()) "" else " — المصدر: " + v[1])
                     reload()
                 }
@@ -435,7 +441,21 @@ class Quran466 : Fragment() {
         if (ws.isEmpty()) Q.emptyState(c, s, "مفيش كلمات — القوائم محتاجة مصدر موثّق", "أضف كلمة ومصدرها؛ اللي بلا مصدر بيظهر معلَّم «بلا مصدر»")
         for (o in Q.store(c, Qa466.WORDS).list().take(20)) {
             val src = o.optString("src", "")
-            SB_kv(c, s, o.optString("w", ""), if (src.isBlank()) "بلا مصدر" else src, if (src.isBlank()) B4.bad(c) else B4.accentInk(c))
+            val ay = o.optString("ayah", "")
+            val sub = if (src.isBlank()) "بلا مصدر" else src
+            SB_kv(c, s, o.optString("w", ""), sub, if (src.isBlank()) B4.bad(c) else B4.accentInk(c))
+            // الآية المرجعية بالتشكيل الكامل — من غير أي تنزيع، وبخط Amiri (قاعدة الخطوط:
+            // أي نص فيه تشكيل يترسم بـAmiri).
+            if (ay.isNotBlank()) {
+                val tv = android.widget.TextView(c).apply {
+                    text = ay
+                    textSize = 15f
+                    setTextColor(B4.accentInk(c))
+                    setPadding(0, 2, 0, 10)
+                    try { typeface = c.resources.getFont(com.daftari.app.R.font.amiri) } catch (e: Throwable) {}
+                }
+                s.addView(tv)
+            }
         }
 
         val g = Q.section(c, col, "الكلمة المخفية", "شبكة بحث", "▦")
