@@ -180,6 +180,36 @@ jobs:
 
         run: python3 .github/scripts/apply_asset_bridge.py
 
+      # ٣١ ديسمبر ٢٠٢٦ (قرار Main) — **خطوط صفحات المصحف جوّه الـAPK** بدل دفعها
+      # للجهاز: الـAPK فيه ١٠ خطوط بس ومنها ٤ بلا سكريبت عربي في GSUB، ف٥٩٨ صفحة
+      # بتطلع حروف منفصلة. الحزمة الكاملة ٢٠٨MB، فبنحط **خطوط الصفحات المطلوبة في
+      # الرن بس** في assets وقت البناء (~٢MB). الكود بيدوّر في assets قبل files/.
+      - name: Cache QPC page fonts
+        uses: actions/cache@v4
+        with:
+          path: qpcfonts
+          key: qpc-fonts-v1
+
+      - name: Bake QPC page fonts into assets
+        env:
+          ROUTES: ${{ inputs.routes }}
+        run: |
+          set +e
+          URL="https://github.com/adham-daftari/daftari-android-pub/releases/download/qpc-fonts-v1/qpc-fonts-604.zip"
+          if [ ! -d qpcfonts ] || [ "$(ls qpcfonts 2>/dev/null | wc -l)" -lt 600 ]; then
+            curl -sSL --max-time 900 -o /tmp/qpc.zip "$URL" && mkdir -p qpcfonts && unzip -qo /tmp/qpc.zip -d qpcfonts
+          fi
+          PAGES=$(printf '%s\n' "$ROUTES" | grep -o 'QpcPage:[0-9]*' | cut -d: -f2 | sort -u)
+          echo "QPC_BAKE pages=$(echo $PAGES)"
+          for pg in $PAGES; do
+            if [ -f "qpcfonts/p$pg.ttf" ]; then
+              cp "qpcfonts/p$pg.ttf" "app/src/main/assets/qpc/p$pg.ttf"
+              echo "QPC_BAKE copied p$pg.ttf $(stat -c%s "app/src/main/assets/qpc/p$pg.ttf") bytes"
+            else
+              echo "QPC_BAKE MISSING p$pg.ttf"
+            fi
+          done
+
       # ٢٠٢٦/١٢/٢٠ — دلتا تصحيحات الأذكار (١١ تصحيحًا). ما بتعدّيش بصمت: معرّف ناقص أو قيمة
       # قديمة اتغيرت = فشل. مسجّلة في tools/DELTAS.md لحد ما مفتاح daftari-data يوصل.
       - name: Apply adhkar corrections (content delta)

@@ -12,22 +12,10 @@ LIST="${ROUTES:?ROUTES فاضي — ابعت أسماء المسارات مفص�
 # SHARD من ٠، وSHARDS عدد الأجزاء. الترتيب محفوظ فالتجميع بعد كده بسيط.
 SHARD="${SHARD:-0}"; SHARDS="${SHARDS:-1}"
 
-# ٣١ ديسمبر ٢٠٢٦ (قرار Main) — **حزمة خطوط صفحات المصحف قبل التصوير**: الـAPK فيه
-# ١٠ خطوط بس، ومنها ٤ بلا سكريبت عربي في GSUB، فـ٥٩٨ صفحة من ٦٠٤ بتطلع حروف منفصلة.
-# أي لقطة مصحف من غير الحزمة = صورة إعداد مفيش مستخدم بيشوفها. بننزّلها مرة
-# (actions/cache في الوركفلو) وبنفكها في files/qpc-fonts بتاع التطبيق عبر run-as.
-QPC_URL="https://github.com/adham-daftari/daftari-android-pub/releases/download/qpc-fonts-v1/qpc-fonts-604.zip"
-QPC_DIR="$W/qpcfonts"
-if [ "${SKIP_QPC_FONTS:-0}" != "1" ]; then
-  if [ ! -d "$QPC_DIR" ] || [ "$(ls "$QPC_DIR" 2>/dev/null | wc -l)" -lt 600 ]; then
-    echo "QPC_FONTS fetch"
-    curl -sSL --max-time 900 -o /tmp/qpc.zip "$QPC_URL" && mkdir -p "$QPC_DIR" && unzip -qo /tmp/qpc.zip -d "$QPC_DIR"
-  fi
-  N=$(ls "$QPC_DIR" 2>/dev/null | wc -l)
-  echo "QPC_FONTS files=$N"
-  # ٣١ ديسمبر ٢٠٢٦ — **الدفع بعد تثبيت الـAPK**: `run-as` بيفشل قبل التثبيت
-  # (رن 52874126342: files=604 وpushed=0 عشان البلوك كان قبل `adb install`).
-fi
+# ٣١ ديسمبر ٢٠٢٦ (قرار Main) — **خطوط صفحات المصحف بقت جوّه الـAPK**: الـAPK الأصلي
+# فيه ١٠ خطوط ومنها ٤ بلا سكريبت عربي في GSUB (٥٩٨ صفحة حروف منفصلة). خطوط صفحات
+# الرن بتتحط في assets وقت البناء (workflow route-shots: «Bake QPC page fonts into
+# assets»)، فمفيش تنزيل ولا دفع ولا run-as هنا.
 
 # ٢٣ ديسمبر ٢٠٢٦ — **كل الشاشات بالطلب.** `ROUTES=ALL` بيقرا كل معرّف في `Routes.open`
 # من الشجرة نفسها (مش قايمة مكتوبة بالإيد)، وبيترقّم قبل التقسيم عشان الرقم يبقى واحد
@@ -215,25 +203,8 @@ adb shell settings put global animator_duration_scale 0 >/dev/null 2>&1
 # والـ`-g` بيدي كل الأذونات وقت التثبيت (موقع · إشعارات · تخزين).
 adb install -r -g apk/app-debug.apk 2>&1 | tail -2
 
-# ٣١ ديسمبر ٢٠٢٦ — دفع حزمة خطوط المصحف **بعد** التثبيت (run-as محتاج الباكدج متسطّب).
-if [ "${SKIP_QPC_FONTS:-0}" != "1" ] && [ -d "$QPC_DIR" ] && [ "$(ls "$QPC_DIR" 2>/dev/null | wc -l)" -ge 600 ]; then
-  # ٣١ ديسمبر ٢٠٢٦ — **صفحات الرن بس**: دفع ٢٠٨ ميجا كان بيفشل (pushed=3 في
-  # 52881800343). بنبعت خطوط الصفحات المطلوبة بس (~٣٥٠KB للصفحة).
-  PAGES=$(printf '%s\n' "$LIST" | grep -o 'QpcPage:[0-9]*' | cut -d: -f2 | sort -u)
-  if [ -n "$PAGES" ]; then
-    rm -rf /tmp/qpcf; mkdir -p /tmp/qpcf
-    for pg in $PAGES; do cp "$QPC_DIR/p$pg.ttf" /tmp/qpcf/ 2>/dev/null; done
-    echo "QPC_FONTS pages=$(echo $PAGES | tr '\n' ' ') local=$(ls /tmp/qpcf | wc -l)"
-    # ٣١ ديسمبر ٢٠٢٦ — بدون sh -c (علامات التنصيص المتداخلة كانت بتكسر الأمر:
-    # pushed=3 في 52887484529 مع إن الدفع نفسه نجح).
-    ( cd /tmp/qpcf && tar czf /tmp/qpcf.tgz p*.ttf ) 2>&1 | tail -2
-    adb push /tmp/qpcf.tgz /data/local/tmp/qpcf.tgz 2>&1 | tail -1
-    adb shell run-as com.daftari.app mkdir -p files/qpc-fonts 2>&1 | tail -1
-    adb shell "run-as com.daftari.app tar xzf /data/local/tmp/qpcf.tgz -C files/qpc-fonts" 2>&1 | tail -3
-    PUSHED=$(adb shell "run-as com.daftari.app ls files/qpc-fonts" 2>/dev/null | grep -c 'p[0-9]*\.ttf')
-    echo "QPC_FONTS pushed=$PUSHED"
-  fi
-fi
+# ٣١ ديسمبر ٢٠٢٦ — دفع الحزمة اتشال: خطوط صفحات الرن بقت جوّه الـAPK
+# (workflow route-shots: «Bake QPC page fonts into assets»). مفيش دفع ولا run-as.
 for perm in android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARSE_LOCATION \
             android.permission.POST_NOTIFICATIONS android.permission.READ_EXTERNAL_STORAGE \
             android.permission.READ_MEDIA_AUDIO android.permission.RECORD_AUDIO; do
