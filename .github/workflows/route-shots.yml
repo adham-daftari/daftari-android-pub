@@ -45,6 +45,10 @@ on:
       # شرط **نسخة تتسلّم**. `off` بتشغّل `assembleDebug` على طول: لو الكود مش بيتجمّع،
       # الجولة بتفشل عند البناء نفسه — فمفيش لقطة من كود مكسور. اللي بتشيله `off` هو
       # انتظار الاختبارات والحوارس، مش التحقق إن البناء بيتجمّع.
+      taps:
+        description: 'نصوص تتندوس بالترتيب بعد فتح المسار، مفصولة بفاصلة (زي: الكلمة,الآية القصيرة)'
+        required: false
+        default: ''
       gate:
         description: 'green = استنى Guards + Unit tests · off = جولة تصميم بسرعة'
         required: false
@@ -354,6 +358,7 @@ jobs:
         env:
           ROUTES: ${{ inputs.routes }}
           TAG: ${{ inputs.tag }}
+          TAPS: ${{ inputs.taps }}
           DEVICE: ${{ inputs.device }}
           SHARD: ${{ matrix.shard }}
           SHARDS: ${{ inputs.shards }}

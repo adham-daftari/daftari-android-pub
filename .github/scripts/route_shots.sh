@@ -578,6 +578,24 @@ for pr in $LIST; do
     done
     echo "SCROLLED route=$route n=$SCROLL_N"
   fi
+  # ٣١ ديسمبر ٢٠٢٦ — **دوسات بالاسم على أي مسار** (`TAPS="الكلمة,الآية القصيرة"`).
+  # الجولة بتفتح المسار بس، فالمستويات اللي جوّه تاب أو chip مابتتشافش، والشاشات
+  # اللي بتحتاج دوسة (QItm0433 · Quran078) كانت بتتحسب «فاضية» وهي مش فاضية.
+  # الدوسة بالنص من الشجرة (`tap_text.py`) مش بإحداثيات مكتوبة بالإيد.
+  if [ -n "${TAPS:-}" ]; then
+    OLDIFS=$IFS; IFS=','
+    for t in $TAPS; do
+      dump_ui "$OUT/$NAME.xml" || true
+      XY=$(python3 tools/verify/tap_text.py "$OUT/$NAME.xml" "$t" 2>/dev/null || true)
+      if [ -n "$XY" ]; then
+        echo "TAP text=$t xy=$XY"
+        adb shell input tap $XY >/dev/null 2>&1; sleep 2
+      else
+        echo "TAP_MISSING text=$t"
+      fi
+    done
+    IFS=$OLDIFS
+  fi
   adb exec-out screencap -p > "$OUT/$NAME.png"
   dump_ui "$OUT/$NAME.xml" || true
   for k in 1 2; do
