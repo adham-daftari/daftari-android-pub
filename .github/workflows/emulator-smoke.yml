@@ -28,7 +28,69 @@ permissions:
   contents: read
   actions: read
 
+# ٣١ ديسمبر ٢٠٢٦ (قرار Main) — **مسار arm64 على macos-14.** الـx86_64 على ubuntu
+# فحص سريع بس، والملف اللي المستخدم بياخده هو `app-arm64-v8a-release.apk`. رَنة
+# macOS بتتحسب ×١٠ من الدقايق، فالمسار ده **يدوي** — مش على كل رن.
+
 jobs:
+  smoke-arm64:
+    # بيشتغل يدوي بس (أو قبل أي نسخة تتبعت) — مش على كل push.
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download release APK
+        uses: actions/download-artifact@v4
+        with:
+          name: daftari-release-apk
+          run-id: ${{ inputs.apk_run }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: /tmp/apk
+
+      - name: Pick the arm64 APK (the exact file the user gets)
+        run: |
+          set -euo pipefail
+          ls -la /tmp/apk
+          APK=$(ls /tmp/apk/*arm64-v8a*.apk 2>/dev/null | head -1)
+          [ -n "$APK" ] || { echo "NO_ARM64_APK — مفيش ملف arm64-v8a في الأرتيفاكت"; exit 1; }
+          echo "APK=$APK" >> "$GITHUB_ENV"
+
+      - name: Install, open, and prove it did not crash (arm64)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ inputs.api }}
+          target: default
+          arch: arm64-v8a
+          profile: pixel_5
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            echo "INSTALL_BEGIN"
+            adb install -r "$APK"
+            echo "INSTALL_OK"
+            adb logcat -c || true
+            adb shell am start -W -n com.daftari.app/.MainActivity ||               adb shell monkey -p com.daftari.app -c android.intent.category.LAUNCHER 1
+            sleep 15
+            adb exec-out screencap -p > emulator-shot-arm64.png || true
+            adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" || true
+            adb logcat -d > emulator-logcat-arm64.txt || true
+            echo "--- FATAL/AndroidRuntime ---"
+            if grep -nE "FATAL EXCEPTION|AndroidRuntime|ANR in com\.daftari" emulator-logcat-arm64.txt; then
+              echo "SMOKE=CRASH"
+              exit 1
+            fi
+            echo "SMOKE=OK arm64 api=${{ inputs.api }}"
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-smoke-arm64-api${{ inputs.api }}
+          path: |
+            emulator-shot-arm64.png
+            emulator-logcat-arm64.txt
+          if-no-files-found: warn
+
   smoke:
     runs-on: ubuntu-latest
     steps:
