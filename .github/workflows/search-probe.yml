@@ -78,7 +78,10 @@ jobs:
           cp -a /tmp/daftari-data/. app/src/main/assets/
           # ٣١ ديسمبر ٢٠٢٦ — **docs/ مستثنى من الحزمة** (قرار الوالد): كل ملف في daftari-data
           # بيتشحن جوه الـAPK، والتوثيق (تقارير/سجلات/حالة) ملهوش لازمة على التليفون.
-          rm -rf app/src/main/assets/docs
+          # ٣١ ديسمبر ٢٠٢٦ — **مش كل `docs/` يتشال.** التطبيق بيقرا `docs/sbom.json`
+          # (شاشة الـSBOM في `Screens2.kt:443`)، وحارس الأصول لقط الحذف الشامل كـ
+          # `DANGLING docs/sbom.json`. فبنحذف التوثيق ونسيب الملفات اللي الكود بيقراها.
+          find app/src/main/assets/docs -type f ! -name 'sbom.json' -delete 2>/dev/null || true
           rm -rf app/src/main/assets/reference app/src/main/assets/covers/source
           rm -rf app/src/main/assets/.git
 
