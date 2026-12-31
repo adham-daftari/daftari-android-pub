@@ -49,7 +49,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: app/src/main/assets
-          key: assets-${{ steps.content.outputs.sha }}
+          key: assets-${{ steps.content.outputs.sha }}-docs2
 
       - name: Exclude reference from package
         run: |
@@ -60,6 +60,23 @@ jobs:
             echo "ASSET_EXCLUDED reference=YES — مش في الحزمة"
           fi
 
+      # ١ يناير ٢٠٢٧ — **نفس فخ `reference` بالحرف.** تنضيف `docs/` كان جوه خطوة
+      # «Fetch content» المشروطة بـ`cache-hit != true`، فمع cache hit المجلد جاي من كاش
+      # قديم اتعمل وقت ما الحذف كان شامل — والحارس طلع `DANGLING docs/sbom.json`
+      # (الكود بيقراه في `Screens2.kt:443`). التنضيف بقى في خطوة **بتشتغل دايمًا**،
+      # والكاش اتغيّر اسمه عشان ما يتعادش استخدام نسخة ناقصة.
+      - name: Exclude docs from package (keep sbom.json)
+        run: |
+          if [ -d app/src/main/assets/docs ]; then
+            find app/src/main/assets/docs -type f ! -name 'sbom.json' -delete 2>/dev/null || true
+            if [ -f app/src/main/assets/docs/sbom.json ]; then
+              echo "ASSET_EXCLUDED docs=YES (sbom.json محفوظ — الكود بيقراه)"
+            else
+              echo "ASSET_EXCLUDED docs=YES — لكن sbom.json مش موجود في المحتوى"
+            fi
+          else
+            echo "ASSET_EXCLUDED docs=YES — مش في الحزمة"
+          fi
       - name: Fetch content (private daftari-data)
         if: steps.cc.outputs.cache-hit != 'true'
         run: |
@@ -88,7 +105,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: app/src/main/assets
-          key: assets-${{ steps.content.outputs.sha }}
+          key: assets-${{ steps.content.outputs.sha }}-docs2
 
       - uses: actions/setup-java@v4
         with:

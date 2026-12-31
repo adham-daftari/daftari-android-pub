@@ -38,7 +38,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: app/src/main/assets
-          key: assets-${{ steps.content.outputs.sha }}
+          key: assets-${{ steps.content.outputs.sha }}-docs2
 
       # ٢٢ ديسمبر ٢٠٢٦ — **حتى لو المحتوى جاي من الكاش.** النسخة اللي فاتت كانت بتمسح
       # reference جوّه خطوة "Fetch content" المشروطة بـcache-miss، فمع cache hit المجلد
@@ -50,6 +50,23 @@ jobs:
             echo "ASSET_EXCLUDED reference=YES — مراجع تخطيط، متشالة عن قصد مش ناسية"
           else
             echo "ASSET_EXCLUDED reference=YES — مش في الحزمة"
+          fi
+      # ١ يناير ٢٠٢٧ — **نفس فخ `reference` بالحرف.** تنضيف `docs/` كان جوه خطوة
+      # «Fetch content» المشروطة بـ`cache-hit != true`، فمع cache hit المجلد جاي من كاش
+      # قديم اتعمل وقت ما الحذف كان شامل — والحارس طلع `DANGLING docs/sbom.json`
+      # (الكود بيقراه في `Screens2.kt:443`). التنضيف بقى في خطوة **بتشتغل دايمًا**،
+      # والكاش اتغيّر اسمه عشان ما يتعادش استخدام نسخة ناقصة.
+      - name: Exclude docs from package (keep sbom.json)
+        run: |
+          if [ -d app/src/main/assets/docs ]; then
+            find app/src/main/assets/docs -type f ! -name 'sbom.json' -delete 2>/dev/null || true
+            if [ -f app/src/main/assets/docs/sbom.json ]; then
+              echo "ASSET_EXCLUDED docs=YES (sbom.json محفوظ — الكود بيقراه)"
+            else
+              echo "ASSET_EXCLUDED docs=YES — لكن sbom.json مش موجود في المحتوى"
+            fi
+          else
+            echo "ASSET_EXCLUDED docs=YES — مش في الحزمة"
           fi
       - name: Fetch content (private daftari-data)
         if: steps.cc.outputs.cache-hit != 'true'
@@ -83,7 +100,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: app/src/main/assets
-          key: assets-${{ steps.content.outputs.sha }}
+          key: assets-${{ steps.content.outputs.sha }}-docs2
 
 
       # ٢٠٢٦/١٢/٢٠ — بيسأل المحتوى نفسه عن مخططه بدل ما نخمّنه. المدقق بعت تصحيحات
