@@ -1,0 +1,9 @@
+12-31 09:40:38.294  2466  2466 E QPC_INK : page=1 mode=p text_top=59 text_bottom=1614 frame_top=59 frame_bottom=1661 header=true ink_a=12.6 ink_b=798.1 top_pad=454.6 top_gap=408.2 bot_gap=408.2 box_a=0 box_b=20 off_a=none off_b=19.0 n=8 step=99.88
+12-31 09:40:38.298  2466  2466 E QPC_FRAME: page=1 w=1080 h=1673 pad=94 lines=8 line_h=117 last_y1=1254 fits=true draw=1
+12-31 09:40:38.298  2466  2466 E QPC_PAGE: page=1 lines=8 size=71.18 inner=892.0 gap_cap_em=0.61 max_gap_em=0.000 justified_lines=0 centered_lines=7 line_deficit=0 scale_x=1.0000 words=36
+12-31 09:40:51.632  2560  2560 E QPC_INK : page=3 mode=p text_top=59 text_bottom=1614 frame_top=12 frame_bottom=1661 header=false ink_a=0.2 ink_b=1478.5 top_pad=97.2 top_gap=85.3 bot_gap=85.3 box_a=-61 box_b=20 off_a=61.0 off_b=19.0 n=15 step=99.88
+12-31 09:40:51.639  2560  2560 E QPC_FRAME: page=3 w=1080 h=1673 pad=94 lines=15 line_h=89 last_y1=1595 fits=false draw=1
+12-31 09:40:51.640  2560  2560 E QPC_PAGE: page=3 lines=15 size=54.44 inner=892.0 gap_cap_em=0.61 max_gap_em=0.000 justified_lines=0 centered_lines=15 line_deficit=0 scale_x=1.0000 words=138
+12-31 09:41:05.380  2656  2656 E QPC_INK : page=604 mode=p text_top=59 text_bottom=1614 frame_top=59 frame_bottom=1661 header=true ink_a=12.6 ink_b=1479.8 top_pad=113.7 top_gap=67.3 bot_gap=67.3 box_a=0 box_b=16 off_a=none off_b=15.0 n=15 step=99.88
+12-31 09:41:05.386  2656  2656 E QPC_FRAME: page=604 w=1080 h=1673 pad=94 lines=15 line_h=100 last_y1=1612 fits=false draw=1
+12-31 09:41:05.386  2656  2656 E QPC_PAGE: page=604 lines=15 size=55.46 inner=892.0 gap_cap_em=0.61 max_gap_em=0.000 justified_lines=0 centered_lines=9 line_deficit=0 scale_x=1.0000 words=73
