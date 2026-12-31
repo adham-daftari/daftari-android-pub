@@ -187,7 +187,13 @@ jobs:
           DAFTARI_STORE_PASSWORD: ${{ secrets.DAFTARI27_STORE_PASSWORD }}
           DAFTARI_KEY_PASSWORD: ${{ secrets.DAFTARI27_KEY_PASSWORD }}
           DAFTARI_KEY_ALIAS: daftari27
-          DAFTARI_APP_ID: com.daftari.app27
+          # ٣١ ديسمبر ٢٠٢٦ — **`com.daftari.app` هي الحزمة النهائية** (قرار الوالد):
+          # OAuth client بتاع جوجل متسجل عليها، ولو رجعت `app27` تسجيل الدخول بجوجل
+          # هيفشل. وكانت هنا `com.daftari.app27` فالنسخة المسلَّمة بتتسطّب كتطبيق
+          # **تاني منفصل** على موبايل المستخدم (أيقونتين + القديمة بتفضل).
+          # `app27-mini` و`app27-probe` بيفضلوا على app27 بالقصد: دول جولات جانبية
+          # بتتسطّب جنب النسخة الأصلية.
+          DAFTARI_APP_ID: com.daftari.app
           DAFTARI_ABIS: arm64-v8a
         run: |
           set -euo pipefail
