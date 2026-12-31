@@ -492,14 +492,22 @@ class MoslayHomeFragment : HomeFragment() {
         var holder: PrayerCard.Holder? = null
         try {
             if (!locationKnown) {
-                // مواقيت افتراضية ظاهرة + سطر بيقول إنها افتراضية + طريق لتحديد المدينة.
-                val rows = order.mapNotNull { k -> tms[k]?.let { d ->
-                    PrayerCard.Row(k, PrayerEngine.fmt(prefs, k, d), false, if (k == "الشروق") "sunrise" else "prayer") } }
-                holder = PrayerCard.build(ctx, "مواقيت افتراضية", "مش موقعك — حدد مدينتك", rows, 0, 5)
-                holder.view.setOnClickListener {
-                    try { (activity as? MainActivity)?.openUnit(com.daftari.app.prayer.LocationScreen()) } catch (e: Throwable) { CrashGuard.log(e) }
+                // ٣١ ديسمبر ٢٠٢٦ — **الشريط الأزرق اتشال** (مراجعة الوالد على الفيديو: «شريط
+                // أزرق فاتح مكتوب عليه مواقيت افتراضية، ده مش من الأربعة ألوان»). كان كارت
+                // كامل بخلفية زرقاء بيقعد في آخر الصفحة ويبان كعنصر غريب. بقى **سطر نص عادي**
+                // على كحلي الصفحة بنفس اللون الذهبي الخافت، وبيعمل نفس الحاجة (يفتح تحديد المدينة).
+                val warn = TextView(ctx).apply {
+                    text = "مواقيت افتراضية — مش موقعك · حدد مدينتك"
+                    textSize = 12.5f
+                    setTextColor(ScopedPalette.GOLD)
+                    gravity = android.view.Gravity.CENTER
+                    setPadding(dp(6), dp(10), dp(6), dp(10))
+                    isClickable = true
+                    setOnClickListener {
+                        try { (activity as? MainActivity)?.openUnit(com.daftari.app.prayer.LocationScreen()) } catch (e: Throwable) { CrashGuard.log(e) }
+                    }
                 }
-                col.addView(holder.view, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+                col.addView(warn, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
             } else {
                 val rows = order.mapNotNull { k -> tms[k]?.let { d ->
                     PrayerCard.Row(k, PrayerEngine.fmt(prefs, k, d), false, if (k == "الشروق") "sunrise" else "prayer") } } +

@@ -100,7 +100,8 @@ class QpcPageScreen : Fragment() {
         } catch (e: Throwable) { 0 }
         // ٢٩ ديسمبر ٢٠٢٦ — النص بيتجمّع في val الأول: حارس الأرقام بيفحص سطر الـsink،
         // ولما `U.digits` تكون جوّه `text =` بيعتبرها رقم مقصود بدون تصريح.
-        val juzLabel = "الجزء " + U.digits(juzNo.toString(), true)
+        // ٣١ ديسمبر ٢٠٢٦ — قرار الوالد: كل الأرقام لاتينية، والمصحف مش استثناء.
+        val juzLabel = "الجزء " + U.digits(juzNo.toString(), false)
         val sub = android.widget.TextView(ctx).apply {
             text = juzLabel
             setTextColor(0xFFB9A16A.toInt()); textSize = 11f
@@ -225,7 +226,7 @@ class QpcPageScreen : Fragment() {
             text = t; setTextColor(cream); textSize = 18f
             setPadding((10 * d).toInt(), 0, (10 * d).toInt(), 0)
         }
-        val counterLabel = U.digits(page.toString(), true) + " من " + U.digits("604", true)
+        val counterLabel = U.digits(page.toString(), false) + " من " + U.digits("604", false)
         val counter = android.widget.TextView(ctx).apply {
             text = counterLabel
             setTextColor(cream); textSize = 12f

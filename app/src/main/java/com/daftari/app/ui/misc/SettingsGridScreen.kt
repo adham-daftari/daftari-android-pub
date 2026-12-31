@@ -230,7 +230,7 @@ class SettingsGridScreen : ToolScreen() {
             ), { it.openT(SettingsScreen()) }),
             Card("التسميع", "التسجيل والمراجعة", com.daftari.app.R.drawable.abc_ic_voice_search_api_material, listOf(
                 Item("التسجيل", if (tasmeeCount > 0) com.daftari.app.U.digits(tasmeeCount.toString()) + " تسجيل" else "متوقف"),
-                Item("الحساسية", "٨٠٪"),
+                Item("الحساسية", "80%"),
                 Item("المراجعة", "لسه")
             ), { it.openT(com.daftari.app.tasmee.TasmeeScreen()) }),
             Card("اللغة", "الواجهة والأرقام", com.daftari.app.R.drawable.globe, listOf(
