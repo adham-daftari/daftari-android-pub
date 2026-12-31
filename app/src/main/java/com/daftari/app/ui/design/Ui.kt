@@ -37,6 +37,10 @@ class CardBox(c: Context) : LinearLayout(c) {
         child?.let { fixLightText(it) }
     }
     private fun fixLightText(v: View) {
+        // **مش تحويل أعمى.** اللي ليه خلفية بنفسه (بانل غامق جوه كارت، شارة، زر) بيتساب
+        // زي ما هو — النص الفاتح عليه مقصود. وبنقف عند أي `ViewGroup` له خلفية كمان،
+        // فمش بننزل جواه أصلًا. التحويل للورق الكريمي العريان بس.
+        if (v.background != null) return
         if (v is TextView) {
             val col = v.currentTextColor
             val lum = (0.2126 * android.graphics.Color.red(col) +
