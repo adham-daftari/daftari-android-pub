@@ -112,10 +112,12 @@ class AdhkarSectionsScreen : Fragment() {
             // النص: أول ذكر لسه ما اتمّش في الباب — من البيانات، مش من عندنا.
             val nextIdx = resume.items.indices.firstOrNull { k -> sp.getInt("adh_${day}_${resume.id}_$k", 0) < resume.items[k].repeat } ?: -1
             val next = if (nextIdx >= 0) resume.items[nextIdx] else resume.items.first()
+            // ١ يناير ٢٠٢٧ — **نص الذكر ما يتقصّش أبدًا** (قرار Main). كان `maxLines = 3`
+            // و`ellipsize = END`، فدعاء الشهادة كان بيتقطع عند «... وَأَنَّ مُحَمَّدًا» —
+            // والقص شال الشهادة بالرسالة من ذكر أصله شهادة. ذكر مقطوع ذكر تاني، والمستخدم
+            // بيقرا اللي قدامه. الكارت يطول والشاشة تتمرّر.
             body.addView(Sys.text(ctx, next.text, 12.5f, Sys.INK, gravity = Gravity.CENTER).apply {
                 setPadding(0, dp(10), 0, dp(10))
-                maxLines = 3
-                ellipsize = android.text.TextUtils.TruncateAt.END
             })
             body.addView(Sys.hairline(ctx, 0x1F1B2436))
             val foot = LinearLayout(ctx).apply {
