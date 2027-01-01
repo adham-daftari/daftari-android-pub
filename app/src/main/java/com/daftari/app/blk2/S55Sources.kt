@@ -16,6 +16,16 @@ class S55Sources : Fragment() {
         val card = B2.card(ctx, 12, 12, 13)
         card.addView(B2.t(ctx, s.name, 12.5f, B2.INK, bold = true))
         card.addView(B2.t(ctx, "الحالة: " + s.status, 10f, B2.MUTED))
+        // ١ يناير ٢٠٢٧ — **قيد الرخصة ظاهر** (قرار Main: شاشة المصادر تعرض licence_restricted).
+        // السجل بيعلّم ٨٦ مصدر من ١٠٤ ظاهرين إن رخصتهم مقيدة، و٨٢ إنها تمنع التعديل؛
+        // من غير السطر ده المستخدم بيفتح ١٠٤ كارت ومش عارف إيه اللي يتراجع قبل أي توزيع.
+        val licenceFlag = when {
+            s.unknownLicence -> "الرخصة غير معروفة — للاستخدام الشخصي، وتُراجع قبل أي توزيع"
+            s.noModification -> "الرخصة تمنع التعديل — النص معروض كما هو"
+            s.restricted -> "الرخصة مقيدة (غير تجاري أو للاستخدام الشخصي)"
+            else -> ""
+        }
+        if (licenceFlag.isNotBlank()) card.addView(B2.t(ctx, licenceFlag, 10f, B2.INK))
         if (s.what.isNotBlank()) card.addView(B2.t(ctx, com.daftari.app.U.latinDigits(s.what), 11f, B2.MUTED).apply {
             setLineSpacing(0f, 1.4f)
             layoutParams = android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = B2.dp(ctx, 4) }

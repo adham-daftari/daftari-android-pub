@@ -37,7 +37,15 @@ data class CreditSource(
      * كان بيتساب من غير قراءة، فالسطر بيقول «النص الكامل في بطاقة الرخصة أدناه» ومفيش بطاقة
      * (قرار ٢٠٢٦-١٢-١٣ ١٠:٤٧: عنصر hadith-api ياخد نص رخصته زي جيرانه).
      */
-    val licenceFull: String = ""
+    val licenceFull: String = "",
+    /**
+     * ١ يناير ٢٠٢٧ — **قيد الرخصة ظاهر للمستخدم** (قرار Main). السجل بيعلّم المصادر
+     * المقيدة (`licence_restricted`) والمجهولة (`licence_unknown`)؛ والشاشة لازم تقولها،
+     * عشان لو التطبيق اتوزّع يبقى معروف إيه اللي يتراجع — من غير فتح ١٠٩ مصادر.
+     */
+    val restricted: Boolean = false,
+    val unknownLicence: Boolean = false,
+    val noModification: Boolean = false
 ) {
     val pending: Boolean get() = status == "معلّق"
     val hasLink: Boolean get() = linkUrl.isNotBlank()
@@ -94,7 +102,10 @@ object Credits {
                         linkUrl = link,
                         copyrightLine = if (rendered("copyright_line")) o.optString("copyright_line").trim() else "",
                         modifiedVersion = if (rendered("modified_version_ar")) o.optString("modified_version_ar").trim() else "",
-                        licenceFull = if (rendered("licence_text")) o.optString("licence_text").trim() else ""
+                        licenceFull = if (rendered("licence_text")) o.optString("licence_text").trim() else "",
+                        restricted = o.optBoolean("licence_restricted", false),
+                        unknownLicence = o.optBoolean("licence_unknown", false),
+                        noModification = o.optBoolean("no_modification", false)
                     )
                 )
             }

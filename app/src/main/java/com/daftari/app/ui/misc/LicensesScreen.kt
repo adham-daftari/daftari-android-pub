@@ -200,6 +200,21 @@ class LicensesScreen : Fragment() {
                 setLineSpacing((4 * d), 1f)
             })
             // سطر الحقوق فوق الرخصة (شرط ٢ في OFL) و«نسخة معدَّلة من» سطر لوحده.
+            // ١ يناير ٢٠٢٧ — **قيد الرخصة ظاهر** (قرار Main). المستخدم لازم يعرف إيه اللي
+            // مقيد في التطبيق من غير ما يفتح ١٠٩ مصادر، عشان لو شاركه يعرف إيه اللي يتراجع.
+            val licenceFlag = when {
+                s.unknownLicence -> "الرخصة غير معروفة — للاستخدام الشخصي، وتُراجع قبل أي توزيع"
+                s.noModification -> "الرخصة تمنع التعديل — النص معروض كما هو"
+                s.restricted -> "الرخصة مقيدة (غير تجاري أو للاستخدام الشخصي)"
+                else -> ""
+            }
+            if (licenceFlag.isNotBlank()) col.addView(TextView(ctx).apply {
+                text = licenceFlag
+                textSize = 11f
+                setTextColor(Tokens.INK2)
+                gravity = Gravity.RIGHT
+                setPadding(0, (4 * d).toInt(), 0, 0)
+            })
             if (s.copyrightLine.isNotBlank()) col.addView(TextView(ctx).apply {
                 text = s.copyrightLine
                 textSize = 11.5f
