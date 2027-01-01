@@ -228,7 +228,7 @@ class Data36Test {
         open(a, LedgerScreen.make(false), "الدفتر")
         open(a, LedgerScreen.make(true), "الخفية")
         open(a, FastScreen(), "الصيام")
-        open(a, QadaScreen(), "القضاء")
+        open(a, com.daftari.app.blk2.pray.P22Qada(), "الصلوات الفائتة")
         open(a, CardsScreen(), "البطاقات")
         open(a, QuizScreen(), "الاختبار")
         open(a, JournalScreen.make("dua"), "الدعاء")

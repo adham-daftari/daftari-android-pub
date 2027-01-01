@@ -80,7 +80,7 @@ class ShotTest {
         "traveler" to { com.daftari.app.tools.TravelerScreen() },
         "mosques" to { com.daftari.app.tools.MosquesScreen() },
         "licences" to { com.daftari.app.tools.LicencesScreen() },
-        "qada" to { com.daftari.app.tools.QadaScreen() },
+        "qada" to { com.daftari.app.blk2.pray.P22Qada() },
         "journal" to { com.daftari.app.tools.JournalScreen.make("dua") },
         "family" to { com.daftari.app.tools.FamilyScreen() },
         "privacy" to { com.daftari.app.tools.PrivacyScreen() },

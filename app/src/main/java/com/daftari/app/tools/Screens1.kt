@@ -151,38 +151,6 @@ class LedgerScreen : ToolScreen() {
     }
 }
 
-// ---------------- القضاء ----------------
-class QadaScreen : ToolScreen() {
-    override val screenTitle = "سجل القضاء"
-    private fun st(ctx: Context): JSONObject = try { JSONObject(T.sp(ctx).getString("qada_state", "{}")!!) } catch (e: Exception) { JSONObject() }
-    private fun save(ctx: Context, o: JSONObject) { T.sp(ctx).edit().putString("qada_state", o.toString()).apply() }
-    override fun render(ctx: Context, col: LinearLayout) {
-        val o = st(ctx)
-        col.addView(Ui.muted(ctx, "سجّل عدد ما عليك من صلوات وأيام صيام، وقلّله كلما قضيت. الأعداد من إدخالك أنت. لا نحدّد لك حكمًا ولا عددًا؛ لحالتك الخاصة اسأل أهل العلم."))
-        val cats = PrayerNames.FIVE + listOf("أيام الصيام")
-        var total = 0
-        cats.forEach { name ->
-            val n = o.optInt(name, 0); total += n
-            val c = Ui.card(ctx)
-            c.addView(Ui.body(ctx, "$name: $n", 17f))
-            val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-            row.addView(Ui.button(ctx, "قضيتُ واحدة") { if (n > 0) { o.put(name, n - 1); save(ctx, o); T.logAction(ctx, "qada"); draw() } }, LinearLayout.LayoutParams(0, -2, 1f))
-            row.addView(Ui.button(ctx, "تعديل العدد") { form("عدد ما عليّ: $name", listOf("العدد"), listOf("$n"), numeric = setOf(0)) { v -> o.put(name, (v[0].toDoubleOrNull() ?: 0.0).toInt().coerceIn(0, 99999)); save(ctx, o); draw() } }, LinearLayout.LayoutParams(0, -2, 1f))
-            c.addView(row); col.addView(c)
-        }
-        val per = o.optInt("perDay", 0)
-        val p = Ui.card(ctx, true)
-        p.addView(Ui.heading(ctx, "خطة السداد"))
-        p.addView(Ui.body(ctx, "المتبقي الكلي: $total"))
-        p.addView(Ui.button(ctx, "عدد ما أقضيه يوميًا: " + (if (per == 0) "لم أحدد" else "$per")) {
-            form("كم تقضي كل يوم؟", listOf("العدد"), listOf("$per"), numeric = setOf(0)) { v -> o.put("perDay", (v[0].toDoubleOrNull() ?: 0.0).toInt().coerceIn(0, 999)); save(ctx, o); draw() } })
-        if (per > 0 && total > 0) {
-            val days = (total + per - 1) / per
-            p.addView(Ui.body(ctx, "بهذا المعدّل تنتهي بعد نحو $days يومًا، أي في " + LocalDate.now().plusDays(days.toLong()), 14f))
-        } else if (total == 0) p.addView(Ui.muted(ctx, "لا شيء عليك مسجّل."))
-        col.addView(p)
-    }
-}
 object PrayerNames { val FIVE = listOf("الفجر", "الظهر", "العصر", "المغرب", "العشاء") }
 
 // ---------------- بطاقات المراجعة (لايتنر) ----------------

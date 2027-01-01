@@ -88,7 +88,7 @@ class CrashSweepTest {
         add(Case("inheritance") { com.daftari.app.tools.InheritScreen() })
         add(Case("tools_hub") { com.daftari.app.tools.ToolsHub() })
         add(Case("hijri_calendar") { com.daftari.app.ui.misc.HijriFragment() })
-        add(Case("qada") { com.daftari.app.tools.QadaScreen() })
+        add(Case("qada") { com.daftari.app.blk2.pray.P22Qada() })
         add(Case("khushu") { com.daftari.app.tools.KhushuScreen() })
         add(Case("quiz") { com.daftari.app.tools.QuizScreen() })
         add(Case("knowledge_cards") { com.daftari.app.tools.KnowledgeCardsScreen() })
