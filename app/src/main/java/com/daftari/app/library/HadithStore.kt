@@ -203,7 +203,55 @@ object HadithStore {
     }
 
     /** يرجع نص الحديث بالرقم كما في المصدر أو null */
+    /**
+     * ١ يناير ٢٠٢٧ — **المحتوى بترقيم سنّة.كوم والملفات المشحونة بترقيم المصدر.**
+     * `muslim.json` مثلًا ترقيمه متسلسل ١..٧٥٦٣، وسنّة.كوم مقسّم على الروايات (لحد ٣٠٣٣).
+     * فإحالة مكتوبة برقم سنّة.كوم كانت بتفتح حديثًا تاني خالص — ٦٩ إحالة غلط في الأذكار لوحدها.
+     * الحل هنا مرة واحدة: لو البحث المباشر فشل، نحوّل الرقم بخريطة الكتاب ونجرّب تاني.
+     * `library2/muslim_map.json` (٧٥٦٣ مدخل) لمسلم، و`library2/<book>.json` عمود `sunnah` لباقي الكتب.
+     */
+    private val sunnahMap = HashMap<String, Map<String, String>>()
+
+    @Synchronized
+    private fun mapFor(ctx: Context, key: String): Map<String, String> {
+        sunnahMap[key]?.let { return it }
+        val out = HashMap<String, String>()
+        try {
+            if (key == "muslim") {
+                val a = JSONArray(ctx.assets.open("library2/muslim_map.json").bufferedReader(Charsets.UTF_8).use { it.readText() })
+                for (i in 0 until a.length()) {
+                    val o = a.optJSONObject(i) ?: continue
+                    val app = o.optInt("app_num", -1)
+                    if (app <= 0) continue
+                    val ref = HadithMap.numberPart(o.optString("sunnah_ref")) ?: continue
+                    out[ref] = app.toString()
+                    out[ref.substringBefore(' ').trim()] = app.toString()
+                }
+            } else {
+                val js = JSONObject(ctx.assets.open("library2/$key.json").bufferedReader(Charsets.UTF_8).use { it.readText() })
+                val recs = js.optJSONArray("records")
+                if (recs != null) for (i in 0 until recs.length()) {
+                    val o = recs.optJSONObject(i) ?: continue
+                    val sun = o.optString("sunnah").trim()
+                    if (sun.isEmpty()) continue
+                    if (!out.containsKey(sun)) out[sun] = o.optString("number")
+                }
+            }
+        } catch (e: Throwable) { CrashGuard.log(e) }
+        sunnahMap[key] = out
+        return out
+    }
+
     fun find(ctx: Context, key: String, num: String): Pair<Sec, String>? {
+        search(ctx, key, num)?.let { return it }
+        val m = mapFor(ctx, key)
+        val digits = num.trim().substringBefore(' ').trim()
+        val mapped = m[num.trim()] ?: m[digits]
+        if (mapped != null && mapped != num.trim()) search(ctx, key, mapped)?.let { return it }
+        return null
+    }
+
+    private fun search(ctx: Context, key: String, num: String): Pair<Sec, String>? {
         val b = book(ctx, key) ?: return null
         val d = num.toDoubleOrNull() ?: return null
         // الأبواب متداخلة في الترقيم (القدر ٢١٣٣–٢٢٩٨ والفتن ٢١٥٨–٢٢٦٩ جوّاه)، فأول باب
