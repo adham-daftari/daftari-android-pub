@@ -121,6 +121,9 @@ class MushafFragment : Fragment() {
     /** آخر صفحة ظهرت، لمعرفة اتجاه القراءة اللي بيتجهّز نحوه. */
     private var lastShown = 0
     private var titleTv: TextView? = null
+    /** ١ يناير ٢٠٢٧ — سطرا الشريط العلوى الجديد («الجزء N» وسطر اليوم الهجرى والمدينة). */
+    private var topJuzTv: TextView? = null
+    private var topDateTv: TextView? = null
     private var pageNav: TextView? = null
     private val dbCache = HashMap<Int, Map<Int, String>>()
     private val tajCache = HashMap<Int, List<TajweedStore.TajAyah>>()
@@ -130,6 +133,25 @@ class MushafFragment : Fragment() {
     private var riwayah: Riwayah? = null
     /** خط الرواية نفسه (KFGQPC Hafs). خط عام بيطلّع مربعات لنقاط هذه الترميز. */
     private var riwayahFace: Typeface? = null
+
+    /** ١ يناير ٢٠٢٧ — تلوين أزرار التجويد التلاتة: المختار عليه باج دهبى ونص كحلى، والباقى شيب. */
+    private fun refreshPills(pills: List<TextView>) {
+        try {
+            val ctx = requireContext()
+            val goldBg = android.graphics.drawable.ColorDrawable(resources.getColor(R.color.gold, null))
+            val chip = resources.getDrawable(R.drawable.bg_chip, null)
+            val sel = prefs.tajweedMode.coerceIn(0, 2)
+            for ((i, p) in pills.withIndex()) {
+                if (i == sel) {
+                    p.background = goldBg
+                    p.setTextColor(com.daftari.app.ui.design.AstrolabePrayerPanel.NAVY)
+                } else {
+                    p.background = chip
+                    p.setTextColor(resources.getColor(R.color.heading, null))
+                }
+            }
+        } catch (e: Throwable) { CrashGuard.log(e) }
+    }
 
     private fun btn(label: String, desc: String, f: () -> Unit) = TextView(requireContext()).apply {
         // الحشو من 26 ل12: 52dp حشو افقي + 16dp مهامش = 68dp لكل زرار قبل اي
@@ -223,27 +245,30 @@ class MushafFragment : Fragment() {
         t.setTextColor(cream)
         t.textSize = 19f
         t.text = "المصحف"
-        // ١٩ ديسمبر ٢٠٢٦ — الدايرة الصغيرة: مصدر الطبعة اللي بتتقرأ. الرأس كان عنوان لوحده،
-        // فبقى صف: العنوان في النص والدايرة على الطرف.
-        val headRow = FrameLayout(ctx)
-        headRow.addView(t, FrameLayout.LayoutParams(-1, -2))
-        val infoBtn = TextView(ctx).apply {
-            text = "ⓘ"
-            textSize = 17f
+        // ١ يناير ٢٠٢٧ — **الشريط العلوى بقى زى التصميم المعتمد** (`30-reader-page3-current`):
+        // عنوان «قارئ السورة» فى النص، وتحته «الجزء N»، وتحته سطر اليوم الهجرى والمدينة.
+        // العنوان القديم «المصحف» ودايرة ⓘ اتشالوا من الشريط (التصميم مفيهوش أيقونات)،
+        // و«معلومات الطبعة» انتقلت جوه لوحة السهم — فمفيش وظيفة ضاعت.
+        val topBar = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            // ٢٧ ديسمبر ٢٠٢٦ — **ⓘ كان ٢٫٦١:١ على #0A1224** (GOLD_INK #6E5410) — تحت ٣:١
-            // اللي بيتطلب لأي أيقونة وظيفية. والذهب مش بيكتب أصلًا (§١٨)، فالحل كريمي:
-            // #F8F1E0 على #0A1224 = **١٦٫٥٨:١**.
-            setTextColor(com.daftari.app.build.blk5.B5.CREAM)
-            isClickable = true
-            contentDescription = "معلومات الطبعة"
-            setOnClickListener { try { showEditionInfo() } catch (e: Throwable) { CrashGuard.log(e) } }
+            setPadding(8, 6, 8, 6)
         }
-        headRow.addView(infoBtn, FrameLayout.LayoutParams((34 * resources.displayMetrics.density).toInt(),
-            (34 * resources.displayMetrics.density).toInt(), Gravity.END or Gravity.CENTER_VERTICAL).apply {
-            marginEnd = (6 * resources.displayMetrics.density).toInt()
-        })
-        col.addView(headRow)
+        t.text = "قارئ السورة"
+        topBar.addView(t, LinearLayout.LayoutParams(-1, -2))
+        val juzTv = TextView(ctx).apply {
+            textSize = resources.getDimension(R.dimen.text_px_12); gravity = Gravity.CENTER
+            setTextColor(com.daftari.app.build.blk5.B5.CREAM)
+        }
+        topJuzTv = juzTv
+        topBar.addView(juzTv, LinearLayout.LayoutParams(-1, -2))
+        val dateTv = TextView(ctx).apply {
+            textSize = resources.getDimension(R.dimen.text_px_10); gravity = Gravity.CENTER
+            setTextColor(com.daftari.app.build.blk5.B5.CREAM_65)
+        }
+        topDateTv = dateTv
+        topBar.addView(dateTv, LinearLayout.LayoutParams(-1, -2))
+        col.addView(topBar)
         val ornament = View(ctx).apply { setBackgroundColor(com.daftari.app.ui.design.AstrolabePrayerPanel.GOLD); layoutParams = LinearLayout.LayoutParams(-1,2) }
         col.addView(ornament)
         val bar = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(6, 4, 6, 4) }
@@ -327,7 +352,106 @@ class MushafFragment : Fragment() {
             // مساحة سفلية: من غير clipToPadding=false الحشو بيتقص مع الـclip وآخر سطر بيغرق تحت شريط التابات.
             clipToPadding = false
             setPadding(paddingLeft, paddingTop, paddingRight, (26 * resources.displayMetrics.density + 0.5f).toInt()); isHorizontalScrollBarEnabled = false; addView(bar) }
+        // ١ يناير ٢٠٢٧ — **الشريط القديم بقى مخفى (GONE) ومش بيتشال.** بيفضل فى الشجرة
+        // لأن هوكى الفحص (`--es pick riwayah` / `rosesizes`) بيستعملوا `more.post`،
+        // والـ`post` على View مش متصلة بيتجاهل. الشريط الظاهر بقى شريط التصميم تحت.
+        hs.visibility = View.GONE
         col.addView(hs)
+        // ---- شريط التلوين زى التصميم: لافتة + ٣ أزرار منفصلة + سهم ----
+        val tajBar = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(8, 6, 8, 6)
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val tajLabel = TextView(ctx).apply {
+            text = "تلوين أحكام التجويد"
+            textSize = resources.getDimension(R.dimen.text_px_11)
+            setTextColor(com.daftari.app.build.blk5.B5.CREAM_65)
+        }
+        tajBar.addView(tajLabel, LinearLayout.LayoutParams(0, -2, 1f))
+        val pillBg = resources.getDrawable(R.drawable.bg_chip, null)
+        val goldBg = try { android.graphics.drawable.ColorDrawable(resources.getColor(R.color.gold, null)) } catch (e: Throwable) { null }
+        val pillLabels = arrayOf("عادي", "ملون", "ألوان التجويد")
+        val pills = ArrayList<TextView>()
+        for (i in 0..2) {
+            val p = TextView(ctx).apply {
+                text = pillLabels[i]
+                textSize = resources.getDimension(R.dimen.text_px_12)
+                gravity = Gravity.CENTER
+                setPadding(14, 8, 14, 8)
+                isClickable = true
+                contentDescription = "تلوين نص المصحف: " + pillLabels[i]
+                setTextColor(resources.getColor(R.color.heading, null))
+            }
+            p.setOnClickListener {
+                try {
+                    prefs.tajweedMode = i
+                    refreshPills(pills)
+                    rv?.adapter?.notifyDataSetChanged()
+                } catch (e: Throwable) { CrashGuard.log(e) }
+            }
+            pills.add(p)
+            tajBar.addView(p, LinearLayout.LayoutParams(-2, -2).apply { marginStart = 4; marginEnd = 4 })
+        }
+        // المختار بياخد الباج الذهبى — نفس اللى فى التصميم (المختار = «عادي»).
+        for ((idx, p) in pills.withIndex()) {
+            if (idx == prefs.tajweedMode.coerceIn(0, 2)) {
+                p.background = goldBg
+                p.setTextColor(com.daftari.app.ui.design.AstrolabePrayerPanel.NAVY)
+            } else {
+                p.background = pillBg
+                p.setTextColor(resources.getColor(R.color.heading, null))
+            }
+        }
+        val chevron = TextView(ctx).apply {
+            text = "‹"
+            textSize = 20f
+            gravity = Gravity.CENTER
+            setPadding(16, 4, 16, 4)
+            isClickable = true
+            contentDescription = "أدوات المصحف"
+            setTextColor(com.daftari.app.build.blk5.B5.CREAM)
+        }
+        chevron.setOnClickListener {
+            try {
+                val pm = android.widget.PopupMenu(requireContext(), chevron)
+                pm.menu.add(0, 1, 1, "اذهب لصفحة")
+                pm.menu.add(0, 2, 2, "بحث في المصحف")
+                pm.menu.add(0, 3, 3, "تكبير الخط")
+                pm.menu.add(0, 4, 4, "تصغير الخط")
+                pm.menu.add(0, 5, 5, "معلومات الطبعة")
+                pm.menu.add(0, 6, 6, if (prefs.mushafFont == 1) "الخط: مجمع الملك فهد" else "الخط: أميري")
+                pm.menu.add(0, 7, 7, "دليل الألوان")
+                pm.menu.add(0, 8, 8, "ملء الشاشة")
+                pm.menu.add(0, 9, 9, if (prefs.focusWarmth) "دفء تلقائي: مفعّل" else "دفء تلقائي: مطفأ")
+                pm.menu.add(0, 10, 10, "علاماتي")
+                pm.menu.add(0, 11, 11, if (prefs.mushafImages) "العرض: صفحات مصوّرة" else "العرض: نص")
+                pm.menu.add(0, 12, 12, "الرواية: " + riwayahName(riwayahId()))
+                pm.setOnMenuItemClickListener { item ->
+                    try {
+                        when (item.itemId) {
+                            1 -> goTo()
+                            2 -> search()
+                            3 -> zoomBy(1.15f)
+                            4 -> zoomBy(1f / 1.15f)
+                            5 -> showEditionInfo()
+                            6 -> { prefs.mushafFont = 1 - prefs.mushafFont; rv?.adapter?.notifyDataSetChanged() }
+                            7 -> parentFragmentManager.beginTransaction().replace(R.id.container, LibScreenFragment.make("taj_legend")).addToBackStack(null).commit()
+                            8 -> { prefs.mushafZoom = 1f; textCache.clear(); rv?.adapter?.notifyDataSetChanged() }
+                            9 -> { prefs.focusWarmth = !prefs.focusWarmth; startWarmth() }
+                            10 -> showMarks()
+                            11 -> { prefs.mushafImages = !prefs.mushafImages; rv?.adapter?.notifyDataSetChanged() }
+                            12 -> pickRiwayah()
+                        }
+                    } catch (e: Throwable) { CrashGuard.log(e) }
+                    true
+                }
+                pm.show()
+            } catch (e: Throwable) { CrashGuard.log(e) }
+        }
+        tajBar.addView(chevron, LinearLayout.LayoutParams(-2, -2))
+        col.addView(tajBar)
         val list = RecyclerView(ctx).apply { layoutManager = LinearLayoutManager(ctx, LinearLayoutManager.HORIZONTAL, false); setHasFixedSize(true) }
         rv = list; PagerSnapHelper().attachToRecyclerView(list)
         col.addView(list, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = 6 })
@@ -535,6 +659,15 @@ class MushafFragment : Fragment() {
         }
         val s = starts.getOrNull(page - 1)?.first ?: 1
         titleTv?.text = "سورة ${QuranDb.SURA_NAMES[s - 1]} · الجزء " + com.daftari.app.U.digits("${juzOf(page)}")
+        // ١ يناير ٢٠٢٧ — الشريط العلوى الجديد: «الجزء N» تحت العنوان، وسطر اليوم الهجرى
+        // والمدينة تحتيه (التاريخ من `U.hijri` — أم القرى + تصحيح الهلال، مش محسوب هنا).
+        try {
+            topJuzTv?.text = "الجزء " + com.daftari.app.U.digits("${juzOf(page)}")
+            val d = java.time.LocalDate.now()
+            val days = arrayOf("الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد")
+            val dayName = days[d.dayOfWeek.value - 1]
+            topDateTv?.text = dayName + " " + com.daftari.app.U.hijri(d, true) + " · " + prefs.cityName
+        } catch (e: Throwable) { CrashGuard.log(e) }
         // ١ يناير ٢٠٢٧ — **الرقم من التقسيم، مش من عدّ الملفات.**
         // كان `Images.availablePages()` بيعدّ `ship_1080/page_*.webp`، وأي نقص في العدّ
         // (أو `assets.list` مقصوصة على جهاز) كان بيحوّل الشاشة لـ«نسخة مختصرة» برقم غلط —
