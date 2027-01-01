@@ -38,7 +38,11 @@ data class ContentEntry(
     val source: String,
     val grade: String,
     val tags: List<String>,
-    val verified: Boolean
+    val verified: Boolean,
+    // ١ يناير ٢٠٢٧ — `kind` اختياري: «حديث» · «أثر» · «آية». الافتراضي فاضي = مفيش بادج،
+    // فكل المحتوى القديم ما اتغيّرش. طلب صاحب المحتوى: أثر ابن مسعود/عمر يتكتب عليه
+    // «أثر» مش «حديث».
+    val kind: String = ""
 )
 
 object Content {
@@ -63,6 +67,7 @@ object Content {
                     body = o.optString("body"),
                     source = o.optString("source"),
                     grade = o.optString("grade"),
+                    kind = o.optString("kind").trim(),
                     tags = tags,
                     verified = o.optBoolean("verified", false)
                 ))
@@ -111,6 +116,11 @@ object Content {
                 head.addView(B2.t(ctx, e.title, 14f, B2.INK, bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             } else {
                 head.addView(View(ctx), LinearLayout.LayoutParams(0, 1, 1f))
+            }
+            if (e.kind.isNotBlank()) {
+                head.addView(B2.t(ctx, e.kind, 10f, B2.MUTED).apply {
+                    setPadding(B2.dp(ctx, 6), 0, B2.dp(ctx, 6), 0)
+                })
             }
             if (hasSrc) {
                 val dot = SourceSheetScreen.dot(ctx, e) { openSource(ctx, e) }
