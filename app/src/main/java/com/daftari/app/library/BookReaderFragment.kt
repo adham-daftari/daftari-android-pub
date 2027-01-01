@@ -487,7 +487,10 @@ class BookReaderFragment : Fragment() {
                 text = U.digits(ayah)
                 textSize = 13f
                 gravity = Gravity.CENTER
-                setTextColor(resources.getColor(R.color.gold, null))
+                // ١ يناير ٢٠٢٧ — **دهبي على كحلي، مش على ورق.** حارس النص الدهبي
+                // رفض `R.color.gold` هنا (٢٫١٥:١ لو الخلفية ورق)، والقاعدة إن
+                // النص الدهبي على الكحلي بـ`GOLD_ON_DARK`. الدايرة خلفيتها كحلية فعلًا.
+                setTextColor(com.daftari.app.ui.design.DesignTokens.GOLD_ON_DARK)
             })
         }
     }

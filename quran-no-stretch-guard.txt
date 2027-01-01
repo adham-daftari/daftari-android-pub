@@ -1,0 +1,4 @@
+scanned_code=5
+scanned_assets=0
+hits=0
+GATE=OK

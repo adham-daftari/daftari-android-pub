@@ -1,0 +1,2 @@
+verdict=PASS
+note: صفحات مقروءة: 604
