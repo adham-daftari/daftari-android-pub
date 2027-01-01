@@ -79,12 +79,15 @@ class SuraReaderFragment : Fragment() {
             // بعد ما ردّينا `quran.db` لمرجعه). فالعرض بيشيلها من أول آية ويعرضها في السطر
             // غير المرقّم اللي فوق — وإلا كانت هتظهر مرتين: سطر وسطر.
             if (sura != 1 && sura != 9) {
-                val b0 = basmalaText ?: ""
-                if (b0.isNotBlank() && ayahs.isNotEmpty()) {
+                // ١ يناير ٢٠٢٧ — **مقارنة بالكلمة مش بالحرف** (نفس `SurahPosition.stripBasmala`
+                // اللي بيستخدمها القارئ في `B4Live5`). `removePrefix` بالنص الحرفي كانت بتفشل
+                // لو حرف واحد مختلف (التين والقدر كان فيهم شدّة على الباء)، والبسملة كانت
+                // تفضل جوّه الآية ١ في مسار والقارئ يشيلها في مسار تاني — مسارين لحقيقة واحدة.
+                if (ayahs.isNotEmpty()) {
                     val first = ayahs.first()
-                    if (first.second.startsWith(b0)) {
-                        ayahs = listOf(first.first to first.second.removePrefix(b0).trimStart()) +
-                            ayahs.drop(1)
+                    val stripped = com.daftari.app.tasmee.SurahPosition.stripBasmala(sura, first.second)
+                    if (stripped != first.second) {
+                        ayahs = listOf(first.first to stripped) + ayahs.drop(1)
                     }
                 }
             }
