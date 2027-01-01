@@ -1,0 +1,4 @@
+route,file,status,shot,note,built_on_red_guard
+SettingsGridScreen,app/src/main/java/com/daftari/app/ui/misc/SettingsGridScreen.kt,ok,ok,TEXTS=[الإعدادات | كل ما يخص التطبيق في مكان واحد | الحساب والمزامنة | بياناتك محفوظة ومتزامنة | المزامنة التلقائية | لسه | آخر مزامنة | لسه | السحابة | لسه],
+WeeklyScreen,,ok,ok,TEXTS=[تقرير أسبوعي | ملخص آخر 7 أيام مقارنًا بالسبعة قبلها، مما سجّلته في التطبيق فقط (علامات الصلوات، أزرار الإشعارات، الصيام والصدقات المسجّلة). الصدقة الخفية لا تدخل هنا. | صلوات سجّلتها: 0 من 35 ,
+ProfileScreen,app/src/main/java/com/daftari/app/ui/misc/ProfileScreen.kt,ok,ok,TEXTS=[الملف الشخصي | الملف الشخصي | اسمك ومدينتك — كلها على جهازك | الاسم | اكتب اسمك (اختياري) | احفظ الاسم | بيظهر في الترحيب على الرئيسية | ✓ | الصورة الرمزية | هلال],
