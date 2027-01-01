@@ -446,9 +446,11 @@ class BookReaderFragment : Fragment() {
         val ayah = parts[1].trim().toIntOrNull() ?: return null
         if (sura < 1 || sura > 114 || ayah < 1) return null
         val ctx = requireContext()
-        val text = try { com.daftari.app.quran.QuranDb.ayahText(ctx, sura, ayah) }
+        // ١ يناير ٢٠٢٧ — الاسم `ayahTxt` مش `text`: `text` جوّه `TextView.apply` بيشاور
+        // على الـ`TextView.text`، والظلّ المحلي كان بيمنع الإسناد (خطأ كومپايل حقيقي).
+        val ayahTxt = try { com.daftari.app.quran.QuranDb.ayahText(ctx, sura, ayah) }
             catch (e: Throwable) { CrashGuard.log(e); null }
-        if (text.isNullOrBlank()) return null
+        if (ayahTxt.isNullOrBlank()) return null
         val suraName = try { com.daftari.app.quran.QuranDb.SURA_NAMES[sura - 1] }
             catch (e: Throwable) { "" }
         val card = LinearLayout(ctx).apply {
@@ -469,7 +471,7 @@ class BookReaderFragment : Fragment() {
         }
         row.addView(sourceCircle(suraName, ayah.toString()))
         row.addView(TextView(ctx).apply {
-            text = ayahAware(text, resources.getColor(R.color.reader_ayah, null))
+            this.text = ayahAware(ayahTxt, resources.getColor(R.color.reader_ayah, null))
             textSize = fontSp() - 1f
             setTextColor(resources.getColor(R.color.reader_ayah, null))
             try { typeface = resources.getFont(R.font.kfgqpc_hafs) } catch (e: Throwable) { CrashGuard.log(e) }
