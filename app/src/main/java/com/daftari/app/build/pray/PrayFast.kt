@@ -69,7 +69,7 @@ class PrayFast : Fragment() {
             card.addView(B2.statRow(ctx, "الإمساك (الفجر)", com.daftari.app.prayer.PrayerEngine.fmt(prefs, PK.FIVE[0], fajr), big = true))
             card.addView(B2.statRow(ctx, "الإفطار (المغرب)", com.daftari.app.prayer.PrayerEngine.fmt(prefs, PK.FIVE[3], maghrib), big = true))
             val nextMs = if (nowMs < fajrMs) fajrMs else if (nowMs < maghribMs) maghribMs else fajrMs
-            val label = if (nowMs < fajrMs) "باقي على الإمساك" else if (nowMs < maghribMs) "باقي على الإفطار" else "النهارده خلص"
+            val label = if (nowMs < fajrMs) "باقي على الإمساك" else if (nowMs < maghribMs) "باقي على الإفطار" else "اليوم خلص"
             card.addView(B2.t(ctx, label + " · " + PK.dur(ctx, ((nextMs - nowMs) / 60000L).toInt()), 13f, B2.INK, bold = true, center = true).apply {
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 setPadding(0, B2.dp(ctx, 6), 0, 0)
@@ -85,7 +85,7 @@ class PrayFast : Fragment() {
         val logged = FastLog.has(ctx, today.toString())
         val lCard = B2.card(ctx, 12, 10, 14)
         col.addView(lCard)
-        val row = B2.row(ctx, GlyphKind.CHECK, "صمت النهارده",
+        val row = B2.row(ctx, GlyphKind.CHECK, "صمت اليوم",
             if (logged) "مسجّل — اضغط للتراجع" else "اضغط لتسجيل صيام اليوم",
             chip = if (logged) "✓" else "", chipDark = logged)
         row.setOnClickListener {

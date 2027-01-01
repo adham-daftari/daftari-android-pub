@@ -12,7 +12,7 @@ import java.time.LocalDate
 /**
  * ITM-0199 — وسم NFC على سجادة الصلاة: لمسه يسجل الصلاة ويفتح وضع الخشوع.
  *
- * الشاشة دي بتستقبل `daftari://pray?salah=<اسم الصلاة>` من وسم NDEF، وبتسجّل الصلاة في
+ * هذه الشاشة بتستقبل `daftari://pray?salah=<اسم الصلاة>` من وسم NDEF، وبتسجّل الصلاة في
  * دفتر الصلوات بوقتها، وبتدّي زر يفتح وضع الخشوع.
  *
  * **المسار من الوسم:** الـActivity متعرّفة في المانيفست بإذن NFC و`intent-filter` للـ
@@ -45,7 +45,7 @@ class NfcPrayActivity : AppCompatActivity() {
             })
         } else {
             col.addView(B2.card(this, 12, 12, 14).also { c ->
-                c.addView(B2.t(this, "الوسم مش مقروء", 15f, B2.INK, bold = true))
+                c.addView(B2.t(this, "الوسم غير مقروء", 15f, B2.INK, bold = true))
                 c.addView(B2.t(this, "المحتوى المتوقع: " + PREFIX + "الفجر (أو الظهر/العصر/المغرب/العشاء).", 11.5f, B2.MUTED))
             })
         }

@@ -102,7 +102,7 @@ class SkyCurve(ctx: Context, private val lat: Double, private val lon: Double, p
  * إحداثيات المكان المختار في التطبيق نفسه (نفس اللي الأذان بيستخدمها) — يعني تقدر تشوف
  * الفرق بين الزوايا في مكانك وتاريخك، وتعرف ليه الطرق بتختلف.
  *
- * **مفيش فتوى هنا:** الجدول بيقول «زاوية كذا = وقت كذا». أي زاوية هي «فجر» دي مسألة
+ * **مفيش فتوى هنا:** الجدول بيقول «زاوية كذا = وقت كذا». أي زاوية هي «فجر» مسألة
  * طريقة حساب معتمدة، والشاشة بتحيلك على طريقة الحساب اللي في إعداداتك.
  */
 class PrayDawn : Fragment() {
@@ -117,7 +117,7 @@ class PrayDawn : Fragment() {
 
         val card = B2.card(ctx, 12, 10, 14)
         col.addView(card)
-        card.addView(B2.t(ctx, "ارتفاع الشمس النهارده", 13f, B2.INK, bold = true))
+        card.addView(B2.t(ctx, "ارتفاع الشمس اليوم", 13f, B2.INK, bold = true))
         card.addView(B2.t(ctx, prefs.cityName + " · " + String.format(java.util.Locale.ROOT, "%.4f", prefs.lat) + " , " + String.format(java.util.Locale.ROOT, "%.4f", prefs.lon), 11f, B2.MUTED))
         card.addView(SkyCurve(ctx, prefs.lat, prefs.lon, tz, doy), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, B2.dp(ctx, 130)).apply {
             topMargin = B2.dp(ctx, 8)
@@ -140,7 +140,7 @@ class PrayDawn : Fragment() {
             val span = if (am != null && pm != null) PK.dur(ctx, pm - am) else "—"
             PK.tableRow(ctx, tCard, listOf(label, amS, pmS, span))
         }
-        tCard.addView(B2.t(ctx, "الزوايا دي حساب فلكي. أي واحدة توافق «الفجر» بيرجع لطريقة الحساب المعتمدة، مش للشاشة.", 10.5f, B2.MUTED).apply {
+        tCard.addView(B2.t(ctx, "هذه الزوايا حساب فلكي. أي واحدة توافق «الفجر» بيرجع لطريقة الحساب المعتمدة، مش للشاشة.", 10.5f, B2.MUTED).apply {
             setPadding(0, B2.dp(ctx, 6), 0, 0)
         })
 

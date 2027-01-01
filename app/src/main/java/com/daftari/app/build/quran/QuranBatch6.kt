@@ -151,7 +151,7 @@ class Quran30 : Fragment() {
         Q.kv(c, s, "صفحات اليوم", Q2.n(c, perDay), bold = true, color = B4.accentInk(c))
         Q.kv(c, s, "البداية", Q2.t(c, start), bold = true)
         Q.note(c, s, if (mapPages > 0) "عدد الصفحات مقروء من فهرس الصفحات المضمّن."
-        else "فهرس الصفحات مش متاح في البناء ده، فالأساس 604 (المصحف المدني المعتاد) — عدّله لو نسختك غير كده.")
+        else "فهرس الصفحات غير متاح في البناء ده، فالأساس 604 (المصحف المدني المعتاد) — عدّله لو نسختك غير كده.")
 
         val row = B4.hrow(c).apply { setPadding(0, B4.dp(c, 8), 0, 0) }
         listOf(7, 15, 30, 60).forEach { d ->
@@ -210,7 +210,7 @@ class Quran31 : Fragment() {
         val s = Q.section(c, col, "خزانة المنظومات", "متن · ناظم · عدد الأبيات", "▤")
         Q.kv(c, s, "المنظومات", Q2.c(c, all), bold = true)
         Q.kv(c, s, "مجموع الأبيات", Q2.n(c, verses), bold = true, color = B4.accentInk(c))
-        Q.note(c, s, "الأبيات نفسها مش مكتوبة في التطبيق. الخزانة بتحفظ بيانات المتن ومصدره، والنص بييجي من مصدره لما يتحط.")
+        Q.note(c, s, "الأبيات نفسها غير مكتوبة في التطبيق. الخزانة بتحفظ بيانات المتن ومصدره، والنص بييجي من مصدره لما يتحط.")
 
         val list = Q.section(c, col, "المتون", "اللي مسجّل عندك", "☰")
         if (all.isEmpty()) Q.emptyState(c, list, "مفيش منظومات. ضيف الأولى ببياناتها.")
@@ -278,7 +278,7 @@ class Quran32 : Fragment() {
     private fun play(c: Context, sura: Int) {
         val rs = reciters(c)
         val idx = (W.get(c, "q32_reciter", "0").toIntOrNull() ?: 0).coerceIn(0, (rs.size - 1).coerceAtLeast(0))
-        if (rs.isEmpty()) { Q2.say(c, "مفيش قرّاء", "قائمة القراء مش متاحة في البناء ده (ملف القراء مش موجود). القايمة بتتحفظ، والتشغيل بيشتغل لما الملف يتحط."); return }
+        if (rs.isEmpty()) { Q2.say(c, "مفيش قرّاء", "قائمة القراء غير متاحة في البناء ده (ملف القراء غير موجود). القايمة بتتحفظ، والتشغيل بيشتغل لما الملف يتحط."); return }
         val r = rs[idx]
         try {
             c.startService(Intent(c, PlayerService::class.java).apply {
@@ -375,7 +375,7 @@ class Quran32 : Fragment() {
  *
  * المدخلات: دقايق الحفظ في اليوم + سرعة الحفظ (آيات في الدقيقة) + نسبة التقسيم بين
  * الجديد والقريب والبعيد. المخرجات: كام آية لكل قسم في اليوم، وكام يوم لختم جزء
- * (٢٠ صفحة ≈ عدد آيات الجزء المتوسط — الرقم بيتحسب من المدخلات، مش مكتوب).
+ * (٢٠ صفحة ≈ عدد آيات الجزء المتوسط — الرقم بيتحسب من المدخلات، غير مكتوب).
  */
 class Quran34 : Fragment() {
     private lateinit var col: LinearLayout
@@ -513,7 +513,7 @@ class QItm0014 : Fragment() {
 /**
  * معاني الكلمات الغريبة، وأسباب النزول، والمكي والمدني، والناسخ والمنسوخ، ووقفات تدبرية.
  *
- * **المحتوى مش مكتوب هنا.** الشاشة بتقرا ملف المحتوى المدقَّق
+ * **المحتوى غير مكتوب هنا.** الشاشة بتقرا ملف المحتوى المدقَّق
  * (`filesDir/quran_ulum.csv` أو `assets/quran_ulum.csv`) بصيغة
  * `item_id,key,text,source,grade,note`. الأقسام الخمسة بمفاتيح:
  * `gharib` · `asbab` · `makki` · `nasikh` · `waqf`.
@@ -552,7 +552,7 @@ class QItm0030 : Fragment() {
             Q.note(c, how, "key واحد من: gharib · asbab · makki · nasikh · waqf — وsource إجباري (مثال: سورة:آية أو صحيح البخاري:رقم).")
             Q.note(c, how, "الملف ينزل مع تحديث المحتوى، أو يكون مضمَّنًا في التطبيق.")
         }
-        B4.footer(c, col, "مفيش نص ديني من غير مصدره على الشاشة دي")
+        B4.footer(c, col, "مفيش نص ديني من غير مصدره على هذه الشاشة")
     }
 
     override fun onCreateView(i: LayoutInflater, p: ViewGroup?, s: android.os.Bundle?): View {
@@ -641,7 +641,7 @@ class QItm0032 : Fragment() {
 
         val show = Q.section(c, col, "التسميع", "اضغط النص للكشف", "◉")
         if (text.isBlank()) {
-            Q.note(c, show, "نص الآية مش متاح في البناء ده (قاعدة نص المصحف مش موجودة). الموضع والجدول شغالين، والنص بيظهر أول ما القاعدة تتحط.")
+            Q.note(c, show, "نص الآية غير متاح في البناء ده (قاعدة نص المصحف غير موجودة). الموضع والجدول شغالين، والنص بيظهر أول ما القاعدة تتحط.")
         } else {
             val words = text.split(" ").size
             show.addView(B4.text(c, masked(text), 20f, B4.ink(c), amiri = true).apply {
@@ -662,7 +662,7 @@ class QItm0032 : Fragment() {
                 try {
                     val rs = Reciters.all(requireContext())
                     val idx = (W.get(requireContext(), "q32_reciter", "0").toIntOrNull() ?: 0).coerceIn(0, (rs.size - 1).coerceAtLeast(0))
-                    if (rs.isEmpty()) { Q2.say(requireContext(), "مفيش قرّاء", "قائمة القراء مش متاحة في البناء ده."); return@button }
+                    if (rs.isEmpty()) { Q2.say(requireContext(), "مفيش قرّاء", "قائمة القراء غير متاحة في البناء ده."); return@button }
                     requireContext().startService(Intent(requireContext(), PlayerService::class.java).apply {
                         action = "PLAY"; putExtra("url", rs[idx].url(sura))
                         putExtra("title", Q2.suraName(sura) + " · " + rs[idx].name)
@@ -671,7 +671,7 @@ class QItm0032 : Fragment() {
                 } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
             }, 1f)
             show.addView(acts)
-            Q.note(c, show, "السماع لملف السورة من قارئ مرخّص. تحديد الآية بالثانية بيحتاج بيانات توقيت القارئ، ولو مش متاحة بيشتغل من أول السورة.")
+            Q.note(c, show, "السماع لملف السورة من قارئ مرخّص. تحديد الآية بالثانية بيحتاج بيانات توقيت القارئ، ولو غير متاحة بيشتغل من أول السورة.")
         }
 
         val rate = Q.section(c, col, "تقييمي", "بالنجوم وبدرجة 0–5", "★")
@@ -693,11 +693,11 @@ class QItm0032 : Fragment() {
             Q.kv(c, rate, "المراجعة الجاية", rec.optString("due"), bold = true, color = B4.accentInk(c))
             Q.kv(c, rate, "التكرار", Q2.n(c, rec.optInt("reps", 0)), bold = true)
             Q.kv(c, rate, "الفاصل", Q2.n(c, rec.optInt("iv", 0)) + " يوم", bold = true)
-        } else Q.note(c, rate, "الآية دي مش داخلة جدول المراجعة لسه — قيّمها عشان تدخل.")
+        } else Q.note(c, rate, "هذه الآية مش داخلة جدول المراجعة لسه — قيّمها عشان تدخل.")
 
         val stat = Q.section(c, col, "التقدم", "من السجل", "▦")
         Q.kv(c, stat, "مقاطع في الجدول", Q2.c(c, Q2.store(c, "q32h").list()), bold = true)
-        Q.kv(c, stat, "مستحقة النهارده", Q2.n(c, due), bold = true, color = B4.accentInk(c))
+        Q.kv(c, stat, "مستحقة اليوم", Q2.n(c, due), bold = true, color = B4.accentInk(c))
         Q.kv(c, stat, "سلسلة الأيام", Q2.n(c, Q2.streak(days)), bold = true)
         Q.kv(c, stat, "تسميعات مسجّلة", Q2.c(c, log), bold = true)
         B4.footer(c, col, "SM-2 ثابتة · مفيش تحليل صوتي · التقييم منك")
@@ -785,7 +785,7 @@ class QItm0036 : Fragment() {
                     setPadding(0, B4.dp(c, 6), 0, B4.dp(c, 6))
                 })
             } else {
-                Q.note(c, card, "نص الآية مش متاح في البناء ده (قاعدة نص المصحف مش موجودة).")
+                Q.note(c, card, "نص الآية غير متاح في البناء ده (قاعدة نص المصحف غير موجودة).")
             }
             Q2.tapRow(c, card, "افتح الآية والتفسير", "ورقة الآية: استماع وتفسير", "", {
                 try { com.daftari.app.quran.AyahSheet.show(requireContext(), sura, ayah) } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }

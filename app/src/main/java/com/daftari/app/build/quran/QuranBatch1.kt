@@ -39,7 +39,7 @@ object Sm2 {
 // ---------------------------------------------------------------- QURAN-27
 class Quran27 : Fragment() {
     private lateinit var col: LinearLayout
-    // **الترتيب سبت أولًا — وفهرس القايمة دي هو اللي بيتحفظ في `chosen`.** أي حد بيغيّر الترتيب
+    // **الترتيب سبت أولًا — وفهرس هذه القايمة هو اللي بيتحفظ في `chosen`.** أي حد بيغيّر الترتيب
     // بيغيّر معنى كل تفضيل محفوظ، فالسطر اللي تحت مربوط بيها بالحرف.
     private val days = listOf("السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة")
 
@@ -120,7 +120,7 @@ class Quran01 : Fragment() {
         val active = all.firstOrNull { it.optBoolean("active") }
 
         val s = Q.section(c, col, "التخطيطات", com.daftari.app.ArCount.count(all.size.toLong(), "تخطيط واحد", "تخطيطان", "تخطيطات", "تخطيطًا", com.daftari.app.U.arabicMode), "▦")
-        Q.kv(c, s, "المفعّل دلوقتي", active?.optString("name") ?: "مفيش", bold = true, color = B4.accentInk(c))
+        Q.kv(c, s, "المفعّل الآن", active?.optString("name") ?: "مفيش", bold = true, color = B4.accentInk(c))
         Q.note(c, s, "التخطيط = اسم + ترتيب أقسام الرئيسية. الأقسام المتاحة: " + catalogue.joinToString(" · "))
         if (all.isEmpty()) Q.emptyState(c, s, "مفيش تخطيطات. اعمل تخطيط جديد.")
 
@@ -225,7 +225,7 @@ class Quran26 : Fragment() {
         // `khatma/sajda.json` (نفس مصدر المصحف) وتعرض المواضع منه، والجملة بتقول اللي بيحصل.
         val sajdas = com.daftari.app.library.Sajda.all(c)
         Q.note(c, s, if (sajdas.isEmpty())
-            "الشاشة بتسجّل اللي إنت تدخله. مواضع السجود مش مقروءة دلوقتي."
+            "الشاشة بتسجّل اللي إنت تدخله. مواضع السجود غير مقروءة الآن."
         else
             "الشاشة بتسجّل اللي إنت تدخله. المواضع تحت مقروءة من بيانات المصحف اللي في التطبيق.")
         if (sajdas.isNotEmpty()) {

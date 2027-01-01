@@ -34,7 +34,7 @@ class QItm0324 : Fragment() {
     private var scoreB = 0
     private var qIdx = 0
     private var picked = -1
-    // ٢٣ ديسمبر ٢٠٢٦ — الجولة العائلية ما بتقفلش تحدّي النهارده: لازم نعرف إحنا في أنهي واحد.
+    // ٢٣ ديسمبر ٢٠٢٦ — الجولة العائلية ما بتقفلش تحدّي اليوم: لازم نعرف إحنا في أنهي واحد.
     private var isDaily = false
     private var round: List<Triple<String, List<String>, Int>> = emptyList()
 
@@ -64,7 +64,7 @@ class QItm0324 : Fragment() {
         Q.kv(c, s, "الفريق أ", Q2.n(c, scoreA), bold = true, color = B4.accentInk(c))
         Q.kv(c, s, "الفريق ب", Q2.n(c, scoreB), bold = true, color = B4.accentInk(c))
         Q.kv(c, s, "الدور", if (team == 0) "الفريق أ" else "الفريق ب", bold = true)
-        Q.kv(c, s, "تحدّي النهارده", if (done.isEmpty()) "لسه" else "خلص · " + Q2.n(c, done.first().optInt("right")) + " من " + Q2.n(c, done.first().optInt("total")), bold = true)
+        Q.kv(c, s, "تحدّي اليوم", if (done.isEmpty()) "لسه" else "خلص · " + Q2.n(c, done.first().optInt("right")) + " من " + Q2.n(c, done.first().optInt("total")), bold = true)
         Q.kv(c, s, "شهادات محفوظة", Q2.c(c, wins), bold = true)
 
         if (round.isEmpty()) {
@@ -77,7 +77,7 @@ class QItm0324 : Fragment() {
                 // ٢٣ ديسمبر ٢٠٢٦ — القرار من الوحدة: التحدّي بيتقفل بتحدّي اليوم نفسه بس.
                 val days = Q2.store(requireContext(), "q324d").list().map { it.optString("day") }
                 if (!Qa324Match.dailyAvailable(days, Q2.today())) {
-                    Q2.say(requireContext(), "خلص", "تحدّي النهارده خلص. جاي بكرة إن شاء الله.")
+                    Q2.say(requireContext(), "خلص", "تحدّي اليوم خلص. جاي بكرة إن شاء الله.")
                     return@button
                 }
                 round = buildRound(requireContext(), 5); qIdx = 0; picked = -1; isDaily = true
@@ -133,7 +133,7 @@ class QItm0324 : Fragment() {
     }
 
     private fun finishRound(c: Context) {
-        // ٢٣ ديسمبر ٢٠٢٦ — التسجيل في «تحدّي النهارده» بس لو الجولة هي التحدّي؛
+        // ٢٣ ديسمبر ٢٠٢٦ — التسجيل في «تحدّي اليوم» بس لو الجولة هي التحدّي؛
         // قبل كده الجولة العائلية (١٠ أسئلة) كانت بتقفل تحدّي اليوم (٥ أسئلة).
         if (isDaily) {
             Q2.store(c, "q324d").add(Q2.o("day" to Q2.today(), "right" to (scoreA + scoreB), "total" to round.size))
@@ -278,7 +278,7 @@ class QItm0337 : Fragment() {
             try { picker.launch(arrayOf("audio/*")) } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
         })
         val gap = Q.section(c, col, "ناقص صريح", "حفظ موضع الاستماع", "⚑")
-        Q.note(c, gap, "المكتبة بتحفظ آخر تشغيل، لكن الموضع الدقيق بالثانية مش محفوظ لحد دلوقتي. لما تفتح تاني بتكمل من آخر تشغيل.")
+        Q.note(c, gap, "المكتبة بتحفظ آخر تشغيل، لكن الموضع الدقيق بالثانية غير محفوظ لحد الآن. لما تفتح تاني بتكمل من آخر تشغيل.")
         B4.footer(c, col, "ملفاتك مكانها · التطبيق بيقرا مسارها بإذنك")
     }
 
@@ -397,7 +397,7 @@ class QItm0397 : Fragment() {
         val ta = Q2.ayahs(c, a.first).firstOrNull { it.first == a.second }?.second ?: ""
         val tb = Q2.ayahs(c, b.first).firstOrNull { it.first == b.second }?.second ?: ""
         if (ta.isBlank() && tb.isBlank()) {
-            Q.note(c, side, "نص الآيات مش متاح في البناء ده (قاعدة نص المصحف مش موجودة). المقارنة بتشتغل أول ما القاعدة تتحط.")
+            Q.note(c, side, "نص الآيات غير متاح في البناء ده (قاعدة نص المصحف غير موجودة). المقارنة بتشتغل أول ما القاعدة تتحط.")
         } else {
             side.addView(B4.text(c, ta, 16f, B4.ink(c), amiri = true).apply { setLineSpacing(0f, 1.7f); setPadding(0, B4.dp(c, 6), 0, B4.dp(c, 10)) })
             B4.hr(c, side, 2, 6)

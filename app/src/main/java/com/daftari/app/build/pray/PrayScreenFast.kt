@@ -22,7 +22,7 @@ import java.time.LocalDate
  * من النظام، ومفيش فيها أي قراءة خارج التطبيق. العدّ بإقرار المستخدم: هو اللي بيبدأ وهو
  * اللي بيوقّف. الجلسة اللي بتعدّي نص الليل بتتحسب على **يوم بدايتها**.
  *
- * **مفيش حكم شرعي هنا:** دي عدّاد شخصي، مش عبادة. الصيام الشرعي له شاشته («صيام اليوم»).
+ * **مفيش حكم شرعي هنا:** هذه عدّاد شخصي، مش عبادة. الصيام الشرعي له شاشته («صيام اليوم»).
  *
  * **المخزن:** مفاتيح `PK` بادئتها `sf_`، وكل مفتاح له كاتب وقارئ في الملف ده:
  * `sf_on` (شغّال؟) · `sf_start` (وقت البداية) · `sf_log` (الجلسات المكتملة).
@@ -94,14 +94,14 @@ class PrayScreenFast : Fragment() {
         col.addView(B2.t(ctx, "تقلّل الشاشة وتحسبها بنفسك", 11f, B2.SUB, center = true))
         col.addView(B2.t(ctx, B2.dateLine(ctx), 11f, B2.SUB, center = true))
 
-        // ── الحالة دلوقتي
+        // ── الحالة الآن
         val card = B2.card(ctx, 12, 14, 14)
         col.addView(card)
         if (running && startMs > 0) {
             val mins = ((System.currentTimeMillis() - startMs) / 60_000L).coerceAtLeast(0L)
             card.addView(B2.t(ctx, "الصيام شغال", 13f, B2.INK, bold = true))
             card.addView(B2.t(ctx, "من " + PK.time(ctx, startMs), 26f, B2.INK, bold = true, center = true))
-            card.addView(B2.t(ctx, "لغاية دلوقتي " + PK.n(ctx, mins.toInt()) + " دقيقة", 11.5f, B2.MUTED, center = true))
+            card.addView(B2.t(ctx, "لغاية الآن " + PK.n(ctx, mins.toInt()) + " دقيقة", 11.5f, B2.MUTED, center = true))
             card.addView(B2.button(ctx, "وقّفت الصيام") { stopSession() })
         } else {
             card.addView(B2.t(ctx, "مفيش صيام شغال", 13f, B2.INK, bold = true))
@@ -110,14 +110,14 @@ class PrayScreenFast : Fragment() {
             card.addView(B2.button(ctx, "بدأت صيام الشاشة") { startSession() })
         }
 
-        // ── النهاردة
+        // ── اليوم
         val tMin = minutesOf(today)
-        col.addView(B2.section(ctx, "النهاردة", onDark = true))
+        col.addView(B2.section(ctx, "اليوم", onDark = true))
         val sum = B2.card(ctx, 12, 10, 13)
         col.addView(sum)
         sum.addView(B2.statRow(ctx, "دقايق صيام الشاشة", PK.n(ctx, tMin), big = true))
         sum.addView(B2.statRow(ctx, "أيام متصلة", PK.n(ctx, streak())))
-        if (tMin == 0 && !running) sum.addView(B2.t(ctx, "لسه مفيش جلسة مكتملة النهاردة.", 11f, B2.MUTED))
+        if (tMin == 0 && !running) sum.addView(B2.t(ctx, "لسه مفيش جلسة مكتملة اليوم.", 11f, B2.MUTED))
 
         // ── آخر ٧ أيام
         col.addView(B2.section(ctx, "آخر 7 أيام", onDark = true))
@@ -127,7 +127,7 @@ class PrayScreenFast : Fragment() {
             val d = today.minusDays(off.toLong())
             val m = minutesOf(d)
             val label = when (off) {
-                0 -> "النهارده"
+                0 -> "اليوم"
                 1 -> "أمس"
                 else -> d.toString()
             }
@@ -151,6 +151,6 @@ class PrayScreenFast : Fragment() {
             }
         }
 
-        col.addView(B2.note(ctx, "الشاشة دي عدّاد شخصي: مش بتقيس استخدامك، ومفيش فيها أي إذن أو قراءة من النظام. الصيام الشرعي له شاشته التانية («صيام اليوم»)، والعدّاد ده مالوش علاقة بيه."))
+        col.addView(B2.note(ctx, "هذه الشاشة عدّاد شخصي: مش بتقيس استخدامك، ومفيش فيها أي إذن أو قراءة من النظام. الصيام الشرعي له شاشته التانية («صيام اليوم»)، والعدّاد ده مالوش علاقة بيه."))
     }
 }

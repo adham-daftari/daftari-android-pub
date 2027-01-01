@@ -104,7 +104,7 @@ class MushafFragment : Fragment() {
         fun loadStarts(ctx: android.content.Context): List<Pair<Int, Int>> {
             val m = com.daftari.app.library.PageMap.starts(ctx)
             if (m.size == com.daftari.app.library.Khatma.TOTAL_PAGES) return m
-            // احتياطي: خريطة الصفحات القديمة لو الجدول مش متاح
+            // احتياطي: خريطة الصفحات القديمة لو الجدول غير متاح
             val a = JSONArray(ctx.assets.open("pages/pages.json").bufferedReader(Charsets.UTF_8).use { it.readText() })
             return (0 until a.length()).map { val r = a.getJSONArray(it); r.getInt(1) to r.getInt(2) }
         }
@@ -126,9 +126,9 @@ class MushafFragment : Fragment() {
     private val tajCache = HashMap<Int, List<TajweedStore.TajAyah>>()
     private var hafs: Typeface? = null
     private var amiri: Typeface? = null
-    /** رواية حفص من assets/riwayat — كلمات وأسطر وعلامات. null = الحزمة مش موجودة. */
+    /** رواية حفص من assets/riwayat — كلمات وأسطر وعلامات. null = الحزمة غير موجودة. */
     private var riwayah: Riwayah? = null
-    /** خط الرواية نفسه (KFGQPC Hafs). خط عام بيطلّع مربعات لنقاط الترميز دي. */
+    /** خط الرواية نفسه (KFGQPC Hafs). خط عام بيطلّع مربعات لنقاط هذه الترميز. */
     private var riwayahFace: Typeface? = null
 
     private fun btn(label: String, desc: String, f: () -> Unit) = TextView(requireContext()).apply {
@@ -150,7 +150,7 @@ class MushafFragment : Fragment() {
      * قرار Main (٢٦ ديسمبر): **الكارت يفضل** — المستخدم طلب كل الروايات في ٢٢ ديسمبر —
      * **والصفحة تقول الحقيقة بالعربي** بدل ما ترجع لحفص في سكوت. الرجوع الصامت لحفص
      * بيكدب على المستخدم: يدوس «قنبل» ويقرا حفص وهو مش عارف.
-     * إصلاح بيانات قنبل نفسه على خط فبراير، مش النهاردة.
+     * إصلاح بيانات قنبل نفسه على خط فبراير، مش اليوم.
      */
     private fun riwayahUnavailable(ctx: android.content.Context, msg: String): View {
         val col = LinearLayout(ctx).apply {
@@ -258,7 +258,7 @@ class MushafFragment : Fragment() {
         bar.addView(btn("أ-", "تصغير الخط") { zoomBy(1f / 1.15f) })
         // ٢٧ ديسمبر ٢٠٢٦ — **الزر ٣ حالات** (قرار صاحب التطبيق): عادي · ملون ·
         // ألوان التجويد. كان سويتش حالتين، والحالة التالتة بتضيف مفتاح الـ١٧ قاعدة
-        // تحت الصفحة. النص بيقول الحالة اللي انت عليها دلوقتي، والدوسة بتنقل للتالية.
+        // تحت الصفحة. النص بيقول الحالة اللي انت عليها الآن، والدوسة بتنقل للتالية.
         val tjLabels = arrayOf("التلوين: عادي", "التلوين: ملون", "التلوين: ألوان التجويد")
         val tj = btn(tjLabels[prefs.tajweedMode.coerceIn(0, 2)], "تلوين نص المصحف") {}
         tj.setOnClickListener {
@@ -298,9 +298,9 @@ class MushafFragment : Fragment() {
         }
         bar.addView(more)
         // ١٩ ديسمبر ٢٠٢٦ — مسار فحص: `--es pick riwayah` بيفتح منتقي الرواية مباشرة.
-        // ليه: زرار «المزيد» في شريط المصحف مخفي في وضع قراءة ملء الشاشة ومش موجود في
+        // ليه: زرار «المزيد» في شريط المصحف مخفي في وضع قراءة ملء الشاشة وغير موجود في
         // شجرة uiautomator، والهارنس كان بيدوس على تاب «المزيد» في البار السفلي ويرجع
-        // NOT-FOUND — «بدوّر في المكان الغلط» مش «مش موجود». الهوك بيشيل الالتباس ده.
+        // NOT-FOUND — «بدوّر في المكان الغلط» مش «غير موجود». الهوك بيشيل الالتباس ده.
         try {
             if (requireActivity().intent?.getStringExtra("pick") == "riwayah") {
                 more.post { try { pickRiwayah() } catch (e: Throwable) { CrashGuard.log(e) } }
@@ -310,7 +310,7 @@ class MushafFragment : Fragment() {
         // الرقم جوّا الوردة. الهوك هنا مش في `Routes.kt` لأن `Routes.kt` ملف مشترك
         // وحارس B7 بيمنع لمسه — والمسار بيفتح نفس الشاشة بنفس الكود.
         try {
-            // ٢٥ ديسمبر ٢٠٢٦ — **هوك تشخيص في نسخة تسليم = يتلفّف.** الشاشة دي مش
+            // ٢٥ ديسمبر ٢٠٢٦ — **هوك تشخيص في نسخة تسليم = يتلفّف.** هذه الشاشة مش
             // ليها مسار ولا باب؛ المستخدم مش بيوصلها، بس أي intent بـ`pick=rosesizes`
             // كان بيفتحها في release. الهوك يشتغل في debug بس.
             if (com.daftari.app.BuildConfig.DEBUG && requireActivity().intent?.getStringExtra("pick") == "rosesizes") {
@@ -358,7 +358,7 @@ class MushafFragment : Fragment() {
         col.addView(pages)
         col.addView(note)
         // ٢٠ ديسمبر ٢٠٢٦ — وضع «جوّه شاشة تانية» (التدبر): المستضيف بيحط ترويسته
-        // وشرايطه بنفسه، فالشرايط دي بتتشال من الشجرة. **المحرك ما اتلمسش**:
+        // وشرايطه بنفسه، فالشرايط هذه بتتشال من الشجرة. **المحرك ما اتلمسش**:
         // نفس الصفحة ونفس القياس، بس الشرايط مش ظاهرة.
         if (arguments?.getBoolean("chrome", true) == false) {
             for (v in listOf(headRow, ornament, hs, pages, note)) v.visibility = View.GONE
@@ -430,7 +430,7 @@ class MushafFragment : Fragment() {
                     starts = loadStarts(ctx)
                     TajweedStore.sura(ctx, 1)
                     // الرواية: قراءة واحدة لملف ٣ ميجا على IO، والخط من نفس الحزمة.
-                    // ١٩ ديسمبر ٢٠٢٦ — الرواية من الإعداد، مش مكتوبة في الكود.
+                    // ١٩ ديسمبر ٢٠٢٦ — الرواية من الإعداد، غير مكتوبة في الكود.
                     riwayah = Riwayah.load(ctx, riwayahId())
                     riwayahFace = madinaFace(ctx)
                     true
@@ -528,7 +528,7 @@ class MushafFragment : Fragment() {
         // المسار النصي بس: وضع الصور عنده كاش صوره، ومش عايزين نبني نص لصفحات مش هتتعرض.
         if (!Images.useImages(requireContext())) textCache.prefetch(page, towards)
         // ٢٠ ديسمبر ٢٠٢٦ — الصفحة المستضافة (التدبر) مش بتتحفظ كـ«آخر قراءة»:
-        // فتح شاشة التدبر مش معناه إن المستخدم وقف على الصفحة دي في مصحفه.
+        // فتح شاشة التدبر مش معناه إن المستخدم وقف على هذه الصفحة في مصحفه.
         if (!embedded()) {
             prefs.mushafPage = page
             starts.getOrNull(page - 1)?.let { prefs.lastReadSura = it.first; prefs.lastReadAyah = it.second }
@@ -540,7 +540,7 @@ class MushafFragment : Fragment() {
         // (أو `assets.list` مقصوصة على جهاز) كان بيحوّل الشاشة لـ«نسخة مختصرة» برقم غلط —
         // على جهاز المستخدم ظهر «٣ من ٤٦٤» والملفات والتقسيم كلهم ٦٠٤.
         // المدى بقى **التقسيم دايمًا (٦٠٤)**، ووجود الصورة بيتأكد **لكل صفحة عند رسمها**،
-        // فالصفحة الغايب صورتها بتقول «الصورة مش متاحة» — بدل ما رقم المصحف كله ينهار.
+        // فالصفحة الغايب صورتها بتقول «الصورة غير متاحة» — بدل ما رقم المصحف كله ينهار.
         val totalPages = PAGES_TOTAL
         // ٢٠ ديسمبر ٢٠٢٦ — في الافتراش المؤشر بيقول مدى المجموعة اللي على الشاشة،
         // من العنصر نفسه (يمين = الفردي) مش من صفحة الصفحة اللي اتنقلت لها.
@@ -628,13 +628,13 @@ class MushafFragment : Fragment() {
             val aya = com.daftari.app.build.quran.Qa003Select.ayaAt(ayahs, line, index)
             if (aya == null || aya < 1) {
                 android.util.Log.e("DAFTARI_SELECT", "page=" + page + " line=" + line + " word=" + index + " aya=none")
-                Toast.makeText(requireContext(), "الكلمة دي مش آية — مفيش اقتباس منها.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "هذه الكلمة مش آية — مفيش اقتباس منها.", Toast.LENGTH_SHORT).show()
                 return
             }
             val text = com.daftari.app.build.quran.Qa003Select.ayaText(lines, ayahs, aya)
             if (text.isBlank()) {
                 android.util.Log.e("DAFTARI_SELECT", "page=" + page + " line=" + line + " aya=" + aya + " text=empty")
-                Toast.makeText(requireContext(), "نص الآية مش موجود في الصفحة.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(requireContext(), "نص الآية غير موجود في الصفحة.", Toast.LENGTH_SHORT).show()
                 return
             }
             val sura = suraAt(page, lines, line, index)
@@ -782,7 +782,7 @@ class MushafFragment : Fragment() {
     /** صفحات اتصلحت ألوانها مرة واحدة بعد ما الحجم اتحدد — عشان مفيش إعادة ربط لا نهائية. */
     private val repainted = HashSet<Int>()
 
-    /** تجميع الحجم لتلات درجات — التفتيح بيتغيّر عند الحدود دي بس. */
+    /** تجميع الحجم لتلات درجات — التفتيح بيتغيّر عند هذه الحدود بس. */
     private fun tajBucket(s: Float): Int = when { s < 28f -> 0; s < 44f -> 1; s < 64f -> 2; else -> 3 }
 
     private fun zoomBy(f: Float) {
@@ -907,7 +907,7 @@ class MushafFragment : Fragment() {
         // بيشتغل عليه — عرضه وارتفاعه — مش عرض الشاشة.
         // ١٩ ديسمبر ٢٠٢٦ (تصحيح): البلوك أبوه `pageContent` وهو **FrameLayout**، فالفرع
         // اللي كان بيتشرط على `LinearLayout.LayoutParams` عمره ما اشتغل، و`gravity`
-        // ما كانتش بتتطبق أصلًا — فالنص كان بيقف على يمين الشاشة. دلوقتي البارامز
+        // ما كانتش بتتطبق أصلًا — فالنص كان بيقف على يمين الشاشة. الآن البارامز
         // بتتبني من نوع الأب نفسه.
         // ١٩ ديسمبر ٢٠٢٦ — اللاندسكيب كان بيدخل نفس قاعدة العمود فبيطلع شريط ضيق في نص
         // شاشة عريضة (colW=٣٩٤ من ٢١٩٩)، والسطر ما بيدخلش فيه حتى بأصغر مقاس (fits=false).
@@ -916,7 +916,7 @@ class MushafFragment : Fragment() {
         // ٢١ ديسمبر ٢٠٢٦ — قرار المدير: **إطار الصفحة مقفول على نسبة الورقة (١:١٫٥) في
         // الاتجاهين**. قبل كده الأفقي كان بياخد العرض كله (colW=2199 مقابل colH=508 =
         // نسبة ٢٫٨٦)، فطلع مستطيل عريض قصير والكلام عمود ضيق وسايب فراغ كريمي كبير
-        // على الجنبين. دلوقتي العرض = ٠٫٦٦ × الارتفاع زي الرأسي بالظبط، والإطار بيتوسّط
+        // على الجنبين. الآن العرض = ٠٫٦٦ × الارتفاع زي الرأسي بالظبط، والإطار بيتوسّط
         // والخلفية الغامقة حواليها.
         // ٢١ ديسمبر ٢٠٢٦ — الشاشة مقفولة رأسي، فكل مسار الأفقي (أرضية ١٤sp، نسبة الإطار،
         // عرض العمود) بقى كود معطّل مش مسار مستخدم. القفل بيتم في lockPortrait() فوق،
@@ -1066,7 +1066,7 @@ class MushafFragment : Fragment() {
         // الخلفية والحبر من نفس المصدر: NightMode.windowBackground (اللي MainActivity
         // بيدهنه على النافذة). قبل كده قِسنا R.color.cream وطلع نهارى (الثيم
         // FOLLOW_SYSTEM والنظام فاتح) بينما النافذة نفسها متلوّنة ليلى بمواقيت الصلاة،
-        // فطلع حبر غامق على خلفية غامقة. دلوقتي اللي بنقيسه هو اللي بنرسمه.
+        // فطلع حبر غامق على خلفية غامقة. الآن اللي بنقيسه هو اللي بنرسمه.
         // ٢١ ديسمبر ٢٠٢٦ — جوّه كارت التدبر الصفحة **ورق كريمي بحبر غامق**، مش البانل
         // الغامق بتاع شاشة المصحف: البانل الغامق وسط كارت كريمي بيكسر شكل صفحة الكتاب
         // (قرار صاحب التطبيق من اللقطة).
@@ -1266,7 +1266,7 @@ class MushafFragment : Fragment() {
                     // ٢٢ ديسمبر ٢٠٢٦ (تعديل) — **العتبة بقت ٣٪ مش ٠٫٥٪.** العتبة القديمة
                     // `r < 0.995` معناها إن أي زيادة أقل من ٠٫٥٪ (زي 1008 مقابل 1005)
                     // **ما كانتش بتعمل لفة تصغير خالص** — فالـFITFINAL كان بيطلع
-                    // `fits=false drawn_over=1` والجولة تفشل على ٣px. التصغير دلوقتي
+                    // `fits=false drawn_over=1` والجولة تفشل على ٣px. التصغير الآن
                     // بيحاول لحد ما الزيادة تحت ٣٪ (اللي بتتقفل بالضغط الأفقي في الـView)،
                     // وبعد كده لو لسه فيه زيادة اللفة تكمّل لحد ٦ لفات.
                     val widthTarget = w * 1.03f
@@ -1476,7 +1476,7 @@ class MushafFragment : Fragment() {
             val c = o.optInt("ayah_count", 0)
             // ٢١ ديسمبر ٢٠٢٦ — «آية» كانت بتقع لوحدها في سطر. المسافة غير الفاصلة
             // بقت **جوّه** `ArCount.count` (`Nbsp.join`)؛ قبل كده التعليق ده كان بيوصف
-            // إصلاحًا مش موجود: `ArCount.count` كان بيوصل بمسافة عادية.
+            // إصلاحًا غير موجود: `ArCount.count` كان بيوصل بمسافة عادية.
             n + (if (q.isNotBlank()) "\u00A0— " + q else "") + "\u00A0·\u00A0" +
                 // الدايلوج واجهة بره المصحف → أرقام لاتينية (قرار صاحب التطبيق)،
                 // وArCount عشان «٧ آيات» و«٦٢٣٦ آية» ما يبقوش نفس الصيغة.
@@ -1580,7 +1580,7 @@ class MushafFragment : Fragment() {
      * نفسه بيقول: «The text uses codepoints only this font is guaranteed to draw …
      * a general Arabic font will show gaps.» والخطوط الثمانية كلها في `assets/riwayat/fonts`.
      *
-     * القاعدة: رواية ≠ حفص ⇒ خطها هي من الحزمة. لو الملف مش موجود **مفيش سقوط صامت على
+     * القاعدة: رواية ≠ حفص ⇒ خطها هي من الحزمة. لو الملف غير موجود **مفيش سقوط صامت على
      * حفص** — بنرجّع null ونسجّل `RIWAYAH_FONT_MISSING` بالاسم، والحارس بيحمر.
      */
     private fun madinaFace(ctx: android.content.Context): Typeface? {
@@ -1662,7 +1662,7 @@ class MushafFragment : Fragment() {
             sb.append("\nعدد الآيات: ").append(com.daftari.app.U.digits(e.optInt("ayah_count", 0).toString(), false))
             sb.append("\nعدد الصفحات: ").append(com.daftari.app.U.digits(e.optInt("page_count", 0).toString(), false))
             // ٢٠ ديسمبر ٢٠٢٦ — «المصدر: UthmanicWarsh-v3.0.zip» اسم ملف مش مصدر،
-            // و«في riwayat/LICENSE.txt» مش معلومة للمستخدم. اللي مش معروف يتقال «غير محدد».
+            // و«في riwayat/LICENSE.txt» مش معلومة للمستخدم. اللي غير معروف يتقال «غير محدد».
             sb.append("\nالطبعة: غير محدد (نص رقمي، مش طبعة مطبوعة مسماة)")
             // ٢٢ ديسمبر ٢٠٢٦ — **الرابط كان بيتكسر جوّه الكلمة** (`quran` / `-ws/quran-text/…`)
             // فيبقى مش قابل للقراية ولا للنسخ. اللقطة `info.png` وراته. الحل: **سطر مختصر
@@ -1900,7 +1900,7 @@ class MushafFragment : Fragment() {
             if (Images.useImages(ctx())) {
                 // وضع الصفحة المصورة: نفس إطار الصفحة والشيب، والمحتوى صورة الطبعة.
                 // الـScrollView بياخد wrap_content بدل weight=1: بارتفاع 0 ووزن،
-                // الصورة كانت بتتقص في نص السطر واللجند بيركب فوقها. دلوقتي
+                // الصورة كانت بتتقص في نص السطر واللجند بيركب فوقها. الآن
                 // الصورة بتفرض ارتفاعها بنسبة الصفحة، واللجند تحتها.
                 try {
                     val d = resources.displayMetrics.density
@@ -2006,7 +2006,7 @@ class MushafFragment : Fragment() {
                     }
                     pageText = null
                 } else {
-                    // احتياطي: الحزمة مش موجودة → النص القديم من quran.db.
+                    // احتياطي: الحزمة غير موجودة → النص القديم من quran.db.
                     lb?.visibility = View.GONE
                     tv.visibility = View.VISIBLE
                     val text = try { textCache.get(page) } catch (e: Throwable) { CrashGuard.log(e); "تعذّر عرض هذه الصفحة" }
@@ -2078,7 +2078,7 @@ class MushafFragment : Fragment() {
             // ٢١ ديسمبر ٢٠٢٦ — الشاشة المستضافة (التدبر) مابتعرضش مفتاح ألوان التجويد:
             // المفتاح بياكل ٣ سطور من طول الصفحة جوّه كارت التدبر، واللقطة أثبتت إنه
             // بيلفّ على ٣ سطور ويدخل في النص. المفتاح مكانه شاشة المصحف، مش هنا.
-            // ٢١ ديسمبر ٢٠٢٦ — **ومفتاح ألوان مش موجودة مايتعرضش.** مسار الأسطر
+            // ٢١ ديسمبر ٢٠٢٦ — **ومفتاح ألوان غير موجودة مايتعرضش.** مسار الأسطر
             // (`MushafLineView`) بيرسم بالـCanvas ومالوش تلوين تجويد خالص، فاللقطة كانت
             // بتوري مفتاح ٦ ألوان والنص أسود. الشرط بقى: المفتاح يظهر **بس** في المسار
             // اللي بيلوّن فعلًا (مسار النص: طبعة بلا أسطر مطبوعة زي قنبل). لما
@@ -2111,7 +2111,7 @@ class MushafFragment : Fragment() {
      * كل حسبة صفحة ↔ عنصر بتعدي من هنا، عشان مفيش مكان يحسبها لوحده ويغلط.
      */
     private val PAGES_TOTAL = 604
-    /** أقل حجم خط مقروء للمصحف (sp). تحته الصفحة مش مقروءة، فبنعرض صفحة واحدة. */
+    /** أقل حجم خط مقروء للمصحف (sp). تحته الصفحة غير مقروءة، فبنعرض صفحة واحدة. */
     private val MIN_READABLE_SP = 18f
     /**
      * ٢٠ ديسمبر ٢٠٢٦ (قرار صاحب التطبيق): **الصفحتين ميزة مش قاعدة.** أي جهاز ما

@@ -47,7 +47,7 @@ class PrayRhythm : Fragment() {
         super.onPause()
     }
 
-    /** الصلاة اللي إحنا جوّه نافذتها دلوقتي، والدقايق الباقية فيها. */
+    /** الصلاة اللي إحنا جوّه نافذتها الآن، والدقايق الباقية فيها. */
     private fun current(): Triple<String, Int, Int>? {
         val now = System.currentTimeMillis()
         for (p in PK.FIVE) {
@@ -94,7 +94,7 @@ class PrayRhythm : Fragment() {
         val card = B2.card(ctx, 12, 12, 14)
         col.addView(card)
         if (cur == null) {
-            card.addView(B2.t(ctx, "مفيش نافذة صلاة شغّالة دلوقتي", 15f, B2.INK, bold = true, center = true).apply {
+            card.addView(B2.t(ctx, "مفيش نافذة صلاة شغّالة الآن", 15f, B2.INK, bold = true, center = true).apply {
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             })
             val next = com.daftari.app.prayer.PrayerEngine.nextPrayer(com.daftari.app.data.Prefs(ctx))
@@ -145,7 +145,7 @@ class PrayRhythm : Fragment() {
             card.addView(row)
         }
 
-        col.addView(B2.section(ctx, "جلسات النهارده", onDark = true))
+        col.addView(B2.section(ctx, "جلسات اليوم", onDark = true))
         val today = LocalDate.now().toString()
         val list = PK.rows(ctx, "focus").filter { it.optString("d") == today }
         val total = list.sumOf { it.optInt("m", 0) }

@@ -24,12 +24,12 @@ class AdhkarSectionFragment : Fragment() {
         // `return` صامت في `onViewCreated` = صفحة بيضا بلا أي كلمة: المستخدم مش عارف
         // إذا كان بيحمّل ولا اتعلق ولا إيه. القاعدة: **شاشة فاضية بلا رسالة = عيب.**
         // الرسالة أسوأ من المحتوى، وأحسن مليون مرة من الفراغ.
-        if (!LegacyAdhkarAccess.enabled) { say("الأذكار مش متاحة في النسخة دي — ارجع لشاشة الأذكار."); return }
+        if (!LegacyAdhkarAccess.enabled) { say("الأذكار غير متاحة في هذه النسخة — ارجع لشاشة الأذكار."); return }
         val prefs = Prefs(requireContext())
         val id = arguments?.getInt("id") ?: 0
         val sec = AdhkarStore.get(requireContext()).find { it.id == id }
         if (sec == null) {
-            say("القسم ده مش موجود في النسخة — ارجع لشاشة الأذكار واختار قسم تاني.")
+            say("القسم ده غير موجود في النسخة — ارجع لشاشة الأذكار واختار قسم تاني.")
             return
         }
         b.tvSecTitle.text = sec.title
@@ -94,7 +94,7 @@ class AdhkarSectionFragment : Fragment() {
             // ٢٦ ديسمبر ٢٠٢٦ — الرسالة كانت بتتضاف **بلا LayoutParams**، فالـLinearLayout
             // بيديها wrap_content وعرضها بقدر النص، ولو القايمة اتشالت بالوزن تفضل مساحة
             // فاضية تحتها. الشاشة كانت بتتصوّر «فاضية» والرسالة موجودة. القاعدة:
-            // رسالة بلا مساحة = زي رسالة مش موجودة. بتاخد عرض الأب كامل ووزن المساحة الباقية.
+            // رسالة بلا مساحة = زي رسالة غير موجودة. بتاخد عرض الأب كامل ووزن المساحة الباقية.
             val lp = android.widget.LinearLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
             (b.root as? android.view.ViewGroup)?.addView(tv, lp)

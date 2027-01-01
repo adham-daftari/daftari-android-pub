@@ -201,7 +201,7 @@ class MoslayHomeFragment : HomeFragment() {
         }
         // ٢٤ ديسمبر ٢٠٢٦ — **خطاف اللقطات: العدّاد الحيّ بيتوقف لما الهارنس يطلبه.**
         // العدّاد بيسيب نافذة الأندرويد متغيّرة، و`uiautomator dump` بيستنى نافذة ساكنة،
-        // فالشاشة دي ما طلّعتش شجرة في ٦ جولات — وكل حارس بيقرا الشجرة كان أعمى على أول شاشة.
+        // فالشاشة هذه ما طلّعتش شجرة في ٦ جولات — وكل حارس بيقرا الشجرة كان أعمى على أول شاشة.
         // الإطار الأول كامل قبل السطر ده (`refresh()` + `updateAdhan(force=true)`)، فاللقطة
         // هي نفس اللي المستخدم بيشوفها أول لحظة، بس مش بتتحدّث. سلوك المستخدم ما بيتغيّرش.
         val noTick = com.daftari.app.ui.design.ShotMode.on(activity)
@@ -295,7 +295,7 @@ class MoslayHomeFragment : HomeFragment() {
     /**
      * مواقيت اليوم المعروض + تاريخه الهجري والميلادي + منتصف الليل والثلث الأخير.
      * كل الأرقام من PrayerEngine لنفس الموقع المحفوظ؛ مفيش أي رقم مكتوب بالإيد.
-     * لما تعرض يوم غير اليوم: العدّاد (اللي بيعدّ لصلاة النهارده) بيتشال،
+     * لما تعرض يوم غير اليوم: العدّاد (اللي بيعدّ لصلاة اليوم) بيتشال،
      * ويظهر سطر «عرض يوم آخر — ارجع لليوم» عشان ما يبقاش فيه تناقض بين الكارت والعدّاد.
      */
     private fun renderDay(root: View, prefs: Prefs, today: LocalDate, offset: Int, nextName: String?) {
@@ -310,7 +310,7 @@ class MoslayHomeFragment : HomeFragment() {
                 val at = times[name]
                 // **الشروق مش صلاة.** كان بياخد نفس معاملة الصلوات: `bold` ولون «الجاية» لو
                 // كان هو التالي، وشفافية ٠٫٤٥ لو عدّى. الشروق علامة وقت، مش وقت صلاة يتصلّى
-                // عليه، فتمييزه بالطريقة دي بيوهم المستخدم إنه صلاة — والتظليل بيتقري كأنه
+                // عليه، فتمييزه بالطريقة هذه بيوهم المستخدم إنه صلاة — والتظليل بيتقري كأنه
                 // «الصلاة الجاية» وهي مش صلاة.
                 val isPrayer = name != "الشروق"
                 row.addView(astroCell(name, at, prefs, isNext = isPrayer && nextName == name,
@@ -513,7 +513,7 @@ class MoslayHomeFragment : HomeFragment() {
                     PrayerCard.Row(k, PrayerEngine.fmt(prefs, k, d), false, if (k == "الشروق") "sunrise" else "prayer") } } +
                     nightRows(tms, prefs)
                 // قرار المستخدم ١٥ ديسمبر ٢٠٢٦: اسم المدينة تحت المواقيت — لو الكارت بيقول «القاهرة»
-                // مفيش لبس مهما كانت ساعة الجهاز. الاسم من البيانات، مش مكتوب في الشاشة.
+                // مفيش لبس مهما كانت ساعة الجهاز. الاسم من البيانات، غير مكتوب في الشاشة.
                 holder = PrayerCard.build(ctx, "صلّ في الوقت مع تذكيرات دقيقة", "مواقيت اليوم · " + prefs.cityName, rows, 0, 5) { name -> logPrayer(name) }
                 prayerCard = holder
                 col.addView(holder.view, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
@@ -528,7 +528,7 @@ class MoslayHomeFragment : HomeFragment() {
                     addAyahStrip(host, prefs, today.dayOfYear)
                     // ٢٧ ديسمبر ٢٠٢٦ — **مفيش فشل صامت.** كان `addAdhkarCard` جوّه try واحد
                     // مع الآية، ولو وقع كان بيسجّل في `CrashGuard` بس: الكارت يختفي من الشاشة
-                    // ومحدش يعرف. دلوقتي لو وقع، بيتكتب في اللوج بوسم `MH_ADHKAR` (اللي
+                    // ومحدش يعرف. الآن لو وقع، بيتكتب في اللوج بوسم `MH_ADHKAR` (اللي
                     // بيتسحب في جولة اللقطات) **وبيتحط سطر ظاهر** مكان الكارت.
                     try {
                         addAdhkarCard(host)
@@ -551,7 +551,7 @@ class MoslayHomeFragment : HomeFragment() {
         // ٣) إنجاز اليوم
         val pr = Ui.card(ctx)
         pr.addView(Ui.heading(ctx, "إنجاز اليوم"))
-        // قاعدة التصميم: لو الرقم مش متاح لحظة الرسم، اعرض الحالة مش صفر كأنه الحقيقة
+        // قاعدة التصميم: لو الرقم غير متاح لحظة الرسم، اعرض الحالة مش صفر كأنه الحقيقة
         val prayersTv = Ui.body(ctx, ctx.getString(R.string.mh_prayers_pending), 14f); pr.addView(prayersTv)
         val bar = ProgressBar(ctx, null, android.R.attr.progressBarStyleHorizontal).apply { max = 5; progress = 0 }
         pr.addView(bar, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
@@ -663,10 +663,10 @@ class MoslayHomeFragment : HomeFragment() {
     }
 
     /**
-     * ٢٦ ديسمبر ٢٠٢٦ — **كارت «أذكار النهاردة»** تحت الآية، بشريط تقدّم.
+     * ٢٦ ديسمبر ٢٠٢٦ — **كارت «أذكار اليوم»** تحت الآية، بشريط تقدّم.
      *
      * الرقم من `AdhkarWard.today()` — نفس الدالة اللي شاشة الأذكار بتقرا منها، فمستحيل
-     * يعرضوا رقمين مختلفين لنفس اليوم. لو الحزمة مش مقروءة، الكارت بيقول الحالة
+     * يعرضوا رقمين مختلفين لنفس اليوم. لو الحزمة غير مقروءة، الكارت بيقول الحالة
      * («تعذّر قراءة…») بدل ما يرسم «٠ من ٤٥» كأنه إنجاز حقيقي.
      */
     private fun addAdhkarCard(host: LinearLayout) {
@@ -692,7 +692,7 @@ class MoslayHomeFragment : HomeFragment() {
             orientation = LinearLayout.HORIZONTAL
             gravity = android.view.Gravity.CENTER_VERTICAL
             addView(TextView(ctx).apply {
-                text = "أذكار النهاردة"
+                text = "أذكار اليوم"
                 textSize = 15f
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
                 setTextColor(cream)
@@ -895,7 +895,7 @@ class MoslayHomeFragment : HomeFragment() {
      * ٣٠ ديسمبر ٢٠٢٦ — **هامش سفلي بقيمة شريط النظام، مش رقم ثابت.**
      *
      * الشكوى: آخر كارت («طول النهار · منتصف الليل · الثلث الأخير») كان مقطوع تحت
-     * شريط تنقّل أندرويد. السبب إن الدالة دي كانت بتاخد **ارتفاع التاب بار**، والتاب
+     * شريط تنقّل أندرويد. السبب إن هذه الدالة كانت بتاخد **ارتفاع التاب بار**، والتاب
      * بار مخفي (GONE) بارتفاع ٠، فمفيش هامش خالص. وأي رقم ثابت كان هيبقى غلط على جهاز
      * بشريط تنقّل تاني أو بوضع gesture.
      *
@@ -1318,7 +1318,7 @@ class MoslayHomeFragment : HomeFragment() {
     }
 
     /**
-     * اللوحة بتتبدّل بس لما الوقت يعدّي حد صلاة — التستة كل ثانية بتنده الدالة دي
+     * اللوحة بتتبدّل بس لما الوقت يعدّي حد صلاة — التستة كل ثانية بتنده هذه الدالة
      * وبترجع فورًا لو اللوحة هي هي. مفيش أي rebind للشاشة في العدّاد.
      */
     private fun applyPalette(root: View, prefs: Prefs, today: LocalDate) {
@@ -1431,7 +1431,7 @@ class MoslayHomeFragment : HomeFragment() {
                     host?.visibility = View.VISIBLE
                     before?.visibility = View.GONE
                     // ٢٧ ديسمبر ٢٠٢٦ — **الشريط كحلي في كل الحالات** (قرار الوالد: الموكاب
-                    // المعتمد فيه الشريط كحلي، ومفيش «كريمي في كل اللوحات» بعد النهاردة).
+                    // المعتمد فيه الشريط كحلي، ومفيش «كريمي في كل اللوحات» بعد اليوم).
                     // الكارت كحلي في الأذان والشريط كحلي بإطار ذهب، فحدّه بيفصله.
                     timesRow?.setBackgroundResource(R.drawable.bg_card_cream_depth)
                     buildAdhanActions(actions, true, adhanPrayer)
@@ -1591,7 +1591,7 @@ class MoslayHomeFragment : HomeFragment() {
         }
     }
 
-    /** آخر صلاة دخل وقتها النهاردة — عشان «سجّل الصلاة» ما يسجّلش صلاة لسه ما جاتش. */
+    /** آخر صلاة دخل وقتها اليوم — عشان «سجّل الصلاة» ما يسجّلش صلاة لسه ما جاتش. */
     private fun lastDuePrayer(): String? {
         val ctx = context ?: return null
         val prefs = Prefs(ctx)
@@ -1639,7 +1639,7 @@ class MoslayHomeFragment : HomeFragment() {
 
     /**
      * حَقن للاختبار فقط: بيوقف الشاشة على حالة معيّنة من غير ما يستنى ظرف حقيقي
-     * (حساب بيفشل، شبكة مقطوعة). الإنتاج عمره ما بينده الدالة دي.
+     * (حساب بيفشل، شبكة مقطوعة). الإنتاج عمره ما بينده هذه الدالة.
      */
     internal fun debugState(root: View, mode: String) {
         val prefs = Prefs(requireContext())

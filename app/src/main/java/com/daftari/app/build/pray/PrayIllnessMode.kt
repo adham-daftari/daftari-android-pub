@@ -19,7 +19,7 @@ import java.time.LocalDate
  * بيسجّل فترة عذر (مرض · سفر · نفاس · أي عذر) بتاريخ بداية وعدد أيام، والدفتر بيتخطاها:
  * **ما بتحسبش فائتة، وما بتكسرش سلسلة الأيام**. الفترات بتظهر في الشاشة وتتقدر تشيلها.
  *
- * **رخص المريض في الصلاة والصيام: مش مكتوبة هنا.** دي مسائل شرعية محتاجة مصدرًا، والشاشة
+ * **رخص المريض في الصلاة والصيام: غير مكتوبة هنا.** هذه مسائل شرعية محتاجة مصدرًا، والشاشة
  * بتقول «محتاج مصدر» بدل ما تفتي. اللي بتعمله الشاشة حسابي بحت: تسجيل فترة، وتخطّيها في العدّ.
  */
 class PrayIllnessMode : Fragment() {
@@ -92,11 +92,11 @@ class PrayIllnessMode : Fragment() {
         rCard.addView(B2.t(ctx, "رخص المريض في الصلاة والصيام (القصر، الجمع، الإفطار، القضاء) مسائل شرعية بأدلتها. الشاشة ما بتكتبش حكمًا من عندها.", 11f, B2.MUTED).apply {
             setPadding(0, B2.dp(ctx, 4), 0, 0)
         })
-        rCard.addView(B2.t(ctx, "المحتوى لسه مش موثّق", 11f, B2.GOLD_INK, bold = true).apply {
+        rCard.addView(B2.t(ctx, "المحتوى لم يُوثَّق بعد", 11f, B2.GOLD_INK, bold = true).apply {
             setPadding(0, B2.dp(ctx, 4), 0, 0)
         })
 
-        col.addView(B2.note(ctx, "الفترات دي بتتخطى في تتبّع الصلوات وفي عدّ السلسلة. الحذف بيرجّع الأيام للعدّ العادي، والتسجيلات القديمة ما بتتمسحش."))
+        col.addView(B2.note(ctx, "هذه الفترات بتتخطى في تتبّع الصلوات وفي عدّ السلسلة. الحذف بيرجّع الأيام للعدّ العادي، والتسجيلات القديمة ما بتتمسحش."))
     }
 
     private fun ask() {
@@ -104,7 +104,7 @@ class PrayIllnessMode : Fragment() {
         val today = LocalDate.now()
         val days = intArrayOf(1, 3, 5, 7, 10, 14, 21, 30)
         val labels = days.map { PK.n(ctx, it) + " يوم" }.toTypedArray()
-        AlertDialog.Builder(ctx).setTitle("فترة عذر تبدأ من النهارده").setItems(labels) { _, which ->
+        AlertDialog.Builder(ctx).setTitle("فترة عذر تبدأ من اليوم").setItems(labels) { _, which ->
             val n = days[which]
             val to = today.plusDays((n - 1).toLong())
             PK.addRow(ctx, "pausedays", org.json.JSONObject()

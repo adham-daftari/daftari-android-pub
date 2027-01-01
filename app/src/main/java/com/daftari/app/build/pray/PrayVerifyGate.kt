@@ -13,9 +13,9 @@ import com.daftari.app.blk2.GlyphKind
 /**
  * ITM-0245 — المواد غير المعتمدة لا تظهر في النسخة المنشورة.
  *
- * **الفكرة:** «ما تظهرش» مش وعد في تقرير — دي دالة. [Publish.blocked] بترجّع قائمة المواد اللي
+ * **الفكرة:** «ما تظهرش» مش وعد في تقرير — هذه دالة. [Publish.blocked] بترجّع قائمة المواد اللي
  * `verified = false` أو بلا مصدر، و[Publish.canPublish] بترجّع false لو فيه أي واحدة في
- * مسار العرض. الشاشة دي بتشغّل الفحص وتعرض النتيجة على البيانات الحقيقية.
+ * مسار العرض. هذه الشاشة بتشغّل الفحص وتعرض النتيجة على البيانات الحقيقية.
  *
  * **اللي بتعمله فعلًا:**
  *  - بتقرا كل المواد من [Materials] (اللي مصدرها حزمة الأذكار على الجهاز) وبتفصل المعتمد من غيره.
@@ -73,7 +73,7 @@ class PrayVerifyGate : Fragment() {
         val bCard = B2.card(ctx, 12, 10, 14)
         col.addView(bCard)
         if (v.blocked.isEmpty()) {
-            bCard.addView(B2.t(ctx, "مفيش مادة محجوبة في البيانات المقروءة دلوقتي.", 11.5f, B2.MUTED))
+            bCard.addView(B2.t(ctx, "مفيش مادة محجوبة في البيانات المقروءة الآن.", 11.5f, B2.MUTED))
         } else {
             for ((id, why) in v.blocked.take(20)) {
                 bCard.addView(B2.row(ctx, GlyphKind.LOCK, id, why, chip = "محجوبة", chipDark = false))

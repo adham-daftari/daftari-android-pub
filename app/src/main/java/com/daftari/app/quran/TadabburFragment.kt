@@ -78,7 +78,7 @@ class TadabburFragment : Fragment() {
         cGold = resources.getColor(R.color.gold, null)
         // ٢٢ ديسمبر ٢٠٢٦ — **زر «إزاي أستخدم التدبر؟»: ١٫٨٨:١ في الوضع الليلي.**
         // القياس على اللقطة: نصّه دهبي #C9A227 على ورق كريمي #F0E8D4 — والورق في
-        // الشاشة دي **ثابت** (مش بيتقلب مع uiMode)، والتوكن `gold_text` هو اللي بيتقلب
+        // هذه الشاشة **ثابت** (مش بيتقلب مع uiMode)، والتوكن `gold_text` هو اللي بيتقلب
         // (#0F3D2E نهارًا / #C9A227 ليلًا). فالليل بيحط دهبي على كريمي = ١٫٩:١.
         // نفس سبب رأس المصحف وخانات السبحة اللي اتصلحوا في `e0140a5` بـ`OnPaper`:
         // اللون من عيلة النهار لأنه قاعد على ورق كريمي في الوضعين ⇒ ٩٫٩٦:١.
@@ -185,12 +185,12 @@ class TadabburFragment : Fragment() {
         }
 
         if (data == null) {
-            // مش بنخترع صفحة بديلة: الصفحة اللي مش موجودة بتقول إنها مش موجودة.
+            // مش بنخترع صفحة بديلة: الصفحة اللي غير موجودة بتقول إنها غير موجودة.
             // ٢٢ ديسمبر ٢٠٢٦ — **وبتقول كام صفحة موجودة فعلًا.** قرار صاحب المشروع (٥:٣٠م):
             // «tadabbur: صفحات ١ و١١ بس. سجّل ده كحدود معروفة، والشاشة تقولها بصراحة —
             // متخليش حد يفتكر إن الكتاب كله موجود.» فالقايمة بتتحسب من الحزمة نفسها
-            // (`assets.list("tadabbur")`) مش مكتوبة في الكود.
-            contentCol.addView(note("محتوى التدبر لصفحة " + page.toString() + " مش موجود في الحزمة.", cMuted, 14f))
+            // (`assets.list("tadabbur")`) غير مكتوبة في الكود.
+            contentCol.addView(note("محتوى التدبر لصفحة " + page.toString() + " غير موجود في الحزمة.", cMuted, 14f))
             val have = availablePages()
             if (have.isNotEmpty()) {
                 contentCol.addView(note(
@@ -290,7 +290,7 @@ class TadabburFragment : Fragment() {
         isStops: List<Boolean>,
         attempt: Int = 0
     ) {
-        // العرض مش معروف غير بعد القياس. بنستنى دورة تخطيط بدل ما نفترض رقم.
+        // العرض غير معروف غير بعد القياس. بنستنى دورة تخطيط بدل ما نفترض رقم.
         if ((left.width <= 0 || right.width <= 0) && attempt < 10) {
             left.post { if (isAdded && !isDetached) layoutColumns(left, right, stream, isStops, attempt + 1) }
             return
@@ -396,7 +396,7 @@ class TadabburFragment : Fragment() {
 
     // ---------------------------------------------------------------- المحتوى
 
-    /** الصفحات اللي عندها ملف تدبر فعلًا — بتتحسب من الحزمة، مش مكتوبة في الكود. */
+    /** الصفحات اللي عندها ملف تدبر فعلًا — بتتحسب من الحزمة، غير مكتوبة في الكود. */
     private fun availablePages(): List<Int> = try {
         requireContext().assets.list("tadabbur")
             ?.mapNotNull { n -> Regex("^p(\\d{3})\\.json$").find(n)?.groupValues?.get(1)?.toIntOrNull() }
@@ -404,7 +404,7 @@ class TadabburFragment : Fragment() {
     } catch (e: Throwable) { CrashGuard.log(e); emptyList() }
 
     /**
-     * يقرا صفحة التدبر. null = مش موجودة (مش صفر، ومش بديل مخترع).
+     * يقرا صفحة التدبر. null = غير موجودة (مش صفر، ومش بديل مخترع).
      *
      * ٢٧ ديسمبر ٢٠٢٦ — **الأولوية لملف الكتاب الكامل** (`tadabbur_book.csv`، ٦٠٤ صفحة)
      * قبل ملفات `tadabbur/pNNN.json` (كانت صفحتين بس: ١ و١١). الاتنين بنفس شكل الكائن،
@@ -495,7 +495,7 @@ class TadabburFragment : Fragment() {
             // مفيش اختراع نص بديل: لو الملف مش في الحزمة، بنقول كده.
             if (manual) AlertDialog.Builder(ctx)
                 .setTitle("إزاي أستخدم التدبر؟")
-                .setMessage("المقدمة مش موجودة في الحزمة.")
+                .setMessage("المقدمة غير موجودة في الحزمة.")
                 .setPositiveButton("تم", null).show()
             return
         }

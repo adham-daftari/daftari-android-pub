@@ -32,7 +32,7 @@ import java.time.LocalDate
  * ٠٠٤٢ · ٠٠٤٩ · ٠٠٧٤ · ٠٠٧٨ · ٠٠٨٢ · ٠٠٨٤ · ٠٤٠١ · ٠٤٣٣ · ٠٤٣٦ · ٠٤٣٧ · ٠٤٤١ · ٠٤٤٢ · ٠٤٤٤
  *
  * **قاعدة النص الشرعي:** مفيش آية ولا حديث ولا قصة مكتوبة هنا. أي نص ديني بيتقرا من
- * `quran.db` (نص المصحف نفسه) أو من ملف محتوى بمصدره (`Q2.content`)، واللي مش موجود
+ * `quran.db` (نص المصحف نفسه) أو من ملف محتوى بمصدره (`Q2.content`)، واللي غير موجود
  * بيقول «محتاج مصدر» في وش المستخدم. **مفيش رقم مكتوب بالإيد**: كل رقم على الشاشة
  * إما محسوب من البيانات أو من سجل المستخدم.
  */
@@ -59,7 +59,7 @@ private fun pct9(done: Int, total: Int): Int = if (total <= 0) 0 else (done * 10
  *
  * الشاشة بتعرض **الأسماء بس** من عندها (أسماء الأنبياء وأسماء القصص المذكورة في القرآن،
  * مش نص). النص نفسه بيتقرا من `qasas.csv` بمصدره ودرجته، والسطر اللي بيوصف إسرائيليات
- * بيتعلّم في `note`. لو الملف مش موجود، الشاشة بتقول «محتاج مصدر» وبتوريك الشكل المطلوب.
+ * بيتعلّم في `note`. لو الملف غير موجود، الشاشة بتقول «محتاج مصدر» وبتوريك الشكل المطلوب.
  */
 object Qa042 {
 
@@ -105,7 +105,7 @@ class Quran042 : Fragment() {
         val all = Q2.content(c, Qa042.CSV)
         banner9(
             c, col,
-            if (all.isEmpty()) "محتاج مصدر: ملف " + Qa042.CSV + ".csv مش موجود"
+            if (all.isEmpty()) "محتاج مصدر: ملف " + Qa042.CSV + ".csv غير موجود"
             else "صفوف بمصدرها: " + Q2.n(c, all.size),
             if (all.isEmpty()) B4.accentInk(c) else B4.ok(c)
         )
@@ -219,7 +219,7 @@ class Quran049 : Fragment() {
                 card.addView(B4.text(c, Q2.ref(c, t.first, t.second), 11.5f, B4.accentInk(c), bold = true))
                 card.addView(B4.text(c, t.third, 14f, B4.ink(c), amiri = true))
             }
-            if (hits.isEmpty()) Q.emptyState(c, h, "مفيش موضع بالكلمة دي", "جرّب جذر الكلمة أو جزء منها")
+            if (hits.isEmpty()) Q.emptyState(c, h, "مفيش موضع بالكلمة هذه", "جرّب جذر الكلمة أو جزء منها")
         }
 
         val m = Q.section(c, col, "مصطلحاتك", "من عندك — مش من مصدر", "✎")
@@ -302,7 +302,7 @@ class Quran074 : Fragment() {
 
         val s = Q.section(c, col, Qa074.levels[level] + " · " + Qa074.subjects[subject], "الدرس بمصدره", "▤")
         if (rows.isEmpty()) {
-            Q.note(c, s, "مفيش دروس في المسار ده لحد دلوقتي. جرّب مستوى أو مادة تانية.")
+            Q.note(c, s, "مفيش دروس في المسار ده لحد الآن. جرّب مستوى أو مادة تانية.")
             Q.emptyState(c, s, "مفيش دروس للمسار ده", "الدروس بتظهر هنا أول ما توصل، وكل درس بمصدره")
         }
         for (r in rows) {
@@ -343,7 +343,7 @@ class Quran074 : Fragment() {
 /**
  * ITM-0078 — تعليم لغة القرآن: المفردات المتكررة بأمثلة من المصحف، وأساسيات النحو والصرف.
  *
- * **المفردات محسوبة مش مكتوبة:** الشاشة بتعدّ كلمات المصحف من `quran.db` نفسه (عدّ
+ * **المفردات محسوبة غير مكتوبة:** الشاشة بتعدّ كلمات المصحف من `quran.db` نفسه (عدّ
  * حسابي على النص)، وبتعرض أول موضع لكل كلمة كشاهد. مفيش قايمة كلمات مكتوبة بالإيد.
  * دروس النحو والصرف محتاجة مصدرها من `nahw.csv`.
  */
@@ -404,7 +404,7 @@ class Quran078 : Fragment() {
         } else {
             val list = Qa078.frequent(c, 15)
             if (list.isEmpty()) {
-                Q.note(c, s, "محتاج بيانات: نص المصحف مش متاح على الجهاز، فمفيش عدّ.")
+                Q.note(c, s, "محتاج بيانات: نص المصحف غير متاح على الجهاز، فمفيش عدّ.")
                 Q.emptyState(c, s, "مفيش نص يتحسب", "لما نص المصحف يوصل، العدّ بيشتغل لوحده")
             }
             val t = Q.section(c, col, "الجدول", "كلمة · تكرار · أول موضع", "◎")
@@ -420,7 +420,7 @@ class Quran078 : Fragment() {
         if (sel.isNotBlank()) {
             val hit = Qa078.firstHit(c, sel)
             val w = Q.section(c, col, "شاهد: " + sel, "من نص المصحف", "◈")
-            if (hit == null) Q.emptyState(c, w, "مفيش شاهد", "الكلمة دي مش ظاهرة في النص المتاح")
+            if (hit == null) Q.emptyState(c, w, "مفيش شاهد", "هذه الكلمة مش ظاهرة في النص المتاح")
             else {
                 kv9(c, w, "الموضع", Q2.ref(c, hit.first, hit.second), B4.accentInk(c))
                 w.addView(B4.text(c, hit.third, 15f, B4.ink(c), amiri = true))
@@ -453,7 +453,7 @@ class Quran078 : Fragment() {
  * (`q082ledger`) عشان الرسوم الشهرية والسنوية تتبني مع الوقت بدل ما تختلق تاريخ ماضي.
  *
  * **مفيش مضاعف ثواب.** «حسنة × ١٠» أو أي وزن أجر لازم مصدره؛ الشاشة بتعدّ الأعمال
- * نفسها وبتقول صريح إن وزن الأجر مش محسوب.
+ * نفسها وبتقول صريح إن وزن الأجر غير محسوب.
  */
 object Qa082 {
 
@@ -477,7 +477,7 @@ object Qa082 {
         HifzStore.mistakes(c).count { it.lastDate == Q2.today() }
     } catch (e: Throwable) { 0 }
 
-    /** لقطة النهاردة — بتتحدّث كل مرة تفتح الشاشة. */
+    /** لقطة اليوم — بتتحدّث كل مرة تفتح الشاشة. */
     fun snapshot(c: Context): JSONObject {
         val sabha = try { SabhaLog(c).today() } catch (e: Throwable) { 0 }
         val fast = if (try { FastLog.has(c, Q2.today()) } catch (e: Throwable) { false }) 1 else 0
@@ -521,7 +521,7 @@ class Quran082 : Fragment() {
         // فاضي، فـ`tilawaToday` بترجع صفر كل يوم — والخط كان مسطّح على الصفر للأبد.
         // قرار الوالد: «خط مسطّح على الصفر أسوأ من مفيش خط». يرجع السطر لما جلسة تسميع
         // تخلص تنادي `recordSession` فعلًا — مش قبل كده.
-        banner9(c, col, "سجل النهاردة: تسبيح " + Q2.n(c, today.optInt("sabha", 0)) + " · صيام " + Q2.n(c, today.optInt("fast", 0)), B4.ok(c))
+        banner9(c, col, "سجل اليوم: تسبيح " + Q2.n(c, today.optInt("sabha", 0)) + " · صيام " + Q2.n(c, today.optInt("fast", 0)), B4.ok(c))
         col.addView(Q2.chipsRow(c, listOf("أسبوع", "شهر", "سنة"), range) { range = it; reload() })
         val days = if (range == 0) 7 else if (range == 1) 30 else 365
 
@@ -536,7 +536,7 @@ class Quran082 : Fragment() {
                 kv9(c, s, "المجموع", Q2.n(c, Qa082.sum(list)), B4.accentInk(c))
                 if (range == 0) s.addView(Q2.bars(c, list.map { it.second }, list.map { it.first.takeLast(2) }))
                 else {
-                    // للمدى الطويل: مجموع كل عشرة أيام بدل ٣٦٥ عمود مش مقروء.
+                    // للمدى الطويل: مجموع كل عشرة أيام بدل ٣٦٥ عمود غير مقروء.
                     val bucket = if (range == 1) 5 else 30
                     val grouped = list.chunked(bucket).map { ch -> ch.sumOf { it.second } }
                     s.addView(Q2.bars(c, grouped, grouped.indices.map { Q2.n(c, it + 1) }))
@@ -559,7 +559,7 @@ class Quran082 : Fragment() {
             "محتاج مصدر: motivation.csv — رسالة تحفيزية واحدة بحديثها أو آيتها ومرجعها. مفيش نص مكتوب من عندي.")
 
         val t = Q.section(c, col, "الحد", "بصراحة", "⚑")
-        Q.note(c, t, "الشاشة بتعدّ الأعمال اللي سجلتها. وزن الأجر ومضاعفته مش محسوب هنا — محتاج مصدر شرعي، ومش هخترعه.")
+        Q.note(c, t, "الشاشة بتعدّ الأعمال اللي سجلتها. وزن الأجر ومضاعفته غير محسوب هنا — محتاج مصدر شرعي، ومش هخترعه.")
         B4.footer(c, col, "رسوم من سجلك · مقارنة أسبوعية · بلا مضاعف مخترع")
     }
 
@@ -690,12 +690,12 @@ object Qa401 {
         "الرحبية" to "الفرائض",
         // ٣١ ديسمبر ٢٠٢٦ — **شيل اقتباس كان منسوب لصاحب المشروع وهو مش بتاعه.** التعليق
         // القديم كان بيقول «قرار صاحب المشروع: ضيف التلاتة…» بتاريخ ٢٢ ديسمبر، والاقتباس
-        // مش موجود في أي رسالة منه (اتدوّر على «التلاتة» و«الشاطبية» بتطبيع الهمزات
+        // غير موجود في أي رسالة منه (اتدوّر على «التلاتة» و«الشاطبية» بتطبيع الهمزات
         // والتاء المربوطة — صفر). قاعدة: أي تعليق بينسب كلام للمستخدم لازم معاه message_id.
         //
         // اللي معروف بالسند: تحفة الأطفال والجزرية — سندهم **رسالة صوتية بتاريخ ١٣ ديسمبر**
         // (المستخدم ذكر المتنين وحدد مستواهم في التجويد بالمبتدئ). معرّف الرسالة نفسه مش
-        // متسجل هنا، فمفيش اقتباس حرفي. الشاطبية: **مصدرها مش معروف**، فهي اختيار الباني
+        // متسجل هنا، فمفيش اقتباس حرفي. الشاطبية: **مصدرها غير معروف**، فهي اختيار الباني
         // لحد ما المستخدم يقول غير كده.
         "تحفة الأطفال" to "التجويد",
         "الجزرية" to "التجويد",
@@ -763,7 +763,7 @@ class Quran401 : Fragment() {
  *
  * المستويات التلاتة الأولى بتشتغل على بيانات حقيقية: الحروف من الأبجدية، والكلمات
  * من عدّ المصحف، والآية القصيرة من نص المصحف نفسه. مستوى الخط محتاج ملفات خطوط
- * مرخّصة لعرض الأنواع — الشاشة بتقول ده بدل ما ترسم خط مش موجود.
+ * مرخّصة لعرض الأنواع — الشاشة بتقول ده بدل ما ترسم خط غير موجود.
  */
 object Qa433 {
 
@@ -861,7 +861,7 @@ class Quran433 : Fragment() {
         if (word.isBlank()) {
             val f = Qa078.frequent(c, 5)
             if (f.isEmpty()) {
-                Q.note(c, s, "محتاج بيانات: نص المصحف مش متاح، فمفيش كلمات.")
+                Q.note(c, s, "محتاج بيانات: نص المصحف غير متاح، فمفيش كلمات.")
                 Q.emptyState(c, s, "مفيش كلمات", "لما النص يوصل، الكلمات بتظهر لوحدها")
                 return
             }
@@ -887,7 +887,7 @@ class Quran433 : Fragment() {
         val sura = probe % 114 + 1
         val pair = Qa433.shortAyah(c, sura)
         if (pair == null) {
-            Q.note(c, s, "محتاج بيانات: نص المصحف مش متاح.")
+            Q.note(c, s, "محتاج بيانات: نص المصحف غير متاح.")
             Q.emptyState(c, s, "مفيش آية", "لما النص يوصل، الآيات بتظهر لوحدها")
             return
         }
@@ -917,7 +917,7 @@ class Quran433 : Fragment() {
  * ITM-0436 — يشغّل الآية من قارئ مرخّص، ثم يصمت بمقدار طول الآية، ثم يعيد.
  *
  * التوقيت بيتقرا من جدول التوقيت اللي بيتحمّل مع المشغّل
- * (`files/quran_timing/<reciter>_<sura>.json`). لو الجدول مش موجود، الشاشة بتقول
+ * (`files/quran_timing/<reciter>_<sura>.json`). لو الجدول غير موجود، الشاشة بتقول
  * «محتاج بيانات» — مش بتخمّن طول الآية.
  *
  * **بوابة الصوت:** التشغيل بيمرّ على `SysBAudio.claimLicensed` الأول، والوضع بلا
@@ -957,7 +957,7 @@ class Quran436 : Fragment() {
         val rs = reciters(c)
         if (rs.isEmpty()) {
             val s = Q.section(c, col, "القراء", "قايمة القراء مش محمّلة", "♪")
-            Q.note(c, s, "محتاج بيانات: قايمة القراء مش موجودة في الأصول، فمفيش قارئ يتشغّل.")
+            Q.note(c, s, "محتاج بيانات: قايمة القراء غير موجودة في الأصول، فمفيش قارئ يتشغّل.")
             Q.emptyState(c, s, "مفيش قراء", "لما القايمة توصل، التشغيل بيشتغل لوحده")
             B4.footer(c, col, "محتاج بيانات")
             return
@@ -984,7 +984,7 @@ class Quran436 : Fragment() {
             Q.emptyState(c, e, "مفيش توقيت", "افتح مشغّل التلاوة مرة على نفس السورة والقارئ، والجدول بيتحمّل")
         } else {
             val rg = com.daftari.app.quran.AyahTiming.range(t, from, to)
-            if (rg == null) Q.note(c, e, "الآيات دي مش في جدول التوقيت.")
+            if (rg == null) Q.note(c, e, "هذه الآيات مش في جدول التوقيت.")
             else {
                 val len = (rg.second - rg.first).coerceAtLeast(0)
                 kv9(c, e, "طول المقطع", Q2.t(c, String.format(java.util.Locale.US, "%.1f", len / 1000.0)) + " ثانية", B4.accentInk(c))
@@ -1223,7 +1223,7 @@ object Qa441 {
         val st = Q.store(c, SIZE); st.clear(); st.add(JSONObject().put("n", n.coerceIn(1, 100)))
     }
 
-    /** مقطع النهاردة: قايمة (سورة، آية، نص). */
+    /** مقطع اليوم: قايمة (سورة، آية، نص). */
     fun portion(c: Context): List<Triple<Int, Int, String>> {
         val n = size(c)
         val t = total().coerceAtLeast(1)
@@ -1261,8 +1261,8 @@ class Quran441 : Fragment() {
         val isDone = Qa441.done(c).any { it.optString("d") == Q2.today() }
         banner9(
             c, col,
-            if (portion.isEmpty()) "محتاج بيانات: نص المصحف مش متاح"
-            else "جلسة النهاردة: " + Q2.n(c, portion.size) + " آية" + (if (isDone) " · خلصتها" else ""),
+            if (portion.isEmpty()) "محتاج بيانات: نص المصحف غير متاح"
+            else "جلسة اليوم: " + Q2.n(c, portion.size) + " آية" + (if (isDone) " · خلصتها" else ""),
             if (portion.isEmpty()) B4.accentInk(c) else if (isDone) B4.ok(c) else B4.accentInk(c)
         )
         val s = Q.section(c, col, "مقطع اليوم", "بترتيب ثابت من المصحف", "◎")
@@ -1275,8 +1275,8 @@ class Quran441 : Fragment() {
             card.addView(B4.text(c, p.third, 16f, B4.ink(c), amiri = true))
         }
         if (portion.isNotEmpty()) {
-            B4.button(c, if (isDone) "خلصتها النهاردة" else "علّم إنك خلصت", !isDone) {
-                Qa441.markDone(c); note = "اتسجلت جلسة النهاردة"; reload()
+            B4.button(c, if (isDone) "خلصتها اليوم" else "علّم إنك خلصت", !isDone) {
+                Qa441.markDone(c); note = "اتسجلت جلسة اليوم"; reload()
             }.let { col.addView(it) }
         }
 
@@ -1371,7 +1371,7 @@ class Quran442 : Fragment() {
         val s = Q.section(c, col, "اليوم " + Q2.n(c, day + 1), Q2.suraName(p.sura) + " · " + Q2.n(c, rg.first) + "-" + Q2.n(c, rg.second), "◎")  // digits-ok: نفس السبب — مدى «١-٥» مش عدّين متجاورين · counts-ok: مدى «١-٥» — الشرطة وحدة، الرقمين مش عدّين متجاورين
         val ayahs = Q2.ayahs(c, p.sura).filter { it.first in rg.first..rg.second }
         if (ayahs.isEmpty()) {
-            Q.note(c, s, "محتاج بيانات: نص السورة مش متاح على الجهاز.")
+            Q.note(c, s, "محتاج بيانات: نص السورة غير متاح على الجهاز.")
             Q.emptyState(c, s, "مفيش نص", "لما نص المصحف يوصل، المقطع بيظهر لوحده")
         }
         for (a in ayahs) {
@@ -1519,7 +1519,7 @@ class Quran444 : Fragment() {
  * نهائيًا**، ومفيش تخزين للملف على الجهاز. التطبيق بيشغّل من الرابط وقت الطلب بس.
  *
  * عشان القاعدة تتنفّذ مش تتكتب: المصدر ما بيتشغّلش غير لما يكون **سجل شروطه** متسجل
- * (الرابط + الحالة). المصدر اللي حالته مش مسجّلة أو «بث ممنوع» **بيترفض**، ومفيش
+ * (الرابط + الحالة). المصدر اللي حالته غير مسجّلة أو «بث ممنوع» **بيترفض**، ومفيش
  * زر تشغيل أصلًا.
  */
 object Qa115 {
@@ -1590,7 +1590,7 @@ class Quran115 : Fragment() {
 
         val st = Qa115.state(c, host)
         val card = Q.section(c, col, host, "حالة شروط المصدر", "⚖")
-        kv9(c, card, "الشروط", if (st.isBlank()) "مش مسجّلة" else st, if (st == Qa115.ALLOW) B4.ok(c) else B4.accentInk(c))
+        kv9(c, card, "الشروط", if (st.isBlank()) "غير مسجّلة" else st, if (st == Qa115.ALLOW) B4.ok(c) else B4.accentInk(c))
         kv9(c, card, "رابط الشروط", Qa115.terms(c, host)?.optString("u").orEmpty().ifBlank { "—" })
         kv9(c, card, "آخر مراجعة", Qa115.terms(c, host)?.optString("d").orEmpty().ifBlank { "—" })
         B4.button(c, "سجّل شروط المصدر", false) {
@@ -1615,7 +1615,7 @@ class Quran115 : Fragment() {
             kv9(c, p, "الرواية", r.rewaya)
             kv9(c, p, "رابط المصدر", host, B4.accentInk(c))
             if (!Qa115.allows(c, host)) {
-                Q.note(c, p, "المصدر ده ما بيتشغّلش: شروطه مش مسجّلة أو البث ممنوع. سجّل شروطه الأول — القاعدة مش شكليات.")
+                Q.note(c, p, "المصدر ده ما بيتشغّلش: شروطه غير مسجّلة أو البث ممنوع. سجّل شروطه الأول — القاعدة مش شكليات.")
             } else {
                 B4.button(c, if (playing) "وقف" else "شغّل بث", true) {
                     if (playing) { stop(); status = "اتوقف"; reload() } else start(r)
@@ -1765,7 +1765,7 @@ class Quran435 : Fragment() {
                 try { requestPermissions(arrayOf("android.permission.RECORD_AUDIO"), 435) }
                 catch (e: Throwable) { status = "تعذّر طلب الصلاحية"; reload() }
             }.let { p.addView(it) }
-            Q.note(c, p, "لو رفضتها من إعدادات النظام، ارجع للشاشة دي وبعدين فعّلها من إعدادات التطبيق.")
+            Q.note(c, p, "لو رفضتها من إعدادات النظام، ارجع للشاشة هذه وبعدين فعّلها من إعدادات التطبيق.")
             B4.footer(c, col, "محتاج صلاحية الميكروفون")
             return
         }
@@ -1827,7 +1827,7 @@ class Quran435 : Fragment() {
         val r = Q.section(c, col, "قواعد التسجيل", "مكتوبة مش مضمرة", "⚑")
         Q.note(c, r, "التسجيل في مخزن التطبيق الخاص بس (files) — مش في الذاكرة المشتركة، ومش بيظهر في تطبيق تاني.")
         Q.note(c, r, "بيتمسح لما الجلسة تخلص (قفل الشاشة أو «امسح تسجيلات الجلسة»)، وأي تسجيل قديم أقدم من 7 أيام بيتمسح تلقائي.")
-        Q.note(c, r, "مفيش رفع ولا مشاركة ولا تحليل: الشاشة دي مبتعملش أي اتصال بالشبكة. الصوت بتاعك ومش بيتسيب.")
+        Q.note(c, r, "مفيش رفع ولا مشاركة ولا تحليل: هذه الشاشة مبتعملش أي اتصال بالشبكة. الصوت بتاعك ومش بيتسيب.")
         Q.note(c, r, "التسجيل للمقارنة بس — مفيش تصحيح آلي ولا حكم على التلاوة.")
         B4.footer(c, col, "ميكروفون بإذنك · مخزن خاص · مسح تلقائي")
     }

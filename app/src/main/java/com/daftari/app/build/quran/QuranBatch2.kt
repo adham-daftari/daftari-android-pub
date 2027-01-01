@@ -30,7 +30,7 @@ class Quran06 : Fragment() {
 
         // ٢٦ ديسمبر ٢٠٢٦ — **صفر عريان = رسالة مطوّر.** الشاشة كانت بتقول «0 مصطلح».
         val s = Q.section(c, col, "المصطلحات",
-            if (all.isEmpty()) "مش متاح في النسخة دي"
+            if (all.isEmpty()) "غير متاح في هذه النسخة"
             else com.daftari.app.U.digits(all.size.toString()) + " مصطلح", "▦")
         Q.kv(c, s, "بمصدر موثّق", com.daftari.app.U.digits(sourced.toString()), bold = true, color = B4.ok(c))
         Q.kv(c, s, "محتاج مصدر", com.daftari.app.U.digits((all.size - sourced).toString()), bold = true, color = B4.bad(c))
@@ -106,7 +106,7 @@ class Quran12 : Fragment() {
                 cm.setPrimaryClip(ClipData.newPlainText("daftari-cards", text))
                 Q.info(requireContext(), "تم التصدير", "عدد البطاقات: " + com.daftari.app.U.digits(all.size.toString()) + "\nحجم النص: " + com.daftari.app.U.digits(text.length.toString()) + " حرف\n\nالنص اتنسخ للحافظة — الصقه في أي مكان تحبه.")
             } catch (e: Throwable) {
-                Q.info(requireContext(), "تعذّر النسخ", "الحافظة مش متاحة على الجهاز ده.")
+                Q.info(requireContext(), "تعذّر النسخ", "الحافظة غير متاحة على الجهاز ده.")
             }
         })
 

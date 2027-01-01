@@ -101,7 +101,7 @@ class PrayHabits : Fragment() {
                     topMargin = B2.dp(ctx, 8)
                 }
             }
-            val tog = B2.button(ctx, if (isDone) "شيل تسجيل النهارده" else "سجّل النهارده", primary = !isDone) {
+            val tog = B2.button(ctx, if (isDone) "شيل تسجيل اليوم" else "سجّل اليوم", primary = !isDone) {
                 if (isDone) {
                     val r = PK.rows(ctx, "habitlog").firstOrNull { it.optString("d") == today.toString() && it.optString("hid") == id }
                     if (r != null) PK.dropRow(ctx, "habitlog", r.optString("id"))
@@ -112,11 +112,11 @@ class PrayHabits : Fragment() {
             }
             val rem = B2.button(ctx, "نبّهني اليوم", primary = false) {
                 if (mins == null) {
-                    Toast.makeText(ctx, "العادة دي مربوطة بذكر — مفيش وقت محسوب تنبّه عليه", Toast.LENGTH_LONG).show()
+                    Toast.makeText(ctx, "هذه العادة مربوطة بذكر — مفيش وقت محسوب تنبّه عليه", Toast.LENGTH_LONG).show()
                 } else {
                     val at = today.atStartOfDay().plusMinutes(mins.toLong()).atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
                     if (at <= System.currentTimeMillis()) {
-                        Toast.makeText(ctx, "وقتها النهارده فات", Toast.LENGTH_LONG).show()
+                        Toast.makeText(ctx, "وقتها اليوم فات", Toast.LENGTH_LONG).show()
                     } else {
                         TodoStore.add(ctx, Todo("hb" + System.currentTimeMillis().toString(36), h.optString("name"),
                             today.toString(), mins, 1, false, today.toString()))

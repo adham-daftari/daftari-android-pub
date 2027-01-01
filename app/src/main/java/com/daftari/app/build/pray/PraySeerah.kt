@@ -54,7 +54,7 @@ class PraySeerah : Fragment() {
             }
         }
         PK.addW(nav, B2.button(ctx, "السابق", primary = false) { dayOffset -= 1; build() }, 1f, 0)
-        PK.addW(nav, B2.button(ctx, if (dayOffset == 0) "النهارده" else "للنهارده", primary = false) { dayOffset = 0; build() }, 1f, 6)
+        PK.addW(nav, B2.button(ctx, if (dayOffset == 0) "اليوم" else "للنهارده", primary = false) { dayOffset = 0; build() }, 1f, 6)
         PK.addW(nav, B2.button(ctx, "التالي", primary = false) { dayOffset += 1; build() }, 1f, 6)
         col.addView(nav)
 
@@ -65,8 +65,8 @@ class PraySeerah : Fragment() {
             Content.empty(ctx, col, "حلقة اليوم رقم " + PK.n(ctx, idx), "seerah-365")
             val alt = B2.card(ctx, 12, 12, 14)
             col.addView(alt)
-            alt.addView(B2.t(ctx, "المتاح دلوقتي: مكتبة السيرة", 13f, B2.INK, bold = true))
-            alt.addView(B2.t(ctx, "التطبيق فيه شاشة «مكتبة السيرة» فيها مادة موجودة بالفعل. الشاشة دي بتوصلك بيها لحد ما حلقات الـ365 تنزل بمصادرها.", 11f, B2.MUTED).apply {
+            alt.addView(B2.t(ctx, "المتاح الآن: مكتبة السيرة", 13f, B2.INK, bold = true))
+            alt.addView(B2.t(ctx, "التطبيق فيه شاشة «مكتبة السيرة» فيها مادة موجودة بالفعل. هذه الشاشة بتوصلك بيها لحد ما حلقات الـ365 تنزل بمصادرها.", 11f, B2.MUTED).apply {
                 setPadding(0, B2.dp(ctx, 4), 0, 0)
             })
             alt.addView(B2.button(ctx, "افتح مكتبة السيرة", primary = false, ink = B2.INK) {

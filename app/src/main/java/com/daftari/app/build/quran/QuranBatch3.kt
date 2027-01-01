@@ -57,7 +57,7 @@ class Quran28 : Fragment() {
         s.addView(MakhrajDiagram(c, zones), LinearLayout.LayoutParams(-1, -2).apply { topMargin = B4.dp(c, 10) })
         Q.kv(c, s, "مناطق فيها بيانات", covered.toString() + " من " + zones.size, bold = true)
         Q.kv(c, s, "نسبة التغطية", Q.pct(c, covered * 100.0 / zones.size), bold = true, color = B4.accentInk(c))
-        Q.note(c, s, "الرسم مجرّد: أشرطة مسمّاة بلا أي شكل لصاحب نطق. تفاصيل كل منطقة وحروفها مش مكتوبة هنا — محتاجة مصدر تجويد معتمد، واللي يتضاف بيتكتب بمصدره.")
+        Q.note(c, s, "الرسم مجرّد: أشرطة مسمّاة بلا أي شكل لصاحب نطق. تفاصيل كل منطقة وحروفها غير مكتوبة هنا — محتاجة مصدر تجويد معتمد، واللي يتضاف بيتكتب بمصدره.")
 
         zones.forEach { z ->
             val items = all.filter { it.optString("zone") == z }
@@ -256,7 +256,7 @@ class Quran37 : Fragment() {
         val s = Q.section(c, col, "تمارين النحو", "على نصوص القرآن", "◉")
         // ٢٦ ديسمبر ٢٠٢٦ — «عدد التمارين: 0» رقم بيقول للمستخدم إن التطبيق بايظ.
         Q.kv(c, s, "عدد التمارين",
-            if (all.isEmpty()) "مش متاح في النسخة دي"
+            if (all.isEmpty()) "غير متاح في هذه النسخة"
             else com.daftari.app.U.digits(all.size.toString()), bold = true)
         Q.kv(c, s, "بمصدر موثّق", sourced.toString(), bold = true, color = B4.ok(c))
         Q.kv(c, s, "محتاج مصدر", (all.size - sourced).toString(), bold = true, color = B4.bad(c))

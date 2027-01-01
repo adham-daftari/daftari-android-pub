@@ -21,7 +21,7 @@ import java.io.File
  * لغاية ساعتها. مفيش رقم مكتوب من عندي.
  */
 
-/** فتح quran.db من الأصول (نسخة في مجلد التطبيق) — أو null لو مش موجود. */
+/** فتح quran.db من الأصول (نسخة في مجلد التطبيق) — أو null لو غير موجود. */
 object QaDb {
 
     const val NAME = "quran.db"
@@ -117,7 +117,7 @@ class Quran461 : Fragment() {
             val s = Q.section(c, col, "إيه الناقص", "بصراحة", "⚑")
             Q.note(c, s, "قاعدة نص المصحف تُضاف وقت البناء. الشاشة بتفتحها وبتقرا جدولها وبتقول أسماء الجداول اللي لقاها — ما بتفترضش أسماء أعمدة.")
             Q.note(c, s, "لما الملف يتحط، الإحصاءات بتتحسب منه: كلمات، حروف، أكثر الكلمات، متوسط طول الكلمة.")
-            Q.note(c, s, "مفيش رقم واحد في الشاشة دي مكتوب من عندي.")
+            Q.note(c, s, "مفيش رقم واحد في هذه الشاشة مكتوب من عندي.")
             B4.footer(c, col, "محتاج بيانات")
             return
         }
@@ -144,7 +144,7 @@ class Quran461 : Fragment() {
         db.close()
 
         if (text.isBlank()) {
-            Q.emptyState(c, s, "مفيش عمود نصي للتحليل", "الجدول اللي فيه نص مش موجود أو فاضي")
+            Q.emptyState(c, s, "مفيش عمود نصي للتحليل", "الجدول اللي فيه نص غير موجود أو فاضي")
         } else {
             val w = Qa461.words(text)
             val l = Qa461.letters(text)
@@ -332,7 +332,7 @@ class Quran482 : Fragment() {
         try { player?.stop() } catch (e: Throwable) { }
         try { player?.release() } catch (e: Throwable) { }
         player = null; playing = ""
-        // البوابة بتتفك عند الوقف — ملف واحد شغّال في اللحظة دي.
+        // البوابة بتتفك عند الوقف — ملف واحد شغّال في هذه اللحظة.
         com.daftari.app.build.sys.SysBAudio.release()
     }
 
@@ -342,17 +342,17 @@ class Quran482 : Fragment() {
         val files = Qa482.files(c)
         // ٢٦ ديسمبر ٢٠٢٦ — «ملفات: 0 · علامات: 0» أصفار بلا رسالة.
         val marksN = Qa482.marks(c).size
-        val line = if (files.isEmpty() && marksN == 0) "مش متاح في النسخة دي"
+        val line = if (files.isEmpty() && marksN == 0) "غير متاح في هذه النسخة"
                    else "ملفات: " + files.size + " · علامات: " + marksN + (if (playing.isNotBlank()) " · بيشغّل: " + playing else "")
         bannerQ(c, col, line, B4.accentInk(c))
 
         val s = Q.section(c, col, "الملف الصوتي", "من ملفاتك — مش من الشبكة", "♪")
         // ٢٦ ديسمبر ٢٠٢٦ — **مسار داخلي في نص للمستخدم.** «حط الملف في files/q482/» طلب
         // مستحيل التنفيذ: مفيش زرار استيراد في الشاشة، والمسار مش حاجة يقدر يعملها من
-        // برّه. النص بقى يقول الحقيقة: الاستيراد لسه مش متاح. الشاشة فاضلة في القايمة
+        // برّه. النص بقى يقول الحقيقة: الاستيراد لسه غير متاح. الشاشة فاضلة في القايمة
         // «لسه» بسبب `TRACKED_IMPORT_DEADEND` لحد ما الزرار يتعمل (بعد ٢٧).
-        Q.note(c, s, "استيراد ملف صوتي من الجهاز لسه مش متاح في النسخة دي. الأداة ما بتنزّلش صوت من الشبكة ولا بتشغّله من مصدر خارجي.")
-        if (files.isEmpty()) Q.emptyState(c, s, "مفيش ملف صوتي", "الاستيراد لسه مش متاح — هييجي في تحديث جاي")
+        Q.note(c, s, "استيراد ملف صوتي من الجهاز لسه غير متاح في هذه النسخة. الأداة ما بتنزّلش صوت من الشبكة ولا بتشغّله من مصدر خارجي.")
+        if (files.isEmpty()) Q.emptyState(c, s, "مفيش ملف صوتي", "الاستيراد لسه غير متاح — هييجي في تحديث جاي")
         for (f in files.take(10)) {
             val card = B4.card(c, s, false)
             card.addView(B4.text(c, f.name, 12.5f, B4.ink(c), bold = true))
@@ -362,7 +362,7 @@ class Quran482 : Fragment() {
                 if (playing == f.name) { stopPlayer(); note = "اتوقف"; reload() }
                 else {
                     stopPlayer()
-                    // G1: بوابة الترخيص قبل أي تشغيل — الشاشة دي كانت بتشغّل قبل ما تسألها.
+                    // G1: بوابة الترخيص قبل أي تشغيل — هذه الشاشة كانت بتشغّل قبل ما تسألها.
                     val gate = com.daftari.app.build.sys.SysBAudio.admit(requireContext(), f.name)
                     if (!gate.allowed) {
                         note = "ممنوع: " + gate.reason

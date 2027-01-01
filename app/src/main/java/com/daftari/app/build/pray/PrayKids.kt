@@ -36,7 +36,7 @@ class PrayKids : Fragment() {
 
     private data class Task(val day: Int, val text: String, val link: String)
 
-    /** ٣٠ مهمة: فعل في التطبيق أو خطوة عملية. مفيش نص شرعي هنا — دي خطوات تعليمية. */
+    /** ٣٠ مهمة: فعل في التطبيق أو خطوة عملية. مفيش نص شرعي هنا — هذه خطوات تعليمية. */
     private val plan = listOf(
         Task(1, "اتفرّج على خطوات الوضوء في مدرّب الطهارة", "P08Wudu"),
         Task(2, "اتوضّى وانت بتحكي الخطوات بصوتك", ""),
@@ -53,7 +53,7 @@ class PrayKids : Fragment() {
         Task(13, "اسأل: ليه بنصلي؟ واكتب الإجابة بكلامك", "JournalScreen"),
         Task(14, "اسمع قصة نبي من مكتبة القصص", "Lib:qisas_list"),
         Task(15, "اتعلّم دعاء واحد وردّده 3 مرات", "AdhkarFragment"),
-        Task(16, "قول «شكرًا» لحد ساعدك النهارده", ""),
+        Task(16, "قول «شكرًا» لحد ساعدك اليوم", ""),
         Task(17, "ساعد في البيت من غير ما حد يطلب", ""),
         Task(18, "اتعلّم آداب المسجد قبل ما تروح", "Lib:adab"),
         Task(19, "صلِّ في المسجد مع الجماعة لو قدرت", ""),
@@ -114,13 +114,13 @@ class PrayKids : Fragment() {
                     val f = com.daftari.app.ui.doors.Routes.open(t.link)
                     if (f != null) {
                         try { com.daftari.app.tools.T.push(this, f) } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
-                    } else Toast.makeText(ctx, "الشاشة دي مش متاحة في النسخة الحالية", Toast.LENGTH_SHORT).show()
+                    } else Toast.makeText(ctx, "هذه الشاشة غير متاحة في النسخة الحالية", Toast.LENGTH_SHORT).show()
                 } else toggle(t.day)
             }
             row.setOnLongClickListener { toggle(t.day); true }
             col.addView(row)
         }
-        col.addView(B2.note(ctx, "ضغطة على المهمة بتفتح الشاشة المرتبطة، والضغطة الطويلة بتعلّمها كـ«اتعملت». الشاشة اللي مش موجودة بتقول كده بدل ما تفشل بصمت."))
+        col.addView(B2.note(ctx, "ضغطة على المهمة بتفتح الشاشة المرتبطة، والضغطة الطويلة بتعلّمها كـ«اتعملت». الشاشة اللي غير موجودة بتقول كده بدل ما تفشل بصمت."))
 
         col.addView(B2.section(ctx, "تلوين بالأشكال"))
         val cCard = B2.card(ctx, 8, 8, 16)

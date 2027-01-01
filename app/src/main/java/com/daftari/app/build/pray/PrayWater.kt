@@ -75,7 +75,7 @@ class PrayWater : Fragment() {
         card.addView(B2.t(ctx, PK.n(ctx, n), 44f, B2.INK, bold = true, center = true).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         })
-        card.addView(B2.t(ctx, "مرة وضوء النهارده", 12f, B2.MUTED, center = true).apply {
+        card.addView(B2.t(ctx, "مرة وضوء اليوم", 12f, B2.MUTED, center = true).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         })
         val row = PK.hrow(ctx).apply {
@@ -93,7 +93,7 @@ class PrayWater : Fragment() {
         val eCard = B2.card(ctx, 12, 10, 14)
         col.addView(eCard)
         eCard.addView(B2.statRow(ctx, "لتر لكل وضوء (إدخالك)", PK.ns(ctx, String.format(java.util.Locale.ROOT, "%.1f", liters)) + " لتر"))
-        eCard.addView(B2.statRow(ctx, "الاستهلاك التقديري النهارده", PK.ns(ctx, String.format(java.util.Locale.ROOT, "%.1f", used)) + " لتر", big = true))
+        eCard.addView(B2.statRow(ctx, "الاستهلاك التقديري اليوم", PK.ns(ctx, String.format(java.util.Locale.ROOT, "%.1f", used)) + " لتر", big = true))
         eCard.addView(B2.statRow(ctx, "هدفك اليومي", PK.ns(ctx, String.format(java.util.Locale.ROOT, "%.1f", target)) + " لتر"))
         eCard.addView(B2.progress(ctx, if (target > 0) (used / target).toFloat() else 0f, 6))
         eCard.addView(WaterCurve(ctx, if (target > 0) (used / target).toFloat() else 0f), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, B2.dp(ctx, 70)).apply {
@@ -117,7 +117,7 @@ class PrayWater : Fragment() {
         col.addView(sCard)
         // ٢٠ ديسمبر ٢٠٢٦ — النص بقى **بالحرف** من صحيح البخاري ٢٠١ (كتاب الوضوء)، مأخوذ من
         // بيانات الحديث في ريبو المحتوى (`hadith/bukhari_04.json` → items[201]).
-        // قبل كده كان paraphrase + سطر «نص الحديث مش موثّق بالحرف» — وده ممنوع في تطبيق بيتوزّع.
+        // قبل كده كان paraphrase + سطر «نص الحديث غير موثّق بالحرف» — وده ممنوع في تطبيق بيتوزّع.
         sCard.addView(B2.t(ctx, "قال أنس رضي الله عنه: «كَانَ النَّبِيُّ ﷺ يَغْسِلُ — أَوْ كَانَ يَغْتَسِلُ — بِالصَّاعِ إِلَى خَمْسَةِ أَمْدَادٍ، وَيَتَوَضَّأُ بِالْمُدِّ».", 12.5f, B2.INK).apply {
             typeface = B2.meem(ctx); setLineSpacing(0f, 1.5f)
         })

@@ -114,7 +114,7 @@ class LivingSkyView(ctx: Context, private val period: String, private val animat
 
 /**
  * شاشة الخلفية الحيّة: بتعرض الفترة الحالية بالخلفية بتاعتها، وبتقول كل فترة إمتى بتبدأ.
- * الشاشة دي هي «المكوّن» اللي الشاشة الرئيسية المفروض تستخدمه — الاستخدام في الرئيسية
+ * هذه الشاشة هي «المكوّن» اللي الشاشة الرئيسية المفروض تستخدمه — الاستخدام في الرئيسية
  * محتاج تعديل في `MoslayHomeFragment` (باتش في `مؤجَّل`).
  */
 class PraySky : Fragment() {
@@ -128,7 +128,7 @@ class PraySky : Fragment() {
         if (t.size < 6) {
             val note = B2.card(ctx, 12, 12, 14)
             col.addView(note)
-            note.addView(B2.t(ctx, "تعذّر حساب مواقيت النهارده في الموقع ده", 13f, B2.GOLD_INK, bold = true))
+            note.addView(B2.t(ctx, "تعذّر حساب مواقيت اليوم في الموقع ده", 13f, B2.GOLD_INK, bold = true))
             note.addView(B2.t(ctx, "الخلفية الحيّة محتاجة المواقيت الستة. مفيش رسم بمواقيت ناقصة.", 11f, B2.MUTED).apply { setPadding(0, B2.dp(ctx, 4), 0, 0) })
             return sc.root
         }

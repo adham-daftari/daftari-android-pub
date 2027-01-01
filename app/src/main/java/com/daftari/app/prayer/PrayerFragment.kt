@@ -81,7 +81,7 @@ class PrayerFragment : Fragment() {
         val ar = true
         // ٢٤ ديسمبر ٢٠٢٦ — **مفيش صمت على موقع مش متحدد.** `Prefs.cityName` افتراضيها
         // «القاهرة»، و`Prefs` نفسه بيقول «افتراضيات القاهرة ليست موقع مستخدم»،
-        // و`AdhanScheduler` بيرفض يجدول من غير `locationSet` — يعني الشاشة دي كانت
+        // و`AdhanScheduler` بيرفض يجدول من غير `locationSet` — يعني هذه الشاشة كانت
         // المكان الوحيد اللي بيسكت. النتيجة: مستخدم في أسوان بيشوف مواقيت القاهرة
         // باسم مدينته، ومش بيجيله أذان، فمش هيلاحظ الغلط غير من صلاته.
         // الحل: الشاشة تقول الحقيقة — مواقيت افتراضية + زرار واضح. مفيش ادعاء.
@@ -123,7 +123,7 @@ class PrayerFragment : Fragment() {
         // ٢٤ ديسمبر ٢٠٢٦ — سطرين فاضيين مش رسالة. لو مفيش صلاة جاية، الشاشة تقول ليه.
         if (next == null) {
             b.tvNextPrayer.text = "مفيش صلاة جاية محسوبة"
-            b.tvCountdown.text = "المواقيت مش محسوبة — راجع مدينتك أو طريقة الحساب"
+            b.tvCountdown.text = "المواقيت غير محسوبة — راجع مدينتك أو طريقة الحساب"
             return
         }
         b.tvNextPrayer.text = "الصلاة القادمة: " + next.first
@@ -145,11 +145,11 @@ class PrayerFragment : Fragment() {
         override fun getItemCount() = PrayerEngine.PRAYERS.size
         override fun onBindViewHolder(h: VH, pos: Int) {
             val name = PrayerEngine.PRAYERS[pos]
-            // ٢٤ ديسمبر ٢٠٢٦ — الصف كان بيختفي لو وقته مش محسوب (`?: return`)، فالمستخدم
+            // ٢٤ ديسمبر ٢٠٢٦ — الصف كان بيختفي لو وقته غير محسوب (`?: return`)، فالمستخدم
             // يشوف ٤ صلوات بدل ٦ ومش عارف ليه. الصف يفضل، والقيمة تقول الحقيقة.
             val d = todayTimes[name]
             h.ib.tvPName.text = name
-            h.ib.tvPTime.text = if (d == null) "مش محسوب"
+            h.ib.tvPTime.text = if (d == null) "غير محسوب"
                 else U.digits(PrayerEngine.fmt(prefs, name, d))
             if (name == "الشروق") { h.ib.btnPMode.visibility = View.INVISIBLE }
             else {
@@ -198,7 +198,7 @@ class PrayerFragment : Fragment() {
             .setItems(arrayOf("شافعي/جمهور", "حنفي")) { _, w -> prefs.madhhab = if (w == 1) "HANAFI" else "SHAFI"; AdhanScheduler.reschedule(requireContext()); refresh() }.show()
     }
     /**
-     * ١٩ ديسمبر ٢٠٢٦ — قاعدة خطوط العرض العالية. القاعدة دي **حكم شرعي مش تفضيل**،
+     * ١٩ ديسمبر ٢٠٢٦ — قاعدة خطوط العرض العالية. هذه القاعدة **حكم شرعي مش تفضيل**،
      * فأساسها مكتوب على الشاشة، والافتراضي «أقرب بلد» بقرار صاحبه.
      */
     private fun pickHighLat() {
@@ -207,7 +207,7 @@ class PrayerFragment : Fragment() {
         val cur = PrayerEngine.ruleOf(prefs)
         val idx = keys.indexOf(cur).coerceAtLeast(0)
         val msg = "فوق خط عرض ٤٨° في الصيف (وأحيانًا الشتاء) الشمس ما بتوصلش زاوية الفجر ولا العشاء، " +
-            "فالفجر ما بيتحسبش بالزاوية، والمواقيت كلها مقدّرة. الطرق دي كلها طرق تقدير، واللي بيتغير هو طريقة " +
+            "فالفجر ما بيتحسبش بالزاوية، والمواقيت كلها مقدّرة. هذه الطرق كلها طرق تقدير، واللي بيتغير هو طريقة " +
             "التقدير: «أقرب بلد» بتاخد مواقيت أقرب مدينة عندها ليل كامل (واسمها بيتكتب تحت المواقيت)، " +
             "و«سُبع الليل» و«نصف الليل» و«أقرب الأيام» طرق تقدير معتبرة عند غيرهم. الهيئات بتختلف في " +
             "التقدير، والقول بالاحتياط فيه معروف."
@@ -293,7 +293,7 @@ class PrayerFragment : Fragment() {
             .filter { it.key != "الشروق" && !it.value.after(now) }
             .maxByOrNull { it.value.time }?.key
         if (last == null) {
-            Toast.makeText(ctx, "مفيش صلاة دخل وقتها لسه النهاردة", Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, "مفيش صلاة دخل وقتها لسه اليوم", Toast.LENGTH_SHORT).show()
             return
         }
         Thread {

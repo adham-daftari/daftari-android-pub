@@ -33,7 +33,7 @@ private fun kv4(c: Context, card: LinearLayout, k: String, v: String, color: Int
  * ITM-0531 — جداول برايل العربي للقرآن تُستخدم **من مصدر موثّق الترخيص** يزوّده المستخدم.
  *
  * **ما فيش تحويل مكتوب هنا.** الشاشة بتقرا الجدول من ملف، وبتتحقق من كل صف
- * (حرف · نقاط · مصدر · رخصة)، ولو الملف مش موجود بتقول `محتاج بيانات` وبتعرض المخطط.
+ * (حرف · نقاط · مصدر · رخصة)، ولو الملف غير موجود بتقول `محتاج بيانات` وبتعرض المخطط.
  * التحويل نفسه ([Qa531.cell]) بيتنفّذ على النقاط اللي في الجدول فقط.
  */
 object Qa531 {
@@ -108,7 +108,7 @@ class Quran531 : Fragment() {
         val s = Q.section(c, col, "الجدول", "حرف ← نقاط ← خلية", "⠷")
         B4.tableHead(c, s, listOf("الحرف", "النقاط", "الخلية", "الحالة"))
         for (r in rows.take(60)) {
-            B4.tableRow(c, s, listOf(r.ch, r.dots, Qa531.cell(r.dots), if (r.ok) "بمصدر" else "المحتوى لسه مش موثّق"))
+            B4.tableRow(c, s, listOf(r.ch, r.dots, Qa531.cell(r.dots), if (r.ok) "بمصدر" else "المحتوى لم يُوثَّق بعد"))
         }
         val bad = rows.filter { !it.ok }
         if (bad.isNotEmpty()) {
@@ -218,7 +218,7 @@ class Quran532 : Fragment() {
         val t = Q.section(c, col, "الحد", "بصراحة", "⚑")
         Q.note(c, t, "الوضع بيعتمد على TalkBack بتاع النظام — مش قارئ صوتي خاص بالتطبيق. الأوصاف هي اللي بنتحكم فيها.")
         Q.note(c, t, "كل عنصر هنا له وصف مقروء، والصفوف نفسها بتوصف نفسها — مش «زر» وخلاص.")
-        Q.note(c, t, "الربط في شاشة القراءة الفعلية لسه ما اتعملش — الشاشة دي بتعرض التجربة والأوصاف.")
+        Q.note(c, t, "الربط في شاشة القراءة الفعلية لسه ما اتعملش — هذه الشاشة بتعرض التجربة والأوصاف.")
         B4.footer(c, col, "TalkBack · أوصاف دقيقة · تجربة كاملة")
     }
 
@@ -302,12 +302,12 @@ class Quran580 : Fragment() {
         val s = Q.section(c, col, "تابع من حيث توقفت", "صف واحد فوق", "▸")
         if (last == null) {
             Q.emptyState(c, s, "مفيش موضع محفوظ", "أول ما تقرا، الصف ده بيظهر لوحده")
-            B4.button(c, "سجّل موضع دلوقتي", false) {
+            B4.button(c, "سجّل موضع الآن", false) {
                 Q.ask(c, "الموضع", listOf("السورة" to "", "رقم الآية" to "")) { v ->
                     if (v.size >= 2) {
                         val no = com.daftari.app.quran.QuranDb.SURA_NAMES.indexOf(v[0].trim()) + 1
                         Qa580.setLast(c, v[0].trim(), v[1].toIntOrNull() ?: 0, no)
-                        note = if (no > 0) "اتسجل الموضع" else "اسم السورة مش معروف — اتسجل بالاسم بس"
+                        note = if (no > 0) "اتسجل الموضع" else "اسم السورة غير معروف — اتسجل بالاسم بس"
                         reload()
                     }
                 }
@@ -350,14 +350,14 @@ class Quran580 : Fragment() {
             val row = B4.hrow(c)
             row.addView(B4.button(c, "افتح", true) {
                 val f = com.daftari.app.ui.doors.Routes.open(o.optString("route", ""))
-                if (f == null) { note = "المسار مش معروف: " + o.optString("route", ""); reload() } else openFragment(f, "pin")
+                if (f == null) { note = "المسار غير معروف: " + o.optString("route", ""); reload() } else openFragment(f, "pin")
             })
             row.addView(B4.button(c, "شيل", false) { Qa580.unpin(c, o.optString("id", "")); note = "اتشال"; reload() })
             card.addView(row)
         }
 
         val t = Q.section(c, col, "الحد", "بصراحة", "⚑")
-        Q.note(c, t, "الصفوف دي بتعرض اللي أنت حددته — مفيش ترتيب آلي ولا «مقترحات» بتتغيّر لوحدها.")
+        Q.note(c, t, "هذه الصفوف بتعرض اللي أنت حددته — مفيش ترتيب آلي ولا «مقترحات» بتتغيّر لوحدها.")
         Q.note(c, t, "«افتح الموضع» بيفتح قارئ السورة على نفس الآية. الموضع اللي برّه حدود السورة ما بيفتحش — بيقول إنه مش صالح.")
         B4.footer(c, col, "تابع من حيث توقفت · اختصاراتك")
     }

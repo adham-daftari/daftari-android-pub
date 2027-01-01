@@ -43,7 +43,7 @@ class QItm0171 : Fragment() {
         val s = Q.section(c, col, "الحلقة", "طلاب · حضور · سجل", "▤")
         Q.kv(c, s, "الطلاب", Q2.c(c, students), bold = true)
         val present = att.count { it.optBoolean("present") }
-        Q.kv(c, s, "حاضر النهارده", Q2.n(c, present) + " من " + Q2.c(c, students), bold = true, color = B4.accentInk(c))
+        Q.kv(c, s, "حاضر اليوم", Q2.n(c, present) + " من " + Q2.c(c, students), bold = true, color = B4.accentInk(c))
         Q.kv(c, s, "سجلات مسجّلة", Q2.c(c, recs), bold = true)
         s.addView(Q2.chipsRow(c, tabs, tab) { tab = it; reload() })
 
@@ -105,7 +105,7 @@ class QItm0171 : Fragment() {
                     val sid = st.optString("id")
                     val rec = recs.lastOrNull { it.optString("sid") == sid && it.optString("day") == today }
                     B4.hr(c, box, 3, 3)
-                    val sub = if (rec == null) "مفيش سجل النهارده"
+                    val sub = if (rec == null) "مفيش سجل اليوم"
                     else "سبق: " + rec.optString("sabq") + " · سبقي: " + rec.optString("sabqi") +
                         " · منزل: " + rec.optString("manzil") + " · درجة " + Q2.n(c, Q.num(rec.optString("total")))
                     Q2.tapRow(c, box, st.optString("name"), sub, if (rec == null) "" else Q2.n(c, Q.num(rec.optString("total"))), {
@@ -405,7 +405,7 @@ class QItm0272 : Fragment() {
  * وبيتعرض في قائمة مستقلة.
  *
  * **اللي مش شغّال:** البحث بالراوي وبالموضوع محتاج بيانات وصفية (راوي/موضوع لكل حديث)
- * مش موجودة في الحزم، فالشاشة بتقولها صريح بدل ما تدّعي بحثًا مش موجود.
+ * غير موجودة في الحزم، فالشاشة بتقولها صريح بدل ما تدّعي بحثًا غير موجود.
  */
 class QItm0280 : Fragment() {
     private lateinit var col: LinearLayout
@@ -477,7 +477,7 @@ class QItm0280 : Fragment() {
         }
 
         val gap = Q.section(c, col, "ناقص صريح", "مش بنخترع بحث", "⚑")
-        Q.note(c, gap, "البحث بالراوي وبالموضوع محتاج بيانات وصفية لكل حديث (الراوي، الموضوع) مش موجودة في حزم التطبيق. لما تتوفر، الشاشة تتوسّع — مش قبل كده.")
+        Q.note(c, gap, "البحث بالراوي وبالموضوع محتاج بيانات وصفية لكل حديث (الراوي، الموضوع) غير موجودة في حزم التطبيق. لما تتوفر، الشاشة تتوسّع — مش قبل كده.")
         B4.footer(c, col, "النتائج من حزمك على الجهاز · الأرقام كما في المصدر")
     }
 

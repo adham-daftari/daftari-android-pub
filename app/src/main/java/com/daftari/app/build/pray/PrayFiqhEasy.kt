@@ -71,7 +71,7 @@ class PrayFiqhEasy : Fragment() {
             mCard.addView(B2.t(ctx, "الجدول جاهز بأربعة أعمدة: " + madhhabs.joinToString(" · ") + ". كل صف بيتقرا من مدخل معتمد وسومه فيها اسم المذهب.", 11f, B2.MUTED).apply {
                 setPadding(0, B2.dp(ctx, 4), 0, 0)
             })
-            mCard.addView(B2.t(ctx, "المحتوى لسه مش موثّق", 11f, B2.GOLD_ON_DARK, bold = true).apply { setPadding(0, B2.dp(ctx, 4), 0, 0) })
+            mCard.addView(B2.t(ctx, "المحتوى لم يُوثَّق بعد", 11f, B2.GOLD_ON_DARK, bold = true).apply { setPadding(0, B2.dp(ctx, 4), 0, 0) })
         } else {
             PK.tableHead(ctx, mCard, listOf("المسألة") + madhhabs)
             for (e in rows) {

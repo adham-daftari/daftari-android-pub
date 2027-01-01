@@ -48,9 +48,9 @@ class PrayTracker : Fragment() {
         col.addView(B2.t(ctx, "في وقتها · متأخرة · فائتة · والسنن والقضاء", 11f, B2.SUB, center = true))
         col.addView(B2.t(ctx, B2.dateLine(ctx), 11f, B2.SUB, center = true))
 
-        // مبدّل اليوم: النهارده / أمس / من ٢ لـ٧ أيام ورا
+        // مبدّل اليوم: اليوم / أمس / من ٢ لـ٧ أيام ورا
         val days = PK.hrow(ctx).apply { setPadding(0, B2.dp(ctx, 8), 0, 0) }
-        listOf(0 to "النهارده", 1 to "أمس", 2 to "قبل يومين", 3 to "قبل 3 أيام").forEach { (off, label) ->
+        listOf(0 to "اليوم", 1 to "أمس", 2 to "قبل يومين", 3 to "قبل 3 أيام").forEach { (off, label) ->
             val d = LocalDate.now().minusDays(off.toLong())
             val on = d == day
             days.addView(B2.chipView(ctx, label, on).apply {
@@ -99,7 +99,7 @@ class PrayTracker : Fragment() {
             card.addView(row)
             PK.hr(ctx, card, 2, 2)
         }
-        card.addView(B2.t(ctx, "ضغطة على الصلاة بتسجّلها بوقت دلوقتي · ضغطة تانية بتشيل التسجيل", 10.5f, B2.MUTED))
+        card.addView(B2.t(ctx, "ضغطة على الصلاة بتسجّلها بوقت الآن · ضغطة تانية بتشيل التسجيل", 10.5f, B2.MUTED))
 
         val sum = B2.card(ctx, 12, 10, 13)
         col.addView(sum)
@@ -170,7 +170,7 @@ class PrayTracker : Fragment() {
         val planDays = if (perDay > 0) (total + perDay - 1) / perDay else 0
         PK.hr(ctx, qCard, 6, 6)
         val planRow = B2.row(ctx, GlyphKind.TARGET, "خطة القضاء",
-            if (perDay <= 0) "اختار عدد الفوائت في اليوم" else "بالسرعة دي تخلص في " + PK.n(ctx, planDays) + " يوم",
+            if (perDay <= 0) "اختار عدد الفوائت في اليوم" else "بالسرعة هذه تخلص في " + PK.n(ctx, planDays) + " يوم",
             value = PK.n(ctx, perDay) + " / يوم")
         planRow.setOnClickListener {
             val options = arrayOf("بدون خطة", "1 في اليوم", "2 في اليوم", "3 في اليوم", "5 في اليوم")
@@ -194,7 +194,7 @@ class PrayTracker : Fragment() {
 
         col.addView(B2.note(ctx, "الدفتر بيسجّل اللي إنت بتحطه. مفيش حساب تلقائي للفوائت ولا كفارة ولا حكم — اللي بتحسبه الشاشة هو الوقت من محرك الأذان نفسه."))
         if (PK.rows(ctx, "pausedays").isNotEmpty()) {
-            col.addView(B2.note(ctx, "فيه أيام موقوفة مسجّلة (" + PK.n(ctx, PK.rows(ctx, "pausedays").size) + ") — الأيام دي ما بتتحسبش فائتة."))
+            col.addView(B2.note(ctx, "فيه أيام موقوفة مسجّلة (" + PK.n(ctx, PK.rows(ctx, "pausedays").size) + ") — هذه الأيام ما بتتحسبش فائتة."))
         }
     }
 }

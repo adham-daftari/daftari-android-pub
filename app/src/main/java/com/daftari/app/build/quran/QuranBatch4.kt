@@ -39,8 +39,8 @@ class Quran39 : Fragment() {
         val st = Q.store(c, "q39"); val all = st.list()
         val totalMin = all.sumOf { Q.num(it.optString("seconds")) } / 60.0
 
-        val s = Q.section(c, col, "المرآة", if (NoCameraMirror.available) "الكاميرا جاهزة" else "مش متاحة في النسخة دي", "◉")
-s.addView(B4.text(c, if (NoCameraMirror.available) "الكاميرا جاهزة." else "المرآة مش متاحة في النسخة دي. الجلسات بتتسجّل بإيدك من الأزرار تحت.", 12f, B4.muted(c)).apply {
+        val s = Q.section(c, col, "المرآة", if (NoCameraMirror.available) "الكاميرا جاهزة" else "غير متاحة في هذه النسخة", "◉")
+s.addView(B4.text(c, if (NoCameraMirror.available) "الكاميرا جاهزة." else "المرآة غير متاحة في هذه النسخة. الجلسات بتتسجّل بإيدك من الأزرار تحت.", 12f, B4.muted(c)).apply {
             setPadding(0, B4.dp(c, 8), 0, B4.dp(c, 8))
         })
 

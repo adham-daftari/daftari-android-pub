@@ -19,13 +19,13 @@ import org.json.JSONObject
  * · `tags` · `related` (الصلة بمادة أخرى) · `verified` (true/false).
  *
  * **القاعدة الحاكمة:** أي مادة `verified = false` **ما بتظهرش للمستخدم**. التنفيذ هنا في مكان
- * واحد ([Materials.visible])، فمافيش شاشة تقدر تعرض مادة غير معتمدة بالغلط لو استخدمت الدالة دي.
+ * واحد ([Materials.visible])، فمافيش شاشة تقدر تعرض مادة غير معتمدة بالغلط لو استخدمت هذه الدالة.
  *
  * **المصدر الأول للمواد:** حزمة الأذكار (`library2/adhkar.json`) — كل مدخل فيها بيتحوّل لمادة
  * بمصدره وسنده. التدقيق ([Materials.audit]) بيشتغل على البيانات الحقيقية وبيقول الأرقام:
  * كام مادة، وكام واحدة مصدرها موجود، وكام واحدة ناقصة. مفيش رقم مكتوب بالإيد.
  *
- * **اللي لسه محتاج شغل:** المخطط لسه **مش مفروض** على المكتبة (كتب الحديث والتفسير) — دي
+ * **اللي لسه محتاج شغل:** المخطط لسه **مش مفروض** على المكتبة (كتب الحديث والتفسير) — هذه
  * ملفات ومحولات حد تاني. الشاشة بتقول ده صريح.
  */
 data class Mat(
@@ -116,7 +116,7 @@ class PrayMaterials : Fragment() {
         col.addView(card)
         card.addView(B2.t(ctx, "الحقول", 14f, B2.INK, bold = true))
         // ٢٣ ديسمبر ٢٠٢٦ — **مفاتيح الحقول كانت بتتعرض للمستخدم** (`text` · `source` ·
-        // `verified` · `true / false`). دي أسماء أعمدة في ملف المحتوى، مش كلام يفهمه قارئ.
+        // `verified` · `true / false`). هذه أسماء أعمدة في ملف المحتوى، مش كلام يفهمه قارئ.
         // بقى اللي بيظهر: اسم الحقل بالعربي ووظيفته. المفتاح نفسه مكانه الملف.
         val fields = listOf(
             "معرّف المادة" to "رقم ثابت لكل مادة، بيتغيرش",
@@ -142,7 +142,7 @@ class PrayMaterials : Fragment() {
                 setPadding(0, B2.dp(ctx, 4), 0, 0)
             })
         }
-        sCard.addView(B2.t(ctx, "الأرقام دي محسوبة من حزمة الأذكار الموجودة على الجهاز (" + PK.n(ctx, a.total) + " مدخل)، مش مكتوبة بالإيد.", 10.5f, B2.MUTED).apply {
+        sCard.addView(B2.t(ctx, "هذه الأرقام محسوبة من حزمة الأذكار الموجودة على الجهاز (" + PK.n(ctx, a.total) + " مدخل)، غير مكتوبة بالإيد.", 10.5f, B2.MUTED).apply {
             setPadding(0, B2.dp(ctx, 6), 0, 0)
         })
 
@@ -158,7 +158,7 @@ class PrayMaterials : Fragment() {
         col.addView(B2.section(ctx, "عيّنة من المواد المعتمدة"))
         val lCard = B2.card(ctx, 12, 10, 14)
         col.addView(lCard)
-        if (list.isEmpty()) lCard.addView(B2.t(ctx, "مفيش مواد معتمدة مقروءة دلوقتي", 11.5f, B2.MUTED))
+        if (list.isEmpty()) lCard.addView(B2.t(ctx, "مفيش مواد معتمدة مقروءة الآن", 11.5f, B2.MUTED))
         for (m in list) {
             lCard.addView(B2.row(ctx, GlyphKind.BOOK, com.daftari.app.U.clipAtWord(m.text, 60), m.source.take(70)))
             PK.hr(ctx, lCard, 2, 2)

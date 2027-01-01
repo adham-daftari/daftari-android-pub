@@ -49,7 +49,7 @@ object Content {
 
     private val cache = HashMap<String, List<ContentEntry>>()
 
-    /** يقرا ملف المحتوى. ملف مش موجود = قائمة فاضية (مش خطأ). */
+    /** يقرا ملف المحتوى. ملف غير موجود = قائمة فاضية (مش خطأ). */
     fun load(ctx: Context, asset: String): List<ContentEntry> {
         cache[asset]?.let { return it }
         val out = ArrayList<ContentEntry>()
@@ -163,20 +163,20 @@ object Content {
         col.addView(c)
         // ٢٣ ديسمبر ٢٠٢٦ — **رسالة واحدة للفراغ، بالكلمات اللي طلبها صاحب التطبيق.**
         // «المحتوى محتاج مصدر» كانت بتتكلم بلغة داخلية، واللي بيشوفها مستخدم فاتح شاشة
-        // فاضية مش عارف يعني إيه «مصدر». النص اللي بيتعرض بقى «مش متاح في النسخة دي»،
+        // فاضية مش عارف يعني إيه «مصدر». النص اللي بيتعرض بقى «غير متاح في هذه النسخة»،
         // والسبب التفصيلي فضل في السطر اللي تحته مش اتشال.
-        c.addView(B2.t(ctx, "مش متاح في النسخة دي", 14f, B2.GOLD_INK, bold = true))
+        c.addView(B2.t(ctx, "غير متاح في هذه النسخة", 14f, B2.GOLD_INK, bold = true))
         c.addView(B2.t(ctx, what + " مش منشور، لأن مفيش نص مدقَّق بمصدره.", 11.5f, B2.INK).apply {
             setPadding(0, B2.dp(ctx, 4), 0, 0)
         })
         c.addView(B2.t(ctx, "المحتوى المعتمد بينزل هنا ويشتغل لوحده، من غير تحديث للتطبيق.", 10.5f, B2.MUTED).apply {
             setPadding(0, B2.dp(ctx, 6), 0, 0)
         })
-        c.addView(B2.t(ctx, "المحتوى لسه مش موثّق", 11f, B2.GOLD_INK, bold = true).apply { setPadding(0, B2.dp(ctx, 4), 0, 0) })
+        c.addView(B2.t(ctx, "المحتوى لم يُوثَّق بعد", 11f, B2.GOLD_INK, bold = true).apply { setPadding(0, B2.dp(ctx, 4), 0, 0) })
 
         // ---- فعل حقيقي بعد الرسالة، مش زينة ----
         // الشكوى كانت إن الكارت بيقول «محتاج مصدر» وبيسيب المستخدم واقف. الزرارين بيفتحوا
-        // شاشتين موجودتين فعلًا ومسجّلتين في `Routes.open`. ولو مسار واحد منهم مش مسجّل،
+        // شاشتين موجودتين فعلًا ومسجّلتين في `Routes.open`. ولو مسار واحد منهم غير مسجّل،
         // الزرار ما بيتضافش خالص: زرار ميت أسوأ من مفيش زرار.
         val row = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -202,7 +202,7 @@ object Content {
 
     /**
      * يفتح مسار من `Context` مش من `Fragment`، لأن حالة الفراغ بتترسم من دالة على الـContext.
-     * بيرجع false لو مفيش Activity أو المسار مش موجود.
+     * بيرجع false لو مفيش Activity أو المسار غير موجود.
      */
     private fun openRoute(ctx: Context, route: String): Boolean {
         val act = ctx as? androidx.fragment.app.FragmentActivity ?: return false

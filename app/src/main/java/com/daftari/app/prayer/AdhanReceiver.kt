@@ -120,7 +120,7 @@ class AdhanReceiver : BroadcastReceiver() {
         var ch: String = DaftariApp.CH_FULL
 
         if (kind == "reminder") {
-            // وقت الأذان الفعلي للصلاة دي + اسم المدينة، عشان {الوقت} و{المدينة} يتملوا بقيم حقيقية.
+            // وقت الأذان الفعلي للصلاة هذه + اسم المدينة، عشان {الوقت} و{المدينة} يتملوا بقيم حقيقية.
             val adhanTime = try {
                 val t = com.daftari.app.prayer.PrayerEngine.timesFor(prefs, java.time.LocalDate.now())[prayer]
                 if (t != null) hm(t.time) else ""
@@ -225,7 +225,7 @@ class AdhanReceiver : BroadcastReceiver() {
             // المهمة بتظهر **جوه التطبيق** — واللي بيفرق في المنبّه إنها تطلع **فوق شاشة
             // القفل** من غير ما المستخدم يفتح حاجة (`showWhenLocked` + `turnScreenOn`).
             // الشاشتين بيعرضوا نفس `PrayFajrMission`؛ الفرق إن النشاط بيطلع لوحده.
-            // المنبّه بلا مهمة = منبّه عادي، وده اللي المستخدم طلبه مش موجود.
+            // المنبّه بلا مهمة = منبّه عادي، وده اللي المستخدم طلبه غير موجود.
             val adhanPi = if (prayer == AdhanHaptics.FAJR) PendingIntent.getActivity(ctx, 2,
                 Intent(ctx, com.daftari.app.build.pray.FajrMissionActivity::class.java)
                     .putExtra(com.daftari.app.build.pray.FajrMissionActivity.EXTRA_FROM_ALARM, true),
@@ -241,7 +241,7 @@ class AdhanReceiver : BroadcastReceiver() {
             // يمنح استخدام الشاشة الكاملة؛ لو ما منحهاش بنسيب الإشعار العالي بدل ما نفشل بصمت.
             try {
                 // compileSdk عندنا ٣٣، فـ`canUseFullScreenIntent` (API 34) مش في الـSDK.
-                // بنسألها بالانعكاس؛ لو مش موجودة (نسخة أقدم) السلوك الافتراضي هو السماح.
+                // بنسألها بالانعكاس؛ لو غير موجودة (نسخة أقدم) السلوك الافتراضي هو السماح.
                 val canFsi = if (android.os.Build.VERSION.SDK_INT >= 34) {
                     try { nm.javaClass.getMethod("canUseFullScreenIntent").invoke(nm) as? Boolean ?: true }
                     catch (x: Throwable) { true }

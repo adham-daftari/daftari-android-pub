@@ -76,7 +76,7 @@ class PrayNewMuslim : Fragment() {
         col.addView(card)
         card.addView(B2.statRow(ctx, "أيام خلّصتها", PK.n(ctx, d) + " من 40", big = true))
         card.addView(B2.progress(ctx, d / 40f, 6))
-        card.addView(B2.t(ctx, "اليوم المقترح دلوقتي: " + PK.n(ctx, (d + 1).coerceAtMost(40)), 12f, B2.INK, bold = true).apply {
+        card.addView(B2.t(ctx, "اليوم المقترح الآن: " + PK.n(ctx, (d + 1).coerceAtMost(40)), 12f, B2.INK, bold = true).apply {
             setPadding(0, B2.dp(ctx, 6), 0, 0)
         })
 

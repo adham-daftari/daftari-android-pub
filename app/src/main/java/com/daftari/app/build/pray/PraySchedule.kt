@@ -133,7 +133,7 @@ class PraySchedule : Fragment() {
                     }
                 })
             } else {
-                card.addView(B2.t(ctx, "خرج وقت " + p + " النهارده", 10.5f, B2.MUTED).apply {
+                card.addView(B2.t(ctx, "خرج وقت " + p + " اليوم", 10.5f, B2.MUTED).apply {
                     setPadding(0, B2.dp(ctx, 4), 0, 0)
                 })
             }

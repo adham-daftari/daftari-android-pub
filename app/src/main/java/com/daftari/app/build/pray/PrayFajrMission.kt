@@ -33,9 +33,9 @@ import kotlin.math.sqrt
  *     بعد شيل التشكيل والمسافات).
  *  والمهمة اللي تخلص بتفتح «تم» وبتوديك لإعدادات الأذان لاختيار الصوت المتدرّج.
  *
- * **اللي مش في نطاقي، ومكتوب صريح:** الإسكات نفسه — إن المنبّه ما يتقفلش إلا من الشاشة دي —
+ * **اللي مش في نطاقي، ومكتوب صريح:** الإسكات نفسه — إن المنبّه ما يتقفلش إلا من هذه الشاشة —
  * محتاج شاشة فوق القفل (Activity) مسجّلة في المانيفست وربط في `AdhanReceiver`،
- * ودي ملفات حد تاني ما لمستهاش. الشاشة دي بقت جاهزة عشان تتربط بضغطة في المسار.
+ * ودي ملفات حد تاني ما لمستهاش. هذه الشاشة بقت جاهزة عشان تتربط بضغطة في المسار.
  */
 class PrayFajrMission : Fragment(), SensorEventListener {
     private lateinit var col: LinearLayout
@@ -198,7 +198,7 @@ class PrayFajrMission : Fragment(), SensorEventListener {
         val dCard = B2.card(ctx, 12, 10, 14)
         col.addView(dCard)
         if (dhikrText.isBlank()) {
-            dCard.addView(B2.t(ctx, "حزمة الأذكار مش مقروءة — المهمة دي مش متاحة دلوقتي", 11.5f, B2.GOLD_INK))
+            dCard.addView(B2.t(ctx, "حزمة الأذكار غير مقروءة — هذه المهمة غير متاحة الآن", 11.5f, B2.GOLD_INK))
         } else {
             dCard.addView(B2.t(ctx, dhikrText, 17f, B2.INK).apply { typeface = B2.meem(ctx); setLineSpacing(0f, 1.6f) })
             dCard.addView(B2.t(ctx, "المصدر: " + dhikrSource, 10.5f, B2.MUTED).apply { setPadding(0, B2.dp(ctx, 4), 0, 0) })
@@ -215,7 +215,7 @@ class PrayFajrMission : Fragment(), SensorEventListener {
             dCard.addView(input)
             dCard.addView(B2.button(ctx, "تحقّق") {
                 if (norm(input.text.toString()) == norm(dhikrText)) { passed = true; build() }
-                else Toast.makeText(ctx, "النص مش مطابق — اكتبه كامل", Toast.LENGTH_LONG).show()
+                else Toast.makeText(ctx, "النص غير مطابق — اكتبه كامل", Toast.LENGTH_LONG).show()
             }.apply {
                 layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                     topMargin = B2.dp(ctx, 8)
@@ -227,7 +227,7 @@ class PrayFajrMission : Fragment(), SensorEventListener {
         col.addView(B2.section(ctx, "الصوت المتدرّج"))
         val aCard = B2.card(ctx, 12, 10, 14)
         col.addView(aCard)
-        aCard.addView(B2.t(ctx, "صوت الأذان بيتظبّط من إعدادات الأذان (اختيار الشيخ لكل صلاة) — الشاشة دي بتفتحلك المكان نفسه.", 11.5f, B2.MUTED))
+        aCard.addView(B2.t(ctx, "صوت الأذان بيتظبّط من إعدادات الأذان (اختيار الشيخ لكل صلاة) — هذه الشاشة بتفتحلك المكان نفسه.", 11.5f, B2.MUTED))
         aCard.addView(B2.button(ctx, "إعدادات أصوات الأذان", primary = false) {
             try { com.daftari.app.tools.T.push(this, com.daftari.app.prayer.AdhanSettingsFragment()) } catch (e: Throwable) { CrashGuard.log(e) }
         }.apply {
@@ -236,7 +236,7 @@ class PrayFajrMission : Fragment(), SensorEventListener {
             }
         })
 
-        col.addView(B2.note(ctx, "الإسكات نفسه (إن المنبّه ما يتقفلش إلا من هنا) محتاج ربط في مسار الأذان وشاشة فوق القفل في المانيفست — الشاشة دي جاهزة للربط، والربط مش في ملفاتي."))
+        col.addView(B2.note(ctx, "الإسكات نفسه (إن المنبّه ما يتقفلش إلا من هنا) محتاج ربط في مسار الأذان وشاشة فوق القفل في المانيفست — هذه الشاشة جاهزة للربط، والربط مش في ملفاتي."))
     }
 
     companion object {

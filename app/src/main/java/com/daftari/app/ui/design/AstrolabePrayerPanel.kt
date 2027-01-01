@@ -103,7 +103,7 @@ class AstrolabePrayerPanel : Fragment() {
                 }
             }
         }
-        // تمييز بين حالتين مختلفتين: «المنبّه موجود بس متأخر» و«المنبّه مش موجود خالص».
+        // تمييز بين حالتين مختلفتين: «المنبّه موجود بس متأخر» و«المنبّه غير موجود خالص».
         if(com.daftari.app.prayer.AlarmGuard.hardFailed(c)){
             alarmCard.text="المنبّه ما اتسجّلش خالص — افتح إعدادات المنبّهات واسمح بها. اضغط هنا"
             alarmCard.background=cardBg(ScopedPalette.NAVY)
@@ -115,7 +115,7 @@ class AstrolabePrayerPanel : Fragment() {
         val dial=Dial(c,isPrayer,!hasCity);add(dial,10)
         val timeCard=LinearLayout(c).apply{orientation=LinearLayout.VERTICAL;background=cardBg(ScopedPalette.CREAM);setPadding(dp(8),dp(8),dp(8),dp(8))}
         val next=label("",21f,ScopedPalette.NAVY,true)
-        // ١٥ ديسمبر ٢٠٢٦ — الشاشة دي هي الرئيسية اللي المستخدم بيفتحها (MainActivity:114/119/317)،
+        // ١٥ ديسمبر ٢٠٢٦ — هذه الشاشة هي الرئيسية اللي المستخدم بيفتحها (MainActivity:114/119/317)،
         // فالتسجيل لازم يكون هنا: كل صلاة صف بيتداس عليه ويسجّل، والشروق صف عرض بس (مش صلاة).
         val countLabel=label("",14f,ScopedPalette.NAVY).apply{ maxLines=1; ellipsize=null }
         val rowsBox=LinearLayout(c).apply{orientation=LinearLayout.VERTICAL}
@@ -123,7 +123,7 @@ class AstrolabePrayerPanel : Fragment() {
         // مفيش مدينة، والزرار بيوديه يحددها. قبل كده كانت الشاشة بتخفي المواقيت لما مفيش مدينة،
         // بينما المنبّهات بتشتغل على المدينة الافتراضية — فالمستخدم يسمع أذان لميعاد مش شايفه.
         if(!hasCity){
-            timeCard.addView(label("المواقيت دي افتراضية — مش موقعك",14f,ScopedPalette.NAVY,true))
+            timeCard.addView(label("هذه المواقيت افتراضية — مش موقعك",14f,ScopedPalette.NAVY,true))
             timeCard.addView(label("حدد مدينتك عشان المواقيت تبقى لموقعك انت.",13f,ScopedPalette.NAVY))
             timeCard.addView(action("حدد مدينتك"){go(com.daftari.app.prayer.LocationScreen())})
         }
@@ -136,7 +136,7 @@ class AstrolabePrayerPanel : Fragment() {
         // (آخر صلاة دخل وقتها) عشان ما يسجّلش صلاة لسه ما جاتش، والزرار ما يبقاش قديم.
         if(hasCity) add(action("سجّل الصلاة"){
             val due=lastDuePrayer(prefs)
-            if(due==null) com.daftari.app.tools.T.toast(c,"لسه ما دخلش وقت صلاة النهاردة") else logPrayer(due)
+            if(due==null) com.daftari.app.tools.T.toast(c,"لسه ما دخلش وقت صلاة اليوم") else logPrayer(due)
         },8)
         if(isPrayer){add(action("إعدادات الصلاة والمواقيت"){go(PrayerFragment())});if(hasCity)add(action("بوصلة القبلة"){go(QiblaScreen())})}
         else {add(action("الصلاة والقبلة"){go(open(true))});add(action("أدوات الرئيسية"){go(com.daftari.app.ui.home.MoslayHomeFragment())});add(action("الحفظ والمراجعة والختمة"){go(com.daftari.app.hifz.PracticeScreen.open(0))})}
@@ -166,9 +166,9 @@ class AstrolabePrayerPanel : Fragment() {
             fun time(d:Date)=U.digits(fmt.format(d.toInstant().atZone(zone)))
             val nc=(listOf(t,tomorrow).flatMap { m -> PrayerEngine.FIVE.mapNotNull { n -> m[n]?.let{n to effective(n,it)} } }).firstOrNull{it.second.toInstant().isAfter(now.toInstant())}
             next.text=nc?.let { val mins=(it.second.time-now.toInstant().toEpochMilli()).coerceAtLeast(0)/60_000
-                // ٢٠ ديسمبر ٢٠٢٦ — الكارت بيجيب الصلاة القادمة من النهاردة **أو بكرة**، والسطر
-                // تحت بيعرض مواقيت النهاردة. فوقت الفجر كان بيبان ٠٥:١٤ فوق و٠٥:١٣ تحت (فرق
-                // دقيقة بين فجر بكرة وفجر النهاردة) — رقمين لنفس الاسم في شاشة واحدة.
+                // ٢٠ ديسمبر ٢٠٢٦ — الكارت بيجيب الصلاة القادمة من اليوم **أو بكرة**، والسطر
+                // تحت بيعرض مواقيت اليوم. فوقت الفجر كان بيبان ٠٥:١٤ فوق و٠٥:١٣ تحت (فرق
+                // دقيقة بين فجر بكرة وفجر اليوم) — رقمين لنفس الاسم في شاشة واحدة.
                 val tomorrow = it.second.toInstant().atZone(zone).toLocalDate() != date
                 "${it.first}" + (if (tomorrow) " (بكرة)" else "") + " · ${time(it.second)}\n" + "بعد " + U.digits("${mins/60}") + " س " + U.digits("${mins%60}") + " د" } ?: "الموعد غير متاح" // digits-ok: الوقت على U.digits جوه time() والعدّاد على U.digits
             // ١٥ ديسمبر ٢٠٢٦: السطر ده كان بيطول (اسم المدينة + «بتوقيت جهازك») فيتقصّ بنقاط.
@@ -219,7 +219,7 @@ class AstrolabePrayerPanel : Fragment() {
             clipToPadding = false
             setPadding(paddingLeft, paddingTop, paddingRight, (26 * resources.displayMetrics.density + 0.5f).toInt()); isFillViewport=true;setBackgroundColor(ScopedPalette.NAVY);addView(col)}
     }
-    /** آخر صلاة دخل وقتها النهاردة — عشان التسجيل ما يسبقش الوقت. */
+    /** آخر صلاة دخل وقتها اليوم — عشان التسجيل ما يسبقش الوقت. */
     private fun lastDuePrayer(prefs: Prefs): String? {
         val today = try { Seasons.today() } catch (e: Throwable) { LocalDate.now() }
         val t = try { PrayerEngine.timesFor(prefs, today) } catch (e: Throwable) { return null }

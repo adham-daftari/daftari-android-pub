@@ -22,8 +22,8 @@ import org.json.JSONObject
 /**
  * مكتبة القرآن وعلومه — ٢٠ تصنيفًا.
  *
- * التصنيفات دي **تصنيف علمي** (أسماء أبواب علوم القرآن)، مش محتوى شرعي. المحتوى
- * نفسه مابيتكتبش هنا: كل تصنيف بيفتح شاشته لو موجودة، ولو مش موجودة بيقول للمستخدم
+ * هذه التصنيفات **تصنيف علمي** (أسماء أبواب علوم القرآن)، مش محتوى شرعي. المحتوى
+ * نفسه مابيتكتبش هنا: كل تصنيف بيفتح شاشته لو موجودة، ولو غير موجودة بيقول للمستخدم
  * إن المحتوى محتاج مصدر. اللي بيضيفه المستخدم بنفسه لازم يكتب مصدره، وإلا الحفظ
  * بيترفض — نفس قاعدة التطبيق: الفراغ أهون من الاختراع.
  */
@@ -118,12 +118,12 @@ class Quran02 : Fragment() {
     }
 
     /** كل التفاسير اللي في الحزمة، بأسمائها — من `Tafsir3.BOOKS` نفسه.
-     *  قبل كده العنوان الفرعي كان بيقول ٣ أسماء والباقي **مش بيتشاف** من الشاشة دي أصلًا. */
+     *  قبل كده العنوان الفرعي كان بيقول ٣ أسماء والباقي **مش بيتشاف** من هذه الشاشة أصلًا. */
     private fun showTafsirs(c: Context) {
         val books = com.daftari.app.library.Tafsir3.BOOKS
         val body = books.mapIndexed { i, id -> Q2.n(c, i + 1) + ". " + com.daftari.app.library.Tafsir3.label(c, id) }
             .joinToString("\n") +
-            "\n\nكل تفسير بيقرا من ملفه وبمصدره في السجل. القايمة محسوبة من Tafsir3.BOOKS مش مكتوبة بالإيد."
+            "\n\nكل تفسير بيقرا من ملفه وبمصدره في السجل. القايمة محسوبة من Tafsir3.BOOKS غير مكتوبة بالإيد."
         Q2.say(c, Q2.n(c, books.size) + " تفاسير", body)
     }
 
@@ -392,8 +392,8 @@ class Quran05 : Fragment() {
         s.addView(row)
 
         val stat = Q.section(c, col, "إحصاءات", "من الجلسات المحفوظة", "▦")
-        Q.kv(c, stat, "جلسات النهارده", Q2.c(c, todayList), bold = true)
-        Q.kv(c, stat, "دقايق النهارده", Q2.n(c, todaySec / 60), bold = true, color = B4.accentInk(c))
+        Q.kv(c, stat, "جلسات اليوم", Q2.c(c, todayList), bold = true)
+        Q.kv(c, stat, "دقايق اليوم", Q2.n(c, todaySec / 60), bold = true, color = B4.accentInk(c))
         Q.kv(c, stat, "إجمالي الجلسات", Q2.c(c, all), bold = true)
         Q.kv(c, stat, "سلسلة الأيام", Q2.n(c, Q2.streak(days)), bold = true, color = B4.accentInk(c))
         kinds.forEach { k ->
@@ -519,7 +519,7 @@ class Quran10 : Fragment() {
  * ١٠ أنواع اختبارات: قرآن · تجويد · عقيدة · حديث · فقه · سيرة · لغة · ثقافة · عامة · أطفال.
  *
  * **من أين تجي الأسئلة:** نوع «قرآن» بيتولّد من بيانات المصحف المضمّنة (عدد آيات كل سورة
- * وترتيبها) — إجابة كل سؤال محسوبة من الملف، مش مكتوبة بيدي. باقي التسعة أنواع محتاجة
+ * وترتيبها) — إجابة كل سؤال محسوبة من الملف، غير مكتوبة بيدي. باقي التسعة أنواع محتاجة
  * بنك أسئلة بمصادره: الشاشة بتقرا البنك اللي المستخدم بيضيفه، وبتقول صريح إنه فاضي.
  * مش بنخترع سؤال في العقيدة ولا في السيرة.
  */
@@ -617,7 +617,7 @@ class Quran13 : Fragment() {
         if (items.isEmpty()) {
             val how = Q.section(c, col, "البنك", "من أين تجي الأسئلة", "⚑")
             Q.note(c, how, "«قرآن»: الأسئلة بتتولد من عدد آيات السور وترتيبها في بيانات المصحف المضمّنة — مفيش سؤال مكتوب بيدي.")
-            Q.note(c, how, "التسعة التانية: محتاجة بنك أسئلة بمصادره. البنك فاضي دلوقتي، والشاشة مش هتخترع سؤال في العقيدة أو السيرة.")
+            Q.note(c, how, "التسعة التانية: محتاجة بنك أسئلة بمصادره. البنك فاضي الآن، والشاشة مش هتخترع سؤال في العقيدة أو السيرة.")
             col.addView(B4.button(c, "أضف سؤال للبنك", filled = false) { askAdd(c) })
         } else {
             val q = items[at]
@@ -673,7 +673,7 @@ class Quran13 : Fragment() {
             Q.kv(c, res, "النسبة", Q2.n(c, pct) + "%", bold = true, color = B4.accentInk(c))
             Q.kv(c, res, "المطلوب", Q2.n(c, Qa014Quiz.neededCorrect(total, passSetting(c))) + " صح من " + Q2.n(c, total), bold = true)
             if (W.get(c, "q14_review", "1") != "0") {
-                if (wrongQs.isEmpty()) Q.note(c, res, "مفيش غلط في الجولة دي.")
+                if (wrongQs.isEmpty()) Q.note(c, res, "مفيش غلط في هذه الجولة.")
                 else {
                     Q.note(c, res, "راجع الغلط (" + Q2.n(c, wrongQs.size) + "):")
                     wrongQs.forEach { w ->
@@ -792,7 +792,7 @@ class Quran14 : Fragment() {
         val t = Q.section(c, col, "المراجعة والشرح", "بتظهر بعد كل سؤال", "☑")
         toggle(c, t, "مراجعة الغلط", "q14_review", "بعد الجولة تتعرض الأسئلة الغلط مع الصح والمصدر")
         // ٢١ ديسمبر ٢٠٢٦ — «شرح الإجابة» اتشال: البنك مفيهوش نص شرح لكل سؤال، فالمفتاح
-        // كان بيوعد بحاجة الشاشة ما تقدرش تعملها. اللي مش موجود ما بيتوعّدش بيه.
+        // كان بيوعد بحاجة الشاشة ما تقدرش تعملها. اللي غير موجود ما بيتوعّدش بيه.
         Q.note(c, t, "شرح الإجابة مش في البنك (مفيش نص شرح لكل سؤال)، فالمفتاح اتشال بدل ما يفضل بيوعد.")
         toggle(c, t, "المرجع", "q14_ref", "مصدر كل سؤال يظهر تحت إجابته")
         toggle(c, t, "السجل", "q14_log", "كل جولة تتحفظ في سجل النتائج")
@@ -800,7 +800,7 @@ class Quran14 : Fragment() {
         val sum = Q.section(c, col, "الملخص", "اللي هيتطبّق", "▦")
         Q.kv(c, sum, "الجولة", Q2.n(c, cnt) + " سؤال · " + diff, bold = true)
         Q.kv(c, sum, "النجاح", Q2.n(c, pass) + "%", bold = true, color = B4.accentInk(c))
-        Q.note(c, sum, "الشاشة دي بتكتب إعداداتها في نفس الملف اللي شاشة الاختبارات بتقرا منه.")
+        Q.note(c, sum, "هذه الشاشة بتكتب إعداداتها في نفس الملف اللي شاشة الاختبارات بتقرا منه.")
     }
 
     private fun toggle(c: Context, card: LinearLayout, title: String, key: String, sub: String) {
@@ -844,7 +844,7 @@ class Quran15 : Fragment() {
                 .forEach { line.add(it.optString("time") + " " + it.optString("subject")) }
             B4.hr(c, s, 3, 3)
             B4.row(c, s, name, line.joinToString(" · "),
-                B4.text(c, if (i == todayIdx()) "النهارده" else "", 10.5f, B4.accentInk(c), bold = true))
+                B4.text(c, if (i == todayIdx()) "اليوم" else "", 10.5f, B4.accentInk(c), bold = true))
         }
         if (all.isEmpty()) Q.emptyState(c, s, "مفيش مواعيد. ضيف أول موعد.")
 

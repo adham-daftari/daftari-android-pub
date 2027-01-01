@@ -71,7 +71,7 @@ object PrayVault {
  *
  * **اسم الشاشة محايد عن قصد** («السجل»)، وبتتفتح بقفل الجهاز، ومحتواها مشفّر.
  * بتوقف تتبّع الصلاة والصيام تلقائيًا في الأيام اللي المستخدم بيحددها (الدفتر بيتخطاها
- * فما بتحسبش فائتة)، وبتعدّ أيام القضاء اللي بتترتب على الأيام دي كأيام صيام.
+ * فما بتحسبش فائتة)، وبتعدّ أيام القضاء اللي بتترتب على هذه الأيام كأيام صيام.
  *
  * **ما فيها أي حكم شرعي من عندنا:** قسم الأحكام بيقول «محتاج مصدر» صريح، لأن مسائل
  * الحيض والصلاة والصيام مسائل تحتاج مصدرًا معتمدًا، والفراغ أهون من الاختراع.
@@ -104,7 +104,7 @@ class PrayWomenMode : Fragment() {
         col.addView(B2.t(ctx, "بيانات محفوظة ومشفّرة على جهازك", 11f, B2.SUB, center = true))
         val card = B2.card(ctx, 12, 16, 14)
         col.addView(card)
-        card.addView(B2.t(ctx, "الشاشة دي مقفولة", 15f, B2.INK, bold = true, center = true).apply {
+        card.addView(B2.t(ctx, "هذه الشاشة مقفولة", 15f, B2.INK, bold = true, center = true).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         })
         card.addView(B2.t(ctx, "بتتفتح بقفل جهازك (بصمة أو نمط أو رقم). المحتوى مشفّر بمفتاح في خزنة أندرويد، ومش بيتزامن ولا بيتبعت لأي مكان.", 11.5f, B2.MUTED, center = true).apply {
@@ -117,7 +117,7 @@ class PrayWomenMode : Fragment() {
         })
         val km = ctx.getSystemService(KeyguardManager::class.java)
         if (km == null || !km.isDeviceSecure) {
-            card.addView(B2.t(ctx, "جهازك بلا قفل شاشة — فعّل قفل من إعدادات الهاتف، وإلا الخصوصية دي على ضمانة إن الجهاز في إيدك.", 10.5f, B2.GOLD_INK, center = true).apply {
+            card.addView(B2.t(ctx, "جهازك بلا قفل شاشة — فعّل قفل من إعدادات الهاتف، وإلا هذه الخصوصية على ضمانة إن الجهاز في إيدك.", 10.5f, B2.GOLD_INK, center = true).apply {
                 setPadding(0, B2.dp(ctx, 8), 0, 0)
             })
         }
@@ -192,7 +192,7 @@ class PrayWomenMode : Fragment() {
         card.addView(B2.t(ctx, PK.n(ctx, marked.size), 30f, B2.INK, bold = true, center = true).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         })
-        card.addView(B2.t(ctx, "الدفتر بيتخطى الأيام دي: مش بتتحسب فائتة ولا بتكسر السلسلة.", 11f, B2.MUTED, center = true).apply {
+        card.addView(B2.t(ctx, "الدفتر بيتخطى هذه الأيام: مش بتتحسب فائتة ولا بتكسر السلسلة.", 11f, B2.MUTED, center = true).apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         })
 
@@ -204,7 +204,7 @@ class PrayWomenMode : Fragment() {
             val d = today.minusDays(off.toLong())
             val on = d.toString() in marked
             val r = B2.row(ctx, GlyphKind.CHECK, com.daftari.app.U.weekday(d) + " " + PK.n(ctx, d.dayOfMonth),
-                if (off == 0) "النهارده" else "قبل " + PK.n(ctx, off) + " يوم",
+                if (off == 0) "اليوم" else "قبل " + PK.n(ctx, off) + " يوم",
                 chip = if (on) "موقوف" else "", chipDark = on)
             r.setOnClickListener {
                 val l = days()
@@ -239,7 +239,7 @@ class PrayWomenMode : Fragment() {
         rCard.addView(B2.t(ctx, "أحكام الحيض والصلاة والصيام مسائل شرعية محتاجة مصدرًا معتمدًا (كتاب فقه أو فتوى مجمع). الشاشة ما بتكتبش حكمًا من عندها، وما بتفتيش.", 11f, B2.MUTED).apply {
             setPadding(0, B2.dp(ctx, 4), 0, 0)
         })
-        rCard.addView(B2.t(ctx, "المحتوى لسه مش موثّق", 11f, B2.GOLD_INK, bold = true).apply {
+        rCard.addView(B2.t(ctx, "المحتوى لم يُوثَّق بعد", 11f, B2.GOLD_INK, bold = true).apply {
             setPadding(0, B2.dp(ctx, 4), 0, 0)
         })
 

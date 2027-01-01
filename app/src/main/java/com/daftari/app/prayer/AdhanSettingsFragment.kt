@@ -200,7 +200,7 @@ class AdhanSettingsFragment : Fragment() {
         })
         val packs = SoundPacks.cachedIndex(ctx)
         if (packs.isEmpty()) {
-            b.addView(tv("مفيش حزم منشورة لحد دلوقتي. اللي شغّال: التسجيلات المضمّنة وملفاتك.", 13f, R.color.scoped_secondary_on_surface))
+            b.addView(tv("مفيش حزم منشورة لحد الآن. اللي شغّال: التسجيلات المضمّنة وملفاتك.", 13f, R.color.scoped_secondary_on_surface))
             return
         }
         for (p in packs) {
