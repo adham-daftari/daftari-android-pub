@@ -10,7 +10,7 @@ adb logcat -c
 
 adb install -r apk/app-debug.apk
 echo "INSTALL_EXIT=$?"
-adb shell am start -n com.daftari.app27/.MainActivity
+adb shell am start -n com.daftari.app27/com.daftari.app.MainActivity
 echo "START_EXIT=$?"
 sleep 12
 
@@ -63,7 +63,7 @@ shot step5.png; dump ui-step5.xml
 #    لو الخريطة رجعت لازم يظهر «صفحة ١ من ٦٠٤».
 adb shell am force-stop com.daftari.app27 </dev/null >/dev/null 2>&1
 sleep 1
-adb shell am start -n com.daftari.app27/.MainActivity --es route MushafFragment </dev/null >/dev/null 2>&1
+adb shell am start -n com.daftari.app27/com.daftari.app.MainActivity --es route MushafFragment </dev/null >/dev/null 2>&1
 sleep 5
 shot step6-mushaf.png; dump ui-step6-mushaf.xml
 # عرض صف أزرار المصحف مقابل الشاشة: لازم يبقى فيه فايض مش تعادل.
@@ -77,7 +77,7 @@ adb shell wm density 320 </dev/null >/dev/null 2>&1
 sleep 3
 adb shell am force-stop com.daftari.app27 </dev/null >/dev/null 2>&1
 sleep 1
-adb shell am start -n com.daftari.app27/.MainActivity --es route MushafFragment </dev/null >/dev/null 2>&1
+adb shell am start -n com.daftari.app27/com.daftari.app.MainActivity --es route MushafFragment </dev/null >/dev/null 2>&1
 sleep 8
 echo "DENSITY=$(adb shell wm density </dev/null 2>/dev/null | tr -d '\r')"
 echo "SCREEN_SIZE=$(adb shell wm size </dev/null 2>/dev/null | tr -d '\r')"
@@ -101,7 +101,7 @@ sleep 3
 #    المقصود فحص المحور: 30 لابل على عرض الكارت يعني ~8 بكسل للّابل.
 adb shell am force-stop com.daftari.app27 </dev/null >/dev/null 2>&1
 sleep 1
-adb shell am start -n com.daftari.app27/.MainActivity --es route HistoryFragment </dev/null >/dev/null 2>&1
+adb shell am start -n com.daftari.app27/com.daftari.app.MainActivity --es route HistoryFragment </dev/null >/dev/null 2>&1
 sleep 5
 shot step7-chart.png; dump ui-step7-chart.xml
 adb shell input swipe 160 480 160 220 400 </dev/null >/dev/null 2>&1

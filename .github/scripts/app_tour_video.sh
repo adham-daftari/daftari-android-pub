@@ -38,7 +38,7 @@ adb shell settings put secure immersive_mode_confirmations confirmed >/dev/null 
 # ٣٠ ديسمبر ٢٠٢٦ — **التطبيق يتفتح قبل التسجيل.** النسخة الأولى بدأت التسجيل على
 # لانشر أندرويد، فأول ٤ ثواني من الفيديو كانت أيقونات مش التطبيق. المستخدم طلب
 # «فيديو من جوه التطبيق»، فالتسجيل يبدأ والتطبيق مفتوح خلاص.
-adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
+adb shell am start -n "$PKG/com.daftari.app.MainActivity" >/dev/null 2>&1
 sleep 4
 say "prelaunch=1"
 
@@ -69,14 +69,14 @@ sleep 1
 
 # ٣) المصحف (صفحة بخط الصفحة)
 say "step=mushaf"
-adb shell am start -n "$PKG/.MainActivity" --es route "QpcPage:3" --ez no_tick true >/dev/null 2>&1
+adb shell am start -n "$PKG/com.daftari.app.MainActivity" --es route "QpcPage:3" --ez no_tick true >/dev/null 2>&1
 sleep 10
 adb shell input swipe 360 900 360 600 500; sleep 1
 adb shell input swipe 360 600 360 900 500; sleep 1
 
 # ٤) المكتبة
 say "step=library"
-adb shell am start -n "$PKG/.MainActivity" --es route "LibraryFragment" --ez no_tick true >/dev/null 2>&1
+adb shell am start -n "$PKG/com.daftari.app.MainActivity" --es route "LibraryFragment" --ez no_tick true >/dev/null 2>&1
 sleep 9
 adb shell input swipe 360 1000 360 500 500; sleep 1
 adb shell input swipe 360 500 360 1000 500 400; sleep 1
@@ -85,14 +85,14 @@ adb shell input swipe 360 500 360 1000 500 400; sleep 1
 # ٣٠ ديسمبر ٢٠٢٦ — النسخة الأولى كتبت `SettingsFragment` وهو مسار مش موجود،
 # فآخر ١٦ ثانية من الفيديو كانت شاشة «مش لاقيين القسم ده».
 say "step=settings"
-adb shell am start -n "$PKG/.MainActivity" --es route "SettingsGridScreen" --ez no_tick true >/dev/null 2>&1
+adb shell am start -n "$PKG/com.daftari.app.MainActivity" --es route "SettingsGridScreen" --ez no_tick true >/dev/null 2>&1
 sleep 9
 adb shell input swipe 360 1000 360 600 500; sleep 1
 adb shell input swipe 360 600 360 1000 500; sleep 5
 
 # ٦) الأذكار
 say "step=adhkar"
-adb shell am start -n "$PKG/.MainActivity" --es route "AdhkarSections" --ez no_tick true >/dev/null 2>&1
+adb shell am start -n "$PKG/com.daftari.app.MainActivity" --es route "AdhkarSections" --ez no_tick true >/dev/null 2>&1
 sleep 10
 adb shell input swipe 360 1000 360 500 500; sleep 1
 adb shell input swipe 360 500 360 1000 500; sleep 1

@@ -396,7 +396,7 @@ fails=0
 # (`AstrolabePrayerPanel`). فالجولة بتفتح التطبيق عادي وتدوس كل تاب وتصوّره.
 if [ "$LIST" = "TABS" ]; then
   adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
-  adb shell am start -n com.daftari.app27/.MainActivity >/dev/null 2>&1
+  adb shell am start -n com.daftari.app27/com.daftari.app.MainActivity >/dev/null 2>&1
   sleep 12
   W_PX=$(adb shell wm size | tr -d '\r' | sed 's/.*: //' | cut -dx -f1)
   H_PX=$(adb shell wm size | tr -d '\r' | sed 's/.*: //' | cut -dx -f2)
@@ -452,7 +452,7 @@ for pr in $LIST; do
         start_route="LibraryFragment"
       fi
       adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
-      adb shell am start -n com.daftari.app27/.MainActivity --es route "$start_route" --ez no_tick true >/dev/null 2>&1
+      adb shell am start -n com.daftari.app27/com.daftari.app.MainActivity --es route "$start_route" --ez no_tick true >/dev/null 2>&1
       echo "TAP_SENT route=$start_route chain=$chain"
       sleep 10
       i=0
@@ -530,11 +530,11 @@ for pr in $LIST; do
   case "$SCROLL_N" in ''|*[!0-9]*) SCROLL_N=0 ;; esac
   case "$route_id" in
     Class:*)
-      adb shell am start -n com.daftari.app27/.MainActivity --es screen_debug "${route_id#Class:}" $EXTRA_ARGS --ez no_tick true >/dev/null 2>&1 ;;
+      adb shell am start -n com.daftari.app27/com.daftari.app.MainActivity --es screen_debug "${route_id#Class:}" $EXTRA_ARGS --ez no_tick true >/dev/null 2>&1 ;;
     screen:*)
-      adb shell am start -n com.daftari.app27/.MainActivity --es screen_debug "${route_id#screen:}" $EXTRA_ARGS --ez no_tick true >/dev/null 2>&1 ;;
+      adb shell am start -n com.daftari.app27/com.daftari.app.MainActivity --es screen_debug "${route_id#screen:}" $EXTRA_ARGS --ez no_tick true >/dev/null 2>&1 ;;
     *)
-      adb shell am start -n com.daftari.app27/.MainActivity --es route "$route_id" $EXTRA_ARGS --ez no_tick true >/dev/null 2>&1 ;;
+      adb shell am start -n com.daftari.app27/com.daftari.app.MainActivity --es route "$route_id" $EXTRA_ARGS --ez no_tick true >/dev/null 2>&1 ;;
   esac
   [ -n "$extra" ] && echo "EXTRA_SENT $route_id extra=$extra"
   echo "ROUTE_SENT $route"
@@ -705,9 +705,9 @@ for pr in $LIST; do
       echo "FOREIGN_WINDOW_RETRY $route — إعادة فتح مرة واحدة"
       case "$route_id" in
         Class:*|screen:*)
-          adb shell am start -n com.daftari.app27/.MainActivity --es screen_debug "${route_id#*:}" $EXTRA_ARGS --ez no_tick true >/dev/null 2>&1 ;;
+          adb shell am start -n com.daftari.app27/com.daftari.app.MainActivity --es screen_debug "${route_id#*:}" $EXTRA_ARGS --ez no_tick true >/dev/null 2>&1 ;;
         *)
-          adb shell am start -n com.daftari.app27/.MainActivity --es route "$route_id" $EXTRA_ARGS --ez no_tick true >/dev/null 2>&1 ;;
+          adb shell am start -n com.daftari.app27/com.daftari.app.MainActivity --es route "$route_id" $EXTRA_ARGS --ez no_tick true >/dev/null 2>&1 ;;
       esac
       sleep 8
       adb exec-out screencap -p > "$OUT/$NAME.png"

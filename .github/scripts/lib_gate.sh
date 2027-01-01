@@ -41,7 +41,7 @@ fails=0; measured=0; pss_list=""
 for i in 1 2 3 4 5; do
   adb shell am force-stop "$PKG" >/dev/null 2>&1
   sleep 2
-  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
+  adb shell am start -n "$PKG/com.daftari.app.MainActivity" >/dev/null 2>&1
   sleep 12
   p=$(pss); pid=$(alive)
   if [ -z "$p" ]; then
@@ -106,7 +106,7 @@ log "DB files=$(ls -l "$OUT"/after-library*.db 2>/dev/null | awk '{printf "%s:%s
 
 # ---------- ٤) قفل وفتح تاني: الفهرس مش بيتبني من الأول ----------
 adb logcat -c >/dev/null 2>&1
-adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
+adb shell am start -n "$PKG/com.daftari.app.MainActivity" >/dev/null 2>&1
 sleep 15
 boot LibraryFragment
 sleep 20
@@ -121,7 +121,7 @@ else log "GATE_NO_REBUILD=FAIL ${reb:-build_ms=MISSING} ${pre:-}"; fi
 
 # ---------- ٥) بحث واحد: العدد من نص الشاشة ----------
 adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 2
-adb shell am start -n "$PKG/.MainActivity" --es screen_debug com.daftari.app.library.SearchAllScreen \
+adb shell am start -n "$PKG/com.daftari.app.MainActivity" --es screen_debug com.daftari.app.library.SearchAllScreen \
   --es search_q 'أسد' --ez no_tick true >/dev/null 2>&1
 sleep 12
 adb shell uiautomator dump /sdcard/gate.xml </dev/null >/dev/null 2>&1

@@ -40,7 +40,7 @@ say "INSTALLED=$(adb shell pm list packages | grep -c daftari)"
 # التطبيق يتفتح الأول — مفيش لانشر في الفيديو
 adb shell am force-stop "$PKG" >/dev/null 2>&1 || true
 sleep 1
-adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
+adb shell am start -n "$PKG/com.daftari.app.MainActivity" >/dev/null 2>&1
 sleep 3
 
 # ٣٠ ديسمبر ٢٠٢٦ — **اقفل حوارات أول تشغيل** («لكي يصل الأذان في وقته» ظهر فوق كل
@@ -60,7 +60,7 @@ while IFS= read -r R; do
   say "screen=$n route=$R t=$(date +%s.%N | cut -c1-14)"
   # `< /dev/null` إجباري: `adb shell` بياكل stdin الـwhile، فاللوب كان بيقف بعد أول شاشة
   # (رن 52647008325: SCREENS=60 بس screens_shown=1 وفيديو ٢٫٢ ثانية).
-  adb shell am start -n "$PKG/.MainActivity" --es route "$R" --ez no_tick true >/dev/null 2>&1 < /dev/null
+  adb shell am start -n "$PKG/com.daftari.app.MainActivity" --es route "$R" --ez no_tick true >/dev/null 2>&1 < /dev/null
   sleep "$PER"
 done < "$LIST"
 say "screens_shown=$n"

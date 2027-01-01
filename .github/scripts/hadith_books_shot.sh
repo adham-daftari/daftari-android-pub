@@ -42,7 +42,7 @@ dump_ui() {
 open_route() {
   adb shell am force-stop "$PKG" >/dev/null 2>&1
   sleep 1
-  adb shell am start -n "$PKG/.MainActivity" --es route "$1" >/dev/null 2>&1
+  adb shell am start -n "$PKG/com.daftari.app.MainActivity" --es route "$1" >/dev/null 2>&1
   echo "ROUTE_SENT $1"
 }
 
@@ -107,7 +107,7 @@ echo "=== ١.٥) درجات الحديث: الترمذي (حكم عربي بمص
 # والحكم الإنجليزي ممنوع في واجهة عربية — جدول ترجمة مقفول في `HadithStore`.
 for BK in tirmidhi bukhari; do
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-  adb shell am start -n "$PKG/.MainActivity" --es route S42Live --es book "$BK" >/dev/null 2>&1
+  adb shell am start -n "$PKG/com.daftari.app.MainActivity" --es route S42Live --es book "$BK" >/dev/null 2>&1
   echo "ROUTE_SENT S42Live book=$BK"
   sleep 18
   adb exec-out screencap -p > "$OUT/hadith-$BK-grades.png"
@@ -148,7 +148,7 @@ echo "=== ٢) الحديث من المخزن: أبو داود بالنص وال�
 # ٢١ ديسمبر ٢٠٢٦ — الدوسة على تاب «سنن أبي داود» راحت لشاشة تانية (اللوج ورّى سطر
 # تاريخ الرئيسية، GRADE_LINE=no). بقى الفتح بهوك `--es book abudawud` — صفر دوس.
 adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-adb shell am start -n "$PKG/.MainActivity" --es route S42Live --es book abudawud >/dev/null 2>&1
+adb shell am start -n "$PKG/com.daftari.app.MainActivity" --es route S42Live --es book abudawud >/dev/null 2>&1
 echo "ROUTE_SENT S42Live book=abudawud"
 sleep 16
 adb exec-out screencap -p > "$OUT/hadith-store-books.png"
@@ -198,7 +198,7 @@ echo "=== ٣) فتح الباري — الجزء الأول في قارئ الم
 # لسه بيتبني عند ٣٠ ثانية (٣٠ ملف jsonl). بنفتح شاشة المكتبة الأول عشان الفهرس
 # يتبني، بنستنى، وبعدين بنفتح الكتاب — وبنعيد المحاولة مرة ونطبع حالة القارئ.
 adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-adb shell am start -n "$PKG/.MainActivity" --es route LibraryFragment >/dev/null 2>&1
+adb shell am start -n "$PKG/com.daftari.app.MainActivity" --es route LibraryFragment >/dev/null 2>&1
 echo "ROUTE_SENT LibraryFragment (لبناء الفهرس)"
 sleep 45
 open_route "LibBook:1673_fath-al-bari:1"
@@ -378,7 +378,7 @@ echo "NIGHT_SHOT=night-quran46dash.png"
 echo "=== ٤) منتقي الروايات: المتاح بعينه، ومفيش صف لوهم ==="
 # الهوك `--es pick riwayah` بيفتح المنتقي مباشرة (MushafFragment.kt:196) — مفيش دوس أعمى.
 adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-adb shell am start -n "$PKG/.MainActivity" --es route MushafFragment --es pick riwayah >/dev/null 2>&1
+adb shell am start -n "$PKG/com.daftari.app.MainActivity" --es route MushafFragment --es pick riwayah >/dev/null 2>&1
 echo "ROUTE_SENT MushafFragment+pick=riwayah"
 sleep 18
 adb exec-out screencap -p > "$OUT/riwayah-picker.png"
@@ -470,7 +470,7 @@ cat > /tmp/daftari-mushaf.xml <<'XML'
 XML
 adb push /tmp/daftari-mushaf.xml /data/local/tmp/daftari-mushaf.xml >/dev/null 2>&1
 adb shell "run-as $PKG sh -c 'cat /data/local/tmp/daftari-mushaf.xml > shared_prefs/daftari.xml'" >/dev/null 2>&1
-adb shell am start -n "$PKG/.MainActivity" --es route MushafFragment >/dev/null 2>&1
+adb shell am start -n "$PKG/com.daftari.app.MainActivity" --es route MushafFragment >/dev/null 2>&1
 echo "ROUTE_SENT MushafFragment page=3"
 sleep 18
 adb exec-out screencap -p > "$OUT/mushaf-p3.png"
@@ -490,7 +490,7 @@ echo "=== ٦) جدول مقاسات الرقم جوّا الوردة (١٥ · ١
 # ٢١ ديسمبر ٢٠٢٦ — بدل رفعة وجولة لكل مقاس: شاشة واحدة بترسم نفس الوردة بنفس الكود
 # (MushafLineView) بأربع قيم `digitScale`، والخانة والخانتين جنب بعض في كل صف.
 adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-adb shell am start -n "$PKG/.MainActivity" --es route MushafFragment --es pick rosesizes >/dev/null 2>&1
+adb shell am start -n "$PKG/com.daftari.app.MainActivity" --es route MushafFragment --es pick rosesizes >/dev/null 2>&1
 echo "ROUTE_SENT MushafFragment+pick=rosesizes"
 sleep 14
 adb exec-out screencap -p > "$OUT/rose-sizes.png"

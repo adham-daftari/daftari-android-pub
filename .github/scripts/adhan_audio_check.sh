@@ -82,7 +82,7 @@ snap() { # $1 = tag
 
 # الرن من منبّه حقيقي جوه التطبيق، مش am broadcast: البرودكاست من الشل مابيديش
 # استثناء بدء خدمة أمامية (uidState: TRNB) فكان بيقول «الصوت ممنوع» بسبب الهارنس.
-fire() { adb shell am broadcast -n com.daftari.app27/.prayer.AdhanReceiver --es prayer المغرب --es kind schedtest --ei secs 6 >/dev/null 2>&1; sleep 9; }
+fire() { adb shell am broadcast -n com.daftari.app27/com.daftari.app.prayer.AdhanReceiver --es prayer المغرب --es kind schedtest --ei secs 6 >/dev/null 2>&1; sleep 9; }
 
 lock()   { adb shell input keyevent 26 >/dev/null 2>&1; sleep 1; }
 unlock() { adb shell input keyevent 224 >/dev/null 2>&1; adb shell wm dismiss-keyguard >/dev/null 2>&1; sleep 1; }
@@ -94,7 +94,7 @@ state() { # $1 = tag
   # `am force-stop` بيحط التطبيق في «stopped state»، والبث الصريح مش بيتسلّم لتطبيق في الحالة
   # دي. فبنفتح التطبيق مرة ونرجّعه للخلفية قبل البث — مش تخفيف للحكم، ده تصحيح للهارنس:
   # اللي بنقيسه هو «الأذان بيرن ولا لأ»، مش «البث بيوصل لتطبيق مقفول».
-  adb shell am start -n com.daftari.app27/.MainActivity >/dev/null 2>&1; sleep 3
+  adb shell am start -n com.daftari.app27/com.daftari.app.MainActivity >/dev/null 2>&1; sleep 3
   adb shell input keyevent 3 >/dev/null 2>&1; sleep 1
   lock
   echo "$1: ringer=$(ringer_mode) $(zen_mode)" >> "$OUT/VERDICT.txt"

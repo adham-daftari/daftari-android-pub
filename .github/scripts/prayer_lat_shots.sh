@@ -37,7 +37,7 @@ EOF
   adb shell am force-stop com.daftari.app27 >/dev/null 2>&1
   sleep 1
   adb shell "run-as com.daftari.app27 sh -c 'cat /data/local/tmp/daftari.xml > shared_prefs/daftari.xml'" >/dev/null 2>&1
-  adb shell am start -n com.daftari.app27/.MainActivity --es route PrayerFragment >/dev/null 2>&1
+  adb shell am start -n com.daftari.app27/com.daftari.app.MainActivity --es route PrayerFragment >/dev/null 2>&1
   sleep 8
   adb exec-out screencap -p > "$OUT/$1.png"
   adb shell uiautomator dump /sdcard/p.xml >/dev/null 2>&1

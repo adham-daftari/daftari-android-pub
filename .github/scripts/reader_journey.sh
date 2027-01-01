@@ -29,7 +29,7 @@ log "PICK_BOOK=$BID MARKER=$MARKER"
 # ثانية ويلاقيه فاضي ويقول فشل — أو أسوأ، يلاقي الفهرس ويقول نجاح.
 INDEX_WAIT_CAP=300
 adb logcat -c >/dev/null 2>&1
-adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
+adb shell am start -n "$PKG/com.daftari.app.MainActivity" >/dev/null 2>&1
 waited=0
 index_ok=0
 while [ "$waited" -lt "$INDEX_WAIT_CAP" ]; do
@@ -63,7 +63,7 @@ PYEOF
 shot() { # $1 name · $2 route
   adb shell am force-stop "$PKG" >/dev/null 2>&1
   sleep 2
-  adb shell am start -n "$PKG/.MainActivity" --es route "$2" >/dev/null 2>&1
+  adb shell am start -n "$PKG/com.daftari.app.MainActivity" --es route "$2" >/dev/null 2>&1
   sleep 14
   adb exec-out screencap -p > "$OUT/$1.png"
   adb shell uiautomator dump /sdcard/u.xml </dev/null >/dev/null 2>&1

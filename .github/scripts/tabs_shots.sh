@@ -41,7 +41,7 @@ adb shell am force-stop com.daftari.app27 >/dev/null 2>&1
 adb shell pm grant com.daftari.app27 android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
 
 t0=$(date +%s)
-adb shell am start -n com.daftari.app27/.MainActivity >/dev/null 2>&1
+adb shell am start -n com.daftari.app27/com.daftari.app.MainActivity >/dev/null 2>&1
 boot_ok=0
 for i in $(seq 1 30); do
   sleep 3
@@ -126,7 +126,7 @@ done
 # شاشة محتواها ناقص: اقتصاد الماء (ملفها مش موجود في الحزمة)
 adb shell am force-stop com.daftari.app27 >/dev/null 2>&1
 sleep 1
-adb shell am start -n com.daftari.app27/.MainActivity --es route PrayWater >/dev/null 2>&1
+adb shell am start -n com.daftari.app27/com.daftari.app.MainActivity --es route PrayWater >/dev/null 2>&1
 sleep 10
 adb exec-out screencap -p > "$OUT/exception-praywater.png"
 dump_ui "$OUT/exception-praywater.xml"
@@ -136,7 +136,7 @@ echo "EXCEPTION praywater texts=[$(texts_of "$OUT/exception-praywater.xml")]"
 # المرجع: الترتيب المقروء من الطبعة (الوقفات التدبرية ← معاني الكلمات ← العمل بالآيات ← التوجيهات).
 adb shell am force-stop com.daftari.app27 >/dev/null 2>&1
 sleep 1
-adb shell am start -n com.daftari.app27/.MainActivity --es route TadabburFragment >/dev/null 2>&1
+adb shell am start -n com.daftari.app27/com.daftari.app.MainActivity --es route TadabburFragment >/dev/null 2>&1
 sleep 12
 adb exec-out screencap -p > "$OUT/tadabbur-p1.png"
 dump_ui "$OUT/tadabbur-p1.xml"

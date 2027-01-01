@@ -50,7 +50,7 @@ dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sd
 # يفتح المسار، ويجمع نصوص الشاشة وهو بيسكرول لحد ما النص يبطّل يزيد.
 collect() { # $1 route · $2 prefix
   adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
-  adb shell "am start -n com.daftari.app27/.MainActivity --es route '$1'" >/dev/null 2>&1
+  adb shell "am start -n com.daftari.app27/com.daftari.app.MainActivity --es route '$1'" >/dev/null 2>&1
   sleep 9
   local acc="$OUT/$2-texts.txt"; : > "$acc"
   local prev=0 n=0
@@ -96,7 +96,7 @@ collect DuaScreen dua
 for pair in "Money04:money04" "Sys28:sys28" "Quran01:quran01"; do
   R="${pair%%:*}"; N="${pair##*:}"
   adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
-  adb shell "am start -n com.daftari.app27/.MainActivity --es route '$R'" >/dev/null 2>&1
+  adb shell "am start -n com.daftari.app27/com.daftari.app.MainActivity --es route '$R'" >/dev/null 2>&1
   sleep 7
   adb exec-out screencap -p > "$OUT/$N.png"
   dump "$OUT/$N-0.xml"
@@ -113,7 +113,7 @@ done
 # والأرقام جوه الإشعار عربية. الفهرس بيعرض «صحيح البخاري (٧٥٨٠ · ناقص)»،
 # والنقر عليه بيعرض `book_status.notice` من flags.json.
 adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
-adb shell "am start -n com.daftari.app27/.MainActivity --es route 'HadithIndexScreen'" >/dev/null 2>&1
+adb shell "am start -n com.daftari.app27/com.daftari.app.MainActivity --es route 'HadithIndexScreen'" >/dev/null 2>&1
 sleep 9
 dump "$OUT/hadith-index-0.xml"
 adb exec-out screencap -p > "$OUT/hadith-index.png"

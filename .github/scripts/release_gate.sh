@@ -34,7 +34,7 @@ PKG="${PKG:-$APK_PKG}"
 [ -n "${PKG:-}" ] || PKG="com.daftari.app27"
 # ٢٨ ديسمبر ٢٠٢٦ — **الـActivity بتيجي من badging كمان، مش `$PKG/.MainActivity`.**
 # العيب التاني في نفس البوابة: applicationId بقى com.daftari.app27 والكلاس لسه
-# com.daftari.app27.MainActivity. فـ`com.daftari.app27/.MainActivity` بتتفسّر
+# com.daftari.app27.MainActivity. فـ`com.daftari.app27/com.daftari.app.MainActivity` بتتفسّر
 # com.daftari.app27.MainActivity — مفيش الكلاس ده، فالتطبيق ما بيفتحش خالص
 # (GATE_FOREGROUND pid=none fg=0) من غير أي كراش.
 LAUNCH=""

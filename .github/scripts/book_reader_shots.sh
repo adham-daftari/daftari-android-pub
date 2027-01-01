@@ -56,7 +56,7 @@ shot() { # $1 index · $2 bookId · $3 file
   adb shell am force-stop "$PKG" </dev/null >/dev/null 2>&1
   sleep 2
   adb logcat -c </dev/null >/dev/null 2>&1
-  adb shell am start -n "$PKG/.MainActivity" --es route "LibBook:$bid" --ez no_tick true </dev/null >/dev/null 2>&1
+  adb shell am start -n "$PKG/com.daftari.app.MainActivity" --es route "LibBook:$bid" --ez no_tick true </dev/null >/dev/null 2>&1
   local waited=0 got=0
   while [ "$waited" -lt 45 ]; do
     sleep 5; waited=$((waited + 5))
@@ -94,7 +94,7 @@ journey() {
   adb shell am force-stop "$PKG" </dev/null >/dev/null 2>&1
   sleep 2
   adb logcat -c </dev/null >/dev/null 2>&1
-  adb shell am start -n "$PKG/.MainActivity" --es route "LibraryFragment" --ez no_tick true </dev/null >/dev/null 2>&1
+  adb shell am start -n "$PKG/com.daftari.app.MainActivity" --es route "LibraryFragment" --ez no_tick true </dev/null >/dev/null 2>&1
   sleep 10
   dump "j1"; adb exec-out screencap -p </dev/null > "$OUT/journey1-library.png"
   local xy; xy=$(tap_text "$OUT/j1.xml" "تصنيفات المكتبة")

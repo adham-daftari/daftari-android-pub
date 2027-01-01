@@ -18,7 +18,7 @@ say "INSTALL=OK"
 # ---------------------------------------------------------------- ١) البناء
 adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
 adb logcat -c >/dev/null 2>&1
-adb shell am start -n com.daftari.app27/.MainActivity --es route LibraryFragment >/dev/null 2>&1
+adb shell am start -n com.daftari.app27/com.daftari.app.MainActivity --es route LibraryFragment >/dev/null 2>&1
 t0=$SECONDS
 line=""
 while [ $((SECONDS - t0)) -lt "$WAIT_MAX" ]; do
@@ -51,7 +51,7 @@ search=""
 for q in "الصلاة" "الصلاه" "شيء" "شئ" "الصبر"; do
   adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
   adb logcat -c >/dev/null 2>&1
-  adb shell am start -n com.daftari.app27/.MainActivity --es route LibraryFragment --es q "$q" >/dev/null 2>&1
+  adb shell am start -n com.daftari.app27/com.daftari.app.MainActivity --es route LibraryFragment --es q "$q" >/dev/null 2>&1
   sleep 22
   line=$(adb logcat -d 2>/dev/null | grep -F 'LIB_SEARCH' | tail -1)
   echo "LIB_SEARCH_ROW q=$q → ${line:-NONE}"

@@ -54,7 +54,7 @@ PY
 shot() {
   adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
   # التنصيص جوه شِل الجهاز — `adb shell` بيشيل تنصيص الأرجومنتس اللي برّه.
-  adb shell "am start -n com.daftari.app27/.MainActivity --es route '$2'" >/dev/null 2>&1
+  adb shell "am start -n com.daftari.app27/com.daftari.app.MainActivity --es route '$2'" >/dev/null 2>&1
   sleep 8
   dump "$1"
   adb exec-out screencap -p > "$OUT/$1.png"
@@ -74,7 +74,7 @@ shot missing-route 'NoSuchRoute-XYZ'
 
 # ٣) حوار مصدر الذكر: باب الصباح والمساء، نضغط «؟» ونشوف الحوار
 adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
-adb shell "am start -n com.daftari.app27/.MainActivity --es route 'AdhkarBab:الصباح والمساء'" >/dev/null 2>&1
+adb shell "am start -n com.daftari.app27/com.daftari.app.MainActivity --es route 'AdhkarBab:الصباح والمساء'" >/dev/null 2>&1
 sleep 8
 dump refs-before
 adb exec-out screencap -p > "$OUT/refs-before.png"

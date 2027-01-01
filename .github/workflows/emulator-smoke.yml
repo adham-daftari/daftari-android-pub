@@ -15,7 +15,7 @@ name: Emulator smoke
 #    مش على كل push (قرار Main).
 #
 # ٣١ ديسمبر ٢٠٢٦ — **اسم الباكيدج بيتقرا من الجهاز مش مكتوب بالإيد:** بناء الـrelease
-# بيمرّر `DAFTARI_APP_ID=com.daftari.app27`، فـ`am start -n com.daftari.app27/.MainActivity`
+# بيمرّر `DAFTARI_APP_ID=com.daftari.app27`، فـ`am start -n com.daftari.app27/com.daftari.app.MainActivity`
 # طلع `Error type 3` («Activity class does not exist») والـmonkey قال
 # «No activities found» — والـAPK كان **متسطّب بنجاح**. العيب كان في السكربت.
 #

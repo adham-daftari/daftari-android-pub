@@ -53,7 +53,7 @@ print("MUHAMMAD_JUMA_CLIPS:", sum(1 for n in z.namelist() if 'jum' in n.lower() 
 PY
 cat "$OUT/sound-context.txt"
 
-adb shell "am start -n com.daftari.app27/.MainActivity --es route 'AdhkarBab:$BAB'" >/dev/null 2>&1
+adb shell "am start -n com.daftari.app27/com.daftari.app.MainActivity --es route 'AdhkarBab:$BAB'" >/dev/null 2>&1
 sleep 9
 
 FOUND=""

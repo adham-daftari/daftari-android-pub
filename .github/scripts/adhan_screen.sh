@@ -29,7 +29,7 @@ PRAYER="المغرب"
 adb logcat -c >/dev/null 2>&1 || true
 
 echo "=== فتح شاشة الأذان ==="
-adb shell am start -n com.daftari.app27/.prayer.AdhanFullScreen \
+adb shell am start -n com.daftari.app27/com.daftari.app.prayer.AdhanFullScreen \
   --es prayer "$PRAYER" --el duration_ms 60000 2>&1 | tail -3
 sleep 4
 
@@ -59,7 +59,7 @@ adb shell dumpsys meminfo com.daftari.app27 > "$OUT/meminfo-after.txt" 2>/dev/nu
 echo "=== آيات موضوعية: أول عرض ==="
 adb shell am force-stop com.daftari.app27 >/dev/null 2>&1
 adb logcat -c >/dev/null 2>&1 || true
-adb shell am start -n com.daftari.app27/.MainActivity --es route "AyahTopic:28" >/dev/null 2>&1
+adb shell am start -n com.daftari.app27/com.daftari.app.MainActivity --es route "AyahTopic:28" >/dev/null 2>&1
 sleep 7
 adb exec-out screencap -p > "$OUT/topic-28-first.png"
 # زرار «المزيد» تحت الشاشة، وشريط التابات تحت فيه تاب اسمه «المزيد» برضه.

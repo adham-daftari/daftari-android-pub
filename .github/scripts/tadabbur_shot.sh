@@ -66,7 +66,7 @@ PY
 
 echo "=== ١) أول تشغيل: المقدمة لازم تظهر"
 adb shell am force-stop "$PKG" >/dev/null 2>&1
-adb shell am start -n "$PKG/.MainActivity" --es route TadabburFragment >/dev/null 2>&1
+adb shell am start -n "$PKG/com.daftari.app.MainActivity" --es route TadabburFragment >/dev/null 2>&1
 sleep 14
 adb exec-out screencap -p > "$OUT/tadabbur-intro.png"
 dump_ui "$OUT/tadabbur-intro-01.xml"
@@ -103,7 +103,7 @@ fi
 sleep 2
 adb shell am force-stop "$PKG" >/dev/null 2>&1
 # إعادة الفتح: المقدمة اتسجلت إنها اتشافت، فلازم تفتح على المحتوى مباشرة.
-adb shell am start -n "$PKG/.MainActivity" --es route TadabburFragment >/dev/null 2>&1
+adb shell am start -n "$PKG/com.daftari.app.MainActivity" --es route TadabburFragment >/dev/null 2>&1
 sleep 12
 adb exec-out screencap -p > "$OUT/tadabbur-page1.png"
 dump_ui "$OUT/tadabbur-page1-01.xml"
@@ -127,7 +127,7 @@ adb shell cmd uimode night yes >/dev/null 2>&1
 sleep 3
 adb shell am force-stop "$PKG" >/dev/null 2>&1
 sleep 1
-adb shell am start -n "$PKG/.MainActivity" --es route TadabburFragment >/dev/null 2>&1
+adb shell am start -n "$PKG/com.daftari.app.MainActivity" --es route TadabburFragment >/dev/null 2>&1
 sleep 14
 adb exec-out screencap -p > "$OUT/tadabbur-night.png"
 dump_ui "$OUT/tadabbur-night-01.xml"

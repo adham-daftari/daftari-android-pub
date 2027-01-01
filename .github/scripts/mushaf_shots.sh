@@ -30,7 +30,7 @@ adb shell settings put global animator_duration_scale 0
 
 adb install -r apk/app-debug.apk
 echo "INSTALL_EXIT=$?"
-adb shell am start -n com.daftari.app27/.MainActivity >/dev/null 2>&1
+adb shell am start -n com.daftari.app27/com.daftari.app.MainActivity >/dev/null 2>&1
 sleep 12
 adb shell am force-stop com.daftari.app27 >/dev/null 2>&1
 sleep 1
@@ -57,7 +57,7 @@ shoot() { # $1 name · $2 zoom · $3 taj · $4 theme · $5 page
   adb shell am force-stop com.daftari.app27 >/dev/null 2>&1
   sleep 1
   setprefs "$2" "$3" "$4" "$5"
-  adb shell am start -n com.daftari.app27/.MainActivity --es route MushafFragment >/dev/null 2>&1
+  adb shell am start -n com.daftari.app27/com.daftari.app.MainActivity --es route MushafFragment >/dev/null 2>&1
   # ١٤ ثانية مش ٩: حفص.json ٣ ميجا بيتقرا مرة واحدة على IO عند فتح الشاشة،
   # واللقطة عند ٩ كانت بتاخد الشاشة قبل ما الأسطر ترسم.
   sleep 14
@@ -99,7 +99,7 @@ dump_ui() { # $1 = مسار الملف المحلي
 route_shot() { # $1 name · $2 route
   adb shell am force-stop com.daftari.app27 >/dev/null 2>&1
   sleep 1
-  adb shell am start -n com.daftari.app27/.MainActivity --es route "$2" >/dev/null 2>&1
+  adb shell am start -n com.daftari.app27/com.daftari.app.MainActivity --es route "$2" >/dev/null 2>&1
   sleep 10
   adb exec-out screencap -p > "$OUT/$1.png"
   dump_ui "$OUT/$1.xml"
@@ -512,7 +512,7 @@ shot_landscape() { # $1 name · $2 page
   # «البيت» والـdump فضل قديم من شاشة التدبر، والفحص قال «الافتراش مش صفحتين».
   rot 1
   sleep 2
-  adb shell am start -n com.daftari.app27/.MainActivity --es route MushafFragment >/dev/null 2>&1
+  adb shell am start -n com.daftari.app27/com.daftari.app.MainActivity --es route MushafFragment >/dev/null 2>&1
   sleep 14
   adb exec-out screencap -p > "$OUT/$1.png"
   dump_ui "$OUT/$1.xml"
@@ -665,7 +665,7 @@ esac
 echo "=== ١٠) حوار الرواية: كم رواية معروضة وكم مخفية ==="
 adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
 adb logcat -c >/dev/null 2>&1
-adb shell am start -n com.daftari.app27/.MainActivity --es route MushafFragment --es pick riwayah >/dev/null 2>&1
+adb shell am start -n com.daftari.app27/com.daftari.app.MainActivity --es route MushafFragment --es pick riwayah >/dev/null 2>&1
 sleep 14
 adb exec-out screencap -p > "$OUT/riwayah-dialog.png"
 dump_ui "$OUT/riwayah-dialog.xml"
@@ -676,7 +676,7 @@ python3 .github/scripts/check_riwayah_dialog.py "$OUT/riwayah-logcat.txt" "$OUT/
 echo "=== ١١) عدّاد الحديث (الترمذي): الرقم المعروض = عدد السجلات المحمّلة ==="
 adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
 adb logcat -c >/dev/null 2>&1
-adb shell am start -n com.daftari.app27/.MainActivity --es route S42Live --es book tirmidhi >/dev/null 2>&1
+adb shell am start -n com.daftari.app27/com.daftari.app.MainActivity --es route S42Live --es book tirmidhi >/dev/null 2>&1
 sleep 12
 dump_ui "$OUT/hadith-tirmidhi-counter.xml"
 adb logcat -d 2>/dev/null | grep "DAFTARI_HADITH_TOTAL" | tail -2
@@ -699,7 +699,7 @@ PYH
 
 echo "=== ٩) باب ملاحظة فقط: الشرح واللينكات على الشاشة ==="
 adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
-adb shell am start -n com.daftari.app27/.MainActivity --es route "AdhkarBabId:hisn-ch-045" >/dev/null 2>&1
+adb shell am start -n com.daftari.app27/com.daftari.app.MainActivity --es route "AdhkarBabId:hisn-ch-045" >/dev/null 2>&1
 sleep 14
 adb exec-out screencap -p > "$OUT/adhkar-note-only.png"
 dump_ui "$OUT/adhkar-note-only.xml"

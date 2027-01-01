@@ -54,7 +54,7 @@ open_route() { # $1 = route
 # ---------- ١) البيت: خط الأساس ----------
 adb shell am force-stop "$PKG" >/dev/null 2>&1
 sleep 2
-adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
+adb shell am start -n "$PKG/com.daftari.app.MainActivity" >/dev/null 2>&1
 sleep 12
 mem home
 alive home

@@ -28,7 +28,7 @@ EOF
 adb push /tmp/daftari.xml /data/local/tmp/daftari.xml >/dev/null 2>&1
 adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
 adb shell "run-as com.daftari.app27 sh -c 'cat /data/local/tmp/daftari.xml > shared_prefs/daftari.xml'" >/dev/null 2>&1
-adb shell am start -n com.daftari.app27/.MainActivity --es route MushafFragment >/dev/null 2>&1
+adb shell am start -n com.daftari.app27/com.daftari.app.MainActivity --es route MushafFragment >/dev/null 2>&1
 sleep 14
 
 dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/$1.xml" >/dev/null 2>&1; }
@@ -70,7 +70,7 @@ fi
 # ٢) المُنتقي — بمسار الفحص `--es pick riwayah` (زرار الشريط مخفي في ملء الشاشة
 #    ومش في شجرة uiautomator؛ الضغط على نص «المزيد» بيوقع على تاب البار السفلي).
 adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
-adb shell am start -n com.daftari.app27/.MainActivity --es route MushafFragment --es pick riwayah >/dev/null 2>&1
+adb shell am start -n com.daftari.app27/com.daftari.app.MainActivity --es route MushafFragment --es pick riwayah >/dev/null 2>&1
 sleep 12
 dump selector-open
 adb exec-out screencap -p > "$OUT/selector.png"
