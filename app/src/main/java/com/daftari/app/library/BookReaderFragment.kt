@@ -90,12 +90,12 @@ class BookReaderFragment : Fragment() {
         val head = LinearLayout(ctx).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setPadding(dp(12), dp(10), dp(12), dp(8))
+            setPadding(dp(12), dp(6), dp(12), dp(4))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         val titleView = TextView(ctx).apply {
             text = if (bookTitle.isNotBlank()) bookTitle else ""
-            textSize = 21f
+            textSize = 19f
             maxLines = 2
             gravity = Gravity.CENTER
             ellipsize = android.text.TextUtils.TruncateAt.END
@@ -108,7 +108,7 @@ class BookReaderFragment : Fragment() {
         head.addView(titleView, LinearLayout.LayoutParams(-1, -2))
         val chapterView = TextView(ctx).apply {
             text = ""
-            textSize = 13f
+            textSize = 12f
             maxLines = 1
             gravity = Gravity.CENTER
             ellipsize = android.text.TextUtils.TruncateAt.END
@@ -121,14 +121,12 @@ class BookReaderFragment : Fragment() {
         chapterTv = chapterView
         head.addView(chapterView, LinearLayout.LayoutParams(-1, -2))
         r.addView(head)
-        r.addView(View(ctx).apply { setBackgroundColor(resources.getColor(R.color.gold, null)) },
-            LinearLayout.LayoutParams(-1, dp(1)))
 
         // صف الأزرار: «فهرس» على اليمين، و«−» و«+» دواير على الشمال (زي اللوحة).
         val bar = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(12), dp(8), dp(12), dp(6))
+            setPadding(dp(12), dp(4), dp(12), dp(3))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         bar.addView(chip("فهرس") { try { showToc() } catch (e: Throwable) { CrashGuard.log(e) } })
@@ -136,6 +134,10 @@ class BookReaderFragment : Fragment() {
         bar.addView(roundBtn("+") { try { bumpFont(1) } catch (e: Throwable) { CrashGuard.log(e) } })
         bar.addView(roundBtn("−") { try { bumpFont(-1) } catch (e: Throwable) { CrashGuard.log(e) } })
         r.addView(bar)
+        // ١ يناير ٢٠٢٧ — **الخط الدهبي تحت الأزرار مش فوقها** (تصحيح Main ٦:٠٦ص).
+        // اللوحة: العنوان ← سطر الباب ← صف الأزرار ← الخط الدهبي ← المحتوى.
+        r.addView(View(ctx).apply { setBackgroundColor(resources.getColor(R.color.gold, null)) },
+            LinearLayout.LayoutParams(-1, dp(1)))
 
         // ---------------- الصفحة: كارت كريمي على أرضية كحلية ----------------
         val holder = SwipeFrame(ctx).apply {
@@ -405,7 +407,7 @@ class BookReaderFragment : Fragment() {
     /** ١ يناير ٢٠٢٧ — زرار دايرة كحلية بإطار دهبي للخط (زي اللوحة: − و +). */
     private fun roundBtn(label: String, onClick: () -> Unit): TextView = TextView(requireContext()).apply {
         text = label
-        textSize = 18f
+        textSize = 14f
         gravity = Gravity.CENTER
         setTextColor(com.daftari.app.ui.design.DesignTokens.GOLD_ON_DARK)
         background = GradientDrawable().apply {
@@ -416,7 +418,7 @@ class BookReaderFragment : Fragment() {
         isClickable = true
         isFocusable = true
         setOnClickListener { onClick() }
-        layoutParams = LinearLayout.LayoutParams(dp(36), dp(36)).apply { marginStart = dp(8) }
+        layoutParams = LinearLayout.LayoutParams(dp(24), dp(24)).apply { marginStart = dp(6) }
     }
 
     private fun pill(label: String, bg: Int, fg: Int): TextView = TextView(requireContext()).apply {
@@ -469,17 +471,21 @@ class BookReaderFragment : Fragment() {
             gravity = Gravity.TOP
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
-        row.addView(sourceCircle(suraName, ayah.toString()))
-        row.addView(TextView(ctx).apply {
+        // ١ يناير ٢٠٢٧ — **الدايرة على شمال الكارت مش يمينه** (تصحيح Main ٦:٠٦ص):
+        // اللوحة بتحطّها في حد الكارت الشمال والنص محاذي يمين جنبها. في RTL أول
+        // عنصر بيتحطّ يمين، فالدايرة بتتضاف **آخر** عشان تطلع على الشمال.
+        val ayahTv = TextView(ctx).apply {
             this.text = ayahAware(ayahTxt, resources.getColor(R.color.reader_ayah, null))
             textSize = fontSp() - 1f
             setTextColor(resources.getColor(R.color.reader_ayah, null))
             try { typeface = resources.getFont(R.font.kfgqpc_hafs) } catch (e: Throwable) { CrashGuard.log(e) }
             setLineSpacing(dp(2).toFloat(), 1.35f)
-            gravity = Gravity.CENTER
+            gravity = Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             textDirection = View.TEXT_DIRECTION_RTL
-        }, LinearLayout.LayoutParams(0, -2, 1f))
+        }
+        row.addView(ayahTv, LinearLayout.LayoutParams(0, -2, 1f))
+        row.addView(sourceCircle(suraName, ayah.toString(), gapOnStart = true))
         card.addView(row)
         return card
     }
@@ -565,7 +571,7 @@ class BookReaderFragment : Fragment() {
      * المصدر **من بيانات الآية نفسها** (`ayah_hits`)، ولو مش معروف تفضل فاضية —
      * مفيش سورة تُخترع.
      */
-    private fun sourceCircle(sura: String, ayah: String): View {
+    private fun sourceCircle(sura: String, ayah: String, gapOnStart: Boolean = false): View {
         val ctx = requireContext()
         val d = dp(56)
         return LinearLayout(ctx).apply {
@@ -577,7 +583,9 @@ class BookReaderFragment : Fragment() {
                 setColor(resources.getColor(R.color.navy, null))
                 setStroke(dp(2), resources.getColor(R.color.gold, null))
             }
-            layoutParams = LinearLayout.LayoutParams(d, d).apply { marginEnd = dp(10) }
+            layoutParams = LinearLayout.LayoutParams(d, d).apply {
+                if (gapOnStart) marginStart = dp(10) else marginEnd = dp(10)
+            }
             addView(TextView(ctx).apply {
                 text = sura
                 textSize = 9f
@@ -759,7 +767,8 @@ class BookReaderFragment : Fragment() {
                     setColor(resources.getColor(R.color.cream, null))
                     setStroke(dp(1), resources.getColor(R.color.gold, null))
                 }
-                setPadding(dp(11), dp(8), dp(11), dp(8))
+                // اللوحة: كل كارت ~١٠٢px = ٣٩dp. حشو رأسي أقل ومسافات أضيق.
+                setPadding(dp(11), dp(4), dp(11), dp(4))
                 layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) }
             }
             c.addView(TextView(ctx).apply {
@@ -771,7 +780,8 @@ class BookReaderFragment : Fragment() {
             })
             if (subtitle.isNotEmpty()) c.addView(TextView(ctx).apply {
                 text = subtitle
-                textSize = 10f
+                textSize = 9f
+                setPadding(0, 0, 0, 0)
                 setTextColor(resources.getColor(R.color.muted, null))
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
             })
@@ -782,12 +792,12 @@ class BookReaderFragment : Fragment() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            setPadding(0, dp(4), 0, 0)
+            setPadding(0, dp(2), 0, 0)
         }
         for ((name, color) in listOf(
-            "الآية" to resources.getColor(R.color.reader_ayah, null),
-            "المتن" to resources.getColor(R.color.heading, null),
-            "الشرح" to resources.getColor(R.color.gold_ink, null))) {
+            "الآية" to resources.getColor(R.color.gold, null),
+            "المتن" to resources.getColor(R.color.navy, null),
+            "الشرح" to resources.getColor(R.color.reader_ayah, null))) {
             layersRow.addView(View(ctx).apply {
                 setBackgroundColor(color)
                 layoutParams = LinearLayout.LayoutParams(dp(9), dp(9)).apply { marginEnd = dp(4) }
