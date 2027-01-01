@@ -164,11 +164,11 @@ class B4ZakatLive : Fragment() {
                 W.put(requireContext(), "z_hawl", if (hawl) "0" else "1"); reload()
             }
             B4.hr(c, s1, 4, 4)
-            rowC(c, s1, "▤", "المال الخاضع للزكاة", W.egp(c, pool))
+            rowC(c, s1, "▤", "المال الخاضع للزكاة", W.money(c, pool) + " ج.م")
             B4.hr(c, s1, 4, 4)
             rowC(c, s1, "✓", "النصاب",
-                "فضة " + com.daftari.app.U.digits("595") + " جم = " + (if (silverGram > 0) W.egp(c, nisabSilver) else "حدّد السعر") +
-                " · ذهب " + com.daftari.app.U.digits("85") + " جم = " + (if (goldGram > 0) W.egp(c, nisabGold) else "حدّد السعر")) {
+                "فضة " + com.daftari.app.U.digits("595") + " جم = " + (if (silverGram > 0) W.money(c, nisabSilver) + " ج.م" else "حدّد السعر") +
+                " · ذهب " + com.daftari.app.U.digits("85") + " جم = " + (if (goldGram > 0) W.money(c, nisabGold) + " ج.م" else "حدّد السعر")) {
                 W.ask(requireContext(), "أسعار جرام الذهب والفضة",
                     listOf("جرام الذهب" to goldGram.toString(), "جرام الفضة" to silverGram.toString()), setOf(0, 1)) { x ->
                     W.put(requireContext(), "z_gold_price", x[0]); W.put(requireContext(), "z_silver", x[1]); reload()
@@ -185,7 +185,7 @@ class B4ZakatLive : Fragment() {
         section(c, "الحساب") { s2 ->
             val money = { k: String, v: Double, first: Boolean ->
                 if (!first) B4.hr(c, s2, 4, 4)
-                rowC(c, s2, "○", k, W.egp(c, v)) {
+                rowC(c, s2, "○", k, W.money(c, v) + " ج.م") {
                     W.ask(requireContext(), k, listOf("المبلغ" to v.toString()), setOf(0)) { x ->
                         val key = when (k) { "النقود والحسابات" -> "z_cash"; "الذهب" -> "z_gold"; "عروض تجارة" -> "z_stock"; "الأسهم والصناديق" -> "z_shares"; "ديون لي عند الناس" -> "z_lent"; else -> "z_debt" }
                         W.put(requireContext(), key, x[0]); reload()
@@ -198,7 +198,7 @@ class B4ZakatLive : Fragment() {
             money("الأسهم والصناديق", shares, false)
             money("ديون لي عند الناس", lent, false)
             B4.hr(c, s2, 4, 4)
-            rowC(c, s2, "○", "الديون اللي عليّ", W.egp(c, debt) + " · تُخصم") {
+            rowC(c, s2, "○", "الديون اللي عليّ", W.money(c, debt) + " ج.م · تُخصم") {
                 W.ask(requireContext(), "الديون اللي عليّ", listOf("المبلغ" to debt.toString()), setOf(0)) { x ->
                     W.put(requireContext(), "z_debt", x[0]); reload()
                 }
@@ -214,10 +214,10 @@ class B4ZakatLive : Fragment() {
             val due = pool * 0.025
             rowC(c, s3, "☆", "الزكاة المستحقة (2.5%)", when {
                 pool <= 0.0 -> "— · اكتب المال الأول"
-                !nisabKnown -> W.egp(c, due) + " لو بلغ النصاب · حدّد سعر جرام " + (if (base == "gold") "الذهب" else "الفضة")
-                !reached -> W.egp(c, due) + " لو بلغ النصاب · المال لسه ما بلغش"
-                !hawl -> W.egp(c, due) + " · لسه ما وجبتش — الحول ما كملش"
-                else -> W.egp(c, zakat) + " · 2.5% من " + W.money(c, pool)
+                !nisabKnown -> W.money(c, due) + " ج.م لو بلغ النصاب · حدّد سعر جرام " + (if (base == "gold") "الذهب" else "الفضة")
+                !reached -> W.money(c, due) + " ج.م لو بلغ النصاب · المال لسه ما بلغش"
+                !hawl -> W.money(c, due) + " ج.م · لسه ما وجبتش — الحول ما كملش"
+                else -> W.money(c, zakat) + " ج.م · 2.5% من " + W.money(c, pool)
             })
             // ٣١ ديسمبر ٢٠٢٦ — **قاعدة الوالد: أي شاشة بتحسب حكم شرعي تقول مصدرها.**
             // المقدار (ربع العُشر) والنصاب (٥٩٥ جم فضة / ٨٥ جم ذهب) مكتوبين بمصدرهم،
@@ -229,7 +229,7 @@ class B4ZakatLive : Fragment() {
             B4.hr(c, s3, 4, 4)
             rowC(c, s3, "☆", "زكاة الفطر", when {
                 fitrPrice <= 0 -> "حدّد سعر الفطر للفرد"
-                else -> W.egp(c, fitrPrice * fitrN) + " · " + W.money(c, fitrPrice) + " للفرد × " + com.daftari.app.U.digits(fitrN.toString())
+                else -> W.money(c, fitrPrice * fitrN) + " ج.م · " + W.money(c, fitrPrice) + " للفرد × " + com.daftari.app.U.digits(fitrN.toString())
             }) {
                 W.ask(requireContext(), "زكاة الفطر", listOf("سعر الفرد" to fitrPrice.toString(), "عدد الأفراد" to fitrN.toString()), setOf(0, 1)) { x ->
                     W.put(requireContext(), "z_fitr", x[0]); W.put(requireContext(), "z_fitr_n", x[1]); reload()
@@ -263,7 +263,7 @@ class B4ZakatLive : Fragment() {
         // ٣٠ ديسمبر ٢٠٢٦ (قرار Main) — **سطر الشرح اتقسّم تلات سطور** بدل سطر واحد تقيل
         // بلا فواصل بصرية: الوعاء · الزكاة والحول · النصاب.
         B4.footer(c, col, "المال الخاضع = النقود + الذهب + عروض تجارة + الأسهم + ديون لي − ديون عليّ = " +
-            W.egp(c, pool))
+            W.money(c, pool) + " ج.م")
         B4.footer(c, col, "الزكاة 2.5% من الوعاء بعد الحول")
         B4.footer(c, col, "النصاب على أساس " + (if (base == "gold")
             "الذهب (" + com.daftari.app.U.digits("85") + " جم)" else

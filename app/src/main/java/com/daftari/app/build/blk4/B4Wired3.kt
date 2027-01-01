@@ -32,7 +32,7 @@ class B4InheritLive : Fragment() {
         val a = B4.card(c, col); B4.cardHead(c, a, "التركة", "تُخرج الديون والوصية أولًا", "▤")
         fun field(key: String, label: String, v: Double) {
             B4.hr(c, a, 4, 4)
-            B4.row(c, a, label, "", B4.text(c, "\u200E" + W.money(v) + "\u00A0ج.م\u200E", 13f, B4.ink(c), bold = true)).also {
+            B4.row(c, a, label, "", B4.text(c, W.money(v) + " ج.م", 13f, B4.ink(c), bold = true)).also {
                 a.getChildAt(a.childCount - 1).setOnClickListener {
                     W.ask(requireContext(), label, listOf("المبلغ" to v.toString()), setOf(0)) { x -> W.put(requireContext(), key, x[0]); reload() }
                 }
@@ -50,7 +50,7 @@ class B4InheritLive : Fragment() {
             if (estate <= 0) "حدّد التركة" else if (wasiyyaOk) "نعم" else "لأ — تُردّ للثلث",
             13f, if (wasiyyaOk) B4.ok(c) else B4.bad(c), bold = true))
         B4.hr(c, a, 6, 6)
-        B4.row(c, a, "الصافي للقسمة", "", B4.text(c, "\u200E" + W.money(net) + "\u00A0ج.م\u200E", 16f, B4.accentInk(c), bold = true))
+        B4.row(c, a, "الصافي للقسمة", "", B4.text(c, W.money(net) + " ج.م", 16f, B4.accentInk(c), bold = true))
         a.addView(B4.text(c, "الحساب: التركة ناقص الديون، والوصية بحد أقصى ثلث الصافي. الشاشة دي بتحسب الوعاء بس، وما بتفتيش في الأنصبة.", 10.5f, B4.muted(c)).apply { setPadding(0, B4.dp(c, 8), 0, 0) })
         B4.footer(c, col, "حساب الوعاء القابل للتقسيم فقط")
     }
