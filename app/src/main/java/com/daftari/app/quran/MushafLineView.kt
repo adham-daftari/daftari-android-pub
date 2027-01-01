@@ -457,25 +457,16 @@ class MushafLineView(ctx: Context) : View(ctx) {
         // في `MushafFragment` ومحدش بيقراه، فالكشيدة كانت بتشتغل دايمًا. المستخدم شاف
         // «ٱلنَّاس» مفرودة حروف منفصلة في صفحتي ٢ حفص و٦٠٤ شعبة: ٣٦/٣٩ و٥٦/٥٨ كلمة
         // قابلة للكشيدة. القرار: صفر كشيدة جوه الكلمة، والسطر يبقى بأطوال مختلفة.
-        var drawn: List<String> = if (allowKashida && needK > 1f) stretchWithKashida(words, needK) else words
+        // ١ يناير ٢٠٢٧ — **الكشيدة اتشالت من الجذور، مش اتعطّلت.**
+        // العيب الحقيقى: `stretchWithKashida` كانت بتحشر U+0640 **جوّه** الكلمة عشان
+        // توصّل السطر لعرض الصفحة، والكلمة كانت بتتقري حروف منفصلة («ٱلنَّاس» → «ا ل ن ا س»).
+        // الحل الصح إن التوصيل (لو احتجناه) يبقى **بين الكلمات**، مش بحروف جوّه الكلمة.
+        // ولحد ما يتقرر ده، السطر بيرسم بطوله الطبيعي والـfit بيكبّر الخط ليملأ العمود.
+        var drawn: List<String> = words
         var sumWords = 0f
         for (x in drawn) sumWords += wordWidth(x)
         val gap = spaceW
         var natural = sumWords + gap * (n - 1)
-        // ٢٢ ديسمبر ٢٠٢٦ — **الكشيدة كانت بتعدّي حدّ الإطار.** القياس من الجولة:
-        // `left=-13` و`-10` و`-8` على صفحات ٢ و٣ و٥٠، و`w=1018` مقابل `avail=1005`.
-        // السبب إن `stretchWithKashida` بتقيس عرضها بدالة تانية غير اللي بترسم،
-        // فبتفتكر السطر دخل وهو طالع ١٣px بره الشمال. القرار هنا: **بعد الشد،
-        // لو العرض عدّى المساحة، الكشيدة كلها تتشال** — السطر يرجع لطوله الطبيعي
-        // (اللي حلقة الـfit ضمنت إنه داخل) وأحسن من حرف مقصوص على الحد.
-        if (natural > avail + 0.5f && drawn !== words) {
-            android.util.Log.i("DAFTARI", "DAFTARI_KASHIDA_CLAMP page=" + page + " line=" + lineIndex +
-                " was=" + Math.round(natural) + " avail=" + Math.round(avail))
-            drawn = words
-            sumWords = 0f
-            for (x in drawn) sumWords += wordWidth(x)
-            natural = sumWords + gap * (n - 1)
-        }
         // ٢٢ ديسمبر ٢٠٢٦ — **الهندسة من التطبيق نفسه، مش من مسح الصورة.**
         // مسح البكسل بيقيس **حبر** الحروف، والفرق بين أعلى حبر وأعلى السطر بيتغيّر
         // مع المحتوى (سطر فيه مدّ نازل مش زي سطر مفيهوش) — فالـpitch المقيس من الحبر
@@ -497,7 +488,7 @@ class MushafLineView(ctx: Context) : View(ctx) {
             " nat_left=" + Math.round(left) + " nat_right=" + Math.round(right) +
             " nat_w=" + Math.round(right - left) + " avail=" + Math.round(avail) +
             " nat=" + Math.round(natBefore) + " nat_need=" + Math.round(needK) +
-            " baseline=" + Math.round(baseline) + " kashida=" + drawn.indices.sumOf { kashidaCount(drawn[it]) })
+            " baseline=" + Math.round(baseline) + " kashida=0")
         if (!logged) {
             logged = true
             android.util.Log.e("DAFTARI_PAINT", "justify=" + justify + " letterSpacing=" + paint.letterSpacing +
@@ -511,7 +502,7 @@ class MushafLineView(ctx: Context) : View(ctx) {
         // فرق ٦٧px بين المُقاس والمرسوم، والاتنين من نفس الدالة بعد `7a1f46d`.
         // السطر ده بيطبع كل مُدخل بيأثر على العرض **بعد** كل التعديلات (شد/كشيدة/SCLX)
         // وقبل أول `drawWord` بالظبط، وكمان العرض الفعلي بعد آخر كلمة.
-        val kashidaNow = drawn.indices.sumOf { kashidaCount(drawn[it]) }
+        val kashidaNow = 0
         android.util.Log.i("DAFTARI", "DAFTARI_DRAW page=" + page + " line=" + lineIndex +
             " avail_w=" + Math.round(avail) + " nat_before=" + Math.round(natBefore) +
             " nat_final=" + Math.round(natural) + " sum_words=" + Math.round(sumWords) +
@@ -624,102 +615,6 @@ class MushafLineView(ctx: Context) : View(ctx) {
      * مواضع إدخال الكشيدة في الكلمة: بعد الحرف وحركته، وبس لو الحرف بيتوصل باللي بعده،
      * وبس لو مش آخر حرف في الكلمة. الكلمة اللي حرفها واحد ملهاش مواضع.
      */
-    private fun kashidaSlots(w: String): List<Int> {
-        val out = ArrayList<Int>()
-        // ١٩ ديسمبر ٢٠٢٦ — الكلمة ممكن تكون لازق فيها علامة نهاية الآية ورقمها (U+06DD).
-        // الكشيدة بتتحط في الكلمة العربية بس: مفيش كشيدة جوّه العلامة ولا بينها وبين الرقم.
-        val cut = w.indexOf('\u06DD')
-        val limit = if (cut >= 0) cut else w.length
-        var i = 0
-        while (i < limit) {
-            val c = w[i]
-            if (isMark(c)) { i++; continue }
-            var j = i + 1
-            while (j < limit && isMark(w[j])) j++
-            val lastLetter = j >= limit
-            if (!lastLetter && nonJoining.indexOf(c) < 0) out.add(j)
-            i = j
-        }
-        return out
-    }
-
-    /** عدد الكشايد في كلمة — للّوج. */
-    private fun kashidaCount(w: String): Int = w.count { it == '\u0640' }
-
-    private fun withKashidas(w: String, slots: List<Int>, k: Int): String {
-        if (k <= 0 || slots.isEmpty()) return w
-        val counts = IntArray(slots.size)
-        var left = k
-        var idx = 0
-        // توزيع بالتبادل على المواضع — مش كل الكشايد في مكان واحد.
-        while (left > 0 && idx < k * slots.size) { counts[idx % slots.size]++; idx++; left-- }
-        val sb = StringBuilder(w)
-        for (s in slots.indices.reversed()) {
-            if (counts[s] > 0) {
-                var add = ""
-                repeat(counts[s]) { add += "\u0640" }
-                sb.insert(slots[s], add)
-            }
-        }
-        return sb.toString()
-    }
-
-    /**
-     * تمديد السطر بالكشيدة لحد العرض المتاح. التوزيع بالتناسب مع عدد المواضع في كل
-     * كلمة (الكلمة الطويلة تاخد أكتر)، والباقي بيتوزّع بالتبادل. لو التمديد عدّى العرض
-     * (قياس الخط مش خطي بالظبط) بنشيل كشايد لحد ما يدخل — القياس هو الحكم مش الحساب.
-     */
-    private fun stretchWithKashida(ws: List<String>, need: Float): List<String> {
-        if (need <= 0f) return ws
-        val slotsPer = ws.map { kashidaSlots(it) }
-        val totalSlots = slotsPer.sumOf { it.size }
-        if (totalSlots == 0) return ws
-        val kWidth = paint.measureText("\u0640").coerceAtLeast(1f)
-        var kTotal = (need / kWidth).toInt()
-        if (kTotal <= 0) return ws
-        // ١٩ ديسمبر ٢٠٢٦ (قرار صاحبه): الشد المفرط عيب. السقف: ٢ كشيدة لكل موضع،
-        // و**٨٥٪** من الحاجة على الأكثر للسطر كله (قرار المدير ٢٢ ديسمبر — كان ٦٠٪).
-        // لو لسه فيه فراغ، السطر يبقى **أقصر شوية** — أحسن من حروف مسحوبة.
-        // ٢٢ ديسمبر ٢٠٢٦ — **قرار المدير: السقف ٨٥٪ مش ١٠٠٪.** الـ١٠٠٪ بيرجّع
-        // «الحروف اتفصلت» اللي المستخدم رفضه؛ والـ٦٠٪ كانت بتسيب فرق كبير.
-        // ٨٥٪ هو أقصى شد مسموح، والباقي يفضل حدّ معروف في التقرير مش رقم متغشش.
-        kTotal = minOf(kTotal, totalSlots * 2, (need * 0.85f / kWidth).toInt())
-        val counts = IntArray(ws.size)
-        var assigned = 0
-        for (i in ws.indices) {
-            val share = (kTotal.toFloat() * slotsPer[i].size / totalSlots).toInt()
-            counts[i] = minOf(share, slotsPer[i].size * 2)
-            assigned += counts[i]
-        }
-        var left = kTotal - assigned
-        var guard = 0
-        while (left > 0 && guard < 500) {
-            var progressed = false
-            for (i in ws.indices) {
-                if (left <= 0) break
-                if (counts[i] < slotsPer[i].size * 2) { counts[i]++; left--; progressed = true }
-            }
-            if (!progressed) break
-            guard++
-        }
-        var out = ArrayList<String>(ws.size)
-        for (i in ws.indices) out.add(withKashidas(ws[i], slotsPer[i], counts[i]))
-        // القياس هو الحكم: لو عدّى العرض نشيل كشايد من أطول الكلمات لحد ما يدخل.
-        var widthNow = lineWidth(out)
-        var shrink = 0
-        while (widthNow > need + naturalWidth() && shrink < 40) {
-            var big = -1
-            for (i in out.indices) if (counts[i] > 0 && (big < 0 || counts[i] > counts[big])) big = i
-            if (big < 0) break
-            counts[big]--
-            out = ArrayList(ws.size)
-            for (i in ws.indices) out.add(withKashidas(ws[i], slotsPer[i], counts[i]))
-            widthNow = lineWidth(out)
-            shrink++
-        }
-        return out
-    }
-
     private fun lineWidth(ws: List<String>): Float {
         var w = 0f
         val sp = paint.measureText(" ")

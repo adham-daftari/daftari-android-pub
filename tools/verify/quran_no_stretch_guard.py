@@ -1,15 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-حارس: **مفيش تمديد جوه الكلمة في النص القرآني.**
+حارس: **مفيش تمديد جوه الكلمة في النص القرآني — والمنع على الكود مش على المصدر.**
 
 ٢٩ ديسمبر ٢٠٢٦ — العيب اللي اتعمل عشانه: صفحة ٢ حفص وصفحة ٦٠٤ شعبة كان فيهم كلمات
 بتتقري حروف منفصلة («ٱلنَّاس» → «ا ل ن ا س»). السبب: `MushafLineView.stretchWithKashida`
 بتحشر تطويل U+0640 جوه الكلمة عشان توصّل السطر لعرض الصفحة، و`allowKashida` في
 `MushafFragment` كان بيتحط `false` ومحدش بيقراه.
 
+١ يناير ٢٠٢٧ — **الحارس كان بيحرس الورقة الغلط.** كان بيفشل لو نص المصدر نفسه فيه U+0640،
+فاتشال ٥٢٤٣ تطويل من ٨ روايات و`madinah-604` عشان الحارس يعدّي — والكود اللي بيحشر
+التطويل فضل زي ما هو، والبصمة المسجّلة (`riwayat/catalog.json`) بقت مش مطابقة.
+التطويل في المصدر مش عيب: هو جزء من النص المنزّل، والبصمة سجل بيه. **النص اترجع،
+والحارس بقى يفحص الكود بس.**
+
 الحارس بيفشل البناء لو:
-  ١) أي نص قرآني في الحزمة فيه U+0640 (تطويل) **جوه كلمة** — مش في ملف موارِد ولا نص عادي.
+  ١) أي كود بيرسم نص قرآني بيحشر U+0640 بنفسه (`\u0640` أو الحرف في الكود).
   ٢) أي كود بيرسم نص قرآني بيحط `letterSpacing` بقيمة ≠ ٠.
 
 الاستثناء معدود ومكتوب على السطر: `// stretch-ok: <السبب>`.
@@ -23,8 +29,7 @@ SRC = os.path.join(ROOT, 'app/src/main/java')
 ASSETS = os.path.join(ROOT, 'app/src/main/assets')
 
 ALLOW = re.compile(r'stretch-ok\s*:\s*\S')
-# ملفات النص القرآني (لا الموارِد ولا التجويد).
-QURAN_ASSET = re.compile(r'(quran/.*\.json|quran-glyph/.*\.json|riwayat/mushaf/.*\.json|pages/.*\.json)$')
+# حشر التطويل في الكود: إما الهروب النصي أو الحرف نفسه.
 # كود بيرسم نص قرآني.
 QURAN_CODE = re.compile(r'(MushafLineView|MushafFragment|QpcPageScreen|SuraReaderFragment)\.kt$')
 LS_VALUE = re.compile(r'letterSpacing\s*=\s*([0-9]*\.?[0-9]+)f?')
@@ -41,40 +46,26 @@ def nonzero_letter_spacing(line):
     return False
 
 
-def words_with_tatweel(text):
-    """كلمات فيها تطويل جوه حدود الكلمة (مش حرف لوحده)."""
-    out = []
-    for w in re.split(r'[\s\u00A0]+', text):
-        if '\u0640' not in w:
-            continue
-        # تطويل في أول/آخر الكلمة مش «جوه» — بنعدّه برضه لأنه بيوسّع الكلمة.
-        core = w.strip('"\',;:[]{}().؟،')
-        if len(core) > 1 and '\u0640' in core:
-            out.append(core)
-    return out
+def injects_tatweel(line):
+    """سطر كود فيه **نص حرفي** بيحشر تطويل — مش تعليق.
 
-
-def scan_assets():
-    """يرجّع (hits, عدد الملفات اللي اتقرت فعلًا)."""
-    hits = []
-    read = 0
-    if not os.path.isdir(ASSETS):
-        return hits, read
-    for dirpath, _, files in os.walk(ASSETS):
-        for f in files:
-            p = os.path.join(dirpath, f)
-            rel = os.path.relpath(p, ASSETS).replace(os.sep, '/')
-            if not QURAN_ASSET.search(rel):
-                continue
-            try:
-                txt = open(p, encoding='utf-8').read()
-            except Exception:
-                continue
-            read += 1
-            for w in words_with_tatweel(txt)[:50]:
-                hits.append((rel, w))
+    التعليقات العربية فيها «لـ» (لام + تطويل) كاختصار، فلو فحصنا السطر كله
+    الحارس هيصرخ على ١٠٨ تعليق سليم. الفحص على النص الحرفي بين علامات التنصيص بس.
+    """
+    for q in ('"', "'"):
+        i = 0
+        while True:
+            a = line.find(q, i)
+            if a < 0:
                 break
-    return hits, read
+            b = line.find(q, a + 1)
+            if b < 0:
+                break
+            lit = line[a + 1:b]
+            if '\u0640' in lit or '\\u0640' in lit:
+                return True
+            i = b + 1
+    return False
 
 
 def scan_code():
@@ -91,7 +82,7 @@ def scan_code():
             lines = open(p, encoding='utf-8').read().split('\n')
             read += 1
             for i, line in enumerate(lines, 1):
-                if nonzero_letter_spacing(line):
+                if injects_tatweel(line) or nonzero_letter_spacing(line):
                     window = '\n'.join(lines[max(0, i - 2):i])
                     if ALLOW.search(window):
                         continue
@@ -107,16 +98,21 @@ def blind(code_read):
 def selftest():
     """إثبات إن الحارس بيمسك الحالتين — قبل ما نثق فيه."""
     ok = True
-    if not words_with_tatweel('بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ'):
-        print('SELFTEST_FAIL — التطويل جوه الكلمة مااتمسكش')
+    if not injects_tatweel("val k = '\\u0640'"):
+        print('SELFTEST_FAIL — حشر التطويل بالهروب مااتمسكش')
         ok = False
     else:
-        print('SELFTEST OK bad_tatweel')
-    if words_with_tatweel('بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ'):
-        print('SELFTEST_FAIL — نص سليم اتمسك غلط')
+        print('SELFTEST OK bad_tatweel_escape')
+    if not injects_tatweel("val s = \"بِسْمِ \u0640 ٱللَّهِ\""):
+        print('SELFTEST_FAIL — حشر التطويل بالحرف مااتمسكش')
         ok = False
     else:
-        print('SELFTEST OK good_text')
+        print('SELFTEST OK bad_tatweel_char')
+    if injects_tatweel('val s = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ"'):
+        print('SELFTEST_FAIL — كود سليم اتمسك غلط')
+        ok = False
+    else:
+        print('SELFTEST OK good_code')
     if not nonzero_letter_spacing('paint.letterSpacing = 0.10f'):
         print('SELFTEST_FAIL — letterSpacing ≠ ٠ مااتمسكش')
         ok = False
@@ -149,11 +145,9 @@ def main():
         print('QURAN_NO_STRETCH_GATE=FAIL')
         return 2
     print('QURAN_NO_STRETCH_SELFTEST=OK')
-    ah, aread = scan_assets()
     ch, cread = scan_code()
-    hits = ah + ch
-    read = aread + cread
-    print('QURAN_NO_STRETCH_SCANNED code=%d assets=%d' % (cread, aread))
+    hits = ch
+    print('QURAN_NO_STRETCH_SCANNED code=%d (نص المصدر ما بيتفحصش — التطويل فيه من المصدر مش عيب)' % cread)
     for where, what in hits:
         print('FAIL QURAN_STRETCH %s — %s' % (where, what))
     print('QURAN_NO_STRETCH hits=%d' % len(hits))
@@ -161,15 +155,12 @@ def main():
         print('QURAN_NO_STRETCH_BLIND — مفيش ولا ملف كود اتقرا؛ الحارس مش شايف حاجة.')
         print('QURAN_NO_STRETCH_GATE=FAIL')
         return 2
-    if aread == 0:
-        print('QURAN_NO_STRETCH_NOTE — مفيش أصول قرآن في الشجرة (المحتوى بيتسحب وقت البناء)؛ '
-              'فحص الكود اتعمل، وفحص النص بيتنفّذ في البناء اللي معاه المحتوى.')
     gate = 'FAIL' if hits else 'OK'
     print('QURAN_NO_STRETCH_GATE=%s' % gate)
     try:
         with open('quran-no-stretch-guard.txt', 'w', encoding='utf-8') as f:
-            f.write('scanned_code=%d\nscanned_assets=%d\nhits=%d\nGATE=%s\n'
-                    % (cread, aread, len(hits), gate))
+            f.write('scanned_code=%d\nhits=%d\nGATE=%s\n'
+                    % (cread, len(hits), gate))
     except Exception:
         pass
     return 1 if hits else 0
