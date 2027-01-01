@@ -439,6 +439,40 @@ class BookReaderFragment : Fragment() {
         return card
     }
 
+    /**
+     * ١ يناير ٢٠٢٧ — **دايرة مصدر الآية** (اللوحة المعتمدة): دايرة كحلية بإطار دهبي
+     * فيها «السورة» فوق ورقم الآية تحت. اللي في اللوحة: «الفرقان / 48».
+     * المصدر **من بيانات الآية نفسها** (`ayah_hits`)، ولو مش معروف تفضل فاضية —
+     * مفيش سورة تُخترع.
+     */
+    private fun sourceCircle(sura: String, ayah: String): View {
+        val ctx = requireContext()
+        val d = dp(56)
+        return LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(resources.getColor(R.color.navy, null))
+                setStroke(dp(2), resources.getColor(R.color.gold, null))
+            }
+            layoutParams = LinearLayout.LayoutParams(d, d).apply { marginEnd = dp(10) }
+            addView(TextView(ctx).apply {
+                text = sura
+                textSize = 9f
+                gravity = Gravity.CENTER
+                setTextColor(resources.getColor(R.color.on_navy, null))
+            })
+            addView(TextView(ctx).apply {
+                text = U.digits(ayah)
+                textSize = 13f
+                gravity = Gravity.CENTER
+                setTextColor(resources.getColor(R.color.gold, null))
+            })
+        }
+    }
+
     /** متن السجل: النوع (آية/حديث/متن) بيحدد اللون، والنص بيتلوّن من [TextKinds]. */
     private fun bodyView(t: String): View {
         val ctx = requireContext()
@@ -456,7 +490,13 @@ class BookReaderFragment : Fragment() {
             this.text = text
             textSize = fontSp()
             setTextColor(base)
-            try { typeface = resources.getFont(R.font.amiri) } catch (e: Throwable) { CrashGuard.log(e) }
+            // ١ يناير ٢٠٢٧ — **الآية بخط المصحف مش بخط عادي.** اللوحة المعتمدة
+            // (`BookReaderFragment-design`) بتنص على `kfgqpc_hafs.ttf` بتشكيل كامل،
+            // وباقي الأنواع تفضل على أميري.
+            try {
+                typeface = resources.getFont(
+                    if (kind == TextKinds.Kind.AYAH) R.font.kfgqpc_hafs else R.font.amiri)
+            } catch (e: Throwable) { CrashGuard.log(e) }
             setLineSpacing(dp(6).toFloat(), 1.25f)
             setPadding(0, dp(4), 0, dp(10))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
