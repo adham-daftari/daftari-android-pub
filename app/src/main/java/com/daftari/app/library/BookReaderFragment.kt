@@ -435,7 +435,26 @@ class BookReaderFragment : Fragment() {
             }, LinearLayout.LayoutParams(0, -2, 1f))
         }
         card.addView(head)
-        card.addView(bodyView(t))
+        // ١ يناير ٢٠٢٧ — **دايرة مصدر الآية** (اللوحة المعتمدة): آية الباب بتتعرض
+        // بالدايرة الكحلية بإطار دهبي جنبها. المصدر **من مطابقة `AyahInBook`** المحسوبة
+        // وقت الفهرسة ومخزّنة في `ayah_hits` — **مش من تخمين**. ولو مفيش مطابقة،
+        // الدايرة ما تظهرش والنص يفضل زي ما هو (قاعدة: آية غلط أوسخ من آية بلا لون).
+        val isAyah = try { TextKinds.kindOf(requireContext(), t) == TextKinds.Kind.AYAH }
+            catch (e: Throwable) { false }
+        val hit = if (isAyah) try { store?.ayahHits(AyahInBook.hash(t))?.firstOrNull() }
+            catch (e: Throwable) { null } else null
+        if (hit != null) {
+            val row = LinearLayout(requireContext()).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.TOP
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+            }
+            val suraName = try { com.daftari.app.quran.QuranDb.SURA_NAMES[hit.sura - 1] }
+                catch (e: Throwable) { "" }
+            row.addView(sourceCircle(suraName, hit.ayah.toString()))
+            row.addView(bodyView(t), LinearLayout.LayoutParams(0, -2, 1f))
+            card.addView(row)
+        } else card.addView(bodyView(t))
         return card
     }
 
