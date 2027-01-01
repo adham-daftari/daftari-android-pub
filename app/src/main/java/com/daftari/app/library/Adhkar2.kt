@@ -65,6 +65,12 @@ object Adhkar2 {
         val grade: String = "",
         val grader: String = "",
         /**
+         * ١ يناير ٢٠٢٧ — شرح الدرجة بالعربي (`grade_note_ar`): «ضعيف عند دار السلام · صحيح عند
+         * الألباني». الدرجة لوحدها بتقول الحكم، والسطر ده بيقول **مين قال إيه** لما يكون فيه
+         * خلاف أو لما الصفحة المصدر مش عارضة حكم خالص. بيتعرض سطر تاني تحت الدرجة، مش بدلها.
+         */
+        val gradeNoteAr: String = "",
+        /**
          * ٢٠ ديسمبر ٢٠٢٦ — نوع المدخل من البيانات (`entry_type`): `hadith` · `narration` · `ruling`
          * · `athar`. **الأثر مش حديث ضعيف** — الأثر الموقوف على صحابي أو قول تابعي نوع تاني
          * خالص، وعرضه بدرجة حديث غلط في التصنيف مش نقص في الدرجة.
@@ -238,6 +244,7 @@ object Adhkar2 {
                             countNote = cleanText(e.optString("count_note")),
                             grade = cleanText(e.optString("grade")),
                             grader = cleanText(e.optString("grader")),
+                            gradeNoteAr = cleanText(e.optString("grade_note_ar")),
                             entryType = cleanText(e.optString("entry_type")),
                             atharBy = cleanText(e.optString("athar_by")),
                             quranSpans = buildList {

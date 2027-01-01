@@ -36,6 +36,10 @@ class SourceSheetScreen : Fragment() {
         val title = arg(K_TITLE)
         val source = arg(K_SOURCE)
         val grade = arg(K_GRADE)
+        // ١ يناير ٢٠٢٧ — `kind` من البيانات: «fiqh» · «athar» · «hadith» · «ayah». الورقة كانت
+        // بتطلب «درجة الحديث» من أي نص، والنقل الفقهي مالهاش درجة حديث أصلًا — فكانت بتعلّم
+        // النص ناقص وهو سليم. النوع بيغيّر سطر واحد بس، ومفيش حقل جديد في البيانات.
+        val kind = arg(K_KIND)
         val verified = arguments?.getBoolean(K_VERIFIED, false) ?: false
         val tags = arguments?.getStringArrayList(K_TAGS).orEmpty()
 
@@ -52,6 +56,11 @@ class SourceSheetScreen : Fragment() {
         }
         if (grade.isNotBlank()) {
             s1.addView(B4.text(c, "الدرجة: " + grade, 12.5f, B4.ink(c)).apply { setPadding(0, B4.dp(c, 6), 0, 0) })
+        }
+        if (kind == "fiqh") {
+            s1.addView(B4.text(c, "نقل فقهي — مش حديث: مفيش درجة حديث على النقل، والمصدر هو الكتاب والباب والرقم.", 11.5f, B4.muted(c)).apply {
+                setPadding(0, B4.dp(c, 6), 0, 0)
+            })
         }
 
         val s2 = B4.card(c, col)
@@ -80,7 +89,8 @@ class SourceSheetScreen : Fragment() {
         B4.cardHead(c, s4, "إيه اللي مش متحقق", "بصراحة", "⚑")
         val missing = ArrayList<String>()
         if (source.isBlank()) missing.add("المصدر (كتاب/باب/رقم)")
-        if (grade.isBlank()) missing.add("درجة الحديث")
+        // النقل الفقهي والأثر مالهمش درجة حديث — طلبها منهم بيعلّم نص سليم إنه ناقص.
+        if (grade.isBlank() && kind != "fiqh" && kind != "athar") missing.add("درجة الحديث")
         if (!verified) missing.add("الاعتماد")
         if (missing.isEmpty()) {
             s4.addView(B4.text(c, "المصدر والدرجة والاعتماد موجودين.", 12.5f, B4.ok(c), bold = true))
@@ -120,6 +130,7 @@ class SourceSheetScreen : Fragment() {
         const val K_TITLE = "t"
         const val K_SOURCE = "src"
         const val K_GRADE = "grade"
+        const val K_KIND = "kind"
         const val K_VERIFIED = "ver"
         const val K_TAGS = "tags"
 
@@ -132,6 +143,7 @@ class SourceSheetScreen : Fragment() {
                 putString(K_TITLE, e.title)
                 putString(K_SOURCE, e.source)
                 putString(K_GRADE, e.grade)
+                putString(K_KIND, e.kind)
                 putBoolean(K_VERIFIED, e.verified)
                 putStringArrayList(K_TAGS, ArrayList(e.tags))
             }

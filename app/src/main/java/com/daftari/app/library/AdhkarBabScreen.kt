@@ -386,6 +386,17 @@ class AdhkarBabScreen : Fragment() {
                     setPadding(0, dp(2), 0, 0)
                 })
             }
+            // ١ يناير ٢٠٢٧ — شرح الدرجة (`grade_note_ar`): سطر تاني تحت الدرجة بنفس محاذاتها،
+            // بخط أصغر ولون `muted` — لأنه شرح مش حكم. مش بيتكتب وهو فاضي، ومفيش لون جديد.
+            if (e.gradeNoteAr.isNotBlank()) {
+                card.addView(TextView(ctx).apply {
+                    text = e.gradeNoteAr
+                    textSize = 10.5f
+                    gravity = Gravity.RIGHT
+                    setTextColor(ctx.resources.getColor(R.color.muted, null))
+                    setPadding(0, dp(1), 0, 0)
+                })
+            }
             col.addView(card)
 
             // عدّ الذكر بالضغط (١٧ ديسمبر ٢٠٢٦): العدّ كان ضايع — مفيش كاتب للمفتاح.
