@@ -37,11 +37,11 @@ object AdhkarStore {
                     // ١ = «بلا سقف» للشاشة اللي بتقرا `repeat` — و`Adhkar2Screen`
                     // بتستثني ≤١ من مقام ورد اليوم.
                     Dhikr(text = e.displayText,
-                          repeat = com.daftari.app.library.DhikrCounts.of(e.id).cap ?: 1,
+                          repeat = com.daftari.app.library.DhikrCounts.of(ctx, e.id).cap ?: 1,
                           note = noteOf(e),
                           // ٢٦ ديسمبر ٢٠٢٦ — «مفيش عدّ» ≠ «العدّ ١»: العلم ده هو اللي
                           // بيحدّد إذا كان الذكر يدخل مقام ورد اليوم.
-                          documented = com.daftari.app.library.DhikrCounts.of(e.id).documented)
+                          documented = com.daftari.app.library.DhikrCounts.of(ctx, e.id).documented)
                 }
             )
         }

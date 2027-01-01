@@ -424,14 +424,14 @@ class AdhkarBabScreen : Fragment() {
                 // مش باسم الباب — اسم الباب في مفتاح تاني = نفس مرض «مفيش كاتب».
                 // العدد من جدول المدقق بالـ`id` (بيانات `DhikrCounts`)، مش من نص:
                 // ممنوع (فعل النبي ﷺ) → بلا عدّاد · بلا عدد → عدّاد مفتوح · رقم → سقف.
-                val row = com.daftari.app.library.DhikrCounts.of(e.id)
+                val row = com.daftari.app.library.DhikrCounts.of(ctx, e.id)
                 val kind = com.daftari.app.library.DhikrCount.kindOf(row.kind)
                 if (!kind.counts || e.text.isBlank()) return@forEachIndexed
 
                 // **مدخل بمشتقات** (hisn-106): الأصلي ما بيعرضش كارت، والمشتقات
                 // بتتعرض كروت بعددها — كل كارت بمفتاحه (فهرس العنصر × ١٠ + رقم المشتق)
                 // عشان التلات عدّادات يبقوا مستقلين فعلًا.
-                val derived = com.daftari.app.library.DhikrCounts.derived(e.id)
+                val derived = com.daftari.app.library.DhikrCounts.derived(ctx, e.id)
                 if (derived.isNotEmpty()) {
                     val phrases = com.daftari.app.library.DhikrCount.phrasesForDerived(
                         e.displayText, e.segments.map { Triple(it.start, it.end, it.kind) })
