@@ -233,7 +233,7 @@ object Q2 {
      * `assets/<name>.csv`. السطر اللي من غير مصدر **بيترفض** — مش بيتعرض بنص ناقص.
      * يعني لما المحتوى يوصل، الشاشات بتشتغل من غير أي كود جديد.
      */
-    class Row(val item: String, val key: String, val text: String, val source: String, val grade: String, val note: String)
+    class Row(val item: String, val key: String, val text: String, val source: String, val grade: String, val note: String, val verification: String = "")
 
     /**
      * ٢٣ ديسمبر ٢٠٢٦ — القراءة في `Qa008Content`: BOM ما بيخليش سطر العنوان محتوى،
@@ -249,7 +249,7 @@ object Q2 {
     }
 
     fun content(c: Context, name: String): List<Row> =
-        contentResult(c, name).rows.map { Row(it.itemId, it.key, it.text, it.source, it.grade, it.note) }
+        contentResult(c, name).rows.map { Row(it.itemId, it.key, it.text, it.source, it.grade, it.note, it.verification) }
 
     fun contentOf(c: Context, name: String, key: String): List<Row> = content(c, name).filter { it.key == key }
 
@@ -289,8 +289,18 @@ object Q2 {
                 setPadding(0, B4.dp(c, 4), 0, B4.dp(c, 4))
             })
             card.addView(B4.text(c, "المصدر: " + r.source + (if (r.grade.isNotBlank()) " · " + r.grade else ""), 11f, B4.accentInk(c), bold = true))
+            // ١ يناير ٢٠٢٧ — **حالة التحقق ظاهرة تحت المتن** (قرار Main): اللي مش مكتوب
+            // عليه حاجة = غير محقَّق. المستخدم ما يفتكرش إن نقل رقمي = نص مقابَل على طبعة.
+            card.addView(B4.text(c, verificationLine(r.verification), 11f, B4.muted(c)))
             if (r.note.isNotBlank()) card.addView(B4.text(c, r.note, 11f, B4.muted(c)))
         }
+    }
+
+    /** سطر حالة التحقق. الفاضي = `unchecked` (الافتراضي، مش «مقابَل»). */
+    fun verificationLine(v: String): String = when (v.trim().lowercase()) {
+        "checked" -> "رُوجع على نسخة مطبوعة."
+        "editorial" -> "نص مقابَل على نسخة محقَّقة."
+        else -> "نص رقمى غير مقابَل على نسخة مطبوعة."
     }
 
     // ---------------------------------------------------------------- عناصر JSON قصيرة

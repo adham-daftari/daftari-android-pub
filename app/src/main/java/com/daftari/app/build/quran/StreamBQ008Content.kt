@@ -26,7 +26,9 @@ object Qa008Content {
         val text: String,
         val source: String,
         val grade: String,
-        val note: String
+        val note: String,
+        /** ١ يناير ٢٠٢٧ — `unchecked` · `checked` · `editorial` (عمود `verification` في الملف). */
+        val verification: String = ""
     )
 
     data class Result(val rows: List<Row>, val droppedNoSource: Int, val droppedOther: Int)
@@ -99,7 +101,7 @@ object Qa008Content {
             if (id.equals("item_id", true)) continue
             if (f[3].isBlank()) { noSource++; continue }
             if (itemId.isNotBlank() && id.isNotBlank() && !id.equals(itemId, true)) { other++; continue }
-            rows.add(Row(id, f[1], f[2], f[3], if (f.size > 4) f[4] else "", if (f.size > 5) f[5] else ""))
+            rows.add(Row(id, f[1], f[2], f[3], if (f.size > 4) f[4] else "", if (f.size > 5) f[5] else "", if (f.size > 8) f[8] else ""))
         }
         return Result(rows, noSource, other)
     }
