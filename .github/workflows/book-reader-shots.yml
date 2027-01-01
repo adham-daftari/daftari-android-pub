@@ -44,12 +44,23 @@ jobs:
           [ -n "$SHA" ] || { echo "تعذّر قراءة بصمة ريبو المحتوى"; exit 1; }
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
 
+      - name: Restore content repo
+        id: cr
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/daftari-data
+          key: data-repo-${{ steps.content.outputs.sha }}
+          restore-keys: |
+            data-repo-
+
       - name: Restore content cache
         id: cc
         uses: actions/cache/restore@v4
         with:
           path: app/src/main/assets
           key: assets-${{ steps.content.outputs.sha }}-docs3
+          restore-keys: |
+            assets-
 
       - name: Exclude reference from package
         run: |
@@ -88,7 +99,16 @@ jobs:
         run: |
           set -euo pipefail
           GIT_SSH_COMMAND="ssh -i ~/.ssh/data_key" \
-            git clone --depth 1 --quiet git@github.com:adham-daftari/daftari-data.git /tmp/daftari-data
+            if [ -d /tmp/daftari-data/.git ]; then
+              echo "CONTENT_FETCH=incremental"
+              cd /tmp/daftari-data
+              GIT_SSH_COMMAND="ssh -i ~/.ssh/data_key" git fetch --depth 1 --quiet origin main
+              git checkout -q --force FETCH_HEAD
+              cd - >/dev/null
+            else
+              echo "CONTENT_FETCH=clone"
+              git clone --depth 1 --quiet git@github.com:adham-daftari/daftari-data.git /tmp/daftari-data
+            fi
           mkdir -p app/src/main/assets
           cp -a /tmp/daftari-data/. app/src/main/assets/
           # ٣١ ديسمبر ٢٠٢٦ — **docs/ مستثنى من الحزمة** (قرار الوالد): كل ملف في daftari-data
@@ -108,6 +128,13 @@ jobs:
           echo "CONTENT_BYTES=$B"
           [ "$N" -ge 1300 ] || { echo "محتوى ناقص: $N ملف"; exit 1; }
           [ "$B" -ge 380000000 ] || { echo "محتوى ناقص: $B بايت"; exit 1; }
+
+      - name: Save content repo
+        if: steps.cc.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/daftari-data
+          key: data-repo-${{ steps.content.outputs.sha }}
 
       - name: Save content cache
         if: steps.cc.outputs.cache-hit != 'true'
