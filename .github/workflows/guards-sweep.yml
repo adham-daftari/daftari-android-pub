@@ -167,6 +167,16 @@ jobs:
       - name: Route coverage guard
         run: python3 tools/verify/check_route_coverage.py
 
+      # ١ يناير ٢٠٢٧ — **إحالة الحديث مكتوبة في مكانين.** `adhkar.json[i].source` و
+      # `adhkar_sources[i].refs[0]`. ٣٨ رقم بخاري كانوا بترقيم wikisource في الأول
+      # والصح في التاني، وكلهم كانوا بيفتحوا أحاديث تانية. الحارس ده بيقارنهم ويفشل
+      # لو اختلفوا. **ممنوع توليد `adhkar.json` من `adhkar_sources`** — النص مش موجود
+      # في `sources` خالص؛ ده مصدر الإسناد، والأول مصدر النص.
+      - name: Adhkar refs guard (adhkar ↔ adhkar_sources)
+        run: |
+          python3 tools/verify/check_adhkar_refs.py --selftest
+          python3 tools/verify/check_adhkar_refs.py
+
       # ٢٠٢٦/١٢/٢٠ — بوابة Stream A: أي شاشة «بتحفظ» على كائن عابر بدل المخزن، أو
       # مالهاش كتابة جوّه نقطة تفاعل، بتوقف البناء. ده اللي كان بيخلي ١٩ شاشة
       # شكلها شغالة ومفيش زرار فيها بيعمل حاجة.
