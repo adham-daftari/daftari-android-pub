@@ -125,6 +125,13 @@ class Prefs(ctx: Context) {
     var cityName: String
         get() = sp.getString("cityName", "القاهرة") ?: "القاهرة"
         set(v) = sp.edit().putString("cityName", v).apply()
+    /**
+     * ١ يناير ٢٠٢٧ — **المدينة بتتخزن بالـ`geonameid`** (قرار Main): الاسم للعرض بس.
+     * صفر = لسه ما اتحدّدتش من الملف (الافتراضي القديم «القاهرة» اسم، مش اختيار).
+     */
+    var cityId: Int
+        get() = sp.getInt("city_id", 0)
+        set(v) = sp.edit().putInt("city_id", v).apply()
     /** تذكير التحفيظ اليومي بالدقائق من منتصف الليل. -1 = مغلق. */
     var hifzRem: Int
         get() = sp.getInt("hifz_rem", -1)
