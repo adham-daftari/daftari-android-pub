@@ -11,33 +11,44 @@ import org.junit.Test
  * القاهرة↔عمّان ٥٠٠ كم وطريقتهم مختلفة، فأقرب مدينة مش بديل عن البلد. الاختبار ده بيقفل
  * الجدول: كل بلد معروف بيرجّع طريقته، وأي بلد مش في الجدول بيرجّع null (والشاشة بتحط
  * رابطة العالم الإسلامي + سطر تأكيد).
+ *
+ * **١ يناير ٢٠٢٧ — المفتاح بقى ISO2 مش الاسم.** الاسم النصي بيتغيّر (بريطانيا/المملكة
+ * المتحدة · أمريكا/الولايات المتحدة)، والكود الثابت لأ. الاختبار بيحرس ده: الأسماء
+ * **مش** بتشتغل، والأكواد هي اللي بتشتغل.
  */
 class PrayerMethodCountryTest {
 
     @Test
     fun knownCountriesMapToTheirMethod() {
-        assertEquals("EGYPTIAN", PrayerEngine.methodForCountry("مصر"))
-        assertEquals("UMM_AL_QURA", PrayerEngine.methodForCountry("السعودية"))
-        assertEquals("UMM_AL_QURA", PrayerEngine.methodForCountry("الإمارات"))
-        assertEquals("KARACHI", PrayerEngine.methodForCountry("باكستان"))
-        assertEquals("NORTH_AMERICA", PrayerEngine.methodForCountry("أمريكا"))
-        assertEquals("NORTH_AMERICA", PrayerEngine.methodForCountry("كندا"))
-        assertEquals("MUSLIM_WORLD_LEAGUE", PrayerEngine.methodForCountry("إندونيسيا"))
+        assertEquals("EGYPTIAN", PrayerEngine.methodForCountry("EG"))
+        assertEquals("UMM_AL_QURA", PrayerEngine.methodForCountry("SA"))
+        assertEquals("UMM_AL_QURA", PrayerEngine.methodForCountry("AE"))
+        assertEquals("KARACHI", PrayerEngine.methodForCountry("PK"))
+        assertEquals("NORTH_AMERICA", PrayerEngine.methodForCountry("US"))
+        assertEquals("NORTH_AMERICA", PrayerEngine.methodForCountry("CA"))
+        assertEquals("MUSLIM_WORLD_LEAGUE", PrayerEngine.methodForCountry("ID"))
     }
 
     @Test
-    fun englishCountryNamesWorkToo() {
-        assertEquals("EGYPTIAN", PrayerEngine.methodForCountry("Egypt"))
-        assertEquals("UMM_AL_QURA", PrayerEngine.methodForCountry("Saudi Arabia"))
-        assertEquals("NORTH_AMERICA", PrayerEngine.methodForCountry("Canada"))
+    fun isoIsCaseInsensitiveAndTrimmed() {
+        assertEquals("EGYPTIAN", PrayerEngine.methodForCountry("eg"))
+        assertEquals("EGYPTIAN", PrayerEngine.methodForCountry(" EG "))
+    }
+
+    /** الأسماء ما بقتش مفتاح: لو رجعت طريقة بالاسم، يبقى فيه جسر خفي لازم يتشال. */
+    @Test
+    fun countryNamesAreNotKeysAnymore() {
+        assertNull(PrayerEngine.methodForCountry("مصر"))
+        assertNull(PrayerEngine.methodForCountry("Egypt"))
+        assertNull(PrayerEngine.methodForCountry("Saudi Arabia"))
     }
 
     @Test
     fun unknownCountryIsNullNotAGuess() {
-        assertNull(PrayerEngine.methodForCountry("اليمن"))
+        assertNull(PrayerEngine.methodForCountry("YE"))
         assertNull(PrayerEngine.methodForCountry(""))
         assertNull(PrayerEngine.methodForCountry(null))
-        assertNull(PrayerEngine.methodForCountry("لبنان"))
+        assertNull(PrayerEngine.methodForCountry("LB"))
     }
 
     @Test
@@ -45,13 +56,21 @@ class PrayerMethodCountryTest {
         assertEquals("MUSLIM_WORLD_LEAGUE", PrayerEngine.DEFAULT_METHOD)
     }
 
+    /** المدينة بترجّع كود البلد، والاسم مش مفتاح. */
     @Test
     fun citiesInTheAppMapToTheirCountry() {
-        assertEquals("مصر", PrayerEngine.countryOfCity("القاهرة"))
-        assertEquals("مصر", PrayerEngine.countryOfCity("أسوان"))
-        assertEquals("السعودية", PrayerEngine.countryOfCity("الرياض"))
-        assertEquals("الإمارات", PrayerEngine.countryOfCity("دبي"))
-        assertEquals("الأردن", PrayerEngine.countryOfCity("عمّان"))
-        assertNull(PrayerEngine.countryOfCity("مدينة مش في القايمة"))
+        assertEquals("EG", PrayerEngine.isoOfCity("القاهرة"))
+        assertEquals("EG", PrayerEngine.isoOfCity("أسوان"))
+        assertEquals("SA", PrayerEngine.isoOfCity("الرياض"))
+        assertEquals("AE", PrayerEngine.isoOfCity("دبي"))
+        assertEquals("JO", PrayerEngine.isoOfCity("عمّان"))
+        assertNull(PrayerEngine.isoOfCity("مدينة مش في القايمة"))
+    }
+
+    /** الكود اللي بترجّعه المدينة بيتحوّل لطريقة فعلًا — الحلقة كاملة. */
+    @Test
+    fun cityIsoFeedsTheMethodTable() {
+        assertEquals("EGYPTIAN", PrayerEngine.methodForCountry(PrayerEngine.isoOfCity("القاهرة")))
+        assertEquals("UMM_AL_QURA", PrayerEngine.methodForCountry(PrayerEngine.isoOfCity("الرياض")))
     }
 }
