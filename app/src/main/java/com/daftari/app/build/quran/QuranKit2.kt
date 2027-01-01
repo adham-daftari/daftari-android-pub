@@ -233,7 +233,7 @@ object Q2 {
      * `assets/<name>.csv`. السطر اللي من غير مصدر **بيترفض** — مش بيتعرض بنص ناقص.
      * يعني لما المحتوى يوصل، الشاشات بتشتغل من غير أي كود جديد.
      */
-    class Row(val item: String, val key: String, val text: String, val source: String, val grade: String, val note: String, val verification: String = "")
+    class Row(val item: String, val key: String, val text: String, val source: String, val grade: String, val note: String, val verification: String = "", val sharh: String = "")
 
     /**
      * ٢٣ ديسمبر ٢٠٢٦ — القراءة في `Qa008Content`: BOM ما بيخليش سطر العنوان محتوى،
@@ -249,7 +249,7 @@ object Q2 {
     }
 
     fun content(c: Context, name: String): List<Row> =
-        contentResult(c, name).rows.map { Row(it.itemId, it.key, it.text, it.source, it.grade, it.note, it.verification) }
+        contentResult(c, name).rows.map { Row(it.itemId, it.key, it.text, it.source, it.grade, it.note, it.verification, it.sharh) }
 
     fun contentOf(c: Context, name: String, key: String): List<Row> = content(c, name).filter { it.key == key }
 
@@ -293,6 +293,20 @@ object Q2 {
             // عليه حاجة = غير محقَّق. المستخدم ما يفتكرش إن نقل رقمي = نص مقابَل على طبعة.
             card.addView(B4.text(c, verificationLine(r.verification), 11f, B4.muted(c)))
             if (r.note.isNotBlank()) card.addView(B4.text(c, r.note, 11f, B4.muted(c)))
+            // ١ يناير ٢٠٢٧ — **الشرح بيظهر بس لما يكون موجود وبمصدره** (قرار Main):
+            // مفيش زر مقفول ولا زر رمادي — الصف اللي بلا شرح مالهوش زر خالص.
+            if (r.sharh.isNotBlank()) {
+                val body = B4.text(c, r.sharh, 13f, B4.ink(c), amiri = true)
+                body.visibility = android.view.View.GONE
+                val toggle = B4.text(c, "الشرح ▾", 11.5f, B4.accentInk(c), bold = true)
+                toggle.setOnClickListener {
+                    val open = body.visibility == android.view.View.VISIBLE
+                    body.visibility = if (open) android.view.View.GONE else android.view.View.VISIBLE
+                    toggle.text = if (open) "الشرح ▾" else "الشرح ▴"
+                }
+                card.addView(toggle)
+                card.addView(body)
+            }
         }
     }
 

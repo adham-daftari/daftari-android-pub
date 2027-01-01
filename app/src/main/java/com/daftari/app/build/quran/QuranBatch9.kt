@@ -674,6 +674,8 @@ class Quran084 : Fragment() {
 object Qa401 {
 
     const val CSV = "mutoon"
+    /** ملف الشرح بمصدره (٣٦٨ مقطع للطحاوية) — منفصل عن المتن عشان المصدر ما يتلخبطش. */
+    const val SHARH = "mutoon_sharh"
     const val KEY = "q401"
 
     /** مراحل المسار: اسم المتن فقط — النص بمصدره. */
@@ -739,6 +741,13 @@ class Quran401 : Fragment() {
             c, col, sel, "نص المتن بمصدره", rows,
             "محتاج مصدر: mutoon.csv بمفتاح «" + sel + "» — نص المتن وشرحه ومرجعه. مفيش نص مكتوب من عندي."
         )
+        // ١ يناير ٢٠٢٧ — **الشرح بمصدره من ملفه** (قرار Main). الـ١١٦ صف اللي في
+        // `mutoon.csv` كان فيهم شرح **بمصدر المتن** — ده اتشال. الشرح اللي بيتعرض
+        // هنا مصدره مكتوب في كل صف: «شرح العقيدة الطحاوية — ابن أبي العز · ط الرسالة».
+        val sharhRows = Q2.contentOf(c, Qa401.SHARH, sel)
+        if (sharhRows.isNotEmpty()) {
+            Q2.contentCard(c, col, "الشرح", "بمصدره في كل مقطع", sharhRows, "")
+        }
         B4.button(c, if (done.any { it.optString("m") == sel }) "ارجعه لسه" else "علّمه خلص", false) {
             Qa401.toggle(c, sel); reload()
         }.let { col.addView(it) }
