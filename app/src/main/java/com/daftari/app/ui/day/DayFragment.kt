@@ -144,6 +144,17 @@ class DayFragment : Fragment() {
         // ITM-0327: الخط الزمني فوق القوايم — يوم واحد بيتحرك مع الوقت، مش تلات لستات المستخدم يوصّل بينهم.
         installTimeline()
 
+        // ١ يناير ٢٠٢٧ (قرار Main) — **الزر بيعرف المستخدم هو واقف فين.**
+        // التلاتة (السابق · اليوم · التالي) كانوا بنفس اللون والحد، فمفيش أى علامة
+        // بتقول إن اليوم المعروض هو النهارده. الزر بقى ممتلئ دهبى ونصه غامق لما
+        // تكون واقف على النهارده، وفاضى (محدد بحد دهبى) لما تكون على يوم تانى.
+        try {
+            val isToday = date == java.time.LocalDate.now()
+            b.btnToday.backgroundTintList = android.content.res.ColorStateList.valueOf(
+                if (isToday) 0xFFC9A227.toInt() else android.graphics.Color.TRANSPARENT)
+            b.btnToday.setTextColor(if (isToday) 0xFF2B2B2B.toInt()
+                else androidx.core.content.ContextCompat.getColor(requireContext(), com.daftari.app.R.color.gold))
+        } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
         b.btnPrev.setOnClickListener { openDate(date.minusDays(1)) }
         b.btnNext.setOnClickListener { openDate(date.plusDays(1)) }
         b.btnToday.setOnClickListener { openDate(LocalDate.now()) }
