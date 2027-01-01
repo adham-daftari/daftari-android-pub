@@ -30,26 +30,16 @@ class RamadanFragment : Fragment() {
             // **مصدر واحد: `fastlog`** (FastLog) — نفس اللي سجل الصيام والتقارير بيقراوا منه.
             FastLog.toggle(requireContext(), U.today()); refresh()
         }
+        // الزوج متطابق (قرار Main): الطرح والإضافة على نفس السقف ٠..٣٠، ومفيش تأكيد على
+        // واحد منهم. كان الطرح بلا تأكيد والإضافة بديالوج تأكيد — نفس العملية بطريقتين،
+        // والمستخدم بيتلخبط. العملية سهلة الرجوع (الزرار التاني جنبه)، فالتأكيد اتشال من الاتنين.
         b.btnQadaPlus.setOnClickListener { if (prefs.qadaFasts > 0) prefs.qadaFasts -= 1; refresh() }
-        // `+= 1` كان بلا سقف وبلا تأكيد: ضغطة زيادة بالغلط بتحط يوم قضاء مش عليك،
-        // والمستخدم بيشوفه كحقيقة دينية في `refresh()`. و`btnQadaPlus` فوق محمي بـ`> 0`،
-        // وده ماكانش محمي بحاجة — نفس الزوج، حماية على ناحية واحدة.
-        b.btnQadaAdd.setOnClickListener {
-            if (prefs.qadaFasts >= 30) {
-                com.daftari.app.ui.design.Dlg.build(requireContext())
-                    .setTitle("الحد الأقصى 30 يومًا").setMessage("لو عندك أيام أكتر، سجّلها على دفعات.")
-                    .setPositiveButton("تمام", null).show()
-            } else {
-                com.daftari.app.ui.design.Dlg.build(requireContext())
-                    .setTitle("تضيف يوم قضاء؟")
-                    .setPositiveButton("نعم، أضف") { _, _ -> prefs.qadaFasts = (prefs.qadaFasts + 1).coerceAtMost(30); refresh() }
-                    .setNegativeButton("إلغاء", null)
-                    .show()
-            }
-        }
+        b.btnQadaAdd.setOnClickListener { if (prefs.qadaFasts < 30) { prefs.qadaFasts += 1; refresh() } }
     }
     private fun refresh() {
-        val ar = false
+        // ١ يناير ٢٠٢٧ — كان `false`، فالشاشة كلها أرقام لاتينية وباقي التطبيق عربي-هندي.
+        // القاعدة: كل رقم في نص ظاهر = عربي-هندي.
+        val ar = true
         val today = LocalDate.now()
         val times = PrayerEngine.timesFor(prefs, today)
         val fajr = times["الفجر"]; val maghrib = times["المغرب"]
