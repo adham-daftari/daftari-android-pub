@@ -210,10 +210,6 @@ class MushafFragment : Fragment() {
         } catch (e: Throwable) { CrashGuard.log(e) }
         val ctx = requireContext(); prefs = Prefs(ctx)
         applyShotTajweed()
-        // ٢٦ ديسمبر ٢٠٢٦ — قنبل: رسالة صريحة بدل صفحة فاضية (شوف `riwayahUnavailable`).
-        if (riwayahId() == "qunbul") {
-            return riwayahUnavailable(ctx, "مصحف قنبل — بياناته محتاجة إصلاح، هيتم إضافته بعد المراجعة.")
-        }
         val col = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(resources.getColor(R.color.cream, null)); setPadding(6, 4, 6, 4) }
         val t = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_18); setTextColor(resources.getColor(R.color.accent_ink, null)); gravity = Gravity.CENTER
             try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
@@ -1440,8 +1436,13 @@ class MushafFragment : Fragment() {
     //   has_printed_lines=false ⇒ بترسم بالـfit (المسار المدعوم).
     // · `bazzi` — ayah_count=6220 · `riwayat/mushaf/bazzi.json` موجود · license=CC BY 4.0.
     // **مش مقيس على شاشة لسه** — أول جولة مصحف هي اللي تقول: منتقي بـ٨ صفوف وصفحة قنبل بتترسم.
+    // ١ يناير ٢٠٢٧ — **قنبل اتشال من القائمة** (قرار Main بعد لقطة `MushafFragment|riwayah=qunbul`
+    // في رن ٥٣١١٧٨٢١٠٧٧: الشاشة ٩٠٫٩٪ لون واحد و`texts=1` رسالة اعتذار بس). القاعدة اللي
+    // اتقررت: **الرواية اللي ملهاش نص تتشال خالص، مش تتعرض فاضية.** ملف قنبل بلا `surahs`
+    // والكلمات فيه شايلة علامات الوقف جوّاها — يعني مفيش نص يترسم. البزي فضل لأنه بيرسم
+    // (لقطته ٢٣٨ كيلو و`texts` فيها الآيات)، فالمشكلة في قنبل وحده.
     private val VERIFIED_RIWAYAHS = listOf("hafs", "shubah", "warsh", "qalun", "susi", "duri",
-        "bazzi", "qunbul")
+        "bazzi")
 
     /**
      * الرواية المطلوبة لو متحققة، وإلا حفص. المستخدم اللي كان على رواية مقفولة ما يقعش على شاشة فاضية.
