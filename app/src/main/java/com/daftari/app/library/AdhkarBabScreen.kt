@@ -296,6 +296,17 @@ class AdhkarBabScreen : Fragment() {
                     text = com.daftari.app.library.AdhkarSources.latin(e.sanad); textSize = 10f; gravity = Gravity.RIGHT
                     setTextColor(ctx.resources.getColor(R.color.accent_ink, null))
                 })
+                // ١ يناير ٢٠٢٧ — **الأرقام اللي في السند مش ترقيم التطبيق.** السند بينقل عن
+                // طبعة رسالة الحرمين بالجزء والصفحة والرقم، ورقم الطبعة يفرق عن ترقيم سنّة.كوم
+                // بواحد أو اتنين. من غير السطر ده المستخدم بيقارن الرقمين ويفتكر إن فيه تناقض.
+                // سطر صغير باهت تحت السند — مش تعديل على نص السند نفسه.
+                card.addView(TextView(ctx).apply {
+                    text = "أرقام السند من طبعة رسالة الحرمين — ممكن تفرق بواحد أو اتنين عن ترقيم التطبيق"
+                    textSize = 9.5f
+                    gravity = Gravity.RIGHT
+                    setTextColor(ctx.resources.getColor(R.color.muted, null))
+                    setPadding(0, dp(2), 0, 0)
+                })
             }
             // سطر المصدر الكامل: الكتاب • الباب • رقم الحديث — بأرقام غربية زي باقي التطبيق.
             // ١٩ ديسمبر ٢٠٢٦ (قرار صاحبه): لو فيه مصدر مراجَع للذكر، السطر بيبقى `source_line`
