@@ -25,8 +25,6 @@ object SysBPrivacy {
         "tanzil.net" to "نص المصحف ورخصته",
         "www.openstreetmap.org" to "خرائط المساجد (ODbL)",
         "overpass-api.de" to "بحث المساجد القريب",
-        "open-meteo.com" to "الطقس (CC BY 4.0)",
-        "world.openfoodfacts.org" to "بيانات أغذية (ODbL)",
         "mp3quran.net" to "تلاوة — تحميل اختياري",
         "cdn.mp3quran.net" to "تلاوة — تحميل اختياري",
         "opendua.org" to "مقاطع CC BY 4.0",

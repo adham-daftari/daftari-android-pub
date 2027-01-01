@@ -16,8 +16,6 @@ import com.daftari.app.build.blk4.B4
  * التراخيص دي اتقرت من صفحات المصادر نفسها (١٧ ديسمبر ٢٠٢٦) — مش من الذاكرة:
  *   · Tanzil — https://tanzil.net/docs/text_license
  *   · OpenStreetMap — https://www.openstreetmap.org/copyright
- *   · Open Food Facts — https://world.openfoodfacts.org/data
- *   · Open-Meteo — https://open-meteo.com/en/licence
  */
 object SysBOpenData {
 
@@ -35,18 +33,6 @@ object SysBOpenData {
             "ODbL 1.0",
             "https://www.openstreetmap.org/copyright",
             "ذكر «© OpenStreetMap contributors» + بيان أن البيانات تحت ODbL برابط. المشتقات تفضل تحت ODbL."
-        ),
-        Src(
-            "Open Food Facts",
-            "ODbL (القاعدة) · DbCL (المحتوى) · CC BY-SA (الصور)",
-            "https://world.openfoodfacts.org/data",
-            "ذكر المصدر ورابط الموقع، والمشاركة بالمثل لأي قاعدة مشتقة. الصور عليها حقوق طرف تالت."
-        ),
-        Src(
-            "Open-Meteo (الطقس)",
-            "CC BY 4.0 · الاستخدام المجاني غير تجاري",
-            "https://open-meteo.com/en/licence",
-            "ذكر «Weather data by Open-Meteo.com» برابط. الحدود المجانية: 10 آلاف نداء يوميًا · 5 آلاف ساعة · 600 دقيقة."
         )
     )
 }
