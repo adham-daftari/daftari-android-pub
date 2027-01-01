@@ -156,7 +156,17 @@ class BookReaderFragment : Fragment() {
             layoutDirection = View.LAYOUT_DIRECTION_RTL
         }
         content = bodyCol
-        val scroll = ScrollView(ctx).apply { isFillViewport = true; addView(bodyCol) }
+        val scroll = ScrollView(ctx).apply {
+            isFillViewport = true
+            // ١ يناير ٢٠٢٧ — **الشرح كان بيتقطع تحت اللوحة السفلية.** قياس شجرة الـview
+            // في اللقطة `reader5`: آخر كارت (الشرح) بيمتد لـ1684 واللوحة السفلية بتبدأ
+            // عند 1684 بالظبط، وفوقها ٤٤px تلاشى — فآخر سطر بيبان مقصوص. الحل: حشو
+            // سفلي بعرض اللوحة (٤١٤px = ١٣٨dp) مع `clipToPadding=false`، فالكارت الأخير
+            // بيطلع كامل فوق اللوحة بالسكرول. مفيش قصّ نص.
+            setPadding(0, 0, 0, dp(140))
+            clipToPadding = false
+            addView(bodyCol)
+        }
         sv = scroll
         // ٢٦ ديسمبر ٢٠٢٦ — **حد القراية يبان حد، مش قطع.** اللقطة الأولى (جولة
         // `51923433378`) طلّعت آخر سطر مقصوص نصّه عند حافة الكارت، والنص المقطوع
@@ -464,7 +474,7 @@ class BookReaderFragment : Fragment() {
             background = GradientDrawable().apply {
                 cornerRadius = dp(14).toFloat()
                 setColor(resources.getColor(R.color.cream, null))
-                setStroke(dp(1), resources.getColor(R.color.gold, null))
+                setStroke(dp(0.5f), resources.getColor(R.color.gold, null))
             }
             setPadding(dp(11), dp(6), dp(11), dp(6))
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(16) }
@@ -521,7 +531,7 @@ class BookReaderFragment : Fragment() {
             background = GradientDrawable().apply {
                 cornerRadius = dp(14).toFloat()
                 setColor(resources.getColor(R.color.cream, null))
-                setStroke(dp(1), resources.getColor(R.color.gold, null))
+                setStroke(dp(0.5f), resources.getColor(R.color.gold, null))
             }
             setPadding(dp(11), dp(10), dp(11), dp(10))
             // اللوحة: الفاصل بين الكروت ٤٤px = ١٦٫٨dp (كان ١٠).
@@ -591,13 +601,13 @@ class BookReaderFragment : Fragment() {
             }
             addView(TextView(ctx).apply {
                 text = sura
-                textSize = 9f
+                textSize = 11f
                 gravity = Gravity.CENTER
                 setTextColor(resources.getColor(R.color.on_navy, null))
             })
             addView(TextView(ctx).apply {
                 text = U.digits(ayah)
-                textSize = 13f
+                textSize = 16f
                 gravity = Gravity.CENTER
                 // ١ يناير ٢٠٢٧ — **دهبي على كحلي، مش على ورق.** حارس النص الدهبي
                 // رفض `R.color.gold` هنا (٢٫١٥:١ لو الخلفية ورق)، والقاعدة إن
@@ -671,7 +681,7 @@ class BookReaderFragment : Fragment() {
             background = GradientDrawable().apply {
                 cornerRadius = dp(14).toFloat()
                 setColor(resources.getColor(R.color.cream, null))
-                setStroke(dp(1), resources.getColor(R.color.gold, null))
+                setStroke(dp(0.5f), resources.getColor(R.color.gold, null))
             }
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) }
             // ٢٦ ديسمبر ٢٠٢٦ — الحشو الأفقي كان `dp(10)` هنا وفي `citeLine`، والمتن `0`.
@@ -711,7 +721,7 @@ class BookReaderFragment : Fragment() {
         background = GradientDrawable().apply {
             cornerRadius = dp(14).toFloat()
             setColor(resources.getColor(R.color.cream, null))
-            setStroke(dp(1), resources.getColor(R.color.gold, null))
+            setStroke(dp(0.5f), resources.getColor(R.color.gold, null))
         }
         setPadding(dp(12), dp(10), dp(12), dp(10))
         layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) }
@@ -768,7 +778,7 @@ class BookReaderFragment : Fragment() {
                 background = GradientDrawable().apply {
                     cornerRadius = dp(14).toFloat()
                     setColor(resources.getColor(R.color.cream, null))
-                    setStroke(dp(1), resources.getColor(R.color.gold, null))
+                    setStroke(dp(0.5f), resources.getColor(R.color.gold, null))
                 }
                 // اللوحة: كل كارت ~١٠٢px = ٣٩dp. حشو رأسي أقل ومسافات أضيق.
                 setPadding(dp(11), dp(4), dp(11), dp(4))
@@ -1012,7 +1022,7 @@ class BookReaderFragment : Fragment() {
                     setColor(resources.getColor(R.color.gold, null))
                 } else {
                     setColor(0x00000000)
-                    setStroke(dp(1), resources.getColor(R.color.gold, null))
+                    setStroke(dp(0.5f), resources.getColor(R.color.gold, null))
                 }
             }
             val lp = LinearLayout.LayoutParams(-2, -2)
