@@ -125,6 +125,9 @@ class MushafFragment : Fragment() {
     private var topJuzTv: TextView? = null
     private var topDateTv: TextView? = null
     private var pageNav: TextView? = null
+    /** ١ يناير ٢٠٢٧ — شريطا التقدم فى الشريط السفلى (الملآن والفاضى) بيتحدّثوا مع الصفحة. */
+    private var progressFill: View? = null
+    private var progressRest: View? = null
     private val dbCache = HashMap<Int, Map<Int, String>>()
     private val tajCache = HashMap<Int, List<TajweedStore.TajAyah>>()
     private var hafs: Typeface? = null
@@ -428,6 +431,7 @@ class MushafFragment : Fragment() {
                 pm.menu.add(0, 10, 10, "علاماتي")
                 pm.menu.add(0, 11, 11, if (prefs.mushafImages) "العرض: صفحات مصوّرة" else "العرض: نص")
                 pm.menu.add(0, 12, 12, "الرواية: " + riwayahName(riwayahId()))
+                pm.menu.add(0, 13, 13, "أتممت هذه الصفحة")
                 pm.setOnMenuItemClickListener { item ->
                     try {
                         when (item.itemId) {
@@ -443,6 +447,11 @@ class MushafFragment : Fragment() {
                             10 -> showMarks()
                             11 -> { prefs.mushafImages = !prefs.mushafImages; rv?.adapter?.notifyDataSetChanged() }
                             12 -> pickRiwayah()
+                            13 -> {
+                                val pg = prefs.mushafPage
+                                com.daftari.app.hifz.markKhatmaPages(ctx(), listOf(pg), pg !in com.daftari.app.library.KhatmaStore(ctx()).donePages())
+                                rv?.adapter?.notifyDataSetChanged()
+                            }
                         }
                     } catch (e: Throwable) { CrashGuard.log(e) }
                     true
@@ -469,23 +478,69 @@ class MushafFragment : Fragment() {
             if (lm != null) lm.scrollToPositionWithOffset(idxOf(p), 0) else list.scrollToPosition(idxOf(p))
             show(p)
         }
-        pages.addView(btn("السابق", "الصفحة السابقة") { move(-1) })
-        pages.addView(btn("أتممت", "أتممت هذه الصفحة") {
-            try {
-                val p = prefs.mushafPage
-                com.daftari.app.hifz.markKhatmaPages(ctx(), listOf(p), p !in com.daftari.app.library.KhatmaStore(ctx()).donePages())
-                rv?.adapter?.notifyDataSetChanged()
-            } catch (e: Throwable) { CrashGuard.log(e) }
-        })
-        pageNav = TextView(ctx).apply { textSize = 15f; setTextColor(cream); gravity = Gravity.CENTER }.also { pages.addView(it,LinearLayout.LayoutParams(0,-2,1f)) }
-        pages.addView(btn("التالي", "الصفحة التالية") { move(1) })
-        col.addView(pages)
+        // ١ يناير ٢٠٢٧ — **الشريط السفلى بقى زى التصميم**: سهم · «N من ٦٠٤» · شريط تقدم · زرار تشغيل.
+        // «السابق/التالي/أتممت» انتقلوا: التنقل بقى بالسهمين، و«أتممت» فى لوحة السهم
+        // (البند ١٣ تحت) — مفيش وظيفة ضاعت.
+        val bottomBar = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(10, 8, 10, 8)
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        val navChevron = { label: String, desc: String, step: Int ->
+            TextView(ctx).apply {
+                text = label; textSize = 22f; gravity = Gravity.CENTER
+                setPadding(18, 2, 18, 2); isClickable = true; contentDescription = desc
+                setTextColor(com.daftari.app.build.blk5.B5.CREAM)
+                setOnClickListener { try { move(step) } catch (e: Throwable) { CrashGuard.log(e) } }
+            }
+        }
+        bottomBar.addView(navChevron("›", "الصفحة السابقة", -1))
+        pageNav = TextView(ctx).apply { textSize = 14f; setTextColor(com.daftari.app.build.blk5.B5.CREAM); gravity = Gravity.CENTER }
+        bottomBar.addView(pageNav, LinearLayout.LayoutParams(-2, -2).apply { marginStart = 6; marginEnd = 6 })
+        val track = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutDirection = View.LAYOUT_DIRECTION_LTR
+            background = android.graphics.drawable.ColorDrawable(0x33F8F1E0)
+        }
+        val fill = View(ctx).apply { setBackgroundColor(resources.getColor(R.color.gold, null)) }
+        val rest = View(ctx)
+        track.addView(fill, LinearLayout.LayoutParams(0, -1, 0f))
+        track.addView(rest, LinearLayout.LayoutParams(0, -1, 1f))
+        progressFill = fill; progressRest = rest
+        bottomBar.addView(track, LinearLayout.LayoutParams(0, (3 * resources.displayMetrics.density).toInt(), 1f).apply { marginStart = 8; marginEnd = 8 })
+        bottomBar.addView(navChevron("‹", "الصفحة التالية", 1))
+        val play = TextView(ctx).apply {
+            text = "▶"; textSize = 16f; gravity = Gravity.CENTER
+            contentDescription = "تشغيل التلاوة"
+            setTextColor(com.daftari.app.ui.design.AstrolabePrayerPanel.NAVY)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL
+                setColor(0xFFF8F1E0.toInt())
+            }
+            isClickable = true
+            setOnClickListener {
+                try {
+                    val c = requireContext()
+                    val r = com.daftari.app.quran.Reciters.all(c).firstOrNull()
+                    if (r == null) {
+                        android.widget.Toast.makeText(c, "مفيش قارئ فى النسخة", android.widget.Toast.LENGTH_SHORT).show()
+                    } else {
+                        val sura = starts.getOrNull(prefs.mushafPage - 1)?.first ?: 1
+                        com.daftari.app.quran.PlayerService.playQueue(c, listOf(r.url(sura)),
+                            listOf("سورة " + com.daftari.app.quran.QuranDb.SURA_NAMES[sura - 1] + " — " + r.label))
+                    }
+                } catch (e: Throwable) { CrashGuard.log(e) }
+            }
+        }
+        bottomBar.addView(play, LinearLayout.LayoutParams((40 * resources.displayMetrics.density).toInt(), (40 * resources.displayMetrics.density).toInt()).apply { marginStart = 8 })
+        col.addView(bottomBar)
         col.addView(note)
         // ٢٠ ديسمبر ٢٠٢٦ — وضع «جوّه شاشة تانية» (التدبر): المستضيف بيحط ترويسته
         // وشرايطه بنفسه، فالشرايط هذه بتتشال من الشجرة. **المحرك ما اتلمسش**:
         // نفس الصفحة ونفس القياس، بس الشرايط مش ظاهرة.
         if (arguments?.getBoolean("chrome", true) == false) {
-            for (v in listOf<View>(topBar, tajBar, ornament, hs, pages, note)) v.visibility = View.GONE
+            for (v in listOf<View>(topBar, tajBar, ornament, hs, bottomBar, note)) v.visibility = View.GONE
         }
 
         // وضع التركيز (ضياء، البند ٩): ضغطة تخفي الواجهة، القرص يغيّر الحجم، والسحب من الحافة يقلّب
@@ -493,7 +548,7 @@ class MushafFragment : Fragment() {
         fun applyChrome(show: Boolean) {
             chrome = show
             val target = if (show) 1f else 0f
-            for (v in listOf<View>(t, ornament, hs, pages, note)) {
+            for (v in listOf<View>(t, ornament, hs, bottomBar, note)) {
                 v.animate().alpha(target).setDuration(180).withEndAction {
                     v.visibility = if (show) View.VISIBLE else View.GONE
                 }.start()
@@ -677,13 +732,21 @@ class MushafFragment : Fragment() {
         val totalPages = PAGES_TOTAL
         // ٢٠ ديسمبر ٢٠٢٦ — في الافتراش المؤشر بيقول مدى المجموعة اللي على الشاشة،
         // من العنصر نفسه (يمين = الفردي) مش من صفحة الصفحة اللي اتنقلت لها.
+        // ١ يناير ٢٠٢٧ — صيغة التصميم: «٣ من ٦٠٤» (كانت «صفحة ٣ من ٦٠٤»)،
+        // وشريط التقدم بيتحرك بنفس الرقم.
         pageNav?.text = if (isSpread()) {
             val r = idxOf(page) * perItem() + 1
             val l = Math.min(r + perItem() - 1, PAGES_TOTAL)
-            "صفحة " + com.daftari.app.U.digits("$r") + "–" + com.daftari.app.U.digits("$l") +
+            com.daftari.app.U.digits("$r") + "–" + com.daftari.app.U.digits("$l") +
                 " من " + com.daftari.app.U.digits("$PAGES_TOTAL")
         }
-        else "صفحة " + com.daftari.app.U.digits("$page") + " من " + com.daftari.app.U.digits("$totalPages")
+        else com.daftari.app.U.digits("$page") + " من " + com.daftari.app.U.digits("$totalPages")
+        try {
+            val frac = (page.toFloat() / PAGES_TOTAL.toFloat()).coerceIn(0f, 1f)
+            (progressFill?.layoutParams as? LinearLayout.LayoutParams)?.let { it.weight = frac; progressFill?.layoutParams = it }
+            (progressRest?.layoutParams as? LinearLayout.LayoutParams)?.let { it.weight = (1f - frac).coerceAtLeast(0.0001f); progressRest?.layoutParams = it }
+            progressFill?.requestLayout()
+        } catch (e: Throwable) { CrashGuard.log(e) }
     }
 
     private fun pageOf(sura: Int, ayah: Int): Int {
