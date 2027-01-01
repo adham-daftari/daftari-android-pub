@@ -553,8 +553,16 @@ object NoCrash : CrashSource { override fun count() = 0; override fun last() = "
  * العدّ بنفس صيغة `Privacy` (`readLines().size`) عشان الرقمين يتطابقوا بالظبط.
  */
 class FileCrash(private val ctx: Context) : CrashSource {
-    private fun all(): List<String> = try { java.io.File(ctx.filesDir, "crash.log").readLines() }
-        catch (e: Throwable) { CrashGuard.log(e); emptyList() }
+    // ١ يناير ٢٠٢٧ — **غياب الملف مش عطل.** الكود كان بيعمل `readLines()` على ملف مش موجود،
+    // والاستثناء بيتلقط ويتكتب في السجل — فالتطبيق **بيخترع عطل وهمي** أول ما الشاشة تفتح
+    // على جهاز نضيف، والعطل الوهمي ده بيظهر بعدها في شاشة سجل الأعطال نفسها.
+    // لقط المسح الكامل: `FileNotFoundException: .../files/crash.log` مسجّل على `S59Live`.
+    // القاعدة: **ملف مش موجود = صفر أعطال، بلا تسجيل**. التسجيل للحالات غير المتوقعة بس.
+    private fun all(): List<String> {
+        val f = java.io.File(ctx.filesDir, "crash.log")
+        if (!f.exists()) return emptyList()
+        return try { f.readLines() } catch (e: Throwable) { CrashGuard.log(e); emptyList() }
+    }
     // `all()` بترجّع أسطر الملف. العطل الواحد = سطر تاريخ + stack trace + سطر `----`،
     // فـ`all().size` كان بيعدّ الـstack كأنه أعطال — عطل واحد كان بيتقري ٣٠–٦٠ عطل.
     // العدّ على الفاصل، ونفس الصيغة في `Privacy`: التطابق بقى على العدّ الصح مش على الغلط.
