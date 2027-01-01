@@ -224,8 +224,12 @@ object HadithStore {
                     val app = o.optInt("app_num", -1)
                     if (app <= 0) continue
                     val ref = HadithMap.numberPart(o.optString("sunnah_ref")) ?: continue
-                    out[ref] = app.toString()
-                    out[ref.substringBefore(' ').trim()] = app.toString()
+                    // ١ يناير ٢٠٢٧ — **المتغيّر الأقرب هو الصح.** `Sahih Muslim 8` = app_num 8
+                    // و`Sahih Muslim 8 a` = app_num 93 (حديث جبريل). لو الرقم المجرّد بياخد
+                    // آخر مطابقة أعمى، «8 a» هيودّي لحديث تاني خالص. فالمجرّد بياخد أول
+                    // مطابقة **مجردة** بس (`putIfAbsent`)، والمتغيّر بيفضل محفوظ بنصه.
+                    if (!ref.contains(' ')) out[ref] = app.toString()
+                    out.putIfAbsent(ref.substringBefore(' ').trim(), app.toString())
                 }
             }
             // ١ يناير ٢٠٢٧ — **مفيش تحويل لأي كتاب تاني** (قرار Main ٩:٢٩ص): باقي الكتب
