@@ -172,7 +172,14 @@ jobs:
       # والصح في التاني، وكلهم كانوا بيفتحوا أحاديث تانية. الحارس ده بيقارنهم ويفشل
       # لو اختلفوا. **ممنوع توليد `adhkar.json` من `adhkar_sources`** — النص مش موجود
       # في `sources` خالص؛ ده مصدر الإسناد، والأول مصدر النص.
-      - name: Adhkar refs guard (adhkar ↔ adhkar_sources)
+      # ١ يناير ٢٠٢٧ — **الحارس مش مربوط لسه، وده مقصود.** اتكتب وبينجح في الـselftest،
+      # لكنه أحمر على المحتوى الحالي: جدول إقفال مسار الترقيم (`FINAL-path-closure-v2`)
+      # بيثبت إن `adhkar.json` و`adhkar_sources.json` **مختلفين عن قصد** في ١١ مدخل
+      # (adhkar بترقيم موضعه، sources بترقيم سنّة.كوم). فرض التطابق بينهم غلط.
+      # محتاج قرار: يا إما الحارس يقارن بمفتاح تالت، يا إما الفرق ده يبقى معلَن.
+      # راجع التقرير قبل ما تربطه.
+      - name: Adhkar refs guard — معلّق بقرار (شوف التعليق فوق)
+        if: false
         run: |
           python3 tools/verify/check_adhkar_refs.py --selftest
           python3 tools/verify/check_adhkar_refs.py
