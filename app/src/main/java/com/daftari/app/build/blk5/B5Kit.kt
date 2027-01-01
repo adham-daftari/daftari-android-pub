@@ -93,9 +93,11 @@ object B5 {
 
     // ===== نص =====
     fun tv(c: Context, t: String, size: Float, color: Int): TextView = TextView(c).apply {
-        text = t; textSize = size; setTextColor(color)
         // ١ يناير ٢٠٢٧ — **نص فيه تشكيل ⇒ Amiri** (قرار Main). نفس قاعدة B4.text وB2.t.
-        if (com.daftari.app.Tashkeel.has(t)) {
+        // و**أميرى تحت ١٣sp ممنوع**: الحركات بتتقارب من الحروف. الحجم بيترفع للحد.
+        val amiriFace = com.daftari.app.Tashkeel.has(t)
+        text = t; textSize = com.daftari.app.Tashkeel.size(size, amiriFace); setTextColor(color)
+        if (amiriFace) {
             try { typeface = c.resources.getFont(com.daftari.app.R.font.amiri) } catch (e: Throwable) {}
         }
         includeFontPadding = false

@@ -108,10 +108,12 @@ object B2 {
     fun t(ctx: Context, text: String, size: Float, color: Int, bold: Boolean = false, center: Boolean = false): TextView =
         TextView(ctx).apply {
             this.text = com.daftari.app.U.bidi(text)
-            textSize = size
-            setTextColor(color)
             // ١ يناير ٢٠٢٧ — **نص فيه تشكيل ⇒ Amiri** (قرار Main). Cairo بيخرّب الحركات.
-            typeface = if (com.daftari.app.Tashkeel.has(text)) {
+            // و**أميرى تحت ١٣sp ممنوع**: الحركات بتتقارب من الحروف. الحجم بيترفع للحد.
+            val amiriFace = com.daftari.app.Tashkeel.has(text)
+            textSize = com.daftari.app.Tashkeel.size(size, amiriFace)
+            setTextColor(color)
+            typeface = if (amiriFace) {
                 try { ctx.resources.getFont(com.daftari.app.R.font.amiri) } catch (e: Throwable) { cairo(ctx, bold) }
             } else cairo(ctx, bold)
             if (center) gravity = Gravity.CENTER else gravity = Gravity.RIGHT
