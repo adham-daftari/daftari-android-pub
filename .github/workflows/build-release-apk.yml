@@ -246,13 +246,15 @@ jobs:
           DAFTARI_STORE_PASSWORD: ${{ secrets.DAFTARI27_STORE_PASSWORD }}
           DAFTARI_KEY_PASSWORD: ${{ secrets.DAFTARI27_KEY_PASSWORD }}
           DAFTARI_KEY_ALIAS: daftari27
-          # ٣١ ديسمبر ٢٠٢٦ — **`com.daftari.app` هي الحزمة النهائية** (قرار الوالد):
-          # OAuth client بتاع جوجل متسجل عليها، ولو رجعت `app27` تسجيل الدخول بجوجل
-          # هيفشل. وكانت هنا `com.daftari.app27` فالنسخة المسلَّمة بتتسطّب كتطبيق
-          # **تاني منفصل** على موبايل المستخدم (أيقونتين + القديمة بتفضل).
-          # `app27-mini` و`app27-probe` بيفضلوا على app27 بالقصد: دول جولات جانبية
-          # بتتسطّب جنب النسخة الأصلية.
-          DAFTARI_APP_ID: com.daftari.app
+          # ١ يناير ٢٠٢٧ — **`com.daftari.app27` هى الحزمة النهائية** (قرار Main، بعد فحص
+          # مشروعى Google Cloud: **مفيش عميل أندرويد على `com.daftari.app` فى أى مشروع**).
+          # العميل الوحيد `daftari android app27` على `com.daftari.app27` ببصمة
+          # `9A:4F:2B:58:18:60:FB:BA:00:1C:00:78:B6:C5:1E:FD:78:FC:49:80` — نفس بصمة مفتاح
+          # الإصدار `daftari27`، والتليفون عليه النسخة دى. فتغيير الباكدج كان هيخلى التطبيق
+          # **تطبيقًا تاني**: مفيش ترقية، وأيقونة تانية، واللى مسطّب القديم مايتحدّثش.
+          # والكومنت القديم هنا (٣١ ديسمبر) كان بيدّعي أن العميل متسجل على `com.daftari.app`
+          # — **المعلومة دى غلط، والاتنين اتفحصوا**؛ الكومنت الغلط أخطر من القيمة الغلط.
+          DAFTARI_APP_ID: com.daftari.app27
           DAFTARI_ABIS: arm64-v8a
         run: |
           set -euo pipefail
