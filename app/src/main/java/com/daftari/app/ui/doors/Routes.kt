@@ -78,6 +78,7 @@ object Routes {
         "QrScreen" to "رمز QR",
         "TrimScreen" to "قص نغمة الأذان",
         "PodcastsFragment" to "البودكاست",
+        "PlaceholderFragment" to "شاشة قيد الإنشاء",
         "ToolsHub" to "أدواتي",
         "Lib:hub" to "المكتبة",
         "Lib:hd_secs" to "أقسام الحديث",
@@ -732,6 +733,7 @@ object Routes {
             "QrScreen" -> com.daftari.app.tools.QrScreen()
             "TrimScreen" -> com.daftari.app.tools.TrimScreen()
             "PodcastsFragment" -> com.daftari.app.podcast.PodcastsFragment()
+            "PlaceholderFragment" -> com.daftari.app.ui.misc.PlaceholderFragment()
             "ToolsHub" -> com.daftari.app.tools.ToolsHub()
             "Sys28" -> com.daftari.app.build.sys.Sys28()
             "Sys54" -> com.daftari.app.build.sys.Sys54()
