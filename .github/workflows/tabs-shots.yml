@@ -117,8 +117,9 @@ jobs:
       # فضل في الحزمة والحارس طلع `ASSET_EXCLUDED reference=NO`. الخطوة دي بتشتغل دايمًا.
       - name: Exclude reference from package
         run: |
+          rm -rf app/src/main/assets/shubuhat
           if [ -d app/src/main/assets/reference ]; then
-            rm -rf app/src/main/assets/reference app/src/main/assets/shubuhat
+            rm -rf app/src/main/assets/reference
             echo "ASSET_EXCLUDED reference=YES — مراجع تخطيط، متشالة عن قصد مش ناسية"
           else
             echo "ASSET_EXCLUDED reference=YES — مش في الحزمة"

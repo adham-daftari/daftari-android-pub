@@ -64,8 +64,9 @@ jobs:
 
       - name: Exclude reference from package
         run: |
+          rm -rf app/src/main/assets/shubuhat
           if [ -d app/src/main/assets/reference ]; then
-            rm -rf app/src/main/assets/reference app/src/main/assets/shubuhat
+            rm -rf app/src/main/assets/reference
             echo "ASSET_EXCLUDED reference=YES"
           else
             echo "ASSET_EXCLUDED reference=YES — مش في الحزمة"
