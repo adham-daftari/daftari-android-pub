@@ -27,7 +27,7 @@ class KanzScreen : ToolScreen() {
         override fun run() {
             val tv = timerTv ?: return
             val secs = (System.currentTimeMillis() - timerStart) / 1000
-            tv.text = "الجلسة: " + U.digits(String.format(java.util.Locale.ROOT, "%02d:%02d", secs / 60, secs % 60))
+            tv.text = "الجلسة: " + U.time12(secs / 60, secs % 60)
             if (secs >= 3600) { stopTimer(auto = true) } else handler.postDelayed(this, 1000)
         }
     }

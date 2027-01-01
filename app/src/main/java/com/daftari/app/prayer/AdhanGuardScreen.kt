@@ -69,6 +69,6 @@ class AdhanGuardScreen : ToolScreen() {
 
     private fun clock(ms: Long, z: ZoneId): String = try {
         val t = Instant.ofEpochMilli(ms).atZone(z).toLocalTime()
-        U.digits(String.format(java.util.Locale.ROOT, "%02d:%02d", t.hour, t.minute))
+        U.time12(t.hour, t.minute)
     } catch (e: Throwable) { "—" }
 }

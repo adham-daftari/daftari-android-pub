@@ -20,7 +20,7 @@ class AdhanReceiver : BroadcastReceiver() {
 
     private fun hm(ms: Long): String {
         val c = java.util.Calendar.getInstance(); c.timeInMillis = ms
-        return com.daftari.app.U.digits(String.format(java.util.Locale.ROOT, "%02d:%02d", c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE)))
+        return com.daftari.app.U.time12(c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE))
     }
 
     override fun onReceive(ctx: Context, intent: Intent) {

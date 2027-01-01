@@ -46,7 +46,7 @@ class RamadanFragment : Fragment() {
         // ١٥ ديسمبر ٢٠٢٦: الإمساك بيتحسب ويتطبع بمنطقة المدينة (`zoneOf`)، مش بمنطقة الجهاز.
         // قبل كده الفجر كان معروض بمنطقة المدينة والإمساك بمنطقة الجهاز — يعني الإمساك والإفطار
         // على ساعتين مختلفتين، وده صيام غلط مش عيب عرض.
-        val imsak = if (fajr != null) { val c = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone(PrayerEngine.zoneOf(prefs))); c.time = fajr; c.add(java.util.Calendar.MINUTE, -10); U.digits(String.format(java.util.Locale.ROOT, "%02d:%02d", c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE))) } else "--"
+        val imsak = if (fajr != null) { val c = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone(PrayerEngine.zoneOf(prefs))); c.time = fajr; c.add(java.util.Calendar.MINUTE, -10); U.time12(c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE)) } else "--"
         b.tvImsakiya.text = "إمساكية اليوم · " + PrayerEngine.cityLabel(prefs) + "\nالإمساك: " + U.digits(imsak, ar) +
             "   |   الفجر: " + U.digits(if (fajr != null) PrayerEngine.fmt(prefs, "الفجر", fajr) else "--", ar) +
             "\nالإفطار (المغرب): " + U.digits(if (maghrib != null) PrayerEngine.fmt(prefs, "المغرب", maghrib) else "--", ar)

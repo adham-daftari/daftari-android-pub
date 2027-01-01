@@ -72,7 +72,7 @@ class PrayerPlusFragment : Fragment() {
         if (sv != null) sv.post { try { sv.scrollTo(0, y) } catch (e: Throwable) { CrashGuard.log(e) } }
     }
 
-    private fun mm(m: Int) = U.digits(String.format(java.util.Locale.ROOT, "%02d:%02d", m / 60, m % 60))
+    private fun mm(m: Int) = U.time12(m / 60, m % 60)
     private fun d(n: Int) = U.digits("$n")
     private fun apply() { try { AdhanScheduler.reschedule(requireContext()) } catch (e: Throwable) { CrashGuard.log(e) } }
 

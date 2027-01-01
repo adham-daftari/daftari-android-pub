@@ -72,6 +72,23 @@ object U {
         return if (sp > limit / 2) cut.substring(0, sp).trimEnd() + "…" else cut.trimEnd() + "…"
     }
 
+    /**
+     * ١ يناير ٢٠٢٧ — **الوقت ١٢ ساعة بـ«ص»/«م»، وبلا صفر في خانة الساعة** (قرار Main).
+     *
+     * السبب مقيس: في مقاس الساعة (٢٤–٣٠px) «٠» بتترسم نقطة و«٥» بتترسم دايرة، فـ«٠٥:١٨»
+     * بتتقري «·O:١٨» و«٠٠:١٨» نقطتين وبس — الوقت نفسه بيبقى غامض. فالساعة بلا صفر
+     * («٥:١٨ ص» · «١٢:٠٠ ص») والدقايق رقمين دايمًا.
+     *
+     * @param h24 الساعة بنظام ٢٤ (٠..٢٣)
+     */
+    fun time12(h24: Int, minute: Int): String {
+        val h = ((h24 % 24) + 24) % 24
+        val suffix = if (h < 12) "ص" else "م"
+        val h12 = when (h % 12) { 0 -> 12; else -> h % 12 }
+        val mm = if (minute < 10) "0" + minute else "" + minute
+        return digits("$h12:$mm") + " " + suffix
+    }
+
     fun digits(s: String, arabic: Boolean): String {
         if (!arabic) return s
         val sb = StringBuilder()

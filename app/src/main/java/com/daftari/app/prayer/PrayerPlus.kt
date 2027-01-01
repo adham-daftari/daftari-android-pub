@@ -244,7 +244,7 @@ object PrayerPlus {
             val minTxt = if (min < 60) com.daftari.app.U.digits("$min") + " دقيقة" else txt
             val hijri = com.daftari.app.U.hijri(java.time.LocalDate.now(), true)
             val at = java.util.Calendar.getInstance().apply { timeInMillis = t.second }
-            val atTxt = com.daftari.app.U.digits(String.format(java.util.Locale.ROOT, "%02d:%02d", at.get(java.util.Calendar.HOUR_OF_DAY), at.get(java.util.Calendar.MINUTE)))
+            val atTxt = com.daftari.app.U.time12(at.get(java.util.Calendar.HOUR_OF_DAY), at.get(java.util.Calendar.MINUTE))
             val b = NotificationCompat.Builder(ctx, CH_BAR).setSmallIcon(R.drawable.ic_prayer).setContentTitle(t.first + " " + atTxt).setContentText(minTxt + " — " + txt)
                 .setSubText(hijri)
                 .setOngoing(true).setOnlyAlertOnce(true).setShowWhen(true).setWhen(t.second).setUsesChronometer(true).setChronometerCountDown(true)

@@ -158,7 +158,7 @@ class DhikrLovedOnes : Fragment() {
         // `LocalTime.ofInstant` من Java 9، وjava.time في أندرويد على واجهة Java 8 —
         // فبنستخدم `Instant.atZone` اللي موجودة من الأول.
         val t = Instant.ofEpochMilli(ms).atZone(z).toLocalTime()
-        U.digits(String.format(java.util.Locale.ROOT, "%02d:%02d", t.hour, t.minute))
+        U.time12(t.hour, t.minute)
     } catch (e: Throwable) { "—" }
 
     private fun addPerson() {

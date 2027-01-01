@@ -92,6 +92,10 @@ jobs:
       - name: Fetch content (private daftari-data)
         if: steps.cc.outputs.cache-hit != 'true'
         run: |
+          # ١ يناير ٢٠٢٧ — **اقرا ده قبل ما تفتح الريبو وتستنتج إن المحتوى ناقص:**
+          # `app/src/main/assets/` مستثنى من git **بالتصميم**، وفاضي في الريبو (مفيش فيه
+          # غير `.gitkeep`). الشحن الحقيقي = `daftari-data` عند كوميت معيّن + الاستثناءات
+          # تحت. أي مراجعة على «شجرة الشحن» لازم تفتح `daftari-data@<sha>` مش الريبو.
           set -euo pipefail
           GIT_SSH_COMMAND="ssh -i ~/.ssh/data_key" \
             git clone --depth 1 --quiet git@github.com:adham-daftari/daftari-data.git /tmp/daftari-data

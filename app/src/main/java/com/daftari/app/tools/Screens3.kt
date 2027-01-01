@@ -46,7 +46,7 @@ import java.util.Date
 object WhatNow {
     data class Item(val title: String, val detail: String, val prayer: String? = null)
     data class Out(val phase: String, val items: List<Item>)
-    private fun hm(d: Date): String { val c = java.util.Calendar.getInstance(); c.time = d; return U.digits(String.format(java.util.Locale.ROOT, "%02d:%02d", c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE))) }
+    private fun hm(d: Date): String { val c = java.util.Calendar.getInstance(); c.time = d; return U.time12(c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE)) }
     /**
      * أرقام العدّاد بتمشي على إعداد المستخدم: الافتراضي غربي (قرار المستخدم 10 ديسمبر 2026:
      * «الأرقام تبقى 11:42 و1448 … مش ١١:٤٢»)، ولو فعّل «أرقام عربية» بترجع هندية.

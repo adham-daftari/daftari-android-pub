@@ -113,7 +113,7 @@ class DhikrMorningSession : Fragment() {
             tCard.addView(B2.t(ctx, "المهام بتيجي من شاشة المهام؛ اللي تضيفه هناك يظهر هنا.", 10.5f, B2.MUTED))
         } else {
             for (t2 in openTasks.take(6)) {
-                val time = if (t2.dueMin < 0) "" else U.digits(String.format(Locale.ROOT, "%02d:%02d", t2.dueMin / 60, t2.dueMin % 60)) + " · "
+                val time = if (t2.dueMin < 0) "" else U.time12(t2.dueMin / 60, t2.dueMin % 60) + " · "
                 tCard.addView(B2.row(ctx, GlyphKind.CHECK, t2.title, time + "من مهام اليوم"))
             }
             if (openTasks.size > 6) tCard.addView(B2.t(ctx, "و" + DK.n(ctx, openTasks.size - 6) + " مهام تانية في شاشة المهام", 10f, B2.MUTED))

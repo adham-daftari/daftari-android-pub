@@ -69,7 +69,7 @@ open class HomeFragment : Fragment() {
             val span = fajr - maghrib
             fun hhmm(t: Long): String {
                 val c = java.util.Calendar.getInstance().apply { timeInMillis = t }
-                return U.digits(String.format(java.util.Locale.ROOT, "%02d:%02d", c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE)))
+                return U.time12(c.get(java.util.Calendar.HOUR_OF_DAY), c.get(java.util.Calendar.MINUTE))
             }
             listOf(
                 PrayerCard.Row("منتصف الليل", hhmm(maghrib + span / 2), false, "extra"),

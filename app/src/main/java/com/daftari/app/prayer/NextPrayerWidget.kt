@@ -35,7 +35,7 @@ class NextPrayerWidget : AppWidgetProvider() {
                 views.setTextViewText(R.id.tvWidgetCount, "")
             } else {
                 val cal = java.util.Calendar.getInstance(); cal.time = next.second
-                val t = com.daftari.app.U.digits(String.format(java.util.Locale.ROOT, "%02d:%02d", cal.get(java.util.Calendar.HOUR_OF_DAY), cal.get(java.util.Calendar.MINUTE)))
+                val t = com.daftari.app.U.time12(cal.get(java.util.Calendar.HOUR_OF_DAY), cal.get(java.util.Calendar.MINUTE))
                 views.setTextViewText(R.id.tvWidgetNext, "الصلاة القادمة: " + next.first + " " + t)
                 val diffMin = ((next.second.time - System.currentTimeMillis()) / 60000).toInt()
                 // ١٥ ديسمبر ٢٠٢٦: «بعد 1 ساعة و 5 دقيقة» غلط. العدد بيتطابق مع المعدود:
