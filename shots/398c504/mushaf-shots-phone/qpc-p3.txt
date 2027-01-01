@@ -1,0 +1,390 @@
+01-01 17:03:47.652  2421  2421 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+01-01 17:03:48.013  2421  2421 E DAFTARI_LINE_STRETCH: page=1 line=1 spread=0 kashida_allowed=false sclx=178 words=4 first=[بِسۡمِ]
+01-01 17:03:48.365  2421  2421 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=4 avail=1005.0 natural=1008.7476
+01-01 17:03:48.366  2421  2421 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=4 avail=1005.0 natural=987.7476
+01-01 17:03:48.367  2421  2421 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=5 avail=1005.0 natural=998.49524
+01-01 17:03:48.368  2421  2421 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=5 avail=1005.0 natural=1010.7476
+01-01 17:03:48.370  2421  2421 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=5 avail=1005.0 natural=1012.7476
+01-01 17:03:48.370  2421  2421 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=4 avail=1005.0 natural=1002.0
+01-01 17:03:48.371  2421  2421 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=2 avail=1005.0 natural=349.74762
+01-01 17:04:05.235  2520  2520 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+01-01 17:04:05.589  2520  2520 E DAFTARI_LINE_STRETCH: page=1 line=0 spread=0 kashida_allowed=false sclx=99 words=5 first=[الفَاتِحة]
+01-01 17:04:05.673  2520  2520 E DAFTARI_LINE_STRETCH: page=1 line=1 spread=0 kashida_allowed=false sclx=112 words=5 first=[ٱلۡحَمۡدُ]
+01-01 17:04:06.020  2520  2520 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=5 avail=1005.0 natural=1007.0719
+01-01 17:04:06.022  2520  2520 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=5 avail=1005.0 natural=1007.0719
+01-01 17:04:06.023  2520  2520 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=5 avail=1005.0 natural=1016.1438
+01-01 17:04:06.024  2520  2520 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=5 avail=1005.0 natural=1006.0719
+01-01 17:04:06.025  2520  2520 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=4 avail=1005.0 natural=999.0719
+01-01 17:04:06.026  2520  2520 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=5 avail=1005.0 natural=1013.0
+01-01 17:04:21.384  2642  2642 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+01-01 17:04:21.778  2642  2642 E DAFTARI_LINE_STRETCH: page=1 line=0 spread=0 kashida_allowed=false sclx=100 words=4 first=[الفَاتِحة]
+01-01 17:04:21.859  2642  2642 E DAFTARI_LINE_STRETCH: page=1 line=1 spread=0 kashida_allowed=false sclx=92 words=4 first=[ٱلرَّحِيمِ۝١]
+01-01 17:04:22.439  2642  2642 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=4 avail=1005.0 natural=1005.0
+01-01 17:04:22.440  2642  2642 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=4 avail=1005.0 natural=1001.49524
+01-01 17:04:22.441  2642  2642 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=2 avail=1005.0 natural=1002.49524
+01-01 17:04:22.442  2642  2642 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=3 avail=1005.0 natural=1005.49524
+01-01 17:04:22.443  2642  2642 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=3 avail=1005.0 natural=1007.49524
+01-01 17:04:22.444  2642  2642 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=3 avail=1005.0 natural=1013.49524
+01-01 17:04:22.445  2642  2642 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=2 avail=1005.0 natural=1005.49524
+01-01 17:04:22.446  2642  2642 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=3 avail=1005.0 natural=1005.0
+01-01 17:04:22.446  2642  2642 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=3 avail=1005.0 natural=1010.0
+01-01 17:04:22.447  2642  2642 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=3 avail=1005.0 natural=977.49524
+01-01 17:04:22.751  2642  2642 E DAFTARI_LINE_STRETCH: page=1 line=0 spread=0 kashida_allowed=false sclx=95 words=6 first=[الفَاتِحة]
+01-01 17:04:22.839  2642  2642 E DAFTARI_LINE_STRETCH: page=1 line=1 spread=0 kashida_allowed=false sclx=101 words=5 first=[لِلَّهِ]
+01-01 17:04:23.100  2642  2642 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=6 avail=1005.0 natural=1001.137
+01-01 17:04:23.101  2642  2642 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=5 avail=1005.0 natural=999.27405
+01-01 17:04:23.102  2642  2642 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=6 avail=1005.0 natural=1004.137
+01-01 17:04:23.103  2642  2642 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=4 avail=1005.0 natural=1006.27405
+01-01 17:04:23.104  2642  2642 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=5 avail=1005.0 natural=1010.0
+01-01 17:04:23.104  2642  2642 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=4 avail=1005.0 natural=836.137
+01-01 17:04:38.319  2765  2765 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+01-01 17:04:38.775  2765  2765 E DAFTARI_LINE_STRETCH: page=1 line=1 spread=0 kashida_allowed=false sclx=178 words=4 first=[بِسۡمِ]
+01-01 17:04:39.141  2765  2765 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=4 avail=1005.0 natural=1008.7476
+01-01 17:04:39.142  2765  2765 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=4 avail=1005.0 natural=987.7476
+01-01 17:04:39.143  2765  2765 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=5 avail=1005.0 natural=998.49524
+01-01 17:04:39.144  2765  2765 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=5 avail=1005.0 natural=1010.7476
+01-01 17:04:39.145  2765  2765 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=5 avail=1005.0 natural=1012.7476
+01-01 17:04:39.145  2765  2765 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=4 avail=1005.0 natural=1002.0
+01-01 17:04:39.146  2765  2765 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=2 avail=1005.0 natural=349.74762
+01-01 17:04:55.309  2861  2861 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+01-01 17:04:55.692  2861  2861 E DAFTARI_LINE_STRETCH: page=1 line=1 spread=0 kashida_allowed=false sclx=178 words=4 first=[بِسۡمِ]
+01-01 17:04:56.048  2861  2861 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=4 avail=1005.0 natural=1008.7476
+01-01 17:04:56.049  2861  2861 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=4 avail=1005.0 natural=987.7476
+01-01 17:04:56.050  2861  2861 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=5 avail=1005.0 natural=998.49524
+01-01 17:04:56.052  2861  2861 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=5 avail=1005.0 natural=1010.7476
+01-01 17:04:56.053  2861  2861 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=5 avail=1005.0 natural=1012.7476
+01-01 17:04:56.054  2861  2861 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=4 avail=1005.0 natural=1002.0
+01-01 17:04:56.054  2861  2861 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=2 avail=1005.0 natural=349.74762
+01-01 17:05:12.262  2959  2959 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+01-01 17:05:13.132  2959  2959 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=7 avail=1005.0 natural=1009.45935
+01-01 17:05:13.133  2959  2959 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=6 avail=1005.0 natural=1002.45935
+01-01 17:05:13.134  2959  2959 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=7 avail=1005.0 natural=1010.45935
+01-01 17:05:13.135  2959  2959 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=8 avail=1005.0 natural=1007.45935
+01-01 17:05:13.136  2959  2959 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=6 avail=1005.0 natural=1000.0
+01-01 17:05:13.136  2959  2959 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=2 avail=1005.0 natural=364.45935
+01-01 17:05:29.228  3055  3055 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+01-01 17:05:30.403  3055  3055 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=4 avail=1005.0 natural=1011.9187
+01-01 17:05:30.404  3055  3055 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=4 avail=1005.0 natural=1012.9187
+01-01 17:05:30.405  3055  3055 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=3 avail=1005.0 natural=999.0
+01-01 17:05:30.406  3055  3055 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=3 avail=1005.0 natural=1014.0
+01-01 17:05:30.406  3055  3055 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=3 avail=1005.0 natural=1013.9187
+01-01 17:05:30.407  3055  3055 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=5 avail=1005.0 natural=1007.0
+01-01 17:05:30.407  3055  3055 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=4 avail=1005.0 natural=1013.0
+01-01 17:05:30.408  3055  3055 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=4 avail=1005.0 natural=1012.9187
+01-01 17:05:30.409  3055  3055 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=4 avail=1005.0 natural=1001.0
+01-01 17:05:30.409  3055  3055 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=2 avail=1005.0 natural=728.9187
+01-01 17:05:30.658  3055  3055 E DAFTARI_LINE_STRETCH: page=2 line=0 spread=0 kashida_allowed=false sclx=105 words=4 first=[البَقَرَة]
+01-01 17:05:30.747  3055  3055 E DAFTARI_LINE_STRETCH: page=2 line=1 spread=0 kashida_allowed=false sclx=109 words=7 first=[ٱلۡكِتَٰبُ]
+01-01 17:05:31.053  3055  3055 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=4 avail=1005.0 natural=999.41516
+01-01 17:05:31.054  3055  3055 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=7 avail=1005.0 natural=1007.41516
+01-01 17:05:31.055  3055  3055 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=6 avail=1005.0 natural=1000.0
+01-01 17:05:31.055  3055  3055 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=8 avail=1005.0 natural=1005.41516
+01-01 17:05:31.056  3055  3055 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=7 avail=1005.0 natural=994.41516
+01-01 17:05:31.056  3055  3055 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=6 avail=1005.0 natural=899.41516
+01-01 17:05:46.174  3151  3151 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+01-01 17:05:47.014  3151  3151 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=7 avail=1005.0 natural=1009.45935
+01-01 17:05:47.015  3151  3151 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=6 avail=1005.0 natural=1002.45935
+01-01 17:05:47.016  3151  3151 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=7 avail=1005.0 natural=1010.45935
+01-01 17:05:47.017  3151  3151 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=8 avail=1005.0 natural=1007.45935
+01-01 17:05:47.018  3151  3151 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=6 avail=1005.0 natural=1000.0
+01-01 17:05:47.019  3151  3151 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=2 avail=1005.0 natural=364.45935
+01-01 17:06:03.138  3247  3247 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+01-01 17:06:04.135  3247  3247 E DAFTARI_LINE_STRETCH: page=3 line=0 spread=0 kashida_allowed=false sclx=127 words=9 first=[إِنَّ]
+01-01 17:06:04.228  3247  3247 E DAFTARI_LINE_STRETCH: page=3 line=1 spread=0 kashida_allowed=false sclx=124 words=9 first=[لَا]
+01-01 17:06:05.357  3247  3247 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=999.0
+01-01 17:06:05.359  3247  3247 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=1001.8828
+01-01 17:06:05.361  3247  3247 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=7 avail=1005.0 natural=1002.8828
+01-01 17:06:05.362  3247  3247 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=1010.8828
+01-01 17:06:05.364  3247  3247 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=8 avail=1005.0 natural=998.0
+01-01 17:06:05.364  3247  3247 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=8 avail=1005.0 natural=1006.8828
+01-01 17:06:05.366  3247  3247 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=998.23413
+01-01 17:06:05.367  3247  3247 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=10 avail=1005.0 natural=1005.23413
+01-01 17:06:05.368  3247  3247 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=8 avail=1005.0 natural=1004.23413
+01-01 17:06:05.369  3247  3247 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=997.0
+01-01 17:06:05.369  3247  3247 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=995.23413
+01-01 17:06:05.370  3247  3247 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=10 avail=1005.0 natural=1004.0
+01-01 17:06:05.371  3247  3247 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=8 avail=1005.0 natural=998.23413
+01-01 17:06:05.372  3247  3247 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=7 avail=1005.0 natural=1011.23413
+01-01 17:06:05.372  3247  3247 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=7 avail=1005.0 natural=792.23413
+01-01 17:06:20.174  3343  3343 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+01-01 17:06:22.336  3343  3343 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=11 avail=1005.0 natural=1019.7656
+01-01 17:06:22.338  3343  3343 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=1005.8828
+01-01 17:06:22.339  3343  3343 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=10 avail=1005.0 natural=1000.0
+01-01 17:06:22.340  3343  3343 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=11 avail=1005.0 natural=1012.8828
+01-01 17:06:22.340  3343  3343 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=10 avail=1005.0 natural=1012.8828
+01-01 17:06:22.341  3343  3343 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=11 avail=1005.0 natural=1004.8828
+01-01 17:06:22.342  3343  3343 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=990.0
+01-01 17:06:22.343  3343  3343 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=1005.0
+01-01 17:06:22.343  3343  3343 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=10 avail=1005.0 natural=1012.0
+01-01 17:06:22.344  3343  3343 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=11 avail=1005.0 natural=999.0
+01-01 17:06:22.344  3343  3343 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=11 avail=1005.0 natural=1004.8828
+01-01 17:06:22.345  3343  3343 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=11 avail=1005.0 natural=1008.8828
+01-01 17:06:22.346  3343  3343 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=12 avail=1005.0 natural=963.8828
+01-01 17:06:37.231  3439  3439 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+01-01 17:06:38.256  3439  3439 E DAFTARI_LINE_STRETCH: page=187 line=1 spread=0 kashida_allowed=false sclx=114 words=9 first=[بَرَآءَةࣱ]
+01-01 17:06:39.403  3439  3439 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=1004.8828
+01-01 17:06:39.405  3439  3439 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=1008.0
+01-01 17:06:39.406  3439  3439 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=1015.8828
+01-01 17:06:39.407  3439  3439 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=10 avail=1005.0 natural=1006.0
+01-01 17:06:39.408  3439  3439 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=1004.0
+01-01 17:06:39.409  3439  3439 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=1010.8828
+01-01 17:06:39.413  3439  3439 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=1013.0
+01-01 17:06:39.415  3439  3439 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=1009.0
+01-01 17:06:39.416  3439  3439 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=8 avail=1005.0 natural=1003.8828
+01-01 17:06:39.417  3439  3439 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=6 avail=1005.0 natural=1011.0
+01-01 17:06:39.418  3439  3439 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=1005.0
+01-01 17:06:39.419  3439  3439 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=1000.8828
+01-01 17:06:39.419  3439  3439 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=7 avail=1005.0 natural=1004.0
+01-01 17:06:39.420  3439  3439 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=790.8828
+01-01 17:06:53.951  3535  3535 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+01-01 17:06:55.155  3535  3535 E DAFTARI_LINE_STRETCH: page=176 line=0 spread=0 kashida_allowed=false sclx=111 words=9 first=[إِنَّ]
+01-01 17:06:55.246  3535  3535 E DAFTARI_LINE_STRETCH: page=176 line=1 spread=0 kashida_allowed=false sclx=143 words=7 first=[وَٱلَّذِينَ]
+01-01 17:06:56.389  3535  3535 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=993.58545
+01-01 17:06:56.391  3535  3535 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=7 avail=1005.0 natural=997.0
+01-01 17:06:56.392  3535  3535 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=1002.58545
+01-01 17:06:56.395  3535  3535 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=8 avail=1005.0 natural=1008.58545
+01-01 17:06:56.396  3535  3535 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=7 avail=1005.0 natural=1000.58545
+01-01 17:06:56.396  3535  3535 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=1003.58545
+01-01 17:06:56.397  3535  3535 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=8 avail=1005.0 natural=1006.0
+01-01 17:06:56.398  3535  3535 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=8 avail=1005.0 natural=1011.58545
+01-01 17:06:56.399  3535  3535 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=1010.58545
+01-01 17:06:56.399  3535  3535 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=12 avail=1005.0 natural=1004.0
+01-01 17:06:56.400  3535  3535 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=7 avail=1005.0 natural=1010.58545
+01-01 17:06:56.401  3535  3535 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=7 avail=1005.0 natural=1002.58545
+01-01 17:06:56.402  3535  3535 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=1001.0
+01-01 17:06:56.402  3535  3535 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=1003.58545
+01-01 17:06:56.403  3535  3535 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=7 avail=1005.0 natural=973.58545
+01-01 17:07:11.103  3632  3632 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+01-01 17:07:13.256  3632  3632 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=11 avail=1005.0 natural=1019.7656
+01-01 17:07:13.259  3632  3632 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=1005.8828
+01-01 17:07:13.260  3632  3632 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=10 avail=1005.0 natural=1000.0
+01-01 17:07:13.260  3632  3632 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=11 avail=1005.0 natural=1012.8828
+01-01 17:07:13.261  3632  3632 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=10 avail=1005.0 natural=1012.8828
+01-01 17:07:13.262  3632  3632 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=11 avail=1005.0 natural=1004.8828
+01-01 17:07:13.263  3632  3632 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=990.0
+01-01 17:07:13.264  3632  3632 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=1005.0
+01-01 17:07:13.264  3632  3632 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=10 avail=1005.0 natural=1012.0
+01-01 17:07:13.264  3632  3632 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=11 avail=1005.0 natural=999.0
+01-01 17:07:13.265  3632  3632 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=11 avail=1005.0 natural=1004.8828
+01-01 17:07:13.266  3632  3632 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=11 avail=1005.0 natural=1008.8828
+01-01 17:07:13.266  3632  3632 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=12 avail=1005.0 natural=963.8828
+01-01 17:07:28.302  3730  3730 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+01-01 17:07:28.678  3730  3730 E DAFTARI_LINE_STRETCH: page=1 line=1 spread=0 kashida_allowed=false sclx=178 words=4 first=[بِسۡمِ]
+01-01 17:07:29.034  3730  3730 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=4 avail=1005.0 natural=1008.7476
+01-01 17:07:29.035  3730  3730 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=4 avail=1005.0 natural=987.7476
+01-01 17:07:29.036  3730  3730 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=5 avail=1005.0 natural=998.49524
+01-01 17:07:29.037  3730  3730 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=5 avail=1005.0 natural=1010.7476
+01-01 17:07:29.039  3730  3730 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=5 avail=1005.0 natural=1012.7476
+01-01 17:07:29.040  3730  3730 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=4 avail=1005.0 natural=1002.0
+01-01 17:07:29.040  3730  3730 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=2 avail=1005.0 natural=349.74762
+01-01 17:07:44.962  3827  3827 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+01-01 17:07:46.137  3827  3827 E DAFTARI_LINE_STRETCH: page=203 line=0 spread=0 kashida_allowed=false sclx=138 words=6 first=[وَٱلسَّٰبِقُونَ]
+01-01 17:07:46.229  3827  3827 E DAFTARI_LINE_STRETCH: page=203 line=1 spread=0 kashida_allowed=false sclx=144 words=8 first=[ٱتَّبَعُوهُم]
+01-01 17:07:47.363  3827  3827 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=6 avail=1005.0 natural=999.0
+01-01 17:07:47.364  3827  3827 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=8 avail=1005.0 natural=999.0
+01-01 17:07:47.366  3827  3827 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=8 avail=1005.0 natural=1010.0
+01-01 17:07:47.366  3827  3827 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=7 avail=1005.0 natural=1007.8269
+01-01 17:07:47.368  3827  3827 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=1004.0
+01-01 17:07:47.369  3827  3827 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=8 avail=1005.0 natural=1006.0
+01-01 17:07:47.371  3827  3827 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=7 avail=1005.0 natural=1001.8269
+01-01 17:07:47.372  3827  3827 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=11 avail=1005.0 natural=1004.8269
+01-01 17:07:47.373  3827  3827 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=1004.0
+01-01 17:07:47.373  3827  3827 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=10 avail=1005.0 natural=1007.8269
+01-01 17:07:47.374  3827  3827 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=1002.0
+01-01 17:07:47.375  3827  3827 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=999.8269
+01-01 17:07:47.376  3827  3827 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=7 avail=1005.0 natural=998.0
+01-01 17:07:47.376  3827  3827 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=8 avail=1005.0 natural=1001.8269
+01-01 17:07:47.377  3827  3827 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=8 avail=1005.0 natural=790.8269
+01-01 17:08:01.955  3922  3922 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+01-01 17:08:03.181  3922  3922 E DAFTARI_LINE_STRETCH: page=573 line=0 spread=0 kashida_allowed=false sclx=134 words=8 first=[وَأَنَّا]
+01-01 17:08:03.273  3922  3922 E DAFTARI_LINE_STRETCH: page=573 line=1 spread=0 kashida_allowed=false sclx=123 words=7 first=[تَحَرَّوۡاْ]
+01-01 17:08:04.397  3922  3922 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=8 avail=1005.0 natural=1001.0
+01-01 17:08:04.398  3922  3922 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=7 avail=1005.0 natural=1008.4214
+01-01 17:08:04.400  3922  3922 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=8 avail=1005.0 natural=1002.2107
+01-01 17:08:04.400  3922  3922 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=10 avail=1005.0 natural=1002.2107
+01-01 17:08:04.401  3922  3922 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=12 avail=1005.0 natural=989.2107
+01-01 17:08:04.403  3922  3922 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=11 avail=1005.0 natural=1014.2107
+01-01 17:08:04.404  3922  3922 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=12 avail=1005.0 natural=1011.4214
+01-01 17:08:04.405  3922  3922 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=12 avail=1005.0 natural=992.2107
+01-01 17:08:04.406  3922  3922 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=11 avail=1005.0 natural=994.0
+01-01 17:08:04.406  3922  3922 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=1000.2107
+01-01 17:08:04.407  3922  3922 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=11 avail=1005.0 natural=995.2107
+01-01 17:08:04.408  3922  3922 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=11 avail=1005.0 natural=1005.2107
+01-01 17:08:04.410  3922  3922 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=10 avail=1005.0 natural=1004.2107
+01-01 17:08:04.411  3922  3922 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=9 avail=1005.0 natural=1002.2107
+01-01 17:08:04.412  3922  3922 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=8 avail=1005.0 natural=723.2107
+01-01 17:08:19.080  4019  4019 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+01-01 17:08:19.919  4019  4019 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=10 avail=1005.0 natural=1008.51324
+01-01 17:08:19.923  4019  4019 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=5 avail=1005.0 natural=829.1711
+01-01 17:08:19.924  4019  4019 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=10 avail=1005.0 natural=1007.34216
+01-01 17:08:19.926  4019  4019 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=8 avail=1005.0 natural=1010.34216
+01-01 17:08:19.927  4019  4019 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=5 avail=1005.0 natural=900.1711
+01-01 17:08:19.929  4019  4019 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=7 avail=1005.0 natural=998.34216
+01-01 17:08:19.930  4019  4019 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=6 avail=1005.0 natural=1006.34216
+01-01 17:08:19.931  4019  4019 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=4 avail=1005.0 natural=946.1711
+01-01 17:08:19.932  4019  4019 E DAFTARI_PAINT: justify=false letterSpacing=0.0 textScaleX=1.0 words=3 avail=1005.0 natural=376.17108
+01-01 17:08:35.363  4111  4111 E QPC_WORD: page=3 line=1 word=1 x0=925 x1=925 y0=126 y1=229
+01-01 17:08:35.363  4111  4111 E QPC_WORD: page=3 line=1 word=2 x0=841 x1=841 y0=126 y1=229
+01-01 17:08:35.363  4111  4111 E QPC_WORD: page=3 line=1 word=3 x0=697 x1=697 y0=126 y1=229
+01-01 17:08:35.363  4111  4111 E QPC_WORD: page=3 line=1 word=4 x0=617 x1=617 y0=126 y1=229
+01-01 17:08:35.363  4111  4111 E QPC_WORD: page=3 line=1 word=5 x0=511 x1=511 y0=126 y1=229
+01-01 17:08:35.363  4111  4111 E QPC_WORD: page=3 line=1 word=6 x0=339 x1=339 y0=126 y1=229
+01-01 17:08:35.363  4111  4111 E QPC_WORD: page=3 line=1 word=7 x0=296 x1=296 y0=126 y1=229
+01-01 17:08:35.363  4111  4111 E QPC_WORD: page=3 line=1 word=8 x0=256 x1=256 y0=126 y1=229
+01-01 17:08:35.363  4111  4111 E QPC_WORD: page=3 line=1 word=9 x0=96 x1=96 y0=126 y1=229
+01-01 17:08:35.364  4111  4111 E QPC_LINE: page=3 line=1 glyph_w=836 inner=892.0 gap=3.3 gap_em=0.060 CENTERED line_w=862
+01-01 17:08:35.364  4111  4111 E QPC_WORD: page=3 line=2 word=1 x0=944 x1=944 y0=229 y1=331
+01-01 17:08:35.364  4111  4111 E QPC_WORD: page=3 line=2 word=2 x0=820 x1=820 y0=229 y1=331
+01-01 17:08:35.364  4111  4111 E QPC_WORD: page=3 line=2 word=3 x0=766 x1=766 y0=229 y1=331
+01-01 17:08:35.365  4111  4111 E QPC_WORD: page=3 line=2 word=4 x0=680 x1=680 y0=229 y1=331
+01-01 17:08:35.365  4111  4111 E QPC_WORD: page=3 line=2 word=5 x0=615 x1=615 y0=229 y1=331
+01-01 17:08:35.365  4111  4111 E QPC_WORD: page=3 line=2 word=6 x0=559 x1=559 y0=229 y1=331
+01-01 17:08:35.365  4111  4111 E QPC_WORD: page=3 line=2 word=7 x0=431 x1=431 y0=229 y1=331
+01-01 17:08:35.365  4111  4111 E QPC_WORD: page=3 line=2 word=8 x0=350 x1=350 y0=229 y1=331
+01-01 17:08:35.365  4111  4111 E QPC_WORD: page=3 line=2 word=9 x0=190 x1=190 y0=229 y1=331
+01-01 17:08:35.365  4111  4111 E QPC_WORD: page=3 line=2 word=10 x0=104 x1=104 y0=229 y1=331
+01-01 17:08:35.365  4111  4111 E QPC_LINE: page=3 line=2 glyph_w=843 inner=892.0 gap=3.3 gap_em=0.060 CENTERED line_w=872
+01-01 17:08:35.366  4111  4111 E QPC_WORD: page=3 line=3 word=1 x0=829 x1=829 y0=331 y1=434
+01-01 17:08:35.366  4111  4111 E QPC_WORD: page=3 line=3 word=2 x0=715 x1=715 y0=331 y1=434
+01-01 17:08:35.366  4111  4111 E QPC_WORD: page=3 line=3 word=3 x0=622 x1=622 y0=331 y1=434
+01-01 17:08:35.366  4111  4111 E QPC_WORD: page=3 line=3 word=4 x0=507 x1=507 y0=331 y1=434
+01-01 17:08:35.366  4111  4111 E QPC_WORD: page=3 line=3 word=5 x0=362 x1=362 y0=331 y1=434
+01-01 17:08:35.366  4111  4111 E QPC_WORD: page=3 line=3 word=6 x0=306 x1=306 y0=331 y1=434
+01-01 17:08:35.366  4111  4111 E QPC_WORD: page=3 line=3 word=7 x0=235 x1=235 y0=331 y1=434
+01-01 17:08:35.366  4111  4111 E QPC_WORD: page=3 line=3 word=8 x0=111 x1=111 y0=331 y1=434
+01-01 17:08:35.366  4111  4111 E QPC_LINE: page=3 line=3 glyph_w=836 inner=892.0 gap=3.3 gap_em=0.060 CENTERED line_w=859
+01-01 17:08:35.367  4111  4111 E QPC_WORD: page=3 line=4 word=1 x0=930 x1=930 y0=434 y1=536
+01-01 17:08:35.367  4111  4111 E QPC_WORD: page=3 line=4 word=2 x0=835 x1=835 y0=434 y1=536
+01-01 17:08:35.367  4111  4111 E QPC_WORD: page=3 line=4 word=3 x0=750 x1=750 y0=434 y1=536
+01-01 17:08:35.367  4111  4111 E QPC_WORD: page=3 line=4 word=4 x0=672 x1=672 y0=434 y1=536
+01-01 17:08:35.367  4111  4111 E QPC_WORD: page=3 line=4 word=5 x0=548 x1=548 y0=434 y1=536
+01-01 17:08:35.367  4111  4111 E QPC_WORD: page=3 line=4 word=6 x0=430 x1=430 y0=434 y1=536
+01-01 17:08:35.367  4111  4111 E QPC_WORD: page=3 line=4 word=7 x0=373 x1=373 y0=434 y1=536
+01-01 17:08:35.367  4111  4111 E QPC_WORD: page=3 line=4 word=8 x0=308 x1=308 y0=434 y1=536
+01-01 17:08:35.368  4111  4111 E QPC_WORD: page=3 line=4 word=9 x0=149 x1=149 y0=434 y1=536
+01-01 17:08:35.368  4111  4111 E QPC_WORD: page=3 line=4 word=10 x0=103 x1=103 y0=434 y1=536
+01-01 17:08:35.368  4111  4111 E QPC_LINE: page=3 line=4 glyph_w=845 inner=892.0 gap=3.3 gap_em=0.060 CENTERED line_w=874
+01-01 17:08:35.368  4111  4111 E QPC_WORD: page=3 line=5 word=1 x0=837 x1=837 y0=536 y1=639
+01-01 17:08:35.368  4111  4111 E QPC_WORD: page=3 line=5 word=2 x0=774 x1=774 y0=536 y1=639
+01-01 17:08:35.368  4111  4111 E QPC_WORD: page=3 line=5 word=3 x0=654 x1=654 y0=536 y1=639
+01-01 17:08:35.368  4111  4111 E QPC_WORD: page=3 line=5 word=4 x0=544 x1=544 y0=536 y1=639
+01-01 17:08:35.369  4111  4111 E QPC_WORD: page=3 line=5 word=5 x0=485 x1=485 y0=536 y1=639
+01-01 17:08:35.369  4111  4111 E QPC_WORD: page=3 line=5 word=6 x0=315 x1=315 y0=536 y1=639
+01-01 17:08:35.369  4111  4111 E QPC_WORD: page=3 line=5 word=7 x0=242 x1=242 y0=536 y1=639
+01-01 17:08:35.369  4111  4111 E QPC_WORD: page=3 line=5 word=8 x0=108 x1=108 y0=536 y1=639
+01-01 17:08:35.369  4111  4111 E QPC_LINE: page=3 line=5 glyph_w=841 inner=892.0 gap=3.3 gap_em=0.060 CENTERED line_w=864
+01-01 17:08:35.369  4111  4111 E QPC_WORD: page=3 line=6 word=1 x0=915 x1=915 y0=639 y1=741
+01-01 17:08:35.369  4111  4111 E QPC_WORD: page=3 line=6 word=2 x0=769 x1=769 y0=639 y1=741
+01-01 17:08:35.370  4111  4111 E QPC_WORD: page=3 line=6 word=3 x0=717 x1=717 y0=639 y1=741
+01-01 17:08:35.370  4111  4111 E QPC_WORD: page=3 line=6 word=4 x0=673 x1=673 y0=639 y1=741
+01-01 17:08:35.370  4111  4111 E QPC_WORD: page=3 line=6 word=5 x0=552 x1=552 y0=639 y1=741
+01-01 17:08:35.370  4111  4111 E QPC_WORD: page=3 line=6 word=6 x0=453 x1=453 y0=639 y1=741
+01-01 17:08:35.370  4111  4111 E QPC_WORD: page=3 line=6 word=7 x0=291 x1=291 y0=639 y1=741
+01-01 17:08:35.370  4111  4111 E QPC_WORD: page=3 line=6 word=8 x0=228 x1=228 y0=639 y1=741
+01-01 17:08:35.370  4111  4111 E QPC_WORD: page=3 line=6 word=9 x0=112 x1=112 y0=639 y1=741
+01-01 17:08:35.370  4111  4111 E QPC_LINE: page=3 line=6 glyph_w=830 inner=892.0 gap=3.3 gap_em=0.060 CENTERED line_w=856
+01-01 17:08:35.371  4111  4111 E QPC_WORD: page=3 line=7 word=1 x0=881 x1=881 y0=741 y1=843
+01-01 17:08:35.371  4111  4111 E QPC_WORD: page=3 line=7 word=2 x0=775 x1=775 y0=741 y1=843
+01-01 17:08:35.371  4111  4111 E QPC_WORD: page=3 line=7 word=3 x0=698 x1=698 y0=741 y1=843
+01-01 17:08:35.371  4111  4111 E QPC_WORD: page=3 line=7 word=4 x0=641 x1=641 y0=741 y1=843
+01-01 17:08:35.371  4111  4111 E QPC_WORD: page=3 line=7 word=5 x0=516 x1=516 y0=741 y1=843
+01-01 17:08:35.371  4111  4111 E QPC_WORD: page=3 line=7 word=6 x0=340 x1=340 y0=741 y1=843
+01-01 17:08:35.371  4111  4111 E QPC_WORD: page=3 line=7 word=7 x0=290 x1=290 y0=741 y1=843
+01-01 17:08:35.371  4111  4111 E QPC_WORD: page=3 line=7 word=8 x0=232 x1=232 y0=741 y1=843
+01-01 17:08:35.371  4111  4111 E QPC_WORD: page=3 line=7 word=9 x0=167 x1=167 y0=741 y1=843
+01-01 17:08:35.371  4111  4111 E QPC_WORD: page=3 line=7 word=10 x0=104 x1=104 y0=741 y1=843
+01-01 17:08:35.371  4111  4111 E QPC_LINE: page=3 line=7 glyph_w=843 inner=892.0 gap=3.3 gap_em=0.060 CENTERED line_w=872
+01-01 17:08:35.372  4111  4111 E QPC_WORD: page=3 line=8 word=1 x0=943 x1=943 y0=843 y1=946
+01-01 17:08:35.372  4111  4111 E QPC_WORD: page=3 line=8 word=2 x0=817 x1=817 y0=843 y1=946
+01-01 17:08:35.372  4111  4111 E QPC_WORD: page=3 line=8 word=3 x0=778 x1=778 y0=843 y1=946
+01-01 17:08:35.372  4111  4111 E QPC_WORD: page=3 line=8 word=4 x0=659 x1=659 y0=843 y1=946
+01-01 17:08:35.372  4111  4111 E QPC_WORD: page=3 line=8 word=5 x0=587 x1=587 y0=843 y1=946
+01-01 17:08:35.372  4111  4111 E QPC_WORD: page=3 line=8 word=6 x0=515 x1=515 y0=843 y1=946
+01-01 17:08:35.372  4111  4111 E QPC_WORD: page=3 line=8 word=7 x0=446 x1=446 y0=843 y1=946
+01-01 17:08:35.372  4111  4111 E QPC_WORD: page=3 line=8 word=8 x0=290 x1=290 y0=843 y1=946
+01-01 17:08:35.372  4111  4111 E QPC_WORD: page=3 line=8 word=9 x0=239 x1=239 y0=843 y1=946
+01-01 17:08:35.372  4111  4111 E QPC_WORD: page=3 line=8 word=10 x0=187 x1=187 y0=843 y1=946
+01-01 17:08:35.372  4111  4111 E QPC_WORD: page=3 line=8 word=11 x0=103 x1=103 y0=843 y1=946
+01-01 17:08:35.372  4111  4111 E QPC_LINE: page=3 line=8 glyph_w=842 inner=892.0 gap=3.3 gap_em=0.060 CENTERED line_w=875
+01-01 17:08:35.372  4111  4111 E QPC_WORD: page=3 line=9 word=1 x0=922 x1=922 y0=946 y1=1048
+01-01 17:08:35.372  4111  4111 E QPC_WORD: page=3 line=9 word=2 x0=741 x1=741 y0=946 y1=1048
+01-01 17:08:35.372  4111  4111 E QPC_WORD: page=3 line=9 word=3 x0=598 x1=598 y0=946 y1=1048
+01-01 17:08:35.372  4111  4111 E QPC_WORD: page=3 line=9 word=4 x0=565 x1=565 y0=946 y1=1048
+01-01 17:08:35.372  4111  4111 E QPC_WORD: page=3 line=9 word=5 x0=374 x1=374 y0=946 y1=1048
+01-01 17:08:35.373  4111  4111 E QPC_WORD: page=3 line=9 word=6 x0=324 x1=324 y0=946 y1=1048
+01-01 17:08:35.373  4111  4111 E QPC_WORD: page=3 line=9 word=7 x0=259 x1=259 y0=946 y1=1048
+01-01 17:08:35.373  4111  4111 E QPC_WORD: page=3 line=9 word=8 x0=181 x1=181 y0=946 y1=1048
+01-01 17:08:35.373  4111  4111 E QPC_WORD: page=3 line=9 word=9 x0=107 x1=107 y0=946 y1=1048
+01-01 17:08:35.373  4111  4111 E QPC_LINE: page=3 line=9 glyph_w=840 inner=892.0 gap=3.3 gap_em=0.060 CENTERED line_w=866
+01-01 17:08:35.373  4111  4111 E QPC_WORD: page=3 line=10 word=1 x0=878 x1=878 y0=1048 y1=1151
+01-01 17:08:35.373  4111  4111 E QPC_WORD: page=3 line=10 word=2 x0=765 x1=765 y0=1048 y1=1151
+01-01 17:08:35.373  4111  4111 E QPC_WORD: page=3 line=10 word=3 x0=686 x1=686 y0=1048 y1=1151
+01-01 17:08:35.373  4111  4111 E QPC_WORD: page=3 line=10 word=4 x0=573 x1=573 y0=1048 y1=1151
+01-01 17:08:35.373  4111  4111 E QPC_WORD: page=3 line=10 word=5 x0=493 x1=493 y0=1048 y1=1151
+01-01 17:08:35.373  4111  4111 E QPC_WORD: page=3 line=10 word=6 x0=412 x1=412 y0=1048 y1=1151
+01-01 17:08:35.373  4111  4111 E QPC_WORD: page=3 line=10 word=7 x0=334 x1=334 y0=1048 y1=1151
+01-01 17:08:35.373  4111  4111 E QPC_WORD: page=3 line=10 word=8 x0=249 x1=249 y0=1048 y1=1151
+01-01 17:08:35.373  4111  4111 E QPC_WORD: page=3 line=10 word=9 x0=105 x1=105 y0=1048 y1=1151
+01-01 17:08:35.373  4111  4111 E QPC_LINE: page=3 line=10 glyph_w=843 inner=892.0 gap=3.3 gap_em=0.060 CENTERED line_w=869
+01-01 17:08:35.374  4111  4111 E QPC_WORD: page=3 line=11 word=1 x0=933 x1=933 y0=1151 y1=1253
+01-01 17:08:35.374  4111  4111 E QPC_WORD: page=3 line=11 word=2 x0=837 x1=837 y0=1151 y1=1253
+01-01 17:08:35.374  4111  4111 E QPC_WORD: page=3 line=11 word=3 x0=779 x1=779 y0=1151 y1=1253
+01-01 17:08:35.374  4111  4111 E QPC_WORD: page=3 line=11 word=4 x0=634 x1=634 y0=1151 y1=1253
+01-01 17:08:35.374  4111  4111 E QPC_WORD: page=3 line=11 word=5 x0=489 x1=489 y0=1151 y1=1253
+01-01 17:08:35.374  4111  4111 E QPC_WORD: page=3 line=11 word=6 x0=453 x1=453 y0=1151 y1=1253
+01-01 17:08:35.374  4111  4111 E QPC_WORD: page=3 line=11 word=7 x0=278 x1=278 y0=1151 y1=1253
+01-01 17:08:35.374  4111  4111 E QPC_WORD: page=3 line=11 word=8 x0=228 x1=228 y0=1151 y1=1253
+01-01 17:08:35.374  4111  4111 E QPC_WORD: page=3 line=11 word=9 x0=161 x1=161 y0=1151 y1=1253
+01-01 17:08:35.374  4111  4111 E QPC_WORD: page=3 line=11 word=10 x0=100 x1=100 y0=1151 y1=1253
+01-01 17:08:35.374  4111  4111 E QPC_LINE: page=3 line=11 glyph_w=850 inner=892.0 gap=3.3 gap_em=0.060 CENTERED line_w=879
+01-01 17:08:35.375  4111  4111 E QPC_WORD: page=3 line=12 word=1 x0=883 x1=883 y0=1253 y1=1356
+01-01 17:08:35.375  4111  4111 E QPC_WORD: page=3 line=12 word=2 x0=779 x1=779 y0=1253 y1=1356
+01-01 17:08:35.375  4111  4111 E QPC_WORD: page=3 line=12 word=3 x0=700 x1=700 y0=1253 y1=1356
+01-01 17:08:35.375  4111  4111 E QPC_WORD: page=3 line=12 word=4 x0=596 x1=596 y0=1253 y1=1356
+01-01 17:08:35.375  4111  4111 E QPC_WORD: page=3 line=12 word=5 x0=533 x1=533 y0=1253 y1=1356
+01-01 17:08:35.375  4111  4111 E QPC_WORD: page=3 line=12 word=6 x0=461 x1=461 y0=1253 y1=1356
+01-01 17:08:35.375  4111  4111 E QPC_WORD: page=3 line=12 word=7 x0=402 x1=402 y0=1253 y1=1356
+01-01 17:08:35.375  4111  4111 E QPC_WORD: page=3 line=12 word=8 x0=232 x1=232 y0=1253 y1=1356
+01-01 17:08:35.375  4111  4111 E QPC_WORD: page=3 line=12 word=9 x0=148 x1=148 y0=1253 y1=1356
+01-01 17:08:35.375  4111  4111 E QPC_WORD: page=3 line=12 word=10 x0=105 x1=105 y0=1253 y1=1356
+01-01 17:08:35.375  4111  4111 E QPC_LINE: page=3 line=12 glyph_w=841 inner=892.0 gap=3.3 gap_em=0.060 CENTERED line_w=870
+01-01 17:08:35.375  4111  4111 E QPC_WORD: page=3 line=13 word=1 x0=890 x1=890 y0=1356 y1=1458
+01-01 17:08:35.375  4111  4111 E QPC_WORD: page=3 line=13 word=2 x0=815 x1=815 y0=1356 y1=1458
+01-01 17:08:35.375  4111  4111 E QPC_WORD: page=3 line=13 word=3 x0=747 x1=747 y0=1356 y1=1458
+01-01 17:08:35.375  4111  4111 E QPC_WORD: page=3 line=13 word=4 x0=553 x1=553 y0=1356 y1=1458
+01-01 17:08:35.376  4111  4111 E QPC_WORD: page=3 line=13 word=5 x0=504 x1=504 y0=1356 y1=1458
+01-01 17:08:35.376  4111  4111 E QPC_WORD: page=3 line=13 word=6 x0=452 x1=452 y0=1356 y1=1458
+01-01 17:08:35.376  4111  4111 E QPC_WORD: page=3 line=13 word=7 x0=310 x1=310 y0=1356 y1=1458
+01-01 17:08:35.376  4111  4111 E QPC_WORD: page=3 line=13 word=8 x0=228 x1=228 y0=1356 y1=1458
+01-01 17:08:35.376  4111  4111 E QPC_WORD: page=3 line=13 word=9 x0=104 x1=104 y0=1356 y1=1458
+01-01 17:08:35.376  4111  4111 E QPC_LINE: page=3 line=13 glyph_w=846 inner=892.0 gap=3.3 gap_em=0.060 CENTERED line_w=872
+01-01 17:08:35.376  4111  4111 E QPC_WORD: page=3 line=14 word=1 x0=937 x1=937 y0=1458 y1=1561
+01-01 17:08:35.376  4111  4111 E QPC_WORD: page=3 line=14 word=2 x0=793 x1=793 y0=1458 y1=1561
+01-01 17:08:35.376  4111  4111 E QPC_WORD: page=3 line=14 word=3 x0=639 x1=639 y0=1458 y1=1561
+01-01 17:08:35.376  4111  4111 E QPC_WORD: page=3 line=14 word=4 x0=586 x1=586 y0=1458 y1=1561
+01-01 17:08:35.376  4111  4111 E QPC_WORD: page=3 line=14 word=5 x0=462 x1=462 y0=1458 y1=1561
+01-01 17:08:35.376  4111  4111 E QPC_WORD: page=3 line=14 word=6 x0=372 x1=372 y0=1458 y1=1561
+01-01 17:08:35.376  4111  4111 E QPC_WORD: page=3 line=14 word=7 x0=231 x1=231 y0=1458 y1=1561
+01-01 17:08:35.376  4111  4111 E QPC_WORD: page=3 line=14 word=8 x0=107 x1=107 y0=1458 y1=1561
+01-01 17:08:35.376  4111  4111 E QPC_LINE: page=3 line=14 glyph_w=843 inner=892.0 gap=3.3 gap_em=0.060 CENTERED line_w=866
+01-01 17:08:35.377  4111  4111 E QPC_WORD: page=3 line=15 word=1 x0=841 x1=841 y0=1561 y1=1663
+01-01 17:08:35.377  4111  4111 E QPC_WORD: page=3 line=15 word=2 x0=782 x1=782 y0=1561 y1=1663
+01-01 17:08:35.377  4111  4111 E QPC_WORD: page=3 line=15 word=3 x0=675 x1=675 y0=1561 y1=1663
+01-01 17:08:35.377  4111  4111 E QPC_WORD: page=3 line=15 word=4 x0=509 x1=509 y0=1561 y1=1663
+01-01 17:08:35.377  4111  4111 E QPC_WORD: page=3 line=15 word=5 x0=452 x1=452 y0=1561 y1=1663
+01-01 17:08:35.377  4111  4111 E QPC_WORD: page=3 line=15 word=6 x0=330 x1=330 y0=1561 y1=1663
+01-01 17:08:35.377  4111  4111 E QPC_WORD: page=3 line=15 word=7 x0=152 x1=152 y0=1561 y1=1663
+01-01 17:08:35.377  4111  4111 E QPC_WORD: page=3 line=15 word=8 x0=106 x1=106 y0=1561 y1=1663
+01-01 17:08:35.377  4111  4111 E QPC_LINE: page=3 line=15 glyph_w=846 inner=892.0 gap=3.3 gap_em=0.060 CENTERED line_w=869
+01-01 17:08:35.377  4111  4111 E QPC_PAGE: page=3 lines=15 size=54.44 inner=892.0 gap_cap_em=0.61 max_gap_em=0.000 justified_lines=0 centered_lines=15 line_deficit=0 scale_x=1.0000 words=138
+01-01 17:08:35.379  4111  4111 E QPC_TAP : i=1 x=583 y=586 expect=line5/w4 got=line5/w4 ok=1
+01-01 17:08:35.379  4111  4111 E QPC_TAP : i=2 x=200 y=805 expect=line7/w9 got=line7/w9 ok=1
+01-01 17:08:35.379  4111  4111 E QPC_TAP : i=3 x=508 y=487 expect=line4/w6 got=line4/w6 ok=1
+01-01 17:08:35.379  4111  4111 E QPC_TAP : i=4 x=310 y=181 expect=line1/w7 got=line1/w7 ok=1
+01-01 17:08:35.379  4111  4111 E QPC_TAP : i=5 x=323 y=178 expect=line1/w7 got=line1/w7 ok=1
+01-01 17:08:35.379  4111  4111 E QPC_TAP : i=6 x=387 y=1088 expect=line10/w7 got=line10/w7 ok=1
+01-01 17:08:35.379  4111  4111 E QPC_TAP : i=7 x=204 y=466 expect=line4/w9 got=line4/w9 ok=1
+01-01 17:08:35.379  4111  4111 E QPC_TAP : i=8 x=352 y=1322 expect=line12/w8 got=line12/w8 ok=1
+01-01 17:08:35.379  4111  4111 E QPC_TAP : i=9 x=309 y=780 expect=line7/w7 got=line7/w7 ok=1
+01-01 17:08:35.379  4111  4111 E QPC_TAP : i=10 x=955 y=997 expect=line9/w1 got=line9/w1 ok=1
+01-01 17:08:35.379  4111  4111 E QPC_TAPS_OK: 10/10
