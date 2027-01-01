@@ -21,7 +21,7 @@
     <string name="mh_before_prefix">قرب الأذان · </string>
     <string name="mh_min_short">د</string>
     <string name="mh_home_error_title">تعذّر فتح الرئيسية</string>
-    <string name="mh_home_error_body">المواقيت غير ظاهرة الآن. باقي التطبيق يعمل — أعد المحاولة، ولو استمرت المشكلة فملت ابعتلنا سجل الأعطال من الإعدادات.</string>
+    <string name="mh_home_error_body">المواقيت غير ظاهرة الآن. باقي التطبيق يعمل — أعد المحاولة، ولو استمرت المشكلة فأرسل لنا سجل الأعطال من الإعدادات.</string>
     <string name="mh_loading_times">جارٍ تحميل المواقيت</string>
     <string name="mh_prayers_pending">الصلوات: سجّلها من شاشة الصلاة</string>
     <string name="mh_prayer_time_prefix">وقت </string>
