@@ -98,6 +98,11 @@ def main():
             continue
         for i, line in enumerate(text.splitlines(), 1):
             where = "%s:%d" % (rel(path), i)
+            # ١ يناير ٢٠٢٧ — **التعليق مش طلب.** `library2/narrators.json` اتعدّ
+            # «ملف مطلوب» وهو مذكور فى تعليق بس (مفيش `assets.open` ليه فى أى سطر)،
+            # فطلع بند ناقص مش موجود. الطلب الحقيقى هو سطر كود بيفتح الملف.
+            if line.lstrip().startswith(("*", "//", "/*", "*/")):
+                continue
 
             # قايمة بدائل على نفس السطر: أي واحد موجود بيكفي
             if "listOf(" in line:
