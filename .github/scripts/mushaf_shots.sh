@@ -43,6 +43,7 @@ setprefs() {
     <float name="mushafZoom" value="$1" />
     <boolean name="mushafImages" value="false" />
     <boolean name="tajweedColors" value="$2" />
+    <int name="tajweedMode" value="$2" />
     <int name="themeMode" value="$3" />
     <int name="mushafPage" value="$4" />
     <int name="mushafFont" value="0" />
@@ -334,6 +335,16 @@ shoot phone-fit-night-baqara 1.0 1 2 2
 # ١٨٧ = التوبة (سورة بلا بسملة: شريط بلا سطر تحته)
 # ١٧٦ = فيها ۩ (موضع سجدة)
 shoot phone-fit-page3      1.0 1 0 3
+# ١ يناير ٢٠٢٧ — **التلوين بيتصوّر بشقيه، والمسار بيحدده `tajweedMode` (int) مش بوليان
+# `tajweedColors`.** `MushafFragment.kt:2002` بيفتح مسار الأسطر (`MushafLineView`، لون
+# واحد للسطر، مفيش Span) لما `tajweedMode == 0`، والمسار الملوّن لما `!= 0`. قبل كده
+# `setprefs` مكانش بيكتب `tajweedMode` خالص، فكل لقطة اسمها «تلوين» كانت بتتاخد على
+# المسار العادى وتطلع بلا ألوان — قارنت `phone-fit-fatiha` بـ`phone-fit-notaj`: ٣٠ بكسل
+# مختلفة من ~٣٢٠ ألف. فالتلوين ما كانش متجرّب أصلًا.
+shoot phone-taj-page3       1.0 1 0 3
+shoot phone-notaj-page3     1.0 0 0 3
+shoot phone-taj-page203     1.0 1 0 203
+shoot phone-notaj-page203   1.0 0 0 203
 shoot phone-fit-imran      1.0 1 0 50
 shoot phone-fit-tawbah     1.0 1 0 187
 shoot phone-fit-sajdah     1.0 1 0 176
