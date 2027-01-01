@@ -997,7 +997,7 @@ class Quran436 : Fragment() {
                 val sel = t.filter { it.ayah in from..to }.map { Qa436Plan.Ayah(it.ayah, it.start, it.end) }
                 val plan = Qa436Plan.steps(sel, reps, factor)
                 kv9(c, e, "خطوات الجلسة", Q2.n(c, plan.size) + " · طولها " + Qa436Plan.clock(Qa436Plan.totalMs(plan)))
-                Q.note(c, e, "الترتيب: كل آية × التكرار، وبعدها صمت بمقدارها. الآية اللي طولها غير موجود في الجدول بتتخطى.")
+                Q.note(c, e, "الترتيب: كل آية × التكرار، وبعدها صمت بمقدارها. الآية التي ليس لها طول في الجدول تُتخطّى.")
                 val row = B4.hrow(c)
                 row.addView(B4.button(c, if (playing) "وقف" else "شغّل", true) {
                     if (playing) stopAll() else begin(r.id, r.name, rg.first, rg.second, len.toLong(), reps, factor)
