@@ -152,8 +152,10 @@ class DayFragment : Fragment() {
             val isToday = date == java.time.LocalDate.now()
             b.btnToday.backgroundTintList = android.content.res.ColorStateList.valueOf(
                 if (isToday) 0xFFC9A227.toInt() else android.graphics.Color.TRANSPARENT)
+            // النص على الزر الفاضى بـ`gold_ink` مش `gold`: الـ`gold` كنص على الورق
+            // ٢٫١٥:١ (حارس النص الدهبى رفضه)، و`gold_ink` ٦٫٣٥:١.
             b.btnToday.setTextColor(if (isToday) 0xFF2B2B2B.toInt()
-                else androidx.core.content.ContextCompat.getColor(requireContext(), com.daftari.app.R.color.gold))
+                else androidx.core.content.ContextCompat.getColor(requireContext(), com.daftari.app.R.color.gold_ink))
         } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e) }
         b.btnPrev.setOnClickListener { openDate(date.minusDays(1)) }
         b.btnNext.setOnClickListener { openDate(date.plusDays(1)) }
