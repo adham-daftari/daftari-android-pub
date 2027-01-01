@@ -211,7 +211,7 @@ class LicensesScreen : Fragment() {
             if (licenceFlag.isNotBlank()) col.addView(TextView(ctx).apply {
                 text = licenceFlag
                 textSize = 11f
-                setTextColor(Tokens.INK2)
+                setTextColor(Tokens.ink)
                 gravity = Gravity.RIGHT
                 setPadding(0, (4 * d).toInt(), 0, 0)
             })
