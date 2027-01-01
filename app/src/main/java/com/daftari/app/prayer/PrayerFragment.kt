@@ -172,23 +172,15 @@ class PrayerFragment : Fragment() {
         AlertDialog.Builder(requireContext()).setTitle("تنبيه " + prayer)
             .setItems(modes) { _, w -> prefs.setAdhanMode(prayer, keys[w]); AdhanScheduler.reschedule(requireContext()); refresh() }.show()
     }
+    /**
+     * ١ يناير ٢٠٢٧ — **مفيش قايمة مدن تانية** (قرار Main). `PrayerEngine.CITIES` كانت
+     * ٢٠ مدينة مكتوبة بالإيد جنب `cities.json` (٢٣٤)، والقايمة دي كانت بتخلي «الرياض»
+     * تُختار بالاسم مش بالكود. الزر بقى يفتح شاشة الموقع، والاختيار بيحصل في مكان واحد.
+     */
     private fun pickCity() {
-        val names = PrayerEngine.CITIES.keys.toTypedArray()
-        AlertDialog.Builder(requireContext()).setTitle("اختيار المدينة")
-            .setItems(names) { _, w ->
-                val c = names[w]; val (la, lo) = PrayerEngine.CITIES[c]!!
-                prefs.cityName = c; prefs.lat = la; prefs.lon = lo; prefs.locationSet = true
-                // ١ يناير ٢٠٢٧ — **البلد بيحدد الطريقة**، والاختيار اليدوي فوق الكل.
-                if (!prefs.methodManual) {
-                    val m = PrayerEngine.methodForCountry(PrayerEngine.isoOfCity(c))
-                    prefs.method = m ?: PrayerEngine.DEFAULT_METHOD
-                    prefs.methodConfirmed = false
-                }
-                // ١٥ ديسمبر ٢٠٢٦: المنطقة الزمنية تتحرك مع المدينة، مش تفضل منطقة المدينة القديمة.
-                // الجدول هنا مفيهوش مناطق، فبنرجع لمنطقة الجهاز (وهي الصح للمستخدم اللي في مدينته).
-                prefs.cityTz = ""
-                AdhanScheduler.reschedule(requireContext()); refresh()
-            }.show()
+        parentFragmentManager.beginTransaction()
+            .replace(com.daftari.app.R.id.container, com.daftari.app.prayer.LocationScreen())
+            .addToBackStack(null).commit()
     }
     private fun locateByGps() {
         try {
