@@ -40,11 +40,14 @@ class PracticeScreen : Fragment() {
     private var reviewed = 0
     private var undo: String? = null
     private var note: String? = null
-    private val paper = Color.rgb(249, 248, 242)
-    private val green = Color.rgb(20, 64, 50)
-    private val ink = Color.rgb(21, 48, 39)
-    private val gold = Color.rgb(223, 181, 80)
-    private val muted = Color.rgb(76, 99, 86)
+    // ١ يناير ٢٠٢٧ — **الألوان من `DesignTokens` مش مكتوبة بالإيد** (قرار Main).
+    // كان ورقة `F9F8F2` وأخضر `144032` — أخضر كلون أساسي في تطبيق كحلي/ذهبي/كريمي،
+    // يعني نظام ألوان تاني جوّه التطبيق.
+    private val paper = com.daftari.app.ui.design.DesignTokens.CREAM
+    private val green = com.daftari.app.ui.design.DesignTokens.GREEN
+    private val ink = com.daftari.app.ui.design.DesignTokens.INK
+    private val gold = com.daftari.app.ui.design.DesignTokens.GOLD
+    private val muted = com.daftari.app.ui.design.DesignTokens.INK2
 
     override fun onCreateView(i: LayoutInflater, host: ViewGroup?, state: Bundle?): View {
         val c = requireContext()
@@ -98,7 +101,9 @@ class PracticeScreen : Fragment() {
         // قاعدة عرض زي شريط التنقّل: سقف = ٠٫٢١ × عرض التبويب (مش رقم ثابت) — «المراجعة» عرضها ٣٫٥٦×الحجم.
         val tabWidthDp = (resources.displayMetrics.widthPixels / resources.displayMetrics.density - 24f - 8f) / 3f
         val tabSize = minOf(14f, 0.21f * tabWidthDp / maxOf(1f, resources.configuration.fontScale))
-        listOf("الخطة", "المراجعة", "التعليم").forEachIndexed { n, text ->
+        // ١ يناير ٢٠٢٧ — «التعليم» ← «التلقين» (قرار Main): التلقين = الشيخ يقرأ والطالب يردّد،
+        // والتسميع = الطالب يقرأ، والمراجعة = يعيد. «التعليم» كانت عامة أوي.
+        listOf("الخطة", "المراجعة", "التلقين").forEachIndexed { n, text ->
             tabs.addView(button(text, tab == n, tabSize) { tab = n; note = null; draw() }.apply { maxLines = 1; minHeight = dp(48); minimumHeight = dp(48) },
                 LinearLayout.LayoutParams(0,-2,1f).apply { marginEnd = dp(4) })
         }
@@ -112,7 +117,7 @@ class PracticeScreen : Fragment() {
             CrashGuard.log(e)
             // «حاول مرة أخرى» على خطأ حتمي بيعيد نفس الخطأ للأبد. الطريق للخروج: شاشة الحفظ نفسها.
             add(col,label("تعذّر عرض الحالة المحفوظة."))
-            add(col,label("لو اتكرر، افتح أدوات الحفظ وابدأ خطة جديدة — ده مش بيمسح أي حاجة متثبتة."))
+            add(col,label("لو تكرر ذلك، افتح أدوات الحفظ وابدأ خطة جديدة — لن يُمسح شيء مما ثبت."))
             add(col,button("عرض أدوات الحفظ السابقة",true) { push(HifzFragment()) })
         }
     }
@@ -262,7 +267,7 @@ class PracticeScreen : Fragment() {
         }
         if(remaining>0) add(col,button("تعديل موعد الختمة") { deadline(edition,r) })
         add(col,button("ختمة عند فتح القفل") { push(com.daftari.app.quran.KhatmaFragment()) })
-        add(col,button("عرض سجل التعليم السابق") { push(com.daftari.app.tools.KhatmaScreen()) })
+        add(col,button("عرض سجل التلقين السابق") { push(com.daftari.app.tools.KhatmaScreen()) })
     }
     /** معاينة الحفظ لمدة [n] يومًا — و«آخر يوم» محسوب من نفس دالة التوزيع (مش رقم مكتوب). */
     private fun setDeadline(edition: PracticeEdition, r: PracticeStore.Reading?, n: Int) {
