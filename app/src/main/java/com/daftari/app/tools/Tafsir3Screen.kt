@@ -77,6 +77,9 @@ class Tafsir3Screen : ToolScreen() {
             val e = Tafsir3.entry(ctx, id, sura, ayah)
             if (e == null) {
                 card.addView(Ui.muted(ctx, "هذا الكتاب غير متاح في هذه النسخة."))
+            } else if (e.isDup) {
+                // النص موجود بس مع الآية اللي قبلها — بنقول كده بدل «لم يرد».
+                card.addView(Ui.muted(ctx, "التفسير مذكور مع الآية " + e.dupOf))
             } else if (e.isMissing) {
                 card.addView(Ui.muted(ctx, Tafsir3.missingLabel(ctx, id)))
             } else {

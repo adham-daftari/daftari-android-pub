@@ -31,8 +31,14 @@ object Tafsir3 {
      * الغالب إن الاتنين متساويين (مقطع لآية)، وفيه مقاطع مجمَّعة بتغطي آيتين أو أكتر —
      * قارئ المكتبة محتاج الحدود دي عشان ميعرضش نفس النص مرتين.
      */
-    data class Entry(val status: String, val paragraphs: List<String>, val ayahStart: Int = 0, val ayahEnd: Int = 0) {
-        val isMissing: Boolean get() = status == "missing" || paragraphs.isEmpty()
+    data class Entry(val status: String, val paragraphs: List<String>, val ayahStart: Int = 0, val ayahEnd: Int = 0,
+                     // ١ يناير ٢٠٢٧ — **`dup_of` مش «مفقود».** ٨٥ آية في ابن كثير نصّها هو نص
+                     // الآية اللي قبلها حرفيًا (اتأكد بمقارنة الفقرات ٨٥/٨٥)، فاتشال النص
+                     // المتكرر وتكتب مكانه «التفسير مذكور مع الآية كذا». من غير الحقل ده
+                     // الشاشة كانت هتقول «لم يرد في النسخة الرقمية» وهو موجود — كدب على القارئ.
+                     val dupOf: String = "") {
+        val isMissing: Boolean get() = status == "missing" || (paragraphs.isEmpty() && dupOf.isEmpty())
+        val isDup: Boolean get() = paragraphs.isEmpty() && dupOf.isNotEmpty()
     }
 
     // المسطّح الأول (اللي بيستعمله قارئ السورة والمصحف)، وبعده الستة.
@@ -138,7 +144,8 @@ object Tafsir3 {
             rec.optJSONArray("paragraphs")?.let { a ->
                 for (i in 0 until a.length()) a.optString(i)?.takeIf { it.isNotBlank() }?.let { pars.add(it) }
             }
-            Entry(status, pars, rec.optInt("ayah_start", ayah), rec.optInt("ayah_end", ayah))
+            Entry(status, pars, rec.optInt("ayah_start", ayah), rec.optInt("ayah_end", ayah),
+                rec.optString("dup_of", "").trim())
         } catch (e: Throwable) { CrashGuard.log(e); null }
     }
 
