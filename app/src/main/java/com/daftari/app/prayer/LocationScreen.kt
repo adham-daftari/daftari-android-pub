@@ -24,46 +24,6 @@ import java.util.TimeZone
 class LocationScreen : ToolScreen() {
     override val screenTitle = "الموقع والمنطقة الزمنية"
 
-    /** مدن شائعة: الاسم، خط العرض، خط الطول، المنطقة الزمنية */
-    private data class City(val name: String, val country: String, val lat: Double, val lon: Double, val tz: String, val iso2: String = "")
-    private val cities = listOf(
-        City("مكة المكرمة", "السعودية", 21.4225, 39.8262, "Asia/Riyadh", "SA"),
-        City("المدينة المنورة", "السعودية", 24.4672, 39.6111, "Asia/Riyadh", "SA"),
-        City("الرياض", "السعودية", 24.7136, 46.6753, "Asia/Riyadh", "SA"),
-        City("القاهرة", "مصر", 30.0444, 31.2357, "Africa/Cairo", "EG"),
-        City("الإسكندرية", "مصر", 31.2001, 29.9187, "Africa/Cairo", "EG"),
-        City("أسوان", "مصر", 24.0889, 32.8998, "Africa/Cairo", "EG"),
-        City("الخرطوم", "السودان", 15.5007, 32.5599, "Africa/Khartoum", "SD"),
-        City("عمّان", "الأردن", 31.9454, 35.9284, "Asia/Amman", "JO"),
-        City("القدس", "فلسطين", 31.7683, 35.2137, "Asia/Jerusalem", "PS"),
-        City("غزة", "فلسطين", 31.5017, 34.4668, "Asia/Gaza", "PS"),
-        City("بيروت", "لبنان", 33.8938, 35.5018, "Asia/Beirut", "LB"),
-        City("دمشق", "سوريا", 33.5138, 36.2765, "Asia/Damascus", "SY"),
-        City("بغداد", "العراق", 33.3152, 44.3661, "Asia/Baghdad", "IQ"),
-        City("الكويت", "الكويت", 29.3759, 47.9774, "Asia/Kuwait", "KW"),
-        City("الدوحة", "قطر", 25.2854, 51.5310, "Asia/Qatar", "QA"),
-        City("دبي", "الإمارات", 25.2048, 55.2708, "Asia/Dubai", "AE"),
-        City("مسقط", "عُمان", 23.5859, 58.4059, "Asia/Muscat", "OM"),
-        City("المنامة", "البحرين", 26.2285, 50.5860, "Asia/Bahrain", "BH"),
-        City("صنعاء", "اليمن", 15.3694, 44.1910, "Asia/Aden", "YE"),
-        City("الدار البيضاء", "المغرب", 33.5731, -7.5898, "Africa/Casablanca", "MA"),
-        City("الجزائر", "الجزائر", 36.7538, 3.0588, "Africa/Algiers", "DZ"),
-        City("تونس", "تونس", 36.8065, 10.1815, "Africa/Tunis", "TN"),
-        City("طرابلس", "ليبيا", 32.8872, 13.1913, "Africa/Tripoli", "LY"),
-        City("إستانبول", "تركيا", 41.0082, 28.9784, "Europe/Istanbul", "TR"),
-        City("لندن", "المملكة المتحدة", 51.5074, -0.1278, "Europe/London", "GB"),
-        City("باريس", "فرنسا", 48.8566, 2.3522, "Europe/Paris", "FR"),
-        City("برلين", "ألمانيا", 52.5200, 13.4050, "Europe/Berlin", "DE"),
-        City("نيويورك", "الولايات المتحدة", 40.7128, -74.0060, "America/New_York", "US"),
-        City("شيكاغو", "الولايات المتحدة", 41.8781, -87.6298, "America/Chicago", "US"),
-        City("لوس أنجلوس", "الولايات المتحدة", 34.0522, -118.2437, "America/Los_Angeles", "US"),
-        City("تورونتو", "كندا", 43.6532, -79.3832, "America/Toronto", "CA"),
-        City("كوالالمبور", "ماليزيا", 3.1390, 101.6869, "Asia/Kuala_Lumpur", "MY"),
-        City("جاكرتا", "إندونيسيا", -6.2088, 106.8456, "Asia/Jakarta", "ID"),
-        City("كراتشي", "باكستان", 24.8607, 67.0011, "Asia/Karachi", "PK"),
-        City("دلهي", "الهند", 28.6139, 77.2090, "Asia/Kolkata", "IN")
-    )
-
     override fun render(ctx: Context, col: LinearLayout) {
         val p = Prefs(ctx)
         val ar = false
@@ -96,10 +56,13 @@ class LocationScreen : ToolScreen() {
                 .apply { marginStart = Sys.dp(ctx, 11) }
         }
         box.addView(Sys.text(ctx, "موقعك الحالي", 9.5f, Sys.GOLD_TXT, bold = true))
-        val cityObj = cities.firstOrNull { it.name == p.cityName }
+        // ١ يناير ٢٠٢٧ — **المدينة من `cities.json` بالـ`geonameid`** (قرار Main).
+        // المطابقة بالاسم كانت بتغلط: الأسماء مكررة بين البلاد. الاسم للعرض بس.
+        val allCities = CityDb.all(ctx)
+        val cityObj = CityDb.byId(ctx, p.cityId) ?: allCities.firstOrNull { it.nameAr == p.cityName }
         box.addView(Sys.text(
             ctx,
-            if (cityObj != null) cityObj.name + "، " + cityObj.country else p.cityName.ifBlank { "لم تُحدَّد مدينة" },
+            if (cityObj != null) cityObj.nameAr + "، " + cityObj.countryAr else p.cityName.ifBlank { "لم تُحدَّد مدينة" },
             15f, Sys.INK, bold = true
         ).apply { setPadding(0, Sys.dp(ctx, 2), 0, 0) })
         box.addView(Sys.text(
@@ -119,31 +82,70 @@ class LocationScreen : ToolScreen() {
         cur.addView(Sys.creamRow(ctx, null, "حدّد موقعي من الجهاز", "بيحتاج إذن الموقع من أندرويد") { useDevice(ctx) })
         col.addView(cur)
 
-        // ٢) المدينة — كل مدينة وتحتها بلدها، والمختارة عليها علامة
+        // ٢) المدينة — من الملف، مجموعة بالبلد، وبحث. المختارة عليها ✓ بالـ`geonameid`.
         col.addView(Sys.section(ctx, "المدينة"))
-        val rows = ArrayList<android.view.View>(cities.size)
-        for (c in cities) {
-            // ١٥ ديسمبر ٢٠٢٦: العلامة ✓ كانت بتظهر على القاهرة من أول تشغيل (اسم افتراضي)
-            // فالمستخدم يفتكر إنه اختارها. بقت تظهر بس لما يكون فيه اختيار مؤكد.
-            val selected = p.locationSet && p.cityName == c.name
-            rows.add(Sys.creamRow(
-                ctx, null, c.name, c.country,
-                trailing = if (selected) "✓" else "\u2039"
-            ) {
-                p.lat = c.lat; p.lon = c.lon; p.cityName = c.name; p.cityTz = c.tz; p.locationSet = true
-                // ١ يناير ٢٠٢٧ — **البلد بيحدد الطريقة، مش المسافة** (قرار Main). القاهرة↔عمّان
-                // ٥٠٠ كم وطريقتهم مختلفة. والاختيار اليدوي فوق الكل: مايتغيّرش.
-                if (!p.methodManual) {
-                    val m = PrayerEngine.methodForCountry(c.iso2)
-                    p.method = m ?: PrayerEngine.DEFAULT_METHOD
-                    p.methodConfirmed = false
-                }
-                AdhanScheduler.reschedule(ctx)
-                Toast.makeText(ctx, "تم: " + c.name + " (" + c.tz + ")", Toast.LENGTH_LONG).show()
-                restart()
-            })
+        val search = android.widget.EditText(ctx).apply {
+            hint = "ابحث عن مدينة أو بلد"
+            textSize = 13f
+            setSingleLine(true)
+            setTextColor(Sys.INK)
+            setHintTextColor(Sys.INK2)
+            setBackgroundColor(0x00000000)
+            setPadding(Sys.dp(ctx, 12), Sys.dp(ctx, 9), Sys.dp(ctx, 12), Sys.dp(ctx, 9))
         }
-        col.addView(Sys.cardOfRows(ctx, rows))
+        val searchCard = Sys.card(ctx)
+        searchCard.addView(search)
+        col.addView(searchCard)
+
+        val listHost = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
+        col.addView(listHost)
+
+        fun fill(q: String) {
+            listHost.removeAllViews()
+            val query = q.trim()
+            val filtered = allCities.filter {
+                query.isEmpty() || it.nameAr.contains(query) || it.countryAr.contains(query) ||
+                    it.nameEn.contains(query, true)
+            }
+            if (filtered.isEmpty()) {
+                listHost.addView(Sys.text(ctx, "مفيش مدينة بالاسم ده.", 11f, Sys.INK2))
+                return
+            }
+            var current = ""
+            val rows = ArrayList<android.view.View>()
+            for (c in filtered) {
+                if (c.countryAr != current) {
+                    if (rows.isNotEmpty()) { listHost.addView(Sys.cardOfRows(ctx, rows)); rows.clear() }
+                    current = c.countryAr
+                    listHost.addView(Sys.text(ctx, current, 10.5f, Sys.GOLD_TXT, bold = true).apply {
+                        setPadding(0, Sys.dp(ctx, 10), 0, Sys.dp(ctx, 3))
+                    })
+                }
+                val selected = p.locationSet && p.cityId == c.geonameId
+                rows.add(Sys.creamRow(
+                    ctx, null, c.nameAr, "", trailing = if (selected) "\u2713" else "\u2039"
+                ) {
+                    p.lat = c.lat; p.lon = c.lon; p.cityName = c.nameAr; p.cityTz = c.tz
+                    p.cityId = c.geonameId; p.locationSet = true
+                    // الطريقة من البلد: `methodFor` بيرجّع طريقة البلد الرسمية، أو MWL
+                    // **معلنة كافتراضية** لو مفيش طريقة متحققة. الاختيار اليدوي فوق الكل.
+                    if (!p.methodManual) {
+                        p.method = CityDb.methodFor(c)
+                        p.methodConfirmed = c.methodKey != null
+                    }
+                    AdhanScheduler.reschedule(ctx)
+                    Toast.makeText(ctx, "تم: " + c.nameAr + " (" + c.tz + ")", Toast.LENGTH_LONG).show()
+                    restart()
+                })
+            }
+            if (rows.isNotEmpty()) listHost.addView(Sys.cardOfRows(ctx, rows))
+        }
+        fill("")
+        search.addTextChangedListener(object : android.text.TextWatcher {
+            override fun afterTextChanged(s: android.text.Editable?) { fill(s?.toString() ?: "") }
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+        })
 
         // ٣) حساب المواقيت — كلها إعدادات موجودة فعلًا وبتغيّر المواقيت
         col.addView(Sys.section(ctx, "حساب المواقيت"))
@@ -160,6 +162,18 @@ class LocationScreen : ToolScreen() {
                     AdhanScheduler.reschedule(ctx); restart()
                 }.setNegativeButton("إلغاء", null).show()
         })
+        // ١ يناير ٢٠٢٧ — **الافتراضي بيتقال صريح** (قرار Main): البلد اللي مفيش له طريقة
+        // رسمية متحققة بياخد رابطة العالم الإسلامي، والمستخدم لازم يعرف إن ده افتراضي
+        // ويقدر يغيّره. `suggested_method_if_null` ممنوع — اقتراح مش مصدر.
+        if (cityObj != null && CityDb.isDeclaredDefault(cityObj)) {
+            calc.addView(Sys.text(
+                ctx,
+                "طريقة الحساب: رابطة العالم الإسلامى — لا توجد طريقة رسمية معتمدة لهذا البلد. تقدر تغيّرها من الإعدادات.",
+                9.5f, Sys.INK2
+            ).apply {
+                setPadding(Sys.dp(ctx, 14), Sys.dp(ctx, 6), Sys.dp(ctx, 14), Sys.dp(ctx, 8))
+            })
+        }
         calc.addView(Sys.hairline(ctx, 0x1F1B2436))
         calc.addView(Sys.creamRow(
             ctx, null, "مذهب العصر",
