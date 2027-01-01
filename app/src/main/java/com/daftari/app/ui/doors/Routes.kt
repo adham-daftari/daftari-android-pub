@@ -668,12 +668,15 @@ object Routes {
             "PdfMushafFragment" -> com.daftari.app.quran.PdfMushafFragment()
             "SuraReaderFragment" -> com.daftari.app.quran.SuraReaderFragment()
             "PlayerFragment" -> com.daftari.app.quran.PlayerFragment()
-            "HifzFragment" -> com.daftari.app.hifz.PracticeScreen.open(0)
+            // ١ يناير ٢٠٢٧ — **الاسم على الباب بيوصّل للشاشة اللي اسمها على الباب** (قرار Main).
+            // كان بيرجّع `PracticeScreen.open(0)`، و`Sys438.kt:79` بينادي `Routes.open("HifzFragment")`
+            // فالمستخدم بيدوس باب «الحفظ والمراجعة» ويفتح شاشة تانية.
+            "HifzFragment" -> com.daftari.app.hifz.HifzFragment()
             "TasmeeScreen" -> com.daftari.app.tasmee.TasmeeScreen()
             "TasmeeVoiceScreen" -> com.daftari.app.tasmee.TasmeeVoiceScreen()
             "F01KidsMode" -> com.daftari.app.blk2.family.F01KidsMode()
             "PathsScreen" -> com.daftari.app.library.PathsScreen.make("doaa")
-            "KhatmaFragment" -> com.daftari.app.hifz.PracticeScreen.open(2)
+            "KhatmaFragment" -> com.daftari.app.quran.KhatmaFragment()
             "KhatmaLockFragment" -> com.daftari.app.quran.KhatmaFragment()
             "CourseFragment" -> com.daftari.app.course.CourseFragment()
             "LibraryFragment" -> com.daftari.app.library.LibraryFragment()
