@@ -1,0 +1,5 @@
+01-01 01:53:52.026 13653 13653 E QPC_PAGE: font_fallback page=50 (no page font)
+01-01 01:53:52.185 13653 13653 E QPC_INK : page=50 mode=p text_top=56 text_bottom=1564 frame_top=56 frame_bottom=1608 header=true ink_a=12.2 ink_b=1460.9 top_pad=95.5 top_gap=51.5 bot_gap=51.5 box_a=0 box_b=16 off_a=none off_b=15.0 n=15 step=96.71
+01-01 01:53:52.197 13653 13653 E QPC_FRAME: page=50 w=1080 h=1620 pad=94 lines=15 line_h=138 last_y1=1546 fits=false draw=1
+01-01 01:53:52.198 13653 13653 E QPC_PAGE: page=50 lines=15 size=78.42 inner=892.0 gap_cap_em=0.61 max_gap_em=0.000 justified_lines=0 centered_lines=13 line_deficit=0 scale_x=1.0000 words=144
+01-01 01:58:28.706 15210 15210 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=qalun
