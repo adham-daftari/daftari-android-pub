@@ -207,7 +207,7 @@ jobs:
           else
             echo "CONTENT_FETCH=clone"
             GIT_SSH_COMMAND="ssh -i ~/.ssh/data_key" \
-              git clone --depth 1 --quiet git@github.com:adham-daftari/daftari-data.git /tmp/daftari-data
+              GIT_SSH_COMMAND="ssh -i ~/.ssh/data_key" git clone --depth 1 --quiet git@github.com:adham-daftari/daftari-data.git /tmp/daftari-data
           fi
           mkdir -p app/src/main/assets
           cp -a /tmp/daftari-data/. app/src/main/assets/

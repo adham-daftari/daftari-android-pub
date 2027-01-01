@@ -99,8 +99,7 @@ jobs:
         if: steps.cc.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
-          GIT_SSH_COMMAND="ssh -i ~/.ssh/data_key" \
-            if [ -d /tmp/daftari-data/.git ]; then
+          if [ -d /tmp/daftari-data/.git ]; then
               echo "CONTENT_FETCH=incremental"
               cd /tmp/daftari-data
               GIT_SSH_COMMAND="ssh -i ~/.ssh/data_key" git fetch --depth 1 --quiet origin main
@@ -108,7 +107,7 @@ jobs:
               cd - >/dev/null
             else
               echo "CONTENT_FETCH=clone"
-              git clone --depth 1 --quiet git@github.com:adham-daftari/daftari-data.git /tmp/daftari-data
+              GIT_SSH_COMMAND="ssh -i ~/.ssh/data_key" git clone --depth 1 --quiet git@github.com:adham-daftari/daftari-data.git /tmp/daftari-data
             fi
           find app/src/main/assets -mindepth 1 ! -name .gitkeep -delete
           cp -a /tmp/daftari-data/. app/src/main/assets/
