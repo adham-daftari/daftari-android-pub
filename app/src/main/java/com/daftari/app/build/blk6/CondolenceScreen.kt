@@ -133,7 +133,7 @@ class CondolenceScreen : Fragment() {
 
         val title = sections.getOrNull(selected)
         if (title != null) {
-            val texts = book[CondolenceContent.key(title)].orEmpty()
+            val texts = CondolenceContent.find(book, title)
             if (texts.isEmpty()) {
                 StateView.show(
                     c, col, StateView.Kind.EMPTY, "لسه مفيش نص للباب ده",
@@ -221,6 +221,41 @@ object CondolenceContent {
 
     /** مفتاح مطابقة العناوين: نفس منطق الأذكار (شيل الحركات وتوحيد الحروف). */
     fun key(title: String): String = Adhkar2.titleKey(title)
+
+    /**
+     * ١ يناير ٢٠٢٧ — **مطابقة الباب بالفهرس: تامة أولًا، وبعدين احتواء بشروط.**
+     * السبب: `chapter` في `1956_adhkar.001.jsonl` حقل **مركّب** («مقدمة المؤلف [فصل] : …»)،
+     * وعناوين الفهرس عناوين أبواب داخلية. المطابقة بالتساوي كانت بتلاقي ٧ من ٢٠، والاحتواء
+     * بيلاقي ٢٠ من ٢٠ (مقاس على الـ٢٠ عنوان بتوع شاشة التعزية).
+     *
+     * الشروط (مش تزويق — كل واحد بيمنع متن غلط):
+     * ١) المطابقة التامة بتغلب دايماً.
+     * ٢) الاحتواء مسموح بس لو مفتاح الباب **٤ كلمات أو أكتر** بعد تجريد التشكيل — وإلا
+     *    «باب» لوحدها هتطابق كل حاجة.
+     * ٣) **أطول مفتاح مطابق هو اللي بيفوز** مش أول واحد: «باب الصلاة» لازم ما تاخدش متن
+     *    «باب الصلاة على الجنازة».
+     * ٤) **مرشحين بنفس الطول = صفر مطابقة** ونرجع للسلوك القديم (عنوان بلا متن).
+     *    **متن غلط في شاشة دينية أوحش من متن ناقص.**
+     */
+    fun find(bodies: Map<String, List<String>>, title: String): List<String> {
+        val k = key(title)
+        if (k.isEmpty()) return emptyList()
+        bodies[k]?.let { return it }
+        if (k.split(' ').count { it.isNotEmpty() } < MIN_CONTAIN_WORDS) return emptyList()
+        var bestLen = -1
+        var best: List<String>? = null
+        var tie = false
+        for ((bk, texts) in bodies) {
+            if (bk.isEmpty() || bk.length <= k.length) continue
+            if (!bk.contains(k)) continue
+            if (bk.length > bestLen) { bestLen = bk.length; best = texts; tie = false }
+            else if (bk.length == bestLen) tie = true
+        }
+        return if (tie) emptyList() else (best ?: emptyList())
+    }
+
+    /** أقل عدد كلمات يسمح بالاحتواء. أقل من كده: مطابقة تامة بس. */
+    const val MIN_CONTAIN_WORDS = 4
 
     /** متون الكتاب مجمّعة تحت عنوان الباب. دالة بحتة: بتاخد نص الـjsonl. */
     fun bodies(jsonl: String): Map<String, List<String>> {
