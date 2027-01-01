@@ -112,7 +112,7 @@ object PK {
     fun time(c: Context, ms: Long): String {
         val cal = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone(PrayerEngine.zoneOf(Prefs(c))))
         cal.timeInMillis = ms
-        return U.time12(cal.get(java.util.Calendar.HOUR_OF_DAY), cal.get(java.util.Calendar.MINUTE), ar(c))
+        return U.time12(cal.get(java.util.Calendar.HOUR_OF_DAY), cal.get(java.util.Calendar.MINUTE))
     }
 
     fun minutes(c: Context, ms: Long): Int {
