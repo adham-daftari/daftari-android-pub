@@ -463,7 +463,7 @@ class BookReaderFragment : Fragment() {
                 setColor(resources.getColor(R.color.cream, null))
                 setStroke(dp(1), resources.getColor(R.color.gold, null))
             }
-            setPadding(dp(11), dp(10), dp(11), dp(10))
+            setPadding(dp(11), dp(6), dp(11), dp(6))
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(16) }
         }
         val row = LinearLayout(ctx).apply {
@@ -675,7 +675,7 @@ class BookReaderFragment : Fragment() {
             // القياس على لقطة المستخدم: حقّة المتن اليمين x=1004 وحقّة سطر المرجع x=974 —
             // فرق ٣٠px = ١٠dp بالظبط. فالسطور كانت بتبدأ من نقاط مختلفة. الكارت هو اللي
             // بيحشو ١٤dp (`:112`)، والباقي صفر عشان كل السطور تقف على عرض واحد.
-            setPadding(0, 0, 0, dp(12))
+            setPadding(0, 0, 0, dp(6))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             // ١ يناير ٢٠٢٧ — **البادج كان شريط دهبي بعرض الكارت كله** (لقطة `53076879732`):
             // `pill` بتضاف لـLinearLayout رأسي فبتتمدّد. اللوحة فيها شريحة صغيرة على
@@ -694,7 +694,7 @@ class BookReaderFragment : Fragment() {
                 textSize = fontSp() - 2f
                 setTextColor(resources.getColor(R.color.muted, null))
                 try { typeface = resources.getFont(R.font.amiri) } catch (e: Throwable) { CrashGuard.log(e) }
-                setLineSpacing(dp(4).toFloat(), 1.25f)
+                setLineSpacing(dp(1).toFloat(), 1.20f)
                 layoutDirection = View.LAYOUT_DIRECTION_RTL
                 textDirection = View.TEXT_DIRECTION_RTL
             })
