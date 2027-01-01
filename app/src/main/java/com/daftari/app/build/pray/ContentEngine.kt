@@ -117,15 +117,15 @@ object Content {
             } else {
                 head.addView(View(ctx), LinearLayout.LayoutParams(0, 1, 1f))
             }
-            if (e.kind.isNotBlank()) {
-                head.addView(B2.t(ctx, e.kind, 10f, B2.MUTED).apply {
-                    setPadding(B2.dp(ctx, 6), 0, B2.dp(ctx, 6), 0)
-                })
-            }
             if (hasSrc) {
                 val dot = SourceSheetScreen.dot(ctx, e) { openSource(ctx, e) }
                 head.addView(dot, LinearLayout.LayoutParams(B2.dp(ctx, 22), B2.dp(ctx, 22)).apply {
                     marginStart = B2.dp(ctx, 6)
+                })
+            }
+            if (e.kind.isNotBlank()) {
+                head.addView(B2.t(ctx, e.kind, 10f, B2.MUTED).apply {
+                    setPadding(B2.dp(ctx, 6), 0, B2.dp(ctx, 6), 0)
                 })
             }
             c.addView(head)
