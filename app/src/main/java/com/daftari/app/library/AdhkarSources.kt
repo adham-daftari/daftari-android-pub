@@ -77,24 +77,4 @@ object AdhkarSources {
     }
 
     fun of(ctx: Context, id: String): Src? = all(ctx)[id]
-
-    /**
-     * ١٩ ديسمبر ٢٠٢٦ (قرار صاحبه): الأرقام لاتينية في كل التطبيق، والملف يفضل حرفي.
-     * التحويل وقت العرض بس — للمتن اللي إحنا بنكتبه (تخريج/مراجع/أسانيد/أرقام الشاشة).
-     * **مش** لمتن الآيات ولا لأي نص قرآني: دول بيتعرضوا زي ما هم.
-     */
-    fun latin(s: String): String {
-        if (s.isEmpty()) return s
-        val sb = StringBuilder(s.length)
-        for (ch in s) {
-            sb.append(
-                when (ch) {
-                    in '٠'..'٩' -> ('0' + (ch - '٠'))
-                    in '۰'..'۹' -> ('0' + (ch - '۰'))
-                    else -> ch
-                }
-            )
-        }
-        return sb.toString()
-    }
 }

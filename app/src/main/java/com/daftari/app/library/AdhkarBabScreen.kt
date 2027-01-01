@@ -293,7 +293,10 @@ class AdhkarBabScreen : Fragment() {
                 })
                 card.addView(TextView(ctx).apply {
                     // سند المؤلف: أرقام لاتينية زي كل التطبيق (النص نفسه ما بيتغيّرش).
-                    text = com.daftari.app.library.AdhkarSources.latin(e.sanad); textSize = 10f; gravity = Gravity.RIGHT
+                    // ١ يناير ٢٠٢٧ — **الأرقام عربي-هندي** (قرار Main): كان بيحوّل السند
+                    // لأرقام لاتينية بـ`AdhkarSources.latin`، والقاعدة إن كل رقم بيشوفه
+                    // المستخدم عربي-هندي. السند بيتعرض زي ما هو في البيانات.
+                    text = e.sanad; textSize = 10f; gravity = Gravity.RIGHT
                     setTextColor(ctx.resources.getColor(R.color.accent_ink, null))
                 })
                 // ١ يناير ٢٠٢٧ — **الأرقام اللي في السند مش ترقيم التطبيق.** السند بينقل عن
@@ -308,7 +311,7 @@ class AdhkarBabScreen : Fragment() {
                     setPadding(0, dp(2), 0, 0)
                 })
             }
-            // سطر المصدر الكامل: الكتاب • الباب • رقم الحديث — بأرقام غربية زي باقي التطبيق.
+            // سطر المصدر الكامل: الكتاب • الباب • رقم الحديث — **بأرقام عربي-هندي** (قاعدة التطبيق).
             // ١٩ ديسمبر ٢٠٢٦ (قرار صاحبه): لو فيه مصدر مراجَع للذكر، السطر بيبقى `source_line`
             // **حرفيًا** من `adhkar_sources.json` — ما يتجمّعش من حقول. والقديم يفضل رجوع.
             val mapped = com.daftari.app.library.AdhkarSources.of(ctx, e.id)
