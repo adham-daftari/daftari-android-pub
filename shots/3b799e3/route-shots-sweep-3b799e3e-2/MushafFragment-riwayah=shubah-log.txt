@@ -1,0 +1,8 @@
+01-01 01:22:22.825  3052  3052 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+01-01 01:52:20.293 13587 13587 E QPC_INK : page=3 mode=p text_top=56 text_bottom=1564 frame_top=56 frame_bottom=1608 header=true ink_a=0.2 ink_b=1434.2 top_pad=114.8 top_gap=58.9 bot_gap=58.9 box_a=-61 box_b=20 off_a=61.0 off_b=19.0 n=15 step=96.71
+01-01 01:52:20.299 13587 13587 E QPC_FRAME: page=3 w=1080 h=1620 pad=94 lines=15 line_h=89 last_y1=1566 fits=false draw=1
+01-01 01:52:20.300 13587 13587 E QPC_PAGE: page=3 lines=15 size=54.44 inner=892.0 gap_cap_em=0.61 max_gap_em=0.000 justified_lines=0 centered_lines=15 line_deficit=0 scale_x=1.0000 words=138
+01-01 01:52:34.384 13667 13667 E QPC_INK : page=604 mode=p text_top=56 text_bottom=1564 frame_top=56 frame_bottom=1608 header=true ink_a=12.2 ink_b=1435.5 top_pad=108.1 top_gap=64.2 bot_gap=64.2 box_a=0 box_b=16 off_a=none off_b=15.0 n=15 step=96.71
+01-01 01:52:34.389 13667 13667 E QPC_FRAME: page=604 w=1080 h=1620 pad=94 lines=15 line_h=100 last_y1=1559 fits=false draw=1
+01-01 01:52:34.389 13667 13667 E QPC_PAGE: page=604 lines=15 size=55.46 inner=892.0 gap_cap_em=0.61 max_gap_em=0.000 justified_lines=0 centered_lines=9 line_deficit=0 scale_x=1.0000 words=73
+01-01 01:56:46.268 15147 15147 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=shubah

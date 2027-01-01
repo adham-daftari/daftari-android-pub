@@ -1,0 +1,2 @@
+Lib-exercises  empty — EMPTY_SCREEN single_color=90.9% texts=2 المكتبة الإسلامية | لسه مفيش تمارين أضفتها. التمارين اللي بتكتبها بنفسك بتظهر هنا.
+Class-com.daftari.app.ui.doors.B5HostFragment  empty — EMPTY_SCREEN single_color=91.7% texts=1 شاشة -1 مش موجودة في السجل
