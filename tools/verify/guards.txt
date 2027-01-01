@@ -18,3 +18,4 @@ verifyAssetGuard
 verifyPrefsGuard
 verifyTextTokenGuard
 verifyLibraryCatalogGuard
+verifyFffdGuard
