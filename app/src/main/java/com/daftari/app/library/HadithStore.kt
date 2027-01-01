@@ -227,16 +227,9 @@ object HadithStore {
                     out[ref] = app.toString()
                     out[ref.substringBefore(' ').trim()] = app.toString()
                 }
-            } else {
-                val js = JSONObject(ctx.assets.open("library2/$key.json").bufferedReader(Charsets.UTF_8).use { it.readText() })
-                val recs = js.optJSONArray("records")
-                if (recs != null) for (i in 0 until recs.length()) {
-                    val o = recs.optJSONObject(i) ?: continue
-                    val sun = o.optString("sunnah").trim()
-                    if (sun.isEmpty()) continue
-                    if (!out.containsKey(sun)) out[sun] = o.optString("number")
-                }
             }
+            // ١ يناير ٢٠٢٧ — **مفيش تحويل لأي كتاب تاني** (قرار Main ٩:٢٩ص): باقي الكتب
+            // أرقامها سنّة.كوم أصلًا، والتحويل كان هيبوّظ ٤٩ إحالة مكتوبة بترقيم التطبيق.
         } catch (e: Throwable) { CrashGuard.log(e) }
         sunnahMap[key] = out
         return out
