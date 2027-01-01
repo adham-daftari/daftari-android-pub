@@ -4,7 +4,6 @@ AdhanSettingsFragment
 QiblaFragment
 WhatNowScreen
 RakatScreen
-QadaScreen
 KhushuScreen
 NahyScreen
 CoverageScreen

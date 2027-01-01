@@ -200,7 +200,6 @@ Class:com.daftari.app.tools.MuhasabaScreen
 Class:com.daftari.app.tools.NahyScreen
 Class:com.daftari.app.tools.NotificationsScreen
 Class:com.daftari.app.tools.PrivacyScreen
-Class:com.daftari.app.tools.QadaScreen
 Class:com.daftari.app.tools.QiblaScreen
 Class:com.daftari.app.tools.QrScreen
 Class:com.daftari.app.tools.QuizScreen
