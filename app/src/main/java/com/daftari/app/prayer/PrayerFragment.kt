@@ -75,7 +75,10 @@ class PrayerFragment : Fragment() {
     }
     private fun refresh() {
         todayTimes = PrayerEngine.timesFor(prefs, LocalDate.now())
-        val ar = false
+        // ١ يناير ٢٠٢٧ — كان `false`: الشاشة اللي المستخدم بيفتحها ٥ مرات في اليوم كانت
+        // الأرقام فيها لاتينية («باقي 3 س 57 د» · «05:18» · «23 رجب 1448») وباقي التطبيق
+        // عربي-هندي. القاعدة: كل رقم في نص ظاهر = عربي-هندي.
+        val ar = true
         // ٢٤ ديسمبر ٢٠٢٦ — **مفيش صمت على موقع مش متحدد.** `Prefs.cityName` افتراضيها
         // «القاهرة»، و`Prefs` نفسه بيقول «افتراضيات القاهرة ليست موقع مستخدم»،
         // و`AdhanScheduler` بيرفض يجدول من غير `locationSet` — يعني الشاشة دي كانت
@@ -203,7 +206,7 @@ class PrayerFragment : Fragment() {
         val keys = PrayerEngine.HIGH_LAT.keys.toTypedArray()
         val cur = PrayerEngine.ruleOf(prefs)
         val idx = keys.indexOf(cur).coerceAtLeast(0)
-        val msg = "فوق خط عرض 48° في الصيف (وأحيانًا الشتاء) الشمس ما بتوصلش زاوية الفجر ولا العشاء، " +
+        val msg = "فوق خط عرض ٤٨° في الصيف (وأحيانًا الشتاء) الشمس ما بتوصلش زاوية الفجر ولا العشاء، " +
             "فالفجر ما بيتحسبش بالزاوية، والمواقيت كلها مقدّرة. الطرق دي كلها طرق تقدير، واللي بيتغير هو طريقة " +
             "التقدير: «أقرب بلد» بتاخد مواقيت أقرب مدينة عندها ليل كامل (واسمها بيتكتب تحت المواقيت)، " +
             "و«سُبع الليل» و«نصف الليل» و«أقرب الأيام» طرق تقدير معتبرة عند غيرهم. الهيئات بتختلف في " +
@@ -233,7 +236,8 @@ class PrayerFragment : Fragment() {
             }.setNegativeButton("إلغاء", null).show()
     }
     private fun pickPreReminder() {
-        val opts = arrayOf("مغلق", "5 دقائق", "10 دقائق", "15 دقيقة", "30 دقيقة")
+        // ١ يناير ٢٠٢٧ — الأرقام كانت لاتينية في حوار ظاهر للمستخدم.
+        val opts = arrayOf("مغلق", "٥ دقائق", "١٠ دقائق", "١٥ دقيقة", "٣٠ دقيقة")
         val vals = intArrayOf(0, 5, 10, 15, 30)
         AlertDialog.Builder(requireContext()).setTitle("تذكير قبل الأذان")
             .setItems(opts) { _, w -> prefs.preReminderMin = vals[w]; AdhanScheduler.reschedule(requireContext()); refresh() }.show()
