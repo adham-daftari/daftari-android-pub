@@ -1,0 +1,4 @@
+MoslayHomeFragment
+ZakatFragment
+PrayerFragment
+QadaScreen

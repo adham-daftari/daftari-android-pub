@@ -1,0 +1,5 @@
+route,file,status,shot,note,built_on_red_guard
+MoslayHomeFragment,app/src/main/java/com/daftari/app/ui/home/MoslayHomeFragment.kt,ok,ok,TEXTS=[القاهرة | الجمعة  ·  23 رجب 1448 هـ  ·  1 يناير 2027 م | 05:18 | الفجر | 06:51 | الشروق | 11:59 | الظهر | 14:48 | العصر],
+ZakatFragment,app/src/main/java/com/daftari/app/ui/misc/ZakatFragment.kt,ok,ok,TEXTS=[حاسبة زكاة المال | النصاب الافتراضي 595 جرام فضة، وتقدر تغيّره لـ85 جرام ذهب من الإعدادات. التطبيق مبيحددش سعر المعدن — إنت اللي تدخل سعر الجرام. | المال النقدي والمدخرات (بالجنيه) | الديون الل,
+PrayerFragment,app/src/main/java/com/daftari/app/prayer/PrayerFragment.kt,ok,ok,TEXTS=[الصلاة القادمة: الفجر | باقي 2 س 35 د | 23 رجب 1448 هـ | 1 يناير 2027 م | الموقع | مواقيت القاهرة الافتراضية — حدّد مدينتك | حدّد موقعي | تحديد تلقائي (GPS) | مواقيت اليوم | الفجر],
+QadaScreen,,ok,ok,TEXTS=[سجل القضاء | سجّل عدد ما عليك من صلوات وأيام صيام، وقلّله كلما قضيت. الأعداد من إدخالك أنت. لا نحدّد لك حكمًا ولا عددًا؛ لحالتك الخاصة اسأل أهل العلم. | الفجر: 0 | قضيتُ واحدة | تعديل العدد | ا,
