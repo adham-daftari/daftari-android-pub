@@ -7,7 +7,7 @@
 set -uo pipefail
 
 OUT="${OUT:-/tmp/tour}"; mkdir -p "$OUT"
-PKG=com.daftari.app
+PKG=com.daftari.app27
 W=720; H=1280          # 720p عمودي — كفاية وبيقلّل الحجم
 BITRATE=2000000        # ٢ ميجا/ث — مع ٦٠ ثانية يطلع ~١٥ ميجا
 DUR="${DUR:-75}"

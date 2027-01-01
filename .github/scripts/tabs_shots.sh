@@ -30,7 +30,7 @@ PY
 # مش كفاية، فالشجرة اللي اتقرت كانت شاشة الأندرويد الرئيسية (Gallery | Phone | ...)،
 # والتابات الخمسة كلها طلعت source=grid. الحل: نستنى لحد ما نشوف نص من التطبيق نفسه،
 # ونسجّل **زمن الإقلاع** بالثانية — ده رقم لازم يتقال في التقرير.
-adb shell am force-stop com.daftari.app >/dev/null 2>&1
+adb shell am force-stop com.daftari.app27 >/dev/null 2>&1
 
 # ٢٣ ديسمبر ٢٠٢٦ — **ديالوج إذن الإشعارات على API 33+.**
 # المقيس في `Route shots 51287489468` (api=33): كل مسار من الأربعة طلع
@@ -38,16 +38,16 @@ adb shell am force-stop com.daftari.app >/dev/null 2>&1
 # — يعني اللقطة كانت للديالوج مش للشاشة، والجولة قالت «نجحت». على API 30 الديالوج
 # ده مش موجود، فالعيب مش بيبان في الجولات الافتراضية. المنح المسبق بيشيله من الصورة
 # من غير ما يغيّر سلوك التطبيق على الأجهزة اللي بتسأل.
-adb shell pm grant com.daftari.app android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+adb shell pm grant com.daftari.app27 android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
 
 t0=$(date +%s)
-adb shell am start -n com.daftari.app/.MainActivity >/dev/null 2>&1
+adb shell am start -n com.daftari.app27/.MainActivity >/dev/null 2>&1
 boot_ok=0
 for i in $(seq 1 30); do
   sleep 3
   dump_ui /tmp/boot.xml >/dev/null 2>&1
   if grep -qE 'text="(الرئيسية|السبحة|المصحف|الأذكار|المزيد|دفتري)"' /tmp/boot.xml 2>/dev/null; then boot_ok=1; break; fi
-  if adb shell dumpsys activity activities 2>/dev/null | grep -q "mResumedActivity.*com.daftari.app"; then :; fi
+  if adb shell dumpsys activity activities 2>/dev/null | grep -q "mResumedActivity.*com.daftari.app27"; then :; fi
 done
 COLD_START_S=$(( $(date +%s) - t0 ))
 echo "COLD_START_S=$COLD_START_S boot_ok=$boot_ok"
@@ -124,9 +124,9 @@ PYP
 done
 
 # شاشة محتواها ناقص: اقتصاد الماء (ملفها مش موجود في الحزمة)
-adb shell am force-stop com.daftari.app >/dev/null 2>&1
+adb shell am force-stop com.daftari.app27 >/dev/null 2>&1
 sleep 1
-adb shell am start -n com.daftari.app/.MainActivity --es route PrayWater >/dev/null 2>&1
+adb shell am start -n com.daftari.app27/.MainActivity --es route PrayWater >/dev/null 2>&1
 sleep 10
 adb exec-out screencap -p > "$OUT/exception-praywater.png"
 dump_ui "$OUT/exception-praywater.xml"
@@ -134,9 +134,9 @@ echo "EXCEPTION praywater texts=[$(texts_of "$OUT/exception-praywater.xml")]"
 
 # ٢٠ ديسمبر ٢٠٢٦ — «القرآن تدبر وعمل»: الترتيب اللي الشاشة بترسمه فعلًا، بالاسم، من فوق لتحت.
 # المرجع: الترتيب المقروء من الطبعة (الوقفات التدبرية ← معاني الكلمات ← العمل بالآيات ← التوجيهات).
-adb shell am force-stop com.daftari.app >/dev/null 2>&1
+adb shell am force-stop com.daftari.app27 >/dev/null 2>&1
 sleep 1
-adb shell am start -n com.daftari.app/.MainActivity --es route TadabburFragment >/dev/null 2>&1
+adb shell am start -n com.daftari.app27/.MainActivity --es route TadabburFragment >/dev/null 2>&1
 sleep 12
 adb exec-out screencap -p > "$OUT/tadabbur-p1.png"
 dump_ui "$OUT/tadabbur-p1.xml"

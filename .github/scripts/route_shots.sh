@@ -208,9 +208,9 @@ adb install -r -g apk/app-debug.apk 2>&1 | tail -2
 for perm in android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARSE_LOCATION \
             android.permission.POST_NOTIFICATIONS android.permission.READ_EXTERNAL_STORAGE \
             android.permission.READ_MEDIA_AUDIO android.permission.RECORD_AUDIO; do
-  adb shell pm grant com.daftari.app "$perm" >/dev/null 2>&1 || true
+  adb shell pm grant com.daftari.app27 "$perm" >/dev/null 2>&1 || true
 done
-echo "PERMS_GRANTED=$(adb shell dumpsys package com.daftari.app | grep -c 'granted=true')"
+echo "PERMS_GRANTED=$(adb shell dumpsys package com.daftari.app27 | grep -c 'granted=true')"
 echo "INSTALL_EXIT=$?"
 # ٢١ ديسمبر ٢٠٢٦ — المقاس المطلوب لصفحة المراجعة: ١٠٨٠×٢٣٤٠.
 adb shell wm size 1080x2340 >/dev/null 2>&1
@@ -310,7 +310,7 @@ dump_ui() {
   # × عادي/مضغوط، والشجرة في اللوج بارتفاع 7859px، ومفيش FATAL). العلاج: نجمّد العملية
   # ثانية واحدة (SIGSTOP) فتبقى الشجرة ساكنة، ناخد الـdump، وبعدها نرجّعها (SIGCONT).
   # لو الـpid مش موجود أو الـdump فشل برضه، بنكمل للفشل المعلن بالسبب.
-  APPID=com.daftari.app
+  APPID=com.daftari.app27
   PID=$(adb shell pidof "$APPID" 2>/dev/null | tr -d '\r' | awk '{print $1}')
   if [ -n "${PID:-}" ]; then
     adb shell kill -STOP "$PID" >/dev/null 2>&1 || true
@@ -388,15 +388,15 @@ PY
 # — يعني اللقطة كانت للديالوج مش للشاشة، والجولة قالت «نجحت». على API 30 الديالوج
 # ده مش موجود، فالعيب مش بيبان في الجولات الافتراضية. المنح المسبق بيشيله من الصورة
 # من غير ما يغيّر سلوك التطبيق على الأجهزة اللي بتسأل.
-adb shell pm grant com.daftari.app android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
+adb shell pm grant com.daftari.app27 android.permission.POST_NOTIFICATIONS >/dev/null 2>&1 || true
 
 fails=0
 # ٢٣ ديسمبر ٢٠٢٦ — **التابات الخمسة مش مسارات.** `MoslayHomeFragment` كمسار بيرجّع
 # `EMPTY` (اتقاس في 51316347081: «مفيش ولا نص في الشجرة»)، والرئيسية الحقيقية هي تاب ٠
 # (`AstrolabePrayerPanel`). فالجولة بتفتح التطبيق عادي وتدوس كل تاب وتصوّره.
 if [ "$LIST" = "TABS" ]; then
-  adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
-  adb shell am start -n com.daftari.app/.MainActivity >/dev/null 2>&1
+  adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
+  adb shell am start -n com.daftari.app27/.MainActivity >/dev/null 2>&1
   sleep 12
   W_PX=$(adb shell wm size | tr -d '\r' | sed 's/.*: //' | cut -dx -f1)
   H_PX=$(adb shell wm size | tr -d '\r' | sed 's/.*: //' | cut -dx -f2)
@@ -451,8 +451,8 @@ for pr in $LIST; do
       else
         start_route="LibraryFragment"
       fi
-      adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
-      adb shell am start -n com.daftari.app/.MainActivity --es route "$start_route" --ez no_tick true >/dev/null 2>&1
+      adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
+      adb shell am start -n com.daftari.app27/.MainActivity --es route "$start_route" --ez no_tick true >/dev/null 2>&1
       echo "TAP_SENT route=$start_route chain=$chain"
       sleep 10
       i=0
@@ -500,7 +500,7 @@ for pr in $LIST; do
       echo "VERDICT $route TEXTS=[$(texts_of "$OUT/$TAG-$PREFIX-$((SHOTS-1)).xml")]" | tee -a "$OUT/VERDICT.txt"
       continue
   esac
-  adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
+  adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
   # ٢٤ ديسمبر ٢٠٢٦ — **`Class:` = شاشة بتتفتح من `Modules.ALL` أو `go(...)`، مالهاش مفتاح
   # في `Routes`.** ٤٢ شاشة كده كانت بره أي تغطية (منها الفتاوى بـ١١٩٣ فتوى). بتتفتح
   # بخطاف `screen_debug` (debug بس) اللي بياخد الـFQN.
@@ -530,11 +530,11 @@ for pr in $LIST; do
   case "$SCROLL_N" in ''|*[!0-9]*) SCROLL_N=0 ;; esac
   case "$route_id" in
     Class:*)
-      adb shell am start -n com.daftari.app/.MainActivity --es screen_debug "${route_id#Class:}" $EXTRA_ARGS --ez no_tick true >/dev/null 2>&1 ;;
+      adb shell am start -n com.daftari.app27/.MainActivity --es screen_debug "${route_id#Class:}" $EXTRA_ARGS --ez no_tick true >/dev/null 2>&1 ;;
     screen:*)
-      adb shell am start -n com.daftari.app/.MainActivity --es screen_debug "${route_id#screen:}" $EXTRA_ARGS --ez no_tick true >/dev/null 2>&1 ;;
+      adb shell am start -n com.daftari.app27/.MainActivity --es screen_debug "${route_id#screen:}" $EXTRA_ARGS --ez no_tick true >/dev/null 2>&1 ;;
     *)
-      adb shell am start -n com.daftari.app/.MainActivity --es route "$route_id" $EXTRA_ARGS --ez no_tick true >/dev/null 2>&1 ;;
+      adb shell am start -n com.daftari.app27/.MainActivity --es route "$route_id" $EXTRA_ARGS --ez no_tick true >/dev/null 2>&1 ;;
   esac
   [ -n "$extra" ] && echo "EXTRA_SENT $route_id extra=$extra"
   echo "ROUTE_SENT $route"
@@ -705,9 +705,9 @@ for pr in $LIST; do
       echo "FOREIGN_WINDOW_RETRY $route — إعادة فتح مرة واحدة"
       case "$route_id" in
         Class:*|screen:*)
-          adb shell am start -n com.daftari.app/.MainActivity --es screen_debug "${route_id#*:}" $EXTRA_ARGS --ez no_tick true >/dev/null 2>&1 ;;
+          adb shell am start -n com.daftari.app27/.MainActivity --es screen_debug "${route_id#*:}" $EXTRA_ARGS --ez no_tick true >/dev/null 2>&1 ;;
         *)
-          adb shell am start -n com.daftari.app/.MainActivity --es route "$route_id" $EXTRA_ARGS --ez no_tick true >/dev/null 2>&1 ;;
+          adb shell am start -n com.daftari.app27/.MainActivity --es route "$route_id" $EXTRA_ARGS --ez no_tick true >/dev/null 2>&1 ;;
       esac
       sleep 8
       adb exec-out screencap -p > "$OUT/$NAME.png"
@@ -923,7 +923,7 @@ if [ -n "${API_LVL:-}" ] && [ "$API_LVL" -le 26 ]; then
   while [ "$ELAPSED" -lt "$DWELL_TARGET" ]; do
     sleep 60
     ELAPSED=$((ELAPSED+60))
-    P=$(adb shell pidof com.daftari.app | tr -d '\r')
+    P=$(adb shell pidof com.daftari.app27 | tr -d '\r')
     echo "DWELL t=${ELAPSED}s pid=${P:-none}"
     adb exec-out screencap -p > "$OUT/dwell-${ELAPSED}s.png" 2>/dev/null || true
     if [ -z "$P" ]; then echo "DWELL_CRASHED t=${ELAPSED}s" | tee -a "$OUT/VERDICT.txt"; break; fi

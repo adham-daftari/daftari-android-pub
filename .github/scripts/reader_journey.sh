@@ -6,7 +6,7 @@
 set +e
 W="${GITHUB_WORKSPACE:-$PWD}"
 OUT="$W/reader-journey"; mkdir -p "$OUT"
-PKG=com.daftari.app
+PKG=com.daftari.app27
 REPORT="$OUT/reader-journey.txt"
 : > "$REPORT"
 log() { echo "$*" | tee -a "$REPORT"; }

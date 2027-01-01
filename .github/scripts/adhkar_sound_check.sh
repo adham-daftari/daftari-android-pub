@@ -14,7 +14,7 @@ adb install -r apk/*.apk 2>&1 | tail -2
 adb root >/dev/null 2>&1 || true
 sleep 2; adb wait-for-device || true
 adb shell settings put system screen_off_timeout 600000 >/dev/null 2>&1 || true
-adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
+adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
 
 # الباب اللي فيه أكتر أذكار لها مقاطع — من فهرس الأصوات جوه الحزمة نفسها
 IFS=$'\t' read -r BAB CLIPPED <<EOF2
@@ -53,7 +53,7 @@ print("MUHAMMAD_JUMA_CLIPS:", sum(1 for n in z.namelist() if 'jum' in n.lower() 
 PY
 cat "$OUT/sound-context.txt"
 
-adb shell "am start -n com.daftari.app/.MainActivity --es route 'AdhkarBab:$BAB'" >/dev/null 2>&1
+adb shell "am start -n com.daftari.app27/.MainActivity --es route 'AdhkarBab:$BAB'" >/dev/null 2>&1
 sleep 9
 
 FOUND=""

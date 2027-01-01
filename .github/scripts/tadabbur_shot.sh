@@ -11,7 +11,7 @@
 set +e
 W="${GITHUB_WORKSPACE:-$PWD}"
 OUT="$W/tadabbur-shots"; mkdir -p "$OUT"
-PKG=com.daftari.app
+PKG=com.daftari.app27
 
 adb wait-for-device
 adb shell settings put global window_animation_scale 0 >/dev/null 2>&1

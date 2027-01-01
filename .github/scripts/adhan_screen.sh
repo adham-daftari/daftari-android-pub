@@ -29,7 +29,7 @@ PRAYER="المغرب"
 adb logcat -c >/dev/null 2>&1 || true
 
 echo "=== فتح شاشة الأذان ==="
-adb shell am start -n com.daftari.app/.prayer.AdhanFullScreen \
+adb shell am start -n com.daftari.app27/.prayer.AdhanFullScreen \
   --es prayer "$PRAYER" --el duration_ms 60000 2>&1 | tail -3
 sleep 4
 
@@ -45,21 +45,21 @@ adb exec-out screencap -p > "$OUT/adhan-02.png"
 sleep 9
 adb exec-out screencap -p > "$OUT/adhan-03.png"
 # الذاكرة والرسم وقت الشاشة **شغالة** — بعد ما تقفل بيبقي رقم تاني خالص.
-adb shell dumpsys meminfo com.daftari.app > "$OUT/meminfo-live.txt" 2>/dev/null || true
-adb shell dumpsys gfxinfo com.daftari.app > "$OUT/gfxinfo-live.txt" 2>/dev/null || true
+adb shell dumpsys meminfo com.daftari.app27 > "$OUT/meminfo-live.txt" 2>/dev/null || true
+adb shell dumpsys gfxinfo com.daftari.app27 > "$OUT/gfxinfo-live.txt" 2>/dev/null || true
 wait $REC
 # لوج مرحلة الأذان **قبل** أي logcat -c تاني. المرة اللي فاتت القسم اللي بعده نضّف
 # اللوج، فسطور DAFTARI_ADHAN اتمسحت والقياس ضاع — والنتيجة كانت ملف لوج سليم فاضي.
 adb logcat -d > "$OUT/logcat-adhan.txt" 2>/dev/null || true
 adb pull /sdcard/adhan.mp4 "$OUT/adhan.mp4" 2>&1 | tail -2
 
-adb shell dumpsys meminfo com.daftari.app > "$OUT/meminfo-after.txt" 2>/dev/null || true
+adb shell dumpsys meminfo com.daftari.app27 > "$OUT/meminfo-after.txt" 2>/dev/null || true
 
 # ---------- آيات موضوعية: أسوأ حالة (آيات العذاب = قسم ٢٨، ٦٣٩ آية) ----------
 echo "=== آيات موضوعية: أول عرض ==="
-adb shell am force-stop com.daftari.app >/dev/null 2>&1
+adb shell am force-stop com.daftari.app27 >/dev/null 2>&1
 adb logcat -c >/dev/null 2>&1 || true
-adb shell am start -n com.daftari.app/.MainActivity --es route "AyahTopic:28" >/dev/null 2>&1
+adb shell am start -n com.daftari.app27/.MainActivity --es route "AyahTopic:28" >/dev/null 2>&1
 sleep 7
 adb exec-out screencap -p > "$OUT/topic-28-first.png"
 # زرار «المزيد» تحت الشاشة، وشريط التابات تحت فيه تاب اسمه «المزيد» برضه.

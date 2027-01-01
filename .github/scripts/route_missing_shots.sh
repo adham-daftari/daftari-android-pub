@@ -13,7 +13,7 @@ adb root >/dev/null 2>&1 || true
 sleep 2; adb wait-for-device || true
 adb shell settings put system screen_off_timeout 600000 >/dev/null 2>&1 || true
 SDK=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
-if [ "$SDK" -ge 33 ] 2>/dev/null; then adb shell pm grant com.daftari.app android.permission.POST_NOTIFICATIONS 2>&1 | tail -1; fi
+if [ "$SDK" -ge 33 ] 2>/dev/null; then adb shell pm grant com.daftari.app27 android.permission.POST_NOTIFICATIONS 2>&1 | tail -1; fi
 adb shell am force-stop com.android.permissioncontroller >/dev/null 2>&1
 
 cat > /tmp/daftari.xml <<'EOF'
@@ -24,8 +24,8 @@ cat > /tmp/daftari.xml <<'EOF'
 </map>
 EOF
 adb push /tmp/daftari.xml /data/local/tmp/daftari.xml >/dev/null 2>&1
-adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
-adb shell "run-as com.daftari.app sh -c 'cat /data/local/tmp/daftari.xml > shared_prefs/daftari.xml'" >/dev/null 2>&1
+adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
+adb shell "run-as com.daftari.app27 sh -c 'cat /data/local/tmp/daftari.xml > shared_prefs/daftari.xml'" >/dev/null 2>&1
 
 dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/$1.xml" >/dev/null 2>&1; }
 
@@ -52,9 +52,9 @@ PY
 
 # $1 = اسم اللقطة · $2 = المسار
 shot() {
-  adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
+  adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
   # التنصيص جوه شِل الجهاز — `adb shell` بيشيل تنصيص الأرجومنتس اللي برّه.
-  adb shell "am start -n com.daftari.app/.MainActivity --es route '$2'" >/dev/null 2>&1
+  adb shell "am start -n com.daftari.app27/.MainActivity --es route '$2'" >/dev/null 2>&1
   sleep 8
   dump "$1"
   adb exec-out screencap -p > "$OUT/$1.png"
@@ -73,8 +73,8 @@ shot missing-bab 'AdhkarBab:باب-مش-موجود'
 shot missing-route 'NoSuchRoute-XYZ'
 
 # ٣) حوار مصدر الذكر: باب الصباح والمساء، نضغط «؟» ونشوف الحوار
-adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
-adb shell "am start -n com.daftari.app/.MainActivity --es route 'AdhkarBab:الصباح والمساء'" >/dev/null 2>&1
+adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
+adb shell "am start -n com.daftari.app27/.MainActivity --es route 'AdhkarBab:الصباح والمساء'" >/dev/null 2>&1
 sleep 8
 dump refs-before
 adb exec-out screencap -p > "$OUT/refs-before.png"

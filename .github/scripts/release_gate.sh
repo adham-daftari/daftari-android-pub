@@ -14,7 +14,7 @@ OUT=gate
 mkdir -p "$OUT"
 # ٢٨ ديسمبر ٢٠٢٦ — **اسم الحزمة بيتقرا من الـAPK نفسه، مش من نص مكتوب بالإيد.**
 # العيب اللي وقع في رن 52194358709: الـrelease بيتبني بـDAFTARI_APP_ID=com.daftari.app27،
-# والسكربت كان بيفتح com.daftari.app — حزمة مش مسطبة. فـam start فشل، والشاشة فضلت
+# والسكربت كان بيفتح com.daftari.app27 — حزمة مش مسطبة. فـam start فشل، والشاشة فضلت
 # اللانشر، والـdump طلع نصوص اللانشر (Email | Gallery | WALLPAPERS)، وpidof رجع فاضي
 # فالبوابة قالت «وقع» وهو ما اتفتحش أصلاً.
 # الملفات بتبقى في مخرجات البناء جنب الجوب؛ وبنقبل `apk/` كمان لو اتنسخ.
@@ -31,10 +31,10 @@ if [ -n "${AAPT:-}" ] && [ -n "$APK" ]; then
   APK_PKG=$("$AAPT" dump badging "$APK" 2>/dev/null | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -1)
 fi
 PKG="${PKG:-$APK_PKG}"
-[ -n "${PKG:-}" ] || PKG="com.daftari.app"
+[ -n "${PKG:-}" ] || PKG="com.daftari.app27"
 # ٢٨ ديسمبر ٢٠٢٦ — **الـActivity بتيجي من badging كمان، مش `$PKG/.MainActivity`.**
 # العيب التاني في نفس البوابة: applicationId بقى com.daftari.app27 والكلاس لسه
-# com.daftari.app.MainActivity. فـ`com.daftari.app27/.MainActivity` بتتفسّر
+# com.daftari.app27.MainActivity. فـ`com.daftari.app27/.MainActivity` بتتفسّر
 # com.daftari.app27.MainActivity — مفيش الكلاس ده، فالتطبيق ما بيفتحش خالص
 # (GATE_FOREGROUND pid=none fg=0) من غير أي كراش.
 LAUNCH=""
@@ -43,7 +43,7 @@ if [ -n "${AAPT:-}" ] && [ -n "$APK" ]; then
 fi
 ACT="${ACT:-${LAUNCH:-$PKG/.MainActivity}}"
 # ٢٨ ديسمبر ٢٠٢٦ — **`am start -n` عايز `<حزمة>/<كلاس>`.** بعد ما الـActivity بقت
-# بتتقرا من badging، بقت كلاس لوحده (`com.daftari.app.MainActivity`) فالأمر رجع
+# بتتقرا من badging، بقت كلاس لوحده (`com.daftari.app27.MainActivity`) فالأمر رجع
 # `IllegalArgumentException: Bad component name` في رن 52201932899. فبنركّب الاسم.
 echo "GATE_ACT=$PKG/$ACT (من الـAPK: ${LAUNCH:-غير معروف})"
 echo "GATE_PKG=$PKG (من الـAPK: ${APK_PKG:-غير معروف})"

@@ -10,7 +10,7 @@ set -uo pipefail
 
 APK="${1:?محتاج مسار الـAPK}"
 OUT="${2:-/tmp/gate}"
-PKG=com.daftari.app
+PKG=com.daftari.app27
 ACT=.MainActivity
 mkdir -p "$OUT"
 
@@ -79,7 +79,7 @@ navigate "المكتبة" 06-library || true
 sleep 12
 adb logcat -d > "$OUT/logcat.txt" 2>/dev/null || true
 CRASH=$(grep -c 'FATAL EXCEPTION' "$OUT/logcat.txt" || true)
-ANR=$(grep -c 'ANR in com.daftari.app' "$OUT/logcat.txt" || true)
+ANR=$(grep -c 'ANR in com.daftari.app27' "$OUT/logcat.txt" || true)
 echo "GATE_FATAL=$CRASH"
 echo "GATE_ANR=$ANR"
 if [ "${CRASH:-0}" -gt 0 ]; then

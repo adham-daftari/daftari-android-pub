@@ -36,8 +36,12 @@ android {
         // السبب، لو فيه نسخة قديمة من «دفتري» متسطبة بمفتاح تاني، أندرويد بيرفض
         // التسطيب بـINSTALL_FAILED_UPDATE_INCOMPATIBLE. معرّف تاني بيسطّب جنبها مش
         // فوقها، فبنشيل الاحتمال من غير ما نطلب من المستخدم يعمل حاجة.
-        // القيمة الافتراضية زي ما هي، فبناء التسليم العادي ما بيتغيّرش.
-        applicationId System.getenv("DAFTARI_APP_ID") ?: "com.daftari.app"
+        // ١ يناير ٢٠٢٧ — **الافتراضى بقى `com.daftari.app27`** (قرار Main): العميل الوحيد
+        // المسجّل فى Google Cloud على الباكدج ده (ببصمة `9A:4F:2B:58:…` = مفتاح الإصدار
+        // `daftari27`)، والتليفون عليه النسخة دى. والافتراضى لازم يطابق اللى بيتوزّع
+        // واللى بتجرّب عليه، وإلا اللقطات والجولات بتصوّر باكدج تانى. `namespace` فوق
+        // بيفضل `com.daftari.app` — ده اسم الباكدج فى الكود (R وBuildConfig)، مش هوية التطبيق.
+        applicationId System.getenv("DAFTARI_APP_ID") ?: "com.daftari.app27"
         minSdk 26
         targetSdk 33
         versionCode 158

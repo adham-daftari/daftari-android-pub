@@ -15,7 +15,7 @@ adb shell settings put system screen_off_timeout 600000 >/dev/null 2>&1 || true
 # ١٩ ديسمبر ٢٠٢٦: لقطات ٥٠٥٣١٣٧٠٨٨٩ طلعت كلها لحوار إذن الإشعارات مش لشاشة المواقيت.
 # الإذن بيتمنح قبل التصوير، ولو الحوار ظهر تاني اللقطة بتتكتب BLOCKED بدل ما تعدّي.
 SDK=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
-if [ "$SDK" -ge 33 ] 2>/dev/null; then adb shell pm grant com.daftari.app android.permission.POST_NOTIFICATIONS 2>&1 | tail -1; fi
+if [ "$SDK" -ge 33 ] 2>/dev/null; then adb shell pm grant com.daftari.app27 android.permission.POST_NOTIFICATIONS 2>&1 | tail -1; fi
 adb shell am force-stop com.android.permissioncontroller >/dev/null 2>&1
 
 # ٢١ يونيو ٢٠٢٦ — الشمس في أوسلو ما بتنزلش تحت زاوية الفجر في اليوم ده.
@@ -34,10 +34,10 @@ shoot() { # $1 name · $2 lat-bits · $3 lon-bits · $4 city
 </map>
 EOF
   adb push /tmp/daftari.xml /data/local/tmp/daftari.xml >/dev/null 2>&1
-  adb shell am force-stop com.daftari.app >/dev/null 2>&1
+  adb shell am force-stop com.daftari.app27 >/dev/null 2>&1
   sleep 1
-  adb shell "run-as com.daftari.app sh -c 'cat /data/local/tmp/daftari.xml > shared_prefs/daftari.xml'" >/dev/null 2>&1
-  adb shell am start -n com.daftari.app/.MainActivity --es route PrayerFragment >/dev/null 2>&1
+  adb shell "run-as com.daftari.app27 sh -c 'cat /data/local/tmp/daftari.xml > shared_prefs/daftari.xml'" >/dev/null 2>&1
+  adb shell am start -n com.daftari.app27/.MainActivity --es route PrayerFragment >/dev/null 2>&1
   sleep 8
   adb exec-out screencap -p > "$OUT/$1.png"
   adb shell uiautomator dump /sdcard/p.xml >/dev/null 2>&1

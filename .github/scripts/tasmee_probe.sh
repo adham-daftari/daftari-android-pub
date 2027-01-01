@@ -8,7 +8,7 @@
 # **الفشل مش «مفيش سطر» بس:** أي `ok=false` بيبان في اللوج بنفس السبب
 # (`TASMEE_MODEL` · `TASMEE_TOKENS` · `TASMEE_WAV` · `TASMEE_ENGINE` · `POSITION none`).
 set +e
-PKG=com.daftari.app
+PKG=com.daftari.app27
 ACT=$PKG/.tasmee.TasmeeProbeActivity
 OUT=tasmee-probe
 mkdir -p "$OUT"

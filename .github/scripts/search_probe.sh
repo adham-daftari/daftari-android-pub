@@ -41,9 +41,9 @@ IFS='|' read -ra QS <<< "$QUERIES"
 for q in "${QS[@]}"; do
   [ -z "$q" ] && continue
   i=$((i+1))
-  adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
-  adb shell am start -n com.daftari.app/.MainActivity \
-    --es screen_debug com.daftari.app.library.SearchAllScreen \
+  adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
+  adb shell am start -n com.daftari.app27/.MainActivity \
+    --es screen_debug com.daftari.app27.library.SearchAllScreen \
     --es search_q "$q" --ez no_tick true >/dev/null 2>&1
   echo "SEARCH_SENT q=$q"
   sleep 10

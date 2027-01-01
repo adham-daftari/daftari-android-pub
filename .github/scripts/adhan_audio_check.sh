@@ -19,15 +19,15 @@ adb shell settings put system screen_off_timeout 600000 >/dev/null 2>&1 || true
 
 SDK=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
 echo "SDK=$SDK" | tee "$OUT/sdk.txt"
-if [ "$SDK" -ge 33 ] 2>/dev/null; then adb shell pm grant com.daftari.app android.permission.POST_NOTIFICATIONS 2>&1 | tail -1; fi
+if [ "$SDK" -ge 33 ] 2>/dev/null; then adb shell pm grant com.daftari.app27 android.permission.POST_NOTIFICATIONS 2>&1 | tail -1; fi
 adb shell am force-stop com.android.permissioncontroller >/dev/null 2>&1
 adb shell input keyevent 4 >/dev/null 2>&1; sleep 1
 for u in 0 current; do
-  adb shell settings put --user "$u" secure enabled_notification_policy_access_packages com.daftari.app >/dev/null 2>&1
+  adb shell settings put --user "$u" secure enabled_notification_policy_access_packages com.daftari.app27 >/dev/null 2>&1
 done
 adb shell dumpsys notification --noredact 2>/dev/null | grep -i "policy access" | head -3 > "$OUT/policy-access.txt"
 
-APP_DIR=$(adb shell run-as com.daftari.app pwd 2>/dev/null | tr -d '\r')
+APP_DIR=$(adb shell run-as com.daftari.app27 pwd 2>/dev/null | tr -d '\r')
 echo "APP_DIR=$APP_DIR" > "$OUT/seed-audio.txt"
 
 # الـprefs: مفيش اختيار صوت — عشان مسار الرجوع لأذان التطبيق المضمّن هو اللي يتجرب.
@@ -53,7 +53,7 @@ for r in rows: print("    " + r)
 print("</map>")
 PY
   adb push /tmp/daftari.xml /data/local/tmp/daftari.xml >/dev/null 2>&1
-  adb shell "run-as com.daftari.app sh -c 'cat /data/local/tmp/daftari.xml > shared_prefs/daftari.xml'" >/dev/null 2>&1
+  adb shell "run-as com.daftari.app27 sh -c 'cat /data/local/tmp/daftari.xml > shared_prefs/daftari.xml'" >/dev/null 2>&1
 }
 
 ringer_mode() { adb shell dumpsys audio 2>/dev/null | grep -i "ringer mode:" | head -1 | sed 's/.*: *//'; }
@@ -62,7 +62,7 @@ zen_mode()   { adb shell dumpsys audio 2>/dev/null | grep -o "zen mode:[A-Z_]*" 
 snap() { # $1 = tag
   adb shell dumpsys activity activities 2>/dev/null | grep -E 'mResumedActivity|topResumedActivity' | head -2 > "$OUT/$1-activity.txt"
   adb shell dumpsys notification --noredact 2>/dev/null > "$OUT/$1-notif-full.txt"
-  grep -E "NotificationRecord.*daftari|AppSettings: com.daftari.app|mBypassDnd=true" "$OUT/$1-notif-full.txt" | head -6 > "$OUT/$1-notif.txt"
+  grep -E "NotificationRecord.*daftari|AppSettings: com.daftari.app27|mBypassDnd=true" "$OUT/$1-notif-full.txt" | head -6 > "$OUT/$1-notif.txt"
   grep -oE "mId='adhan[^']*'[^}]*mImportance=[0-9]+[^}]*mSound=[^,]*" "$OUT/$1-notif-full.txt" | head -4 > "$OUT/$1-channels.txt"
   adb shell dumpsys audio 2>/dev/null | grep -E 'STREAM_ALARM|AudioFocus|Audio Focus|usage=USAGE_|streamVolume|zen mode|Ringer mode' | head -30 > "$OUT/$1-audio.txt"
   adb shell dumpsys media.audio_flinger 2>/dev/null | grep -E 'Tracks of which|active' | head -6 > "$OUT/$1-flinger.txt"
@@ -82,19 +82,19 @@ snap() { # $1 = tag
 
 # الرن من منبّه حقيقي جوه التطبيق، مش am broadcast: البرودكاست من الشل مابيديش
 # استثناء بدء خدمة أمامية (uidState: TRNB) فكان بيقول «الصوت ممنوع» بسبب الهارنس.
-fire() { adb shell am broadcast -n com.daftari.app/.prayer.AdhanReceiver --es prayer المغرب --es kind schedtest --ei secs 6 >/dev/null 2>&1; sleep 9; }
+fire() { adb shell am broadcast -n com.daftari.app27/.prayer.AdhanReceiver --es prayer المغرب --es kind schedtest --ei secs 6 >/dev/null 2>&1; sleep 9; }
 
 lock()   { adb shell input keyevent 26 >/dev/null 2>&1; sleep 1; }
 unlock() { adb shell input keyevent 224 >/dev/null 2>&1; adb shell wm dismiss-keyguard >/dev/null 2>&1; sleep 1; }
 
 state() { # $1 = tag
   adb logcat -c >/dev/null 2>&1
-  adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
+  adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
   # ٢٣ ديسمبر ٢٠٢٦ — **حالة `restart` كانت بتطلع `NO-STARTED-LINE` ومفيش ولا سطر في اللوج.**
   # `am force-stop` بيحط التطبيق في «stopped state»، والبث الصريح مش بيتسلّم لتطبيق في الحالة
   # دي. فبنفتح التطبيق مرة ونرجّعه للخلفية قبل البث — مش تخفيف للحكم، ده تصحيح للهارنس:
   # اللي بنقيسه هو «الأذان بيرن ولا لأ»، مش «البث بيوصل لتطبيق مقفول».
-  adb shell am start -n com.daftari.app/.MainActivity >/dev/null 2>&1; sleep 3
+  adb shell am start -n com.daftari.app27/.MainActivity >/dev/null 2>&1; sleep 3
   adb shell input keyevent 3 >/dev/null 2>&1; sleep 1
   lock
   echo "$1: ringer=$(ringer_mode) $(zen_mode)" >> "$OUT/VERDICT.txt"
@@ -103,11 +103,11 @@ state() { # $1 = tag
 
 # ١) الإذن مرفوض — المفروض إشعار عالي بصوته ومفيش شاشة
 write_prefs off
-adb shell appops set com.daftari.app USE_FULL_SCREEN_INTENT deny >/dev/null 2>&1
+adb shell appops set com.daftari.app27 USE_FULL_SCREEN_INTENT deny >/dev/null 2>&1
 state deny-fsi
 
 # ٢) الإذن مقبول — المفروض الشاشة تطلع
-adb shell appops set com.daftari.app USE_FULL_SCREEN_INTENT allow >/dev/null 2>&1
+adb shell appops set com.daftari.app27 USE_FULL_SCREEN_INTENT allow >/dev/null 2>&1
 state allow-fsi
 
 # ٣) صامت — لازم الرنّر يبقى SILENT فعلًا، وإلا الحالة UNVERIFIED
@@ -138,21 +138,21 @@ for i in $(seq 1 45); do
 done
 sleep 20
 write_prefs on
-adb shell appops set com.daftari.app USE_FULL_SCREEN_INTENT allow >/dev/null 2>&1
+adb shell appops set com.daftari.app27 USE_FULL_SCREEN_INTENT allow >/dev/null 2>&1
 # ٢٣ ديسمبر ٢٠٢٦ — دليل مستقل عن الهارنس: هل منبّهات التطبيق رجعت بعد البوت؟
 # 24 Dec 2026 - the count alone is not evidence. dumpsys alarm mentions the same
 # alarm in several sections (RTC / Pending alarm batches / Past-due), so "12 lines"
 # is not "12 alarms". Save the full dump so each alarm can be read by type, time and
 # tag; the count stays only as a quick comparison.
 adb shell dumpsys alarm 2>/dev/null > "$OUT/restart-alarms-full.txt"
-grep -c 'com.daftari.app' "$OUT/restart-alarms-full.txt" > "$OUT/restart-alarms.txt"
+grep -c 'com.daftari.app27' "$OUT/restart-alarms-full.txt" > "$OUT/restart-alarms.txt"
 echo "restart: alarms_after_boot=$(cat "$OUT/restart-alarms.txt" 2>/dev/null)" >> "$OUT/VERDICT.txt"
 state restart
 
 # الحكم: لكل حالة — الشاشة، سطر القرار، الـcrash، والصوت الحي
 for t in deny-fsi allow-fsi silent dnd dnd-override restart; do
   {
-    if grep -q "com.daftari.app" "$OUT/$t-activity.txt" 2>/dev/null; then echo "$t: screen=APP"; else echo "$t: screen=not-app"; fi
+    if grep -q "com.daftari.app27" "$OUT/$t-activity.txt" 2>/dev/null; then echo "$t: screen=APP"; else echo "$t: screen=not-app"; fi
     # ٢٠ ديسمبر ٢٠٢٦ — دليل الصوت: `ADHAN_PLAY state=started dur=<موجب>`. أي حالة بلا السطر ده = UNMEASURED.
     if grep -qE 'ADHAN_PLAY.*state=started' "$OUT/$t-log-all.txt" 2>/dev/null; then
       echo "$t: play=$(grep -E 'ADHAN_PLAY.*state=started' "$OUT/$t-log.txt" | tail -1 | sed 's/.*ADHAN_PLAY: //')"

@@ -17,7 +17,7 @@ adb root >/dev/null 2>&1 || true
 sleep 2; adb wait-for-device || true
 adb shell settings put system screen_off_timeout 600000 >/dev/null 2>&1 || true
 SDK=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
-if [ "$SDK" -ge 33 ] 2>/dev/null; then adb shell pm grant com.daftari.app android.permission.POST_NOTIFICATIONS 2>&1 | tail -1; fi
+if [ "$SDK" -ge 33 ] 2>/dev/null; then adb shell pm grant com.daftari.app27 android.permission.POST_NOTIFICATIONS 2>&1 | tail -1; fi
 adb shell am force-stop com.android.permissioncontroller >/dev/null 2>&1
 
 cat > /tmp/daftari.xml <<'EOF'
@@ -36,8 +36,8 @@ cat > /tmp/daftari.xml <<'EOF'
 </map>
 EOF
 adb push /tmp/daftari.xml /data/local/tmp/daftari.xml >/dev/null 2>&1
-adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
-adb shell "run-as com.daftari.app sh -c 'cat /data/local/tmp/daftari.xml > shared_prefs/daftari.xml'" >/dev/null 2>&1
+adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
+adb shell "run-as com.daftari.app27 sh -c 'cat /data/local/tmp/daftari.xml > shared_prefs/daftari.xml'" >/dev/null 2>&1
 
 # الحزمة اللي على الجهاز بالحرف: بنقرا الـJSON من الـAPK نفسه
 for f in new-muslim tibb topics pray-05 pray-16; do
@@ -49,8 +49,8 @@ dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sd
 
 # يفتح المسار، ويجمع نصوص الشاشة وهو بيسكرول لحد ما النص يبطّل يزيد.
 collect() { # $1 route · $2 prefix
-  adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
-  adb shell "am start -n com.daftari.app/.MainActivity --es route '$1'" >/dev/null 2>&1
+  adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
+  adb shell "am start -n com.daftari.app27/.MainActivity --es route '$1'" >/dev/null 2>&1
   sleep 9
   local acc="$OUT/$2-texts.txt"; : > "$acc"
   local prev=0 n=0
@@ -95,8 +95,8 @@ collect DuaScreen dua
 # الغرض مقارنة قبل/بعد، مش حكم آلي — اللقطات بتروح في الـartifact.
 for pair in "Money04:money04" "Sys28:sys28" "Quran01:quran01"; do
   R="${pair%%:*}"; N="${pair##*:}"
-  adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
-  adb shell "am start -n com.daftari.app/.MainActivity --es route '$R'" >/dev/null 2>&1
+  adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
+  adb shell "am start -n com.daftari.app27/.MainActivity --es route '$R'" >/dev/null 2>&1
   sleep 7
   adb exec-out screencap -p > "$OUT/$N.png"
   dump "$OUT/$N-0.xml"
@@ -112,8 +112,8 @@ done
 # ٢٠ ديسمبر ٢٠٢٦ — «البخاري ومسلم ناقصين بصمت»: الكتاب الناقص لازم يقول إنه ناقص،
 # والأرقام جوه الإشعار عربية. الفهرس بيعرض «صحيح البخاري (٧٥٨٠ · ناقص)»،
 # والنقر عليه بيعرض `book_status.notice` من flags.json.
-adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
-adb shell "am start -n com.daftari.app/.MainActivity --es route 'HadithIndexScreen'" >/dev/null 2>&1
+adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
+adb shell "am start -n com.daftari.app27/.MainActivity --es route 'HadithIndexScreen'" >/dev/null 2>&1
 sleep 9
 dump "$OUT/hadith-index-0.xml"
 adb exec-out screencap -p > "$OUT/hadith-index.png"

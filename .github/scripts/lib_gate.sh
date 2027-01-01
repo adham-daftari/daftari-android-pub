@@ -12,7 +12,7 @@ set +e
 W="${GITHUB_WORKSPACE:-$PWD}"
 OUT="$W/lib-gate"; mkdir -p "$OUT"
 R="$OUT/gate.txt"; : > "$R"
-PKG=com.daftari.app
+PKG=com.daftari.app27
 MAX_PSS_KB=$((150 * 1024))
 log() { echo "$*" | tee -a "$R"; }
 
@@ -121,7 +121,7 @@ else log "GATE_NO_REBUILD=FAIL ${reb:-build_ms=MISSING} ${pre:-}"; fi
 
 # ---------- ٥) بحث واحد: العدد من نص الشاشة ----------
 adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 2
-adb shell am start -n "$PKG/.MainActivity" --es screen_debug com.daftari.app.library.SearchAllScreen \
+adb shell am start -n "$PKG/.MainActivity" --es screen_debug com.daftari.app27.library.SearchAllScreen \
   --es search_q 'أسد' --ez no_tick true >/dev/null 2>&1
 sleep 12
 adb shell uiautomator dump /sdcard/gate.xml </dev/null >/dev/null 2>&1

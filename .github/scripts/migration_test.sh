@@ -6,7 +6,7 @@
 #   app/src/main/java/com/daftari/app/ui/misc/PrefsDump.kt:28  EXCLUDED_FILE="daftari_sync_auth"
 #   PrefsDump.kt:10-21  مفتاح مصنّف NEVER في SyncPolicy ما بيتصدّرش (موقع · مسارات · توكنات)
 set -uo pipefail
-PKG=com.daftari.app
+PKG=com.daftari.app27
 OUT=migration
 mkdir -p "$OUT"
 say() { echo "$*" | tee -a "$OUT/migration.log"; }

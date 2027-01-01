@@ -12,7 +12,7 @@ adb root >/dev/null 2>&1 || true
 sleep 2; adb wait-for-device || true
 adb shell settings put system screen_off_timeout 600000 >/dev/null 2>&1 || true
 SDK=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
-if [ "$SDK" -ge 33 ] 2>/dev/null; then adb shell pm grant com.daftari.app android.permission.POST_NOTIFICATIONS 2>&1 | tail -1; fi
+if [ "$SDK" -ge 33 ] 2>/dev/null; then adb shell pm grant com.daftari.app27 android.permission.POST_NOTIFICATIONS 2>&1 | tail -1; fi
 adb shell am force-stop com.android.permissioncontroller >/dev/null 2>&1
 
 cat > /tmp/daftari.xml <<'EOF'
@@ -23,8 +23,8 @@ cat > /tmp/daftari.xml <<'EOF'
 </map>
 EOF
 adb push /tmp/daftari.xml /data/local/tmp/daftari.xml >/dev/null 2>&1
-adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
-adb shell "run-as com.daftari.app sh -c 'cat /data/local/tmp/daftari.xml > shared_prefs/daftari.xml'" >/dev/null 2>&1
+adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
+adb shell "run-as com.daftari.app27 sh -c 'cat /data/local/tmp/daftari.xml > shared_prefs/daftari.xml'" >/dev/null 2>&1
 
 dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/$1.xml" >/dev/null 2>&1; }
 
@@ -74,7 +74,7 @@ cp /tmp/groups.txt "$OUT/groups.txt" 2>/dev/null
 head -3 /tmp/groups.txt
 cat /tmp/groups.txt
 
-adb shell am start -n com.daftari.app/.MainActivity --es route AdhkarFragment >/dev/null 2>&1
+adb shell am start -n com.daftari.app27/.MainActivity --es route AdhkarFragment >/dev/null 2>&1
 sleep 10
 dump adhkar-index
 
@@ -92,12 +92,12 @@ exec 3< /tmp/groups_run.txt
 while IFS= read -r gname <&3; do
   i=$((i+1))
   [ -z "$gname" ] && continue
-  adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
+  adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
   # ٢٠ ديسمبر ٢٠٢٦ — الباج: `adb shell` بيلزق الأرجومنتس ويبعتهم لشِل الجهاز، فالتنصيص
   # بيتشال والاسم اللي فيه مسافة بيتقسم لكلمتين والـroute يوصل مقطوع. النتيجة: ١٣٠ باب
   # من ١٣٣ (كل اللي اسمه أكتر من كلمة) مافتحوش أصلًا، والقياس سجّل 0 من غير ما يقول.
   # الحل: التنصيص **جوه** شِل الجهاز. مفيش فاصلة عليا في أي اسم باب (اتأكدنا من groups.txt).
-  adb shell "am start -n com.daftari.app/.MainActivity --es route 'AdhkarBab:$gname'" >/dev/null 2>&1
+  adb shell "am start -n com.daftari.app27/.MainActivity --es route 'AdhkarBab:$gname'" >/dev/null 2>&1
   sleep 7
   dump "bab$i"
   # الباب فتح ولا لأ — الحكم من الشجرة: الباجر «1 من N» أو عنوان الباب نفسه.

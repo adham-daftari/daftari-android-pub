@@ -19,7 +19,7 @@ OUT="$W/hadith-shots"; mkdir -p "$OUT"
 SHOT_COMMIT=$(git -C "$W" rev-parse --short HEAD 2>/dev/null || echo unknown)
 echo "SHOT_COMMIT=$SHOT_COMMIT"
 printf 'commit=%s\ntaken_at=%s\n' "$SHOT_COMMIT" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$OUT/SHOT_COMMIT.txt"
-PKG=com.daftari.app
+PKG=com.daftari.app27
 
 adb wait-for-device
 adb shell settings put global window_animation_scale 0 >/dev/null 2>&1

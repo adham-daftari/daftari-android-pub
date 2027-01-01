@@ -12,7 +12,7 @@
 set -uo pipefail
 OUT=dwell
 mkdir -p "$OUT"
-PKG="${PKG:-com.daftari.app}"
+PKG="${PKG:-com.daftari.app27}"
 ACT="${ACT:-$PKG/.MainActivity}"
 DWELL_SECONDS="${DWELL_SECONDS:-300}"
 

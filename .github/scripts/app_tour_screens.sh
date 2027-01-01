@@ -9,7 +9,7 @@
 set -uo pipefail
 cd "${GITHUB_WORKSPACE:-.}" || true
 OUT="${OUT:-/tmp/tour}"; mkdir -p "$OUT"
-PKG=com.daftari.app
+PKG=com.daftari.app27
 W=720; H=1280
 BITRATE=2000000
 LIST="${LIST:-.github/scripts/tour_routes.txt}"

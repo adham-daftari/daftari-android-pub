@@ -438,10 +438,10 @@ jobs:
       - name: Content count tests
         run: |
           gradle --no-daemon --stacktrace :app:testDebugUnitTest -PskipGuards \
-            --tests "com.daftari.app.AdhkarPackTest" \
-            --tests "com.daftari.app.AdhkarCoverageTest" \
-            --tests "com.daftari.app.AdhkarTitleCollisionTest" \
-            --tests "com.daftari.app.GradeKindTest"
+            --tests "com.daftari.app27.AdhkarPackTest" \
+            --tests "com.daftari.app27.AdhkarCoverageTest" \
+            --tests "com.daftari.app27.AdhkarTitleCollisionTest" \
+            --tests "com.daftari.app27.GradeKindTest"
 
       # ٢١ ديسمبر ٢٠٢٦ — تقرير فهرس الروايات: كان السكربت في الشجرة ومحدش بينادي عليه،
       # فالكتالوج ماكانش بيطلع رقم في أي جولة. بيطبع الأعداد ويحمر لو الفهرس ناقص.

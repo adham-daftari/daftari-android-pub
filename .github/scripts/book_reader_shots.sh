@@ -14,7 +14,7 @@ set +e
 W="${GITHUB_WORKSPACE:-$PWD}"
 OUT="$W/book-reader-shots"
 mkdir -p "$OUT"
-PKG=com.daftari.app
+PKG=com.daftari.app27
 REPORT="$OUT/verdict.txt"
 : > "$REPORT"
 log() { echo "$*" | tee -a "$REPORT"; }

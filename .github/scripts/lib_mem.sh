@@ -7,7 +7,7 @@
 set +e
 W="${GITHUB_WORKSPACE:-$PWD}"
 OUT="$W/lib-mem"; mkdir -p "$OUT"
-PKG=com.daftari.app
+PKG=com.daftari.app27
 REPORT="$OUT/lib-mem.txt"
 : > "$REPORT"
 

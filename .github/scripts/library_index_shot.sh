@@ -12,13 +12,13 @@ say() { echo "$*"; }
 adb wait-for-device
 adb shell settings put global window_animation_scale 0 >/dev/null 2>&1
 adb install -r -t apk/app-debug.apk >/dev/null 2>&1 || { say "INSTALL=FAILED"; exit 1; }
-adb shell pm grant com.daftari.app android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
+adb shell pm grant com.daftari.app27 android.permission.POST_NOTIFICATIONS >/dev/null 2>&1
 say "INSTALL=OK"
 
 # ---------------------------------------------------------------- ١) البناء
-adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
+adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
 adb logcat -c >/dev/null 2>&1
-adb shell am start -n com.daftari.app/.MainActivity --es route LibraryFragment >/dev/null 2>&1
+adb shell am start -n com.daftari.app27/.MainActivity --es route LibraryFragment >/dev/null 2>&1
 t0=$SECONDS
 line=""
 while [ $((SECONDS - t0)) -lt "$WAIT_MAX" ]; do
@@ -41,7 +41,7 @@ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1 && adb pull /sdcard/u.x
 adb logcat -d 2>/dev/null | grep -E 'LIBRARY_BOOT|READER_ID|READER_TITLE' | tail -10 > "$OUT/lib-index-log.txt"
 
 # ---------------------------------------------------------------- ٢) بحث حقيقي
-adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
+adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
 adb logcat -c >/dev/null 2>&1
 # ٢٣ ديسمبر ٢٠٢٦ — **البحث لازم يتقاس على الكلمات اللي كانت بترجّع صفر.**
 # القياس القديم على الفهرس الجاهز: «الصلاة» = صفر · «الصلاه» = 8,268 · «شيء» = 10,244
@@ -49,9 +49,9 @@ adb logcat -c >/dev/null 2>&1
 # مش بتطبّع. الشرط: `الصلاة == الصلاه` و`شيء == شئ` و`الصلاة > 0`.
 search=""
 for q in "الصلاة" "الصلاه" "شيء" "شئ" "الصبر"; do
-  adb shell am force-stop com.daftari.app >/dev/null 2>&1; sleep 1
+  adb shell am force-stop com.daftari.app27 >/dev/null 2>&1; sleep 1
   adb logcat -c >/dev/null 2>&1
-  adb shell am start -n com.daftari.app/.MainActivity --es route LibraryFragment --es q "$q" >/dev/null 2>&1
+  adb shell am start -n com.daftari.app27/.MainActivity --es route LibraryFragment --es q "$q" >/dev/null 2>&1
   sleep 22
   line=$(adb logcat -d 2>/dev/null | grep -F 'LIB_SEARCH' | tail -1)
   echo "LIB_SEARCH_ROW q=$q → ${line:-NONE}"
