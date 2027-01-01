@@ -49,7 +49,7 @@ class SoundPolicyTest {
     fun theRefusalReasonIsDifferentForMissingFileAndMissingLicence() {
         SoundPolicy.install(emptyList())
         assertEquals("مفيش سطر ترخيص للصوت ده", SoundPolicy.reason("x", true))
-        assertEquals("الملف مش موجود على الجهاز", SoundPolicy.reason("x", false))
+        assertEquals("الملف غير موجود على الجهاز", SoundPolicy.reason("x", false))
         SoundPolicy.install(listOf(SoundPolicy.Licensed("x", "l", "a")))
         assertEquals("", SoundPolicy.reason("x", true))
     }
