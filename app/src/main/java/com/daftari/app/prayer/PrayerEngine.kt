@@ -25,6 +25,65 @@ object PrayerEngine {
         "KARACHI" to "جامعة كراتشي",
         "NORTH_AMERICA" to "أمريكا الشمالية (ISNA)"
     )
+    /**
+     * ١ يناير ٢٠٢٧ — **بلد ← طريقة معتمدة** (قرار Main).
+     *
+     * المصدر: نفس جدول `Sys135` (٢٢ بلد) — مفيش صف مخترع. أي بلد مش هنا **ماياخدش طريقة
+     * بلد تاني**: بيروح على `DEFAULT_METHOD` (رابطة العالم الإسلامي) مع سطر تأكيد في الشاشة.
+     * المسافة مش بديل عن البلد: القاهرة↔عمّان ٥٠٠ كم وطريقتهم مختلفة.
+     */
+    val COUNTRY_METHODS = linkedMapOf(
+        "السعودية" to "UMM_AL_QURA", "مصر" to "EGYPTIAN", "الإمارات" to "UMM_AL_QURA",
+        "تركيا" to "MUSLIM_WORLD_LEAGUE", "المغرب" to "MUSLIM_WORLD_LEAGUE",
+        "الجزائر" to "MUSLIM_WORLD_LEAGUE", "تونس" to "MUSLIM_WORLD_LEAGUE",
+        "ليبيا" to "MUSLIM_WORLD_LEAGUE", "السودان" to "EGYPTIAN",
+        "الأردن" to "MUSLIM_WORLD_LEAGUE", "العراق" to "MUSLIM_WORLD_LEAGUE",
+        "باكستان" to "KARACHI", "الهند" to "KARACHI",
+        "إندونيسيا" to "MUSLIM_WORLD_LEAGUE", "ماليزيا" to "MUSLIM_WORLD_LEAGUE",
+        "نيجيريا" to "MUSLIM_WORLD_LEAGUE", "كينيا" to "MUSLIM_WORLD_LEAGUE",
+        "بريطانيا" to "MUSLIM_WORLD_LEAGUE", "فرنسا" to "MUSLIM_WORLD_LEAGUE",
+        "ألمانيا" to "MUSLIM_WORLD_LEAGUE", "أمريكا" to "NORTH_AMERICA",
+        "كندا" to "NORTH_AMERICA", "أستراليا" to "MUSLIM_WORLD_LEAGUE"
+    )
+
+    /** أسماء البلد بالإنجليزي زي ما `Geocoder` بيرجّعها على أجهزة بلغة إنجليزية. */
+    private val COUNTRY_METHODS_EN = linkedMapOf(
+        "Saudi Arabia" to "UMM_AL_QURA", "Egypt" to "EGYPTIAN", "United Arab Emirates" to "UMM_AL_QURA",
+        "Turkey" to "MUSLIM_WORLD_LEAGUE", "Morocco" to "MUSLIM_WORLD_LEAGUE",
+        "Algeria" to "MUSLIM_WORLD_LEAGUE", "Tunisia" to "MUSLIM_WORLD_LEAGUE",
+        "Libya" to "MUSLIM_WORLD_LEAGUE", "Sudan" to "EGYPTIAN",
+        "Jordan" to "MUSLIM_WORLD_LEAGUE", "Iraq" to "MUSLIM_WORLD_LEAGUE",
+        "Pakistan" to "KARACHI", "India" to "KARACHI",
+        "Indonesia" to "MUSLIM_WORLD_LEAGUE", "Malaysia" to "MUSLIM_WORLD_LEAGUE",
+        "Nigeria" to "MUSLIM_WORLD_LEAGUE", "Kenya" to "MUSLIM_WORLD_LEAGUE",
+        "United Kingdom" to "MUSLIM_WORLD_LEAGUE", "France" to "MUSLIM_WORLD_LEAGUE",
+        "Germany" to "MUSLIM_WORLD_LEAGUE", "United States" to "NORTH_AMERICA",
+        "Canada" to "NORTH_AMERICA", "Australia" to "MUSLIM_WORLD_LEAGUE"
+    )
+
+    /** الافتراضي المحايد: رابطة العالم الإسلامي — مش مصرية، لأن المصرية رقم بلد واحد. */
+    const val DEFAULT_METHOD = "MUSLIM_WORLD_LEAGUE"
+
+    /**
+     * بلد المدينة من قايمة `CITIES` اللي في التطبيق. القايمة دي ٢٠ مدينة: ١٥ مصرية +
+     * مكة والمدينة والرياض وعمّان ودبي. أي مدينة مش هنا = null (مفيش تخمين).
+     */
+    fun countryOfCity(city: String?): String? = when (city?.trim()) {
+        "السويس", "القاهرة", "الجيزة", "الإسكندرية", "بورسعيد", "الإسماعيلية", "المنصورة",
+        "طنطا", "الزقازيق", "المنيا", "أسيوط", "سوهاج", "قنا", "الأقصر", "أسوان" -> "مصر"
+        "مكة المكرمة", "المدينة المنورة", "الرياض" -> "السعودية"
+        "عمّان" -> "الأردن"
+        "دبي" -> "الإمارات"
+        else -> null
+    }
+
+    /** طريقة البلد، أو null لو البلد مش في الجدول (يعني مفيش تخمين). */
+    fun methodForCountry(country: String?): String? {
+        val c = country?.trim().orEmpty()
+        if (c.isEmpty()) return null
+        return COUNTRY_METHODS[c] ?: COUNTRY_METHODS_EN[c]
+    }
+
     val MADHHABS = linkedMapOf(
         "SHAFI" to "الجمهور (الشافعي ومالك وأحمد)",
         "HANAFI" to "الحنفي"

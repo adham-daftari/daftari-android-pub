@@ -90,10 +90,16 @@ class PrayerFragment : Fragment() {
             b.tvCity.text = "مواقيت " + prefs.cityName + " الافتراضية — حدّد مدينتك"
             b.btnPickCity.text = "حدّد موقعي"
         } else {
-            b.tvCity.text = prefs.cityName
+            // ١ يناير ٢٠٢٧ — **اسم الطريقة جنب المدينة، ودوس** (قرار Main). أي جدول هيفضل
+            // ناقص، فالمستخدم لازم يشوف إيه اللي بيحسب عليه ويغيّره من غير ما يدور في الإعدادات.
+            b.tvCity.text = prefs.cityName + " · " + PrayerEngine.methodLabel(prefs.method)
+            b.tvCity.setOnClickListener { pickMethod() }
             b.btnPickCity.text = pickCityLabel
         }
         b.btnMethod.text = "طريقة الحساب: " + (PrayerEngine.METHODS[prefs.method] ?: prefs.method)
+        // ١ يناير ٢٠٢٧ — بلد مش في الجدول: الشاشة بتقول إن الطريقة محتاجة تأكيد، مش تسكت.
+        b.tvMethodConfirm.visibility = if (prefs.methodNeedsConfirm) View.VISIBLE else View.GONE
+        b.tvMethodConfirm.text = "طريقة الحساب محتاجة تأكيد — بلدك مش في جدول التطبيق، والافتراضي رابطة العالم الإسلامي. اضغط اسم الطريقة فوق وغيّرها."
         b.btnMadhhab.text = "مذهب العصر: " + (if (prefs.madhhab == "HANAFI") "حنفي" else "شافعي/جمهور")
         // ١٩ ديسمبر ٢٠٢٦: قاعدة خطوط العرض العالية بتظهر بس فوق ٤٨° — القاهرة وجدة ما يشوفوهاش.
         val highLat = Math.abs(prefs.lat) > 48.0
@@ -171,6 +177,12 @@ class PrayerFragment : Fragment() {
             .setItems(names) { _, w ->
                 val c = names[w]; val (la, lo) = PrayerEngine.CITIES[c]!!
                 prefs.cityName = c; prefs.lat = la; prefs.lon = lo; prefs.locationSet = true
+                // ١ يناير ٢٠٢٧ — **البلد بيحدد الطريقة**، والاختيار اليدوي فوق الكل.
+                if (!prefs.methodManual) {
+                    val m = PrayerEngine.methodForCountry(PrayerEngine.countryOfCity(c))
+                    prefs.method = m ?: PrayerEngine.DEFAULT_METHOD
+                    prefs.methodNeedsConfirm = (m == null)
+                }
                 // ١٥ ديسمبر ٢٠٢٦: المنطقة الزمنية تتحرك مع المدينة، مش تفضل منطقة المدينة القديمة.
                 // الجدول هنا مفيهوش مناطق، فبنرجع لمنطقة الجهاز (وهي الصح للمستخدم اللي في مدينته).
                 prefs.cityTz = ""
@@ -183,6 +195,17 @@ class PrayerFragment : Fragment() {
             val loc = lm.getProviders(true).firstNotNullOfOrNull { p -> try { lm.getLastKnownLocation(p) } catch (e: SecurityException) { null } }
             if (loc != null) {
                 prefs.lat = loc.latitude; prefs.lon = loc.longitude; prefs.cityName = "موقعي الحالي (GPS)"; prefs.locationSet = true
+                if (!prefs.methodManual) {
+                    val country = try {
+                        @Suppress("DEPRECATION")
+                        val g = android.location.Geocoder(requireContext(), java.util.Locale.getDefault())
+                        @Suppress("DEPRECATION")
+                        g.getFromLocation(loc.latitude, loc.longitude, 1)?.firstOrNull()?.countryName
+                    } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); null }
+                    val m = PrayerEngine.methodForCountry(country)
+                    prefs.method = m ?: PrayerEngine.DEFAULT_METHOD
+                    prefs.methodNeedsConfirm = (m == null)
+                }
                 prefs.cityTz = ""
                 AdhanScheduler.reschedule(requireContext()); refresh()
             } else Toast.makeText(requireContext(), "تعذر تحديد الموقع، شغّل الـ GPS وحاول تاني", Toast.LENGTH_SHORT).show()
@@ -191,7 +214,7 @@ class PrayerFragment : Fragment() {
     private fun pickMethod() {
         val names = PrayerEngine.METHODS.values.toTypedArray(); val keys = PrayerEngine.METHODS.keys.toTypedArray()
         AlertDialog.Builder(requireContext()).setTitle("طريقة الحساب")
-            .setItems(names) { _, w -> prefs.method = keys[w]; AdhanScheduler.reschedule(requireContext()); refresh() }.show()
+            .setItems(names) { _, w -> prefs.method = keys[w]; prefs.methodManual = true; prefs.methodNeedsConfirm = false; AdhanScheduler.reschedule(requireContext()); refresh() }.show()
     }
     private fun pickMadhhab() {
         AlertDialog.Builder(requireContext()).setTitle("مذهب العصر")

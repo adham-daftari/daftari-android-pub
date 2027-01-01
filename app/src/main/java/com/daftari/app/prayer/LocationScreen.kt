@@ -131,6 +131,13 @@ class LocationScreen : ToolScreen() {
                 trailing = if (selected) "✓" else "\u2039"
             ) {
                 p.lat = c.lat; p.lon = c.lon; p.cityName = c.name; p.cityTz = c.tz; p.locationSet = true
+                // ١ يناير ٢٠٢٧ — **البلد بيحدد الطريقة، مش المسافة** (قرار Main). القاهرة↔عمّان
+                // ٥٠٠ كم وطريقتهم مختلفة. والاختيار اليدوي فوق الكل: مايتغيّرش.
+                if (!p.methodManual) {
+                    val m = PrayerEngine.methodForCountry(c.country)
+                    p.method = m ?: PrayerEngine.DEFAULT_METHOD
+                    p.methodNeedsConfirm = (m == null)
+                }
                 AdhanScheduler.reschedule(ctx)
                 Toast.makeText(ctx, "تم: " + c.name + " (" + c.tz + ")", Toast.LENGTH_LONG).show()
                 restart()
@@ -149,7 +156,8 @@ class LocationScreen : ToolScreen() {
             val keys = PrayerEngine.METHODS.keys.toList()
             AlertDialog.Builder(ctx).setTitle("طريقة الحساب")
                 .setItems(PrayerEngine.METHODS.values.toTypedArray()) { _, w ->
-                    p.method = keys[w]; AdhanScheduler.reschedule(ctx); restart()
+                    p.method = keys[w]; p.methodManual = true; p.methodNeedsConfirm = false
+                    AdhanScheduler.reschedule(ctx); restart()
                 }.setNegativeButton("إلغاء", null).show()
         })
         calc.addView(Sys.hairline(ctx, 0x1F1B2436))
@@ -270,6 +278,20 @@ class LocationScreen : ToolScreen() {
             if (last == null) { Toast.makeText(ctx, "لا يوجد موقع محفوظ على الجهاز. افتح الخرائط لحظة أو اختر مدينتك.", Toast.LENGTH_LONG).show(); return }
             val p = Prefs(ctx)
             p.lat = last.latitude; p.lon = last.longitude; p.cityName = "موقعي"; p.cityTz = ""; p.locationSet = true
+            // ١ يناير ٢٠٢٧ — الـGPS مالوش بلد. بنجيبه من `Geocoder`، ولو فشل: الطريقة
+            // الافتراضية المحايدة (رابطة العالم الإسلامي) + سطر تأكيد. مفيش تخمين بالمسافة.
+            if (!p.methodManual) {
+                val country = try {
+                    @Suppress("DEPRECATION")
+                    val g = android.location.Geocoder(ctx, java.util.Locale.getDefault())
+                    @Suppress("DEPRECATION")
+                    val a = g.getFromLocation(last.latitude, last.longitude, 1)?.firstOrNull()
+                    a?.countryName
+                } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); null }
+                val m = PrayerEngine.methodForCountry(country)
+                p.method = m ?: PrayerEngine.DEFAULT_METHOD
+                p.methodNeedsConfirm = (m == null)
+            }
             AdhanScheduler.reschedule(ctx)
             Toast.makeText(ctx, "سُجّل موقعك: خط العرض " + fmt(last.latitude) + " · خط الطول " + fmt(last.longitude), Toast.LENGTH_LONG).show()
             restart()

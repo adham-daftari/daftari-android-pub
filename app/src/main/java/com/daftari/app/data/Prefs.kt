@@ -180,6 +180,19 @@ class Prefs(ctx: Context) {
     var method: String
         get() = sp.getString("method", "EGYPTIAN") ?: "EGYPTIAN"
         set(v) = sp.edit().putString("method", v).apply()
+
+    /**
+     * ١ يناير ٢٠٢٧ — المستخدم اختار الطريقة بإيده. **الاختيار اليدوي فوق الكل**:
+     * تحديد موقع جديد مايغيّرش الطريقة لو العلم ده true (قرار Main).
+     */
+    var methodManual: Boolean
+        get() = sp.getBoolean("methodManual", false)
+        set(v) = sp.edit().putBoolean("methodManual", v).apply()
+
+    /** بلد المستخدم مش في الجدول ⇒ الطريقة محتاجة تأكيد، والشاشة بتقولها. */
+    var methodNeedsConfirm: Boolean
+        get() = sp.getBoolean("methodNeedsConfirm", false)
+        set(v) = sp.edit().putBoolean("methodNeedsConfirm", v).apply()
     var madhhab: String
         get() = sp.getString("madhhab", "SHAFI") ?: "SHAFI"
         set(v) = sp.edit().putString("madhhab", v).apply()
