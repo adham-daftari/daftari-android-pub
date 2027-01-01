@@ -239,7 +239,7 @@ class ZakatFragment : Fragment() {
             setTextColor(resources.getColor(R.color.muted, null))
             setPadding(0, dp(6), 0, 0)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            text = "سعر الجرام تدخله أنت — التطبيق ميسعّرش. النصاب: الفضة ٥٩٥ جم · الذهب ٨٥ جم."
+            text = "سعر الجرام تدخله أنت — التطبيق ميسعّرش. النصاب: الفضة 595 جم · الذهب 85 جم."
         })
         return card
     }
@@ -503,7 +503,7 @@ class ZakatFragment : Fragment() {
             setTextColor(resources.getColor(R.color.muted, null))
             setPadding(0, dp(6), 0, 0)
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            text = "المقدار ربع العُشر 2.5% (إجماع الفقهاء) · النصاب ٥٩٥ جم فضة أو ٨٥ جم ذهب"
+            text = "المقدار ربع العُشر 2.5% (إجماع الفقهاء) · النصاب 595 جم فضة أو 85 جم ذهب"
         }
         if (card.childCount < 3) card.addView(src)
     }
