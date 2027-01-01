@@ -1,0 +1,1 @@
+01-01 11:24:06.781  3349  3349 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
