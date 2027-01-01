@@ -90,6 +90,14 @@ class Tafsir3Screen : ToolScreen() {
                     card.addView(t)
                 }
             }
+            // ١ يناير ٢٠٢٧ — **مصدر السورة مش مصدر الكتاب.** لو السورة دي من طبعة تانية،
+            // السطر بيسمّيها؛ ولو مش منها بنقول إن الكتاب فيه أكتر من مصدر بدل ما نسكت.
+            val sline = meta?.sourceLine(sura) ?: ""
+            if (sline.isNotBlank()) {
+                card.addView(Ui.muted(ctx, "مصدر السورة: " + sline))
+            } else if (meta != null && meta.partialNote.isNotBlank() && meta.suraSourceLines.isNotEmpty()) {
+                card.addView(Ui.muted(ctx, meta.partialNote))
+            }
             if (meta != null && meta.sourceUrl.isNotBlank()) {
                 card.addView(Ui.muted(ctx, "المصدر: " + meta.sourceUrl))
             }

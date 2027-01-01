@@ -23,8 +23,16 @@ object Tafsir3 {
         val authors: String,
         val deathLine: String,
         val sourceUrl: String,
-        val rightsLine: String
-    )
+        val rightsLine: String,
+        // ١ يناير ٢٠٢٧ — **كتاب واحد بمصدرين.** سور ٦٨–٧١ في ابن كثير من طبعة دار طيبة،
+        // وباقي الكتاب من المصدر القديم. `rights_line` بيفضل بتاع المصدر القديم،
+        // ومصدر السورة بيتقرا من هنا — عشان ما نكتبش على الكتاب كله مصدر مش منه.
+        val suraSourceLines: Map<String, String> = emptyMap(),
+        val partialNote: String = ""
+    ) {
+        /** سطر مصدر السورة اللي القارئ واقف فيها، أو فاضي لو السورة من المصدر الأساسي. */
+        fun sourceLine(sura: Int): String = suraSourceLines["" + sura] ?: ""
+    }
 
     /**
      * مقطع التفسير: `ayahStart`/`ayahEnd` حدود الآيات اللي بيغطيها المقطع.
@@ -127,7 +135,13 @@ object Tafsir3 {
                 authors = authors,
                 deathLine = c.optString("death_year_display", ""),
                 sourceUrl = c.optString("source_url", ""),
-                rightsLine = c.optString("rights_line", "")
+                rightsLine = c.optString("rights_line", ""),
+                suraSourceLines = c.optJSONObject("sura_source_lines")?.let { o ->
+                    val m = HashMap<String, String>()
+                    for (k in o.keys()) o.optString(k, "").takeIf { it.isNotBlank() }?.let { m[k] = it }
+                    m
+                } ?: emptyMap(),
+                partialNote = c.optString("partial_source_note", "")
             )
         } catch (e: Throwable) { CrashGuard.log(e); null }
     }
