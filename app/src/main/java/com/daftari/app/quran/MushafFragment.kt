@@ -366,7 +366,7 @@ class MushafFragment : Fragment() {
         }
         val tajLabel = TextView(ctx).apply {
             text = "تلوين أحكام التجويد"
-            textSize = resources.getDimension(R.dimen.text_px_11)
+            textSize = resources.getDimension(R.dimen.text_px_12)
             setTextColor(com.daftari.app.build.blk5.B5.CREAM_65)
         }
         tajBar.addView(tajLabel, LinearLayout.LayoutParams(0, -2, 1f))
@@ -485,7 +485,7 @@ class MushafFragment : Fragment() {
         // وشرايطه بنفسه، فالشرايط هذه بتتشال من الشجرة. **المحرك ما اتلمسش**:
         // نفس الصفحة ونفس القياس، بس الشرايط مش ظاهرة.
         if (arguments?.getBoolean("chrome", true) == false) {
-            for (v in listOf(headRow, ornament, hs, pages, note)) v.visibility = View.GONE
+            for (v in listOf<View>(topBar, tajBar, ornament, hs, pages, note)) v.visibility = View.GONE
         }
 
         // وضع التركيز (ضياء، البند ٩): ضغطة تخفي الواجهة، القرص يغيّر الحجم، والسحب من الحافة يقلّب
