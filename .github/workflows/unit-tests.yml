@@ -43,7 +43,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: app/src/main/assets
-          key: assets-${{ steps.content.outputs.sha }}-docs2
+          key: assets-${{ steps.content.outputs.sha }}-docs3
 
       # ٢٢ ديسمبر ٢٠٢٦ — **حتى لو المحتوى جاي من الكاش.** النسخة اللي فاتت كانت بتمسح
       # reference جوّه خطوة "Fetch content" المشروطة بـcache-miss، فمع cache hit المجلد
@@ -114,7 +114,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: app/src/main/assets
-          key: assets-${{ steps.content.outputs.sha }}-docs2
+          key: assets-${{ steps.content.outputs.sha }}-docs3
 
 
       # نفس نسخة البناء في build-debug-apk.yml: Java 11 + Gradle 7.6.4 (المستودع مفيهوش gradlew).
@@ -274,7 +274,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: app/src/main/assets
-          key: assets-${{ steps.content.outputs.sha }}-docs2
+          key: assets-${{ steps.content.outputs.sha }}-docs3
 
       - name: Fetch content (private daftari-data)
         if: steps.cc.outputs.cache-hit != 'true'
@@ -311,7 +311,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: app/src/main/assets
-          key: assets-${{ steps.content.outputs.sha }}-docs2
+          key: assets-${{ steps.content.outputs.sha }}-docs3
 
 
       # نفس نسخة البناء في build-debug-apk.yml: Java 11 + Gradle 7.6.4 (المستودع مفيهوش gradlew).

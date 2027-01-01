@@ -32,6 +32,19 @@ fun navBarPx(ctx: android.content.Context): Int = try {
  * على #F8F1E0. في الوضع النهاري مفيش أي تغيير (الحبر أصلًا غامق).
  */
 class CardBox(c: Context) : LinearLayout(c) {
+    /** لون سطح العنصر لو خلفيته `GradientDrawable` صلبة؛ `null` = مفيش خلفية صلبة. */
+    private fun surfaceColor(v: View): Int? = try {
+        val g = v.background as? android.graphics.drawable.GradientDrawable
+        g?.color?.defaultColor
+    } catch (e: Throwable) { null }
+
+    /** إضاءة نسبية ٠..١ — نفس أساس WCAG، بلا تصحيح جاما (كافٍ للمقارنة بحد ٠٫٥٥). */
+    private fun luminance(c: Int): Double =
+        (0.2126 * android.graphics.Color.red(c) +
+            0.7152 * android.graphics.Color.green(c) +
+            0.0722 * android.graphics.Color.blue(c)) / 255.0
+
+
     override fun onViewAdded(child: View?) {
         super.onViewAdded(child)
         child?.let { fixLightText(it) }
@@ -40,15 +53,25 @@ class CardBox(c: Context) : LinearLayout(c) {
         // **مش تحويل أعمى.** اللي ليه خلفية بنفسه (بانل غامق جوه كارت، شارة، زر) بيتساب
         // زي ما هو — النص الفاتح عليه مقصود. وبنقف عند أي `ViewGroup` له خلفية كمان،
         // فمش بننزل جواه أصلًا. التحويل للورق الكريمي العريان بس.
-        if (v.background != null) return
+        // ١ يناير ٢٠٢٧ — **الاستثناء كان واسع زيادة.** القاعدة القديمة «أي عنصر له خلفية = سيبه»
+        // كانت بتسيب **خانات الإدخال** (و`EditText` دايمًا له خلفية) بنصها الإرشادي الفاتح على
+        // كارت كريمي: `ZakatFragment` قِيس **١٫٨١:١** (`#C6B58B` على `#F8F2E2`).
+        // القاعدة الجديدة أدقّ: **الخلفية الغامقة بس هي اللي بتحمي نصها الفاتح.**
+        //   • خلفية غامقة (إضاءة ≤ ٠٫٥٥) → سيبه، النص الفاتح عليها مقصود.
+        //   • مفيش خلفية، أو خلفية فاتحة → النص الفاتح مش مقروء، يتصلّح.
+        //   • `EditText`: النص الإرشادي (hint) بيتصلّح كمان، مش النص المكتوب بس.
+        val surface = surfaceColor(v)
+        val darkSurface = surface != null && luminance(surface) <= 0.55
+        if (darkSurface) return
+        val ink = context.resources.getColor(R.color.ink_card, null)
         if (v is TextView) {
             val col = v.currentTextColor
-            val lum = (0.2126 * android.graphics.Color.red(col) +
-                0.7152 * android.graphics.Color.green(col) +
-                0.0722 * android.graphics.Color.blue(col)) / 255.0
-            if (lum > 0.55) {
-                val ink = context.resources.getColor(R.color.ink_card, null)
-                v.setTextColor(androidx.core.graphics.ColorUtils.setAlphaComponent(ink, android.graphics.Color.alpha(col)))
+            if (luminance(col) > 0.55) v.setTextColor(
+                androidx.core.graphics.ColorUtils.setAlphaComponent(ink, android.graphics.Color.alpha(col)))
+            if (v is android.widget.EditText) {
+                val hc = try { v.hintTextColors.defaultColor } catch (e: Throwable) { 0 }
+                if (hc != 0 && luminance(hc) > 0.55) v.setHintTextColor(
+                    androidx.core.graphics.ColorUtils.setAlphaComponent(ink, android.graphics.Color.alpha(hc)))
             }
         } else if (v is android.view.ViewGroup) {
             for (i in 0 until v.childCount) fixLightText(v.getChildAt(i))
