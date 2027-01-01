@@ -539,7 +539,13 @@ class MushafFragment : Fragment() {
         }
         val s = starts.getOrNull(page - 1)?.first ?: 1
         titleTv?.text = "سورة ${QuranDb.SURA_NAMES[s - 1]} · الجزء " + com.daftari.app.U.digits("${juzOf(page)}")
-        val totalPages = Images.availablePages(requireContext()).let { if (it > 0) it else com.daftari.app.library.Khatma.TOTAL_PAGES }
+        // ١ يناير ٢٠٢٧ — **الرقم من التقسيم، مش من عدّ الملفات.**
+        // كان `Images.availablePages()` بيعدّ `ship_1080/page_*.webp`، وأي نقص في العدّ
+        // (أو `assets.list` مقصوصة على جهاز) كان بيحوّل الشاشة لـ«نسخة مختصرة» برقم غلط —
+        // على جهاز المستخدم ظهر «٣ من ٤٦٤» والملفات والتقسيم كلهم ٦٠٤.
+        // المدى بقى **التقسيم دايمًا (٦٠٤)**، ووجود الصورة بيتأكد **لكل صفحة عند رسمها**،
+        // فالصفحة الغايب صورتها بتقول «الصورة مش متاحة» — بدل ما رقم المصحف كله ينهار.
+        val totalPages = PAGES_TOTAL
         // ٢٠ ديسمبر ٢٠٢٦ — في الافتراش المؤشر بيقول مدى المجموعة اللي على الشاشة،
         // من العنصر نفسه (يمين = الفردي) مش من صفحة الصفحة اللي اتنقلت لها.
         pageNav?.text = if (isSpread()) {
@@ -548,7 +554,7 @@ class MushafFragment : Fragment() {
             "صفحة " + com.daftari.app.U.digits("$r") + "–" + com.daftari.app.U.digits("$l") +
                 " من " + com.daftari.app.U.digits("$PAGES_TOTAL")
         }
-        else if (totalPages >= com.daftari.app.library.Khatma.TOTAL_PAGES) "صفحة " + com.daftari.app.U.digits("$page") + " من " + com.daftari.app.U.digits("${com.daftari.app.library.Khatma.TOTAL_PAGES}") else "صفحة " + com.daftari.app.U.digits("$page") + " من " + com.daftari.app.U.digits("$totalPages") + " · نسخة مختصرة"
+        else "صفحة " + com.daftari.app.U.digits("$page") + " من " + com.daftari.app.U.digits("$totalPages")
     }
 
     private fun pageOf(sura: Int, ayah: Int): Int {
