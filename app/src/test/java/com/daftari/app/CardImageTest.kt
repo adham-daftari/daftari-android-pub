@@ -58,7 +58,10 @@ class CardImageTest {
     @Test fun providerServesTheShareImage() {
         val c = KnowledgeCards.Card("g", Kind.FACT, "نص موثّق بمصدره", "مرجع مكتوب", true, "7")
         val f = CardImage.writePng(ctx, c)!!
-        val uri = androidx.core.content.FileProvider.getUriForFile(ctx, "com.daftari.app.fileprovider", f)
+        // ١ يناير ٢٠٢٧ — **السلطة من `applicationId` مش من نص مكتوب بالإيد.** المانيفست
+        // بيقول `android:authorities="${applicationId}.fileprovider"`، والباكدج بقى
+        // `com.daftari.app27` — فالنص الثابت كان بيقع بعد ما الهوية اتوحّدت.
+        val uri = androidx.core.content.FileProvider.getUriForFile(ctx, com.daftari.app.BuildConfig.APPLICATION_ID + ".fileprovider", f)
         assertEquals("content", uri.scheme)
         assertTrue(uri.toString().contains("daftari-card-g.png"))
     }
