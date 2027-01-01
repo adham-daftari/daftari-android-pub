@@ -19,7 +19,7 @@ class P22Qada : Fragment() {
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
         val ctx = requireContext()
         val store = PStore(ctx)
-        val sc = B2.screen(ctx, "دفتر الفوائت", "اللي فاتك، معدود بوضوح")
+        val sc = B2.screen(ctx, "الصلوات الفائتة", "اللي فاتك، معدود بوضوح")
         val col = sc.col
 
         val prayers = listOf("fajr" to "الفجر", "dhuhr" to "الظهر", "asr" to "العصر", "maghrib" to "المغرب", "isha" to "العشاء")

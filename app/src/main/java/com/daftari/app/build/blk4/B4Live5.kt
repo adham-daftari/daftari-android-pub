@@ -172,7 +172,18 @@ class B4SuraReaderLive : Fragment() {
             col.addView(box)
         } else {
             val page = B4.card(c, col, goldBorder = true)
-            for ((n, text) in ayahs) {
+            // ١ يناير ٢٠٢٧ — **البسملة سطر مستقل، مش جوّه نص الآية ١** (قرار Main).
+            // القاعدة بتحفظ النص زي مصدر تنزيل بالحرف (وفيه تست بيثبت ده)، والفصل في العرض:
+            // `SurahPosition.stripBasmala` بيشيلها بالكلمة لا بالحرف، فالتين والقدر
+            // («بِّسْمِ» بشدّة) بيتشالوا هم كمان. الفاتحة مستثناة (البسملة آية ١)، والتوبة مالهاش.
+            if (sura != 1 && sura != 9) {
+                page.addView(B4.text(c, com.daftari.app.tasmee.SurahPosition.basmalaFor(sura), 16f, B4.goldInk(c), bold = true).apply {
+                    gravity = android.view.Gravity.CENTER
+                    setPadding(0, 0, 0, B4.dp(c, 10))
+                })
+            }
+            for ((n, textRaw) in ayahs) {
+                val text = com.daftari.app.tasmee.SurahPosition.stripBasmala(sura, textRaw)
                 val line = LinearLayout(c).apply {
                     orientation = LinearLayout.HORIZONTAL
                     setPadding(0, B4.dp(c, 6), 0, B4.dp(c, 6))

@@ -14,7 +14,6 @@ object Routes {
         "QiblaFragment" to "القبلة",
         "WhatNowScreen" to "ماذا أفعل الآن",
         "RakatScreen" to "عدّاد الركعات",
-        "QadaScreen" to "سجل القضاء",
         "KhushuScreen" to "وضع الخشوع",
         "NahyScreen" to "أوقات النهي",
         "CoverageScreen" to "لوحة التغطية",
@@ -160,7 +159,7 @@ object Routes {
         "P17FlipSilence" to "قلب الهاتف يسكت الأذان",
         "P18Khutba" to "خطبك",
         "P19MosqueSilence" to "الصمت في المسجد",
-        "P22Qada" to "دفتر الفوائت",
+        "P22Qada" to "الصلوات الفائتة",
         "P24CalcLog" to "سجل القرار الحسابي",
         "P25ClockDrift" to "مصحح انحراف الساعة",
         "S100SvgText" to "الخط على مسار",
@@ -651,7 +650,6 @@ object Routes {
             "QiblaFragment" -> com.daftari.app.tools.QiblaScreen()
             "WhatNowScreen" -> com.daftari.app.tools.WhatNowScreen()
             "RakatScreen" -> com.daftari.app.tools.RakatScreen()
-            "QadaScreen" -> com.daftari.app.tools.QadaScreen()
             "KhushuScreen" -> com.daftari.app.tools.KhushuScreen()
             "NahyScreen" -> com.daftari.app.tools.NahyScreen()
             "CoverageScreen" -> com.daftari.app.tools.CoverageScreen()

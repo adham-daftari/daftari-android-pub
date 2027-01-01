@@ -580,7 +580,7 @@ class ToolsHub : ToolScreen() {
         go("عدّاد الركعات", "لمس أو قرب اليد، مع اهتزاز", R.drawable.mh_glyph_sebha) { RakatScreen() }
         go("وضع الخشوع", "شاشة سوداء بمؤقت، وكتم الإشعارات إن سمحت") { KhushuScreen() }
         go("صيام التطوع والأيام الفاضلة", "عدّ تنازلي وسجل صيام") { FastScreen() }
-        go("سجل القضاء", "صلوات وصيام مع خطة سداد") { QadaScreen() }
+        go("الصلوات الفائتة", "عدّاد لكل صلاة، والمجموع محسوب") { com.daftari.app.ui.doors.DoorFragment.of("P22Qada") }
         go("وضع المسافر", "جدول مواقيت الصلاة لمدة 30 يومًا بلا إنترنت") { TravelerScreen() }
         go("الطاعات", "سجل الطاعات اليومية وحلقة الإنجاز") { DeedsScreen() }
         // حزمة «أنا مسلم» مصنَّفة DENY/BLOCKED في tools/release-assets-allowlist.txt.
