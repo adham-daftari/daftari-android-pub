@@ -474,7 +474,7 @@ class BookReaderFragment : Fragment() {
             background = GradientDrawable().apply {
                 cornerRadius = dp(14).toFloat()
                 setColor(resources.getColor(R.color.cream, null))
-                setStroke(dp(0.5f), resources.getColor(R.color.gold, null))
+                setStroke(1, resources.getColor(R.color.gold, null))
             }
             setPadding(dp(11), dp(6), dp(11), dp(6))
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(16) }
@@ -531,7 +531,7 @@ class BookReaderFragment : Fragment() {
             background = GradientDrawable().apply {
                 cornerRadius = dp(14).toFloat()
                 setColor(resources.getColor(R.color.cream, null))
-                setStroke(dp(0.5f), resources.getColor(R.color.gold, null))
+                setStroke(1, resources.getColor(R.color.gold, null))
             }
             setPadding(dp(11), dp(10), dp(11), dp(10))
             // اللوحة: الفاصل بين الكروت ٤٤px = ١٦٫٨dp (كان ١٠).
@@ -681,7 +681,7 @@ class BookReaderFragment : Fragment() {
             background = GradientDrawable().apply {
                 cornerRadius = dp(14).toFloat()
                 setColor(resources.getColor(R.color.cream, null))
-                setStroke(dp(0.5f), resources.getColor(R.color.gold, null))
+                setStroke(1, resources.getColor(R.color.gold, null))
             }
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) }
             // ٢٦ ديسمبر ٢٠٢٦ — الحشو الأفقي كان `dp(10)` هنا وفي `citeLine`، والمتن `0`.
@@ -721,7 +721,7 @@ class BookReaderFragment : Fragment() {
         background = GradientDrawable().apply {
             cornerRadius = dp(14).toFloat()
             setColor(resources.getColor(R.color.cream, null))
-            setStroke(dp(0.5f), resources.getColor(R.color.gold, null))
+            setStroke(1, resources.getColor(R.color.gold, null))
         }
         setPadding(dp(12), dp(10), dp(12), dp(10))
         layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) }
@@ -778,7 +778,7 @@ class BookReaderFragment : Fragment() {
                 background = GradientDrawable().apply {
                     cornerRadius = dp(14).toFloat()
                     setColor(resources.getColor(R.color.cream, null))
-                    setStroke(dp(0.5f), resources.getColor(R.color.gold, null))
+                    setStroke(1, resources.getColor(R.color.gold, null))
                 }
                 // اللوحة: كل كارت ~١٠٢px = ٣٩dp. حشو رأسي أقل ومسافات أضيق.
                 setPadding(dp(11), dp(4), dp(11), dp(4))
@@ -1022,7 +1022,7 @@ class BookReaderFragment : Fragment() {
                     setColor(resources.getColor(R.color.gold, null))
                 } else {
                     setColor(0x00000000)
-                    setStroke(dp(0.5f), resources.getColor(R.color.gold, null))
+                    setStroke(1, resources.getColor(R.color.gold, null))
                 }
             }
             val lp = LinearLayout.LayoutParams(-2, -2)
