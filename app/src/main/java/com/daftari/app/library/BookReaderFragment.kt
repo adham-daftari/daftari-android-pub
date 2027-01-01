@@ -311,13 +311,16 @@ class BookReaderFragment : Fragment() {
         val col = content ?: return
         col.removeAllViews()
         val firstRecord = p * PAGE
-        var shownChapter = ""
+        // ١ يناير ٢٠٢٧ — **كارت الآية في أول الصفحة** (اللوحة): أول سجل عنده
+        // `ayah_refs` — أول سجل في بلوغ المرام فيه `["25:48"]` = سورة ٢٥ آية ٤٨،
+        // **وهو نفسه اللي في اللوحة** («الفرقان / 48»). النص من بيانات القرآن في
+        // الحزمة، والسورة والرقم من الملف. مفيش مرجع ⇒ مفيش كارت، ومفيش سورة تتخترع.
+        ayahCardFor(recs)?.let { col.addView(it) }
         for (rec in recs) {
-            val chapterName = if (rec.chapter.isNotEmpty()) rec.chapter else ""
-            if (chapterName.isNotEmpty() && chapterName != shownChapter) {
-                shownChapter = chapterName
-                col.addView(chapterHead(chapterName))
-            }
+            // ١ يناير ٢٠٢٧ — **الباب بيتكتب مرة واحدة في الرأس بس.** كان بيتكرر:
+            // مرة في `chapterTv` (الرأس) ومرة كـ`chapterHead` جوّه الصفحة، فطلع
+            // فراغ كحلي ميت ٣٢٨px في اللقطة `53076879732` (اللقطة أول كارت عند ٦٣٧
+            // واللوحة عند ٣٠٩). الرأس هو اللي بيعرض الباب.
             // ٢٦ ديسمبر ٢٠٢٦ — التصميم المعتمد: كارت للمتن (بادج + مصدر + درجة) وكارت
             // للشرح، بدل نص متصل وسطر مرجع منفصل. المرجع (`page_label`) بقى جوّه رأس
             // كارت المتن بدل ما يتكرر كسطر لوحده.
@@ -338,9 +341,11 @@ class BookReaderFragment : Fragment() {
         // فوق الكارت + عنوان الباب الكبير تحته بنفس الاسم. لما أول سجل في الصفحة
         // بيبدأ باب، العنوان بيتكتب جوّه الصفحة، فاللاصق بيتشال — والدور اللاصق
         // بيفضل للصفحة اللي بتبدأ جوّه باب (مفيش عنوان جوّاها).
-        val startsChapter = recs.firstOrNull()?.chapter?.isNotEmpty() == true
-        val chapterNow = if (startsChapter) "" else book?.chapterAt(firstRecord).orEmpty()
+        // ١ يناير ٢٠٢٧ — الرأس بيعرض باب الصفحة دايمًا (شيلنا نسخة الصفحة).
+        val chapterNow = recs.firstOrNull()?.chapter?.takeIf { it.isNotEmpty() }
+            ?: book?.chapterAt(firstRecord).orEmpty()
         chapterTv?.text = chapterNow
+        chapterTv?.visibility = if (chapterNow.isBlank()) View.GONE else View.VISIBLE
         chapterTv?.visibility = if (chapterNow.isBlank()) View.GONE else View.VISIBLE
         updateCounter()
         savePos(firstRecord)
@@ -428,6 +433,56 @@ class BookReaderFragment : Fragment() {
     }
 
     /**
+     * ١ يناير ٢٠٢٧ — **كارت الآية اللي بيفتح الصفحة، بدايرة المصدر.**
+     * المرجع من `ayah_refs` في السجل نفسه (`"25:48"`)، والنص من `QuranDb`،
+     * والسورة من `SURA_NAMES`. **لو أي خطوة فشلت بيرجع `null`** — مفيش كارت
+     * ومفيش نص بيتألّف.
+     */
+    private fun ayahCardFor(recs: List<ReaderRecord>): View? {
+        val ref = recs.firstOrNull { it.ayahRefs.isNotEmpty() }?.ayahRefs?.firstOrNull() ?: return null
+        val parts = ref.split(":")
+        if (parts.size != 2) return null
+        val sura = parts[0].trim().toIntOrNull() ?: return null
+        val ayah = parts[1].trim().toIntOrNull() ?: return null
+        if (sura < 1 || sura > 114 || ayah < 1) return null
+        val ctx = requireContext()
+        val text = try { com.daftari.app.quran.QuranDb.ayahText(ctx, sura, ayah) }
+            catch (e: Throwable) { CrashGuard.log(e); null }
+        if (text.isNullOrBlank()) return null
+        val suraName = try { com.daftari.app.quran.QuranDb.SURA_NAMES[sura - 1] }
+            catch (e: Throwable) { "" }
+        val card = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            background = GradientDrawable().apply {
+                cornerRadius = dp(14).toFloat()
+                setColor(resources.getColor(R.color.cream, null))
+                setStroke(dp(1), resources.getColor(R.color.gold, null))
+            }
+            setPadding(dp(11), dp(10), dp(11), dp(10))
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(16) }
+        }
+        val row = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.TOP
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+        }
+        row.addView(sourceCircle(suraName, ayah.toString()))
+        row.addView(TextView(ctx).apply {
+            text = ayahAware(text, resources.getColor(R.color.reader_ayah, null))
+            textSize = fontSp() - 1f
+            setTextColor(resources.getColor(R.color.reader_ayah, null))
+            try { typeface = resources.getFont(R.font.kfgqpc_hafs) } catch (e: Throwable) { CrashGuard.log(e) }
+            setLineSpacing(dp(2).toFloat(), 1.35f)
+            gravity = Gravity.CENTER
+            layoutDirection = View.LAYOUT_DIRECTION_RTL
+            textDirection = View.TEXT_DIRECTION_RTL
+        }, LinearLayout.LayoutParams(0, -2, 1f))
+        card.addView(row)
+        return card
+    }
+
+    /**
      * ١ يناير ٢٠٢٧ — **رأس كارت المتن زي اللوحة: «بلوغ المرام · الحديث 1».**
      * قبل كده كان بيعرض `page` بس (رقم الصفحة) فكان بيطلع «1» — واللوحة بتسمّي
      * الكتاب والحديث. الاسم والرقم **من الملف**: `book` في الترويسة و`hadith_number`
@@ -457,8 +512,9 @@ class BookReaderFragment : Fragment() {
                 setColor(resources.getColor(R.color.cream, null))
                 setStroke(dp(1), resources.getColor(R.color.gold, null))
             }
-            setPadding(dp(12), dp(10), dp(12), dp(10))
-            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(10) }
+            setPadding(dp(11), dp(10), dp(11), dp(10))
+            // اللوحة: الفاصل بين الكروت ٤٤px = ١٦٫٨dp (كان ١٠).
+            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(16) }
         }
         val head = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -553,7 +609,11 @@ class BookReaderFragment : Fragment() {
         val text = try { ayahAware(t, base) } catch (e: Throwable) { CrashGuard.log(e); U.latin(t) }
         return TextView(ctx).apply {
             this.text = text
-            textSize = fontSp()
+            // ١ يناير ٢٠٢٧ — **المقاس من اللوحة بالبكسل، مش إحساس.** قياس اللوحة
+            // (density 2.625): ارتفاع سطر النص ٥٢px والمسافة بين بدايات السطور
+            // ٧٨px. قياس لقطتنا `53076879732`: ٦٣px و١٢٠px — يعني خطنا أكبر ١٫٢مرة
+            // والتباعد أوسع. اللوحة فيها ١٩ شريط ولقطتنا ٩، والسبب ده.
+            textSize = fontSp() - 3f
             setTextColor(base)
             // ١ يناير ٢٠٢٧ — **الآية بخط المصحف مش بخط عادي.** اللوحة المعتمدة
             // (`BookReaderFragment-design`) بتنص على `kfgqpc_hafs.ttf` بتشكيل كامل،
@@ -562,8 +622,8 @@ class BookReaderFragment : Fragment() {
                 typeface = resources.getFont(
                     if (kind == TextKinds.Kind.AYAH) R.font.kfgqpc_hafs else R.font.amiri)
             } catch (e: Throwable) { CrashGuard.log(e) }
-            setLineSpacing(dp(6).toFloat(), 1.25f)
-            setPadding(0, dp(4), 0, dp(10))
+            setLineSpacing(dp(1).toFloat(), 1.30f)
+            setPadding(0, dp(2), 0, dp(6))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
             textDirection = View.TEXT_DIRECTION_RTL
         }
@@ -697,8 +757,8 @@ class BookReaderFragment : Fragment() {
                     setColor(resources.getColor(R.color.cream, null))
                     setStroke(dp(1), resources.getColor(R.color.gold, null))
                 }
-                setPadding(dp(12), dp(8), dp(12), dp(8))
-                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(6) }
+                setPadding(dp(11), dp(8), dp(11), dp(8))
+                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) }
             }
             c.addView(TextView(ctx).apply {
                 text = title
@@ -822,10 +882,28 @@ class BookReaderFragment : Fragment() {
             .show()
     }
 
+    /**
+     * ١ يناير ٢٠٢٧ — **العدّاد بصيغة اللوحة، والرقم من الملف.**
+     * اللوحة: «الحديث 2 من الباب · حديث 1358». الـ١٣٥٨ اللي في اللوحة **غلط**:
+     * ملف `bulugh-maram.001.jsonl` فيه ١٤٥٢ سجل وكلهم ليهم `hadith_number`، فالإجمالي
+     * بيتحسب من `book.count` (المسح الحقيقي للملف) — مش رقم ثابت في الكود.
+     * «X من الباب» = ترتيب السجل جوّه بابه، محسوب من فهرس الأبواب اللي جاي من الملف.
+     */
     private fun updateCounter() {
         val L = "\u2066"
         val R = "\u2069"
-        counter?.text = L + "الصفحة " + U.digits((page + 1).toString()) + " من " + U.digits(pages.toString()) + R
+        val total = book?.count ?: 0
+        if (total <= 0) {
+            counter?.text = L + "الصفحة " + U.digits((page + 1).toString()) + " من " + U.digits(pages.toString()) + R
+            return
+        }
+        val firstRecord = page * PAGE
+        val chapters = book?.chapters.orEmpty()
+        var start = 0
+        for (ch in chapters) if (ch.record <= firstRecord) start = ch.record
+        val inChapter = firstRecord - start + 1
+        counter?.text = L + "الحديث " + U.digits(inChapter.toString()) + " من الباب · حديث " +
+            U.digits(total.toString()) + R
     }
 
     // ------------------------------------------------------------------ حجم الخط
