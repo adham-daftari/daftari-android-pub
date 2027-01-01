@@ -173,7 +173,10 @@ object SyncPolicy {
             reason = "اختيار المستخدم في الدين مش إعداد جهاز: لو ورّث على التابلت بمذهب تاني " +
                 "هيقرا حكم غلط.",
             conflict = "الأحدث بيكسب",
-            keys = listOf("madhhab", "method")
+            // ١ يناير ٢٠٢٧ — `methodManual` لازم يسافر مع `method`: لو الطريقة اتنقلت واليدوي لأ،
+            // الجهاز الجديد بيرجع يغيّرها من البلد وده بيلغي اختيار المستخدم. و`methodConfirmed`
+            // حالة عرض مربوطة بالطريقة، فبتسافر معاها.
+            keys = listOf("madhhab", "method", "methodManual", "methodConfirmed")
         ),
         DataType(
             id = "prefs:usercontent",

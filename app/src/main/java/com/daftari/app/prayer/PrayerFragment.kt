@@ -98,8 +98,9 @@ class PrayerFragment : Fragment() {
         }
         b.btnMethod.text = "طريقة الحساب: " + (PrayerEngine.METHODS[prefs.method] ?: prefs.method)
         // ١ يناير ٢٠٢٧ — بلد مش في الجدول: الشاشة بتقول إن الطريقة محتاجة تأكيد، مش تسكت.
-        b.tvMethodConfirm.visibility = if (prefs.methodNeedsConfirm) View.VISIBLE else View.GONE
-        b.tvMethodConfirm.text = "طريقة الحساب محتاجة تأكيد — بلدك مش في جدول التطبيق، والافتراضي رابطة العالم الإسلامي. اضغط اسم الطريقة فوق وغيّرها."
+        b.tvMethodConfirm.visibility = if (prefs.methodConfirmed) View.GONE else View.VISIBLE
+        b.tvMethodConfirm.text = "طريقة الحساب: " + PrayerEngine.methodLabel(prefs.method) +
+            " — اضغط اسم الطريقة فوق لتأكيدها أو تغييرها."
         b.btnMadhhab.text = "مذهب العصر: " + (if (prefs.madhhab == "HANAFI") "حنفي" else "شافعي/جمهور")
         // ١٩ ديسمبر ٢٠٢٦: قاعدة خطوط العرض العالية بتظهر بس فوق ٤٨° — القاهرة وجدة ما يشوفوهاش.
         val highLat = Math.abs(prefs.lat) > 48.0
@@ -181,7 +182,7 @@ class PrayerFragment : Fragment() {
                 if (!prefs.methodManual) {
                     val m = PrayerEngine.methodForCountry(PrayerEngine.countryOfCity(c))
                     prefs.method = m ?: PrayerEngine.DEFAULT_METHOD
-                    prefs.methodNeedsConfirm = (m == null)
+                    prefs.methodConfirmed = false
                 }
                 // ١٥ ديسمبر ٢٠٢٦: المنطقة الزمنية تتحرك مع المدينة، مش تفضل منطقة المدينة القديمة.
                 // الجدول هنا مفيهوش مناطق، فبنرجع لمنطقة الجهاز (وهي الصح للمستخدم اللي في مدينته).
@@ -204,7 +205,7 @@ class PrayerFragment : Fragment() {
                     } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); null }
                     val m = PrayerEngine.methodForCountry(country)
                     prefs.method = m ?: PrayerEngine.DEFAULT_METHOD
-                    prefs.methodNeedsConfirm = (m == null)
+                    prefs.methodConfirmed = false
                 }
                 prefs.cityTz = ""
                 AdhanScheduler.reschedule(requireContext()); refresh()
@@ -214,7 +215,7 @@ class PrayerFragment : Fragment() {
     private fun pickMethod() {
         val names = PrayerEngine.METHODS.values.toTypedArray(); val keys = PrayerEngine.METHODS.keys.toTypedArray()
         AlertDialog.Builder(requireContext()).setTitle("طريقة الحساب")
-            .setItems(names) { _, w -> prefs.method = keys[w]; prefs.methodManual = true; prefs.methodNeedsConfirm = false; AdhanScheduler.reschedule(requireContext()); refresh() }.show()
+            .setItems(names) { _, w -> prefs.method = keys[w]; prefs.methodManual = true; prefs.methodConfirmed = true; AdhanScheduler.reschedule(requireContext()); refresh() }.show()
     }
     private fun pickMadhhab() {
         AlertDialog.Builder(requireContext()).setTitle("مذهب العصر")

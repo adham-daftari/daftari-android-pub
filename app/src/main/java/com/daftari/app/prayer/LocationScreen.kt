@@ -136,7 +136,7 @@ class LocationScreen : ToolScreen() {
                 if (!p.methodManual) {
                     val m = PrayerEngine.methodForCountry(c.country)
                     p.method = m ?: PrayerEngine.DEFAULT_METHOD
-                    p.methodNeedsConfirm = (m == null)
+                    p.methodConfirmed = false
                 }
                 AdhanScheduler.reschedule(ctx)
                 Toast.makeText(ctx, "تم: " + c.name + " (" + c.tz + ")", Toast.LENGTH_LONG).show()
@@ -156,7 +156,7 @@ class LocationScreen : ToolScreen() {
             val keys = PrayerEngine.METHODS.keys.toList()
             AlertDialog.Builder(ctx).setTitle("طريقة الحساب")
                 .setItems(PrayerEngine.METHODS.values.toTypedArray()) { _, w ->
-                    p.method = keys[w]; p.methodManual = true; p.methodNeedsConfirm = false
+                    p.method = keys[w]; p.methodManual = true; p.methodConfirmed = true
                     AdhanScheduler.reschedule(ctx); restart()
                 }.setNegativeButton("إلغاء", null).show()
         })
@@ -290,7 +290,7 @@ class LocationScreen : ToolScreen() {
                 } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); null }
                 val m = PrayerEngine.methodForCountry(country)
                 p.method = m ?: PrayerEngine.DEFAULT_METHOD
-                p.methodNeedsConfirm = (m == null)
+                p.methodConfirmed = false
             }
             AdhanScheduler.reschedule(ctx)
             Toast.makeText(ctx, "سُجّل موقعك: خط العرض " + fmt(last.latitude) + " · خط الطول " + fmt(last.longitude), Toast.LENGTH_LONG).show()

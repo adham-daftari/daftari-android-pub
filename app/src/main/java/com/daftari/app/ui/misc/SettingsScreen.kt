@@ -128,7 +128,7 @@ class SettingsScreen : ToolScreen() {
         group(ctx, "تصحيح مواقيت الصلاة") {
             row(this, ctx, "طريقة الحساب", PrayerEngine.METHODS[p.method] ?: p.method, {
                 val keys = PrayerEngine.METHODS.keys.toList()
-                choose(ctx, "طريقة الحساب", PrayerEngine.METHODS.values.toTypedArray(), keys.indexOf(p.method)) { w -> p.method = keys[w]; p.methodManual = true; p.methodNeedsConfirm = false; apply(); restart() }
+                choose(ctx, "طريقة الحساب", PrayerEngine.METHODS.values.toTypedArray(), keys.indexOf(p.method)) { w -> p.method = keys[w]; p.methodManual = true; p.methodConfirmed = true; apply(); restart() }
             })
             row(this, ctx, "المذهب / تصحيح صلاة العصر", if (p.madhhab == "HANAFI") "الحنفي" else "الجمهور", {
                 choose(ctx, "مذهب العصر", arrayOf("الجمهور (الشافعي ومالك وأحمد)", "الحنفي"), if (p.madhhab == "HANAFI") 1 else 0) { w ->
