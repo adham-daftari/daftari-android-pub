@@ -1,0 +1,2 @@
+01-01 11:27:25.245  4640  4640 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=warsh
+01-01 11:27:38.874  4723  4723 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=bazzi
