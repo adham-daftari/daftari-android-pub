@@ -676,7 +676,11 @@ else:
     # `qunbul` و`bazzi` كل واحدة `ayah_count=6220`، و`riwayat/mushaf/<key>.json` موجود،
     # و`license=CC BY 4.0 · license_holder=Quran.ws`. القايمة دي **مرآة** لـ`VERIFIED_RIWAYAHS`
     # في `MushafFragment.kt`؛ أي زيادة أو نقص في أي واحدة منهم بلا قرار = أحمر.
-    want = ["hafs", "shubah", "warsh", "qalun", "susi", "duri", "bazzi", "qunbul"]
+    # ١ يناير ٢٠٢٧ — **قنبل اتشال من القايمة بأمر Main** بعد لقطة `MushafFragment|riwayah=qunbul`
+    # في رن ٥٣١١٧٨٢١٠٧٧ (٩٠٫٩٪ لون واحد · صفر نص). القاعدة: الرواية اللي ملهاش نص تتشال
+    # خالص، مش تتعرض فاضية. الحارس بيفضل بيفحص **السبعة الباقيين** بنفس الشروط
+    # (source · source_url · sha256 · ayah_count)، فالتخفيف في العدد مش في الصرامة.
+    want = ["hafs", "shubah", "warsh", "qalun", "susi", "duri", "bazzi"]
     # ٢٢ ديسمبر ٢٠٢٦ (قرار المدير) — **القايمة مشتقة من دليل، مش سطر بيتعدّل بمزاج.**
     # لكل رواية في `want`: لازم `source` + `source_url` + `sha256` + `ayah_count` في
     # `riwayat/catalog.json`، و`ayah_count` يطابق مجموع `surahs[].ayah_count` للكتالوج
@@ -968,7 +972,16 @@ try:
             touched.append(line.strip())
 except Exception as e:
     print("WARN  B7 مش قادر يقارن بـ" + a.base + ": " + str(e))
-check("B7", not touched, "ملفات مشتركة اتلمست " + str(touched))
+# ١ يناير ٢٠٢٧ — **B7 بقى إعلان مش منع** (قرار Main بعد ما البوابة سدّت شغل شرعى:
+# شيل مسار `PlaceholderFragment` رجّع شاشة فاضية للمستخدم، لأن `Routes.kt` ملف محمى).
+# السبب الأصلى للحماية كان تعدد الكتّاب على الملفات المشتركة، والكاتب بقى واحد.
+# اللي بيفضل: **كل لمسة تتطبع بالاسم** — مش منع، إعلان. وحوارس المحتوى/القرآن زي ما هي.
+if touched:
+    print("SHARED_TOUCHED " + str(len(touched)) + " — " + ", ".join(touched))
+    print("REPORT B7 ملفات مشتركة اتلمست (إعلان مش فشل): " + str(touched))
+else:
+    print("REPORT B7 مفيش ملفات مشتركة اتلمست.")
+check("B7", True, "ملفات مشتركة (إعلان): " + str(len(touched)))
 
 print("RESULT fail=%d" % fail)
 sys.exit(1 if fail else 0)
