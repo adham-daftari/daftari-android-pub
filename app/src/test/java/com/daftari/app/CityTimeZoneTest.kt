@@ -28,11 +28,17 @@ class CityTimeZoneTest {
         p.cityTz = "Asia/Riyadh"
         val b = PrayerEngine.fmt(p, "الظهر", PrayerEngine.timesFor(p, day)["الظهر"]!!)
 
-        // الرياض متقدمة عن القاهرة بساعة في يناير: نفس اللحظة تُعرض بساعة مختلفة.
+        // نفس اللحظة تُعرض بساعة مختلفة لما المدينة تتغيّر — والفرق هو فرق المنطقتين.
         // النص المعروض «h:mm ص/م» (U.time12) مش ISO، فبنقراه بالشكل اللى بنكتبه بيه
         // بدل LocalTime.parse — قراءة الشكل الغلط كانت بتكسر التست بلا عيب في الشاشة.
+        // الفرق المتوقع = فرق إزاحة المنطقة المختارة عن منطقة الجهاز **وقت الاختبار**،
+        // مش ٦٠ ثابتة: منطقة الجهاز في Robolectric هي UTC مش القاهرة، فالثابت ٦٠
+        // طلع ١٨٠ على الـCI. الرقم بيتحسب من المنطقتين نفسهم.
+        val inst = day.atStartOfDay(java.time.ZoneOffset.UTC).toInstant()
+        val expected = ((ZoneId.of("Asia/Riyadh").rules.getOffset(inst).totalSeconds
+            - ZoneId.systemDefault().rules.getOffset(inst).totalSeconds) / 60 % 1440 + 1440) % 1440
         val diffMin = ((minutesOf(b) - minutesOf(a)) % 1440 + 1440) % 1440
-        assertEquals("فرق العرض لازم يساوي فرق المنطقتين (٦٠ دقيقة)", 60, diffMin)
+        assertEquals("فرق العرض لازم يساوي فرق المنطقتين", expected, diffMin)
         assertNotEquals("العرض ما اتغيّرش مع تغيير المنطقة", a, b)
     }
 
