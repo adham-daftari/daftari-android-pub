@@ -35,7 +35,7 @@ object AdhkarSources {
         while (keys.hasNext()) {
             val id = keys.next()
             val o = items.optJSONObject(id) ?: continue
-            val line = latin(o.optString("source_line").trim())
+            val line = com.daftari.app.U.digits(o.optString("source_line").trim())
             if (line.isEmpty()) continue
             val refs = ArrayList<String>()
             val arr = o.optJSONArray("refs")
@@ -62,7 +62,7 @@ object AdhkarSources {
                     }
                 }
                 val line2 = parts.filter { it.isNotBlank() && it != "0" }.joinToString(" — ")
-                if (line2.isNotBlank()) refs.add(latin(line2))
+                if (line2.isNotBlank()) refs.add(com.daftari.app.U.digits(line2))
             }
             out[id] = Src(line, o.optString("type"), refs)
         }
