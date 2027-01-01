@@ -25,43 +25,43 @@ class LocationScreen : ToolScreen() {
     override val screenTitle = "الموقع والمنطقة الزمنية"
 
     /** مدن شائعة: الاسم، خط العرض، خط الطول، المنطقة الزمنية */
-    private data class City(val name: String, val country: String, val lat: Double, val lon: Double, val tz: String)
+    private data class City(val name: String, val country: String, val lat: Double, val lon: Double, val tz: String, val iso2: String = "")
     private val cities = listOf(
-        City("مكة المكرمة", "السعودية", 21.4225, 39.8262, "Asia/Riyadh"),
-        City("المدينة المنورة", "السعودية", 24.4672, 39.6111, "Asia/Riyadh"),
-        City("الرياض", "السعودية", 24.7136, 46.6753, "Asia/Riyadh"),
-        City("القاهرة", "مصر", 30.0444, 31.2357, "Africa/Cairo"),
-        City("الإسكندرية", "مصر", 31.2001, 29.9187, "Africa/Cairo"),
-        City("أسوان", "مصر", 24.0889, 32.8998, "Africa/Cairo"),
-        City("الخرطوم", "السودان", 15.5007, 32.5599, "Africa/Khartoum"),
-        City("عمّان", "الأردن", 31.9454, 35.9284, "Asia/Amman"),
-        City("القدس", "فلسطين", 31.7683, 35.2137, "Asia/Jerusalem"),
-        City("غزة", "فلسطين", 31.5017, 34.4668, "Asia/Gaza"),
-        City("بيروت", "لبنان", 33.8938, 35.5018, "Asia/Beirut"),
-        City("دمشق", "سوريا", 33.5138, 36.2765, "Asia/Damascus"),
-        City("بغداد", "العراق", 33.3152, 44.3661, "Asia/Baghdad"),
-        City("الكويت", "الكويت", 29.3759, 47.9774, "Asia/Kuwait"),
-        City("الدوحة", "قطر", 25.2854, 51.5310, "Asia/Qatar"),
-        City("دبي", "الإمارات", 25.2048, 55.2708, "Asia/Dubai"),
-        City("مسقط", "عُمان", 23.5859, 58.4059, "Asia/Muscat"),
-        City("المنامة", "البحرين", 26.2285, 50.5860, "Asia/Bahrain"),
-        City("صنعاء", "اليمن", 15.3694, 44.1910, "Asia/Aden"),
-        City("الدار البيضاء", "المغرب", 33.5731, -7.5898, "Africa/Casablanca"),
-        City("الجزائر", "الجزائر", 36.7538, 3.0588, "Africa/Algiers"),
-        City("تونس", "تونس", 36.8065, 10.1815, "Africa/Tunis"),
-        City("طرابلس", "ليبيا", 32.8872, 13.1913, "Africa/Tripoli"),
-        City("إستانبول", "تركيا", 41.0082, 28.9784, "Europe/Istanbul"),
-        City("لندن", "المملكة المتحدة", 51.5074, -0.1278, "Europe/London"),
-        City("باريس", "فرنسا", 48.8566, 2.3522, "Europe/Paris"),
-        City("برلين", "ألمانيا", 52.5200, 13.4050, "Europe/Berlin"),
-        City("نيويورك", "الولايات المتحدة", 40.7128, -74.0060, "America/New_York"),
-        City("شيكاغو", "الولايات المتحدة", 41.8781, -87.6298, "America/Chicago"),
-        City("لوس أنجلوس", "الولايات المتحدة", 34.0522, -118.2437, "America/Los_Angeles"),
-        City("تورونتو", "كندا", 43.6532, -79.3832, "America/Toronto"),
-        City("كوالالمبور", "ماليزيا", 3.1390, 101.6869, "Asia/Kuala_Lumpur"),
-        City("جاكرتا", "إندونيسيا", -6.2088, 106.8456, "Asia/Jakarta"),
-        City("كراتشي", "باكستان", 24.8607, 67.0011, "Asia/Karachi"),
-        City("دلهي", "الهند", 28.6139, 77.2090, "Asia/Kolkata")
+        City("مكة المكرمة", "السعودية", 21.4225, 39.8262, "Asia/Riyadh", "SA"),
+        City("المدينة المنورة", "السعودية", 24.4672, 39.6111, "Asia/Riyadh", "SA"),
+        City("الرياض", "السعودية", 24.7136, 46.6753, "Asia/Riyadh", "SA"),
+        City("القاهرة", "مصر", 30.0444, 31.2357, "Africa/Cairo", "EG"),
+        City("الإسكندرية", "مصر", 31.2001, 29.9187, "Africa/Cairo", "EG"),
+        City("أسوان", "مصر", 24.0889, 32.8998, "Africa/Cairo", "EG"),
+        City("الخرطوم", "السودان", 15.5007, 32.5599, "Africa/Khartoum", "SD"),
+        City("عمّان", "الأردن", 31.9454, 35.9284, "Asia/Amman", "JO"),
+        City("القدس", "فلسطين", 31.7683, 35.2137, "Asia/Jerusalem", "PS"),
+        City("غزة", "فلسطين", 31.5017, 34.4668, "Asia/Gaza", "PS"),
+        City("بيروت", "لبنان", 33.8938, 35.5018, "Asia/Beirut", "LB"),
+        City("دمشق", "سوريا", 33.5138, 36.2765, "Asia/Damascus", "SY"),
+        City("بغداد", "العراق", 33.3152, 44.3661, "Asia/Baghdad", "IQ"),
+        City("الكويت", "الكويت", 29.3759, 47.9774, "Asia/Kuwait", "KW"),
+        City("الدوحة", "قطر", 25.2854, 51.5310, "Asia/Qatar", "QA"),
+        City("دبي", "الإمارات", 25.2048, 55.2708, "Asia/Dubai", "AE"),
+        City("مسقط", "عُمان", 23.5859, 58.4059, "Asia/Muscat", "OM"),
+        City("المنامة", "البحرين", 26.2285, 50.5860, "Asia/Bahrain", "BH"),
+        City("صنعاء", "اليمن", 15.3694, 44.1910, "Asia/Aden", "YE"),
+        City("الدار البيضاء", "المغرب", 33.5731, -7.5898, "Africa/Casablanca", "MA"),
+        City("الجزائر", "الجزائر", 36.7538, 3.0588, "Africa/Algiers", "DZ"),
+        City("تونس", "تونس", 36.8065, 10.1815, "Africa/Tunis", "TN"),
+        City("طرابلس", "ليبيا", 32.8872, 13.1913, "Africa/Tripoli", "LY"),
+        City("إستانبول", "تركيا", 41.0082, 28.9784, "Europe/Istanbul", "TR"),
+        City("لندن", "المملكة المتحدة", 51.5074, -0.1278, "Europe/London", "GB"),
+        City("باريس", "فرنسا", 48.8566, 2.3522, "Europe/Paris", "FR"),
+        City("برلين", "ألمانيا", 52.5200, 13.4050, "Europe/Berlin", "DE"),
+        City("نيويورك", "الولايات المتحدة", 40.7128, -74.0060, "America/New_York", "US"),
+        City("شيكاغو", "الولايات المتحدة", 41.8781, -87.6298, "America/Chicago", "US"),
+        City("لوس أنجلوس", "الولايات المتحدة", 34.0522, -118.2437, "America/Los_Angeles", "US"),
+        City("تورونتو", "كندا", 43.6532, -79.3832, "America/Toronto", "CA"),
+        City("كوالالمبور", "ماليزيا", 3.1390, 101.6869, "Asia/Kuala_Lumpur", "MY"),
+        City("جاكرتا", "إندونيسيا", -6.2088, 106.8456, "Asia/Jakarta", "ID"),
+        City("كراتشي", "باكستان", 24.8607, 67.0011, "Asia/Karachi", "PK"),
+        City("دلهي", "الهند", 28.6139, 77.2090, "Asia/Kolkata", "IN")
     )
 
     override fun render(ctx: Context, col: LinearLayout) {
@@ -134,7 +134,7 @@ class LocationScreen : ToolScreen() {
                 // ١ يناير ٢٠٢٧ — **البلد بيحدد الطريقة، مش المسافة** (قرار Main). القاهرة↔عمّان
                 // ٥٠٠ كم وطريقتهم مختلفة. والاختيار اليدوي فوق الكل: مايتغيّرش.
                 if (!p.methodManual) {
-                    val m = PrayerEngine.methodForCountry(c.country)
+                    val m = PrayerEngine.methodForCountry(c.iso2)
                     p.method = m ?: PrayerEngine.DEFAULT_METHOD
                     p.methodConfirmed = false
                 }
@@ -286,7 +286,7 @@ class LocationScreen : ToolScreen() {
                     val g = android.location.Geocoder(ctx, java.util.Locale.getDefault())
                     @Suppress("DEPRECATION")
                     val a = g.getFromLocation(last.latitude, last.longitude, 1)?.firstOrNull()
-                    a?.countryName
+                    a?.countryCode
                 } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); null }
                 val m = PrayerEngine.methodForCountry(country)
                 p.method = m ?: PrayerEngine.DEFAULT_METHOD

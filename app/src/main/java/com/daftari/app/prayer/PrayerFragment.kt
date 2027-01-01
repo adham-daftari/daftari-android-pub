@@ -180,7 +180,7 @@ class PrayerFragment : Fragment() {
                 prefs.cityName = c; prefs.lat = la; prefs.lon = lo; prefs.locationSet = true
                 // ١ يناير ٢٠٢٧ — **البلد بيحدد الطريقة**، والاختيار اليدوي فوق الكل.
                 if (!prefs.methodManual) {
-                    val m = PrayerEngine.methodForCountry(PrayerEngine.countryOfCity(c))
+                    val m = PrayerEngine.methodForCountry(PrayerEngine.isoOfCity(c))
                     prefs.method = m ?: PrayerEngine.DEFAULT_METHOD
                     prefs.methodConfirmed = false
                 }
@@ -201,7 +201,7 @@ class PrayerFragment : Fragment() {
                         @Suppress("DEPRECATION")
                         val g = android.location.Geocoder(requireContext(), java.util.Locale.getDefault())
                         @Suppress("DEPRECATION")
-                        g.getFromLocation(loc.latitude, loc.longitude, 1)?.firstOrNull()?.countryName
+                        g.getFromLocation(loc.latitude, loc.longitude, 1)?.firstOrNull()?.countryCode
                     } catch (e: Throwable) { com.daftari.app.CrashGuard.log(e); null }
                     val m = PrayerEngine.methodForCountry(country)
                     prefs.method = m ?: PrayerEngine.DEFAULT_METHOD

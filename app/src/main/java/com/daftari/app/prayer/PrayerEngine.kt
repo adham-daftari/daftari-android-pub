@@ -61,6 +61,25 @@ object PrayerEngine {
         "Canada" to "NORTH_AMERICA", "Australia" to "MUSLIM_WORLD_LEAGUE"
     )
 
+    /**
+     * ١ يناير ٢٠٢٧ — **الجدول بقى بمفاتيح ISO2** (قرار Main): الاسم النصي بيتغيّر
+     * (بريطانيا/المملكة المتحدة، أمريكا/الولايات المتحدة)، والكود الثابت لأ.
+     * الترتيب: ISO2 → الطريقة. والأسماء القديمة (عربي/إنجليزي) بتتحوّل لكود قبل البحث.
+     */
+    val COUNTRY_METHODS_ISO = linkedMapOf(
+        "SA" to "UMM_AL_QURA", "EG" to "EGYPTIAN", "AE" to "UMM_AL_QURA",
+        "TR" to "MUSLIM_WORLD_LEAGUE", "MA" to "MUSLIM_WORLD_LEAGUE",
+        "DZ" to "MUSLIM_WORLD_LEAGUE", "TN" to "MUSLIM_WORLD_LEAGUE",
+        "LY" to "MUSLIM_WORLD_LEAGUE", "SD" to "EGYPTIAN",
+        "JO" to "MUSLIM_WORLD_LEAGUE", "IQ" to "MUSLIM_WORLD_LEAGUE",
+        "PK" to "KARACHI", "IN" to "KARACHI",
+        "ID" to "MUSLIM_WORLD_LEAGUE", "MY" to "MUSLIM_WORLD_LEAGUE",
+        "NG" to "MUSLIM_WORLD_LEAGUE", "KE" to "MUSLIM_WORLD_LEAGUE",
+        "GB" to "MUSLIM_WORLD_LEAGUE", "FR" to "MUSLIM_WORLD_LEAGUE",
+        "DE" to "MUSLIM_WORLD_LEAGUE", "US" to "NORTH_AMERICA",
+        "CA" to "NORTH_AMERICA", "AU" to "MUSLIM_WORLD_LEAGUE"
+    )
+
     /** الافتراضي المحايد: رابطة العالم الإسلامي — مش مصرية، لأن المصرية رقم بلد واحد. */
     const val DEFAULT_METHOD = "MUSLIM_WORLD_LEAGUE"
 
@@ -68,20 +87,32 @@ object PrayerEngine {
      * بلد المدينة من قايمة `CITIES` اللي في التطبيق. القايمة دي ٢٠ مدينة: ١٥ مصرية +
      * مكة والمدينة والرياض وعمّان ودبي. أي مدينة مش هنا = null (مفيش تخمين).
      */
-    fun countryOfCity(city: String?): String? = when (city?.trim()) {
+    fun isoOfCity(city: String?): String? = when (city?.trim()) {
         "السويس", "القاهرة", "الجيزة", "الإسكندرية", "بورسعيد", "الإسماعيلية", "المنصورة",
-        "طنطا", "الزقازيق", "المنيا", "أسيوط", "سوهاج", "قنا", "الأقصر", "أسوان" -> "مصر"
-        "مكة المكرمة", "المدينة المنورة", "الرياض" -> "السعودية"
-        "عمّان" -> "الأردن"
-        "دبي" -> "الإمارات"
+        "طنطا", "الزقازيق", "المنيا", "أسيوط", "سوهاج", "قنا", "الأقصر", "أسوان" -> "EG"
+        "مكة المكرمة", "المدينة المنورة", "الرياض" -> "SA"
+        "عمّان" -> "JO"
+        "دبي" -> "AE"
         else -> null
     }
 
-    /** طريقة البلد، أو null لو البلد مش في الجدول (يعني مفيش تخمين). */
-    fun methodForCountry(country: String?): String? {
+    /**
+     * كود ISO2 نظيف (حروف كبيرة). **مفيش تحويل من اسم بلد**: الاسم النصي بيتغيّر مع اللغة
+     * والمنطقة، و`Geocoder` بيرجّع `countryCode` جاهز — فالنداءات بتبعت الكود على طول.
+     */
+    fun isoOf(country: String?): String? {
         val c = country?.trim().orEmpty()
-        if (c.isEmpty()) return null
-        return COUNTRY_METHODS[c] ?: COUNTRY_METHODS_EN[c]
+        if (c.length != 2 || !c.all { it.isLetter() }) return null
+        return c.uppercase()
+    }
+
+    /**
+     * طريقة البلد. **المدخل المفضّل ISO2**؛ ولو جاله اسم بيتحوّل لكود الأول.
+     * البلد اللي مش في الجدول = null (مفيش تخمين) → الشاشة تقول إنه افتراضي.
+     */
+    fun methodForCountry(country: String?): String? {
+        val iso = isoOf(country) ?: return null
+        return COUNTRY_METHODS_ISO[iso]
     }
 
     val MADHHABS = linkedMapOf(
