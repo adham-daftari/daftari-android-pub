@@ -1,0 +1,5 @@
+01-01 01:48:04.035 11796 11796 E DAFTARI_MUSHAF: page=22 juz=2
+01-01 01:48:04.412 11796 11796 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+01-01 01:53:30.611 13760 13760 E QPC_INK : page=300 mode=p text_top=56 text_bottom=1564 frame_top=56 frame_bottom=1608 header=true ink_a=2.7 ink_b=1443.7 top_pad=108.8 top_gap=55.4 bot_gap=55.4 box_a=-62 box_b=24 off_a=63.0 off_b=24.0 n=15 step=96.71
+01-01 01:53:30.620 13760 13760 E QPC_FRAME: page=300 w=1080 h=1620 pad=94 lines=15 line_h=99 last_y1=1560 fits=false draw=1
+01-01 01:53:30.621 13760 13760 E QPC_PAGE: page=300 lines=15 size=54.75 inner=892.0 gap_cap_em=0.61 max_gap_em=0.000 justified_lines=0 centered_lines=15 line_deficit=0 scale_x=1.0000 words=140

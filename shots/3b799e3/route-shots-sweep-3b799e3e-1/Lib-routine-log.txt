@@ -1,0 +1,2 @@
+01-01 01:48:04.035 11796 11796 E DAFTARI_MUSHAF: page=22 juz=2
+01-01 01:48:04.412 11796 11796 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
