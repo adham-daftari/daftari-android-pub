@@ -95,8 +95,11 @@ class BookReaderFragment : Fragment() {
         }
         val titleView = TextView(ctx).apply {
             text = if (bookTitle.isNotBlank()) bookTitle else ""
-            textSize = 19f
-            maxLines = 2
+            // ١ يناير ٢٠٢٧ — **العنوان كان بيلف سطرين.** شجرة الـview من الرن
+            // `53087323874`: عقدة العنوان ٨٢–٢٢٦ = **١٤٤px**، يعني سطرين، واللوحة
+            // سطر واحد. `maxLines = 1` + مقاس ١٨sp عشان يدخل في سطر زي اللوحة.
+            textSize = 18f
+            maxLines = 1
             gravity = Gravity.CENTER
             ellipsize = android.text.TextUtils.TruncateAt.END
             setTextColor(resources.getColor(R.color.on_navy, null))
@@ -1002,7 +1005,7 @@ class BookReaderFragment : Fragment() {
             } else {
                 setTextColor(resources.getColor(R.color.on_navy, null))
             }
-            setPadding(dp(10), dp(6), dp(10), dp(6))
+            setPadding(dp(10), dp(3), dp(10), dp(3))
             background = GradientDrawable().apply {
                 cornerRadius = dp(10).toFloat()
                 if (filled) {
