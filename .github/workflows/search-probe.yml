@@ -73,7 +73,7 @@ jobs:
       - name: Exclude reference from package
         run: |
           if [ -d app/src/main/assets/reference ]; then
-            rm -rf app/src/main/assets/reference
+            rm -rf app/src/main/assets/reference app/src/main/assets/shubuhat
             echo "ASSET_EXCLUDED reference=YES — مراجع تخطيط، متشالة عن قصد مش ناسية"
           else
             echo "ASSET_EXCLUDED reference=YES — مش في الحزمة"
@@ -128,7 +128,7 @@ jobs:
           # البيانات (.json/.txt) — `BudgetTest` بيقرا `budgets.json` و`QuranSourceTest`
           # بيقرا `quran_source.json` من نفس المجلد، وحذفهم كسر ٣ اختبارات.
           find app/src/main/assets/docs -type f \( -name '*.md' -o -name '*.csv' \) -delete 2>/dev/null || true
-          rm -rf app/src/main/assets/reference app/src/main/assets/covers/source
+          rm -rf app/src/main/assets/reference app/src/main/assets/covers/source app/src/main/assets/shubuhat
           rm -rf app/src/main/assets/.git
 
       - uses: actions/setup-java@v4
