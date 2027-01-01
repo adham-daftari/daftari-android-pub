@@ -1,0 +1,33 @@
+TAB_ABSENT — الشاشة مالهاش شريط تابات
+VERDICT LibBook:bulugh-maram ok TEXTS=[بلوغ المرام من أدلة الأحكام | كتاب الطهارة › باب المياه | فهرس | + | − | وَهُوَ ٱلَّذِىٓ أَرْسَلَ ٱلرِّيَٰحَ بُشْرًۢا بَيْنَ يَدَىْ رَحْمَتِهِۦ ۚ وَأَنزَلْنَا مِنَ ٱلسَّمَآءِ مَآءً طَهُورًا | الفرقان | 48 | المتن | بلوغ المرام · الحديث 1]
+COVERAGE routes=0 ok=0 empty=0 error=0 needs-data=0
+COVERAGE_CSV=/home/runner/work/daftari-android-pub/daftari-android-pub/route-shots/coverage-register.csv
+LAYOUT_SCREENS=2 LAYOUT_OVERFLOWS=0 LAYOUT_EDGE=0 LAYOUT_CLIP_RISK=0 LAYOUT_CLIP_BOXHUG=0 LAYOUT_CLIP_NOFRAME=0 LAYOUT_CLIP_UNMEASURED=0 LAYOUT_PIXELS=1 LAYOUT_FILES=0
+I/READER_MARKS( 2527): ayah=0 prophet=3 idx=4650 textlen=1357
+I/READER_MARKS( 2527): ayah=0 prophet=0 idx=4650 textlen=140
+I/READER_MARKS( 2527): ayah=1 prophet=1 idx=4650 textlen=3001
+I/READER_MARKS( 2527): ayah=0 prophet=1 idx=4650 textlen=167
+I/READER_MARKS( 2527): ayah=0 prophet=1 idx=4650 textlen=3189
+TAB_ACTIVE checked=1 gold=0 lapis=0 other=0 absent=1 skipped=0
+TAB_ABSENT count=1 LibBook-bulugh-maram
+TAB_ACTIVE_BASELINE ok=0
+HINDI_DIGITS_CORPUS_KEYS=427427 (من corpus/keys.txt)
+HINDI_DIGITS_FILES_READ=2
+HINDI_DIGITS hits=0
+TAB_IDENTITY screens=2 mapped=25 violations=0
+TAB_IDENTITY_GATE=OK
+SPEC_SCREENS hits=0 reachable=541
+SPEC_SCREENS_GATE=PASS
+UI_MARKDOWN_SHOWN hits=0
+UI_MARKDOWN_GATE=PASS
+XML_COMPLETE files=2 incomplete=0
+XML_COMPLETE_RESULT=OK
+TEXT_CONTRAST_TINY=2 — عنصر نصه حرف واحد (حركة/علامة): قياس لوني مش بكسل
+TEXT_CONTRAST_SKIPPED_TIGHT=1 — عنصر لازق في التاب بار، حكمه عند tab_overlap مش هنا
+TEXT_CONTRAST screens=1 measured=1 violations=1
+  TEXT_CONTRAST_LOW LibBook-bulugh-maram       الشرح                          ratio=3.49 < 4.5 bg=(137, 97, 0) ink=(7, 13, 27)
+TEXT_CONTRAST_NOINK_GATE_PASS count=0 screens=1 sha=c0dc1a1ae7d82d4f354a6f330585cd28091da70e
+TAB_OVERLAP screens=2 measured=0 blind=2 violations=0 flush=0
+  TAB_OVERLAP_BLIND: 2 شاشة بلا شجرة (مفيش دليل): LibBook-bulugh-maram-poll0 LibBook-bulugh-maram
+TAB_OVERLAP_GATE=OK
+TASHKEEL screens=2 violations=0
