@@ -118,7 +118,7 @@ class Quran531 : Fragment() {
         val p = Q.section(c, col, "جرّب حرف", "من الجدول فقط", "◈")
         val cell = Qa531.of(c, probe)
         kv4(c, p, "الحرف", probe)
-        kv4(c, p, "الخلية", if (cell == null) "مش في الجدول" else cell, if (cell == null) B4.bad(c) else B4.ok(c))
+        kv4(c, p, "الخلية", if (cell == null) "غير موجود في الجدول" else cell, if (cell == null) B4.bad(c) else B4.ok(c))
         val row = B4.hrow(c)
         for (ch in listOf("ا", "ب", "ت", "م", "ن")) {
             row.addView(B4.button(c, ch, probe == ch) { probe = ch; reload() })
@@ -127,7 +127,7 @@ class Quran531 : Fragment() {
 
         val t = Q.section(c, col, "الحد", "بصراحة", "⚑")
         Q.note(c, t, "الجدول بيتحمّل من ملفك. لو الترخيص ما بيسمحش بإعادة التوزيع، الملف بيفضل على الجهاز — ما بيتحطش في الأصول.")
-        Q.note(c, t, "ما فيش تحويل حروف من عندي: أي حرف مش في الجدول بيظهر «مش في الجدول».")
+        Q.note(c, t, "ما فيش تحويل حروف من عندي: أي حرف غير موجود في الجدول بيظهر «غير موجود في الجدول».")
         B4.footer(c, col, "جدول بمصدر · تحويل Unicode")
     }
 
