@@ -71,10 +71,6 @@ def main():
     have = set()
     for p in walk_files(assets_dir):
         have.add(os.path.relpath(p, assets_dir).replace(os.sep, "/"))
-    if not have:
-        print("ASSETS_DIR_MISSING=" + assets_dir)
-        return 2
-
     apk = None
     if args.apk_assets:
         apk = set()
@@ -82,6 +78,15 @@ def main():
             line = line.strip()
             if line.startswith("assets/"):
                 apk.add(line[len("assets/"):])
+        # ١ يناير ٢٠٢٧ — **الـAPK بديل للشجرة، مش إضافة عليها.**
+        # شجرة المطوّر فاضية (`assets/.gitkeep`) والمحتوى بيتسحب وقت البناء، فقياس
+        # «الملف موجود؟» على الشجرة وحدها طلّع ٨٧ ملف «ناقص» وهو مشحون فعلًا فى الـAPK.
+        # اللى بيشحن هو الـAPK، فوجوده فيه وجود.
+        have |= apk
+
+    if not have:
+        print("ASSETS_DIR_MISSING=" + assets_dir)
+        return 2
 
     reqs = []
     for path in walk_files(os.path.join(ROOT, "app/src/main/java"), skip=False):

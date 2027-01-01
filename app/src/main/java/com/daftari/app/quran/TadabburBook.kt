@@ -9,7 +9,7 @@ import org.json.JSONObject
  * ٢٧ ديسمبر ٢٠٢٦ — **مصدر شاشة التدبر من ملفات المحتوى المسطّحة.**
  *
  * الكتاب وصل من وكيل المحتوى كملفين في `assets`:
- *  - `tadabbur_book.csv`   `page,section,text,source,note` — ٧٨٥٠ صفًا على ٦٠٤ صفحة.
+ *  - `tadabbur_book.csv`   `page,section,text,source,note` — ٧٨٤٧ صفًا على ٦٠٤ صفحة.
  *  - `meanings_words.csv`  `page,ayah,word_pos,word,meaning,source,note` — ٦١٠٧ مدخلًا
  *    من «السراج في بيان غريب القرآن» (٥٩٧٣ لهم موضع محدد).
  *
