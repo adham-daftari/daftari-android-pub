@@ -103,7 +103,7 @@ class MoreFragment : Fragment() {
             Sys.row(ctx, R.drawable.mh_glyph_azkar, "الأذكار", "الأبواب والأذكار كلها في تاب الأذكار") {
                 openT(com.daftari.app.library.Adhkar2Screen())
             },
-            Sys.row(ctx, R.drawable.mh_glyph_azkar, "حصن المسلم", "الأبواب كاملة بترتيب الكتاب") {
+            Sys.row(ctx, R.drawable.mh_glyph_hisn, "حصن المسلم", "الأبواب كاملة بترتيب الكتاب") {
                 openT(com.daftari.app.library.Adhkar2Screen())
             },
         )))
