@@ -908,6 +908,22 @@ class MushafFragment : Fragment() {
      */
     private fun juzOf(page: Int): Int = com.daftari.app.library.PageMap.labeledJuz(ctx(), page)
 
+    /**
+     * ١ يناير ٢٠٢٧ — اسم الجزء بالحروف زى التصميم («الجزء الأول» مش «الجزء ١»).
+     * الأسماء من ١ لـ٣٠ هى المتعارف عليها؛ أى رقم بره المدى بيرجع رقمًا هنديًا
+     * بدل ما نخترع اسم.
+     */
+    private fun juzOrdinal(j: Int): String {
+        val names = arrayOf(
+            "الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر",
+            "الحادي عشر", "الثاني عشر", "الثالث عشر", "الرابع عشر", "الخامس عشر", "السادس عشر", "السابع عشر",
+            "الثامن عشر", "التاسع عشر", "العشرون", "الحادي والعشرون", "الثاني والعشرون", "الثالث والعشرون",
+            "الرابع والعشرون", "الخامس والعشرون", "السادس والعشرون", "السابع والعشرون", "الثامن والعشرون",
+            "التاسع والعشرون", "الثلاثون"
+        )
+        return names.getOrNull(j - 1) ?: AyahMarkers.arabicNumber(j)
+    }
+
     /** آخر حجم خط اتحسب فعليًا — التجويد بيعتمد عليه في تفتيح اللون. */
     private var lastSize = 40f
     /** مقاس ملء الشاشة المحسوب لكل (صفحة، عرض، ارتفاع): الحساب بيكلّف ~٣٠ تخطيط. */
@@ -1859,9 +1875,13 @@ class MushafFragment : Fragment() {
         val dp = resources.displayMetrics.density
         val inner = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = resources.getDrawable(R.drawable.bg_page, null); setPadding((14 * dp).toInt(), (12 * dp).toInt(), (14 * dp).toInt(), (10 * dp).toInt()); elevation = 6 * dp }
         val head = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; tag = "head" }
-        val hSura = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); setTextColor(com.daftari.app.ui.design.OnPaper.color(ctx, R.color.accent_text)); tag = "hs"; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
-        val hJuz = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); setTextColor(com.daftari.app.ui.design.OnPaper.color(ctx, R.color.accent_text)); tag = "hj"; gravity = Gravity.RIGHT; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
-        head.addView(hSura, LinearLayout.LayoutParams(0, -2, 1f)); head.addView(hJuz, LinearLayout.LayoutParams(0, -2, 1f))
+        // ١ يناير ٢٠٢٧ — **هيدر جوّه الإطار زى التصميم: «الجزء الأول | سورة البقرة | الحزب ١».**
+        // تلات خانات بوزن متساوى: الجزء على اليمين، السورة فى النص، الحزب على الشمال.
+        // (كان خانتين: السورة + مكية/مدنية/عدد الآيات يمين، والجزء/الحزب شمال.)
+        val hJuz = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); setTextColor(com.daftari.app.ui.design.OnPaper.color(ctx, R.color.accent_text)); tag = "hj"; gravity = Gravity.START or Gravity.CENTER_VERTICAL; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
+        val hSura = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); setTextColor(com.daftari.app.ui.design.OnPaper.color(ctx, R.color.accent_text)); tag = "hs"; gravity = Gravity.CENTER; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
+        val hHizb = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); setTextColor(com.daftari.app.ui.design.OnPaper.color(ctx, R.color.accent_text)); tag = "hh"; gravity = Gravity.END or Gravity.CENTER_VERTICAL; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
+        head.addView(hJuz, LinearLayout.LayoutParams(0, -2, 1f)); head.addView(hSura, LinearLayout.LayoutParams(0, -2, 1f)); head.addView(hHizb, LinearLayout.LayoutParams(0, -2, 1f))
         inner.addView(head)
         // ٢١ ديسمبر ٢٠٢٦ — الخط الذهبي بقى View مسمّى عشان نقدر نرفّعه في الأفقي.
         val goldLine = View(ctx).apply { setBackgroundColor(resources.getColor(R.color.gold, null)) }
@@ -2175,24 +2195,23 @@ class MushafFragment : Fragment() {
             // (قرار صاحبه)، والصيغة كلها في `AyahMarkers.arabicNumber` — مكان واحد.
             val hsTv = inner.findViewWithTag<TextView>("hs")
             val hjTv = inner.findViewWithTag<TextView>("hj")
+            val hhTv = inner.findViewWithTag<TextView>("hh")
+            // ١ يناير ٢٠٢٧ — التقسيم التلاتى زى التصميم: الجزء (يمين) · السورة (نص) · الحزب (شمال).
+            // **«مكية/مدنية · عدد الآيات» ما بقاش فى الهيدر** لأن التصميم مفيهوش؛ المعلومات
+            // نفسها لسه فى بيانات الرواية، وترجع الهيدر بسطر واحد لو صاحب التطبيق طلبها.
             val rwm = riwayah
+            val juzWord = juzOrdinal(juzOf(page))
             if (rwm != null) {
                 val fw = rwm.pageFirstWord(page)
                 val sn = rwm.surahAtWord(fw)
-                val parts = ArrayList<String>(4)
-                parts.add("سُورَةُ " + rwm.surahNameAr(sn))
-                rwm.surahKind(sn).takeIf { it.isNotBlank() }?.let { parts.add(it) }
-                rwm.surahAyahs(sn).takeIf { it > 0 }
-                    // ٢٠ ديسمبر ٢٠٢٦ — «٧ آية» غلط: ArCount بيختار «آيات» من ٣ لـ١٠،
-                    // و«آية» لغيرها، وأرقام هندية جوّه المصحف (قرار صاحب التطبيق).
-                    ?.let { parts.add(com.daftari.app.ArCount.count(it.toLong(), "آية واحدة", "آيتان", "آيات", "آية", true)) }
-                hsTv.text = parts.joinToString(" · ")
+                hsTv.text = "سُورَةُ " + rwm.surahNameAr(sn)
+                hjTv.text = "الجُزْءُ " + juzWord
                 val hz = rwm.hizbAtWord(fw)
-                hjTv.text = "الجُزْءُ " + AyahMarkers.arabicNumber(juzOf(page)) +
-                    (if (hz > 0) " · الحِزْبُ " + AyahMarkers.arabicNumber(hz) else "")
+                hhTv.text = if (hz > 0) "الحِزْبُ " + AyahMarkers.arabicNumber(hz) else ""
             } else {
                 hsTv.text = "سورة " + QuranDb.SURA_NAMES[s0 - 1]
-                hjTv.text = "الجزء " + AyahMarkers.arabicNumber(juzOf(page))
+                hjTv.text = "الجزء " + juzWord
+                hhTv.text = ""
             }
             // ٢١ ديسمبر ٢٠٢٦ — جوّه كارت التدبر: ترويسة المصحف («مكية · ٧ آيات» /
             // «الجزء · الحزب») مخفية — صفحة الكتاب المطبوعة فيها سطر واحد بس فوق:
