@@ -267,7 +267,7 @@ jobs:
       # مش من غياب اسمه في اللوج. لو الصنف مش موجود أو فيه فشل، الخطوة بتفشل.
       - name: Prove the ring matrix test ran
         run: |
-          F=$(ls app/build/test-results/testDebugUnitTest/TEST-com.daftari.app27.AdhanRingMatrixTest.xml 2>/dev/null || true)
+          F=$(ls app/build/test-results/testDebugUnitTest/TEST-com.daftari.app.AdhanRingMatrixTest.xml 2>/dev/null || true)
           if [ -z "$F" ]; then echo "adhan_ring_matrix=MISSING"; exit 1; fi
           T=$(grep -o 'tests="[0-9]*"' "$F" | head -1 | grep -o '[0-9]*')
           FA=$(grep -o 'failures="[0-9]*"' "$F" | head -1 | grep -o '[0-9]*')

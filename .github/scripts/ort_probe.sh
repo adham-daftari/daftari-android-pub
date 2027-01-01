@@ -22,7 +22,7 @@ adb install -r -t "$APK" || { echo "PROBE_FAIL install"; exit 1; }
 adb shell am force-stop com.daftari.app27
 adb push "$MODEL" /sdcard/Download/hislabs_tajweed_v2_int8_ort.onnx
 adb logcat -c
-adb shell am start -n com.daftari.app27/com.daftari.app27.ort.OrtProbeActivity
+adb shell am start -n com.daftari.app27/com.daftari.app.ort.OrtProbeActivity
 for i in $(seq 1 24); do
   sleep 5
   adb logcat -d | grep -q 'ORTPROBE RUN_OK\|ORTPROBE RUN_FAIL\|ORTPROBE SESSION_FAIL\|ORTPROBE EXCEPTION\|ORTPROBE MODEL_MISSING' && break
