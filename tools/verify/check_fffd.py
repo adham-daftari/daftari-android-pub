@@ -14,7 +14,12 @@
     python3 tools/verify/check_fffd.py --root PATH     # شجرة معيّنة
     python3 tools/verify/check_fffd.py --selftest      # يتأكد إن الأداة نفسها بتشوف الحرف
 
-الخروج: ٠ سليم · ١ فيه حروف تالفة · ٢ الشجرة مش موجودة
+**نمط السقف المتناقص (ratchet)** — قرار Main ١ يناير ٢٠٢٧: الحارس بيمسك **الزيادة** مش الموجود.
+فيه ١٣٢ حرف تالف في الداتا الأم، ووقف كل بناء لحد ما يتصلحوا بيوقف المسار الحرج (اللقطات).
+فالحارس بيسجّل العدد الحالي كسقف: **زيادة = فشل**، **نقص = تحديث السقف تلقائيًا**،
+ولما يوصل صفر السقف بيبقى صفر والحارس بيبقى حارس كامل بلا إعداد.
+
+الخروج: ٠ سليم · ١ فيه زيادة · ٢ الشجرة مش موجودة
 """
 import argparse
 import os
@@ -72,6 +77,8 @@ def selftest():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=None)
+    ap.add_argument("--ceiling", default=None, help="ملف السقف (افتراضي tools/verify/fffd-ceiling.txt)")
+    ap.add_argument("--no-ratchet", action="store_true", help="فشل على أي حرف (بعد ما السقف يوصل صفر)")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
 
@@ -86,15 +93,37 @@ def main():
 
     hits = scan(p)
     total = sum(h[1] for h in hits)
-    print("FFFD_SCAN root=%s files=%d chars=%d" % (root, len(hits), total))
+    files = len(hits)
+
+    ceil_path = pathlib.Path(a.ceiling or (pathlib.Path(__file__).resolve().parent / "fffd-ceiling.txt"))
+    try:
+        ceiling = int(ceil_path.read_text(encoding="utf-8").strip().split()[0])
+    except Exception:
+        ceiling = 0  # مفيش سقف = صفر مسموح
+
+    print("FFFD: %d (السقف %d) — %d ملف" % (total, ceiling, files))
     for rel, n, ex in hits:
         print("  FFFD %s — %d حرف" % (rel, n))
         for e in ex:
             print("      مثال: %s" % e)
-    if total:
-        print("FFFD=FAIL — %d حرف تالف في %d ملف. النص ده بيوصل المستخدم مكسور." % (total, len(hits)))
+
+    if a.no_ratchet and total:
+        print("FFFD=FAIL — %d حرف تالف (%d ملف). النص ده بيوصل المستخدم مكسور." % (total, files))
         return 1
-    print("FFFD=OK — صفر حرف تالف")
+    if total > ceiling:
+        print("FFFD=FAIL — زاد %d حرف عن السقف (%d ← %d). ممنوع تلف جديد يدخل."
+              % (total - ceiling, ceiling, total))
+        return 1
+    if total < ceiling:
+        try:
+            ceil_path.write_text("%d\n" % total, encoding="utf-8")
+            print("FFFD=RATCHET — السقف نزل %d ← %d (الدين بيقل)" % (ceiling, total))
+        except OSError as e:
+            print("FFFD=RATCHET — السقف نزل %d ← %d (مش قادر أكتب الملف: %s)" % (ceiling, total, e))
+    if total == 0:
+        print("FFFD=OK — صفر حرف تالف")
+    else:
+        print("FFFD=OK (سقف) — %d حرف معروف، مش مسموح بزيادة" % total)
     return 0
 
 

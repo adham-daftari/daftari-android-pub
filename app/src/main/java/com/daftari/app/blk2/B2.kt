@@ -110,7 +110,10 @@ object B2 {
             this.text = com.daftari.app.U.bidi(text)
             textSize = size
             setTextColor(color)
-            typeface = cairo(ctx, bold)
+            // ١ يناير ٢٠٢٧ — **نص فيه تشكيل ⇒ Amiri** (قرار Main). Cairo بيخرّب الحركات.
+            typeface = if (com.daftari.app.Tashkeel.has(text)) {
+                try { ctx.resources.getFont(com.daftari.app.R.font.amiri) } catch (e: Throwable) { cairo(ctx, bold) }
+            } else cairo(ctx, bold)
             if (center) gravity = Gravity.CENTER else gravity = Gravity.RIGHT
             includeFontPadding = false
             setLineSpacing(0f, 1.25f)

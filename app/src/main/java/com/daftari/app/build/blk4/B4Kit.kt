@@ -84,8 +84,11 @@ object B4 {
     fun text(c: Context, s: String, size: Float, color: Int, bold: Boolean = false, amiri: Boolean = false): TextView =
         TextView(c).apply {
             text = s; textSize = size; setTextColor(color); gravity = Gravity.CENTER_VERTICAL or Gravity.START
+            // ١ يناير ٢٠٢٧ — **نص فيه تشكيل ⇒ Amiri** (قرار Main). Cairo بيرسم الحركات
+            // غلط: «زَرَان» طلعت «ززان» على جهاز حقيقي. الحارس هنا مش في ٤١٤ ملف.
             typeface = when {
                 amiri -> font(c, R.font.amiri)
+                com.daftari.app.Tashkeel.has(s) -> font(c, R.font.amiri)
                 bold -> font(c, R.font.cairo_bold, "sans-serif-medium")
                 else -> font(c, R.font.cairo)
             }
