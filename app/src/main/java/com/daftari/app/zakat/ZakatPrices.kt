@@ -85,7 +85,8 @@ object ZakatPrices {
     private fun money(v: Double): String {
         val n = if (v == Math.floor(v)) v.toLong().toString()
                 else String.format(java.util.Locale.ROOT, "%.2f", v)
-        return com.daftari.app.U.digits(n) + " ج.م"
+        // ١ يناير ٢٠٢٧ — مقطع LTR معزول: «٠ ج.م» مش «م.ج ٠»
+        return "\u200E" + com.daftari.app.U.digits(n) + "\u00A0ج.م\u200E"
     }
 
     private fun hijriYearText(y: Int): String = com.daftari.app.U.digits(y.toString()) + "هـ"
