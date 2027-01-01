@@ -22,7 +22,10 @@ class S149Assets : Fragment() {
 
     // `db` و`sqlite3` كانوا بيتعدّوا «غير معروف» والتطبيق بيشحن `fts.db` و`quran.db` —
     // يعني الشاشة كانت بتقول للمستخدم إن التطبيق فيه ملفات مشكوك فيها وهو سليم.
-    private val known = setOf("json", "txt", "xml", "ttf", "otf", "png", "jpg", "jpeg", "webp", "html", "css", "js", "md", "csv", "wav", "mp3", "ogg", "db", "sqlite3", "bin", "onnx")
+    // ١ يناير ٢٠٢٧ — **`jsonl` كان بيتصنّف «مجهول»** (٦٤ ملف = كتب المكتبة والتفسير كلها)،
+    // فمدقق الأصول كان بيقول ٧٠ امتداد مجهول وهو بيعدّ نص التطبيق الأساسي. `jsonl` نص
+    // شرعي، زي `json` بالظبط. وضفنا `svg` و`json5` و`woff`/`woff2` لنفس السبب.
+    private val known = setOf("json", "jsonl", "txt", "xml", "ttf", "otf", "woff", "woff2", "png", "jpg", "jpeg", "webp", "svg", "html", "css", "js", "md", "csv", "wav", "mp3", "ogg", "db", "sqlite3", "bin", "onnx")
 
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {
         val ctx = requireContext()
