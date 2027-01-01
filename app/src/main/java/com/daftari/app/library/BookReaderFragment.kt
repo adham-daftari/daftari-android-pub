@@ -190,7 +190,7 @@ class BookReaderFragment : Fragment() {
         }
         counter = counterView
         nav.addView(counterView, LinearLayout.LayoutParams(0, -2, 1f))
-        nav.addView(chip("التالي") { try { turn(1) } catch (e: Throwable) { CrashGuard.log(e) } })
+        nav.addView(chip("التالي", filled = true) { try { turn(1) } catch (e: Throwable) { CrashGuard.log(e) } })
         r.addView(nav)
 
         // حالة البداية: بنجهّز الكتاب (قراءة الملف في الخلفية).
@@ -321,7 +321,7 @@ class BookReaderFragment : Fragment() {
             // ٢٦ ديسمبر ٢٠٢٦ — التصميم المعتمد: كارت للمتن (بادج + مصدر + درجة) وكارت
             // للشرح، بدل نص متصل وسطر مرجع منفصل. المرجع (`page_label`) بقى جوّه رأس
             // كارت المتن بدل ما يتكرر كسطر لوحده.
-            if (rec.text.isNotEmpty()) col.addView(matnCard(rec.text, rec.cite))
+            if (rec.text.isNotEmpty()) col.addView(matnCard(rec.text, citeFor(rec)))
             else if (rec.cite.isNotEmpty()) col.addView(citeLine(rec.cite))
             if (rec.sharh.isNotEmpty()) col.addView(sharhView(rec.sharh, false))
         }
@@ -425,6 +425,21 @@ class BookReaderFragment : Fragment() {
             cornerRadius = dp(12).toFloat()
             setColor(bg)
         }
+    }
+
+    /**
+     * ١ يناير ٢٠٢٧ — **رأس كارت المتن زي اللوحة: «بلوغ المرام · الحديث 1».**
+     * قبل كده كان بيعرض `page` بس (رقم الصفحة) فكان بيطلع «1» — واللوحة بتسمّي
+     * الكتاب والحديث. الاسم والرقم **من الملف**: `book` في الترويسة و`hadith_number`
+     * في السجل. الاسم بيختصر عند « من » (اللوحة بتقول «بلوغ المرام» مش العنوان كامل)،
+     * ولو مفيش `hadith_number` بنرجع للي في الملف زي ما هو — مفيش رقم بنخترعه.
+     */
+    private fun citeFor(rec: ReaderRecord): String {
+        if (rec.hadithNumber.isEmpty()) return rec.cite
+        val full = (book?.title ?: "").ifBlank { bookTitle }
+        val short = if (full.contains(" من ")) full.substringBefore(" من ") else full
+        return if (short.isBlank()) "الحديث " + rec.hadithNumber
+        else short + " · الحديث " + rec.hadithNumber
     }
 
     /**
@@ -592,9 +607,17 @@ class BookReaderFragment : Fragment() {
             // بيحشو ١٤dp (`:112`)، والباقي صفر عشان كل السطور تقف على عرض واحد.
             setPadding(0, 0, 0, dp(12))
             layoutDirection = View.LAYOUT_DIRECTION_RTL
-            // ٢٦ ديسمبر ٢٠٢٦ — «الشرح» بقى بادج على كارت مستقل زي التصميم، مش سطر نص.
-            addView(pill("الشرح", resources.getColor(R.color.gold_ink, null),
+            // ١ يناير ٢٠٢٧ — **البادج كان شريط دهبي بعرض الكارت كله** (لقطة `53076879732`):
+            // `pill` بتضاف لـLinearLayout رأسي فبتتمدّد. اللوحة فيها شريحة صغيرة على
+            // اليمين، فالبادج بيتحط في صف أفقي بياخد عرض المحتوى بس.
+            val headRow = LinearLayout(ctx).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutDirection = View.LAYOUT_DIRECTION_RTL
+                setPadding(0, 0, 0, dp(4))
+            }
+            headRow.addView(pill("الشرح", resources.getColor(R.color.gold_ink, null),
                 resources.getColor(R.color.navy, null)))
+            addView(headRow)
             addView(TextView(ctx).apply {
                 // ٢٤ ديسمبر ٢٠٢٦ — الآية جوّه الشرح بتتعرض آية كمان، زي المتن.
                 text = ayahAware(t, resources.getColor(R.color.muted, null))
@@ -720,7 +743,7 @@ class BookReaderFragment : Fragment() {
 
         // مفتاح التجويد: مقفول افتراضيًا وبينفتح بالدوس (قرار المالك ٢٦ ديسمبر)،
         // ٧ عائلات بأسمائها عشان مفيش قاعدة بتلوّن النص من غير مفتاح.
-        val taj = card("مفتاح ألوان التجويد", "ألوان على حروف الآية — اضغط للفتح ▾")
+        val taj = card("مفتاح ألوان التجويد", "ألوان على حروف الآية — اضغط للفتح")
         val tajRow = LinearLayout(ctx).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -754,8 +777,8 @@ class BookReaderFragment : Fragment() {
         taj.setOnClickListener {
             val open = tajRow.visibility == View.VISIBLE
             tajRow.visibility = if (open) View.GONE else View.VISIBLE
-            tajTitle?.text = if (open) "ألوان على حروف الآية — اضغط للفتح ▾"
-                else "ألوان على حروف الآية — اضغط للإغلاق ▴"
+            tajTitle?.text = if (open) "ألوان على حروف الآية — اضغط للفتح"
+                else "ألوان على حروف الآية — اضغط للإغلاق"
         }
         box.addView(taj)
         return box
@@ -874,18 +897,30 @@ class BookReaderFragment : Fragment() {
         statusBox?.let { if (it.parent != null) (it.parent as? ViewGroup)?.removeView(it) }
     }
 
-    private fun chip(label: String, onClick: () -> Unit): TextView {
+    /**
+     * ١ يناير ٢٠٢٧ — [filled] = دهبي مليان بحبر كحلي (زي «التالي» في اللوحة)،
+     * وغير كده شريحة بإطار دهبي على الكحلي (زي «فهرس» و«السابق»).
+     */
+    private fun chip(label: String, filled: Boolean = false, onClick: () -> Unit): TextView {
         val ctx = requireContext()
         return TextView(ctx).apply {
             text = label
             textSize = 12f
             isClickable = true
-            setTextColor(resources.getColor(R.color.on_navy, null))
+            if (filled) {
+                setTextColor(resources.getColor(R.color.navy, null))
+            } else {
+                setTextColor(resources.getColor(R.color.on_navy, null))
+            }
             setPadding(dp(10), dp(6), dp(10), dp(6))
             background = GradientDrawable().apply {
                 cornerRadius = dp(10).toFloat()
-                setColor(0x00000000)
-                setStroke(dp(1), resources.getColor(R.color.gold, null))
+                if (filled) {
+                    setColor(resources.getColor(R.color.gold, null))
+                } else {
+                    setColor(0x00000000)
+                    setStroke(dp(1), resources.getColor(R.color.gold, null))
+                }
             }
             val lp = LinearLayout.LayoutParams(-2, -2)
             lp.marginStart = dp(6)

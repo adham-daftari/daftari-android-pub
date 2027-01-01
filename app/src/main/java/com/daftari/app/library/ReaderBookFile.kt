@@ -317,7 +317,11 @@ data class ReaderRecord(
     val text: String,
     val sharh: String,
     val chapter: String,
-    val cite: String
+    val cite: String,
+    /** ١ يناير ٢٠٢٧ — `hadith_number` من الملف نفسه (مش من اللوحة ولا عدّاد ثابت). */
+    val hadithNumber: String = "",
+    /** ١ يناير ٢٠٢٧ — `ayah_refs` من الملف: `["25:48"]` ⇒ سورة ٢٥ آية ٤٨. */
+    val ayahRefs: List<String> = emptyList()
 ) {
     val empty: Boolean get() = text.isEmpty() && sharh.isEmpty()
 
@@ -331,11 +335,20 @@ data class ReaderRecord(
                 val pg = o.optString("page").trim()
                 cite = listOf(vol, pg).filter { it.isNotEmpty() }.joinToString(" / ")
             }
+            val refs = ArrayList<String>()
+            o.optJSONArray("ayah_refs")?.let { a ->
+                for (i in 0 until a.length()) {
+                    val v = a.optString(i).trim()
+                    if (v.isNotEmpty()) refs.add(v)
+                }
+            }
             ReaderRecord(
                 text = ReaderBookFile.cleanText(o.optString("text")),
                 sharh = o.optString("sharh").trim(),
                 chapter = ReaderBookFile.chapterText(o.opt("chapter")),
-                cite = cite
+                cite = cite,
+                hadithNumber = o.optString("hadith_number").trim(),
+                ayahRefs = refs
             )
         } catch (e: Throwable) {
             ReaderRecord("", "", "", "")

@@ -653,7 +653,13 @@ class MainActivity : AppCompatActivity() {
         // ٢٤ ديسمبر ٢٠٢٦ — **قارئ الكتاب كان بيلمس «الرئيسية»** (مقيس في لقطة
         // `LibBook:aqida-tahawiyya`): الشاشة مش في الجدول، فكانت بترجع -1 والتاب
         // بيفضل على اللي قبلها. قارئ الكتاب جوّه المكتبة، فتابه «المزيد» (٤).
-        is com.daftari.app.library.BookReaderFragment,
+        // ١ يناير ٢٠٢٧ — **قارئ الكتاب شاشة كاملة مالها تاب** (قرار Main ٥:١٢ص).
+        // كان مسجّل ٤ (المزيد) وده إعلان قديم مش مطابق للتصميم: الشاشة مالهاش شريط
+        // سفلي، فحارس `tab_identity` كان بيطلب تاب مش موجود ويفشل الرن.
+        // **ده تصحيح إعلان مش تخفيف للحارس** — الحارس نفسه ما اتلمسش، ولسه بيفشل
+        // على أي شاشة تانية تابها غلط. `tabFor` مش مستخدم في تنقّل ولا back stack،
+        // الاستخدام الوحيد `paintTabs(tabFor(f))` (اتأكدت من كل مواضع النداء).
+        is com.daftari.app.library.BookReaderFragment -> -1
         is com.daftari.app.library.BooksListScreen,
         // ٢٧ ديسمبر ٢٠٢٦ — **المكتبة الحقيقية (مسار `Lib:hub`) اسمها في الكود
         // `LibScreenFragment`** (الملف اسمه LibraryHub.kt والكلاس جواه LibScreenFragment —
