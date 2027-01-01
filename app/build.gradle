@@ -567,6 +567,41 @@ tasks.register('verifyContentReaderGuard') {
 
 tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'verifyContentReaderGuard' }
 
+// ١ يناير ٢٠٢٧ — **حارس الحروف التالفة (U+FFFD).** المدقق لقى ٧٦ حديث فيهم حرف بديل
+// جوّه الكلمة («إِسْح��اقُ») — يعني النص اتكسر وقت الترميز والمستخدم بيقرا نص تالف في
+// تطبيق ديني. الحارس ده على **شجرة المحتوى المسحوبة** (الداتا الأم) مش على الـassets بس:
+// حارس على الـassets بيمسك العيب بعد ما اشتغل، وحارس على الداتا بيمنعه.
+tasks.register('verifyFffdGuard') {
+    group = 'verification'
+    description = 'أي حرف U+FFFD في المحتوى = فشل. النص المكسور ما يوصلش المستخدم.'
+    doLast {
+        def run = { List args ->
+            def out = new ByteArrayOutputStream()
+            def r = exec {
+                commandLine(['python3', 'tools/verify/check_fffd.py'] + args)
+                workingDir rootProject.projectDir
+                standardOutput = out
+                errorOutput = out
+                ignoreExitValue = true
+            }
+            [code: r.exitValue, text: out.toString('UTF-8')]
+        }
+        def st = run(['--selftest'])
+        println "حارس الحروف التالفة (selftest): ${st.text.trim()}"
+        if (st.code != 0) throw new GradleException("حارس U+FFFD: الـselftest فشل — الأداة نفسها مش موثوقة.\n${st.text}")
+        def res = run([])
+        println "حارس الحروف التالفة:\n${res.text.trim()}"
+        if (res.code == 2) {
+            if (System.getenv('CI')) throw new GradleException('حارس U+FFFD: شجرة الأصول مش موجودة في CI — سحب المحتوى ما اشتغلش.')
+            println "حارس U+FFFD: مفيش شجرة أصول محليًا — الحارس هيحكم في CI."
+        } else if (res.code != 0) {
+            throw new GradleException("حارس U+FFFD: فيه حروف تالفة في المحتوى.\n${res.text}")
+        }
+    }
+}
+
+tasks.matching { it.name == 'assembleRelease' || it.name == 'assembleDebug' || it.name == 'check' }.configureEach { dependsOn 'verifyFffdGuard' }
+
 // حارس تصنيف التخزين، أي ملف تفضيلات (`getSharedPreferences`) مش مسجّل في `SyncPolicy` = فشل.
 apply from: 'sync-classification-guard.gradle'
 
