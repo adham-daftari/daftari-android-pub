@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config
  *  - الأرقام ٢٤ · ٢٦ · ١١٥ · ١٣٣ · ١٤١ · ١٤٢ · ١٤٣ من ترقيم حصن مش موجودة في v25،
  *    والباب ٤٥ بقى باب ملاحظة وروابط (`hisn-ch-045`) — قرار مدقق المحتوى، مش عيب شحن.
  *  - مداخل `narration` (hisn-238 · 242 · 266) متنها فاضي بقصد والمحتوى في `context`
- *    + `display_note_ar`، فاختبار «مفيش مدخل بلا نص» بقى «مفيش مدخل بلا متن ولا حكاية».
+ *    + `display_note_ar`، فاختبار «مفيش مدخل بلا نص» بقى «مفيش مدخل بلا متن ولا حكاية». **١ يناير ٢٠٢٧: المتون دي اتملت (daftari-data `970c9e0`) فبقى العدد ٠.**
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [33], application = DaftariApp::class, qualifiers = "ar-w360dp-h760dp-xxhdpi")
@@ -49,7 +49,10 @@ class AdhkarPackTest {
         // ٣٣ مدخل حصن في v25 بلا `sanad` — منقولة بسندها من موضع آخر أو حكايات؛
         // القديم كان بيفترض سند للكل. بنفحص اللي بيتعرض بدل ما نفترض.
         assertTrue("مفيش مدخل بلا متن ولا حكاية", all.all { it.displayText.isNotBlank() })
-        assertEquals("حكايات بلا متن (v25)", 3, all.count { it.text.isBlank() && it.context.isNotBlank() })
+        // ١ يناير ٢٠٢٧ — ٣ ← ٠: متون hisn-238 · 242 · 266 اتملت بأمر المحتوى
+        // (daftari-data 970c9e0)، فمفيش حكاية بلا متن تاني. الاختبار فضل بيقيس
+        // العدد بالقصد: أي مدخل جديد يوصل بلا متن هيفشّله.
+        assertEquals("حكايات بلا متن (بعد امتلاء متون hisn-238/242/266)", 0, all.count { it.text.isBlank() && it.context.isNotBlank() })
         assertTrue("كل حكاية معاها سطر يوضّح إنها حكاية", all.filter { it.text.isBlank() }.all { it.displayNote.isNotBlank() })
     }
 
