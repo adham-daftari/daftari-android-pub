@@ -589,7 +589,9 @@ tasks.register('verifyFffdGuard') {
         def st = run(['--selftest'])
         println "حارس الحروف التالفة (selftest): ${st.text.trim()}"
         if (st.code != 0) throw new GradleException("حارس U+FFFD: الـselftest فشل — الأداة نفسها مش موثوقة.\n${st.text}")
-        def res = run([])
+        // ١ يناير ٢٠٢٧ — **صفر بلا سقف**: رمز � واحد = بناء أحمر، مش تحذير.
+        // السقف المتناقص (٣١٧) كان بيحمي الرقم مش المستخدم — ٨٩ حرف عدّوا أخضر.
+        def res = run(['--no-ratchet'])
         println "حارس الحروف التالفة:\n${res.text.trim()}"
         if (res.code == 2) {
             if (System.getenv('CI')) throw new GradleException('حارس U+FFFD: شجرة الأصول مش موجودة في CI — سحب المحتوى ما اشتغلش.')
