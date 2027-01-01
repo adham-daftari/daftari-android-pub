@@ -37,7 +37,17 @@ class SuraReaderFragment : Fragment() {
      * بتتعرض **سطر غير مرقّم فوق الآيات**، ومش بتتحسب آية: العدّ بيفضل `ayahs.size`.
      */
     private var basmalaText: String? = null
-    private fun updateTajweedBtn() { b.btnTajweed.text = if (prefs.tajweedColors) "تجويد: ملوّن" else "تجويد: عادي" }
+    private fun updateTajweedBtn() {
+        // ١ يناير ٢٠٢٧ — **الزر يقول الحقيقة.** كان بيقول «ملوّن» والحزمة مش متثبتة،
+        // فالمستخدم بيشوف زر شكله شغال والنص كله لون واحد. لو مفيش حزمة، الزر يقول كده.
+        val hasPack = !tajList.isNullOrEmpty()
+        b.btnTajweed.text = when {
+            !hasPack && prefs.tajweedColors -> "تجويد: الحزمة مش متثبتة"
+            !hasPack -> "تجويد: عادي (بلا حزمة)"
+            prefs.tajweedColors -> "تجويد: ملوّن"
+            else -> "تجويد: عادي"
+        }
+    }
     private val bookmarks = mutableSetOf<String>()
 
     override fun onCreateView(i: LayoutInflater, c: ViewGroup?, s: Bundle?): View {

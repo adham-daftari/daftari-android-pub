@@ -112,7 +112,12 @@ object QuranDb {
             val out = ArrayList<Ay>(6236)
             get(ctx).rawQuery("SELECT sura, ayah, text FROM ayahs ORDER BY sura, ayah", null).use { c ->
                 while (c.moveToNext()) {
-                    val t = c.getString(2) ?: ""
+                    val raw = c.getString(2) ?: ""
+                    // ١ يناير ٢٠٢٧ — **البسملة مش جزء من الآية ١** (ما عدا الفاتحة). القاعدة
+                    // بتحفظ نص تنزيل بالحرف، فالبحث كان بيلاقي «بسم الله» في أول آية من ١١٣
+                    // سورة ويعرضها كأنها جزء من الآية — نتيجة غلط ومضلّلة. الفصل في الفهرس
+                    // مرة واحدة، بنفس `stripBasmala` اللي بيستخدمها العرض.
+                    val t = com.daftari.app.tasmee.SurahPosition.stripBasmala(c.getInt(0), raw)
                     out.add(Ay(c.getInt(0), c.getInt(1), t, normalize(t)))
                 }
             }
