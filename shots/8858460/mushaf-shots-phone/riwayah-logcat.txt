@@ -1,0 +1,223 @@
+--------- beginning of main
+01-02 01:58:03.433  5468  5470 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+01-02 01:58:03.434   506   537 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:03.434   506   537 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:03.434   506   537 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:03.434   506   537 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:03.434   506   537 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:03.434   506   537 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:03.434   506   537 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:03.434   506   537 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:03.434   506   537 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:03.434   506   537 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+--------- beginning of kernel
+01-02 01:58:05.659     0     0 D logd    : logdr: UID=2000 GID=2000 PID=5471 n tail=0 logMask=99 pid=0 start=0ns timeout=0ns
+--------- beginning of system
+01-02 01:58:05.647   506  2822 I WindowManager: Using new display size: 1080x2400
+01-02 01:58:05.648   506  2822 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.648   506  2822 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.648   506  2822 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.648   506  2822 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.648   506  2822 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.648   506  2822 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.648   506  2822 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.648   506  2822 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.648   506  2822 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.648   506  2822 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.658   506  2822 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.658   506  2822 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.658   506  2822 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.658   506  2822 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.658   506  2822 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.658   506  2822 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.658   506  2822 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.658   506  2822 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.658   506  2822 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.658   506  2822 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.658  5481  5483 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+01-02 01:58:05.667   506  2822 I ActivityManager: Force stopping com.daftari.app27 appid=10130 user=0: from pid 5486
+01-02 01:58:05.667   506  2822 I ActivityManager: Killing 5384:com.daftari.app27/u0a130 (adj 0): stop com.daftari.app27 due to from pid 5486
+01-02 01:58:05.668   506  2822 W ActivityTaskManager: Force removing ActivityRecord{47db70b u0 com.daftari.app27/com.daftari.app.MainActivity t36 f}}: app died, no saved state
+01-02 01:58:05.669   506  2822 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.670   506  2822 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.670   506  2822 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.670   506  2822 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.670   506  2822 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.670   506  2822 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.670   506  2822 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.670   506  2822 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.670   506  2822 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.670   506  2822 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.670   506  2822 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.670   506  2822 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.670   506  2822 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.670   506  2822 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.670   506  2822 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.670   506  2822 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.670   506  2822 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.670   506  2822 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.670   506  2822 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.670   506  2822 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:05.671  5486  5488 I cmd     : oneway function results will be dropped but finished with status OK and parcel size 4
+01-02 01:58:05.675  1024  1024 D CarrierSvcBindHelper: No carrier app for: 0
+01-02 01:58:05.687   506   539 W ActivityManager: setHasOverlayUi called on unknown pid: 5384
+01-02 01:58:05.899     0     0 I binder  : undelivered transaction 248213, process died.
+01-02 01:58:05.693   281   281 I Zygote  : Process 5384 exited due to signal 9 (Killed)
+01-02 01:58:05.697   301   348 D goldfish-address-space: claimShared: Ask to claim region [0x3f54ee000 0x3f5ed2000]
+01-02 01:58:05.699   301   348 D goldfish-address-space: claimShared: Ask to claim region [0x3f5ed2000 0x3f68b6000]
+01-02 01:58:05.700   301   348 D goldfish-address-space: claimShared: Ask to claim region [0x3f68b6000 0x3f729a000]
+01-02 01:58:05.712   506   547 I libprocessgroup: Successfully killed process cgroup uid 10130 pid 5384 in 44ms
+01-02 01:58:05.881   506   534 I ActivityManager: Force stopping com.daftari.app27 appid=10130 user=0: from pid 5491
+01-02 01:58:05.886  1024  1024 D CarrierSvcBindHelper: No carrier app for: 0
+01-02 01:58:06.913   506   539 D EventSequenceValidator: inc AccIntentStartedEvents to 2
+01-02 01:58:06.914   506   534 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.daftari.app27/com.daftari.app.MainActivity (has extras)} from uid 2000
+01-02 01:58:06.915   413   413 I perfetto: ing_service_impl.cc:758 Configured tracing session 31, #sources:1, duration:5000 ms, #buffers:1, total buffer size:4096 KB, total sessions:1, uid:1071 session name: ""
+01-02 01:58:06.915   411   411 I perfetto: probes_producer.cc:230  Ftrace setup (target_buf=31)
+01-02 01:58:06.916   506   539 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10130; state: DISABLED
+01-02 01:58:06.917   506   546 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10130; state: ENABLED
+01-02 01:58:06.933   301   348 D goldfish-address-space: claimShared: Ask to claim region [0x3f729a000 0x3f7c7e000]
+01-02 01:58:06.977   281   281 D Zygote  : Forked child process 5506
+01-02 01:58:06.984   506   546 W ActivityManager: Slow operation: 68ms so far, now at startProcess: returned from zygote!
+01-02 01:58:06.985   506   546 W ActivityManager: Slow operation: 68ms so far, now at startProcess: done updating battery stats
+01-02 01:58:06.985   506   546 W ActivityManager: Slow operation: 68ms so far, now at startProcess: building log message
+01-02 01:58:06.985   506   546 I ActivityManager: Start proc 5506:com.daftari.app27/u0a130 for pre-top-activity {com.daftari.app27/com.daftari.app.MainActivity}
+01-02 01:58:06.985   506   546 W ActivityManager: Slow operation: 68ms so far, now at startProcess: starting to update pids map
+01-02 01:58:06.985   506   546 W ActivityManager: Slow operation: 68ms so far, now at startProcess: done updating pids map
+01-02 01:58:07.010   411   411 I perfetto: ftrace_procfs.cc:176    enabled ftrace
+01-02 01:58:07.152     0     0 W perfetto: enabled ftrace
+01-02 01:58:07.031  5506  5506 I m.daftari.app2: Late-enabling -Xcheck:jni
+01-02 01:58:07.040  5506  5506 I m.daftari.app2: Unquickening 12 vdex files!
+01-02 01:58:07.041  5506  5506 W m.daftari.app2: Unexpected CPU variant for X86 using defaults: x86_64
+01-02 01:58:07.046   382   391 I adbd    : jdwp connection from 5506
+01-02 01:58:07.047   506   692 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:07.047   506   692 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:07.047   506   692 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:07.047   506   692 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:07.047   506   692 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:07.047   506   692 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:07.047   506   692 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:07.047   506   692 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:07.047   506   692 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:07.047   506   692 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:07.048   506   692 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:07.048   506   692 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:07.048   506   692 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:07.048   506   692 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:07.048   506   692 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:07.048   506   692 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:07.048   506   692 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:07.048   506   692 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:07.048   506   692 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:07.048   506   692 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:07.065  5506  5506 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+01-02 01:58:07.066  5506  5506 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+01-02 01:58:07.193  5506  5506 D AppCompatDelegate: Checking for metadata for AppLocalesMetadataHolderService : Service not found
+01-02 01:58:07.216  5506  5539 D libEGL  : loaded /vendor/lib64/egl/libEGL_emulation.so
+01-02 01:58:07.227  5506  5506 W m.daftari.app2: Accessing hidden method Landroid/view/View;->computeFitSystemWindows(Landroid/graphics/Rect;Landroid/graphics/Rect;)Z (greylist, reflection, allowed)
+01-02 01:58:07.227  5506  5506 W m.daftari.app2: Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (greylist, reflection, allowed)
+01-02 01:58:07.228  5506  5539 D libEGL  : loaded /vendor/lib64/egl/libGLESv1_CM_emulation.so
+01-02 01:58:07.230  5506  5539 D libEGL  : loaded /vendor/lib64/egl/libGLESv2_emulation.so
+01-02 01:58:07.241  5506  5506 D CompatibilityChangeReporter: Compat change id reported: 147798919; UID 10130; state: ENABLED
+01-02 01:58:07.250  5506  5506 I DAFTARI_ROUTE: route=MushafFragment
+01-02 01:58:07.251  5506  5506 I DAFTARI_ROUTE: open=MushafFragment found=true screen=MushafFragment
+01-02 01:58:07.269   301   348 D goldfish-address-space: claimShared: Ask to claim region [0x3f7c7e000 0x3f7d3c000]
+01-02 01:58:07.272   301   348 D goldfish-address-space: claimShared: Ask to claim region [0x3f68b6000 0x3f6974000]
+01-02 01:58:07.280   301   348 D goldfish-address-space: claimShared: Ask to claim region [0x3f6974000 0x3f6a32000]
+01-02 01:58:07.295   506  2088 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:07.295   506  2088 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:07.295   506  2088 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:07.295   506  2088 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:07.295   506  2088 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:07.295   506  2088 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:07.295   506  2088 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:07.295   506  2088 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:07.295   506  2088 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:07.295   506  2088 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+01-02 01:58:07.322  5506  5506 W RecyclerView: No adapter attached; skipping layout
+01-02 01:58:07.324  5506  5535 D HostConnection: HostConnection::get() New Host Connection established 0x7aeb19ab1450, tid 5535
+01-02 01:58:07.331  5506  5535 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+01-02 01:58:07.335   164   164 I hwservicemanager: getTransport: Cannot find entry android.hardware.configstore@1.0::ISurfaceFlingerConfigs/default in either framework or device manifest.
+01-02 01:58:07.335  5506  5535 D EGL_emulation: eglCreateContext: 0x7aeb09ae0a80: maj 3 min 0 rcv 3
+01-02 01:58:07.360  5506  5535 D EGL_emulation: eglMakeCurrent: 0x7aeb09ae0a80: ver 3 0 (tinfo 0x7aeaa9b0ba30) (first time)
+01-02 01:58:07.366   301   348 D goldfish-address-space: claimShared: Ask to claim region [0x3f54ee000 0x3f5ed2000]
+01-02 01:58:07.367   164   164 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+01-02 01:58:07.367  5506  5535 I Gralloc4: mapper 4.x is not supported
+01-02 01:58:07.367  5506  5535 D HostConnection: createUnique: call
+01-02 01:58:07.368  5506  5535 D HostConnection: HostConnection::get() New Host Connection established 0x7aeb19ab21d0, tid 5535
+01-02 01:58:07.368  5506  5535 D goldfish-address-space: allocate: Ask for block of size 0x100
+01-02 01:58:07.368  5506  5535 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f3ffe000 size 0x2000
+01-02 01:58:07.374  5506  5535 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+01-02 01:58:07.375   301   348 D goldfish-address-space: claimShared: Ask to claim region [0x3f4000000 0x3f49e4000]
+01-02 01:58:07.376   301   348 D goldfish-address-space: claimShared: Ask to claim region [0x3f49e4000 0x3f53c8000]
+01-02 01:58:07.683  5506  5506 W Looper  : Loop again would have the queued messages be executed before this one completed.
+01-02 01:58:07.687   506   539 D EventSequenceValidator: dec AccIntentStartedEvents to 1
+01-02 01:58:07.690   506   544 D ArtManagerInternalImpl: /data/misc/iorapd/com.daftari.app27/158/com.daftari.app.MainActivity/compiled_traces/compiled_trace.pb doesn't exist
+01-02 01:58:07.691   506   544 I ActivityTaskManager: Displayed com.daftari.app27/com.daftari.app.MainActivity: +772ms
+01-02 01:58:07.749  5506  5506 I m.daftari.app2: Waiting for a blocking GC ClassLinker
+01-02 01:58:07.826  5506  5506 I DAFTARI : DAFTARI_RIWAYAH rows=7 shown=حفص:6236 | شعبة:6236 | ورش:6214 | قالون:6214 | الدوري:6218 | السوسي:6218 | البزي:6220 hidden=qunbul
+01-02 01:58:07.935   301   348 D goldfish-address-space: claimShared: Ask to claim region [0x3f6a32000 0x3f719e000]
+01-02 01:58:07.940   506   506 W NotificationHistory: Attempted to add notif for locked/gone/disabled user 0
+01-02 01:58:07.940   301   301 D goldfish-address-space: claimShared: Ask to claim region [0x3f719e000 0x3f790a000]
+01-02 01:58:07.942   301   301 D goldfish-address-space: claimShared: Ask to claim region [0x3fadca000 0x3fb536000]
+01-02 01:58:07.948   717   717 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.daftari.app27|6001|null|10130
+01-02 01:58:07.948   717   717 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.daftari.app27|6001|null|10130
+01-02 01:58:08.157  5506  5506 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+01-02 01:58:08.378   301   301 D goldfish-address-space: claimShared: Ask to claim region [0x3f719e000 0x3f78d9000]
+01-02 01:58:08.519   301   301 D goldfish-address-space: claimShared: Ask to claim region [0x3fadca000 0x3fb505000]
+01-02 01:58:08.532  5506  5506 E PAGE_FIT: inner_h=1637 sv_h=1362 content_h=835 tv_h=835 lines_h=0 last_line_bottom=-1 overflow=-527 foot_h=95 spread=false
+01-02 01:58:08.688  5506  5506 E DAFTARI_TAJ_RULER: lines=15 size=40.9 target=15
+01-02 01:58:08.688  5506  5506 E DAFTARI_TAJ_RULER: pageW=1080 svW=986 svH=1362 colW=879.0 hPad=53 step=79.2 ink=71.9 size=40.9
+01-02 01:58:08.692   301   301 D goldfish-address-space: claimShared: Ask to claim region [0x3f6a32000 0x3f716d000]
+01-02 01:58:08.708   301   301 D goldfish-address-space: claimShared: Ask to claim region [0x3f716d000 0x3f78a8000]
+01-02 01:58:08.743  5506  5506 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+01-02 01:58:08.760  5506  5506 E DAFTARI_MUSHAF_PATH: rw=true lb=true asset=true riwayah=hafs
+01-02 01:58:08.789  5506  5506 E DAFTARI_TAJ_RULER: fill n=14 per=92.9
+01-02 01:58:08.837   301   301 D goldfish-address-space: claimShared: Ask to claim region [0x3fadca000 0x3fb505000]
+01-02 01:58:08.849  5506  5506 E PAGE_FIT: inner_h=1637 sv_h=1362 content_h=687 tv_h=687 lines_h=0 last_line_bottom=-1 overflow=-675 foot_h=95 spread=false
+01-02 01:58:08.972  5506  5506 E DAFTARI_TAJ_RULER: lines=15 size=48.8 target=15
+01-02 01:58:08.973  5506  5506 E DAFTARI_TAJ_RULER: pageW=1080 svW=986 svH=1362 colW=879.0 hPad=53 step=79.2 ink=85.8 size=48.8
+01-02 01:58:08.973  5506  5506 E PAGE_FIT: inner_h=1637 sv_h=1362 content_h=835 tv_h=835 lines_h=0 last_line_bottom=-1 overflow=-527 foot_h=95 spread=false
+01-02 01:58:09.012  5506  5506 E DAFTARI_TAJ_RULER: lines=15 size=40.9 target=15
+01-02 01:58:09.012  5506  5506 E DAFTARI_TAJ_RULER: pageW=1080 svW=986 svH=1362 colW=879.0 hPad=53 step=79.2 ink=71.9 size=40.9
+01-02 01:58:09.025  5506  5506 E DAFTARI_TAJ_RULER: fill n=14 per=92.9
+01-02 01:58:09.837   506  1442 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+01-02 01:58:10.749   506  2918 W NotificationService: Toast already killed. pkg=com.daftari.app27 token=android.os.BinderProxy@58d7a30
+01-02 01:58:10.805   506   539 W WindowManager: Unable to start animation, surface is null or no children.
+01-02 01:58:11.917   411   411 I perfetto: probes_producer.cc:329  Producer stop (id=31)
+01-02 01:58:11.917   413   413 I perfetto: ng_service_impl.cc:1948 Tracing session 31 ended, total sessions:0
+01-02 01:58:11.918   411   411 I perfetto: ftrace_procfs.cc:183    disabled ftrace
+01-02 01:58:12.130     0     0 W perfetto: disabled ftrace
+01-02 01:58:12.738  5506  5548 D ProfileInstaller: Installing profile for com.daftari.app27
+01-02 01:58:20.980   301   301 D goldfish-address-space: claimShared: Ask to claim region [0x3f5ed2000 0x3f68b6000]
+01-02 01:58:20.989   164   164 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device manifest.
+01-02 01:58:20.989  5551  5551 I Gralloc4: mapper 4.x is not supported
+01-02 01:58:20.997  5551  5551 D HostConnection: createUnique: call
+01-02 01:58:20.998  5551  5551 D HostConnection: HostConnection::get() New Host Connection established 0x7f97decd6b10, tid 5551
+01-02 01:58:20.998  5551  5551 D goldfish-address-space: allocate: Ask for block of size 0x100
+01-02 01:58:20.998  5551  5551 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3f3ffe000 size 0x2000
+01-02 01:58:21.004  5551  5551 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+01-02 01:58:21.142  1453  1686 I MediaProvider: Deleted 1 items on external_primary due to com.android.shell
+01-02 01:58:21.179  5555  5555 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 01:58:21.181  5555  5555 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.profilebootclasspath"
+01-02 01:58:21.181  5555  5555 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_apex_image"
+01-02 01:58:21.181  5555  5555 I AndroidRuntime: Using default boot image
+01-02 01:58:21.181  5555  5555 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.disable_lock_profiling"
+01-02 01:58:21.181  5555  5555 I AndroidRuntime: Leaving lock profiling enabled
+01-02 01:58:21.181  5555  5555 E libc    : Access denied finding property "persist.device_config.runtime_native_boot.enable_generational_cc"
+01-02 01:58:21.182  5555  5555 I app_process: Core platform API reporting enabled, enforcing=false
+01-02 01:58:21.180  5555  5555 W app_process: type=1400 audit(0.0:251): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8571 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 01:58:21.180  5555  5555 I chatty  : uid=2000(shell) app_process identical 2 lines
+01-02 01:58:21.180  5555  5555 W app_process: type=1400 audit(0.0:254): avc: denied { read } for name="u:object_r:device_config_runtime_native_boot_prop:s0" dev="tmpfs" ino=8571 scontext=u:r:shell:s0 tcontext=u:object_r:device_config_runtime_native_boot_prop:s0 tclass=file permissive=0
+01-02 01:58:21.216  5555  5555 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+01-02 01:58:21.216  5555  5555 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt66l.dat
+01-02 01:58:21.218  5555  5555 W app_process: Unexpected CPU variant for X86 using defaults: x86_64
+01-02 01:58:21.218  5555  5555 I app_process: The ClassLoaderContext is a special shared library.
+01-02 01:58:21.219  5555  5555 I app_process: The ClassLoaderContext is a special shared library.
+01-02 01:58:21.224  5555  5555 W app_process: JNI RegisterNativeMethods: attempt to register 0 native methods for android.media.AudioAttributes
+01-02 01:58:21.225  5555  5555 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 01:58:21.231  5555  5569 V UiAutomation: Init UiAutomation@9c4019c[id=43, flags=0]
+01-02 01:58:21.746   506   506 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@49f891f
+01-02 01:58:22.245  5555  5555 W AccessibilityNodeInfoDumper: Fetch time: 4ms
+01-02 01:58:22.245   506  1000 W WindowManager: removeWindowToken: Attempted to remove non-existing token: android.os.Binder@d3a5f48
+01-02 01:58:22.246  5555  5569 V UiAutomation: Init UiAutomation@9c4019c[id=-1, flags=0]
+01-02 01:58:22.249  5555  5555 D AndroidRuntime: Shutting down VM
