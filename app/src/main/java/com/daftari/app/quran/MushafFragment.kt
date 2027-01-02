@@ -1527,6 +1527,11 @@ class MushafFragment : Fragment() {
                         if (lp.height != slot) { lp.height = slot; ch.layoutParams = lp }
                     }
                     drawn = slot * others + lastH
+                    // ٢ يناير ٢٠٢٧ — بعد تغيير ارتفاعات السطور لازم إعادة تخطيط وإبطال
+                    // الرسم، وإلا الـView بيرسم على كانفس قديم فيطلع «شريط علامات» مكان
+                    // آخر سطر (لقطة 53284103229). اللوج: آخر سطر `nat=717 textScaleX=1.0`
+                    // — يعني مش مضغوط أفقيًا، المشكلة في إعادة الرسم.
+                    try { box.requestLayout(); box.invalidate() } catch (e: Throwable) { CrashGuard.log(e) }
                     android.util.Log.e("DAFTARI_SLOTFIT", "page=" + page + " slot=" + slot +
                         " n=" + box.childCount + " drawn=" + drawn + " colH=" + colH)
                 }
