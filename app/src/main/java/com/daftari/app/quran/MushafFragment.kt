@@ -551,7 +551,10 @@ class MushafFragment : Fragment() {
         fun applyChrome(show: Boolean) {
             chrome = show
             val target = if (show) 1f else 0f
-            for (v in listOf<View>(topBar, tajBar, ornament, hs, bottomBar, note)) {
+            // ٢ يناير ٢٠٢٧ — **`hs` مش فى القايمة.** ده الشريط القديم (اذهب · بحث · أ+ · أ- ·
+            // التلوين · المزيد) اللى بقى `GONE`؛ لما دخل قايمة الشرايط رجع يظهر مع أول
+            // `applyChrome(true)` وطلع فوق شريط التصميم فى اللقطة.
+            for (v in listOf<View>(topBar, tajBar, ornament, bottomBar, note)) {
                 v.animate().alpha(target).setDuration(180).withEndAction {
                     v.visibility = if (show) View.VISIBLE else View.GONE
                 }.start()
@@ -719,7 +722,9 @@ class MushafFragment : Fragment() {
             starts.getOrNull(page - 1)?.let { prefs.lastReadSura = it.first; prefs.lastReadAyah = it.second }
         }
         val s = starts.getOrNull(page - 1)?.first ?: 1
-        titleTv?.text = "سورة ${QuranDb.SURA_NAMES[s - 1]} · الجزء " + com.daftari.app.U.digits("${juzOf(page)}")
+        // ٢ يناير ٢٠٢٧ — **العنوان ما بيتغيّرش مع الصفحة.** كان بيتكتب «سورة X · الجزء N»
+        // فيغطّى عنوان التصميم «قارئ السورة». اسم السورة والجزء مكانهم هيدر الصفحة
+        // والشريط العلوى، فمفيش معلومة ضاعت.
         // ١ يناير ٢٠٢٧ — الشريط العلوى الجديد: «الجزء N» تحت العنوان، وسطر اليوم الهجرى
         // والمدينة تحتيه (التاريخ من `U.hijri` — أم القرى + تصحيح الهلال، مش محسوب هنا).
         try {
