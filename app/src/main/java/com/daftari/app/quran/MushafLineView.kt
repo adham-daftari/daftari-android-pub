@@ -491,6 +491,31 @@ class MushafLineView(ctx: Context) : View(ctx) {
         android.util.Log.i("DAFTARI", "DAFTARI_DRAWN page=" + page + " line=" + lineIndex +
             " actual_w=" + Math.round(drawnW) + " actual_left=" + Math.round(start - drawnW) +
             " avail_w=" + Math.round(avail) + " over=" + Math.round(drawnW - avail))
+        // ٢ يناير ٢٠٢٧ — **السطر الأخير بيرسم علامات بس** (لقطة 53289335065): حبره ٣٣px
+        // مقابل ٧٨px لباقي السطور، وكثافته ٤٧٣ بيكسل مقابل ٤٤٧٤. الداتا سليمة (قريت
+        // `hafs.json`: ٧ كلمات، ورسمتهم بخط `UthmanicHafs-v-3.0.ttf` على ٤٧px طلعوا
+        // كلمات كاملة). فالسطر ده بيطبع الخط والمحاور والحروف المقروءة عشان يبان
+        // الفرق بينه وبين سطر عادي بالرقم، مش بالتخمين.
+        if (isLastLine) {
+            try {
+                val tf = paint.typeface
+                val sb3 = StringBuilder("page=").append(page).append(" line=").append(lineIndex)
+                    .append(" textSize=").append(String.format(java.util.Locale.ROOT, "%.2f", paint.textSize))
+                    .append(" typeface=").append(tf?.toString())
+                    .append(" sclx=").append(paint.fontVariationSettings)
+                    .append(" words=").append(words.size)
+                for (wi in words.indices) {
+                    val wd = words[wi]
+                    val body = splitMarker(wd).first
+                    val miss = StringBuilder()
+                    for (ch in body) if (!paint.hasGlyph(ch.toString())) miss.append(Integer.toHexString(ch.code)).append(',')
+                    sb3.append(" [").append(wi).append(":len=").append(wd.length)
+                        .append(",w=").append(Math.round(paint.measureText(body)))
+                        .append(",miss=").append(if (miss.isEmpty()) "0" else miss.toString()).append("]")
+                }
+                android.util.Log.e("DAFTARI_LASTLINE", sb3.toString())
+            } catch (e: Throwable) { }
+        }
         // ٢٣ ديسمبر ٢٠٢٦ — مدى كل كلمة للضغط: عرضها + المسافة اللي بعدها، فالمجموع
         // = `natural` بالظبط (مفيش فجوة بين كلمتين ومفيش تراكب). الفهرس هنا هو نفس
         // فهرس `words` لأن `stretchWithKashida` بترجّع نفس العدد (كشايد جوّه الكلمات).
