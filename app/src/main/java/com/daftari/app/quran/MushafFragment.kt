@@ -987,7 +987,12 @@ class MushafFragment : Fragment() {
             // بالظبط — فمش بنضيفها. أول نسخة ضافتها فطلعت «۩ ۩» مرتين (قِسناها: count=2).
             val ns = sb.length
             val ss = s; val aa = a
-            sb.append(" ﴿" + U.ayahNum(a) + "﴾ ")   // عربي-هندي دايمًا (قرار ٦:٤٧م)
+            // ٢ يناير ٢٠٢٧ — **رقم الآية في المسار الملوّن بقى نفس وردة المسار العادي**
+            // (قرار Main): كان `﴿N﴾` نص عادي بأقواس، ومسار الأسطر بيرسم `U+06DD` وردة،
+            // فنفس الصفحة كانت بتعرض رقمين بشكلين مختلفين والتصميم فيه وردة.
+            // الشكل الموحّد: `U+06DD` + أرقام هندية — نفس اللي `MushafLineView.splitMarker`
+            // بيفهمه، فالحارس يقدر يقيس الوردة في المسارين.
+            sb.append(" \u06DD" + U.ayahNum(a) + " ")   // عربي-هندي دايمًا (قرار ٦:٤٧م)
             sb.setSpan(object : ClickableSpan() {
                 override fun onClick(w: View) { AyahSheet.show(requireContext(), ss, aa) { rv?.adapter?.notifyDataSetChanged() } }
                 override fun updateDrawState(ds: android.text.TextPaint) { ds.isUnderlineText = false }
