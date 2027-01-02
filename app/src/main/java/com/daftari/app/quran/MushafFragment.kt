@@ -1564,7 +1564,21 @@ class MushafFragment : Fragment() {
                 // ما بيتسجلش، وفرع «فكّ الافتراش» تحت (شرطه `!retried`) ما بيشتغلش،
                 // فالصفحة تفضل مقطوعة في صمت. بنحاول نصغّر بس لو فيه مكان نصغّر فيه.
                 val canShrink = eff > minSp + 0.01f
-                if (!fits && depth < 6 && canShrink) {
+                // ٢ يناير ٢٠٢٧ — **القياس كان بياخد ارتفاع الشاشة قبل ما الشرايط تستقر.**
+                // `h` (ارتفاع الـScrollView) بيتقرا أول ما الصفحة تتربط، والشرايط (العلوى
+                // والتلوين والسفلى) لسه ما قفلتش مكانها، فالمقاس المختار كان أكبر من
+                // المتاح (ص٣: `lh=109` من `h≈1635` بدل `colH=1479`). وبعدين لفة التصغير
+                // ما بتشتغلش لأن الخط واصل الأرضية (`canShrink=false`)، فالصفحة تفضل
+                // مقطوعة في صمت.
+                // الحل: لو الارتفاع اتغيّر بعد اللي قاسينا بيه، أعِد القياس بالارتفاع
+                // الجديد — مرة واحدة، وبالـshrink الحالي، مش بخطوة تصغير جديدة.
+                if (!fits && depth == 0 && sv.height > 0 && sv.height != h) {
+                    retried = true
+                    android.util.Log.e("DAFTARI_REFIT", "remeasure h_used=" + h +
+                        " h_now=" + sv.height + " drawn_h=" + drawn + " page=" + page)
+                    box.post { try { renderLines(inner, sv, lines, shrink, 1, page) } catch (e: Throwable) { CrashGuard.log(e) } }
+                }
+                if (!retried && !fits && depth < 6 && canShrink) {
                     var r = 1f
                     if (drawn > colH && drawn > 0) r = Math.min(r, colH.toFloat() / drawn.toFloat())
                     // ٢٢ ديسمبر ٢٠٢٦ — النسبة من **العرض اللي اترسم** (maxDrawn) مش من
