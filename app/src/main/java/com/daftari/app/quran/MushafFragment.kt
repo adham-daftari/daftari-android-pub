@@ -992,7 +992,17 @@ class MushafFragment : Fragment() {
             // فنفس الصفحة كانت بتعرض رقمين بشكلين مختلفين والتصميم فيه وردة.
             // الشكل الموحّد: `U+06DD` + أرقام هندية — نفس اللي `MushafLineView.splitMarker`
             // بيفهمه، فالحارس يقدر يقيس الوردة في المسارين.
-            sb.append(" \u06DD" + U.ayahNum(a) + " ")   // عربي-هندي دايمًا (قرار ٦:٤٧م)
+            // ٢ يناير ٢٠٢٧ — **قرص ذهبى مليان** زي تصميم المستخدم، بنفس شكل مسار الأسطر.
+            // المسافة اللي بتتحط مكان العلامة بتاخد `AyahDiscSpan` اللي بيرسم القرص
+            // والحلقة والرقم — مصدر شكل واحد للمسارين.
+            val discStart = sb.length
+            sb.append("\u06DD" + U.ayahNum(a))
+            val discEnd = sb.length
+            try {
+                sb.setSpan(com.daftari.app.quran.AyahDiscSpan(U.ayahNum(a), accent),
+                    discStart, discEnd, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+            } catch (e: Throwable) { CrashGuard.log(e) }
+            sb.append(" ")   // عربي-هندي دايمًا (قرار ٦:٤٧م)
             sb.setSpan(object : ClickableSpan() {
                 override fun onClick(w: View) { AyahSheet.show(requireContext(), ss, aa) { rv?.adapter?.notifyDataSetChanged() } }
                 override fun updateDrawState(ds: android.text.TextPaint) { ds.isUnderlineText = false }

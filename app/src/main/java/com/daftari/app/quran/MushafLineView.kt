@@ -139,6 +139,13 @@ class MushafLineView(ctx: Context) : View(ctx) {
     }
 
     private val roseRect = android.graphics.Rect()
+    /** ٢ يناير ٢٠٢٧ — قرص رقم الآية: دهبى مليان + حلقة أغمق (تصميم المستخدم). */
+    private val discFill = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        style = android.graphics.Paint.Style.FILL
+    }
+    private val discRing = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        style = android.graphics.Paint.Style.STROKE
+    }
 
     /** ارتفاع الوردة عند حجم ١٠٠ — خاصية الخط، بتتحسب مرة واحدة. */
     private val roseH100: Float = try {
@@ -288,12 +295,15 @@ class MushafLineView(ctx: Context) : View(ctx) {
         rosePaint.color = paint.color
         rosePaint.textSize = 100f * slot / roseH100
         rosePaint.getTextBounds("\u06DD", 0, 1, roseRect)
-        // ٢ يناير ٢٠٢٧ — **الوردة والرقم بنفس المرجع.** الوردة كانت بتتوسّط بـ
-        // `exactCenterX/Y` (مركز صندوق الجليف) والرقم بمركز الحبر، فبينهم فرق بيظهر
-        // في الحارس `dy=-24px` (الرقم فوق نص الدايرة). دلوقتي الاتنين بمركز الحبر.
-        canvas.drawText("\u06DD",
-            cx - (roseRect.left + roseRect.right) / 2f,
-            cy - (roseRect.top + roseRect.bottom) / 2f, rosePaint)
+        // ٢ يناير ٢٠٢٧ — **قرص ذهبى مليان** (تصميم المستخدم): دايرة #C9A328 بحلقة
+        // #8A6B10 والرقم غامق جوّاها. قبل كده كنا بنرسم حرف الوردة `U+06DD` المفرّغ،
+        // والحارس كان بيقيس ٣٩٪ حبر — القرص بيملّى.
+        val discR = slot * 0.25f
+        discFill.color = 0xFFC9A328.toInt()
+        canvas.drawCircle(cx, cy, discR, discFill)
+        discRing.color = 0xFF8A6B10.toInt()
+        discRing.strokeWidth = Math.max(1.5f, slot * 0.03f)
+        canvas.drawCircle(cx, cy, discR, discRing)
         // ٢١ ديسمبر ٢٠٢٦ — **قرار صاحب التطبيق:** الرقم جوّا الوردة يتقري، والقراية أهم من
         // مطابقة نسبة ٠٫٢٥ — دي أرضية مش سقف. الوردة بقت ٠٫٦× (فوق)، والرقم بقى **١٫٦٥**
         // من حجم الخط بدل ٠٫٩٤، بسقف عرض **٠٫٨٦** من خانة الوردة.
