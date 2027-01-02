@@ -1474,6 +1474,9 @@ class MushafFragment : Fragment() {
             val slotH = if (display.isNotEmpty())
                 Math.max(1, Math.min(Math.ceil(lv.lineHeight.toDouble()).toInt(), h / display.size))
             else Math.ceil(lv.lineHeight.toDouble()).toInt()
+            // ٢ يناير ٢٠٢٧ — السقف بيتحط على الـView نفسه كمان، لأن `onMeasure` بتاعه
+            // هو اللي بيحدد الارتفاع فعلًا (شوف `slotCap` في `MushafLineView`).
+            lv.slotCap = slotH
             box.addView(lv, LinearLayout.LayoutParams(-1, slotH))
         }
         box.post {
@@ -1543,6 +1546,7 @@ class MushafFragment : Fragment() {
                         val ch = box.getChildAt(ci)
                         if (ch !is MushafLineView && ch !is BasmalahView) continue
                         val lp = ch.layoutParams as? LinearLayout.LayoutParams ?: continue
+                        (ch as? MushafLineView)?.slotCap = slot
                         if (lp.height != slot) { lp.height = slot; ch.layoutParams = lp }
                     }
                     drawn = slot * others + lastH
@@ -1577,6 +1581,7 @@ class MushafFragment : Fragment() {
                                 val ch = box.getChildAt(ci)
                                 if (ch !is MushafLineView && ch !is BasmalahView) continue
                                 val lp = ch.layoutParams as? LinearLayout.LayoutParams ?: continue
+                                (ch as? MushafLineView)?.slotCap = slot2
                                 if (lp.height != slot2) { lp.height = slot2; ch.layoutParams = lp }
                             }
                             box.requestLayout(); box.invalidate()

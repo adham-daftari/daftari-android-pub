@@ -383,9 +383,22 @@ class MushafLineView(ctx: Context) : View(ctx) {
         }
     }
 
+    /**
+     * ٢ يناير ٢٠٢٧ — **سقف ارتفاع الـView من الأب.** القياس من جولة 53319550826:
+     * `DAFTARI_CLIP page=3 svTop=575 svBottom=2034 lastTop=2101 lastBottom=2210 over=176`
+     * — آخر سطر نازل ١٧٦px تحت آخر الـScrollView. وكل كود «سقف الخانة» في
+     * `MushafFragment` (SLOTFIT و`lp.height=slot`) كان **ميت**: `onMeasure` هنا كان
+     * بيرجّع `lineHeight` دايمًا وبيرمي الـ`MeasureSpec` من الأب. فالـView بيفضل ١٠٩px
+     * مهما الأب طلب، والقص بيحصل عند آخر الـviewport.
+     * الحل: الأب بيحط السقف، والقياس بيحترمه، والرسم بيتوسّط جوه الارتفاع المسموح.
+     */
+    var slotCap: Int = 0
+
     override fun onMeasure(widthSpec: Int, heightSpec: Int) {
         val w = MeasureSpec.getSize(widthSpec)
-        setMeasuredDimension(w, Math.ceil(lineHeight.toDouble()).toInt().coerceAtLeast(1))
+        val natural = Math.ceil(lineHeight.toDouble()).toInt().coerceAtLeast(1)
+        val hh = if (slotCap > 0) Math.min(natural, slotCap) else natural
+        setMeasuredDimension(w, hh)
     }
 
     override fun onDraw(canvas: Canvas) {
