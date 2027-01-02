@@ -409,7 +409,7 @@ class MushafFragment : Fragment() {
         }
         val chevron = TextView(ctx).apply {
             text = "‹"
-            textSize = 20f
+            textSize = 22f
             gravity = Gravity.CENTER
             setPadding(16, 4, 16, 4)
             isClickable = true
@@ -548,7 +548,7 @@ class MushafFragment : Fragment() {
         fun applyChrome(show: Boolean) {
             chrome = show
             val target = if (show) 1f else 0f
-            for (v in listOf<View>(t, ornament, hs, bottomBar, note)) {
+            for (v in listOf<View>(topBar, tajBar, ornament, hs, bottomBar, note)) {
                 v.animate().alpha(target).setDuration(180).withEndAction {
                     v.visibility = if (show) View.VISIBLE else View.GONE
                 }.start()
@@ -640,7 +640,10 @@ class MushafFragment : Fragment() {
         startWarmth()
         // ١٩ ديسمبر ٢٠٢٦: «بدون أي إخطار بدون أي شيء» — الشاشة بتفتح على النص لوحده.
         // ضغطة واحدة على الصفحة بترجّع الشريط والأزرار (FocusMode.chromeVisibleAfterTap).
-        try { applyChrome(false) } catch (e: Throwable) { CrashGuard.log(e) }
+        // ١ يناير ٢٠٢٧ — **الشاشة بتفتح بالشرايط ظاهرة** زى التصميم المعتمد (كانت بتفتح
+        // على وضع التركيز: عنوان مخفى وشريط سفلى مخفى). الضغطة لسه بتخفى/تظهر
+        // (`FocusMode.chromeVisibleAfterTap`)، فالوضع ما اتلغاش — الافتراضى بس اتقلب.
+        try { applyChrome(true) } catch (e: Throwable) { CrashGuard.log(e) }
         return col
     }
 
