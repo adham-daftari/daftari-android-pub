@@ -288,7 +288,12 @@ class MushafLineView(ctx: Context) : View(ctx) {
         rosePaint.color = paint.color
         rosePaint.textSize = 100f * slot / roseH100
         rosePaint.getTextBounds("\u06DD", 0, 1, roseRect)
-        canvas.drawText("\u06DD", cx - roseRect.exactCenterX(), cy - roseRect.exactCenterY(), rosePaint)
+        // ٢ يناير ٢٠٢٧ — **الوردة والرقم بنفس المرجع.** الوردة كانت بتتوسّط بـ
+        // `exactCenterX/Y` (مركز صندوق الجليف) والرقم بمركز الحبر، فبينهم فرق بيظهر
+        // في الحارس `dy=-24px` (الرقم فوق نص الدايرة). دلوقتي الاتنين بمركز الحبر.
+        canvas.drawText("\u06DD",
+            cx - (roseRect.left + roseRect.right) / 2f,
+            cy - (roseRect.top + roseRect.bottom) / 2f, rosePaint)
         // ٢١ ديسمبر ٢٠٢٦ — **قرار صاحب التطبيق:** الرقم جوّا الوردة يتقري، والقراية أهم من
         // مطابقة نسبة ٠٫٢٥ — دي أرضية مش سقف. الوردة بقت ٠٫٦× (فوق)، والرقم بقى **١٫٦٥**
         // من حجم الخط بدل ٠٫٩٤، بسقف عرض **٠٫٨٦** من خانة الوردة.
@@ -327,7 +332,11 @@ class MushafLineView(ctx: Context) : View(ctx) {
             digitPaint.getTextBounds(d, 0, d.length, roseRect)
             val inkH = (roseRect.bottom - roseRect.top).toFloat().coerceAtLeast(1f)
             val inkW = (roseRect.right - roseRect.left).toFloat().coerceAtLeast(1f)
-            dSize *= minOf(targetInk / inkH, targetInk / inkW)
+            // ٢ يناير ٢٠٢٧ — **التطبيع على الارتفاع مش على أصغر الاتجاهين.** الرقم من
+            // خانتين عرضه أكبر من ارتفاعه، فـ`min(H,W)` كان بيخلّي العرض = الهدف
+            // والارتفاع يطلع ٣٥px (الحارس: `ratio=35.4%` والحد ٤٥٪). الارتفاع هو
+            // اللي بيتطبّع على الهدف، وسقف العرض (٠٫٧٩ × الخانة) بيتعامل مع الباقي.
+            dSize *= targetInk / inkH
         }
         var dw = digitPaint.measureText(d)
         // ٢١ ديسمبر ٢٠٢٦ — السقف بيصغّر بالتساوي، مش بيضغط الحرف. التصغير هنا بيغيّر
