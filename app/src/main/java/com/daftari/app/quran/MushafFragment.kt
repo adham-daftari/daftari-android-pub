@@ -1463,7 +1463,14 @@ class MushafFragment : Fragment() {
                     val ch = box.getChildAt(ci)
                     if (ch !is MushafLineView && ch !is BasmalahView) continue
                     val lp = ch.layoutParams as? LinearLayout.LayoutParams
-                    kidsH += ch.height + (lp?.topMargin ?: 0) + (lp?.bottomMargin ?: 0)
+                    // ٢ يناير ٢٠٢٧ — **`ch.height` مش ارتفاع السطر الحالي.** في رن
+                    // ٥٣٢٤١٩٢٢١٤٠ طلع `drawn_h=1635` (١٠٩px × ١٥) والنص المرسوم في
+                    // اللقطة ≈١٣٥٢px: الرقم كان لسه من قياس قبل التصغير النهائي.
+                    // `MushafLineView.lineHeight` هو ارتفاع السطر **بالمقاس اللي اترسم
+                    // بيه فعلًا**، فبناخده منه، و`ch.height` فاضل خطة ب لو لسه صفر.
+                    val lh = (ch as? MushafLineView)?.lineHeight ?: 0f
+                    val h1 = if (lh > 0f) Math.ceil(lh.toDouble()).toInt() else ch.height
+                    kidsH += h1 + (lp?.topMargin ?: 0) + (lp?.bottomMargin ?: 0)
                 }
                 val drawn = if (kidsH > 0) kidsH else box.height - box.paddingTop - box.paddingBottom
                 // ١٩ ديسمبر ٢٠٢٦ — توسيط رأسي: صفحة قصيرة (٧ سطور) مستحيل تملأ شاشة
