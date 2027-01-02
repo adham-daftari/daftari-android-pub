@@ -1445,7 +1445,17 @@ class MushafFragment : Fragment() {
                 "page=" + page + " line=" + idx + " spread=" + (if (isSpread()) 1 else 0) +
                 " kashida_allowed=" + lv.allowKashida + " sclx=" + Math.round(stretch) + " words=" + l.size +
                 " first=[" + l.firstOrNull() + "]")
-            box.addView(lv, LinearLayout.LayoutParams(-1, -2))
+            // ٢ يناير ٢٠٢٧ — **سطر الـ15 سطر ما بيدخلش العمود.** القياس من اللوج
+            // (`DAFTARI_KIDS` رن 53255326994): ١٥ سطر × `lh=108.1` = ١٦٣٥ مقابل
+            // `colH=1479`. الحبر نفسه ~٦٢px، فالسطر بياخد ١٠٨px مساحة مش حبر.
+            // المسار الملوّن بيدخل نفس الصفحة في ٩٩px/سطر (`DAFTARI_TAJ_RULER fill n=14 per=99`)،
+            // فالسقف الحقيقي هو نصيب السطر من العمود: `colH / عدد السطور`. بنسقّف
+            // ارتفاع الـView على النصيب ده (والرسم بيتوسّط جوه ارتفاعه)، فالصفحة تدخل
+            // بالأسطر المطبوعة كلها بدل ما تتقص أو تصغّر الخط تحت الأرضية.
+            val slotH = if (display.isNotEmpty())
+                Math.max(1, Math.min(Math.ceil(lv.lineHeight.toDouble()).toInt(), h / display.size))
+            else Math.ceil(lv.lineHeight.toDouble()).toInt()
+            box.addView(lv, LinearLayout.LayoutParams(-1, slotH))
         }
         box.post {
             try {
