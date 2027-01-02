@@ -467,9 +467,6 @@ class MushafFragment : Fragment() {
         val list = RecyclerView(ctx).apply { layoutManager = LinearLayoutManager(ctx, LinearLayoutManager.HORIZONTAL, false); setHasFixedSize(true) }
         rv = list; PagerSnapHelper().attachToRecyclerView(list)
         col.addView(list, LinearLayout.LayoutParams(-1, 0, 1f).apply { topMargin = 6 })
-        val note = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_10); gravity = Gravity.CENTER; setTextColor(resources.getColor(R.color.muted, null))
-            text = "نص Tanzil (CC BY 3.0) • خط أميري (OFL) أو KFGQPC Hafs من مجمع الملك فهد • تجويد: Tanzil عبر GlobalQuran (Apache 2.0)" }
-        note.setTextColor(cream)
         val pages = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; layoutDirection = View.LAYOUT_DIRECTION_RTL }
         // ١٥ ديسمبر ٢٠٢٦: `scrollToPosition` بتضمن إن العنصر **ظاهر**، مش إنه يتحاذى على أول
         // الشاشة. لو الـLayoutManager فاكر إنه ظاهر أصلًا، مفيش سكرول خالص والزرّ يبان ميت.
@@ -539,14 +536,14 @@ class MushafFragment : Fragment() {
         bottomBar.addView(play, LinearLayout.LayoutParams((40 * resources.displayMetrics.density).toInt(), (40 * resources.displayMetrics.density).toInt()).apply { marginStart = 8 })
         col.addView(bottomBar)
         // ٢ يناير ٢٠٢٧ — **سطر المصادر اتشال من الشاشة** (قرار Main): مش فى التصميم.
-        // نصّه انتقل لـ«معلومات الطبعة» جوه لوحة السهم، فالإسناد ما ضاعش.
-        col.addView(note)
-        note.visibility = View.GONE
+        // الإسناد انتقل لـ«معلومات الطبعة» جوه لوحة السهم. أول محاولة خفّت الـView بـGONE،
+        // لكن `applyChrome` كان بيرجّعه VISIBLE في القايمة، ففضل ظاهر في لقطة 88584602.
+        // الحل الصح: الـView نفسه اتشال خالص.
         // ٢٠ ديسمبر ٢٠٢٦ — وضع «جوّه شاشة تانية» (التدبر): المستضيف بيحط ترويسته
         // وشرايطه بنفسه، فالشرايط هذه بتتشال من الشجرة. **المحرك ما اتلمسش**:
         // نفس الصفحة ونفس القياس، بس الشرايط مش ظاهرة.
         if (arguments?.getBoolean("chrome", true) == false) {
-            for (v in listOf<View>(topBar, tajBar, ornament, hs, bottomBar, note)) v.visibility = View.GONE
+            for (v in listOf<View>(topBar, tajBar, ornament, hs, bottomBar)) v.visibility = View.GONE
         }
 
         // وضع التركيز (ضياء، البند ٩): ضغطة تخفي الواجهة، القرص يغيّر الحجم، والسحب من الحافة يقلّب
@@ -557,7 +554,7 @@ class MushafFragment : Fragment() {
             // ٢ يناير ٢٠٢٧ — **`hs` مش فى القايمة.** ده الشريط القديم (اذهب · بحث · أ+ · أ- ·
             // التلوين · المزيد) اللى بقى `GONE`؛ لما دخل قايمة الشرايط رجع يظهر مع أول
             // `applyChrome(true)` وطلع فوق شريط التصميم فى اللقطة.
-            for (v in listOf<View>(topBar, tajBar, ornament, bottomBar, note)) {
+            for (v in listOf<View>(topBar, tajBar, ornament, bottomBar)) {
                 v.animate().alpha(target).setDuration(180).withEndAction {
                     v.visibility = if (show) View.VISIBLE else View.GONE
                 }.start()
@@ -968,6 +965,17 @@ class MushafFragment : Fragment() {
                         var a1 = sp.end
                         while (a0 > 0 && isArabicMark(taj.text[a0 - 1])) a0--
                         while (a1 < taj.text.length && isArabicMark(taj.text[a1])) a1++
+                        // ٢ يناير ٢٠٢٧ — **سبان على حركة لوحدها** (زي الغنة على شدة/فتحة)
+                        // بيلوّن الحركة بس، فالحرف يفضل أسود والحركة نقطة ملوّنة معلّقة.
+                        // المدى اللي مفيهوش حرف بيتوسّع للور على أقرب حرف، فالحرف وحركته
+                        // بياخدوا نفس اللون.
+                        var hasBase = false
+                        for (i in a0 until a1) if (!isArabicMark(taj.text[i])) { hasBase = true; break }
+                        if (!hasBase) {
+                            var b = a0
+                            while (b > 0 && isArabicMark(taj.text[b - 1])) b--
+                            if (b > 0) a0 = b - 1
+                        }
                         sb.setSpan(ForegroundColorSpan(tajColor(color)), start + a0, start + a1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
                     }
                 }
