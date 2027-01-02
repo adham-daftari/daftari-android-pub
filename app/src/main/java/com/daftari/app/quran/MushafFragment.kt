@@ -1509,14 +1509,24 @@ class MushafFragment : Fragment() {
                 // بالظبط ونعيد ضبط ارتفاع كل سطر. الرسم بيتوسّط جوه ارتفاعه، والحبر
                 // (~٦٢px) أصغر من النصيب (٩٨px) فمفيش قص.
                 if (drawn > colH && box.childCount > 0) {
-                    val slot = Math.max(1, colH / box.childCount)
+                    // ٢ يناير ٢٠٢٧ — **آخر سطر ما بيتسقّفش.** السطر الأخير عنده تمديد/كشيدة
+                    // و`MushafLineView` بيرسمه بـ`textScaleX = avail/natural`؛ لما ارتفاعه
+                    // اتسقّف بالساوى مع الباقى طلع «شريط علامات» مضغوط (لقطة 53276791246).
+                    // آخر سطر بياخد `lineHeight` الكامل، والباقى بيقتسموا الباقى من العمود.
+                    var lastH = 0
                     for (ci in 0 until box.childCount) {
+                        val ch = box.getChildAt(ci)
+                        if (ch is MushafLineView || ch is BasmalahView) lastH = ch.height
+                    }
+                    val others = Math.max(1, box.childCount - 1)
+                    val slot = Math.max(1, (colH - lastH) / others)
+                    for (ci in 0 until box.childCount - 1) {
                         val ch = box.getChildAt(ci)
                         if (ch !is MushafLineView && ch !is BasmalahView) continue
                         val lp = ch.layoutParams as? LinearLayout.LayoutParams ?: continue
                         if (lp.height != slot) { lp.height = slot; ch.layoutParams = lp }
                     }
-                    drawn = slot * box.childCount
+                    drawn = slot * others + lastH
                     android.util.Log.e("DAFTARI_SLOTFIT", "page=" + page + " slot=" + slot +
                         " n=" + box.childCount + " drawn=" + drawn + " colH=" + colH)
                 }
