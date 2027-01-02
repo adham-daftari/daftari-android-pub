@@ -17,11 +17,17 @@
 import re
 import sys
 
-# المصدر: `MushafFragment.kt:1116` — `VERIFIED_RIWAYAHS`.
-VERIFIED = ["hafs", "shubah", "warsh", "qalun", "susi", "duri", "bazzi", "qunbul"]
+# المصدر: `MushafFragment.VERIFIED_RIWAYAHS`.
+# ٢ يناير ٢٠٢٧ — **قنبل اتشالت من التطبيق بقرار المستخدم** (٢١ ديسمبر، وأعيد تأكيده
+# ١ يناير): أي رواية ملهاش نص تتشال خالص، مش تتعرض فاضية. ملفها
+# `assets/riwayat/mushaf/qunbul.json` بلا `surahs`، والكود بيسقطها من القائمة،
+# واللقطة بتطلع `rows=7 hidden=qunbul`. فالمطلوب **٧ مش ٨**.
+# ده **مش استثناء صامت**: السبب مكتوب هنا، وظهور قنبل في الشجرة = فشل (تحت).
+# لو داتا قنبل اتصلحت يوم، ترجع هنا وتاخد `hidden` بتاعها بره.
+VERIFIED = ["hafs", "shubah", "warsh", "qalun", "susi", "duri", "bazzi"]
 # الأسماء العربية زي ما بتظهر في الحوار (من `riwayahName`).
 AR = {"hafs": "حفص", "shubah": "شعبة", "warsh": "ورش", "qalun": "قالون",
-      "susi": "السوسي", "duri": "الدوري", "bazzi": "البزي", "qunbul": "قنبل"}
+      "susi": "السوسي", "duri": "الدوري", "bazzi": "البزي"}
 
 
 def main(log_path, tree_path):
@@ -49,7 +55,7 @@ def main(log_path, tree_path):
     rows = sum(1 for name in AR.values() if name in blob)
     print("RIWAYAH_ROWS=%d" % rows)
     hidden_shown = []
-    for key in ("shubah", "warsh", "qalun", "susi", "duri", "bazzi", "qunbul"):
+    for key in ("shubah", "warsh", "qalun", "susi", "duri", "bazzi"):
         pass  # كلهم متحققين دلوقتي؛ الفحص الحقيقي تحت
     # مفتاح مش متحقق ظاهر = عيب. المفاتيح المش متحققة بتتحدد من لوج التطبيق لو موجود.
     log_hidden = []

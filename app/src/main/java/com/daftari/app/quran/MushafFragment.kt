@@ -1455,9 +1455,13 @@ class MushafFragment : Fragment() {
                 // في الصورة **داخل الورق ومش مقطوع**: الصندوق بياخد ارتفاع الحاوية مش
                 // ارتفاع أبنائه. القياس الصح مجموع أطوال السطور + هوامشها،
                 // و`box.height` فاضل خطة ب لو الأبناء لسه ما اتقاسوش.
+                // **سطور النص بس** — رأس الصفحة (`hbox`: الجزء/السورة/الحزب) ابن في نفس
+                // الصندوق، وكان داخل في الحساب: ١٥ سطر ≈ ١٣٥٢px + رأس ≈ ٢٨٣px = ١٦٣٥،
+                // وده اللي طلّع `fits=false` والنص في الصورة داخل الورق.
                 var kidsH = 0
                 for (ci in 0 until box.childCount) {
                     val ch = box.getChildAt(ci)
+                    if (ch !is MushafLineView && ch !is BasmalahView) continue
                     val lp = ch.layoutParams as? LinearLayout.LayoutParams
                     kidsH += ch.height + (lp?.topMargin ?: 0) + (lp?.bottomMargin ?: 0)
                 }
