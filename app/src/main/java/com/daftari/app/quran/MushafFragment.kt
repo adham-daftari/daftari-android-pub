@@ -1447,7 +1447,18 @@ class MushafFragment : Fragment() {
         box.post {
             try {
                 // الارتفاع المرسوم من غير الحشو اللي ممكن يكون اتحط في لفة سابقة.
-                val drawn = box.height - box.paddingTop - box.paddingBottom
+                // ٢ يناير ٢٠٢٧ — **`box.height` مش طول النص.** في لقطة `88584602`
+                // طلع `drawn_h=1635 avail_h=1389` و`fits=false` على ص٣ وص٢٠٣، والنص
+                // في الصورة **داخل الورق ومش مقطوع**: الصندوق بياخد ارتفاع الحاوية مش
+                // ارتفاع أبنائه. القياس الصح مجموع أطوال السطور + هوامشها،
+                // و`box.height` فاضل خطة ب لو الأبناء لسه ما اتقاسوش.
+                var kidsH = 0
+                for (ci in 0 until box.childCount) {
+                    val ch = box.getChildAt(ci)
+                    val lp = ch.layoutParams as? LinearLayout.LayoutParams
+                    kidsH += ch.height + (lp?.topMargin ?: 0) + (lp?.bottomMargin ?: 0)
+                }
+                val drawn = if (kidsH > 0) kidsH else box.height - box.paddingTop - box.paddingBottom
                 // ١٩ ديسمبر ٢٠٢٦ — توسيط رأسي: صفحة قصيرة (٧ سطور) مستحيل تملأ شاشة
                 // طولية بحجم خط بيعدّي العرض، فالفراغ بيتقسم فوق وتحت بالتساوي —
                 // يبان هامش صفحة مش نص واقع فوق. (مش توزيع على مسافات السطور:
