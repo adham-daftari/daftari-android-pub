@@ -538,7 +538,10 @@ class MushafFragment : Fragment() {
         }
         bottomBar.addView(play, LinearLayout.LayoutParams((40 * resources.displayMetrics.density).toInt(), (40 * resources.displayMetrics.density).toInt()).apply { marginStart = 8 })
         col.addView(bottomBar)
+        // ٢ يناير ٢٠٢٧ — **سطر المصادر اتشال من الشاشة** (قرار Main): مش فى التصميم.
+        // نصّه انتقل لـ«معلومات الطبعة» جوه لوحة السهم، فالإسناد ما ضاعش.
         col.addView(note)
+        note.visibility = View.GONE
         // ٢٠ ديسمبر ٢٠٢٦ — وضع «جوّه شاشة تانية» (التدبر): المستضيف بيحط ترويسته
         // وشرايطه بنفسه، فالشرايط هذه بتتشال من الشجرة. **المحرك ما اتلمسش**:
         // نفس الصفحة ونفس القياس، بس الشرايط مش ظاهرة.
@@ -956,8 +959,17 @@ class MushafFragment : Fragment() {
                 sb.append(taj.text)
                 for (sp in taj.spans) {
                     val color = TajweedStore.RULES[sp.rule]?.second ?: continue
-                    if (sp.start in 0 until sp.end && sp.end <= taj.text.length)
-                        sb.setSpan(ForegroundColorSpan(tajColor(color)), start + sp.start, start + sp.end, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    if (sp.start in 0 until sp.end && sp.end <= taj.text.length) {
+                        // ٢ يناير ٢٠٢٧ — **الحركات كانت بتطلع نقط ملوّنة مبعثرة** (قرار
+                        // Main): مدى الـspan كان بيقطع الحرف عن حركته، فالحركة تاخد لون
+                        // تانى وتتقري كأنها نقطة منفصلة. الحل: المدى يتمدّد على الحركات
+                        // الملتصقة بيه من الطرفين، فالحرف وحركاته بلون واحد.
+                        var a0 = sp.start
+                        var a1 = sp.end
+                        while (a0 > 0 && isArabicMark(taj.text[a0 - 1])) a0--
+                        while (a1 < taj.text.length && isArabicMark(taj.text[a1])) a1++
+                        sb.setSpan(ForegroundColorSpan(tajColor(color)), start + a0, start + a1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    }
                 }
             } else sb.append(plain)
             // علامة السجدة (۩) موجودة أصلًا في نص الآية جوه قاعدة القرآن في الـ15 موضع
@@ -1110,6 +1122,25 @@ class MushafFragment : Fragment() {
             val fm = tv.paint.fontMetrics
             val inkH = fm.descent - fm.ascent
             tv.setLineSpacing(step - inkH, 1f)
+            // ٢ يناير ٢٠٢٧ — **الفراغ تحت آخر سطر** (قرار Main): مسافة السطر كانت ثابتة
+            // (٥٫٩٣٣٪ × h) فالنص بيخلص قبل آخر الورق لما عدد السطور أقل من ١٥. الحل:
+            // بعد ما `StaticLayout` يستقر، نوزّع السطور اللي طلعت فعلًا على ارتفاع الورق
+            // كله — المسافة تُحسب من عدد السطور المقيس، مش من رقم مخمّن.
+            tv.post {
+                try {
+                    val n = tv.lineCount
+                    val avail = h * 0.955f
+                    if (n > 1 && avail > 0f) {
+                        val per = avail / n
+                        val ink = tv.paint.fontMetrics.run { descent - ascent }
+                        if (per > ink) {
+                            tv.setLineSpacing(per - ink, 1f)
+                            android.util.Log.e("DAFTARI_TAJ_RULER", "fill n=" + n +
+                                " per=" + String.format(java.util.Locale.ROOT, "%.1f", per))
+                        }
+                    }
+                } catch (e: Throwable) { CrashGuard.log(e) }
+            }
             android.util.Log.e("DAFTARI_TAJ_RULER",
                 "pageW=" + dm.widthPixels + " svW=" + w + " svH=" + h +
                 " colW=" + String.format(java.util.Locale.ROOT, "%.1f", colW) +
@@ -1873,8 +1904,15 @@ class MushafFragment : Fragment() {
         return if (h.isNotBlank() && h != url) "$h — $file" else file
     }
 
+    /** ٢ يناير ٢٠٢٧ — الحركات وعلامات الوقف: بترسم مع حرفها، مش كعلامات منفصلة بلون تانى. */
+    private fun isArabicMark(c: Char): Boolean =
+        c in '\u064B'..'\u065F' || c == '\u0670' || c in '\u06D6'..'\u06ED' || c == '\u0610' || c == '\u0611' ||
+            c == '\u0612' || c == '\u0613' || c == '\u0614' || c == '\u0615' || c == '\u061A' || c == '\u065F'
+
     private fun showEditionInfo() {
         val ctx = requireContext()
+        // ٢ يناير ٢٠٢٧ — سطر المصادر بقى هنا بدل ما يتطبع تحت صفحة المصحف.
+        val sourcesLine = "نص Tanzil (CC BY 3.0) · خط أميري (OFL) أو KFGQPC Hafs من مجمع الملك فهد · تجويد: Tanzil عبر GlobalQuran (Apache 2.0)"
         val id = riwayahId()
         val e = entry(id)
         val sb = StringBuilder()
@@ -1921,6 +1959,8 @@ class MushafFragment : Fragment() {
             if (e.optBoolean("boundary_adjusted", false)) sb.append("\nتعديل حدود معلن: ").append(e.optString("boundary_note"))
             val en = e.optString("edition_note"); if (en.isNotBlank()) sb.append("\nملاحظة الناشر: ").append(en)
         }
+        // ٢ يناير ٢٠٢٧ — المصادر: مكانها هنا (قرار Main) بدل سطر مطبوع تحت صفحة المصحف.
+        sb.append("\n").append(sourcesLine)
         // ٢٢ ديسمبر ٢٠٢٦ — الرسالة في `TextView` بنفسها عشان الرابط يتعامل صح:
         // `autoLink=LINK_WEB_URL` بيدوّس ويتفتح، و`breakStrategy=simple` بيكسر عند
         // `/` و`-` بس (مش جوّه الكلمة)، و`hyphenationFrequency=none` بيمنع الشرطة
