@@ -1473,6 +1473,20 @@ class MushafFragment : Fragment() {
                     kidsH += h1 + (lp?.topMargin ?: 0) + (lp?.bottomMargin ?: 0)
                 }
                 val drawn = if (kidsH > 0) kidsH else box.height - box.paddingTop - box.paddingBottom
+                // ٢ يناير ٢٠٢٧ — قياس مُعلَن: عدد الأبناء، وارتفاع كل واحد، و`lineHeight`
+                // بتاعه، وارتفاع الصندوق. الرقم ١٦٣٥ لسه بيطلع على ص٣ بعد تغييرين،
+                // والسطر ده هو اللي هيقول الرقم جاي منين بدل التخمين.
+                try {
+                    val sb2 = StringBuilder("page=" + page + " n=" + box.childCount +
+                        " box_h=" + box.height + " kidsH=" + kidsH + " drawn=" + drawn)
+                    for (ci in 0 until box.childCount) {
+                        val ch = box.getChildAt(ci)
+                        val lh = (ch as? MushafLineView)?.lineHeight ?: -1f
+                        sb2.append(" [").append(ci).append(":h=").append(ch.height)
+                            .append(",lh=").append(String.format(java.util.Locale.ROOT, "%.1f", lh)).append("]")
+                    }
+                    android.util.Log.e("DAFTARI_KIDS", sb2.toString())
+                } catch (e: Throwable) { CrashGuard.log(e) }
                 // ١٩ ديسمبر ٢٠٢٦ — توسيط رأسي: صفحة قصيرة (٧ سطور) مستحيل تملأ شاشة
                 // طولية بحجم خط بيعدّي العرض، فالفراغ بيتقسم فوق وتحت بالتساوي —
                 // يبان هامش صفحة مش نص واقع فوق. (مش توزيع على مسافات السطور:
