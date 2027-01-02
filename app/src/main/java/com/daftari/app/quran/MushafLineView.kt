@@ -94,6 +94,8 @@ class MushafLineView(ctx: Context) : View(ctx) {
 
     /** لوج مرة واحدة لكل View — القيم الفعلية للـpaint (letterSpacing/textScaleX). */
     private var logged = false
+    /** لوج لمرة واحدة لـpaint الرسم الفعلي في السطر الأخير. */
+    private var lastDrawLogged = false
 
     fun setLine(newWords: List<String>, sizePx: Float, face: Typeface?, color: Int, lastLine: Boolean = false,
                 stretch: Float = 100f) {
@@ -286,6 +288,25 @@ class MushafLineView(ctx: Context) : View(ctx) {
     private fun drawWord(canvas: Canvas, w: String, right: Float, baseline: Float) {
         val (body, d) = splitMarker(w)
         val bw = paint.measureText(body)
+        // ٢ يناير ٢٠٢٧ — **الـpaint اللي بيرسم فعلًا** للسطر الأخير (طلب Main):
+        // الـtypeface نفسه، وحجم النص لحظة الرسم، و`measureText` قبل الرسم وبعده.
+        // `miss=0` بيتقاس على `paint` وقت الـonDraw، فممكن يكون خط تاني بيرسم.
+        if (isLastLine && !lastDrawLogged) {
+            lastDrawLogged = true
+            try {
+                val tf = paint.typeface
+                android.util.Log.e("DAFTARI_LASTDRAW_PAINT", "page=" + page + " line=" + lineIndex +
+                    " typeface=" + tf +
+                    " family=" + (try { tf?.let { android.graphics.Typeface.create(it, it.style).toString() } } catch (e: Throwable) { null }) +
+                    " textSize=" + String.format(java.util.Locale.ROOT, "%.3f", paint.textSize) +
+                    " sclx=" + paint.fontVariationSettings +
+                    " skewX=" + paint.textSkewX + " scaleX=" + paint.textScaleX +
+                    " measureBefore=" + Math.round(bw) +
+                    " widthAfter=" + Math.round(paint.measureText(body)) +
+                    " hasGlyphFirst=" + paint.hasGlyph(body.take(1)) +
+                    " text=[" + body + "]")
+            } catch (e: Throwable) { }
+        }
         if (d.isEmpty()) { canvas.drawText(body, right - bw, baseline, paint); return }
         canvas.drawText(body, right - bw, baseline, paint)
         // الوردة: حرف U+06DD من خط المصحف، على مقاس السطر ومتوسّط في خانته.
@@ -477,12 +498,34 @@ class MushafLineView(ctx: Context) : View(ctx) {
                 " scale=" + String.format(java.util.Locale.ROOT, "%.4f", squeeze))
         }
         var x = start
+        val lastTrace = if (isLastLine) StringBuilder() else null
         for (i in drawn.indices) {
             val word = drawn[i]
             val ww = wordWidth(word)
+            if (lastTrace != null) lastTrace.append(" (").append(i).append(":x=").append(Math.round(x))
+                .append(",w=").append(Math.round(ww)).append(")")
             drawWord(canvas, word, x, baseline)
             x -= ww
             if (i < drawn.size - 1) x -= gap
+        }
+        // ٢ يناير ٢٠٢٧ — **آخر سطر: إحداثيات الرسم الحقيقية.** القياس من لقطة
+        // 53295086804: الحروف كلها موجودة (`miss=0`) والمقاس ٤٧٫٢٥، بس اللي على
+        // الشاشة علامات على عرض ٩٥٤px بارتفاع ٣٠px. فالسطر ده بيطبع مكان كل كلمة
+        // ومصفوفة الـcanvas وحدود القص — الحكم من الأرقام مش من التخمين.
+        if (lastTrace != null) {
+            try {
+                val mtx = android.graphics.Matrix()
+                canvas.getMatrix(mtx)
+                val v = FloatArray(9)
+                mtx.getValues(v)
+                val clip = canvas.clipBounds
+                android.util.Log.e("DAFTARI_LASTDRAW", "page=" + page + " line=" + lineIndex +
+                    " viewW=" + width + " viewH=" + height +
+                    " baseline=" + String.format(java.util.Locale.ROOT, "%.1f", baseline) +
+                    " start=" + Math.round(start) + " endx=" + Math.round(x) +
+                    " matrix=" + String.format(java.util.Locale.ROOT, "[%.3f %.3f %.3f %.3f %.3f %.3f]", v[0], v[1], v[2], v[3], v[4], v[5]) +
+                    " clip=" + clip + " words=" + lastTrace)
+            } catch (e: Throwable) { }
         }
         if (squeeze != 1f) canvas.restore()
         // العرض اللي اترسم فعلًا = من `start` لحد آخر نقطة وصلها `x`، مضروب في ضغط
