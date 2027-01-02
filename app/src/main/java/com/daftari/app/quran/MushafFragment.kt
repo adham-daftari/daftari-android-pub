@@ -1478,6 +1478,17 @@ class MushafFragment : Fragment() {
         }
         box.post {
             try {
+                // ٢ يناير ٢٠٢٧ — **الارتفاع المتاح للأسطر = ارتفاع الـScrollView ناقص سطر
+                // رقم الصفحة.** القياس من لوج 53300345767: السطر الأخير مرسوم صح
+                // (`viewH=109 baseline=73.4 start=840 endx=122 matrix=identity
+                // clip=Rect(0,0-962,109)` وكل الحروف موجودة)، بس اللي باين منه ٣٠px:
+                // سطر «٣» بيترسم **فوق** آخر السطر بخلفية الورق، فبيغطي جسمه.
+                // و`colH=h` بيحسب مساحة الـfoot من ضمن المتاح، فالـfit بيقول `fits=true`
+                // والآخر بيدخل تحت الـfoot. الصح: نطرح ارتفاع الـfoot من المتاح.
+                val footH = try {
+                    (inner.findViewWithTag<android.widget.TextView>("foot")?.parent as? android.view.View)?.height ?: 0
+                } catch (e: Throwable) { 0 }
+                val colH = Math.max(1, h - footH)
                 // الارتفاع المرسوم من غير الحشو اللي ممكن يكون اتحط في لفة سابقة.
                 // ٢ يناير ٢٠٢٧ — **`box.height` مش طول النص.** في لقطة `88584602`
                 // طلع `drawn_h=1635 avail_h=1389` و`fits=false` على ص٣ وص٢٠٣، والنص
