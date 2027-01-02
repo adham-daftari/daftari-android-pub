@@ -1482,7 +1482,25 @@ class MushafFragment : Fragment() {
                     val h1 = if (lh > 0f) Math.ceil(lh.toDouble()).toInt() else ch.height
                     kidsH += h1 + (lp?.topMargin ?: 0) + (lp?.bottomMargin ?: 0)
                 }
-                val drawn = if (kidsH > 0) kidsH else box.height - box.paddingTop - box.paddingBottom
+                var drawn = if (kidsH > 0) kidsH else box.height - box.paddingTop - box.paddingBottom
+                // ٢ يناير ٢٠٢٧ — **سقف ارتفاع السطر من العمود المقيس هنا.** التنسيق في
+                // `renderLines` بياخد `h` وقت الربط، وساعتها الشرايط لسه ما قفلتش فـ`h`
+                // أكبر من المتاح (اللوج: ١٥×١٠٨=١٦٢٠ مقابل `colH=1479`). هنا الارتفاع
+                // النهائي معروف، فلو المجموع أكبر من العمود بنقسّم العمود على عدد السطور
+                // بالظبط ونعيد ضبط ارتفاع كل سطر. الرسم بيتوسّط جوه ارتفاعه، والحبر
+                // (~٦٢px) أصغر من النصيب (٩٨px) فمفيش قص.
+                if (drawn > colH && box.childCount > 0) {
+                    val slot = Math.max(1, colH / box.childCount)
+                    for (ci in 0 until box.childCount) {
+                        val ch = box.getChildAt(ci)
+                        if (ch !is MushafLineView && ch !is BasmalahView) continue
+                        val lp = ch.layoutParams as? LinearLayout.LayoutParams ?: continue
+                        if (lp.height != slot) { lp.height = slot; ch.layoutParams = lp }
+                    }
+                    drawn = slot * box.childCount
+                    android.util.Log.e("DAFTARI_SLOTFIT", "page=" + page + " slot=" + slot +
+                        " n=" + box.childCount + " drawn=" + drawn + " colH=" + colH)
+                }
                 // ٢ يناير ٢٠٢٧ — قياس مُعلَن: عدد الأبناء، وارتفاع كل واحد، و`lineHeight`
                 // بتاعه، وارتفاع الصندوق. الرقم ١٦٣٥ لسه بيطلع على ص٣ بعد تغييرين،
                 // والسطر ده هو اللي هيقول الرقم جاي منين بدل التخمين.
