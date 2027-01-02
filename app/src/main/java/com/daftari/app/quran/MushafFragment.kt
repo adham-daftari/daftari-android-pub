@@ -1554,6 +1554,36 @@ class MushafFragment : Fragment() {
                     android.util.Log.e("DAFTARI_SLOTFIT", "page=" + page + " slot=" + slot +
                         " n=" + box.childCount + " drawn=" + drawn + " colH=" + colH +
                         " viewport=" + viewportH + " foot=" + footH + " boxTop=" + boxTop)
+                    // ٢ يناير ٢٠٢٧ — **القص من المكان المرسوم فعلًا، مش من الحساب.**
+                    // جولة 53312418673: `colH=1364` و`drawn=1355` و`fits=true` وبرضه
+                    // القرص مقصوص عند ٢٠٣٣ (الدهبي ٢٠٠٠→٢٠٣٣ بدل ٥٠px). يعني الحساب
+                    // من `sv.height` مش بيوصف المكان الحقيقي. الحكم: آخر سطر على الشاشة
+                    // مقابل آخر الـScrollView — لو عدّى، نصغّر الخانة بالفرق ونعيد.
+                    try {
+                        val a = IntArray(2); sv.getLocationOnScreen(a)
+                        val svBottom = a[1] + sv.height - sv.paddingBottom
+                        val lastCh = box.getChildAt(box.childCount - 1)
+                        val b = IntArray(2); lastCh.getLocationOnScreen(b)
+                        val lastBottom = b[1] + lastCh.height
+                        val over = lastBottom - svBottom
+                        android.util.Log.e("DAFTARI_CLIP", "page=" + page + " svTop=" + a[1] +
+                            " svBottom=" + svBottom + " lastTop=" + b[1] +
+                            " lastBottom=" + lastBottom + " over=" + over)
+                        if (over > 0) {
+                            val n2 = Math.max(1, box.childCount - 1)
+                            val cut = Math.max(1, Math.ceil(over.toDouble() / n2).toInt())
+                            val slot2 = Math.max(1, slot - cut)
+                            for (ci in 0 until box.childCount - 1) {
+                                val ch = box.getChildAt(ci)
+                                if (ch !is MushafLineView && ch !is BasmalahView) continue
+                                val lp = ch.layoutParams as? LinearLayout.LayoutParams ?: continue
+                                if (lp.height != slot2) { lp.height = slot2; ch.layoutParams = lp }
+                            }
+                            box.requestLayout(); box.invalidate()
+                            android.util.Log.e("DAFTARI_CLIP", "page=" + page +
+                                " slot2=" + slot2 + " cut=" + cut)
+                        }
+                    } catch (e: Throwable) { CrashGuard.log(e) }
                 }
                 // ٢ يناير ٢٠٢٧ — قياس مُعلَن: عدد الأبناء، وارتفاع كل واحد، و`lineHeight`
                 // بتاعه، وارتفاع الصندوق. الرقم ١٦٣٥ لسه بيطلع على ص٣ بعد تغييرين،
