@@ -2092,13 +2092,21 @@ class MushafFragment : Fragment() {
     private fun buildPageInner(ctx: android.content.Context): LinearLayout {
         val dp = resources.displayMetrics.density
         val inner = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = resources.getDrawable(R.drawable.bg_page, null); setPadding((14 * dp).toInt(), (12 * dp).toInt(), (14 * dp).toInt(), (10 * dp).toInt()); elevation = 6 * dp }
-        val head = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; tag = "head" }
+        // ٢ يناير ٢٠٢٧ — **هيدر زي التصميم:** شريط بحواف مدوّرة وإطار ذهبى، والتلات
+        // عناوين ذهبيين. قبل كده كان نص حر بدون إطار واتنين منهم بلون أخضر.
+        val head = LinearLayout(ctx).apply {
+            orientation = LinearLayout.HORIZONTAL
+            tag = "head"
+            try { background = resources.getDrawable(R.drawable.bg_page_head, null) } catch (e: Throwable) { CrashGuard.log(e) }
+            setPadding((10 * dp).toInt(), (4 * dp).toInt(), (10 * dp).toInt(), (4 * dp).toInt())
+        }
+        val headGold = 0xFF8A6B10.toInt()
         // ١ يناير ٢٠٢٧ — **هيدر جوّه الإطار زى التصميم: «الجزء الأول | سورة البقرة | الحزب ١».**
         // تلات خانات بوزن متساوى: الجزء على اليمين، السورة فى النص، الحزب على الشمال.
         // (كان خانتين: السورة + مكية/مدنية/عدد الآيات يمين، والجزء/الحزب شمال.)
-        val hJuz = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); setTextColor(com.daftari.app.ui.design.OnPaper.color(ctx, R.color.accent_text)); tag = "hj"; gravity = Gravity.START or Gravity.CENTER_VERTICAL; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
-        val hSura = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); setTextColor(com.daftari.app.ui.design.OnPaper.color(ctx, R.color.accent_text)); tag = "hs"; gravity = Gravity.CENTER; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
-        val hHizb = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); setTextColor(com.daftari.app.ui.design.OnPaper.color(ctx, R.color.accent_text)); tag = "hh"; gravity = Gravity.END or Gravity.CENTER_VERTICAL; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
+        val hJuz = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); setTextColor(headGold); tag = "hj"; gravity = Gravity.START or Gravity.CENTER_VERTICAL; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
+        val hSura = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); setTextColor(headGold); tag = "hs"; gravity = Gravity.CENTER; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
+        val hHizb = TextView(ctx).apply { textSize = resources.getDimension(R.dimen.text_px_13); setTextColor(headGold); tag = "hh"; gravity = Gravity.END or Gravity.CENTER_VERTICAL; try { typeface = resources.getFont(R.font.amiri_bold) } catch (e: Throwable) {} }
         head.addView(hJuz, LinearLayout.LayoutParams(0, -2, 1f)); head.addView(hSura, LinearLayout.LayoutParams(0, -2, 1f)); head.addView(hHizb, LinearLayout.LayoutParams(0, -2, 1f))
         inner.addView(head)
         // ٢١ ديسمبر ٢٠٢٦ — الخط الذهبي بقى View مسمّى عشان نقدر نرفّعه في الأفقي.
