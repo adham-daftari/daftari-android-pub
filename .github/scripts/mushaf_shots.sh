@@ -37,12 +37,17 @@ sleep 1
 
 # $1 = mushafZoom · $2 = tajweedColors 0/1 · $3 = themeMode (0 تلقائي · 1 نهاري · 2 ليلي) · $4 = mushafPage
 setprefs() {
+  # ٢ يناير ٢٠٢٧ — **`SharedPreferences` بيقرا البوليان `true`/`false` بس.** كان بيتكتب
+  # `value="1"`، و`Boolean.parseBoolean("1")` = **false** — فكل لقطة «تلوين» كانت
+  # بتشتغل على المسار الملوّن (`tajweedMode=1`) و`tajweedColors=false`، والنص بيطلع
+  # بلا ألوان. القياس: تكبير ٣× على الآية ٨ فى صفحة ٣ ورّى حروف كحلى بالكامل.
+  if [ "$2" = "1" ]; then TJBOOL=true; else TJBOOL=false; fi
   cat > /tmp/daftari.xml <<EOF
 <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
 <map>
     <float name="mushafZoom" value="$1" />
     <boolean name="mushafImages" value="false" />
-    <boolean name="tajweedColors" value="$2" />
+    <boolean name="tajweedColors" value="$TJBOOL" />
     <int name="tajweedMode" value="$2" />
     <int name="themeMode" value="$3" />
     <int name="mushafPage" value="$4" />

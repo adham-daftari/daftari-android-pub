@@ -409,6 +409,9 @@ class MushafFragment : Fragment() {
         }
         val chevron = TextView(ctx).apply {
             text = "‹"
+            // ٢ يناير ٢٠٢٧ — **الاتجاه LTR عشان الشكل ما ينعكسش.** التكست عربى (RTL)،
+            // والـbidi بيعكس «‹» فيطلع «›» على الشاشة — والتصميم فيه سهم شمال.
+            textDirection = View.TEXT_DIRECTION_LTR
             textSize = 22f
             gravity = Gravity.CENTER
             setPadding(16, 4, 16, 4)
@@ -2237,15 +2240,16 @@ class MushafFragment : Fragment() {
                     val text = try { textCache.get(page) } catch (e: Throwable) { CrashGuard.log(e); "تعذّر عرض هذه الصفحة" }
                     // ٢٩ ديسمبر ٢٠٢٦ — **سطر التصريح في وضع التلوين** (قرار Main):
                     // «وضع التلوين — الرسم مش نسخة الطبعة». الكلام مكتوب مش مفهوم ضمناً.
-                    val notice = "وضع التلوين — الرسم مش نسخة الطبعة"
+                    // ٢ يناير ٢٠٢٧ — **السطر ده اتشال من الصفحة** (قرار Main): كان نص
+                    // تشخيصى بيطبع «وضع التلوين — الرسم مش نسخة الطبعة» جوّه الورق،
+                    // ومش من التصميم. الرسم الملوّن نفسه بيقول إنه مش نسخة الطبعة.
+                    val notice = ""
                     val tajOn = try { prefs.tajweedMode } catch (e: Throwable) { 0 } != 0
                     // ٣٠ ديسمبر ٢٠٢٦ — **اللون كان بيضيع هنا.** `notice + "\n\n" + text`
                     // على CharSequence بتنادي toString() فبتحوّل الـSpannable لنص عادي،
                     // وكل `ForegroundColorSpan` بيتشال. عشان كده «ملوّن» طلع نص أسود:
                     // الشجرة والملف سليمين، والسبان اتلغى في سطر الجمع ده.
-                    tv.text = if (tajOn)
-                        android.text.SpannableStringBuilder(notice).append("\n\n").append(text)
-                    else text
+                    tv.text = text
                     // ٢٩ ديسمبر ٢٠٢٦ — **مسطرة واحدة للصفحتين** (قرار المستخدم ١:٢٦ص:
                     // «مسار النص الملوّن لازم ياخد نفس مقاسات صفحة الخط بالظبط — نفس مسافة
                     // السطر ونفس عرض العمود… قِس الملوّن بنفس المسطرة»). المقاس مش رقم
