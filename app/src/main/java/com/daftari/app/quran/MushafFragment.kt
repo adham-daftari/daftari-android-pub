@@ -141,7 +141,8 @@ class MushafFragment : Fragment() {
     private fun refreshPills(pills: List<TextView>) {
         try {
             val ctx = requireContext()
-            val goldBg = android.graphics.drawable.ColorDrawable(resources.getColor(R.color.gold, null))
+            // ٢ يناير ٢٠٢٧ — المختار مدوّر بخلفية دهبية (نفس `bg_chip` بشكلها)، مش مستطيل.
+            val goldBg = resources.getDrawable(R.drawable.bg_chip_gold, null)
             val chip = resources.getDrawable(R.drawable.bg_chip, null)
             val sel = prefs.tajweedMode.coerceIn(0, 2)
             for ((i, p) in pills.withIndex()) {
@@ -374,7 +375,9 @@ class MushafFragment : Fragment() {
         }
         tajBar.addView(tajLabel, LinearLayout.LayoutParams(0, -2, 1f))
         val pillBg = resources.getDrawable(R.drawable.bg_chip, null)
-        val goldBg = try { android.graphics.drawable.ColorDrawable(resources.getColor(R.color.gold, null)) } catch (e: Throwable) { null }
+        // ٢ يناير ٢٠٢٧ — المختار **بيضل مدوّر** بخلفية دهبية (قرار Main بعد قصّ مكبّر):
+        // كان `ColorDrawable` = مستطيل بزوايا قايمة، عكس التصميم.
+        val goldBg = try { resources.getDrawable(R.drawable.bg_chip_gold, null) } catch (e: Throwable) { null }
         val pillLabels = arrayOf("عادي", "ملون", "ألوان التجويد")
         val pills = ArrayList<TextView>()
         for (i in 0..2) {
