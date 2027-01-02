@@ -1531,25 +1531,26 @@ class MushafFragment : Fragment() {
                 // بالظبط ونعيد ضبط ارتفاع كل سطر. الرسم بيتوسّط جوه ارتفاعه، والحبر
                 // (~٦٢px) أصغر من النصيب (٩٨px) فمفيش قص.
                 if (drawn > colH && box.childCount > 0) {
-                    // ٢ يناير ٢٠٢٧ — **آخر سطر ما بيتسقّفش.** السطر الأخير عنده تمديد/كشيدة
-                    // و`MushafLineView` بيرسمه بـ`textScaleX = avail/natural`؛ لما ارتفاعه
-                    // اتسقّف بالساوى مع الباقى طلع «شريط علامات» مضغوط (لقطة 53276791246).
-                    // آخر سطر بياخد `lineHeight` الكامل، والباقى بيقتسموا الباقى من العمود.
-                    var lastH = 0
+                    // ٢ يناير ٢٠٢٧ — **بيتش واحد لكل السطور، آخر سطر معاهم** (قياس Main
+                    // على التصميم: بيتش السطر ١٠٣٫٥px، و١٥ سطر بياخدوا ٠٫٨٨٥ من ارتفاع
+                    // الإطار، وآخر حبر عند ٠٫٩٣٢). قبل كده آخر سطر كان بياخد `lineHeight`
+                    // كامل والباقى يقسموا الباقى، فآخر حبر وقف عند ٠٫٨٦٦ والفراغ بان
+                    // تحت. القسمة بقت على عدد السطور كلهم: `colH / n`.
+                    var nLines = 0
                     for (ci in 0 until box.childCount) {
                         val ch = box.getChildAt(ci)
-                        if (ch is MushafLineView || ch is BasmalahView) lastH = ch.height
+                        if (ch is MushafLineView || ch is BasmalahView) nLines++
                     }
-                    val others = Math.max(1, box.childCount - 1)
-                    val slot = Math.max(1, (colH - lastH) / others)
-                    for (ci in 0 until box.childCount - 1) {
+                    if (nLines <= 0) nLines = box.childCount
+                    val slot = Math.max(1, colH / nLines)
+                    for (ci in 0 until box.childCount) {
                         val ch = box.getChildAt(ci)
                         if (ch !is MushafLineView && ch !is BasmalahView) continue
                         val lp = ch.layoutParams as? LinearLayout.LayoutParams ?: continue
                         (ch as? MushafLineView)?.slotCap = slot
                         if (lp.height != slot) { lp.height = slot; ch.layoutParams = lp }
                     }
-                    drawn = slot * others + lastH
+                    drawn = slot * nLines
                     // ٢ يناير ٢٠٢٧ — بعد تغيير ارتفاعات السطور لازم إعادة تخطيط وإبطال
                     // الرسم، وإلا الـView بيرسم على كانفس قديم فيطلع «شريط علامات» مكان
                     // آخر سطر (لقطة 53284103229). اللوج: آخر سطر `nat=717 textScaleX=1.0`
@@ -1587,6 +1588,27 @@ class MushafFragment : Fragment() {
                             box.requestLayout(); box.invalidate()
                             android.util.Log.e("DAFTARI_CLIP", "page=" + page +
                                 " slot2=" + slot2 + " cut=" + cut)
+                        }
+                    } catch (e: Throwable) { CrashGuard.log(e) }
+                    // ٢ يناير ٢٠٢٧ — **الهيدر على ٠٫٠١٠ من ارتفاع الإطار** (قياس Main
+                    // على تصميم المستخدم: التصميم ٠٫٠١٠ · عندنا ٠٫٠٣٧ — إحنا أوطى ٤٦px).
+                    // القياس من الشاشة: مكان أول ابن في `inner` مقابل النسبة، والفرق
+                    // بيتشال من حشو `inner` العلوي. الرقم بيتطبع قبل وبعد.
+                    try {
+                        val frameH = ((inner.parent as? android.view.View)?.height ?: inner.height)
+                        val first = if (inner.childCount > 0) inner.getChildAt(0) else null
+                        if (frameH > 0 && first != null) {
+                            val want = Math.round(frameH * 0.010f)
+                            val have = first.top + inner.paddingTop
+                            val delta = have - want
+                            android.util.Log.e("DAFTARI_HEAD", "page=" + page + " frameH=" + frameH +
+                                " headTop=" + first.top + " padTop=" + inner.paddingTop +
+                                " want=" + want + " have=" + have + " delta=" + delta)
+                            if (delta > 2) {
+                                inner.setPadding(inner.paddingLeft,
+                                    Math.max(0, inner.paddingTop - delta), inner.paddingRight, inner.paddingBottom)
+                                inner.requestLayout()
+                            }
                         }
                     } catch (e: Throwable) { CrashGuard.log(e) }
                 }
