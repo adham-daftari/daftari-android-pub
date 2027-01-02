@@ -536,7 +536,9 @@ class MushafFragment : Fragment() {
                 } catch (e: Throwable) { CrashGuard.log(e) }
             }
         }
-        bottomBar.addView(play, LinearLayout.LayoutParams((40 * resources.displayMetrics.density).toInt(), (40 * resources.displayMetrics.density).toInt()).apply { marginStart = 8 })
+        // ٢ يناير ٢٠٢٧ — **زرار التشغيل على اليمين** (تصميم المستخدم): الشريط RTL، فأول
+        // طفل = أقصى اليمين. كان مضاف فى الآخر فطلع على الشمال.
+        bottomBar.addView(play, 0, LinearLayout.LayoutParams((40 * resources.displayMetrics.density).toInt(), (40 * resources.displayMetrics.density).toInt()).apply { marginEnd = 8 })
         col.addView(bottomBar)
         // ٢ يناير ٢٠٢٧ — **سطر المصادر اتشال من الشاشة** (قرار Main): مش فى التصميم.
         // الإسناد انتقل لـ«معلومات الطبعة» جوه لوحة السهم. أول محاولة خفّت الـView بـGONE،
@@ -751,10 +753,12 @@ class MushafFragment : Fragment() {
         pageNav?.text = if (isSpread()) {
             val r = idxOf(page) * perItem() + 1
             val l = Math.min(r + perItem() - 1, PAGES_TOTAL)
-            com.daftari.app.U.digits("$r") + "–" + com.daftari.app.U.digits("$l") +
-                " من " + com.daftari.app.U.digits("$PAGES_TOTAL")
+            com.daftari.app.U.digits("$r", true) + "–" + com.daftari.app.U.digits("$l", true) +
+                " من " + com.daftari.app.U.digits("$PAGES_TOTAL", true)
         }
-        else com.daftari.app.U.digits("$page") + " من " + com.daftari.app.U.digits("$totalPages")
+        // ٢ يناير ٢٠٢٧ — **أرقام هندية دايمًا** (قرار ٦:٤٧م + تصميم المستخدم «٣ من ٦٠٤»).
+        // `U.digits(s)` بيتبع `arabicMode` العام، واللقطة طلعت «3 من 604» لاتينى.
+        else com.daftari.app.U.digits("$page", true) + " من " + com.daftari.app.U.digits("$totalPages", true)
         try {
             val frac = (page.toFloat() / PAGES_TOTAL.toFloat()).coerceIn(0f, 1f)
             (progressFill?.layoutParams as? LinearLayout.LayoutParams)?.let { it.weight = frac; progressFill?.layoutParams = it }
@@ -2447,7 +2451,8 @@ class MushafFragment : Fragment() {
             val hdrVis = if (embedded()) View.GONE else View.VISIBLE
             hsTv.visibility = hdrVis
             hjTv.visibility = hdrVis
-            inner.findViewWithTag<TextView>("foot").text = "﴿ " + AyahMarkers.arabicNumber(page) + " ﴾"
+            // ٢ يناير ٢٠٢٧ — تصميم المستخدم: رقم الصفحة **عادى** («٣») مش «﴾٣﴿».
+            inner.findViewWithTag<TextView>("foot").text = AyahMarkers.arabicNumber(page)
             val kst = com.daftari.app.library.KhatmaStore(ctx())
             val doneBtn = inner.findViewWithTag<TextView>("done")
             val isDone = page in kst.donePages()
