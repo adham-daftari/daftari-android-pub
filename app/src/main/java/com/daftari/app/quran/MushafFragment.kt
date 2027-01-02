@@ -753,12 +753,12 @@ class MushafFragment : Fragment() {
         pageNav?.text = if (isSpread()) {
             val r = idxOf(page) * perItem() + 1
             val l = Math.min(r + perItem() - 1, PAGES_TOTAL)
-            com.daftari.app.U.digits("$r", true) + "–" + com.daftari.app.U.digits("$l", true) +
-                " من " + com.daftari.app.U.digits("$PAGES_TOTAL", true)
+            com.daftari.app.U.digits("$r", true) + "–" + com.daftari.app.U.digits("$l", true) + // digits-ok: عدّاد المصحف عربي-هندي بقرار ٦:٤٧م
+                " من " + com.daftari.app.U.digits("$PAGES_TOTAL", true) // digits-ok: عدّاد المصحف عربي-هندي بقرار ٦:٤٧م
         }
         // ٢ يناير ٢٠٢٧ — **أرقام هندية دايمًا** (قرار ٦:٤٧م + تصميم المستخدم «٣ من ٦٠٤»).
         // `U.digits(s)` بيتبع `arabicMode` العام، واللقطة طلعت «3 من 604» لاتينى.
-        else com.daftari.app.U.digits("$page", true) + " من " + com.daftari.app.U.digits("$totalPages", true)
+        else com.daftari.app.U.digits("$page", true) + " من " + com.daftari.app.U.digits("$totalPages", true) // digits-ok: عدّاد المصحف عربي-هندي بقرار ٦:٤٧م
         try {
             val frac = (page.toFloat() / PAGES_TOTAL.toFloat()).coerceIn(0f, 1f)
             (progressFill?.layoutParams as? LinearLayout.LayoutParams)?.let { it.weight = frac; progressFill?.layoutParams = it }
