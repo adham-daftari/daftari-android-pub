@@ -1488,7 +1488,15 @@ class MushafFragment : Fragment() {
                 val footH = try {
                     (inner.findViewWithTag<android.widget.TextView>("foot")?.parent as? android.view.View)?.height ?: 0
                 } catch (e: Throwable) { 0 }
-                val colH = Math.max(1, h - footH)
+                // ٢ يناير ٢٠٢٧ — **المتاح = ما بيسيبش الـviewport، بالقياس مش بالطرح.** جولة
+                // 53305495412: `colH=h−footH=1364` و`drawn=1355` (فيت) وبرضه القرص مقصوص
+                // عند ٢٠٣٣: القرص الدهبي بيمتد ٢٠٠٠→٢٠٣٣ بس (المفروض ٥٠px). يعني فيه
+                // مساحة تانية جوّه الـScrollView فوق الصندوق (`box.top`) مش محسوبة.
+                // الحساب الصح: ارتفاع الـviewport ناقص الـfoot ناقص مكان الصندوق جوّه
+                // المحتوى (`box.top`) — والثلاثة كلهم مقاسين وقت `post`.
+                val viewportH = Math.max(1, sv.height - sv.paddingTop - sv.paddingBottom)
+                val boxTop = Math.max(0, box.top)
+                val colH = Math.max(1, viewportH - footH - boxTop)
                 // الارتفاع المرسوم من غير الحشو اللي ممكن يكون اتحط في لفة سابقة.
                 // ٢ يناير ٢٠٢٧ — **`box.height` مش طول النص.** في لقطة `88584602`
                 // طلع `drawn_h=1635 avail_h=1389` و`fits=false` على ص٣ وص٢٠٣، والنص
@@ -1544,7 +1552,8 @@ class MushafFragment : Fragment() {
                     // — يعني مش مضغوط أفقيًا، المشكلة في إعادة الرسم.
                     try { box.requestLayout(); box.invalidate() } catch (e: Throwable) { CrashGuard.log(e) }
                     android.util.Log.e("DAFTARI_SLOTFIT", "page=" + page + " slot=" + slot +
-                        " n=" + box.childCount + " drawn=" + drawn + " colH=" + colH)
+                        " n=" + box.childCount + " drawn=" + drawn + " colH=" + colH +
+                        " viewport=" + viewportH + " foot=" + footH + " boxTop=" + boxTop)
                 }
                 // ٢ يناير ٢٠٢٧ — قياس مُعلَن: عدد الأبناء، وارتفاع كل واحد، و`lineHeight`
                 // بتاعه، وارتفاع الصندوق. الرقم ١٦٣٥ لسه بيطلع على ص٣ بعد تغييرين،
