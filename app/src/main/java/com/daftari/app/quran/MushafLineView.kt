@@ -319,16 +319,17 @@ class MushafLineView(ctx: Context) : View(ctx) {
             val inkHV = inkH
             val inkWV = dw
             val sizeV = dSize
-            val cappedV = dw >= maxW - 0.5f
+            // ٢ يناير ٢٠٢٧ — السقف بقى على قطر القرص نفسه (`AyahDisc`)، فمفيش `maxW`
+            // ولا `inkMid` هنا: مستطيل الحبر = مربّع حوالين مركز القرص.
+            val cappedV = false
             // ٢٢ ديسمبر ٢٠٢٦ — نسبة الحبر لكل رقم في اللوج، كل جولة. الرقم الشاذ («٥»
             // كان ٧٢٪) بيتقفل هنا قبل ما حد يشوفه على الشاشة.
             val fillV = if (dSize > 0f) inkFillRatio(d, dSize) else 0f
             // مستطيل حبر الرقم في إحداثيات الـView — الحارس بيقيس اللي اترسم جوّاه.
             val left = cxView - dw / 2f
-            val baseY = cyView - inkMid + slotV * 0.03f
-            val top = baseY + roseRect.top
+            val top = cyView - dw / 2f
             val right = cxView + dw / 2f
-            val bottom = baseY + roseRect.bottom
+            val bottom = cyView + dw / 2f
             post { logRose(d, cxView, cyView, innerV, slotV, inkHV, inkWV, cappedV, sizeV, fillV, left, top, right, bottom) }
         }
     }
